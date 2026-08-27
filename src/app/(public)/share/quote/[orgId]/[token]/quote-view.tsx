@@ -14,7 +14,8 @@ import {
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { formatCurrency, formatDate as fmtDate, DEFAULT_DATE_FORMAT } from '@/lib/format'
-import { calculateTotals, netLineTotal } from '@/lib/tax'
+import { calculateDiscountAmountExact, calculateStoredTotalsExact, netLineTotal } from '@/lib/tax'
+import { Money } from '@/lib/money'
 import { formatQuantity } from '@/lib/format-quantity'
 import { sanitizeHtml } from '@/lib/sanitize-html'
 import {
@@ -985,19 +986,24 @@ export function QuoteView({
                         (sum, p) => (p.excluded ? sum : sum + p.total),
                         0
                       )
-                      const subStored = laborTotalStored + partsTotalStored
-                      const discStored =
-                        quote.discountType === 'percentage'
-                          ? subStored * (quote.discountValue / 100)
-                          : quote.discountType === 'fixed'
-                            ? Math.min(quote.discountValue, subStored)
-                            : 0
-                      const { taxAmount: tax, totalAmount: total } = calculateTotals({
-                        subtotal: subStored,
-                        discountAmount: discStored,
+                      const subStoredMoney = Money.fromNumber(laborTotalStored).add(
+                        Money.fromNumber(partsTotalStored)
+                      )
+                      const subStored = subStoredMoney.toNumber()
+                      const discStoredMoney = calculateDiscountAmountExact({
+                        subtotal: subStoredMoney,
+                        discountType: quote.discountType,
+                        discountValue: Money.fromNumber(quote.discountValue),
+                      })
+                      const discStored = discStoredMoney.toNumber()
+                      const quoteTotals = calculateStoredTotalsExact({
+                        subtotal: subStoredMoney,
+                        discountAmount: discStoredMoney,
                         taxRate: quote.taxRate,
                         taxInclusive: quoteTaxInclusive,
                       })
+                      const tax = quoteTotals.taxAmount.toNumber()
+                      const total = quoteTotals.totalAmount.toNumber()
                       // Universal display: net per category, net subtotal, net discount.
                       const partsTotal = netLineTotal(
                         partsTotalStored,

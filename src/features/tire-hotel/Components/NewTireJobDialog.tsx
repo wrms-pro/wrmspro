@@ -38,6 +38,7 @@ import {
 } from '../Actions/tireJobActions'
 import { useFormatDate } from '@/lib/use-format-date'
 import { SettingsLink } from './SettingsLink'
+import { Money } from '@/lib/money'
 
 type Matches = NonNullable<Awaited<ReturnType<typeof getJobDraftForSet>>['data']>
 type OpenJobs = NonNullable<Awaited<ReturnType<typeof getOpenWorkOrdersForSet>>['data']>
@@ -236,14 +237,20 @@ export function NewTireJobDialog({
 
   const quantity = Math.max(1, Math.min(99, Math.round(Number(qty) || 0)))
   const unit = Number(price) || 0
-  const total = Math.round(unit * quantity * 100) / 100
+  const total = Money.fromNumber(unit).multiply(quantity).round(2).toNumber()
 
   const prep = data?.prep ?? []
   const prepTotal = prep
     .filter((line) => includePrep.includes(line.type))
     .reduce((sum, line) => sum + line.price, 0)
   const storage = includeStorage ? Math.max(0, Number(storageAmount) || 0) : 0
-  const jobTotal = Math.round(((includeTires ? total : 0) + prepTotal + storage) * 100) / 100
+  const jobTotal = Money.sum([
+    Money.fromNumber(includeTires ? total : 0),
+    Money.fromNumber(prepTotal),
+    Money.fromNumber(storage),
+  ])
+    .round(2)
+    .toNumber()
   // A job with nothing on it is not worth raising, and an empty quote reads
   // as a bug rather than as a choice.
   const nothingPicked = !includeTires && includePrep.length === 0 && !includeStorage

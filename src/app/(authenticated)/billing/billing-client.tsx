@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFormatCurrency } from '@/components/currency-settings-context'
+import { Money } from "@/lib/money";
 
 interface BillingRecord {
   id: string;
@@ -344,7 +345,9 @@ export default function BillingClient({
           </div>
         ) : (
           data.records.map((record) => {
-            const balance = record.totalAmount - record.totalPaid;
+            const balance = Money.fromNumber(record.totalAmount)
+              .subtract(Money.fromNumber(record.totalPaid))
+              .toNumber();
             return (
               <button
                 key={record.id}
@@ -433,7 +436,9 @@ export default function BillingClient({
               </TableRow>
             ) : (
               data.records.map((record) => {
-                const balance = record.totalAmount - record.totalPaid;
+                const balance = Money.fromNumber(record.totalAmount)
+              .subtract(Money.fromNumber(record.totalPaid))
+              .toNumber();
                 return (
                   <TableRow
                     key={record.id}

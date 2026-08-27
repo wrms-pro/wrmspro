@@ -203,7 +203,7 @@ async function storageLine(
   set: { size: string | null; quantity: number },
   data: { storageAmount?: number; storageFrom?: Date; storageTo?: Date }
 ) {
-  const amount = Math.round((data.storageAmount ?? 0) * 100) / 100
+  const amount = Money.fromNumber(data.storageAmount ?? 0).round(2).toNumber()
   const words = await invoiceLineWords()
 
   // An open-ended period is the normal case: the shop knows when the tires

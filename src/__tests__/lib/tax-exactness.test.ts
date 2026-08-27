@@ -18,6 +18,7 @@ import { describe, it, expect } from 'vitest'
 import {
   calculateTotals,
   calculateTotalsExact,
+  calculateDiscountAmount,
   calculateDiscountAmountExact,
   netLineTotal,
   netLineTotalExact,
@@ -151,6 +152,27 @@ const DISCOUNTS = [
   { type: 'fixed', value: 5.55 },
 ]
 
+describe('float and exact discount rules agree', () => {
+  it('produces the same displayed discount for every shape in the sweep', () => {
+    for (const subtotal of SUBTOTALS) {
+      for (const d of DISCOUNTS) {
+        const f = calculateDiscountAmount({
+          subtotal,
+          discountType: d.type,
+          discountValue: d.value,
+        })
+        const e = calculateDiscountAmountExact({
+          subtotal: Money.fromNumber(subtotal),
+          discountType: d.type,
+          discountValue: Money.fromNumber(d.value),
+        })
+        // Same one-cent half-boundary tolerance as the totals sweep.
+        expect(Math.abs(Number(f.toFixed(2)) - Number(e.toString(2)))).toBeLessThanOrEqual(0.01)
+      }
+    }
+  })
+})
+
 type Divergence = {
   subtotal: number
   taxRate: number
@@ -172,12 +194,11 @@ function sweep(): { cases: number; divergences: Divergence[] } {
         for (const d of DISCOUNTS) {
           cases++
 
-          const floatDiscount =
-            d.type === 'percentage'
-              ? subtotal * (d.value / 100)
-              : d.type === 'fixed'
-                ? Math.min(d.value, subtotal)
-                : 0
+          const floatDiscount = calculateDiscountAmount({
+            subtotal,
+            discountType: d.type,
+            discountValue: d.value,
+          })
           const exactDiscount = calculateDiscountAmountExact({
             subtotal: Money.fromNumber(subtotal),
             discountType: d.type,

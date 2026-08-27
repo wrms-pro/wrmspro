@@ -62,6 +62,34 @@ export function netLineTotal(lineTotal: number, taxRate: number, taxInclusive: b
   return lineTotal / (1 + taxRate / 100)
 }
 
+/**
+ * The discount rule in float form -- the calculation currently written inline
+ * at roughly nine call sites (both editors, both PDFs, both public share views,
+ * the checkout route, addPartToServiceRecord and retotalServiceRecord).
+ *
+ * Stated here so those call sites can converge on one definition, and so the
+ * reconciliation audit measures the same rule the app applies rather than its
+ * own copy of it. Retires alongside the other float functions once the exact
+ * version is in use everywhere.
+ *
+ * - `percentage`: a proportion of the subtotal.
+ * - `fixed`: a flat amount, capped at the subtotal.
+ * - anything else, including null: no discount.
+ */
+export function calculateDiscountAmount({
+  subtotal,
+  discountType,
+  discountValue,
+}: {
+  subtotal: number
+  discountType: string | null | undefined
+  discountValue: number
+}): number {
+  if (discountType === 'percentage') return subtotal * (discountValue / 100)
+  if (discountType === 'fixed') return Math.min(discountValue, subtotal)
+  return 0
+}
+
 // ---------------------------------------------------------------------------
 // Exact (Money) implementations.
 //

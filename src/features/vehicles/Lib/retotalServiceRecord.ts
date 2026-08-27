@@ -1,7 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
-import { calculateDiscountAmountExact, calculateTotalsExact } from '@/lib/tax'
+import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
 
 /**
  * Re-totals a service record from its line items.
@@ -48,7 +48,7 @@ export async function retotalServiceRecord(
     discountValue: Money.fromNumber(record.discountValue ?? 0),
   })
 
-  const { taxAmount, totalAmount } = calculateTotalsExact({
+  const stored = calculateStoredTotalsExact({
     subtotal,
     discountAmount,
     taxRate: record.taxRate,
@@ -58,14 +58,14 @@ export async function retotalServiceRecord(
   await tx.serviceRecord.update({
     where: { id: serviceRecordId },
     data: {
-      subtotal: subtotal.toNumber(),
+      subtotal: stored.subtotal.toNumber(),
       // Previously omitted, which left a percentage discount's stored amount
       // pinned to whatever the subtotal was when it was last set, while
       // subtotal/tax/total moved on without it. The stored discount then
       // disagreed with the totals derived from it.
-      discountAmount: discountAmount.toNumber(),
-      taxAmount: taxAmount.toNumber(),
-      totalAmount: totalAmount.toNumber(),
+      discountAmount: stored.discountAmount.toNumber(),
+      taxAmount: stored.taxAmount.toNumber(),
+      totalAmount: stored.totalAmount.toNumber(),
     },
   })
 }

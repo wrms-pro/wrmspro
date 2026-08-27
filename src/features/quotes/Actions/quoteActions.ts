@@ -1,6 +1,7 @@
 'use server'
 
 import { db } from '@/lib/db'
+import { retotalQuote } from '@/features/quotes/Lib/retotalQuote'
 import { withAuth } from '@/lib/with-auth'
 import { createQuoteSchema, updateQuoteSchema } from '../Schema/quoteSchema'
 import { revalidatePath } from 'next/cache'
@@ -268,7 +269,10 @@ export async function createQuote(input: unknown) {
           })
         }
 
-        return created
+        // Totals arrive from the browser, and the tax rate applied above may
+        // not be the one the browser used. Recompute from what was actually
+        // stored so the two cannot disagree.
+        return (await retotalQuote(created.id, tx)) ?? created
       })
 
       revalidatePath('/quotes')
@@ -326,7 +330,9 @@ export async function updateQuote(input: unknown) {
           }
         }
 
-        return updated
+        // Recompute from the lines just written rather than trusting the
+        // totals the browser sent alongside them.
+        return (await retotalQuote(id, tx)) ?? updated
       })
 
       revalidatePath('/quotes')

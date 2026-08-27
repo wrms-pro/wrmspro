@@ -71,6 +71,26 @@ display DTOs. The two Phase-1 goals converge on one abstraction rather than two.
 invoicing convention and what `Intl.NumberFormat` already does at render time. It accepts that
 ~1% of historical values will display one cent higher than before.
 
+### Totals are stored at currency precision, not at scale 4
+
+Computation carries scale 4; **persisted totals are rounded to 2 dp**, and the total is then
+derived from the already-rounded components (`calculateStoredTotalsExact`).
+
+This is not a detail — without it the migration delivers nothing. A tax of exactly 5.005 stored
+at scale 4 is still rendered `"5.00"`, because the double nearest 5.005 sits just below it and
+`Intl.NumberFormat` rounds down. Keeping the extra digits merely moves the rounding back to the
+display layer, which is where the float bug lives. The corrected cent only reaches the customer
+if the value is resolved at storage time.
+
+Deriving the total from rounded components also makes the printed invoice add up:
+`subtotal - discount + tax == total` holds exactly at 2 dp. Rounding each field independently at
+render time can leave the column disagreeing with the total by a cent.
+
+Two decimal places specifically, because `formatCurrency` renders every currency at two
+regardless of its real minor unit. Storing at 2 dp matches what is shown. **Follow-up:** proper
+support for 3 dp currencies (BHD, JOD, KWD, OMR) and 0 dp ones (JPY, KRW) requires teaching the
+formatter about minor units first; the column keeps scale 4 so that change needs no migration.
+
 ## Alternatives considered
 
 **Big-bang type change.** Convert all 59 columns and fix every resulting type error in one change.

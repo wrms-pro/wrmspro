@@ -174,6 +174,81 @@ export function calculateTotalsExact({
   return { taxAmount, totalAmount: base.add(taxAmount) }
 }
 
+/**
+ * Totals at currency precision, internally consistent, ready to persist.
+ *
+ * {@link calculateTotalsExact} keeps full scale-4 precision, which is right for
+ * intermediate arithmetic and wrong for storage. Two reasons:
+ *
+ *   1. A stored 5.005 is still rendered "5.00" by `Intl.NumberFormat`, because
+ *      the double nearest 5.005 sits just below it. Keeping the extra digits
+ *      therefore does not deliver the corrected cent to the customer -- it just
+ *      moves the rounding back to the display layer, where the float bug lives.
+ *   2. A printed invoice has to add up. If subtotal, discount and tax are each
+ *      rounded independently at render time, the column can disagree with the
+ *      total by a cent.
+ *
+ * So this rounds the components first and then derives the total from the
+ * rounded components, which makes `subtotal - discount + tax == total` hold
+ * exactly at the precision the customer sees.
+ *
+ * Two decimal places, because `formatCurrency` renders every currency at two
+ * regardless of its actual minor unit. Supporting 3 dp currencies (BHD, JOD,
+ * KWD, OMR) and 0 dp ones (JPY, KRW) properly means teaching the formatter
+ * about minor units first; until then, storing at 2 dp matches what is shown.
+ */
+export function calculateStoredTotalsExact({
+  subtotal,
+  discountAmount,
+  taxRate,
+  taxInclusive,
+}: {
+  subtotal: Money
+  discountAmount: Money
+  taxRate: number
+  taxInclusive: boolean
+}): {
+  subtotal: Money
+  discountAmount: Money
+  taxAmount: Money
+  totalAmount: Money
+} {
+  const storedSubtotal = subtotal.round(2)
+  // Cap after rounding as well, so a fixed discount can never exceed a
+  // subtotal that rounding just moved down.
+  const storedDiscount = Money.min(discountAmount.round(2), storedSubtotal)
+  const base = Money.max(Money.zero(), storedSubtotal.subtract(storedDiscount))
+
+  if (taxInclusive) {
+    if (taxRate <= 0) {
+      return {
+        subtotal: storedSubtotal,
+        discountAmount: storedDiscount,
+        taxAmount: Money.zero(),
+        totalAmount: base,
+      }
+    }
+    const divisor = Money.fromString('100').add(Money.fromNumber(taxRate))
+    const net = base.multiply('100').divide(divisor.toString()).round(2)
+    return {
+      subtotal: storedSubtotal,
+      discountAmount: storedDiscount,
+      // base and net are both at 2 dp, so the tax is too, and net + tax is
+      // exactly the gross the customer pays.
+      taxAmount: base.subtract(net),
+      totalAmount: base,
+    }
+  }
+
+  const taxAmount = base.multiply(Money.fromNumber(taxRate).toString()).divide('100').round(2)
+  return {
+    subtotal: storedSubtotal,
+    discountAmount: storedDiscount,
+    taxAmount,
+    totalAmount: base.add(taxAmount),
+  }
+}
+
 /** Exact counterpart of {@link netLineTotal}. */
 export function netLineTotalExact(lineTotal: Money, taxRate: number, taxInclusive: boolean): Money {
   if (!taxInclusive || taxRate <= 0) return lineTotal

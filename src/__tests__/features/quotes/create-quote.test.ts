@@ -39,6 +39,23 @@ import { createQuote } from '@/features/quotes/Actions/quoteActions'
 const mockSession = vi.mocked(getCachedSession)
 const mockMembership = vi.mocked(getCachedMembership)
 
+/**
+ * The reads retotalQuote performs inside the write transaction. Quote totals
+ * are now recomputed server-side from the lines actually saved, so the tx
+ * double has to answer them.
+ */
+function retotalReads() {
+  return {
+    findUnique: vi.fn().mockResolvedValue({
+      discountType: null,
+      discountValue: 0,
+      taxRate: 0,
+      taxInclusive: false,
+    }),
+    update: vi.fn().mockImplementation(async (args: any) => ({ id: args.where.id })),
+  }
+}
+
 const ORG = 'org-1'
 const USER_ID = 'user-1'
 
@@ -75,9 +92,9 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-1', quoteNumber: 'QT-1001' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -108,9 +125,9 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-2', quoteNumber: 'QT-1006' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -142,9 +159,9 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-3' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -176,9 +193,9 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-4' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -210,9 +227,9 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-5' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -243,9 +260,9 @@ describe('createQuote — from inspection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-insp' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -284,8 +301,8 @@ describe('createQuote — from inspection', () => {
     const mockLaborCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: mockLaborCreateMany },
       })
     )
@@ -330,8 +347,8 @@ describe('createQuote — from inspection', () => {
     const mockLaborCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: mockLaborCreateMany },
       })
     )
@@ -364,9 +381,9 @@ describe('createQuote — org scoping', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-org' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -405,9 +422,9 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-default-rate' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -440,9 +457,9 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-explicit-rate' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -474,9 +491,9 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-incl' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -510,9 +527,9 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-exempt' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 
@@ -547,9 +564,9 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-normal' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
-        quote: { create: mockCreate },
-        quotePart: { createMany: vi.fn() },
-        quoteLabor: { createMany: vi.fn() },
+        quote: { create: mockCreate, ...retotalReads() },
+        quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
+        quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
       })
     )
 

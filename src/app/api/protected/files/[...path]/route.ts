@@ -2,21 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { readFile, stat } from 'fs/promises'
 import path from 'path'
-
-const MIME_TYPES: Record<string, string> = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-  avif: 'image/avif',
-  svg: 'image/svg+xml',
-  pdf: 'application/pdf',
-  csv: 'text/csv',
-  txt: 'text/plain',
-  mp4: 'video/mp4',
-  webm: 'video/webm',
-  mov: 'video/quicktime',
-}
+import { fileResponseHeaders } from '@/lib/uploads'
 
 export async function GET(
   _request: NextRequest,
@@ -70,13 +56,9 @@ export async function GET(
   }
 
   const buffer = await readFile(filePath)
-  const ext = filename.split('.').pop()?.toLowerCase() || ''
-  const contentType = MIME_TYPES[ext] || 'application/octet-stream'
-
   return new NextResponse(buffer, {
     headers: {
-      'Content-Type': contentType,
-      'Cache-Control': 'private, max-age=31536000, immutable',
+      ...fileResponseHeaders(filename, { cache: 'private, max-age=31536000, immutable' }),
     },
   })
 }

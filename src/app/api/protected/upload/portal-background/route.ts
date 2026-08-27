@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { validateUpload } from '@/lib/uploads'
 import { writeFile, mkdir, unlink } from 'fs/promises'
 import path from 'path'
 import { randomUUID } from 'crypto'
@@ -22,23 +23,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
     }
 
-    if (!file.type.startsWith('image/')) {
-      return NextResponse.json({ error: 'Only image files are allowed' }, { status: 400 })
-    }
-
+    // Raster formats only, and identified by content. Like the logo, this is
+    // served from a public unauthenticated URL (api/public/portal-bg/[orgId]).
     // Backgrounds are allowed to be larger than logos.
-    if (file.size > 8 * 1024 * 1024) {
-      return NextResponse.json({ error: 'File size must be under 8MB' }, { status: 400 })
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const check = validateUpload(file, bytes, {
+      allow: ['png', 'jpg', 'webp', 'avif'],
+      maxBytes: 8 * 1024 * 1024,
+    })
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: check.status })
     }
 
-    const ext = file.name.split('.').pop() || 'png'
-    const fileName = `${randomUUID()}.${ext}`
+    const fileName = `${randomUUID()}.${check.extension}`
     const uploadDir = path.join(process.cwd(), 'data', 'uploads', ctx.organizationId, 'portal')
 
     await mkdir(uploadDir, { recursive: true })
 
-    const buffer = Buffer.from(await file.arrayBuffer())
-    await writeFile(path.join(uploadDir, fileName), buffer)
+    await writeFile(path.join(uploadDir, fileName), bytes)
 
     const url = `/api/protected/files/${ctx.organizationId}/portal/${fileName}`
 

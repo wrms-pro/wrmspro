@@ -4,15 +4,7 @@ import { readFile, stat } from 'fs/promises'
 import path from 'path'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-
-const MIME_TYPES: Record<string, string> = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-  avif: 'image/avif',
-  svg: 'image/svg+xml',
-}
+import { fileResponseHeaders } from '@/lib/uploads'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ orgId: string }> }) {
   const { orgId: orgParam } = await params
@@ -51,13 +43,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
   }
 
   const buffer = await readFile(filePath)
-  const ext = filename.split('.').pop()?.toLowerCase() || ''
-  const contentType = MIME_TYPES[ext] || 'image/png'
-
   return new NextResponse(buffer, {
     headers: {
-      'Content-Type': contentType,
-      'Cache-Control': 'public, max-age=3600',
+      ...fileResponseHeaders(filename, { cache: 'public, max-age=3600' }),
     },
   })
 }

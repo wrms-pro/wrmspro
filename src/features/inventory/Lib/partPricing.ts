@@ -19,6 +19,8 @@
  *    means the same thing as a 50 percent markup.
  */
 
+import { Money } from '@/lib/money'
+
 export interface PricedPart {
   unitCost: number
   sellPrice: number
@@ -48,18 +50,15 @@ export interface ResolvedPrice {
 export function roundMoney(value: unknown): number {
   const parsed = Number(value)
   if (!Number.isFinite(parsed)) return 0
-  // Round on the decimal value, not the binary approximation of it. A plain
-  // Math.round(v * 100) / 100 bills 2.5 x 19.99 as 49.97, because that product
-  // is held as 49.974999999999994 and so falls just short of the halfway point
-  // it should sit exactly on. The same flaw rounds 1.005 down to 1.00.
-  //
-  // Twelve significant digits is well past where the noise lives and well
-  // short of the ~15 a double carries, so this restores the decimal figure
-  // without inventing precision. Rounding is symmetric about zero, so a credit
+  // Money reads the double's shortest round-tripping decimal form, so a
+  // product held as 49.974999999999994 is understood as the 49.975 it was
+  // meant to be and rounds half-up to 49.98 -- without the significant-digit
+  // heuristic this used to need. Rounding is symmetric about zero, so a credit
   // line rounds by the same magnitude as the charge it reverses.
-  const normalized = Number(parsed.toPrecision(12))
-  const scaled = Number((normalized * 100).toPrecision(12))
-  return (scaled < 0 ? -Math.round(-scaled) : Math.round(scaled)) / 100
+  //
+  // Prefer the helpers below to calling this on a float product: they compute
+  // the product itself in exact decimal, so the noise never appears at all.
+  return Money.fromNumber(parsed).round(2).toNumber()
 }
 
 /**
@@ -89,7 +88,12 @@ export function parseQuantity(value: unknown): number {
  * it. A markup of 0 sells at cost; there is no hidden floor.
  */
 export function priceFromCostAndMarkup(cost: unknown, markupPercent: unknown): number {
-  return roundMoney(parseNumber(cost) * (1 + parseNumber(markupPercent) / 100))
+  const multiplier = Money.fromString('100').add(Money.fromNumber(parseNumber(markupPercent)))
+  return Money.fromNumber(parseNumber(cost))
+    .multiply(multiplier.toString())
+    .divide('100')
+    .round(2)
+    .toNumber()
 }
 
 /**
@@ -98,7 +102,10 @@ export function priceFromCostAndMarkup(cost: unknown, markupPercent: unknown): n
  * markup; see the note at the top of this file.
  */
 export function priceFromCostAndMultiplier(cost: unknown, multiplier: unknown): number {
-  return roundMoney(parseNumber(cost) * parseNumber(multiplier))
+  return Money.fromNumber(parseNumber(cost))
+    .multiply(parseNumber(multiplier))
+    .round(2)
+    .toNumber()
 }
 
 /**
@@ -120,7 +127,10 @@ export function markupFromCostAndPrice(cost: unknown, price: unknown): number {
  * amount here is: this value is stored and then summed into a subtotal.
  */
 export function lineTotal(quantity: unknown, unitPrice: unknown): number {
-  return roundMoney(parseQuantity(quantity) * parseNumber(unitPrice))
+  return Money.fromNumber(parseNumber(unitPrice))
+    .multiply(parseQuantity(quantity))
+    .round(2)
+    .toNumber()
 }
 
 /**

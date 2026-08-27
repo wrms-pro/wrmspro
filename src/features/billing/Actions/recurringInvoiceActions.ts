@@ -11,7 +11,8 @@ import {
   type UpdateRecurringInvoiceInput,
 } from "../Schema/recurringInvoiceSchema";
 import { resolveInvoicePrefix, toSafeDate } from "@/lib/invoice-utils";
-import { calculateTotals } from "@/lib/tax";
+import { calculateStoredTotalsExact } from "@/lib/tax";
+import { Money } from "@/lib/money";
 import { lineTotal } from "@/features/inventory/Lib/partPricing";
 
 export async function getRecurringInvoices() {
@@ -297,22 +298,21 @@ export async function processRecurringInvoices() {
     for (const ri of dueInvoices) {
       const invoiceNumber = await generateInvoiceNumber(organizationId);
 
-      // Calculate totals
-      const partsSubtotal = ri.templateParts.reduce(
-        (s, p) => s + p.quantity * p.unitPrice,
-        0,
-      );
-      const laborSubtotal = ri.templateLabor.reduce(
-        (s, l) => s + l.hours * l.rate,
-        0,
-      );
-      const subtotal = ri.cost + partsSubtotal + laborSubtotal;
-      const { taxAmount, totalAmount } = calculateTotals({
-        subtotal,
-        discountAmount: 0,
+      // Calculate totals, exactly -- this writes a billable invoice.
+      const subtotalMoney = Money.sum([
+        Money.fromNumber(ri.cost),
+        ...ri.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity)),
+        ...ri.templateLabor.map((l) => Money.fromNumber(l.rate).multiply(l.hours)),
+      ]);
+      const recurringTotals = calculateStoredTotalsExact({
+        subtotal: subtotalMoney,
+        discountAmount: Money.zero(),
         taxRate: ri.taxRate,
         taxInclusive: ri.taxInclusive,
       });
+      const subtotal = recurringTotals.subtotal.toNumber();
+      const taxAmount = recurringTotals.taxAmount.toNumber();
+      const totalAmount = recurringTotals.totalAmount.toNumber();
 
       const serviceRecord = await db.$transaction(async (tx) => {
         const sr = await tx.serviceRecord.create({

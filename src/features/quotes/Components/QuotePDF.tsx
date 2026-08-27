@@ -10,7 +10,8 @@ import type {
   InvoiceLayoutConfig,
   InvoiceSection,
 } from '@/features/settings/Schema/invoiceLayoutSchema'
-import { calculateTotals, netLineTotal } from '@/lib/tax'
+import { calculateDiscountAmountExact, calculateStoredTotalsExact, netLineTotal } from '@/lib/tax'
+import { Money } from '@/lib/money'
 import {
   isCustomFieldId,
   fromCustomFieldId,
@@ -847,19 +848,24 @@ export function QuotePDF({
       (sum, p) => (p.excluded ? sum : sum + p.total),
       0
     )
-    const subStored = laborTotalStored + partsTotalStored
-    const discStored =
-      data.discountType === 'percentage'
-        ? subStored * (data.discountValue / 100)
-        : data.discountType === 'fixed'
-          ? Math.min(data.discountValue, subStored)
-          : 0
-    const { taxAmount: tax, totalAmount: total } = calculateTotals({
-      subtotal: subStored,
-      discountAmount: discStored,
+    const subStoredMoney = Money.fromNumber(laborTotalStored).add(
+      Money.fromNumber(partsTotalStored)
+    )
+    const subStored = subStoredMoney.toNumber()
+    const discStoredMoney = calculateDiscountAmountExact({
+      subtotal: subStoredMoney,
+      discountType: data.discountType,
+      discountValue: Money.fromNumber(data.discountValue),
+    })
+    const discStored = discStoredMoney.toNumber()
+    const pdfTotals = calculateStoredTotalsExact({
+      subtotal: subStoredMoney,
+      discountAmount: discStoredMoney,
       taxRate: data.taxRate,
       taxInclusive,
     })
+    const tax = pdfTotals.taxAmount.toNumber()
+    const total = pdfTotals.totalAmount.toNumber()
 
     // Universal display values: net per category, net subtotal, net discount.
     // For exclusive records these are no-ops; for inclusive records they

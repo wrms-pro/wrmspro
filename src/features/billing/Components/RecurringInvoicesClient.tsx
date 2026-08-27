@@ -39,7 +39,8 @@ import { TableContextMenuHint } from '@/components/table-context-menu-hint'
 import { TableCellLink } from '@/components/table-cell-link'
 import { Car, Loader2, Plus, Pause, Play, Trash2, User, Zap, X } from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
-import { calculateTotals } from '@/lib/tax'
+import { calculateStoredTotalsExact } from '@/lib/tax'
+import { Money } from '@/lib/money'
 import {
   createRecurringInvoice,
   toggleRecurringInvoice,
@@ -344,14 +345,18 @@ export default function RecurringInvoicesClient({
                   (s, p) => s + p.quantity * p.unitPrice,
                   0
                 )
-                const laborTotal = inv.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-                const subtotal = inv.cost + partsTotal + laborTotal
-                const { totalAmount: total } = calculateTotals({
-                  subtotal,
-                  discountAmount: 0,
+                // Matches the exact totals the generator will write, so the preview
+                // and the resulting invoice cannot differ by a cent.
+                const total = calculateStoredTotalsExact({
+                  subtotal: Money.sum([
+                    Money.fromNumber(inv.cost),
+                    ...inv.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity)),
+                    ...inv.templateLabor.map((l) => Money.fromNumber(l.rate).multiply(l.hours)),
+                  ]),
+                  discountAmount: Money.zero(),
                   taxRate: inv.taxRate,
                   taxInclusive: inv.taxInclusive,
-                })
+                }).totalAmount.toNumber()
                 return (
                   <div key={inv.id} className="rounded-lg border bg-card p-3">
                     <div className="flex items-start justify-between gap-3">
@@ -426,14 +431,18 @@ export default function RecurringInvoicesClient({
                       (s, p) => s + p.quantity * p.unitPrice,
                       0
                     )
-                    const laborTotal = inv.templateLabor.reduce((s, l) => s + l.hours * l.rate, 0)
-                    const subtotal = inv.cost + partsTotal + laborTotal
-                    const { totalAmount: total } = calculateTotals({
-                      subtotal,
-                      discountAmount: 0,
+                    // Matches the exact totals the generator will write, so the preview
+                    // and the resulting invoice cannot differ by a cent.
+                    const total = calculateStoredTotalsExact({
+                      subtotal: Money.sum([
+                        Money.fromNumber(inv.cost),
+                        ...inv.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity)),
+                        ...inv.templateLabor.map((l) => Money.fromNumber(l.rate).multiply(l.hours)),
+                      ]),
+                      discountAmount: Money.zero(),
                       taxRate: inv.taxRate,
                       taxInclusive: inv.taxInclusive,
-                    })
+                    }).totalAmount.toNumber()
 
                     return (
                       <ContextMenu key={inv.id} modal={false}>

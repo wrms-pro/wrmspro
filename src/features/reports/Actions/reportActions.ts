@@ -303,7 +303,7 @@ export async function getTechnicianReport(params: { startDate?: string; endDate?
       return {
         technicians,
         totalJobs: records.length,
-        totalRevenue: technicians.reduce((s, t) => s + t.totalRevenue, 0),
+        totalRevenue: sumMoney(technicians.map((t) => t.totalRevenue)),
       }
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
@@ -390,8 +390,12 @@ export async function getPartsUsageReport(params: { startDate?: string; endDate?
         .sort((a, b) => b.usageCount - a.usageCount)
         .slice(0, 20)
 
-      const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0)
-      const totalPartsCost = parts.reduce((s, p) => s + p.unitCost * p.quantity, 0)
+      const totalPartsRevenue = sumMoney(partWithNet.map((p) => p.netTotal))
+      const totalPartsCost = Money.sum(
+        parts.map((p) => Money.fromNumber(p.unitCost).multiply(p.quantity))
+      )
+        .round(2)
+        .toNumber()
 
       return {
         parts: result,
@@ -569,7 +573,7 @@ export async function getCustomerRetentionReport(params: { startDate?: string; e
             name: c.name,
             company: c.company,
             visitCount: visits.length,
-            totalSpent: visits.reduce((s, v) => s + v.amount, 0),
+            totalSpent: sumMoney(visits.map((v) => v.amount)),
             avgTimeBetweenVisits: Math.round(avgGap),
           })
         } else {
@@ -822,7 +826,11 @@ export async function getVehicleReport(params: {
         const total = r.totalAmount > 0 ? r.totalAmount : r.cost
         totalCost += total
 
-        const partsCost = r.partItems.reduce((s, p) => s + p.unitCost * p.quantity, 0)
+        const partsCost = Money.sum(
+          r.partItems.map((p) => Money.fromNumber(p.unitCost).multiply(p.quantity))
+        )
+          .round(2)
+          .toNumber()
         // Labor "cost" here is what was charged to the customer for labor.
         // Net (pre-tax) so monthly breakdowns are consistent across modes.
         const laborCost = r.laborItems.reduce(

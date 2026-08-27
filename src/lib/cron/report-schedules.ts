@@ -219,7 +219,7 @@ async function fetchTechnicians(orgId: string, start: Date, end: Date) {
     avgRevenue: d.jobCount > 0 ? d.totalRevenue / d.jobCount : 0,
     totalLaborHours: d.totalLaborHours, avgHours: d.jobCount > 0 ? d.totalLaborHours / d.jobCount : 0,
   })).sort((a, b) => b.totalRevenue - a.totalRevenue);
-  return { technicians, totalJobs: records.length, totalRevenue: technicians.reduce((s, t) => s + t.totalRevenue, 0) };
+  return { technicians, totalJobs: records.length, totalRevenue: sumMoney(technicians.map((t) => t.totalRevenue)) };
 }
 
 async function fetchParts(orgId: string, start: Date, end: Date) {
@@ -243,7 +243,7 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
     if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber;
   }
   const result = Object.values(byPart).map((d) => ({ ...d, netProfit: d.totalRevenue - d.totalCost })).sort((a, b) => b.usageCount - a.usageCount).slice(0, 20);
-  const totalPartsRevenue = partWithNet.reduce((s, p) => s + p.netTotal, 0);
+  const totalPartsRevenue = sumMoney(partWithNet.map((p) => p.netTotal));
   const totalPartsCost = parts.reduce((s, p) => s + (p.unitCost * p.quantity), 0);
   return { parts: result, totalPartsRevenue, totalPartsCost, totalPartsNetProfit: totalPartsRevenue - totalPartsCost, totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0) };
 }
@@ -296,7 +296,7 @@ async function fetchRetention(orgId: string, start: Date, end: Date) {
       for (let i = 1; i < visits.length; i++) gaps.push((visits[i].date.getTime() - visits[i - 1].date.getTime()) / 86400000);
       const avg = gaps.reduce((s, g) => s + g, 0) / gaps.length;
       allGaps.push(avg);
-      top.push({ id: c.id, name: c.name, company: c.company, visitCount: visits.length, totalSpent: visits.reduce((s, v) => s + v.amount, 0), avgTimeBetweenVisits: Math.round(avg) });
+      top.push({ id: c.id, name: c.name, company: c.company, visitCount: visits.length, totalSpent: sumMoney(visits.map((v) => v.amount)), avgTimeBetweenVisits: Math.round(avg) });
     } else { newC++; }
   }
   top.sort((a, b) => b.visitCount - a.visitCount);

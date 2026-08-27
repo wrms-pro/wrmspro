@@ -1,0 +1,142 @@
+# ADR-010: Monetary representation
+
+- **Status:** Accepted
+- **Date:** 2026-08-27
+- **Supersedes:** nothing
+- **Related:** ADR-001 (multi-tenancy), ADR-002 (modular boundaries) — both pending
+
+## Context
+
+Every monetary column in the schema is `Float` — 59 of them, and not one `Decimal`.
+That includes `ServiceRecord.{subtotal, taxAmount, totalAmount, discountAmount}`,
+`ServicePart.{unitPrice, unitCost, total}`, `ServiceLabor.{rate, total}`, `Payment.amount`,
+`InventoryPart.{unitCost, sellPrice}`, and the `Quote` and `RecurringInvoice` mirrors.
+
+All arithmetic is float arithmetic. Nothing is rounded on the way in; values are stored at full
+double precision and rounded to 2 dp only at render time by `Intl.NumberFormat`. Every assertion
+in the existing `tax.test.ts` uses `toBeCloseTo` rather than `toBe`, which is the symptom.
+
+Measured consequences:
+
+- **Divergence.** Sweeping 3,600 comparisons across realistic subtotals, the twelve tax rates in
+  the supported markets, both tax modes and five discount shapes: 38 values (1.06%) print
+  differently under exact arithmetic. Every one is exactly one cent, and every one in the same
+  direction — float low. Where the true value lands on an exact half-cent (49.95 less a 10%
+  discount is exactly 44.955) float lands just below it and rounds down. Today's behaviour is not
+  a rounding policy anyone chose; it is round-half-down by accident.
+- **Settlement.** A $1,000 job paid in three instalments of 333.33/333.33/333.34 leaves a balance
+  of 1.1e-13 rather than 0, so any `outstanding > 0` check keeps the invoice open forever.
+- **Reconciliation.** Five parts at 19.99 sum to 99.94999999999999, so a stored subtotal never
+  equals the sum of its own lines under `===`.
+
+Two facts shape the decision:
+
+1. **The data is small.** Under ~10k invoices, with a maintenance window available. The data
+   migration is seconds of work; it is not the hard part.
+2. **The type change is the hard part.** Prisma returns `Decimal` objects for `Decimal` columns,
+   not `number`. Changing the columns changes the static type at every read site.
+
+We measured that surface rather than guessing at it:
+
+| | Count |
+|---|---|
+| References to money fields | **3,319** across **124** files |
+| Sites performing *arithmetic* on money | **47** across **18** files |
+| `formatCurrency()` calls (display boundary) | **153** |
+
+The correctness-critical surface is therefore **18 files**, not 124. Almost everything else either
+passes a value through unchanged or hands it to a formatter.
+
+## Decision
+
+**Three layers, with conversion at the boundaries.**
+
+1. **Storage: `DECIMAL(19,4)`.** Scale 4, not 2 — unit prices are genuinely sub-cent (oil priced
+   per millilitre) and four supported currencies are 3 dp (BHD, JOD, KWD, OMR). Nineteen digits
+   leaves fifteen for the integer part, far beyond any workshop invoice.
+
+2. **Computation: a `Money` value type** (`src/lib/money.ts`). A `bigint` count of 1/10,000ths of
+   a currency unit — exactly the precision of the column. Dependency-free, because this is the
+   most correctness-critical module in the system and is reachable from both server and client.
+   Rounding is never implicit: every inexact operation takes an explicit `RoundingMode`.
+
+3. **Display: plain `number`, at the very edge only.** `formatCurrency` keeps taking a `number`.
+   A value converted to `number` is never used for further arithmetic.
+
+Conversion happens at the **data-access boundary** — the same repository layer ADR-002 introduces
+for tenant scoping. Prisma `Decimal` becomes `Money` for the compute paths and `number` for
+display DTOs. The two Phase-1 goals converge on one abstraction rather than two.
+
+**Rounding policy: half-up** (ties away from zero), per the product decision. This is the
+invoicing convention and what `Intl.NumberFormat` already does at render time. It accepts that
+~1% of historical values will display one cent higher than before.
+
+## Alternatives considered
+
+**Big-bang type change.** Convert all 59 columns and fix every resulting type error in one change.
+Rejected: it produces a single unreviewable diff across 124 files touching live financial data,
+with no intermediate state that can be shipped or rolled back.
+
+**Expand/contract with 59 shadow columns and dual-write.** The standard zero-downtime pattern.
+Rejected as speculative complexity for this data size: it exists to avoid locking large tables,
+and with under 10k rows and a maintenance window the in-place `ALTER ... USING value::numeric(19,4)`
+completes in seconds. It would also double the schema's money surface for weeks and add a
+dual-write invariant to maintain in every write path — more risk than it removes here. *This
+reverses the expand/dual-write approach sketched in the Phase 0 plan, which assumed unknown data
+volume; the ~10k figure is what makes the simpler path correct.*
+
+**Integer minor units (cents) instead of scale 4.** Rejected: breaks for 3 dp currencies and for
+sub-cent unit prices, and forces currency-dependent scaling logic into every calculation.
+
+**A decimal library (`decimal.js`, `big.js`).** Rejected as a dependency on the most critical
+path. Prisma already bundles a Decimal implementation, but binding our arithmetic to a
+transitively-owned type couples the domain to the ORM. `Money` converts to and from it at the
+boundary instead.
+
+**Keep floats, round at every step.** Rejected: it does not remove the error, only relocates it,
+and requires every one of the 47 arithmetic sites to remember to round correctly.
+
+## Consequences
+
+**Good**
+
+- Totals, tax and balances become exact; `total - tax` returns the taxable base to the cent.
+- Part-paid invoices settle to exactly zero and can close.
+- Reconciliation can use equality instead of an epsilon.
+- The rounding policy becomes explicit and reviewable rather than emergent.
+- The repository boundary earns its keep immediately, serving both tenant scoping and money
+  conversion.
+
+**Costs and risks**
+
+- ~1% of historical invoice values will display one cent higher. Accepted deliberately; the
+  reconciliation audit reports the exact affected rows before the migration runs.
+- 18 files containing real money arithmetic must be reworked to use `Money`. These are the files
+  that were already wrong.
+- The in-place `ALTER` takes an ACCESS EXCLUSIVE lock and rewrites each table. Fine at this size,
+  in a window; it would need revisiting above roughly a million rows.
+- Two implementations of the totalling rules live in `src/lib/tax.ts` during the transition. This
+  is deliberate and temporary — they sit side by side so they can be diffed, and
+  `__tests__/lib/tax-exactness.test.ts` proves they agree at display precision. The float versions
+  are deleted once the 18 files are converted.
+
+**Verification**
+
+- `scripts/reconcile-money.ts` — read-only audit, run against staging then production before and
+  after. Exits non-zero on pre-existing drift or on any divergence larger than a cent.
+- The CI `database` job applies migrations against a real Postgres, asserts
+  `migrate diff --exit-code` is empty, seeds, and runs the audit.
+- `__tests__/lib/money.test.ts` and `__tests__/lib/tax-exactness.test.ts` — 77 tests covering
+  exactness, rounding modes, exact allocation, and the differential sweep.
+
+## Migration sequence
+
+1. Run the reconciliation audit against production. **Triage any drift before proceeding** —
+   migrating would make a stored total that disagrees with its own lines permanent.
+2. Back up, and rehearse the restore. *(Not yet done — no database available in the current
+   working environment.)*
+3. Convert the 18 arithmetic files to `Money`, one aggregate at a time, each with tests.
+4. Single migration: `ALTER COLUMN ... TYPE DECIMAL(19,4) USING ...::numeric(19,4)` for all 59
+   columns, in one transaction, in a maintenance window.
+5. Re-run the audit. Confirm the changed rows match the pre-migration prediction exactly.
+6. Delete the float implementations from `src/lib/tax.ts`.

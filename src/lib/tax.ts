@@ -1,3 +1,5 @@
+import { Money } from './money'
+
 /**
  * Tax calculation for service records and quotes.
  *
@@ -55,11 +57,98 @@ export function calculateTotals({
  * - Inclusive mode with rate > 0: line totals are gross, divide by (1 + rate/100).
  * - Tax rate of 0: no tax to back out, return as-is.
  */
-export function netLineTotal(
-  lineTotal: number,
-  taxRate: number,
-  taxInclusive: boolean,
-): number {
+export function netLineTotal(lineTotal: number, taxRate: number, taxInclusive: boolean): number {
   if (!taxInclusive || taxRate <= 0) return lineTotal
   return lineTotal / (1 + taxRate / 100)
+}
+
+// ---------------------------------------------------------------------------
+// Exact (Money) implementations.
+//
+// These mirror the float functions above rule for rule. They exist because the
+// float versions accumulate representation error across line items, tax and
+// part-payments -- which is why every assertion against them has to use
+// `toBeCloseTo` rather than `toBe`.
+//
+// During the Float -> Decimal migration both live here side by side, so the
+// rules stay in one file and can be diffed against each other. The float
+// versions retire once every call site has moved over. See
+// __tests__/lib/tax-exactness.test.ts for the differential proof that the two
+// agree on every customer-visible value.
+// ---------------------------------------------------------------------------
+
+/**
+ * The discount rule, stated once.
+ *
+ * This calculation is currently repeated inline at roughly nine call sites --
+ * both editors, both PDFs, both public share views, the checkout route,
+ * addPartToServiceRecord and retotalServiceRecord. They agree today, which is
+ * exactly why it is worth stating once before anything changes it.
+ *
+ * - `percentage`: a proportion of the subtotal.
+ * - `fixed`: a flat amount, capped at the subtotal so a discount can never
+ *   exceed the thing being discounted.
+ * - anything else, including null: no discount.
+ */
+export function calculateDiscountAmountExact({
+  subtotal,
+  discountType,
+  discountValue,
+}: {
+  subtotal: Money
+  discountType: string | null | undefined
+  discountValue: Money
+}): Money {
+  if (discountType === 'percentage') {
+    return subtotal.multiply(discountValue.toString()).divide('100')
+  }
+  if (discountType === 'fixed') {
+    return Money.min(discountValue, subtotal)
+  }
+  return Money.zero()
+}
+
+/**
+ * Exact counterpart of {@link calculateTotals}.
+ *
+ * Same two modes, same formulas, same stored-as-displayed convention. The only
+ * difference is that the arithmetic is exact, so `totalAmount - taxAmount`
+ * returns the taxable base to the cent rather than to within an epsilon.
+ *
+ * `taxRate` stays a plain number: it is a rate rather than an amount, and is
+ * still a Float column. It is converted to exact form before use.
+ */
+export function calculateTotalsExact({
+  subtotal,
+  discountAmount,
+  taxRate,
+  taxInclusive,
+}: {
+  subtotal: Money
+  discountAmount: Money
+  taxRate: number
+  taxInclusive: boolean
+}): { taxAmount: Money; totalAmount: Money } {
+  const base = Money.max(Money.zero(), subtotal.subtract(discountAmount))
+
+  if (taxInclusive) {
+    if (taxRate <= 0) {
+      return { taxAmount: Money.zero(), totalAmount: base }
+    }
+    // net = base / (1 + rate/100), rewritten as base * 100 / (100 + rate) so
+    // there is a single division rather than a division inside an addition.
+    const divisor = Money.fromString('100').add(Money.fromNumber(taxRate))
+    const net = base.multiply('100').divide(divisor.toString())
+    return { taxAmount: base.subtract(net), totalAmount: base }
+  }
+
+  const taxAmount = base.multiply(Money.fromNumber(taxRate).toString()).divide('100')
+  return { taxAmount, totalAmount: base.add(taxAmount) }
+}
+
+/** Exact counterpart of {@link netLineTotal}. */
+export function netLineTotalExact(lineTotal: Money, taxRate: number, taxInclusive: boolean): Money {
+  if (!taxInclusive || taxRate <= 0) return lineTotal
+  const divisor = Money.fromString('100').add(Money.fromNumber(taxRate))
+  return lineTotal.multiply('100').divide(divisor.toString())
 }

@@ -3,7 +3,38 @@
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { netLineTotal } from '@/lib/tax'
+import { netLineTotal, netLineTotalExact } from '@/lib/tax'
+import { Money } from '@/lib/money'
+
+/**
+ * Sum monetary amounts exactly.
+ *
+ * Reports are read-only, but two of these sums drive decisions rather than
+ * decoration: an outstanding balance decides whether an invoice is chased,
+ * and the taxable base is remitted. Float summation leaves a fully-settled
+ * invoice at ~1e-13 instead of 0.
+ *
+ * Quantities and labour hours are deliberately left as plain numbers -- they
+ * are not money, and Money is the wrong type for them.
+ */
+function sumMoney(values: number[]): number {
+  return Money.sum(values.map((v) => Money.fromNumber(v)))
+    .round(2)
+    .toNumber()
+}
+
+/** Sum line totals, netted of tax where the record is tax-inclusive. */
+function sumNetLines(
+  lines: { total: number }[],
+  taxRate: number,
+  taxInclusive: boolean
+): number {
+  return Money.sum(
+    lines.map((l) => netLineTotalExact(Money.fromNumber(l.total), taxRate, taxInclusive))
+  )
+    .round(2)
+    .toNumber()
+}
 
 export async function getRevenueReport(params: { startDate?: string; endDate?: string }) {
   return withAuth(
@@ -62,16 +93,14 @@ export async function getRevenueReport(params: { startDate?: string; endDate?: s
 
       for (const r of records) {
         const total = r.totalAmount > 0 ? r.totalAmount : r.cost
-        const paid = r.manuallyPaid ? total : r.payments.reduce((s, p) => s + p.amount, 0)
-        const partsCost = r.partItems.reduce((s, p) => s + p.unitCost * p.quantity, 0)
-        const partsRevenue = r.partItems.reduce(
-          (s, p) => s + netLineTotal(p.total, r.taxRate, r.taxInclusive),
-          0
+        const paid = r.manuallyPaid ? total : sumMoney(r.payments.map((p) => p.amount))
+        const partsCost = Money.sum(
+          r.partItems.map((p) => Money.fromNumber(p.unitCost).multiply(p.quantity))
         )
-        const laborRevenue = r.laborItems.reduce(
-          (s, l) => s + netLineTotal(l.total, r.taxRate, r.taxInclusive),
-          0
-        )
+          .round(2)
+          .toNumber()
+        const partsRevenue = sumNetLines(r.partItems, r.taxRate, r.taxInclusive)
+        const laborRevenue = sumNetLines(r.laborItems, r.taxRate, r.taxInclusive)
         const _date = r.startDateTime ?? r.serviceDate
         const month = `${_date.getFullYear()}-${String(_date.getMonth() + 1).padStart(2, '0')}`
 
@@ -661,8 +690,11 @@ export async function getPastDueInvoicesReport() {
 
       for (const r of records) {
         const total = r.totalAmount > 0 ? r.totalAmount : r.cost
-        const paid = r.manuallyPaid ? total : r.payments.reduce((s, p) => s + p.amount, 0)
-        const amountDue = total - paid
+        const paid = r.manuallyPaid ? total : sumMoney(r.payments.map((p) => p.amount))
+        // Exact: a fully-paid invoice must land on zero. Summed as floats it
+        // can leave a residue of ~1e-13, which is > 0, so the invoice never
+        // leaves the aging report.
+        const amountDue = Money.fromNumber(total).subtract(Money.fromNumber(paid)).toNumber()
 
         if (amountDue <= 0) continue
 
@@ -922,7 +954,10 @@ export async function getTaxReport(params: { startDate?: string; endDate?: strin
         // The taxable base = total - tax. This is the net amount on which tax
         // was calculated, and it works in BOTH inclusive and exclusive modes
         // (and accounts for any discount applied).
-        const taxableBase = Math.max(0, r.totalAmount - r.taxAmount)
+        const taxableBase = Money.max(
+          Money.zero(),
+          Money.fromNumber(r.totalAmount).subtract(Money.fromNumber(r.taxAmount))
+        ).toNumber()
 
         if (!monthly[month]) monthly[month] = { taxCollected: 0, invoiceCount: 0, taxableAmount: 0 }
         monthly[month].taxCollected += r.taxAmount

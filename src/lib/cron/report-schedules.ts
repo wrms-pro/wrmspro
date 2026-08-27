@@ -6,7 +6,28 @@ import React from "react";
 import { sendOrgMail, getOrgFromAddress } from "@/lib/email";
 import { ReportPDF } from "@/features/reports/Components/ReportPDF";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
-import { netLineTotal } from "@/lib/tax";
+import { netLineTotal, netLineTotalExact } from "@/lib/tax";
+import { Money } from "@/lib/money";
+
+/** Sum monetary amounts exactly. See the note in reports/Actions/reportActions.ts. */
+function sumMoney(values: number[]): number {
+  return Money.sum(values.map((v) => Money.fromNumber(v)))
+    .round(2)
+    .toNumber();
+}
+
+/** Sum line totals, netted of tax where the record is tax-inclusive. */
+function sumNetLines(
+  lines: { total: number }[],
+  taxRate: number,
+  taxInclusive: boolean,
+): number {
+  return Money.sum(
+    lines.map((l) => netLineTotalExact(Money.fromNumber(l.total), taxRate, taxInclusive)),
+  )
+    .round(2)
+    .toNumber();
+}
 
 // --------------- date helpers ---------------
 
@@ -118,17 +139,15 @@ async function fetchRevenue(orgId: string, start: Date, end: Date) {
 
   for (const r of records) {
     const total = r.totalAmount > 0 ? r.totalAmount : r.cost;
-    const paid = r.manuallyPaid ? total : r.payments.reduce((s, p) => s + p.amount, 0);
-    const partsCost = r.partItems.reduce((s, p) => s + (p.unitCost * p.quantity), 0);
+    const paid = r.manuallyPaid ? total : sumMoney(r.payments.map((p) => p.amount));
+    const partsCost = Money.sum(
+      r.partItems.map((p) => Money.fromNumber(p.unitCost).multiply(p.quantity)),
+    )
+      .round(2)
+      .toNumber();
     // Net (pre-tax) parts/labor so profit math works in both tax modes.
-    const partsRevenue = r.partItems.reduce(
-      (s, p) => s + netLineTotal(p.total, r.taxRate, r.taxInclusive),
-      0,
-    );
-    const laborRevenue = r.laborItems.reduce(
-      (s, l) => s + netLineTotal(l.total, r.taxRate, r.taxInclusive),
-      0,
-    );
+    const partsRevenue = sumNetLines(r.partItems, r.taxRate, r.taxInclusive);
+    const laborRevenue = sumNetLines(r.laborItems, r.taxRate, r.taxInclusive);
     const _d = r.startDateTime ?? r.serviceDate;
     const month = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, "0")}`;
 
@@ -303,8 +322,10 @@ async function fetchPastDue(orgId: string) {
   let totalAmountDue = 0, over30 = 0, over60 = 0, over90 = 0;
   for (const r of records) {
     const total = r.totalAmount > 0 ? r.totalAmount : r.cost;
-    const paid = r.manuallyPaid ? total : r.payments.reduce((s, p) => s + p.amount, 0);
-    const amountDue = total - paid;
+    const paid = r.manuallyPaid ? total : sumMoney(r.payments.map((p) => p.amount));
+    // Exact, so a fully-settled invoice reaches zero instead of ~1e-13 and
+    // stops being chased.
+    const amountDue = Money.fromNumber(total).subtract(Money.fromNumber(paid)).toNumber();
     if (amountDue <= 0) continue;
     const dueDate = r.invoiceDueDate!;
     const days = Math.floor((now.getTime() - dueDate.getTime()) / 86400000);

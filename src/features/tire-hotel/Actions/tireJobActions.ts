@@ -6,7 +6,8 @@ import { db } from '@/lib/db'
 import type { Prisma } from '@/generated/prisma/client'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { calculateTotals } from '@/lib/tax'
+import { calculateStoredTotalsExact } from '@/lib/tax'
+import { Money } from '@/lib/money'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
 import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 import { OPEN_SERVICE_STATUSES } from '@/lib/service-record'
@@ -440,17 +441,25 @@ export async function createQuoteFromTireSet(input: unknown) {
 
       const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
       const lineQuantity = data.quantity ?? set.quantity
-      const lineTotal = data.includeTires ? Math.round(unitPrice * lineQuantity * 100) / 100 : 0
+      const lineTotal = data.includeTires
+        ? Money.fromNumber(unitPrice).multiply(lineQuantity).round(2).toNumber()
+        : 0
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(set, data))
-      const laborTotal = labor.reduce((sum, line) => sum + line.total, 0)
-      const subtotal = Math.round((lineTotal + laborTotal) * 100) / 100
-      const { taxAmount, totalAmount } = calculateTotals({
-        subtotal,
-        discountAmount: 0,
+      // Summed as Money so the quote's subtotal is exactly the sum of the
+      // lines created alongside it, not a float that merely rounds to it.
+      const stored = calculateStoredTotalsExact({
+        subtotal: Money.sum([
+          Money.fromNumber(lineTotal),
+          ...labor.map((line) => Money.fromNumber(line.total)),
+        ]),
+        discountAmount: Money.zero(),
         taxRate,
         taxInclusive,
       })
+      const subtotal = stored.subtotal.toNumber()
+      const taxAmount = stored.taxAmount.toNumber()
+      const totalAmount = stored.totalAmount.toNumber()
 
       const quote = await db.quote.create({
         data: {

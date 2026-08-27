@@ -1,5 +1,6 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
+import { Money } from '@/lib/money'
 
 export type TireLineInput = {
   serviceRecordId: string
@@ -50,7 +51,7 @@ export async function addTireLineToRecord(
       unit: line.unit,
       unitPrice: line.unitPrice,
       unitCost: line.unitCost,
-      total: Math.round(line.unitPrice * line.quantity * 100) / 100,
+      total: Money.fromNumber(line.unitPrice).multiply(line.quantity).round(2).toNumber(),
       inventoryPartId: line.inventoryPartId,
     },
   })

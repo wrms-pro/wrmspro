@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { getPaymentProvider, getEnabledProviders } from "@/lib/payment-providers";
 import { rateLimit } from "@/lib/rate-limit";
 import { resolvePortalOrg } from "@/lib/portal-slug";
-import { calculateTotals } from "@/lib/tax";
+import { calculateDiscountAmountExact, calculateStoredTotalsExact } from "@/lib/tax";
+import { Money } from "@/lib/money";
 
 const checkoutSchema = z.object({
   provider: z.enum(["stripe", "vipps", "paypal"]),
@@ -54,30 +55,38 @@ export async function POST(
 
     // Calculate balance due — mirrors invoice-view.tsx so the server's
     // notion of total matches what the customer sees on the share page.
-    const partsSubtotal = record.partItems.reduce((sum, p) => sum + p.total, 0);
-    const laborSubtotal = record.laborItems.reduce((sum, l) => sum + l.total, 0);
-    const computedSubtotal = partsSubtotal + laborSubtotal;
-    const computedDiscount =
-      record.discountType === "percentage"
-        ? computedSubtotal * (record.discountValue / 100)
-        : record.discountType === "fixed"
-          ? Math.min(record.discountValue, computedSubtotal)
-          : 0;
-    const { totalAmount: computedTotal } = calculateTotals({
+    // Exact throughout: this figure caps what the customer's card is charged,
+    // and decides whether a settled invoice is accepted for payment at all. In
+    // floats a fully-paid invoice lands at ~1e-13 rather than 0, which is
+    // greater than zero, so it never reports as paid in full.
+    const computedSubtotal = Money.sum([
+      ...record.partItems.map((p) => Money.fromNumber(p.total)),
+      ...record.laborItems.map((l) => Money.fromNumber(l.total)),
+    ]);
+    const { totalAmount: computedTotalMoney } = calculateStoredTotalsExact({
       subtotal: computedSubtotal,
-      discountAmount: computedDiscount,
+      discountAmount: calculateDiscountAmountExact({
+        subtotal: computedSubtotal,
+        discountType: record.discountType,
+        discountValue: Money.fromNumber(record.discountValue),
+      }),
       taxRate: record.taxRate,
       taxInclusive: record.taxInclusive ?? false,
     });
+    const computedTotal = computedTotalMoney.toNumber();
     const displayTotal =
       record.totalAmount > 0
         ? record.totalAmount
         : computedTotal > 0
           ? computedTotal
           : record.cost;
-    const paidFromPayments = record.payments.reduce((sum, p) => sum + p.amount, 0);
+    const paidFromPayments = Money.sum(record.payments.map((p) => Money.fromNumber(p.amount)))
+      .round(2)
+      .toNumber();
     const totalPaid = record.manuallyPaid ? displayTotal : paidFromPayments;
-    const balanceDue = displayTotal - totalPaid;
+    const balanceDue = Money.fromNumber(displayTotal)
+      .subtract(Money.fromNumber(totalPaid))
+      .toNumber();
 
     if (balanceDue <= 0) {
       return NextResponse.json(

@@ -8,6 +8,7 @@ import { sendServiceRequestAlert } from '@/features/portal/Lib/sendServiceReques
 import { withAuth, type ActionResult } from '@/lib/with-auth'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { Money } from '@/lib/money'
 
 type PortalResult<T = unknown> = {
   success: boolean
@@ -130,8 +131,9 @@ export async function getPortalDashboard() {
 
     const openInvoiceCount = completedInvoices.filter((inv) => {
       if (inv.manuallyPaid) return false
-      const paid = inv.payments.reduce((sum, p) => sum + p.amount, 0)
-      return paid < inv.totalAmount
+      // Exact, so an invoice settled in instalments stops counting as open.
+      const paid = Money.sum(inv.payments.map((p) => Money.fromNumber(p.amount)))
+      return paid.lessThan(Money.fromNumber(inv.totalAmount))
     }).length
 
     const pendingQuoteCount = await db.quote.count({

@@ -1,7 +1,8 @@
 import React from 'react'
 import { Document, Page, Text, View, Image } from '@react-pdf/renderer'
 import { formatDateForPdf, DEFAULT_DATE_FORMAT } from '@/lib/format'
-import { calculateTotals } from '@/lib/tax'
+import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
+import { Money } from '@/lib/money'
 import { createStyles, gray, getFontBold } from './styles'
 import { Header } from './Header'
 import { CustomerSection, VehicleSection, ServiceSection } from './InfoSection'
@@ -93,21 +94,27 @@ export function InvoicePDF({
   const vehicleName = data.vehicle
     ? `${data.vehicle.year} ${data.vehicle.make} ${data.vehicle.model}`
     : ''
-  const partsSubtotal = data.partItems.reduce((sum, p) => sum + p.total, 0)
-  const laborSubtotal = data.laborItems.reduce((sum, l) => sum + l.total, 0)
-  const computedSubtotal = partsSubtotal + laborSubtotal
-  const computedDiscount =
-    data.discountType === 'percentage'
-      ? computedSubtotal * ((data.discountValue || 0) / 100)
-      : data.discountType === 'fixed'
-        ? Math.min(data.discountValue || 0, computedSubtotal)
-        : 0
-  const { totalAmount: computedTotal } = calculateTotals({
-    subtotal: computedSubtotal,
-    discountAmount: computedDiscount,
+  const partsSubtotal = Money.sum(data.partItems.map((p) => Money.fromNumber(p.total)))
+    .round(2)
+    .toNumber()
+  const laborSubtotal = Money.sum(data.laborItems.map((l) => Money.fromNumber(l.total)))
+    .round(2)
+    .toNumber()
+  const computedSubtotalMoney = Money.fromNumber(partsSubtotal).add(
+    Money.fromNumber(laborSubtotal)
+  )
+  const computedSubtotal = computedSubtotalMoney.toNumber()
+  const { totalAmount: computedTotalMoney } = calculateStoredTotalsExact({
+    subtotal: computedSubtotalMoney,
+    discountAmount: calculateDiscountAmountExact({
+      subtotal: computedSubtotalMoney,
+      discountType: data.discountType,
+      discountValue: Money.fromNumber(data.discountValue || 0),
+    }),
     taxRate: data.taxRate,
     taxInclusive: data.taxInclusive ?? false,
   })
+  const computedTotal = computedTotalMoney.toNumber()
   const displayTotal =
     data.totalAmount > 0 ? data.totalAmount : computedTotal > 0 ? computedTotal : data.cost
   const invoiceNum = data.invoiceNumber || `INV-${data.id.slice(-8).toUpperCase()}`

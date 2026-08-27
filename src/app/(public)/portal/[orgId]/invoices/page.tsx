@@ -12,6 +12,7 @@ import {
 import { Download, FileText } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
+import { Money } from '@/lib/money'
 
 export default async function PortalInvoicesPage({
   params,
@@ -34,9 +35,11 @@ export default async function PortalInvoicesPage({
 
   function getPaymentStatus(inv: (typeof invoices)[number]) {
     if (inv.manuallyPaid) return 'paid' as const
-    const paid = inv.payments.reduce((sum, p) => sum + p.amount, 0)
-    if (paid >= inv.totalAmount) return 'paid' as const
-    if (paid > 0) return 'partial' as const
+    // Exact: summed as floats, instalments that settle an invoice can land
+    // fractionally under the total, so a fully paid invoice reads as partial.
+    const paid = Money.sum(inv.payments.map((p) => Money.fromNumber(p.amount)))
+    if (paid.greaterThanOrEqual(Money.fromNumber(inv.totalAmount))) return 'paid' as const
+    if (paid.isPositive()) return 'partial' as const
     return 'unpaid' as const
   }
 

@@ -1,0 +1,121 @@
+import type { InvoiceLayoutConfig } from '@/features/settings/Schema/invoiceLayoutSchema'
+
+export interface TemplateConfig {
+  primaryColor?: string
+  fontFamily?: string
+  showLogo?: boolean
+  showCompanyName?: boolean
+  headerStyle?: string
+  logoSize?: number
+  layoutConfig?: InvoiceLayoutConfig
+}
+
+export interface InvoiceData {
+  id: string
+  title: string
+  description: string | null
+  type: string
+  serviceDate: Date
+  startDateTime?: Date | null
+  invoiceDate?: Date | null
+  invoiceDueDate?: Date | null
+  shopName: string | null
+  techName: string | null
+  technician?: { name: string } | null
+  mileage: number | null
+  diagnosticNotes: string | null
+  invoiceNotes: string | null
+  subtotal: number
+  taxRate: number
+  taxAmount: number
+  taxInclusive?: boolean
+  totalAmount: number
+  cost: number
+  invoiceNumber: string | null
+  discountType?: string | null
+  discountValue?: number
+  discountAmount?: number
+  partItems: {
+    partNumber: string | null
+    name: string
+    quantity: number
+    unit?: string | null
+    unitPrice: number
+    total: number
+  }[]
+  laborItems: {
+    description: string
+    hours: number
+    rate: number
+    total: number
+    pricingType?: string
+  }[]
+  customFields?: Array<{ fieldId: string; label: string; value: string; fieldType: string }>
+  findings?: Array<{ description: string; severity: string; notes: string | null }>
+  warrantyMonths?: number | null
+  warrantyMileage?: number | null
+  warrantyExpiresAt?: Date | string | null
+  warrantyNotes?: string | null
+  customer?: {
+    name: string
+    email: string | null
+    phone: string | null
+    address: string | null
+    company: string | null
+    taxId?: string | null
+  } | null
+  vehicle: {
+    make: string
+    model: string
+    year: number
+    vin: string | null
+    licensePlate: string | null
+    mileage: number
+    customer: {
+      name: string
+      email: string | null
+      phone: string | null
+      address: string | null
+      company: string | null
+      taxId?: string | null
+    } | null
+  } | null
+}
+
+export interface WorkshopInfo {
+  name: string
+  address: string
+  phone: string
+  email: string
+}
+
+export interface InvoiceSettingsProps {
+  bankAccount?: string
+  orgNumber?: string
+  paymentTerms?: string
+  footerNote?: string
+  showBankAccount?: boolean
+  showOrgNumber?: boolean
+  dueDays?: number
+  currencyCode?: string
+  currencyFormat?: 'symbol' | 'code'
+  unitSystem?: string
+  dateFormat?: string
+  timezone?: string
+}
+
+export interface PaymentSummary {
+  totalPaid: number
+  payments: { amount: number; date: string; method: string }[]
+}
+
+export interface ImageAttachment {
+  fileName: string
+  dataUri: string
+  description?: string
+}
+
+export interface OtherAttachment {
+  fileName: string
+  fileType: string
+}

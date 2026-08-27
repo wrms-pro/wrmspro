@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { getCachedSession, getCachedMembership } from './cached-session'
 import { db } from './db'
 import type { PermissionInput } from './permissions'
-import { hasAllPermissions } from './permissions'
+import { resolveAuthorization } from './permissions'
 import { logAudit } from '@/lib/audit'
 import type { AuditEvent } from '@/lib/audit'
 
@@ -76,25 +76,26 @@ export async function withAuth<T>(
       isAdmin: isSuperAdmin || isOwnerOrAdmin || roleIsAdmin,
     }
 
-    // Check permissions if required (super admins bypass all permission checks)
-    if (!isSuperAdmin && options.requiredPermissions && options.requiredPermissions.length > 0) {
-      // Members without a custom role have full access (no restrictions)
-      const hasNoCustomRole = !membership?.roleId
+    // The decision itself lives in resolveAuthorization, where it can be read
+    // and tested. It used to be a chain of negated booleans here, and the
+    // branch that skipped every check was the easiest of them to miss.
+    if (options.requiredPermissions && options.requiredPermissions.length > 0) {
+      const decision = resolveAuthorization(membership, options.requiredPermissions, {
+        isSuperAdmin,
+      })
 
-      if (!isOwnerOrAdmin && !roleIsAdmin && !hasNoCustomRole) {
-        const userPermissions = membership?.customRole?.permissions ?? []
-        if (!hasAllPermissions(userPermissions, options.requiredPermissions)) {
-          // Log failed permission attempt
-          const meta = await getRequestMeta()
-          logAudit(ctx, {
-            action: 'auth.permissionDenied',
-            message: `Permission denied: ${options.requiredPermissions.map((p) => `${p.action}:${p.subject}`).join(', ')}`,
-            metadata: { requiredPermissions: options.requiredPermissions },
-            ip: meta.ip,
-            userAgent: meta.userAgent,
-          }).catch(() => { /* best-effort */ })
-          return { success: false, error: 'Insufficient permissions' }
-        }
+      if (!decision.allowed) {
+        const meta = await getRequestMeta()
+        logAudit(ctx, {
+          action: 'auth.permissionDenied',
+          message: `Permission denied: ${options.requiredPermissions.map((p) => `${p.action}:${p.subject}`).join(', ')}`,
+          metadata: { requiredPermissions: options.requiredPermissions, reason: decision.reason },
+          ip: meta.ip,
+          userAgent: meta.userAgent,
+        }).catch(() => {
+          /* best-effort */
+        })
+        return { success: false, error: 'Insufficient permissions' }
       }
     }
 
@@ -102,19 +103,23 @@ export async function withAuth<T>(
 
     // Post-success audit logging (fire-and-forget, logAudit handles its own errors)
     if (options.audit) {
-      getRequestMeta().then((meta) => {
-        const event =
-          typeof options.audit === 'function'
-            ? (options.audit as AuditBuilder<T>)({ ctx, result: data })
-            : options.audit
-        if (event && event.action) {
-          logAudit(ctx, {
-            ...event,
-            ip: event.ip ?? meta.ip,
-            userAgent: event.userAgent ?? meta.userAgent,
-          })
-        }
-      }).catch(() => { /* best-effort */ })
+      getRequestMeta()
+        .then((meta) => {
+          const event =
+            typeof options.audit === 'function'
+              ? (options.audit as AuditBuilder<T>)({ ctx, result: data })
+              : options.audit
+          if (event && event.action) {
+            logAudit(ctx, {
+              ...event,
+              ip: event.ip ?? meta.ip,
+              userAgent: event.userAgent ?? meta.userAgent,
+            })
+          }
+        })
+        .catch(() => {
+          /* best-effort */
+        })
     }
 
     return { success: true, data }

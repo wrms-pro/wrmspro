@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import { calculateTotals } from '@/lib/tax'
+import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
+import { Money } from '@/lib/money'
 import {
   lineTotal,
   markupFromCostAndPrice,
@@ -115,34 +116,52 @@ export function useServiceFormState({
     [markDirty]
   )
 
-  // Computed totals
-  const partsSubtotal = partItems.reduce((sum, p) => sum + p.total, 0)
-  // Internal-only: what the parts cost the workshop before markup. Shown in
-  // the totals card for the mechanic, never on the PDF or share views.
-  const partsCostSubtotal = partItems.reduce(
-    (sum, p) => sum + (Number(p.unitCost) || 0) * (Number(p.quantity) || 0),
-    0
-  )
-  const laborSubtotal = laborItems.reduce((sum, l) => sum + l.total, 0)
-  const subtotal = partsSubtotal + laborSubtotal
-  const discountAmount =
-    discountType === 'percentage'
-      ? subtotal * (discountValue / 100)
-      : discountType === 'fixed'
-        ? Math.min(discountValue, subtotal)
-        : 0
-  const { taxAmount, totalAmount } = calculateTotals({
-    subtotal,
-    discountAmount,
+  // Computed totals.
+  //
+  // Uses the same exact arithmetic as retotalServiceRecord, so the figure the
+  // user watches while editing is the figure the server stores on save. With
+  // float here and exact on the server they could differ by a cent, which
+  // reads as the total changing when you press save.
+  const partsSubtotalMoney = Money.sum(partItems.map((p) => Money.fromNumber(p.total)))
+  const laborSubtotalMoney = Money.sum(laborItems.map((l) => Money.fromNumber(l.total)))
+  const subtotalMoney = partsSubtotalMoney.add(laborSubtotalMoney)
+  const totals = calculateStoredTotalsExact({
+    subtotal: subtotalMoney,
+    discountAmount: calculateDiscountAmountExact({
+      subtotal: subtotalMoney,
+      discountType,
+      discountValue: Money.fromNumber(discountValue),
+    }),
     taxRate,
     taxInclusive,
   })
 
+  const partsSubtotal = partsSubtotalMoney.round(2).toNumber()
+  // Internal-only: what the parts cost the workshop before markup. Shown in
+  // the totals card for the mechanic, never on the PDF or share views.
+  const partsCostSubtotal = Money.sum(
+    partItems.map((p) =>
+      Money.fromNumber(Number(p.unitCost) || 0).multiply(Number(p.quantity) || 0)
+    )
+  )
+    .round(2)
+    .toNumber()
+  const laborSubtotal = laborSubtotalMoney.round(2).toNumber()
+  const subtotal = totals.subtotal.toNumber()
+  const discountAmount = totals.discountAmount.toNumber()
+  const taxAmount = totals.taxAmount.toNumber()
+  const totalAmount = totals.totalAmount.toNumber()
+
   const [localManuallyPaid, setLocalManuallyPaid] = useState(record.manuallyPaid)
   const displayTotal = totalAmount > 0 ? totalAmount : record.cost
-  const paidFromPayments = record.payments?.reduce((sum, p) => sum + p.amount, 0) || 0
+  const paidFromPayments = Money.sum(
+    (record.payments ?? []).map((p) => Money.fromNumber(p.amount))
+  )
+    .round(2)
+    .toNumber()
   const totalPaid = localManuallyPaid ? displayTotal : paidFromPayments
-  const balanceDue = displayTotal - totalPaid
+  // Exact, so paying an invoice off in instalments actually reaches zero.
+  const balanceDue = Money.fromNumber(displayTotal).subtract(Money.fromNumber(totalPaid)).toNumber()
   const paymentStatus = localManuallyPaid
     ? 'paid'
     : totalPaid === 0

@@ -11,7 +11,8 @@ import {
   convertQuoteToServiceRecord,
 } from '@/features/quotes/Actions/quoteActions'
 import { acknowledgeQuoteResponse } from '@/features/quotes/Actions/quoteResponseActions'
-import { calculateTotals } from '@/lib/tax'
+import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
+import { Money } from '@/lib/money'
 import {
   lineTotal,
   priceFromCostAndMarkup,
@@ -171,19 +172,23 @@ export function useQuoteFormState({
     () => laborItems.reduce((sum, l) => (l.excluded ? sum : sum + l.total), 0),
     [laborItems]
   )
-  const subtotal = partsSubtotal + laborSubtotal
-  const discountAmount =
-    discountType === 'percentage'
-      ? subtotal * (discountValue / 100)
-      : discountType === 'fixed'
-        ? Math.min(discountValue, subtotal)
-        : 0
-  const { taxAmount, totalAmount } = calculateTotals({
-    subtotal,
-    discountAmount,
+  // Same exact arithmetic as retotalQuote, so the live total in the editor
+  // matches the one the server recomputes and stores on save.
+  const subtotalMoney = Money.fromNumber(partsSubtotal).add(Money.fromNumber(laborSubtotal))
+  const totals = calculateStoredTotalsExact({
+    subtotal: subtotalMoney,
+    discountAmount: calculateDiscountAmountExact({
+      subtotal: subtotalMoney,
+      discountType,
+      discountValue: Money.fromNumber(discountValue),
+    }),
     taxRate,
     taxInclusive,
   })
+  const subtotal = totals.subtotal.toNumber()
+  const discountAmount = totals.discountAmount.toNumber()
+  const taxAmount = totals.taxAmount.toNumber()
+  const totalAmount = totals.totalAmount.toNumber()
 
   // Same linked pricing model as work order parts:
   //   unitPrice = unitCost × (1 + markupPercent / 100)

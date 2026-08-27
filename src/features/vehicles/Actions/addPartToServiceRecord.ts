@@ -5,8 +5,8 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
-import { calculateTotals } from '@/lib/tax'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
+import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 
 export async function addPartToServiceRecord(input: {
   serviceRecordId: string
@@ -54,36 +54,10 @@ export async function addPartToServiceRecord(input: {
           },
         })
 
-        // Recalculate totals
-        const [partsAgg, laborAgg] = await Promise.all([
-          tx.servicePart.aggregate({
-            where: { serviceRecordId: record.id },
-            _sum: { total: true },
-          }),
-          tx.serviceLabor.aggregate({
-            where: { serviceRecordId: record.id },
-            _sum: { total: true },
-          }),
-        ])
-
-        const subtotal = (partsAgg._sum.total || 0) + (laborAgg._sum.total || 0)
-        const discountAmount =
-          record.discountType === 'percentage'
-            ? subtotal * ((record.discountValue ?? 0) / 100)
-            : record.discountType === 'fixed'
-              ? Math.min(record.discountValue ?? 0, subtotal)
-              : 0
-        const { taxAmount, totalAmount } = calculateTotals({
-          subtotal,
-          discountAmount,
-          taxRate: record.taxRate,
-          taxInclusive: record.taxInclusive,
-        })
-
-        await tx.serviceRecord.update({
-          where: { id: record.id },
-          data: { subtotal, taxAmount, totalAmount },
-        })
+        // Recalculate totals. This was a verbatim copy of retotalServiceRecord;
+        // calling it instead keeps one definition of how a record totals, and
+        // picks up exact arithmetic and the discountAmount write for free.
+        await retotalServiceRecord(record.id, tx)
 
         // Deduct inventory stock for the newly added line (delta from empty).
         await reconcileInventoryForParts(

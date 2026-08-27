@@ -1,10 +1,10 @@
 /**
  * Tests for addPartToServiceRecord — recalculates totals after adding a part.
  *
- * Critical behaviour: must call calculateTotals() with the record's stored
+ * Critical behaviour: totals must be recalculated with the record's stored
  * taxInclusive flag so inclusive records aren't broken when the user adds a
- * part. The math is locked in src/__tests__/lib/tax.test.ts; these tests prove
- * the wiring is correct.
+ * part. Totalling is delegated to retotalServiceRecord; the math is locked in
+ * tax.test.ts and tax-exactness.test.ts. These tests prove the wiring.
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -20,9 +20,9 @@ vi.mock('@/lib/db', () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db: any = {
     user: { findUnique: vi.fn() },
-    serviceRecord: { findFirst: vi.fn(), update: vi.fn() },
-    servicePart: { create: vi.fn(), aggregate: vi.fn() },
-    serviceLabor: { aggregate: vi.fn() },
+    serviceRecord: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
+    servicePart: { create: vi.fn(), findMany: vi.fn() },
+    serviceLabor: { findMany: vi.fn() },
     inventoryPart: { update: vi.fn(), updateMany: vi.fn() },
   }
   // Run the transaction callback against the same mock db (tx === db).
@@ -41,6 +41,21 @@ const ORG = 'org-1'
 const USER_ID = 'user-1'
 const RECORD_ID = 'sr-1'
 const VEHICLE_ID = 'veh-1'
+
+function setRecord(rec: any) {
+  vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(rec)
+  // retotalServiceRecord re-reads the record inside the transaction.
+  vi.mocked(db.serviceRecord.findUnique).mockResolvedValue(rec)
+}
+
+function setLines(partTotals: number[], laborTotals: number[]) {
+  vi.mocked(db.servicePart.findMany).mockResolvedValue(
+    partTotals.map((total) => ({ total })) as any
+  )
+  vi.mocked(db.serviceLabor.findMany).mockResolvedValue(
+    laborTotals.map((total) => ({ total })) as any
+  )
+}
 
 function setupAuth() {
   mockSession.mockResolvedValue({ user: { id: USER_ID, email: 'user@example.com' } } as any)
@@ -64,7 +79,7 @@ beforeEach(() => {
 describe('addPartToServiceRecord — totals recalculation', () => {
   it('calculates exclusive totals correctly when adding a part to an exclusive record', async () => {
     setupAuth()
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+    setRecord({
       id: RECORD_ID,
       vehicleId: VEHICLE_ID,
       subtotal: 100,
@@ -75,8 +90,7 @@ describe('addPartToServiceRecord — totals recalculation', () => {
     } as any)
     vi.mocked(db.servicePart.create).mockResolvedValue({ id: 'part-1' } as any)
     // After the new part is added, parts agg = 200, labor agg = 0
-    vi.mocked(db.servicePart.aggregate).mockResolvedValue({ _sum: { total: 200 } } as any)
-    vi.mocked(db.serviceLabor.aggregate).mockResolvedValue({ _sum: { total: 0 } } as any)
+    setLines([200], [0])
 
     await addPartToServiceRecord({
       serviceRecordId: RECORD_ID,
@@ -101,7 +115,7 @@ describe('addPartToServiceRecord — totals recalculation', () => {
 
   it('calculates inclusive totals correctly when adding a part to an inclusive record', async () => {
     setupAuth()
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+    setRecord({
       id: RECORD_ID,
       vehicleId: VEHICLE_ID,
       subtotal: 125,
@@ -112,8 +126,7 @@ describe('addPartToServiceRecord — totals recalculation', () => {
     } as any)
     vi.mocked(db.servicePart.create).mockResolvedValue({ id: 'part-2' } as any)
     // After adding a 125 (gross) part, parts agg = 250
-    vi.mocked(db.servicePart.aggregate).mockResolvedValue({ _sum: { total: 250 } } as any)
-    vi.mocked(db.serviceLabor.aggregate).mockResolvedValue({ _sum: { total: 0 } } as any)
+    setLines([250], [0])
 
     await addPartToServiceRecord({
       serviceRecordId: RECORD_ID,
@@ -133,7 +146,7 @@ describe('addPartToServiceRecord — totals recalculation', () => {
 
   it('respects a fixed discount when recalculating in inclusive mode', async () => {
     setupAuth()
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+    setRecord({
       id: RECORD_ID,
       vehicleId: VEHICLE_ID,
       subtotal: 0,
@@ -144,8 +157,7 @@ describe('addPartToServiceRecord — totals recalculation', () => {
     } as any)
     vi.mocked(db.servicePart.create).mockResolvedValue({ id: 'part-3' } as any)
     // After adding, parts agg = 110 (gross), labor = 0
-    vi.mocked(db.servicePart.aggregate).mockResolvedValue({ _sum: { total: 110 } } as any)
-    vi.mocked(db.serviceLabor.aggregate).mockResolvedValue({ _sum: { total: 0 } } as any)
+    setLines([110], [0])
 
     await addPartToServiceRecord({
       serviceRecordId: RECORD_ID,
@@ -165,7 +177,7 @@ describe('addPartToServiceRecord — totals recalculation', () => {
 
   it('snapshots the unit of measure onto the created line', async () => {
     setupAuth()
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+    setRecord({
       id: RECORD_ID,
       vehicleId: VEHICLE_ID,
       subtotal: 0,
@@ -175,8 +187,7 @@ describe('addPartToServiceRecord — totals recalculation', () => {
       discountValue: 0,
     } as any)
     vi.mocked(db.servicePart.create).mockResolvedValue({ id: 'part-1' } as any)
-    vi.mocked(db.servicePart.aggregate).mockResolvedValue({ _sum: { total: 23 } } as any)
-    vi.mocked(db.serviceLabor.aggregate).mockResolvedValue({ _sum: { total: 0 } } as any)
+    setLines([23], [0])
 
     await addPartToServiceRecord({
       serviceRecordId: RECORD_ID,
@@ -197,7 +208,7 @@ describe('addPartToServiceRecord — totals recalculation', () => {
 
   it('rejects when the service record does not belong to the org', async () => {
     setupAuth()
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(null)
+    setRecord(null)
 
     const result = await addPartToServiceRecord({
       serviceRecordId: 'other-record',

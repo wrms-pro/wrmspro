@@ -1,6 +1,7 @@
-import { db } from '@/lib/db'
 import type { Prisma } from '@/generated/prisma/client'
-import { calculateTotals } from '@/lib/tax'
+import { db } from '@/lib/db'
+import { Money } from '@/lib/money'
+import { calculateDiscountAmountExact, calculateTotalsExact } from '@/lib/tax'
 
 /**
  * Re-totals a service record from its line items.
@@ -9,9 +10,21 @@ import { calculateTotals } from '@/lib/tax'
  * that adds a line from outside has to do the same, or the record shows a
  * total that does not match what is printed on it.
  *
- * Uses calculateTotals and the same discount rules as the editor rather than
- * its own arithmetic, so a storage line, a prep line and a parts line cannot
- * disagree about what inclusive tax means.
+ * Uses the shared totalling and discount rules rather than its own arithmetic,
+ * so a storage line, a prep line and a parts line cannot disagree about what
+ * inclusive tax means.
+ *
+ * Arithmetic is exact (see ADR-010). Two consequences worth knowing:
+ *
+ *   - Line totals are summed with Money rather than with Prisma's `_sum`.
+ *     The columns are still `double precision`, so aggregating in the database
+ *     sums them as floats; pulling the line totals back and summing them
+ *     exactly is the only way to get a subtotal that equals its own lines
+ *     while the schema is mid-migration. Job line counts are small, so the
+ *     extra rows are cheap.
+ *   - Where the true value lands on a half-cent, the stored total can now
+ *     differ by one cent from what the float path produced. That is the
+ *     accepted rounding policy, not a regression.
  */
 export async function retotalServiceRecord(
   serviceRecordId: string,
@@ -24,19 +37,18 @@ export async function retotalServiceRecord(
   if (!record) return
 
   const [parts, labor] = await Promise.all([
-    tx.servicePart.aggregate({ where: { serviceRecordId }, _sum: { total: true } }),
-    tx.serviceLabor.aggregate({ where: { serviceRecordId }, _sum: { total: true } }),
+    tx.servicePart.findMany({ where: { serviceRecordId }, select: { total: true } }),
+    tx.serviceLabor.findMany({ where: { serviceRecordId }, select: { total: true } }),
   ])
 
-  const subtotal = (parts._sum.total || 0) + (labor._sum.total || 0)
-  const discountAmount =
-    record.discountType === 'percentage'
-      ? subtotal * ((record.discountValue ?? 0) / 100)
-      : record.discountType === 'fixed'
-        ? Math.min(record.discountValue ?? 0, subtotal)
-        : 0
+  const subtotal = Money.sum([...parts, ...labor].map((line) => Money.fromNumber(line.total)))
+  const discountAmount = calculateDiscountAmountExact({
+    subtotal,
+    discountType: record.discountType,
+    discountValue: Money.fromNumber(record.discountValue ?? 0),
+  })
 
-  const { taxAmount, totalAmount } = calculateTotals({
+  const { taxAmount, totalAmount } = calculateTotalsExact({
     subtotal,
     discountAmount,
     taxRate: record.taxRate,
@@ -45,6 +57,15 @@ export async function retotalServiceRecord(
 
   await tx.serviceRecord.update({
     where: { id: serviceRecordId },
-    data: { subtotal, taxAmount, totalAmount },
+    data: {
+      subtotal: subtotal.toNumber(),
+      // Previously omitted, which left a percentage discount's stored amount
+      // pinned to whatever the subtotal was when it was last set, while
+      // subtotal/tax/total moved on without it. The stored discount then
+      // disagreed with the totals derived from it.
+      discountAmount: discountAmount.toNumber(),
+      taxAmount: taxAmount.toNumber(),
+      totalAmount: totalAmount.toNumber(),
+    },
   })
 }

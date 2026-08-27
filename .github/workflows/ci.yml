@@ -20,7 +20,11 @@ jobs:
 
       - run: npm run lint
 
+      # Must precede typecheck and tests: both resolve types from the
+      # generated client under src/generated/prisma, which is gitignored.
       - run: npx prisma generate
+
+      - run: npm run typecheck
 
       - run: npm test
 

@@ -29,3 +29,67 @@ jobs:
       - run: npm test
 
       - run: npm run build
+
+  # Everything above runs against mocks -- including the multitenancy suite,
+  # which asserts that organizationId reaches the where clause but cannot
+  # observe whether the database honours it. This job is the first thing in
+  # the repo to exercise a real Postgres, and it is what makes the financial
+  # migration verifiable rather than merely reviewed.
+  database:
+    name: Migrations & Reconciliation
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: torqvoice
+          POSTGRES_PASSWORD: torqvoice
+          POSTGRES_DB: torqvoice_ci
+        ports:
+          - 5432:5432
+        # Without this the first migration can race the server's startup.
+        options: >-
+          --health-cmd "pg_isready -U torqvoice"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://torqvoice:torqvoice@localhost:5432/torqvoice_ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx prisma generate
+
+      # `migrate deploy` applies committed migrations only and never generates
+      # or resets. If a schema change lands without its migration, this fails
+      # here rather than in production.
+      - name: Apply migrations
+        run: npx prisma migrate deploy
+
+      # Proves the committed migrations reproduce the committed schema. A
+      # non-empty diff means schema.prisma and prisma/migrations disagree.
+      - name: Verify migrations match the schema
+        run: |
+          npx prisma migrate diff \
+            --from-database-url "$DATABASE_URL" \
+            --to-schema-datamodel prisma/schema.prisma \
+            --exit-code && echo "schema and migrations agree"
+
+      - name: Seed representative data
+        run: npm run seed:demo
+
+      # Read-only. Exits non-zero on pre-existing drift or on any divergence
+      # larger than a cent -- either of which means the Float -> Decimal
+      # migration is not safe to run yet.
+      - name: Money reconciliation audit
+        run: npm run reconcile:money

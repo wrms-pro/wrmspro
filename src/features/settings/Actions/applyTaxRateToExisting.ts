@@ -5,7 +5,45 @@ import { withAuth } from "@/lib/with-auth";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 import { SETTING_KEYS } from "../Schema/settingsSchema";
-import { calculateTotals } from "@/lib/tax";
+import { calculateStoredTotalsExact } from "@/lib/tax";
+import { Money } from "@/lib/money";
+import { retotalServiceRecord } from "@/features/vehicles/Lib/retotalServiceRecord";
+import { retotalQuote } from "@/features/quotes/Lib/retotalQuote";
+
+/**
+ * Bulk tax conversions touch every matching record for the organisation and
+ * must be all-or-nothing, so they cannot be chunked into separate
+ * transactions. 120s is generous for the ~10k-record scale this is designed
+ * for; beyond that these operations need a background job rather than a
+ * longer timeout.
+ */
+const BULK_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 120_000 };
+
+/**
+ * Net -> gross: multiply by (1 + rate/100), exactly, at currency precision.
+ *
+ * Written as `value * (100 + rate) / 100` so there is one division rather than
+ * a division nested inside an addition, and rounded to 2 dp because these are
+ * stored, customer-visible line prices.
+ */
+function grossUp(value: number, taxRate: number): number {
+  const multiplier = Money.fromString("100").add(Money.fromNumber(taxRate));
+  return Money.fromNumber(value)
+    .multiply(multiplier.toString())
+    .divide("100")
+    .round(2)
+    .toNumber();
+}
+
+/** Gross -> net: the inverse of {@link grossUp}. */
+function netDown(value: number, taxRate: number): number {
+  const divisor = Money.fromString("100").add(Money.fromNumber(taxRate));
+  return Money.fromNumber(value)
+    .multiply("100")
+    .divide(divisor.toString())
+    .round(2)
+    .toNumber();
+}
 
 /**
  * Apply the current default tax rate from settings to existing ServiceRecords
@@ -69,11 +107,17 @@ export async function applyTaxRateToExisting() {
       let serviceRecordsUpdated = 0;
       let quotesUpdated = 0;
 
+      // These rewrite every matching record in one transaction, and each
+      // record now costs a re-total (a read of the record, both line tables,
+      // and one write) rather than a single update. Prisma's default
+      // interactive-transaction timeout is 5s, which a few hundred records
+      // will exceed. Raised explicitly so the limit is a stated decision
+      // rather than a surprise, and so a partial rewrite can never commit.
       await db.$transaction(async (tx) => {
         for (const r of serviceRecords) {
-          const { taxAmount, totalAmount } = calculateTotals({
-            subtotal: r.subtotal,
-            discountAmount: r.discountAmount,
+          const { taxAmount, totalAmount } = calculateStoredTotalsExact({
+            subtotal: Money.fromNumber(r.subtotal),
+            discountAmount: Money.fromNumber(r.discountAmount),
             taxRate: defaultTaxRate,
             taxInclusive: r.taxInclusive,
           });
@@ -81,17 +125,17 @@ export async function applyTaxRateToExisting() {
             where: { id: r.id },
             data: {
               taxRate: defaultTaxRate,
-              taxAmount,
-              totalAmount,
+              taxAmount: taxAmount.toNumber(),
+              totalAmount: totalAmount.toNumber(),
             },
           });
           serviceRecordsUpdated++;
         }
 
         for (const q of quotes) {
-          const { taxAmount, totalAmount } = calculateTotals({
-            subtotal: q.subtotal,
-            discountAmount: q.discountAmount,
+          const { taxAmount, totalAmount } = calculateStoredTotalsExact({
+            subtotal: Money.fromNumber(q.subtotal),
+            discountAmount: Money.fromNumber(q.discountAmount),
             taxRate: defaultTaxRate,
             taxInclusive: q.taxInclusive,
           });
@@ -99,13 +143,13 @@ export async function applyTaxRateToExisting() {
             where: { id: q.id },
             data: {
               taxRate: defaultTaxRate,
-              taxAmount,
-              totalAmount,
+              taxAmount: taxAmount.toNumber(),
+              totalAmount: totalAmount.toNumber(),
             },
           });
           quotesUpdated++;
         }
-      });
+      }, BULK_TRANSACTION_OPTIONS);
 
       revalidatePath("/work-orders");
       revalidatePath("/quotes");
@@ -213,15 +257,21 @@ export async function getExclusiveBackfillCounts() {
  *
  * Behaviour: scale every line item price upward by `(1 + taxRate / 100)` so
  * the gross customer-facing total stays IDENTICAL after the conversion. The
- * record's `taxInclusive` flag is set to true; `taxAmount` and `totalAmount`
- * are recomputed via the helper (and should match what was stored before).
+ * record's `taxInclusive` flag is set to true, then every total is
+ * re-derived from the scaled lines (and should match what was stored before).
  *
  * - Records with `taxInclusive = true` are skipped.
  * - Records with `taxRate = 0` are flag-flipped only (no math needed).
  * - Percentage discounts keep their percent value; the resulting
  *   `discountAmount` scales naturally with the bigger subtotal.
- * - Fixed discounts have their `discountValue` AND `discountAmount` scaled,
- *   so the customer still gets the same effective discount.
+ * - Fixed discounts have their `discountValue` scaled, so the customer still
+ *   gets the same effective discount.
+ *
+ * Totals are re-derived from the scaled lines by retotalServiceRecord /
+ * retotalQuote. The previous version scaled the stored subtotal and
+ * discountAmount in parallel with the line items, so two independent
+ * calculations had to agree; any rounding difference left a record's totals
+ * disagreeing with its own lines. Deriving one from the other cannot drift.
  *
  * This is irreversible from a data-shape perspective: the line item prices
  * shown on past invoices will change to display gross prices, even though
@@ -269,94 +319,78 @@ export async function convertRecordsToInclusive() {
       let serviceRecordsUpdated = 0;
       let quotesUpdated = 0;
 
+      // These rewrite every matching record in one transaction, and each
+      // record now costs a re-total (a read of the record, both line tables,
+      // and one write) rather than a single update. Prisma's default
+      // interactive-transaction timeout is 5s, which a few hundred records
+      // will exceed. Raised explicitly so the limit is a stated decision
+      // rather than a surprise, and so a partial rewrite can never commit.
       await db.$transaction(async (tx) => {
         for (const r of serviceRecords) {
-          const factor = 1 + r.taxRate / 100;
-          const newSubtotal = r.subtotal * factor;
-          const newDiscountAmount = r.discountAmount * factor;
           // Fixed discount: scale discountValue too. Percentage: leave it alone.
           const newDiscountValue =
-            r.discountType === "fixed" ? r.discountValue * factor : r.discountValue;
-
-          const { taxAmount, totalAmount } = calculateTotals({
-            subtotal: newSubtotal,
-            discountAmount: newDiscountAmount,
-            taxRate: r.taxRate,
-            taxInclusive: true,
-          });
+            r.discountType === "fixed" ? grossUp(r.discountValue, r.taxRate) : r.discountValue;
 
           if (r.taxRate > 0) {
             for (const p of r.partItems) {
               await tx.servicePart.update({
                 where: { id: p.id },
-                data: { unitPrice: p.unitPrice * factor, total: p.total * factor },
+                data: {
+                  unitPrice: grossUp(p.unitPrice, r.taxRate),
+                  total: grossUp(p.total, r.taxRate),
+                },
               });
             }
             for (const l of r.laborItems) {
               await tx.serviceLabor.update({
                 where: { id: l.id },
-                data: { rate: l.rate * factor, total: l.total * factor },
+                data: { rate: grossUp(l.rate, r.taxRate), total: grossUp(l.total, r.taxRate) },
               });
             }
           }
 
+          // Flip the mode and the scaled fixed discount first, then re-derive
+          // every total from the lines that were just written. Scaling the
+          // stored subtotal in parallel with the lines is what let the two
+          // drift apart; deriving one from the other cannot.
           await tx.serviceRecord.update({
             where: { id: r.id },
-            data: {
-              taxInclusive: true,
-              subtotal: newSubtotal,
-              discountValue: newDiscountValue,
-              discountAmount: newDiscountAmount,
-              taxAmount,
-              totalAmount,
-            },
+            data: { taxInclusive: true, discountValue: newDiscountValue },
           });
+          await retotalServiceRecord(r.id, tx);
           serviceRecordsUpdated++;
         }
 
         for (const q of quotes) {
-          const factor = 1 + q.taxRate / 100;
-          const newSubtotal = q.subtotal * factor;
-          const newDiscountAmount = q.discountAmount * factor;
           const newDiscountValue =
-            q.discountType === "fixed" ? q.discountValue * factor : q.discountValue;
-
-          const { taxAmount, totalAmount } = calculateTotals({
-            subtotal: newSubtotal,
-            discountAmount: newDiscountAmount,
-            taxRate: q.taxRate,
-            taxInclusive: true,
-          });
+            q.discountType === "fixed" ? grossUp(q.discountValue, q.taxRate) : q.discountValue;
 
           if (q.taxRate > 0) {
             for (const p of q.partItems) {
               await tx.quotePart.update({
                 where: { id: p.id },
-                data: { unitPrice: p.unitPrice * factor, total: p.total * factor },
+                data: {
+                  unitPrice: grossUp(p.unitPrice, q.taxRate),
+                  total: grossUp(p.total, q.taxRate),
+                },
               });
             }
             for (const l of q.laborItems) {
               await tx.quoteLabor.update({
                 where: { id: l.id },
-                data: { rate: l.rate * factor, total: l.total * factor },
+                data: { rate: grossUp(l.rate, q.taxRate), total: grossUp(l.total, q.taxRate) },
               });
             }
           }
 
           await tx.quote.update({
             where: { id: q.id },
-            data: {
-              taxInclusive: true,
-              subtotal: newSubtotal,
-              discountValue: newDiscountValue,
-              discountAmount: newDiscountAmount,
-              taxAmount,
-              totalAmount,
-            },
+            data: { taxInclusive: true, discountValue: newDiscountValue },
           });
+          await retotalQuote(q.id, tx);
           quotesUpdated++;
         }
-      });
+      }, BULK_TRANSACTION_OPTIONS);
 
       revalidatePath("/work-orders");
       revalidatePath("/quotes");
@@ -384,15 +418,21 @@ export async function convertRecordsToInclusive() {
  *
  * Behaviour: scale every line item price downward by `(1 + taxRate / 100)` so
  * the gross customer-facing total stays IDENTICAL after the conversion. The
- * record's `taxInclusive` flag is set to false; `taxAmount` and `totalAmount`
- * are recomputed via the helper.
+ * record's `taxInclusive` flag is set to false, then every total is
+ * re-derived from the scaled lines.
  *
  * - Records with `taxInclusive = false` are skipped.
  * - Records with `taxRate = 0` are flag-flipped only (factor = 1).
  * - Percentage discounts keep their percent value; the resulting
  *   `discountAmount` scales naturally with the smaller subtotal.
- * - Fixed discounts have their `discountValue` AND `discountAmount` scaled,
- *   so the customer still gets the same effective discount.
+ * - Fixed discounts have their `discountValue` scaled, so the customer still
+ *   gets the same effective discount.
+ *
+ * Totals are re-derived from the scaled lines by retotalServiceRecord /
+ * retotalQuote. The previous version scaled the stored subtotal and
+ * discountAmount in parallel with the line items, so two independent
+ * calculations had to agree; any rounding difference left a record's totals
+ * disagreeing with its own lines. Deriving one from the other cannot drift.
  *
  * After conversion the printed line item prices on past invoices appear LOWER
  * because they now show the pre-tax amount. The customer paid the same total.
@@ -437,93 +477,73 @@ export async function convertRecordsToExclusive() {
       let serviceRecordsUpdated = 0;
       let quotesUpdated = 0;
 
+      // These rewrite every matching record in one transaction, and each
+      // record now costs a re-total (a read of the record, both line tables,
+      // and one write) rather than a single update. Prisma's default
+      // interactive-transaction timeout is 5s, which a few hundred records
+      // will exceed. Raised explicitly so the limit is a stated decision
+      // rather than a surprise, and so a partial rewrite can never commit.
       await db.$transaction(async (tx) => {
         for (const r of serviceRecords) {
-          const factor = 1 + r.taxRate / 100;
-          const newSubtotal = r.subtotal / factor;
-          const newDiscountAmount = r.discountAmount / factor;
           const newDiscountValue =
-            r.discountType === "fixed" ? r.discountValue / factor : r.discountValue;
-
-          const { taxAmount, totalAmount } = calculateTotals({
-            subtotal: newSubtotal,
-            discountAmount: newDiscountAmount,
-            taxRate: r.taxRate,
-            taxInclusive: false,
-          });
+            r.discountType === "fixed" ? netDown(r.discountValue, r.taxRate) : r.discountValue;
 
           if (r.taxRate > 0) {
             for (const p of r.partItems) {
               await tx.servicePart.update({
                 where: { id: p.id },
-                data: { unitPrice: p.unitPrice / factor, total: p.total / factor },
+                data: {
+                  unitPrice: netDown(p.unitPrice, r.taxRate),
+                  total: netDown(p.total, r.taxRate),
+                },
               });
             }
             for (const l of r.laborItems) {
               await tx.serviceLabor.update({
                 where: { id: l.id },
-                data: { rate: l.rate / factor, total: l.total / factor },
+                data: { rate: netDown(l.rate, r.taxRate), total: netDown(l.total, r.taxRate) },
               });
             }
           }
 
           await tx.serviceRecord.update({
             where: { id: r.id },
-            data: {
-              taxInclusive: false,
-              subtotal: newSubtotal,
-              discountValue: newDiscountValue,
-              discountAmount: newDiscountAmount,
-              taxAmount,
-              totalAmount,
-            },
+            data: { taxInclusive: false, discountValue: newDiscountValue },
           });
+          await retotalServiceRecord(r.id, tx);
           serviceRecordsUpdated++;
         }
 
         for (const q of quotes) {
-          const factor = 1 + q.taxRate / 100;
-          const newSubtotal = q.subtotal / factor;
-          const newDiscountAmount = q.discountAmount / factor;
           const newDiscountValue =
-            q.discountType === "fixed" ? q.discountValue / factor : q.discountValue;
-
-          const { taxAmount, totalAmount } = calculateTotals({
-            subtotal: newSubtotal,
-            discountAmount: newDiscountAmount,
-            taxRate: q.taxRate,
-            taxInclusive: false,
-          });
+            q.discountType === "fixed" ? netDown(q.discountValue, q.taxRate) : q.discountValue;
 
           if (q.taxRate > 0) {
             for (const p of q.partItems) {
               await tx.quotePart.update({
                 where: { id: p.id },
-                data: { unitPrice: p.unitPrice / factor, total: p.total / factor },
+                data: {
+                  unitPrice: netDown(p.unitPrice, q.taxRate),
+                  total: netDown(p.total, q.taxRate),
+                },
               });
             }
             for (const l of q.laborItems) {
               await tx.quoteLabor.update({
                 where: { id: l.id },
-                data: { rate: l.rate / factor, total: l.total / factor },
+                data: { rate: netDown(l.rate, q.taxRate), total: netDown(l.total, q.taxRate) },
               });
             }
           }
 
           await tx.quote.update({
             where: { id: q.id },
-            data: {
-              taxInclusive: false,
-              subtotal: newSubtotal,
-              discountValue: newDiscountValue,
-              discountAmount: newDiscountAmount,
-              taxAmount,
-              totalAmount,
-            },
+            data: { taxInclusive: false, discountValue: newDiscountValue },
           });
+          await retotalQuote(q.id, tx);
           quotesUpdated++;
         }
-      });
+      }, BULK_TRANSACTION_OPTIONS);
 
       revalidatePath("/work-orders");
       revalidatePath("/quotes");

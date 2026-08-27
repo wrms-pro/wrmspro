@@ -1,5 +1,10 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
+import {
+  baseSecurityHeaders,
+  contentSecurityPolicy,
+  cspHeaderKey,
+} from './src/lib/security-headers'
 
 const withNextIntl = createNextIntlPlugin()
 
@@ -13,15 +18,34 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: '2gb',
   },
   async headers() {
+    const isProduction = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https://') ?? false
+
     return [
+      {
+        // Everything. Until now these were set on one share route only, so the
+        // authenticated app, the customer portal and every other share link
+        // were served with no security headers at all.
+        source: '/:path*',
+        headers: baseSecurityHeaders({ isProduction }),
+      },
+      {
+        // The content policy is scoped away from /api: the file-serving routes
+        // send their own, far stricter, sandboxing CSP per response, and two
+        // policies on one response is needless confusion.
+        source: '/((?!api/).*)',
+        headers: [
+          {
+            key: cspHeaderKey(process.env.CSP_ENFORCE === 'true'),
+            value: contentSecurityPolicy({ posthogHost: process.env.POSTHOG_HOST }),
+          },
+        ],
+      },
       {
         source: '/share/status-report/:path*',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' },
-          { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'no-referrer' },
           { key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate, private' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
         ],
       },
     ]

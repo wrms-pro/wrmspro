@@ -26,6 +26,12 @@ jobs:
 
       - run: npm run typecheck
 
+      # Multi-tenancy here is enforced by convention, not by the type system.
+      # This is the check that makes the convention hold: it fails the build on
+      # any query against a tenant-owned model that carries no organizationId
+      # filter and sits behind no ownership check.
+      - run: npm run check:tenancy
+
       - run: npm test
 
       - run: npm run build

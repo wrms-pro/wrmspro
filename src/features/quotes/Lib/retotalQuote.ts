@@ -28,9 +28,16 @@ import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/
  * Returns the updated row so callers can hand back totals the server actually
  * stored, rather than the pre-retotal object they created a moment earlier.
  */
-export async function retotalQuote(quoteId: string, tx: Prisma.TransactionClient | typeof db = db) {
-  const quote = await tx.quote.findUnique({
-    where: { id: quoteId },
+export async function retotalQuote(
+  quoteId: string,
+  organizationId: string,
+  tx: Prisma.TransactionClient | typeof db = db
+) {
+  // Scoped here rather than trusting the caller, for the same reason as
+  // retotalServiceRecord: a shared helper that writes money by id must be safe
+  // on its own terms.
+  const quote = await tx.quote.findFirst({
+    where: { id: quoteId, organizationId },
     select: { discountType: true, discountValue: true, taxRate: true, taxInclusive: true },
   })
   if (!quote) return null

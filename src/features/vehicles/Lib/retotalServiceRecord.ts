@@ -28,10 +28,15 @@ import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/
  */
 export async function retotalServiceRecord(
   serviceRecordId: string,
+  organizationId: string,
   tx: Prisma.TransactionClient | typeof db = db
 ): Promise<void> {
-  const record = await tx.serviceRecord.findUnique({
-    where: { id: serviceRecordId },
+  // Scoped here rather than trusting the caller. This is a shared helper that
+  // writes money by id, so it has to be safe on its own terms -- a future
+  // caller passing an id it has not checked must not be able to re-total
+  // another workshop's invoice.
+  const record = await tx.serviceRecord.findFirst({
+    where: { id: serviceRecordId, organizationId },
     select: { discountType: true, discountValue: true, taxRate: true, taxInclusive: true },
   })
   if (!record) return

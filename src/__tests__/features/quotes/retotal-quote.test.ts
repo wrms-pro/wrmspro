@@ -21,6 +21,8 @@ type QuoteFields = {
 
 type Line = { total: number; excluded?: boolean }
 
+const ORG = 'org-1'
+
 /** Minimal transaction double: the two reads and the one write. */
 function makeTx(quote: QuoteFields, parts: Line[], labor: Line[]) {
   const update = vi.fn().mockImplementation(async (args: unknown) => args)
@@ -28,7 +30,9 @@ function makeTx(quote: QuoteFields, parts: Line[], labor: Line[]) {
     update,
     tx: {
       quote: {
-        findUnique: vi.fn().mockResolvedValue({
+        // retotalQuote scopes its own read, so it uses findFirst with
+        // organizationId rather than findUnique by id.
+        findFirst: vi.fn().mockResolvedValue({
           discountType: quote.discountType ?? null,
           discountValue: quote.discountValue ?? 0,
           taxRate: quote.taxRate ?? 0,
@@ -48,7 +52,7 @@ function makeTx(quote: QuoteFields, parts: Line[], labor: Line[]) {
 
 async function totalsFor(quote: QuoteFields, parts: Line[], labor: Line[] = []) {
   const { update, tx } = makeTx(quote, parts, labor)
-  await retotalQuote('q-1', tx)
+  await retotalQuote('q-1', ORG, tx)
   return update.mock.calls[0][0].data as Record<string, number>
 }
 
@@ -127,11 +131,11 @@ describe('retotalQuote', () => {
   it('does nothing when the quote is gone', async () => {
     const update = vi.fn()
     const tx = {
-      quote: { findUnique: vi.fn().mockResolvedValue(null), update },
+      quote: { findFirst: vi.fn().mockResolvedValue(null), update },
       quotePart: { findMany: vi.fn() },
       quoteLabor: { findMany: vi.fn() },
     } as any
-    await expect(retotalQuote('missing', tx)).resolves.toBeNull()
+    await expect(retotalQuote('missing', ORG, tx)).resolves.toBeNull()
     expect(update).not.toHaveBeenCalled()
   })
 })

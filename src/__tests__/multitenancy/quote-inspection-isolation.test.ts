@@ -206,8 +206,8 @@ describe('updateQuote — cross-org isolation', () => {
       fn({
         quote: {
           update: vi.fn().mockResolvedValue(updatedQuote),
-          // retotalQuote re-reads the quote to recompute totals server-side.
-          findUnique: vi.fn().mockResolvedValue({
+          // retotalQuote re-reads the quote, scoped by organizationId.
+          findFirst: vi.fn().mockResolvedValue({
             discountType: null,
             discountValue: 0,
             taxRate: 0,

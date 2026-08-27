@@ -46,7 +46,7 @@ const mockMembership = vi.mocked(getCachedMembership)
  */
 function retotalReads() {
   return {
-    findUnique: vi.fn().mockResolvedValue({
+    findFirst: vi.fn().mockResolvedValue({
       discountType: null,
       discountValue: 0,
       taxRate: 0,

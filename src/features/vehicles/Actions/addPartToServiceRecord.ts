@@ -57,7 +57,7 @@ export async function addPartToServiceRecord(input: {
         // Recalculate totals. This was a verbatim copy of retotalServiceRecord;
         // calling it instead keeps one definition of how a record totals, and
         // picks up exact arithmetic and the discountAmount write for free.
-        await retotalServiceRecord(record.id, tx)
+        await retotalServiceRecord(record.id, organizationId, tx)
 
         // Deduct inventory stock for the newly added line (delta from empty).
         await reconcileInventoryForParts(

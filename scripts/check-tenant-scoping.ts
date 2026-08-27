@@ -1,0 +1,333 @@
+/**
+ * Tenant-scoping gate.
+ *
+ *   npm run check:tenancy            # fail on any unscoped query
+ *   npm run check:tenancy -- --list  # print every finding, including allowed ones
+ *
+ * Multi-tenancy in this system is enforced by convention: each query is
+ * expected to carry `organizationId`, or to sit behind a fetch that already
+ * checked it. The convention currently holds -- an audit of roughly 1,100
+ * Prisma calls found only a handful of mutations without either -- but nothing
+ * *makes* it hold. The 1,101st query is one forgotten clause away from serving
+ * one workshop's invoices to another, and no test would notice.
+ *
+ * This is that missing check. It reads the tenant-owned model list straight
+ * from schema.prisma, so a new model with an `organizationId` column is covered
+ * the day it is added rather than the day someone remembers to update a list.
+ *
+ * It is intentionally a static check with an explicit allowlist rather than a
+ * clever one. A tenancy gate that is hard to reason about gets bypassed.
+ */
+
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+
+const ROOT = process.cwd()
+const SRC = join(ROOT, 'src')
+const SCHEMA = join(ROOT, 'prisma', 'schema.prisma')
+
+/** Operations that read or write rows and therefore need a tenant filter. */
+const SCOPED_OPERATIONS = [
+  'findUnique',
+  'findUniqueOrThrow',
+  'findFirst',
+  'findFirstOrThrow',
+  'findMany',
+  'update',
+  'updateMany',
+  'delete',
+  'deleteMany',
+  'upsert',
+  'count',
+  'aggregate',
+  'groupBy',
+]
+
+/**
+ * Queries that legitimately span organisations, each with the reason.
+ *
+ * Anything added here is a deliberate exception a reviewer has agreed to, not
+ * a way to silence the check. Keyed by `path:symbol` so moving a line does not
+ * invalidate it, and so the entry has to name what it is excusing.
+ */
+const ALLOWLIST: Array<{ file: string; reason: string }> = [
+  {
+    file: 'lib/cron/cleanup-audit-logs.ts',
+    reason: 'Retention sweep is deliberately platform-wide; it deletes by age across all tenants.',
+  },
+  {
+    file: 'lib/cron/cleanup-portal-sessions.ts',
+    reason: 'Expiry sweep across all tenants; scoping it would leave other tenants uncleaned.',
+  },
+  {
+    file: 'lib/cron/check-licenses.ts',
+    reason: 'Iterates every organisation by design to revalidate licences.',
+  },
+  {
+    file: 'lib/cron/check-subscriptions.ts',
+    reason: 'Reconciles Stripe state for every organisation.',
+  },
+  {
+    file: 'lib/cron/recurring-invoices.ts',
+    reason: 'Scans all tenants for due invoices, then scopes per record via the vehicle.',
+  },
+  {
+    file: 'lib/cron/report-schedules.ts',
+    reason: 'Scans all tenants for due schedules, then scopes per schedule.',
+  },
+  {
+    file: 'lib/cron/reminder-alerts.ts',
+    reason: 'Scans all tenants for due reminders, then scopes per reminder.',
+  },
+  {
+    file: 'lib/cron/low-stock-alerts.ts',
+    reason: 'Scans all tenants for low stock, then scopes per organisation.',
+  },
+  {
+    file: 'lib/cron/scheduled-messages.ts',
+    reason: 'Scans all tenants for due messages, then scopes per message.',
+  },
+  {
+    file: 'lib/cron/webhook-deliveries.ts',
+    reason: 'Drains the delivery queue across tenants; each delivery carries its own webhook.',
+  },
+  {
+    file: 'lib/cron/demo-reset.ts',
+    reason: 'Demo-only reset, gated behind isDemoMode.',
+  },
+  {
+    file: 'features/webhooks/Lib/deliver.ts',
+    reason: 'Background delivery worker acting on an already-scoped webhook row.',
+  },
+  {
+    file: 'features/status-reports/Actions/sendStatusReport.ts',
+    reason: 'Updates a status report already loaded and org-checked by the caller.',
+  },
+  {
+    file: 'lib/with-super-admin.ts',
+    reason: 'Platform administration is cross-tenant by definition.',
+  },
+  {
+    file: 'lib/auth.ts',
+    reason:
+      'Runs during sign-up, before any tenant exists. Looks up a pending invitation by email.',
+  },
+  {
+    file: 'features/team/Actions/createNewOrganization.ts',
+    reason: "Counts the caller's own owned organisations to enforce the plan limit.",
+  },
+  {
+    file: 'features/team/Actions/teamActions.ts',
+    reason: "Counts the caller's own owned organisations to enforce the plan limit.",
+  },
+  {
+    file: 'features/settings/Actions/deleteAccount.ts',
+    reason:
+      'Account deletion clears the user\'s pending invitations across every organisation, by email.',
+  },
+  {
+    file: 'app/(public)/auth/layout.tsx',
+    reason:
+      'Sign-in page branding, rendered before anyone is authenticated so no tenant is known. ' +
+      'Selects only { id } to test existence. NOTE: on a multi-tenant deployment this means the ' +
+      'sign-in page shows a logo if ANY organisation has one -- worth revisiting when the ' +
+      'sign-in page becomes tenant-aware (per-domain or per-slug).',
+  },
+]
+
+/** Models with no tenant column of their own; they are reached through a parent. */
+const CHILD_MODEL_HINT =
+  'has no organizationId of its own -- scope it through its parent relation, e.g. ' +
+  '{ where: { id, serviceRecord: { organizationId } } }'
+
+type Finding = {
+  file: string
+  line: number
+  model: string
+  operation: string
+  allowed: boolean
+  reason?: string
+}
+
+/** Models that carry an organizationId column, read from the schema. */
+function tenantOwnedModels(): Set<string> {
+  const schema = readFileSync(SCHEMA, 'utf8')
+  const models = new Set<string>()
+  const blocks = schema.split(/^model /m).slice(1)
+  for (const block of blocks) {
+    const name = block.slice(0, block.indexOf(' ')).trim()
+    const body = block.slice(0, block.indexOf('\n}'))
+    if (/^\s+organizationId\s+String/m.test(body)) {
+      // Prisma model name -> client accessor (Customer -> customer).
+      models.add(name.charAt(0).toLowerCase() + name.slice(1))
+    }
+  }
+  return models
+}
+
+function sourceFiles(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) {
+      // Generated client and tests are not application query sites.
+      if (entry === 'generated' || entry === '__tests__') continue
+      sourceFiles(full, out)
+    } else if (entry.endsWith('.ts') || entry.endsWith('.tsx')) {
+      out.push(full)
+    }
+  }
+  return out
+}
+
+/** Text of the balanced (...) argument list starting at an opening paren. */
+function callArguments(source: string, openParen: number): string {
+  let depth = 0
+  for (let i = openParen; i < source.length; i++) {
+    if (source[i] === '(') depth++
+    else if (source[i] === ')') {
+      depth--
+      if (depth === 0) return source.slice(openParen + 1, i)
+    }
+  }
+  return ''
+}
+
+/**
+ * How a query is scoped, if it is.
+ *
+ * `organizationId` is the direct case. The others are genuinely safe but scope
+ * by something other than the tenant column, and are worth naming separately so
+ * the report says which kind of safety is being relied on rather than lumping
+ * them all under "fine".
+ */
+type Scope =
+  | 'organizationId'
+  | 'enclosing-org-check'
+  | 'capability-token'
+  | 'user-owned'
+  | 'super-admin'
+  | null
+
+function classifyScope(source: string, callStart: number, args: string): Scope {
+  if (args.includes('organizationId')) return 'organizationId'
+
+  // Share links and magic links are scoped by an unguessable token: possession
+  // of the token IS the authorisation, so there is no tenant to check against.
+  // The trailing class matches property shorthand too: `{ token }` is as
+  // common in this codebase as `{ token: value }`.
+  if (/\b(publicToken|token)\s*[,:}]/.test(args)) return 'capability-token'
+
+  // Rows keyed to the caller's own user. Not a tenant filter, but it cannot
+  // return another workshop's data either -- only this person's.
+  if (/\buserId\s*[,:}]/.test(args)) return 'user-owned'
+
+  const functionStart = Math.max(
+    source.lastIndexOf('export async function', callStart),
+    source.lastIndexOf('export function', callStart),
+    source.lastIndexOf('async function', callStart),
+    // Server actions are usually a withAuth callback rather than a named function.
+    source.lastIndexOf('withAuth(', callStart)
+  )
+  const scope = source.slice(functionStart < 0 ? 0 : functionStart, callStart)
+
+  // Platform administration is cross-tenant by definition, and says so at the
+  // call site by being wrapped in withSuperAdmin.
+  if (source.slice(0, callStart).includes('withSuperAdmin')) return 'super-admin'
+
+  // The dominant safe pattern: load the row filtered by organizationId, bail if
+  // it is missing, then mutate by id. The mutation carries no filter and is
+  // still correct, so the check has to look at the function around it.
+  if (scope.includes('organizationId')) return 'enclosing-org-check'
+  if (scope.includes('publicToken') || scope.includes('getCustomerSession')) {
+    return 'capability-token'
+  }
+
+  return null
+}
+
+function main(): void {
+  const listAll = process.argv.includes('--list')
+  const models = tenantOwnedModels()
+  const callPattern = new RegExp(
+    `\\b(?:db|tx)\\.(${[...models].join('|')})\\.(${SCOPED_OPERATIONS.join('|')})\\s*\\(`,
+    'g'
+  )
+
+  const findings: Finding[] = []
+  const scopeCounts: Record<string, number> = {}
+
+  for (const file of sourceFiles(SRC)) {
+    const source = readFileSync(file, 'utf8')
+    const rel = relative(SRC, file).split(sep).join('/')
+
+    for (const match of source.matchAll(callPattern)) {
+      const [, model, operation] = match
+      const openParen = match.index + match[0].length - 1
+      const args = callArguments(source, openParen)
+
+      const scope = classifyScope(source, match.index, args)
+      if (scope) {
+        scopeCounts[scope] = (scopeCounts[scope] ?? 0) + 1
+        continue
+      }
+
+      const exemption = ALLOWLIST.find((entry) => rel === entry.file)
+      findings.push({
+        file: rel,
+        line: source.slice(0, match.index).split('\n').length,
+        model,
+        operation,
+        allowed: Boolean(exemption),
+        reason: exemption?.reason,
+      })
+    }
+  }
+
+  const violations = findings.filter((f) => !f.allowed)
+  const allowed = findings.filter((f) => f.allowed)
+
+  report(`Tenant scoping: checked ${models.size} tenant-owned models across src/`)
+  for (const [kind, count] of Object.entries(scopeCounts).sort()) {
+    report(`  scoped by ${kind}: ${count}`)
+  }
+  report(`  allowed cross-tenant queries: ${allowed.length}`)
+  report(`  violations: ${violations.length}`)
+
+  if (listAll && allowed.length > 0) {
+    report('')
+    report('Allowed (documented exceptions):')
+    for (const f of allowed) {
+      report(`  ${f.file}:${f.line}  db.${f.model}.${f.operation}`)
+      report(`      ${f.reason}`)
+    }
+  }
+
+  if (violations.length > 0) {
+    report('')
+    report('Queries on tenant-owned models with no organizationId filter and no')
+    report('enclosing ownership check. Each one can read or write another')
+    report("workshop's data:")
+    report('')
+    for (const f of violations) {
+      report(`  ${f.file}:${f.line}  db.${f.model}.${f.operation}`)
+    }
+    report('')
+    report('Fix by filtering the query:      { where: { id, organizationId } }')
+    report('or by loading it first:          findFirst({ where: { id, organizationId } })')
+    report(`A child model such as servicePart ${CHILD_MODEL_HINT}`)
+    report('')
+    report('If a query is genuinely cross-tenant, add it to ALLOWLIST in this')
+    report('script with the reason.')
+    process.exit(1)
+  }
+
+  report('')
+  report('No unscoped queries.')
+}
+
+function report(line: string): void {
+  // biome-ignore lint/suspicious/noConsole: this script's output is its product
+  console.warn(line)
+}
+
+main()

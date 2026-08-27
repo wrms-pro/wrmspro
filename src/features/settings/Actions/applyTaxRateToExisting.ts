@@ -357,7 +357,7 @@ export async function convertRecordsToInclusive() {
             where: { id: r.id },
             data: { taxInclusive: true, discountValue: newDiscountValue },
           });
-          await retotalServiceRecord(r.id, tx);
+          await retotalServiceRecord(r.id, organizationId, tx);
           serviceRecordsUpdated++;
         }
 
@@ -387,7 +387,7 @@ export async function convertRecordsToInclusive() {
             where: { id: q.id },
             data: { taxInclusive: true, discountValue: newDiscountValue },
           });
-          await retotalQuote(q.id, tx);
+          await retotalQuote(q.id, organizationId, tx);
           quotesUpdated++;
         }
       }, BULK_TRANSACTION_OPTIONS);
@@ -510,7 +510,7 @@ export async function convertRecordsToExclusive() {
             where: { id: r.id },
             data: { taxInclusive: false, discountValue: newDiscountValue },
           });
-          await retotalServiceRecord(r.id, tx);
+          await retotalServiceRecord(r.id, organizationId, tx);
           serviceRecordsUpdated++;
         }
 
@@ -540,7 +540,7 @@ export async function convertRecordsToExclusive() {
             where: { id: q.id },
             data: { taxInclusive: false, discountValue: newDiscountValue },
           });
-          await retotalQuote(q.id, tx);
+          await retotalQuote(q.id, organizationId, tx);
           quotesUpdated++;
         }
       }, BULK_TRANSACTION_OPTIONS);

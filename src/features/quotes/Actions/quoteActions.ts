@@ -272,7 +272,7 @@ export async function createQuote(input: unknown) {
         // Totals arrive from the browser, and the tax rate applied above may
         // not be the one the browser used. Recompute from what was actually
         // stored so the two cannot disagree.
-        return (await retotalQuote(created.id, tx)) ?? created
+        return (await retotalQuote(created.id, organizationId, tx)) ?? created
       })
 
       revalidatePath('/quotes')
@@ -332,7 +332,7 @@ export async function updateQuote(input: unknown) {
 
         // Recompute from the lines just written rather than trusting the
         // totals the browser sent alongside them.
-        return (await retotalQuote(id, tx)) ?? updated
+        return (await retotalQuote(id, organizationId, tx)) ?? updated
       })
 
       revalidatePath('/quotes')

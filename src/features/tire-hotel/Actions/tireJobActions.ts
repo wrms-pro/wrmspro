@@ -602,7 +602,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
         }
 
         if (data.includeTires || labor.length > 0) {
-          await retotalServiceRecord(record.id, tx)
+          await retotalServiceRecord(record.id, organizationId, tx)
         }
       })
 
@@ -774,7 +774,7 @@ export async function addTireSetToWorkOrder(input: unknown) {
           })
         }
 
-        await retotalServiceRecord(record.id, tx)
+        await retotalServiceRecord(record.id, organizationId, tx)
       })
 
       if (data.includeTires && part) await onInventoryChanged(organizationId)

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { getStorage, parseStorageUrl, storageUrl } from '@/lib/storage'
-import { validateUpload } from '@/lib/uploads'
+import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import { unlink } from 'fs/promises'
 import { randomUUID } from 'crypto'
 import { db } from '@/lib/db'
@@ -27,6 +27,13 @@ export async function POST(request: Request) {
     // same-origin stored XSS reachable by any visitor. The extension comes from
     // the sniffed content, never from file.name or file.type -- both are
     // client-supplied.
+    // Before the read, not after: arrayBuffer() costs a second full copy of the
+    // body, and a file already over the limit does not need to be paid for twice.
+    const oversized = checkUploadSize(file, 2 * 1024 * 1024)
+    if (oversized) {
+      return NextResponse.json({ error: oversized.error }, { status: oversized.status })
+    }
+
     const bytes = new Uint8Array(await file.arrayBuffer())
     const check = validateUpload(file, bytes, {
       allow: ['png', 'jpg', 'webp', 'avif'],

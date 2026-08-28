@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { getStorage, storageUrl } from '@/lib/storage'
-import { validateUpload } from '@/lib/uploads'
+import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import crypto from 'crypto'
 
 // Extensions, not client-declared MIME types: file.type is whatever the
@@ -25,6 +25,13 @@ export async function POST(request: NextRequest) {
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
+    }
+
+    // Before the read, not after: arrayBuffer() costs a second full copy of the
+    // body, and a file already over the limit does not need to be paid for twice.
+    const oversized = checkUploadSize(file, MAX_SIZE)
+    if (oversized) {
+      return NextResponse.json({ error: oversized.error }, { status: oversized.status })
     }
 
     const bytes = new Uint8Array(await file.arrayBuffer())

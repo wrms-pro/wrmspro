@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { validateUpload } from '@/lib/uploads'
+import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import { writeFile, mkdir, stat } from 'fs/promises'
 import path from 'path'
 import crypto from 'crypto'
@@ -34,6 +34,13 @@ export async function POST(request: NextRequest) {
   // A generated name, never the uploaded one: a file called ../../server.key
   // must not be able to decide where it lands. The extension comes from the
   // file's own bytes, so it cannot lie about what it is either.
+  // Before the read, not after: arrayBuffer() costs a second full copy of the
+  // body, and a file already over the limit does not need to be paid for twice.
+  const oversized = checkUploadSize(file, MAX_SIZE)
+  if (oversized) {
+    return NextResponse.json({ error: oversized.error }, { status: oversized.status })
+  }
+
   const bytes = new Uint8Array(await file.arrayBuffer())
   const check = validateUpload(file, bytes, { allow: ALLOWED_EXTENSIONS, maxBytes: MAX_SIZE })
   if (!check.ok) {

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { getStorage, parseStorageUrl, storageUrl } from '@/lib/storage'
-import { validateUpload } from '@/lib/uploads'
+import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import { unlink } from 'fs/promises'
 import { randomUUID } from 'crypto'
 import { db } from '@/lib/db'
@@ -26,6 +26,13 @@ export async function POST(request: Request) {
     // Raster formats only, and identified by content. Like the logo, this is
     // served from a public unauthenticated URL (api/public/portal-bg/[orgId]).
     // Backgrounds are allowed to be larger than logos.
+    // Before the read, not after: arrayBuffer() costs a second full copy of the
+    // body, and a file already over the limit does not need to be paid for twice.
+    const oversized = checkUploadSize(file, 8 * 1024 * 1024)
+    if (oversized) {
+      return NextResponse.json({ error: oversized.error }, { status: oversized.status })
+    }
+
     const bytes = new Uint8Array(await file.arrayBuffer())
     const check = validateUpload(file, bytes, {
       allow: ['png', 'jpg', 'webp', 'avif'],

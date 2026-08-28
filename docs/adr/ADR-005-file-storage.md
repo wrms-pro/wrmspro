@@ -64,6 +64,47 @@ fallback — acceptable, because that is the well-trodden path today.
 first is the most valuable follow-up: a mechanic with no `customers.read` permission can currently
 fetch a customer document if they have its URL.
 
+## Uploads are still buffered in memory — open
+
+Every upload route holds the whole file in memory. Measured on this machine with
+a 50MB upload:
+
+| Step | External memory |
+|---|---|
+| `request.formData()` | ~100 MB |
+| `file.arrayBuffer()` | ~100 MB more |
+| Peak RSS | ~400 MB |
+
+Two copies of a 50MB file, and the routes' limits range up to **500MB**
+(`service-files`), with `proxyClientMaxBodySize: '2gb'` in front. A handful of
+concurrent large uploads is enough to exhaust a container.
+
+**What was fixed:** the size limit used to be checked inside `validateUpload`,
+which needs the bytes — so an oversized file was fully read before anything
+refused it. `checkUploadSize` now runs before `arrayBuffer()` in all seven
+routes, and a source-level test enforces that ordering so a new route copied
+from an old one cannot lose it. That removes the second copy for a file that
+was going to be rejected: about a gigabyte per refused request at the 500MB
+limit.
+
+**What was not fixed:** `request.formData()` has already buffered the body by
+the time route code holds a `File`, so the first copy is spent before any
+application code runs, and a *legitimate* large upload still costs both copies.
+Bounding that needs streaming multipart parsing straight to the storage driver,
+which the App Router does not offer directly. That is an architectural change,
+not a guard, and it is not attempted here.
+
+Two things should happen before this is considered handled, and both are
+product decisions rather than code:
+
+1. **Is 500MB a real requirement?** It is the largest limit in the codebase by a
+   factor of thirty. If workshops are uploading dashcam footage, streaming is
+   mandatory. If the real ceiling is a few photos, lowering the limit closes
+   most of the exposure for free.
+2. **`proxyClientMaxBodySize: '2gb'`** lets the proxy accept four times what any
+   route will store, so the body is transferred and buffered before being
+   refused. It should be no larger than the largest route limit.
+
 ## What an S3 driver must provide
 
 - Keys laid out as `<orgId>/<category>/<filename>`, matching local, so an existing `data/uploads`

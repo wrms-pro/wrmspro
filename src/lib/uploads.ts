@@ -131,6 +131,36 @@ export type UploadCheck =
   | { ok: false; error: string; status: 400 | 413 }
 
 /**
+ * Reject an oversized upload from its declared size alone, before its bytes are
+ * read.
+ *
+ * Worth a separate function because of *when* it has to be called. Routes
+ * previously reached the size check through `validateUpload`, which needs the
+ * bytes -- so the limit was enforced only after the whole file was already
+ * resident. Measured on a 50MB upload: `formData()` costs ~100MB of external
+ * memory and `arrayBuffer()` costs ~100MB again. Checking first drops the
+ * second half for a file that was going to be refused anyway, which at
+ * `service-files`' 500MB limit is around a gigabyte not allocated.
+ *
+ * It does **not** make uploads bounded. `request.formData()` has already
+ * buffered the body by the time a route holds a `File`, so the first copy is
+ * spent before any application code runs. Bounding that needs streaming
+ * multipart parsing, which is an architectural change, not a guard -- recorded
+ * as debt rather than pretended away.
+ *
+ * Returns null when the size is acceptable, so callers read as
+ * `if (tooBig) return ...`.
+ */
+export function checkUploadSize(
+  file: { size: number },
+  maxBytes: number
+): (UploadCheck & { ok: false }) | null {
+  if (file.size <= maxBytes) return null
+  const mb = Math.round(maxBytes / (1024 * 1024))
+  return { ok: false, error: `File must be under ${mb}MB`, status: 413 }
+}
+
+/**
  * Decide whether an upload may be stored, and under what extension.
  *
  * The returned extension is derived from the file's contents where the format
@@ -144,10 +174,8 @@ export function validateUpload(
   bytes: Uint8Array,
   policy: UploadPolicy
 ): UploadCheck {
-  if (file.size > policy.maxBytes) {
-    const mb = Math.round(policy.maxBytes / (1024 * 1024))
-    return { ok: false, error: `File must be under ${mb}MB`, status: 413 }
-  }
+  const oversized = checkUploadSize(file, policy.maxBytes)
+  if (oversized) return oversized
 
   const sniffed = sniffFileType(bytes)
   if (sniffed) {

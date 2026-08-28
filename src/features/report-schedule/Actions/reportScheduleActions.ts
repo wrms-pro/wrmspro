@@ -84,10 +84,37 @@ export async function getOrgMembers() {
   );
 }
 
+/**
+ * Refuse recipients who are not in this workshop.
+ *
+ * The picker only offers members (see getOrgMembers), but the action is an
+ * endpoint and the schema accepts any array of strings. Without this, a
+ * schedule could be pointed at a user id from another organisation, and the
+ * cron would email them this workshop's revenue, tax and past-due figures every
+ * week. The cron scopes its own lookup too; this exists so the mistake is
+ * refused when it is made rather than silently producing a schedule that sends
+ * to fewer people than it lists.
+ */
+async function assertRecipientsAreMembers(
+  organizationId: string,
+  recipientIds: string[],
+): Promise<void> {
+  const members = await db.organizationMember.findMany({
+    where: { organizationId, userId: { in: recipientIds } },
+    select: { userId: true },
+  });
+  const known = new Set(members.map((m) => m.userId));
+  const strangers = recipientIds.filter((id) => !known.has(id));
+  if (strangers.length > 0) {
+    throw new Error("Reports can only be sent to members of this workshop");
+  }
+}
+
 export async function createReportSchedule(input: unknown) {
   return withAuth(
     async ({ organizationId, userId }) => {
       const data = createReportScheduleSchema.parse(input);
+      await assertRecipientsAreMembers(organizationId, data.recipients);
       const nextRunDate = calculateNextRunDate(new Date(), data.frequency);
 
       const schedule = await db.reportSchedule.create({
@@ -122,6 +149,7 @@ export async function updateReportSchedule(input: unknown) {
   return withAuth(
     async ({ organizationId }) => {
       const data = updateReportScheduleSchema.parse(input);
+      await assertRecipientsAreMembers(organizationId, data.recipients);
 
       const existing = await db.reportSchedule.findFirst({
         where: { id: data.id, organizationId },

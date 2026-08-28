@@ -148,7 +148,17 @@ export const permissionGroups: PermissionGroup[] = [
   {
     name: 'Reports',
     subject: PermissionSubject.REPORTS,
-    permissions: [{ action: PermissionAction.READ, label: 'View' }],
+    permissions: [
+      { action: PermissionAction.READ, label: 'View' },
+      // Scheduled reports. The report-schedule actions have always required
+      // these three, and the group offered only View -- so no role could hold
+      // them and the checks were satisfiable only by owner, admin, an isAdmin
+      // role, or the unassigned-member default. Adding them here takes nothing
+      // away: no existing role holds them, so nobody loses access.
+      { action: PermissionAction.CREATE, label: 'Schedule reports' },
+      { action: PermissionAction.UPDATE, label: 'Edit report schedules' },
+      { action: PermissionAction.DELETE, label: 'Delete report schedules' },
+    ],
   },
   {
     name: 'Work Board',

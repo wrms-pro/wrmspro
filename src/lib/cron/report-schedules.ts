@@ -431,9 +431,19 @@ export async function processOneSchedule(schedule: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pdfBuffer = await renderToBuffer(element as any);
 
-  // Resolve recipient emails
+  // Resolve recipient emails.
+  //
+  // Scoped to this workshop's members. The ids come from a stored schedule and
+  // are not re-checked when it runs, so an id that has since left -- or that
+  // never belonged here at all, since createReportSchedule does not validate
+  // the list -- would otherwise be emailed a PDF of this workshop's revenue,
+  // tax and past-due figures. The picker only ever offers members
+  // (getOrgMembers); this makes the send agree with it.
   const recipients = await db.user.findMany({
-    where: { id: { in: recipientIds } },
+    where: {
+      id: { in: recipientIds },
+      organizationMembers: { some: { organizationId: schedule.organizationId } },
+    },
     select: { name: true, email: true },
   });
 

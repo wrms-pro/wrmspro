@@ -58,6 +58,53 @@ would remove access from every existing member without a role the moment it depl
 That second part is a product decision about who may void an invoice or adjust stock. It is not
 mine to invent, which is why it is recorded here rather than guessed at.
 
+## The role editor and the checks must describe the same system
+
+Generalising the `sendInvitation` escalation: a permission pair can drift from
+the code in two directions, and both are silent.
+
+**Required but ungrantable** — the check asks for a pair `permissionGroups` does
+not offer, so no role can hold it and only the owner/admin short-circuits and
+the unassigned-member default pass. Four pairs were in this state. Three were
+report schedules (CREATE/UPDATE/DELETE on REPORTS, offered only View), now added
+to the Reports group. Adding takes nothing away: no existing role held them, so
+nobody loses access. The fourth is `MANAGE SETTINGS`, which stays ungrantable on
+purpose — holding it would mean creating and assigning roles, which is admin
+under another name — and every call site carries an explicit role check instead.
+
+**Grantable but never required** — the editor renders a checkbox that gates
+nothing. Three pairs are in this state: CREATE, UPDATE and DELETE on
+WORK_ORDERS. A work order is a `ServiceRecord`, and every mutation of one is
+gated on SERVICES, so unticking "Delete work orders" for the Mechanic role
+restricts nothing while appearing to. False confidence is worse than a missing
+control, because nobody goes looking for it.
+
+**Open decision for Origo One**, deliberately not taken here: either wire the
+work-order actions to those three (which changes access for existing roles, and
+so needs the roles decision) or drop them from the editor. Both directions
+change what an operator believes they have configured, which makes it a product
+call rather than a cleanup. READ on WORK_ORDERS is real and is checked.
+
+`permission-vocabulary.test.ts` now fails on either kind of drift, with an
+allowlist per direction, and four further assertions that fail when an allowlist
+entry stops describing the code — so the lists cannot quietly rot into fiction.
+
+### Report recipients were not scoped to the workshop
+
+Found while auditing the above. `ReportSchedule.recipients` holds user ids, and
+the cron resolved them with `db.user.findMany({ where: { id: { in: ids } } })` —
+no organisation filter — while `createReportSchedule` stored whatever array it
+was given without checking membership. The picker only ever offers members
+(`getOrgMembers`), so nothing in the product produces a bad list, but the action
+is an endpoint.
+
+A schedule pointed at a user id from another tenant would therefore have emailed
+that person a PDF of this workshop's revenue, tax and past-due figures, on a
+recurring basis. Closed at both ends: the cron now joins through
+`organizationMembers`, which also protects schedules already stored and people
+who have since left, and creation and update refuse a recipient who is not a
+member rather than silently sending to fewer people than the schedule lists.
+
 ## `manage settings` is required but ungrantable
 
 Seven files in `features/team/Actions` gate on

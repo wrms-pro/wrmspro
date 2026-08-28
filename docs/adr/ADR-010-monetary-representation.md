@@ -150,6 +150,68 @@ and requires every one of the 47 arithmetic sites to remember to round correctly
 - `__tests__/lib/money.test.ts` and `__tests__/lib/tax-exactness.test.ts` — 77 tests covering
   exactness, rounding modes, exact allocation, and the differential sweep.
 
+## The conversion boundary, and what it costs at the RSC edge
+
+`src/lib/money-prisma.ts` holds the Decimal <-> Money conversion, written and
+tested before the schema changes because the obvious version is wrong.
+
+**`decimal.toString()` cannot be used.** decimal.js switches to exponential
+notation outside roughly 1e-7 .. 1e21, and `Money.fromString` rejects it:
+
+```
+new Decimal('1e21').toString()   // "1e+21"  -> Money.fromString throws
+new Decimal('1e-7').toString()   // "1e-7"   -> Money.fromString throws
+new Decimal('1e21').toFixed(4)   // "1000000000000000000000.0000"
+new Decimal('1e-7').toFixed(4)   // "0.0000"
+```
+
+`toFixed(MONEY_SCALE)` always renders plainly, and scale 4 is exactly what
+`DECIMAL(19,4)` stores, so for a value read from the database it is lossless.
+The tests assert both -- including that the naive path throws -- so the reason
+for the indirection cannot be optimised away later by someone who does not know
+why it is there.
+
+`moneyFromColumn` also accepts a `number`, so call sites can be converted before
+the schema is and keep working on either side of the migration.
+
+### Decimal cannot cross the server/client boundary
+
+Measured, not assumed:
+
+| | |
+|---|---|
+| `Object.getPrototypeOf(d) === Object.prototype` | `false` -- it is a class instance |
+| `structuredClone(d)` | throws `DataCloneError` |
+| `JSON.stringify({ amount: d })` | `{"amount":"19.99"}` -- it *does* have `toJSON` |
+
+React Server Components do not serialise with `JSON.stringify`; they reject
+class instances. So after step 3, **every money value passed from a server
+component to a client component has to be converted before it crosses**, or the
+page fails at runtime with "Only plain objects ... can be passed to Client
+Components".
+
+This is the part of the migration most likely to be found late, because it does
+not fail at compile time. A prop typed `Decimal` on both sides typechecks
+perfectly and breaks when the page renders.
+
+The size of it, counted rather than guessed -- 98 `Money.fromNumber` call sites
+outside tests:
+
+| Where | Sites | What changes |
+|---|---|---|
+| Server code | 72 | `Money.fromNumber(row.x)` -> `moneyFromColumn(row.x)`. Mechanical, and it can be done now. |
+| Client components | 26 | The server component feeding them must serialise first. Six files: billing-client, invoice-view, quote-view, RecurringInvoicesClient, useQuoteFormState, NewTireJobDialog. |
+
+Serialising to a **string** rather than a number at that boundary keeps the
+exactness all the way to the browser; `Money.fromString` on the other side is
+then lossless, where `Money.fromNumber` would reintroduce the error this whole
+ADR exists to remove.
+
+**Not yet done, and not doable here.** Converting the 72 server sites is safe
+and mechanical, but every test in this repo mocks Prisma and returns plain
+numbers -- so a conversion bug would pass the suite and fail in production. That
+verification needs the real-database harness from step 1.
+
 ## Correction: 52 columns, not 59
 
 Phase 0 reported "59 money columns", and this ADR repeated it. 59 is the count of `Float` fields

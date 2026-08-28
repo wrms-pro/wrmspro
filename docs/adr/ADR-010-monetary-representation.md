@@ -150,6 +150,50 @@ and requires every one of the 47 arithmetic sites to remember to round correctly
 - `__tests__/lib/money.test.ts` and `__tests__/lib/tax-exactness.test.ts` — 77 tests covering
   exactness, rounding modes, exact allocation, and the differential sweep.
 
+## Phase 1's conversion was narrower than it claimed
+
+Phase 1 reported "every production call site of the float `calculateTotals` is
+gone". That was true, and it is a narrower claim than "no float money arithmetic
+remains". A sweep for JS arithmetic on money-shaped fields found 30 candidates;
+after discarding sort comparators, display percentages and counts, several were
+real -- and three of them were in files Phase 1 listed as converted. The
+conversion had been applied to the totals in those files and not to every
+expression in them.
+
+**Fixed, because the value is stored:**
+
+- `recurringInvoiceActions` and `cron/recurring-invoices` computed the parts line
+  with `lineTotal()` -- the exact helper -- and the labour line as
+  `l.hours * l.rate` on the next line of the same object literal. `2.3 * 95` is
+  `218.49999999999997`, and that was written to the database on every automated
+  invoice.
+
+**Fixed, because the customer keeps the document:**
+
+- `InvoicePDF` had its subtotals converted and its balance left behind:
+  `displayTotal - paymentSummary.totalPaid`, and `totalPaid >= displayTotal` for
+  "paid in full". Three instalments of 1.06, 1.06 and 1997.87 settling a 1999.99
+  invoice sum to `1999.9899999999998` as floats, so the PDF printed a balance of
+  `0.00` on an invoice it simultaneously marked *not* paid in full. Same shape as
+  the checkout bug fixed in Phase 1, on a document that goes to the customer.
+- The two producers of that figure -- `buildInvoicePdfBuffer` and the
+  services PDF route -- summed payments with `reduce((s, p) => s + p.amount)`.
+
+**Recorded, not fixed: 26 remaining candidates**, all in display and reporting
+paths -- report aggregates in `reportActions` and `cron/report-schedules`,
+excluded-line subtotals in the quote editor and quote PDFs, the recurring-invoice
+list preview. These render a value rather than storing one, so a drift shows as a
+cent on screen and does not propagate. They are worth converting, and are not
+urgent in the way a stored value is.
+
+**Note on duplication.** Four places now express "sum the payments exactly, then
+compare to the total": the checkout route, the portal invoice list, the invoice
+PDF, and the service-detail summary. That is one business rule in four copies and
+wants a shared `settlement()` helper. Not extracted here: three of them are
+already correct and have no direct test coverage, and rewriting working money
+paths without a database to verify against trades a real risk for a stylistic
+one.
+
 ## The conversion boundary, and what it costs at the RSC edge
 
 `src/lib/money-prisma.ts` holds the Decimal <-> Money conversion, written and

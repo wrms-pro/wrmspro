@@ -135,8 +135,14 @@ export function InvoicePDF({
         )
       : null
 
-  const balanceDue = paymentSummary ? displayTotal - paymentSummary.totalPaid : displayTotal
-  const isPaidInFull = paymentSummary ? paymentSummary.totalPaid >= displayTotal : false
+  // Exact. The subtotals above were converted in Phase 1 and these two lines
+  // were not, so the printed balance was still a float subtraction and
+  // isPaidInFull a float comparison -- the same shape as the bug that let a
+  // settled invoice accept another one-cent charge at checkout.
+  const totalMoney = Money.fromNumber(displayTotal)
+  const paidMoney = Money.fromNumber(paymentSummary?.totalPaid ?? 0)
+  const balanceDue = paymentSummary ? totalMoney.subtract(paidMoney).toNumber() : displayTotal
+  const isPaidInFull = paymentSummary ? paidMoney.greaterThanOrEqual(totalMoney) : false
 
   const shopDisplayName = workshop?.name || data.shopName || 'Torqvoice'
   const hasAttachments = imageAttachments.length > 0 || otherAttachments.length > 0

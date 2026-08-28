@@ -127,7 +127,9 @@ export function processRecurringInvoices() {
                 },
                 laborItems: {
                   create: ri.templateLabor.map((l) => ({
-                    description: l.description, hours: l.hours, rate: l.rate, total: l.hours * l.rate, pricingType: l.pricingType || "hourly",
+                    description: l.description, hours: l.hours, rate: l.rate,
+                    // lineTotal, not hours * rate -- see the action for why.
+                    total: lineTotal(l.hours, l.rate), pricingType: l.pricingType || "hourly",
                   })),
                 },
               },

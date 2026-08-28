@@ -34,6 +34,7 @@ import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { formatDateForPdf } from '@/lib/format'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
+import { Money } from '@/lib/money'
 
 type PdfMessages = Record<string, Record<string, string>>
 
@@ -204,10 +205,14 @@ export async function buildInvoicePdfBuffer(
   const pdfDateFormat = settingsMap['workshop.dateFormat'] || undefined
   const pdfTimezone = settingsMap['workshop.timezone'] || undefined
 
-  const paidFromPayments = record.payments.reduce(
-    (sum: number, p: { amount: number }) => sum + p.amount,
-    0
+  // Money.sum, not reduce(+): instalments that settle an invoice can land
+  // fractionally under the total as floats, so a settled invoice prints a
+  // balance of 0.00 that is not actually zero, and reads as not paid in full.
+  const paidFromPayments = Money.sum(
+    record.payments.map((p: { amount: number }) => Money.fromNumber(p.amount))
   )
+    .round(2)
+    .toNumber()
   const effectiveTotal = record.totalAmount > 0 ? record.totalAmount : record.cost
   const totalPaidForPdf = record.manuallyPaid ? effectiveTotal : paidFromPayments
 

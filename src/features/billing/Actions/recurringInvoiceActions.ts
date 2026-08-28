@@ -347,7 +347,10 @@ export async function processRecurringInvoices() {
                 description: l.description,
                 hours: l.hours,
                 rate: l.rate,
-                total: l.hours * l.rate,
+                // lineTotal, not hours * rate: 2.3 * 95 is 218.49999999999997
+                // as a double, and this value is stored. The parts line above
+                // has always used it; labour was missed.
+                total: lineTotal(l.hours, l.rate),
               })),
             },
           },

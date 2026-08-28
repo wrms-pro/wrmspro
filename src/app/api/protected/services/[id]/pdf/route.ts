@@ -15,6 +15,7 @@ import { formatDateForPdf } from "@/lib/format";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
 import { markInvoiceIssued } from "@/features/onboarding/Lib/markInvoiceIssued";
 import { apiError } from "@/lib/api-error";
+import { Money } from "@/lib/money";
 
 export async function GET(
   _request: Request,
@@ -223,7 +224,12 @@ export async function GET(
     const pdfDateFormat = settingsMap["workshop.dateFormat"] || undefined;
     const pdfTimezone = settingsMap["workshop.timezone"] || undefined;
 
-    const paidFromPayments = record.payments?.reduce((sum: number, p: { amount: number }) => sum + p.amount, 0) ?? 0;
+    // Money.sum, not reduce(+) -- see buildInvoicePdfBuffer for why.
+    const paidFromPayments = Money.sum(
+      (record.payments ?? []).map((p: { amount: number }) => Money.fromNumber(p.amount)),
+    )
+      .round(2)
+      .toNumber();
     const effectiveTotal = record.totalAmount > 0 ? record.totalAmount : record.cost;
     const totalPaidForPdf = record.manuallyPaid ? effectiveTotal : paidFromPayments;
 

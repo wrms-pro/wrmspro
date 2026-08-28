@@ -2,6 +2,10 @@ import { CronJob } from 'cron'
 import { db } from '@/lib/db'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { notify } from '@/lib/notify'
+import { logger } from '@/lib/logger'
+
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: 'check-licenses' })
 
 const TORQVOICE_COM_URL = process.env.NEXT_PUBLIC_TORQVOICE_COM_URL || 'https://torqvoice.com'
 const EXPIRY_WARNING_DAYS = 14
@@ -130,7 +134,7 @@ export async function sendExpiryWarning(organizationId: string, daysLeft: number
       `,
     })
   } catch (error) {
-    console.warn(`[cron] Failed to send license expiry email for org ${organizationId}:`, error)
+    log.warn('License expiry email failed', { organizationId, err: error })
   }
 }
 
@@ -148,11 +152,14 @@ export function checkLicenses() {
         try {
           await revalidateOrganizationLicense(setting.organizationId, setting.value)
         } catch (error) {
-          console.error(`[cron] Failed to revalidate license for org ${setting.organizationId}:`, error)
+          log.error('License revalidation failed for organization', {
+            organizationId: setting.organizationId,
+            err: error,
+          })
         }
       }
     } catch (error) {
-      console.error('[cron] License revalidation failed:', error)
+      log.error('License revalidation sweep failed', { err: error })
     }
   })
 

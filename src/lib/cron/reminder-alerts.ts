@@ -2,8 +2,11 @@ import { CronJob } from "cron";
 import { db } from "@/lib/db";
 import { notify } from "@/lib/notify";
 import { sendOrgMail, getOrgFromAddress } from "@/lib/email";
+import { logger } from "@/lib/logger";
 
-const LOG_PREFIX = "[reminder-alerts]";
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: "reminder-alerts" });
+
 
 type DueReminder = {
   id: string;
@@ -61,7 +64,7 @@ async function sendReminderEmail(organizationId: string, reminders: DueReminder[
   try {
     fromAddress = await getOrgFromAddress(organizationId);
   } catch (error) {
-    console.error(`${LOG_PREFIX} could not resolve sender; skipping email:`, error);
+    log.error("Could not resolve sender; skipping reminder email", { err: error });
     return;
   }
 
@@ -170,7 +173,7 @@ export async function processDueReminders(now = new Date()) {
       try {
         await sendReminderEmail(organizationId, emailReminders);
       } catch (error) {
-        console.error(`${LOG_PREFIX} email failed for org ${organizationId}:`, error);
+        log.error("Reminder email failed", { organizationId, err: error });
       }
     }
 
@@ -191,12 +194,12 @@ export function checkDueReminders() {
     try {
       const notified = await processDueReminders();
       if (notified > 0) {
-        console.warn(`${LOG_PREFIX} notified on ${notified} due reminder(s)`);
+        log.info("Due reminders notified", { notified });
       }
     } catch (error) {
-      console.error(`${LOG_PREFIX} scan failed:`, error);
+      log.error("Due-reminder sweep failed", { err: error });
     }
   });
   job.start();
-  console.warn(`${LOG_PREFIX} Due-reminder processor started (hourly)`);
+  log.info("Due-reminder processor started", { schedule: "hourly" });
 }

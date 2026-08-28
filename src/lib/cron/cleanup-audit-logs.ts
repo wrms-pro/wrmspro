@@ -1,5 +1,9 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
+import { logger } from '@/lib/logger'
+
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: 'cleanup-audit-logs' })
 
 /**
  * Audit log retention cleanup — runs daily at 03:00 UTC.
@@ -21,10 +25,10 @@ export function cleanupAuditLogs() {
       })
 
       if (result.count > 0) {
-        console.warn(`[cron] Audit log cleanup: deleted ${result.count} logs older than ${retentionDays} days`)
+        log.info('Audit log cleanup complete', { deleted: result.count, retentionDays })
       }
     } catch (error) {
-      console.error('[cron] Audit log cleanup failed:', error)
+      log.error('Audit log cleanup failed', { err: error })
     }
   })
 

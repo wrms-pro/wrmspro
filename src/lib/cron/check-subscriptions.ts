@@ -2,6 +2,10 @@ import { CronJob } from 'cron'
 import Stripe from 'stripe'
 import { db } from '@/lib/db'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
+import { logger } from '@/lib/logger'
+
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: 'check-subscriptions' })
 
 function mapStripeStatus(stripeStatus: string): string {
   switch (stripeStatus) {
@@ -127,20 +131,23 @@ export function checkSubscriptions() {
               synced++
             } catch (dbError) {
               errors++
-              console.error(`[cron] Failed to cancel orphaned subscription ${sub.id}:`, dbError)
+              log.error('Could not cancel orphaned subscription', {
+                subscriptionId: sub.id,
+                err: dbError,
+              })
             }
           } else {
             errors++
-            console.error(`[cron] Failed to validate subscription ${sub.id}:`, error)
+            log.error('Subscription validation failed', { subscriptionId: sub.id, err: error })
           }
         }
       }
 
       if (synced > 0 || errors > 0) {
-        console.warn(`[cron] Subscription validation: ${synced} synced, ${errors} errors`)
+        log.info('Subscription validation complete', { synced, errors })
       }
     } catch (error) {
-      console.error('[cron] Subscription validation failed:', error)
+      log.error('Subscription validation sweep failed', { err: error })
     }
   })
 

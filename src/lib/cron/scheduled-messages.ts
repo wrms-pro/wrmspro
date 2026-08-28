@@ -4,8 +4,11 @@ import {
   dispatchScheduledMessage,
   nextSendAt,
 } from "@/features/scheduled-messages/Lib/dispatchScheduledMessage";
+import { logger } from "@/lib/logger";
 
-const LOG_PREFIX = "[scheduled-messages]";
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: "scheduled-messages" });
+
 
 /** Nothing older than this is sent on a late start; it is marked failed instead. */
 const MAX_LATENESS_MS = 24 * 60 * 60 * 1000;
@@ -56,7 +59,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
           errorMessage: "Missed its send window and was skipped",
         },
       });
-      console.warn(`${LOG_PREFIX} skipped stale message ${message.id}`);
+      log.warn("Skipped stale scheduled message", { messageId: message.id });
       continue;
     }
 
@@ -86,7 +89,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
           errorMessage,
         },
       });
-      console.error(`${LOG_PREFIX} send failed for ${message.id}:`, errorMessage);
+      log.error("Scheduled message send failed", { messageId: message.id, reason: errorMessage });
     }
   }
 
@@ -99,12 +102,12 @@ export function processScheduledMessages() {
     try {
       const sent = await processDueMessages();
       if (sent > 0) {
-        console.warn(`${LOG_PREFIX} sent ${sent} scheduled message(s)`);
+        log.info("Scheduled messages sent", { sent });
       }
     } catch (error) {
-      console.error(`${LOG_PREFIX} scan failed:`, error);
+      log.error("Scheduled-message sweep failed", { err: error });
     }
   });
   job.start();
-  console.warn(`${LOG_PREFIX} Scheduled-message processor started (every minute)`);
+  log.info("Scheduled-message processor started", { schedule: "every minute" });
 }

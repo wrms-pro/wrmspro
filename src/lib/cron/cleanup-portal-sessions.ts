@@ -1,5 +1,9 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
+import { logger } from '@/lib/logger'
+
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: 'cleanup-portal-sessions' })
 
 /** Deletes expired portal sessions and used magic links daily at 02:00 UTC */
 export function cleanupPortalSessions() {
@@ -22,12 +26,13 @@ export function cleanupPortalSessions() {
       ])
 
       if (deletedSessions.count > 0 || deletedLinks.count > 0) {
-        console.warn(
-          `[cron] Cleanup: ${deletedSessions.count} sessions, ${deletedLinks.count} magic links`
-        )
+        log.info('Portal session cleanup complete', {
+          sessions: deletedSessions.count,
+          magicLinks: deletedLinks.count,
+        })
       }
     } catch (error) {
-      console.error('[cron] Portal session cleanup failed:', error)
+      log.error('Portal session cleanup failed', { err: error })
     }
   })
 

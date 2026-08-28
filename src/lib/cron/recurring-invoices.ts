@@ -4,6 +4,10 @@ import { resolveInvoicePrefix } from '@/lib/invoice-utils'
 import { calculateStoredTotalsExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
+import { logger } from '@/lib/logger'
+
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: 'recurring-invoices' })
 
 function calculateNextRunDate(current: Date, frequency: string): Date {
   const next = new Date(current)
@@ -145,15 +149,15 @@ export function processRecurringInvoices() {
 
           processed++
         } catch (error) {
-          console.error(`[cron] Failed to process recurring invoice ${ri.id}:`, error)
+          log.error('Recurring invoice failed', { recurringInvoiceId: ri.id, err: error })
         }
       }
 
       if (processed > 0) {
-        console.warn(`[cron] Processed ${processed} recurring invoices`)
+        log.info('Recurring invoices processed', { processed })
       }
     } catch (error) {
-      console.error('[cron] Recurring invoice processing failed:', error)
+      log.error('Recurring invoice sweep failed', { err: error })
     }
   })
 

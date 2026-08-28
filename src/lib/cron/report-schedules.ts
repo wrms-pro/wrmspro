@@ -8,6 +8,10 @@ import { ReportPDF } from "@/features/reports/Components/ReportPDF";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { netLineTotal, netLineTotalExact } from "@/lib/tax";
 import { Money } from "@/lib/money";
+import { logger } from "@/lib/logger";
+
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: "report-schedules" });
 
 /** Sum monetary amounts exactly. See the note in reports/Actions/reportActions.ts. */
 function sumMoney(values: number[]): number {
@@ -455,7 +459,7 @@ export async function processOneSchedule(schedule: {
         ],
       });
     } catch (emailErr) {
-      console.error(`[cron] Failed to email report to ${recipient.email}:`, emailErr);
+      log.error("Report email failed", { recipient: recipient.email, err: emailErr });
     }
   }
 
@@ -473,7 +477,10 @@ export async function processOneSchedule(schedule: {
     },
   });
 
-  console.warn(`[cron] Report schedule ${schedule.id} processed, sent to ${recipients.length} recipients`);
+  log.info("Report schedule processed", {
+    scheduleId: schedule.id,
+    recipients: recipients.length,
+  });
 }
 
 // --------------- main cron ---------------
@@ -488,11 +495,11 @@ export function processReportSchedules() {
       try {
         await processOneSchedule(schedule);
       } catch (err) {
-        console.error(`[cron] Failed to process report schedule ${schedule.id}:`, err);
+        log.error("Report schedule failed", { scheduleId: schedule.id, err });
       }
     }
   });
 
   job.start();
-  console.warn("[cron] Report schedule processor started (hourly)");
+  log.info("Report schedule processor started", { schedule: "hourly" });
 }

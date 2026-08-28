@@ -4,6 +4,10 @@ import {
   processDueDeliveries,
   recoverStuckDeliveries,
 } from "@/features/webhooks/Lib/deliver";
+import { logger } from "@/lib/logger";
+
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: "webhook-deliveries" });
 
 /**
  * Webhook delivery retry cron — runs every minute. First sweeps any
@@ -15,18 +19,18 @@ export function processWebhookDeliveries() {
     try {
       const recovered = await recoverStuckDeliveries();
       if (recovered > 0) {
-        console.warn(`[cron] Recovered ${recovered} stuck webhook deliveries`);
+        log.info("Recovered stuck webhook deliveries", { recovered });
       }
       const count = await processDueDeliveries(100);
       if (count > 0) {
-        console.warn(`[cron] Webhook deliveries processed: ${count}`);
+        log.info("Webhook deliveries processed", { processed: count });
       }
     } catch (err) {
-      console.error("[cron] Webhook delivery processor failed:", err);
+      log.error("Webhook delivery processor failed", { err });
     }
   });
   job.start();
-  console.warn("[cron] Webhook delivery processor started (every minute)");
+  log.info("Webhook delivery processor started", { schedule: "every minute" });
 }
 
 /**
@@ -44,12 +48,10 @@ export function cleanupWebhookDeliveries() {
         where: { createdAt: { lt: cutoff } },
       });
       if (result.count > 0) {
-        console.warn(
-          `[cron] Webhook delivery cleanup: deleted ${result.count} rows older than ${days} days`,
-        );
+        log.info("Webhook delivery cleanup complete", { deleted: result.count, days });
       }
     } catch (err) {
-      console.error("[cron] Webhook delivery cleanup failed:", err);
+      log.error("Webhook delivery cleanup failed", { err });
     }
   });
   job.start();

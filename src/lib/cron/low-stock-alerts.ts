@@ -10,8 +10,11 @@ import {
   formatLowStockLine,
   type LowStockCandidate,
 } from '@/features/inventory/Lib/lowStockAlerts'
+import { logger } from '@/lib/logger'
 
-const LOG_PREFIX = '[low-stock]'
+/** Every line this job writes carries `job`, so one job can be isolated in a log search. */
+const log = logger.child({ job: 'low-stock' })
+
 const DEFAULT_EMAIL_MIN_INTERVAL_HOURS = 24
 
 interface OrgAlertSettings {
@@ -75,10 +78,9 @@ async function sendDigest(
   try {
     fromAddress = await getOrgFromAddress(organizationId)
   } catch (error) {
-    console.error(
-      `${LOG_PREFIX} email is misconfigured (could not resolve sender); skipping digest:`,
-      error
-    )
+    log.error('Email is misconfigured (could not resolve sender); skipping digest', {
+      err: error,
+    })
     return false
   }
 
@@ -105,7 +107,7 @@ async function sendDigest(
       })
       sent++
     } catch (error) {
-      console.error(`${LOG_PREFIX} email to ${recipient.email} failed:`, error)
+      log.error('Low-stock email failed', { recipient: recipient.email, err: error })
     }
   }
 
@@ -137,7 +139,7 @@ async function sendDigest(
     })
   } catch (error) {
     // Losing the timestamp only costs an extra digest later; never fail here.
-    console.error(`${LOG_PREFIX} could not record last-email time:`, error)
+    log.error('Could not record last-email time', { err: error })
   }
 
   return true
@@ -242,7 +244,7 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
     try {
       emailed = await sendDigest(organizationId, newlyLow, now, settings.defaultThreshold)
     } catch (error) {
-      console.error(`${LOG_PREFIX} digest email failed:`, error)
+      log.error('Low-stock digest email failed', { err: error })
     }
   }
 
@@ -277,15 +279,18 @@ export function checkLowStock() {
           const result = await processOrgLowStock(row.organizationId)
           if (!result.skipped) alerted += result.alerted
         } catch (error) {
-          console.error(`${LOG_PREFIX} org ${row.organizationId} failed:`, error)
+          log.error('Low-stock scan failed for organization', {
+            organizationId: row.organizationId,
+            err: error,
+          })
         }
       }
 
       if (alerted > 0) {
-        console.warn(`${LOG_PREFIX} alerted on ${alerted} newly low part(s)`)
+        log.info('Low-stock alerts sent', { alerted })
       }
     } catch (error) {
-      console.error(`${LOG_PREFIX} scan failed:`, error)
+      log.error('Low-stock sweep failed', { err: error })
     }
   })
 

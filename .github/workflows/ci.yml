@@ -38,6 +38,12 @@ jobs:
       # otherwise never see that file drift.
       - run: npm run check:deps
 
+      # Reads on tables that grow with usage, scoped only to the tenant and with
+      # no bound. Fast on a demo database, slower every day a workshop uses the
+      # product -- the shape of performance bug that passes review and staging
+      # and degrades in proportion to how successful the customer is.
+      - run: npm run check:queries
+
       - run: npm test
 
       - run: npm run build

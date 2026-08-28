@@ -12,6 +12,7 @@ import { resolveUploadPath } from "@/lib/resolve-upload-path";
 import { getFeatures } from "@/lib/features";
 import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(
   _request: Request,
@@ -224,7 +225,9 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("[Quote PDF] Error:", error);
-    return NextResponse.json({ error: "Failed to generate PDF" }, { status: 500 });
+    return apiError(error, {
+      fallback: "Failed to generate PDF",
+      context: { route: "quotes/pdf" },
+    });
   }
 }

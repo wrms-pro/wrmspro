@@ -6,6 +6,7 @@ import { unlink } from 'fs/promises'
 import { randomUUID } from 'crypto'
 import { db } from '@/lib/db'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
+import { apiError } from '@/lib/api-error'
 
 export async function POST(request: Request) {
   try {
@@ -74,7 +75,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ url, fileName })
   } catch (error) {
-    console.error('[Logo Upload] Error:', error)
-    return NextResponse.json({ error: 'Failed to upload logo' }, { status: 500 })
+    return apiError(error, {
+      fallback: 'Failed to upload logo',
+      context: { route: 'upload/logo' },
+    })
   }
 }

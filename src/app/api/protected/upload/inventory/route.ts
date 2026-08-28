@@ -3,6 +3,7 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getStorage, storageUrl } from '@/lib/storage'
 import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import crypto from 'crypto'
+import { apiError } from '@/lib/api-error'
 
 export async function POST(request: NextRequest) {
   try {
@@ -43,7 +44,6 @@ export async function POST(request: NextRequest) {
       url: storageUrl(key),
     })
   } catch (error) {
-    console.error('[Upload/Inventory] Error:', error)
-    return NextResponse.json({ error: 'Upload failed' }, { status: 500 })
+    return apiError(error, { fallback: 'Upload failed', context: { route: 'upload/inventory' } })
   }
 }

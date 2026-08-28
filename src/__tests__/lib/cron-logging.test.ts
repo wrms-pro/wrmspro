@@ -10,12 +10,13 @@
  * the failure mode this test exists to prevent: the tooling is present, and
  * nothing uses it.
  */
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, sep } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { logger } from '@/lib/logger'
 
 const CRON_DIR = join(process.cwd(), 'src/lib/cron')
+const API_DIR = join(process.cwd(), 'src/app/api')
 
 const cronFiles = () =>
   readdirSync(CRON_DIR)
@@ -103,5 +104,48 @@ describe('what a job actually emits', () => {
     logger.child({ job: 'b' }).error('second')
     expect(JSON.parse(written[0]).job).toBe('a')
     expect(JSON.parse(written[1]).job).toBe('b')
+  })
+})
+
+/**
+ * Route handlers log through the logger too.
+ *
+ * Same argument as cron, plus one specific to routes: `requestLogger` binds the
+ * `x-request-id` that `proxy.ts` puts on every request, which is what makes a
+ * user's error reference resolvable to the line that explains it. A
+ * `console.error` carries neither the id nor the tenant.
+ */
+describe('route handlers write no raw console output', () => {
+  const routes: { rel: string; source: string }[] = []
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry)
+      if (statSync(full).isDirectory()) walk(full)
+      else if (entry === 'route.ts') {
+        routes.push({
+          rel: full
+            .slice(API_DIR.length + 1)
+            .split(sep)
+            .join('/'),
+          source: readFileSync(full, 'utf8'),
+        })
+      }
+    }
+  }
+  walk(API_DIR)
+
+  it('found the routes', () => {
+    expect(routes.length).toBeGreaterThan(40)
+  })
+
+  it('none of them call console', () => {
+    const offenders = routes
+      .filter((r) => /console\.(log|info|warn|error|debug)\(/.test(r.source))
+      .map((r) => r.rel)
+    expect(
+      offenders,
+      'Use apiError(error, { fallback }) when returning a failure, or ' +
+        'requestLogger()/logger when the response is fixed by a protocol.'
+    ).toEqual([])
   })
 })

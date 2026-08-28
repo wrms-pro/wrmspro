@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ORG_SMS_KEYS } from "@/features/sms/Schema/smsSettingsSchema";
 import { notify } from "@/lib/notify";
+import { requestLogger } from "@/lib/request-context";
 
 export async function POST(request: Request) {
   try {
@@ -82,7 +83,9 @@ export async function POST(request: Request) {
       { headers: { "Content-Type": "text/xml" } },
     );
   } catch (error) {
-    console.error("[webhook/sms/twilio] Error:", error);
+    (await requestLogger({ route: "webhooks/sms/twilio" })).error("Inbound SMS failed", {
+      err: error,
+    });
     return new Response(
       '<?xml version="1.0" encoding="UTF-8"?><Response/>',
       { headers: { "Content-Type": "text/xml" } },

@@ -11,6 +11,9 @@ import { BSON } from 'bson'
 import JSZip from 'jszip'
 import { resolveWithinDir } from '@/lib/safe-path'
 import { apiError } from '@/lib/api-error'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ route: 'backup/import-lubelog' })
 
 // Allow up to 5 minutes for large imports
 export const maxDuration = 300
@@ -181,7 +184,7 @@ async function extractZipToTempDir(zipBuffer: Buffer): Promise<string> {
     // Guard against zip-slip: skip any entry whose path escapes tmpDir.
     const targetPath = resolveWithinDir(tmpDir, relativePath)
     if (!targetPath) {
-      console.warn(`[import-lubelog] Skipping unsafe zip entry: ${relativePath}`)
+      log.warn('Skipped unsafe zip entry', { entry: relativePath, reason: 'path-traversal' })
       continue
     }
     if (entry.dir) {
@@ -299,7 +302,10 @@ export async function POST(request: NextRequest) {
       // (ImageLocation / file.Location) and must not escape the backup dir.
       const localPath = resolveWithinDir(backupDir, normalizedSource)
       if (!localPath) {
-        console.warn(`[import-lubelog] Skipping file with unsafe source path: ${sourcePath}`)
+        log.warn('Skipped file with unsafe source path', {
+          entry: sourcePath,
+          reason: 'path-traversal',
+        })
         return null
       }
 

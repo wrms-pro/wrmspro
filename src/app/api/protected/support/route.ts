@@ -19,6 +19,7 @@ import {
   sanitizeFilename,
   validateSupportRequest,
 } from "@/features/support/Lib/supportRequest";
+import { apiError } from "@/lib/api-error";
 
 export async function POST(request: NextRequest) {
   const ctx = await getAuthContext();
@@ -128,11 +129,11 @@ export async function POST(request: NextRequest) {
     // logged rather than handed to the user. The usual cause is platform email
     // never having been set up — note that an organization's own working SMTP
     // does not satisfy this path.
-    console.error(
-      "Support request failed to send (check platform email under /admin/settings):",
-      error,
-    );
-    return NextResponse.json({ error: "send-failed" }, { status: 502 });
+    return apiError(error, {
+      fallback: "send-failed",
+      status: 502,
+      context: { route: "support", hint: "check platform email under /admin/settings" },
+    });
   }
 
   return NextResponse.json({ sent: true });

@@ -5,6 +5,7 @@ import {
   markWhatsappWebhookSeen,
   recordInboundWhatsapp,
 } from '@/lib/whatsapp'
+import { requestLogger } from '@/lib/request-context'
 
 /**
  * One webhook for every WhatsApp provider.
@@ -86,7 +87,10 @@ export async function POST(request: Request, { params }: RouteParams) {
   } catch (error) {
     // A rejected signature and a malformed payload look the same from the
     // provider's side, and neither is worth retrying.
-    console.error(`[webhook/whatsapp/${provider}] ${(error as Error).message}`)
+    ;(await requestLogger({ route: 'webhooks/whatsapp', provider, organizationId })).error(
+      'Rejected WhatsApp delivery',
+      { err: error }
+    )
   }
 
   return adapter.acknowledge()

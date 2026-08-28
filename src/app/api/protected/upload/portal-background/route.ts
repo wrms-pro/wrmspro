@@ -7,6 +7,7 @@ import { randomUUID } from 'crypto'
 import { db } from '@/lib/db'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { apiError } from '@/lib/api-error'
 
 export async function POST(request: Request) {
   try {
@@ -76,7 +77,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ url, fileName })
   } catch (error) {
-    console.error('[Portal Background Upload] Error:', error)
-    return NextResponse.json({ error: 'Failed to upload background' }, { status: 500 })
+    return apiError(error, {
+      fallback: 'Failed to upload background',
+      context: { route: 'upload/portal-background' },
+    })
   }
 }

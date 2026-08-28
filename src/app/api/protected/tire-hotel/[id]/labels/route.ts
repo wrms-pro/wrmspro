@@ -15,6 +15,7 @@ import {
   type LabelFormat,
 } from '@/features/tire-hotel/Lib/labels'
 import { TireLabelPDF, type LabelLabels } from '@/features/tire-hotel/Components/TireLabelPDF'
+import { apiError } from '@/lib/api-error'
 
 /**
  * Printable stickers for one stored set.
@@ -154,7 +155,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       }
     )
   } catch (error) {
-    console.error('[Tire labels] Render failed:', error)
-    return NextResponse.json({ error: 'Could not render the labels' }, { status: 500 })
+    return apiError(error, {
+      fallback: 'Could not render the labels',
+      context: { route: 'tire-hotel/labels' },
+    })
   }
 }

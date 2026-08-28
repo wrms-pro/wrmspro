@@ -6,6 +6,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { getOrgSmsProvider, sendOrgSms } from '@/lib/sms'
 import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
+import { requestLogger } from '@/lib/request-context'
 
 export async function POST(request: Request, { params }: { params: Promise<{ orgId: string }> }) {
   const rateLimitResponse = rateLimit(request, { limit: 5, windowMs: 60_000 })
@@ -98,12 +99,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
         body: `${code} is your sign-in code for ${org.name}. Expires in 15 minutes.`,
       })
     } catch (smsError) {
-      console.error('[portal-auth-sms-request] sms send failed', smsError)
+      ;(await requestLogger({ route: 'portal/auth/sms-request', organization: orgParam })).error(
+        'Portal sign-in SMS could not be sent',
+        { err: smsError }
+      )
     }
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('[portal-auth-sms-request]', error)
+    ;(await requestLogger({ route: 'portal/auth/sms-request', organization: orgParam })).error(
+      'Portal SMS sign-in request failed',
+      { err: error }
+    )
     return NextResponse.json({ success: true })
   }
 }

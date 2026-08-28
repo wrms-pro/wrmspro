@@ -10,6 +10,7 @@ import { readFile } from 'fs/promises'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { getFeatures } from '@/lib/features'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
+import { apiError } from '@/lib/api-error'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -197,7 +198,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       },
     })
   } catch (error) {
-    console.error('[Service History PDF] Error:', error)
-    return NextResponse.json({ error: 'Failed to generate PDF' }, { status: 500 })
+    return apiError(error, {
+      fallback: 'Failed to generate PDF',
+      context: { route: 'vehicles/service-history-pdf' },
+    })
   }
 }

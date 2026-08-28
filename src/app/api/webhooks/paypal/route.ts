@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { getPaymentProvider } from "@/lib/payment-providers";
+import { requestLogger } from "@/lib/request-context";
 
 export async function POST(request: Request) {
   try {
@@ -46,7 +47,9 @@ export async function POST(request: Request) {
 
     return await processPayPalPayment(orderId, orgId, serviceRecordId);
   } catch (error) {
-    console.error("[PayPal Webhook] Error:", error);
+    (await requestLogger({ route: "webhooks/paypal" })).error("Webhook processing failed", {
+      err: error,
+    });
     return NextResponse.json(
       { error: "Webhook processing failed" },
       { status: 500 },

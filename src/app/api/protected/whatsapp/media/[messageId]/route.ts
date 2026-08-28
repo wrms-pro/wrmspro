@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
 import { getWhatsappConfig } from '@/lib/whatsapp'
+import { apiError } from '@/lib/api-error'
 
 /**
  * Streams a photo or document a customer sent over WhatsApp.
@@ -48,7 +49,10 @@ export async function GET(
       },
     })
   } catch (error) {
-    console.error('[whatsapp/media]', error)
-    return NextResponse.json({ error: 'Could not load media' }, { status: 502 })
+    return apiError(error, {
+      fallback: 'Could not load media',
+      status: 502,
+      context: { route: 'whatsapp/media' },
+    })
   }
 }

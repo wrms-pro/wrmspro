@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { buildInvoicePdfBuffer } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
+import { apiError } from '@/lib/api-error'
 
 export async function GET(
   request: Request,
@@ -55,7 +56,9 @@ export async function GET(
       }
     )
   } catch (error) {
-    console.error('[Public PDF] Error:', error)
-    return NextResponse.json({ error: 'Failed to generate PDF' }, { status: 500 })
+    return apiError(error, {
+      fallback: 'Failed to generate PDF',
+      context: { route: 'share/invoice/pdf' },
+    })
   }
 }

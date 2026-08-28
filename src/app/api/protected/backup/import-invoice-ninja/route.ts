@@ -9,6 +9,9 @@ import os from 'os'
 import JSZip from 'jszip'
 import { resolveWithinDir } from '@/lib/safe-path'
 import { apiError } from '@/lib/api-error'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ route: 'backup/import-invoice-ninja' })
 
 // Allow up to 5 minutes for large imports
 export const maxDuration = 300
@@ -259,7 +262,7 @@ export async function POST(request: NextRequest) {
       // with `documents/../../..`, so verify the resolved path stays in tmpDir.
       const targetPath = resolveWithinDir(tmpDir, relativePath)
       if (!targetPath) {
-        console.warn(`[import-invoice-ninja] Skipping unsafe zip entry: ${relativePath}`)
+        log.warn('Skipped unsafe zip entry', { entry: relativePath, reason: 'path-traversal' })
         continue
       }
       await mkdir(path.dirname(targetPath), { recursive: true })
@@ -465,7 +468,10 @@ export async function POST(request: NextRequest) {
             // must not escape the extracted documents dir.
             const docPath = resolveWithinDir(path.join(tmpDir!, 'documents'), doc.url)
             if (!docPath) {
-              console.warn(`[import-invoice-ninja] Skipping document with unsafe path: ${doc.url}`)
+              log.warn('Skipped document with unsafe path', {
+                entry: doc.url,
+                reason: 'path-traversal',
+              })
               continue
             }
             let fileData: Buffer

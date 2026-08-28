@@ -7,6 +7,7 @@ import { CUSTOMER_SESSION_COOKIE, CUSTOMER_SESSION_DURATION } from '@/lib/custom
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
+import { requestLogger } from '@/lib/request-context'
 
 export async function POST(request: Request, { params }: { params: Promise<{ orgId: string }> }) {
   const rateLimitResponse = rateLimit(request, { limit: 5, windowMs: 60_000 })
@@ -120,7 +121,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('[portal-auth-sms-verify]', error)
+    ;(await requestLogger({ route: 'portal/auth/sms-verify', organization: orgParam })).error(
+      'Portal SMS verification failed',
+      { err: error }
+    )
     return NextResponse.json({ success: false, error: 'Invalid or expired code' }, { status: 400 })
   }
 }

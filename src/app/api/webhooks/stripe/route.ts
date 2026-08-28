@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { db } from "@/lib/db";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
+import { requestLogger } from "@/lib/request-context";
 
 export async function POST(request: Request) {
   try {
@@ -151,7 +152,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ received: true });
   } catch (error) {
-    console.error("[Stripe Webhook] Error:", error);
+    (await requestLogger({ route: "webhooks/stripe" })).error("Webhook processing failed", {
+      err: error,
+    });
     return NextResponse.json(
       { error: "Webhook processing failed" },
       { status: 500 },

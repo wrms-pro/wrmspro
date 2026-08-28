@@ -13,6 +13,7 @@ import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { resolvePortalOrg } from "@/lib/portal-slug";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
 import { resolveCustomerLocale } from "@/i18n/locale-from-request";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(
   _request: Request,
@@ -244,10 +245,9 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("[Public Quote PDF] Error:", error);
-    return NextResponse.json(
-      { error: "Failed to generate PDF" },
-      { status: 500 }
-    );
+    return apiError(error, {
+      fallback: "Failed to generate PDF",
+      context: { route: "share/quote/pdf" },
+    });
   }
 }

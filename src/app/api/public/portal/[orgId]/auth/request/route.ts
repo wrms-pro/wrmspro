@@ -6,6 +6,7 @@ import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { MAGIC_LINK_DURATION } from '@/lib/customer-session'
 import { resolvePortalOrg } from '@/lib/portal-slug'
+import { requestLogger } from '@/lib/request-context'
 
 function escapeHtml(value: string): string {
   return value
@@ -108,7 +109,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('[portal-auth-request]', error)
+    ;(await requestLogger({ route: 'portal/auth/request', organization: orgParam })).error(
+      'Portal sign-in request failed',
+      { err: error }
+    )
     return NextResponse.json({ success: true })
   }
 }

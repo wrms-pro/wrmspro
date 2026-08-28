@@ -3,6 +3,7 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getStorage, storageUrl } from '@/lib/storage'
 import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import crypto from 'crypto'
+import { apiError } from '@/lib/api-error'
 
 // Extensions, not client-declared MIME types: file.type is whatever the
 // browser was told to send. Documents (pdf/csv/txt) are still accepted, but
@@ -53,7 +54,9 @@ export async function POST(request: NextRequest) {
       fileSize: file.size,
     })
   } catch (error) {
-    console.error('[Upload/QuoteFiles] Error:', error)
-    return NextResponse.json({ error: 'Upload failed' }, { status: 500 })
+    return apiError(error, {
+      fallback: 'Upload failed',
+      context: { route: 'upload/quote-files' },
+    })
   }
 }

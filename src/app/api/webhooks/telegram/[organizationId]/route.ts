@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { ORG_TELEGRAM_KEYS } from '@/features/telegram/Schema/telegramSettingsSchema'
 import { sendTelegramMessage } from '@/lib/telegram'
 import { notify } from '@/lib/notify'
+import { requestLogger } from '@/lib/request-context'
 
 interface TelegramUpdate {
   message?: {
@@ -104,7 +105,10 @@ export async function POST(
 
     return NextResponse.json({ ok: true })
   } catch (error) {
-    console.error('[webhook/telegram] Error:', error)
+    ;(await requestLogger({ route: 'webhooks/telegram', organizationId })).error(
+      'Telegram update failed',
+      { err: error }
+    )
     // Always return 200 to prevent Telegram retries
     return NextResponse.json({ ok: true })
   }
@@ -139,6 +143,9 @@ async function handleStartCommand(
       text: `Hi ${firstName || customer.name}! Your Telegram is now linked to your account. You will receive messages here.`,
     })
   } catch (error) {
-    console.error('[webhook/telegram] Failed to send confirmation:', error)
+    ;(await requestLogger({ route: 'webhooks/telegram', organizationId })).error(
+      'Could not send Telegram confirmation',
+      { err: error }
+    )
   }
 }

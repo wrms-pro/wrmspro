@@ -11,6 +11,8 @@ import { resolveUploadPath } from "@/lib/resolve-upload-path";
 import { loadInspectionPhotos } from "@/features/inspections/Lib/inspectionPhotos";
 import { getFeatures } from "@/lib/features";
 import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
+import { apiError } from "@/lib/api-error";
+import { requestLogger } from "@/lib/request-context";
 
 export async function GET(
   _request: Request,
@@ -115,7 +117,10 @@ export async function GET(
     try {
       ({ photos, omitted: photosOmitted } = await loadInspectionPhotos(inspection.items));
     } catch (error) {
-      console.error("[Inspection PDF] Photo embedding failed, rendering without photos:", error);
+      (await requestLogger({ route: "inspections/pdf" })).warn(
+        "Photo embedding failed; rendering the PDF without photos",
+        { err: error },
+      );
     }
 
     const element = React.createElement(InspectionPDF, {
@@ -148,7 +153,9 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("[Inspection PDF] Error:", error);
-    return NextResponse.json({ error: "Failed to generate PDF" }, { status: 500 });
+    return apiError(error, {
+      fallback: "Failed to generate PDF",
+      context: { route: "inspections/pdf" },
+    });
   }
 }

@@ -3,6 +3,9 @@ import type WebSocket from "ws";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { notificationBus } from "@/lib/notification-bus";
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ route: "ws" });
 
 // Required so Next.js route validator recognizes this as a valid route module
 export function GET() {
@@ -163,7 +166,7 @@ export function UPGRADE(ws: WebSocket, _server: unknown, _request: IncomingMessa
 
       ws.send(JSON.stringify({ type: "connected" }));
     } catch (err) {
-      console.error("[WS] Auth error:", err);
+      log.error("WebSocket authentication failed", { err });
       ws.close(4500, "Auth error");
     }
   })();

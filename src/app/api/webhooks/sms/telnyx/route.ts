@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { ORG_SMS_KEYS } from "@/features/sms/Schema/smsSettingsSchema";
 import { notify } from "@/lib/notify";
+import { requestLogger } from "@/lib/request-context";
 
 export async function POST(request: Request) {
   try {
@@ -95,7 +96,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ received: true });
   } catch (error) {
-    console.error("[webhook/sms/telnyx] Error:", error);
+    (await requestLogger({ route: "webhooks/sms/telnyx" })).error("Inbound SMS failed", {
+      err: error,
+    });
     return NextResponse.json({ received: true });
   }
 }

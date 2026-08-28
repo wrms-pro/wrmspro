@@ -14,6 +14,7 @@ import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { formatDateForPdf } from "@/lib/format";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
 import { markInvoiceIssued } from "@/features/onboarding/Lib/markInvoiceIssued";
+import { apiError } from "@/lib/api-error";
 
 export async function GET(
   _request: Request,
@@ -335,10 +336,9 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("[PDF Generation] Error:", error);
-    return NextResponse.json(
-      { error: "Failed to generate PDF" },
-      { status: 500 }
-    );
+    return apiError(error, {
+      fallback: "Failed to generate PDF",
+      context: { route: "services/pdf" },
+    });
   }
 }

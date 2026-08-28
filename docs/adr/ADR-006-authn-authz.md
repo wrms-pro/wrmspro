@@ -1,0 +1,85 @@
+# ADR-006: Authentication and authorization
+
+- **Status:** Accepted, with one decision **deferred** to Origo One (see "Open decision")
+- **Date:** 2026-08-28
+
+## Context
+
+**Authentication** is Better Auth with email/password, TOTP two-factor, passkeys/WebAuthn, email
+verification behind a server-side cooldown, secure cookies in production, and proxy-aware client-IP
+extraction that correctly distrusts `x-forwarded-for`. It is a sound foundation and was left alone.
+
+**Authorization** was not. Two linked defects, and the second is why the first mattered.
+
+**1. Every permission check was skipped for a member with no custom role.**
+
+```ts
+const hasNoCustomRole = !membership?.roleId
+if (!isOwnerOrAdmin && !roleIsAdmin && !hasNoCustomRole) { /* only here is anything checked */ }
+```
+
+That is a supported state, not a corner case — an invitation may carry a null `roleId`, and the
+invite tests assert exactly that. An invited "member" landed with unrestricted access.
+
+**2. `Role.onDelete` is `SetNull`**, which nulls `roleId` for everyone who held a deleted role,
+feeding straight into (1). **Deleting a "Mechanic" role granted every mechanic full access** —
+silently, with nothing in the audit log. A routine tidy-up was a privilege escalation.
+
+The permission vocabulary is also coarse: 5 actions across 15 subjects, with no `jobs.assign`,
+`quotes.approve`, `invoices.void`, `inventory.adjust` or `purchasing.*`. And `MANAGE` does not imply
+the other actions, since `hasPermission` is an exact match — a trap for whoever configures roles.
+
+## Decision
+
+1. **The decision moves out of `withAuth` into `resolveAuthorization`**, a pure function that can be
+   read and tested. It had been a chain of negated booleans in which the branch that skipped every
+   check was the easiest to miss.
+
+2. **`deleteRole` refuses while members still hold the role.** This closes the escalation outright,
+   and costs nothing but an extra step on an admin action.
+
+3. **The unassigned-member default becomes one named constant**, `UNASSIGNED_MEMBER_ACCESS`,
+   documented and asserted by a test that fails the day it changes.
+
+4. **Every failure carries an `ErrorCode`**, so callers branch on category rather than matching on
+   message text.
+
+## Open decision — for Origo One
+
+`UNASSIGNED_MEMBER_ACCESS` is still `"full"`. **This reproduces today's behaviour deliberately.**
+
+Setting it to `"none"` is a one-line edit and is the intended end state, but doing it unilaterally
+would remove access from every existing member without a role the moment it deployed. It needs:
+
+- a migration assigning every existing member an explicit role, and
+- a decision on what each of the six named roles — owner, management, service advisor, mechanic,
+  accounts, reception — actually grants.
+
+That second part is a product decision about who may void an invoice or adjust stock. It is not
+mine to invent, which is why it is recorded here rather than guessed at.
+
+## Alternatives considered
+
+**Fail closed immediately.** Correct in principle, and it would have locked real users out on
+deploy with no migration path. Rejected as a change that must be sequenced, not rushed.
+
+**Infer permissions from the built-in `role` string.** Rejected — role-name checks are precisely
+what the explicit-permission requirement exists to replace, and the custom-role system already
+exists.
+
+**Cascade-delete members holding a deleted role, or block the delete silently.** Rejected: deleting
+a role should not delete people, and a silent block is worse UX than an explanatory refusal.
+
+## Consequences
+
+**Good.** The escalation path is closed. The fail-open is now visible, named, tested, and one line
+from being fixed. The denial path records *which rule* denied it, which makes the audit log useful
+rather than merely present.
+
+**Costs.** The default is still permissive — the risk is unchanged until the decision above is made.
+This ADR is the record that it is deliberate rather than unnoticed.
+
+**Known gaps.** The permission vocabulary still lacks the fine-grained verbs. Better Auth's session
+`cookieCache` is 5 minutes, so a role change takes up to five minutes to take effect — acceptable
+when widening access, worth closing for revocation. The first registered user is auto-promoted to
+super admin, which is a race on day one of a hosted deployment.

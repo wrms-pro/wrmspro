@@ -1,0 +1,41 @@
+# Architectural decision records
+
+Why the system is the way it is. Each record states the context, the decision, what else was
+considered, and what it costs — so a decision can be revisited on its merits rather than
+re-litigated from scratch.
+
+**Status means what it says.** `Accepted` is implemented and in the code. `Proposed` is analysed
+and argued but *not built*. Nothing here describes work that does not exist.
+
+| # | Decision | Status |
+|---|---|---|
+| [001](ADR-001-multi-tenancy.md) | Multi-tenancy strategy | Accepted — CI gate shipped; RLS and `NOT NULL` pending a database |
+| [002](ADR-002-modular-boundaries.md) | Modular boundaries | Accepted — keep `features/`, do not restructure |
+| [003](ADR-003-background-jobs.md) | Background job architecture | **Proposed** — not implemented; blocks running >1 instance |
+| [005](ADR-005-file-storage.md) | File storage strategy | Accepted — local driver shipped; S3 pending AWS |
+| [006](ADR-006-authn-authz.md) | Authentication and authorization | Accepted, with one decision **deferred to Origo One** |
+| [010](ADR-010-monetary-representation.md) | Monetary representation | Accepted — arithmetic shipped; schema migration pending a database |
+
+## Numbers not yet used
+
+Reserved by the Phase 0 plan, for work not yet started. Left as gaps rather than renumbered, so a
+reference to "ADR-008" means the same thing in six months.
+
+- **004** Integration architecture — Xero, MYOB, Burson. Blocked: none exists in the codebase, and
+  API access is unconfirmed.
+- **007** Inventory accounting — `StockMovement` is already well designed and was left alone; an
+  ADR is worth writing when purchasing and goods receipt are built on top of it.
+- **008** Accounting synchronisation — the outbox pattern. Depends on 003.
+- **009** AWS deployment architecture — pending an AWS account.
+
+## Decisions that need someone else
+
+Three things are recorded as open because they are not engineering calls:
+
+- **What each of the six roles grants**, before `UNASSIGNED_MEMBER_ACCESS` can be tightened
+  ([006](ADR-006-authn-authz.md)).
+- **What a booking means** — whether `startDateTime..endDateTime` is a technician's occupancy or a
+  job's span — before double-booking can be prevented in the database. See
+  `prisma/manual/booking-exclusion-constraints.sql`.
+- **Which Roboto release** the bundled fonts are, since both candidate licences require a notice and
+  none is shipped. See `docs/legal/third-party-software.md`.

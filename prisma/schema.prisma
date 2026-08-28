@@ -442,6 +442,15 @@ model Payment {
   serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
 
   @@index([serviceRecordId])
+  // Every payment-recording path checks `externalId` before inserting, to avoid
+  // recording a provider's payment twice. Without an index that check scans the
+  // whole table on every webhook delivery and every return-from-checkout.
+  //
+  // NOTE: this is an ordinary index, not a unique one. The uniqueness that would
+  // actually close the race lives in prisma/manual/payment-external-id-unique.sql,
+  // because creating it fails if duplicates already exist -- which is worth
+  // knowing about, but not during a deploy.
+  @@index([externalId])
   @@map("payments")
 }
 

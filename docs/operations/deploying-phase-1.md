@@ -139,6 +139,40 @@ Self-hosted deployments are unaffected: the first user is still promoted.
 already has a super admin, nothing changes -- the hook only ever fired at
 `userCount === 1`. Confirm with `--list` that somebody holds it.
 
+### 2.7 Payment idempotency is advisory until you add the index
+
+Four paths record a provider payment -- the Stripe, PayPal and Vipps webhooks,
+and the share-invoice verify route. Each checks `externalId` before inserting,
+so a retried delivery does not record the payment twice. That check has never
+been enforced by the database.
+
+`@@index([externalId])` ships in this release, so those lookups stop scanning
+the whole `payments` table. **It does not close the race.** Check-then-create is
+still two statements, and the two most likely concurrent writers are triggered
+by a single user action: the customer returning from Stripe Checkout hits the
+verify route at almost exactly the moment Stripe delivers the webhook for the
+same session.
+
+To close it, run the detection query first:
+
+```sql
+SELECT "externalId", COUNT(*), SUM("amount"), array_agg("serviceRecordId")
+FROM payments
+WHERE "externalId" IS NOT NULL
+GROUP BY "externalId"
+HAVING COUNT(*) > 1;
+```
+
+Every row it returns is a payment already recorded more than once. Two rows with
+the same `externalId` and **different amounts** are a different problem from two
+identical rows -- read the amounts before deleting anything. Once it returns
+nothing, apply `prisma/manual/payment-external-id-unique.sql`.
+
+It is a partial index (`WHERE "externalId" IS NOT NULL`) because manually
+entered payments have no external id and there will be many of them, and
+`CONCURRENTLY` so it does not lock the table -- which is also why it cannot be a
+Prisma migration.
+
 ## 3. Group 2 and 3 — money
 
 Read this section fully before starting. Nothing here is hard; the order is what matters.

@@ -11,6 +11,7 @@ import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { resolveInvoicePrefix, toSafeDate } from '@/lib/invoice-utils'
 import { serviceDateOrderBy } from '@/lib/date-sort'
 import { notificationBus } from '@/lib/notification-bus'
+import { assertTransition } from '@/lib/work-order-status'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
 
@@ -772,6 +773,12 @@ export async function updateServiceStatus(recordId: string, status: string) {
         },
       })
       if (!record) throw new Error('Record not found')
+
+      // This action previously wrote whatever string it was handed, so any
+      // value could become a status and any status could jump to any other --
+      // pending straight to completed, with an invoice raised against a job
+      // nobody had started.
+      assertTransition(record.status, status)
 
       await db.serviceRecord.update({
         where: { id: recordId },

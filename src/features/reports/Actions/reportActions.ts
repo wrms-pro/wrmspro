@@ -5,6 +5,7 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { netLineTotal, netLineTotalExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
+import { lineTotal } from '@/features/inventory/Lib/partPricing'
 
 /**
  * Sum monetary amounts exactly.
@@ -120,7 +121,7 @@ export async function getRevenueReport(params: { startDate?: string; endDate?: s
         monthly[month].partsRevenue += partsRevenue
         monthly[month].laborRevenue += laborRevenue
 
-        totalRevenue += total
+        totalRevenue = Money.fromNumber(totalRevenue).add(Money.fromNumber(total)).toNumber()
         totalCollected += paid
         totalCount += 1
         totalPartsCost += partsCost
@@ -285,7 +286,9 @@ export async function getTechnicianReport(params: { startDate?: string; endDate?
         if (!byTech[key])
           byTech[key] = { techName: displayName, jobCount: 0, totalRevenue: 0, totalLaborHours: 0 }
         byTech[key].jobCount += 1
-        byTech[key].totalRevenue += r.totalAmount > 0 ? r.totalAmount : r.cost
+        byTech[key].totalRevenue = Money.fromNumber(byTech[key].totalRevenue)
+          .add(Money.fromNumber(r.totalAmount > 0 ? r.totalAmount : r.cost))
+          .toNumber()
         byTech[key].totalLaborHours += r.laborItems.reduce((s, l) => s + l.hours, 0)
       }
 
@@ -366,8 +369,16 @@ export async function getPartsUsageReport(params: { startDate?: string; endDate?
           }
         byPart[key].usageCount += 1
         byPart[key].totalQuantity += p.quantity
-        byPart[key].totalRevenue += p.netTotal
-        byPart[key].totalCost += p.unitCost * p.quantity
+        // Exact: a parts-profitability report accumulates across every line in
+        // the period, which is where a float sum compounds.
+        byPart[key].totalRevenue = Money.fromNumber(byPart[key].totalRevenue)
+          .add(Money.fromNumber(p.netTotal))
+          .round(2)
+          .toNumber()
+        byPart[key].totalCost = Money.fromNumber(byPart[key].totalCost)
+          .add(Money.fromNumber(lineTotal(p.quantity, p.unitCost)))
+          .round(2)
+          .toNumber()
         if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber
       }
 
@@ -385,7 +396,9 @@ export async function getPartsUsageReport(params: { startDate?: string; endDate?
           totalQuantity: data.totalQuantity,
           totalRevenue: data.totalRevenue,
           totalCost: data.totalCost,
-          netProfit: data.totalRevenue - data.totalCost,
+          netProfit: Money.fromNumber(data.totalRevenue)
+            .subtract(Money.fromNumber(data.totalCost))
+            .toNumber(),
         }))
         .sort((a, b) => b.usageCount - a.usageCount)
         .slice(0, 20)
@@ -824,7 +837,7 @@ export async function getVehicleReport(params: {
 
       for (const r of records) {
         const total = r.totalAmount > 0 ? r.totalAmount : r.cost
-        totalCost += total
+        totalCost = Money.fromNumber(totalCost).add(Money.fromNumber(total)).toNumber()
 
         const partsCost = Money.sum(
           r.partItems.map((p) => Money.fromNumber(p.unitCost).multiply(p.quantity))
@@ -843,14 +856,18 @@ export async function getVehicleReport(params: {
 
         if (!typeCounts[r.type]) typeCounts[r.type] = { count: 0, totalCost: 0 }
         typeCounts[r.type].count += 1
-        typeCounts[r.type].totalCost += total
+        typeCounts[r.type].totalCost = Money.fromNumber(typeCounts[r.type].totalCost)
+          .add(Money.fromNumber(total))
+          .toNumber()
 
         const _d = r.startDateTime ?? r.serviceDate
         const month = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}`
         if (!monthly[month]) monthly[month] = { partsCost: 0, laborCost: 0, totalCost: 0, count: 0 }
         monthly[month].partsCost += partsCost
         monthly[month].laborCost += laborCost
-        monthly[month].totalCost += total
+        monthly[month].totalCost = Money.fromNumber(monthly[month].totalCost)
+          .add(Money.fromNumber(total))
+          .toNumber()
         monthly[month].count += 1
 
         for (const p of r.partItems) {
@@ -863,7 +880,10 @@ export async function getVehicleReport(params: {
               totalCost: 0,
             }
           partUsage[key].quantity += p.quantity
-          partUsage[key].totalCost += p.unitCost * p.quantity
+          partUsage[key].totalCost = Money.fromNumber(partUsage[key].totalCost)
+            .add(Money.fromNumber(lineTotal(p.quantity, p.unitCost)))
+            .round(2)
+            .toNumber()
           if (p.partNumber && !partUsage[key].partNumber) partUsage[key].partNumber = p.partNumber
           if (p.unit && !partUsage[key].unit) partUsage[key].unit = p.unit
           if (!partNames[key]) partNames[key] = p.name
@@ -968,16 +988,26 @@ export async function getTaxReport(params: { startDate?: string; endDate?: strin
         ).toNumber()
 
         if (!monthly[month]) monthly[month] = { taxCollected: 0, invoiceCount: 0, taxableAmount: 0 }
-        monthly[month].taxCollected += r.taxAmount
+        monthly[month].taxCollected = Money.fromNumber(monthly[month].taxCollected)
+          .add(Money.fromNumber(r.taxAmount))
+          .toNumber()
         monthly[month].invoiceCount += 1
-        monthly[month].taxableAmount += taxableBase
+        monthly[month].taxableAmount = Money.fromNumber(monthly[month].taxableAmount)
+          .add(Money.fromNumber(taxableBase))
+          .toNumber()
 
         if (!byRate[r.taxRate]) byRate[r.taxRate] = { taxCollected: 0, invoiceCount: 0 }
-        byRate[r.taxRate].taxCollected += r.taxAmount
+        byRate[r.taxRate].taxCollected = Money.fromNumber(byRate[r.taxRate].taxCollected)
+          .add(Money.fromNumber(r.taxAmount))
+          .toNumber()
         byRate[r.taxRate].invoiceCount += 1
 
-        totalTaxCollected += r.taxAmount
-        totalTaxableAmount += taxableBase
+        totalTaxCollected = Money.fromNumber(totalTaxCollected)
+          .add(Money.fromNumber(r.taxAmount))
+          .toNumber()
+        totalTaxableAmount = Money.fromNumber(totalTaxableAmount)
+          .add(Money.fromNumber(taxableBase))
+          .toNumber()
         totalInvoices += 1
       }
 

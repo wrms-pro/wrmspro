@@ -9,6 +9,7 @@ import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { netLineTotal, netLineTotalExact } from "@/lib/tax";
 import { Money } from "@/lib/money";
 import { logger } from "@/lib/logger";
+import { lineTotal } from "@/features/inventory/Lib/partPricing";
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: "report-schedules" });
@@ -159,7 +160,10 @@ async function fetchRevenue(orgId: string, start: Date, end: Date) {
     monthly[month].revenue += total; monthly[month].collected += paid;
     monthly[month].count += 1; monthly[month].partsCost += partsCost;
     monthly[month].partsRevenue += partsRevenue; monthly[month].laborRevenue += laborRevenue;
-    totalRevenue += total; totalCollected += paid; totalCount += 1; totalPartsCost += partsCost;
+    totalRevenue = sumMoney([totalRevenue, total]);
+    totalCollected = sumMoney([totalCollected, paid]);
+    totalCount += 1;
+    totalPartsCost = sumMoney([totalPartsCost, partsCost]);
     totalPartsRevenue += partsRevenue; totalLaborRevenue += laborRevenue;
 
     if (!byType[r.type]) byType[r.type] = { revenue: 0, count: 0 };
@@ -215,7 +219,10 @@ async function fetchTechnicians(orgId: string, start: Date, end: Date) {
     const name = r.technician?.name || r.techName || "Unassigned";
     if (!byTech[key]) byTech[key] = { techName: name, jobCount: 0, totalRevenue: 0, totalLaborHours: 0 };
     byTech[key].jobCount += 1;
-    byTech[key].totalRevenue += r.totalAmount > 0 ? r.totalAmount : r.cost;
+    byTech[key].totalRevenue = sumMoney([
+      byTech[key].totalRevenue,
+      r.totalAmount > 0 ? r.totalAmount : r.cost,
+    ]);
     byTech[key].totalLaborHours += r.laborItems.reduce((s, l) => s + l.hours, 0);
   }
   const technicians = Object.values(byTech).map((d) => ({
@@ -242,14 +249,29 @@ async function fetchParts(orgId: string, start: Date, end: Date) {
   for (const p of partWithNet) {
     const key = p.name.toLowerCase();
     if (!byPart[key]) byPart[key] = { name: p.name, partNumber: p.partNumber, usageCount: 0, totalQuantity: 0, totalRevenue: 0, totalCost: 0 };
-    byPart[key].usageCount += 1; byPart[key].totalQuantity += p.quantity; byPart[key].totalRevenue += p.netTotal;
-    byPart[key].totalCost += p.unitCost * p.quantity;
+    byPart[key].usageCount += 1; byPart[key].totalQuantity += p.quantity;
+    byPart[key].totalRevenue = sumMoney([byPart[key].totalRevenue, p.netTotal]);
+    byPart[key].totalCost = sumMoney([byPart[key].totalCost, lineTotal(p.quantity, p.unitCost)]);
     if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber;
   }
-  const result = Object.values(byPart).map((d) => ({ ...d, netProfit: d.totalRevenue - d.totalCost })).sort((a, b) => b.usageCount - a.usageCount).slice(0, 20);
+  const result = Object.values(byPart)
+    .map((d) => ({
+      ...d,
+      netProfit: Money.fromNumber(d.totalRevenue).subtract(Money.fromNumber(d.totalCost)).toNumber(),
+    }))
+    .sort((a, b) => b.usageCount - a.usageCount)
+    .slice(0, 20);
   const totalPartsRevenue = sumMoney(partWithNet.map((p) => p.netTotal));
-  const totalPartsCost = parts.reduce((s, p) => s + (p.unitCost * p.quantity), 0);
-  return { parts: result, totalPartsRevenue, totalPartsCost, totalPartsNetProfit: totalPartsRevenue - totalPartsCost, totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0) };
+  const totalPartsCost = sumMoney(parts.map((p) => lineTotal(p.quantity, p.unitCost)));
+  return {
+    parts: result,
+    totalPartsRevenue,
+    totalPartsCost,
+    totalPartsNetProfit: Money.fromNumber(totalPartsRevenue)
+      .subtract(Money.fromNumber(totalPartsCost))
+      .toNumber(),
+    totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0),
+  };
 }
 
 async function fetchJobAnalytics(orgId: string, start: Date, end: Date) {
@@ -347,19 +369,44 @@ async function fetchTax(orgId: string, start: Date, end: Date) {
   });
   const monthly: Record<string, { taxCollected: number; invoiceCount: number; taxableAmount: number }> = {};
   const byRate: Record<number, { taxCollected: number; invoiceCount: number }> = {};
-  let totalTaxCollected = 0, totalTaxableAmount = 0, totalInvoices = 0;
+  // Exact, and matching getTaxReport in reportActions.
+  //
+  // This used `Math.max(0, r.totalAmount - r.taxAmount)` and float `+=` while
+  // the on-screen report had already been converted to Money -- so the emailed
+  // PDF and the screen could print different tax figures for the same period.
+  // Accumulating across a year of invoices is where a float sum compounds, and
+  // these are numbers somebody may file.
+  const collected: number[] = [];
+  const taxable: number[] = [];
+  const perMonth: Record<string, { tax: number[]; base: number[] }> = {};
+  let totalInvoices = 0;
   for (const r of records) {
     if (r.taxAmount <= 0) continue;
     const _d = r.startDateTime ?? r.serviceDate;
     const month = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, "0")}`;
     // Net taxable base = totalAmount - taxAmount, valid for both modes.
-    const taxableBase = Math.max(0, r.totalAmount - r.taxAmount);
+    const taxableBase = Money.max(
+      Money.zero(),
+      Money.fromNumber(r.totalAmount).subtract(Money.fromNumber(r.taxAmount)),
+    ).toNumber();
+    if (!perMonth[month]) perMonth[month] = { tax: [], base: [] };
     if (!monthly[month]) monthly[month] = { taxCollected: 0, invoiceCount: 0, taxableAmount: 0 };
-    monthly[month].taxCollected += r.taxAmount; monthly[month].invoiceCount += 1; monthly[month].taxableAmount += taxableBase;
+    perMonth[month].tax.push(r.taxAmount);
+    perMonth[month].base.push(taxableBase);
+    monthly[month].invoiceCount += 1;
     if (!byRate[r.taxRate]) byRate[r.taxRate] = { taxCollected: 0, invoiceCount: 0 };
-    byRate[r.taxRate].taxCollected += r.taxAmount; byRate[r.taxRate].invoiceCount += 1;
-    totalTaxCollected += r.taxAmount; totalTaxableAmount += taxableBase; totalInvoices += 1;
+    byRate[r.taxRate].taxCollected = sumMoney([byRate[r.taxRate].taxCollected, r.taxAmount]);
+    byRate[r.taxRate].invoiceCount += 1;
+    collected.push(r.taxAmount);
+    taxable.push(taxableBase);
+    totalInvoices += 1;
   }
+  for (const [month, values] of Object.entries(perMonth)) {
+    monthly[month].taxCollected = sumMoney(values.tax);
+    monthly[month].taxableAmount = sumMoney(values.base);
+  }
+  const totalTaxCollected = sumMoney(collected);
+  const totalTaxableAmount = sumMoney(taxable);
   return {
     monthly: Object.entries(monthly).map(([month, d]) => ({ month, ...d })),
     byRate: Object.entries(byRate).map(([rate, d]) => ({ taxRate: Number(rate), ...d })),

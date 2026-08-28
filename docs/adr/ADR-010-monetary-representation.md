@@ -150,6 +150,41 @@ and requires every one of the 47 arithmetic sites to remember to round correctly
 - `__tests__/lib/money.test.ts` and `__tests__/lib/tax-exactness.test.ts` — 77 tests covering
   exactness, rounding modes, exact allocation, and the differential sweep.
 
+## The reporting layer exists twice
+
+`lib/cron/report-schedules.ts` reimplements all ten report queries. It has to:
+the versions in `reportActions.ts` are server actions wrapped in `withAuth`, and
+a cron has no session to give them. So the figures on screen and the figures in
+the emailed PDF are produced by different code.
+
+**They had already drifted.** Phase 1 converted `getTaxReport`'s taxable base to
+`Money.max(zero, total.subtract(tax))` and left the cron's copy of the same line
+as `Math.max(0, r.totalAmount - r.taxAmount)`. Same period, same records, two
+different numbers, on a report somebody may file. Both also accumulated with
+`+=` across every record in the range -- and one subtraction is a rounding
+error, a year of them is a discrepancy.
+
+Twelve months of a taxable base of `100.07 - 16.68` sums to
+`1000.6799999999998` rather than `1000.68`.
+
+Now fixed in both: the taxable base, the parts-profitability accumulation, the
+per-part cost (`unitCost * quantity` -> `lineTotal`), and every money `+=`.
+Accumulation is exact per step rather than collect-then-sum, deliberately -- it
+leaves each loop's shape untouched, so the change is one expression per site
+instead of a restructure of code with only partial test coverage. `Money.add` is
+exact, so per-step and all-at-once agree.
+
+`report-arithmetic-exact.test.ts` now asserts *both* implementations avoid float
+subtraction, float `unitCost * quantity`, and money `+=`, so they cannot drift
+apart again in the ways they already have.
+
+**The duplication itself is not fixed.** The right answer is to extract the ten
+computations into a shared module that the action wraps with auth and the cron
+calls directly. That is a real piece of work: ten functions, partial test
+coverage, no database here to verify against, and a mistake in it prints wrong
+numbers on a tax report. Recorded as the design debt it is, rather than
+attempted blind.
+
 ## Phase 1's conversion was narrower than it claimed
 
 Phase 1 reported "every production call site of the float `calculateTotals` is

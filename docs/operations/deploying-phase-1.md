@@ -114,6 +114,31 @@ blind risks the Next.js tracing workaround the line exists for.
 
 ---
 
+### 2.6 Cloud deployments: provision the super admin yourself
+
+If this deployment runs with `TORQVOICE_MODE=cloud`, the first person to
+register is **no longer** promoted to super admin. Previously they were, which
+made platform administration a race on a public sign-up form.
+
+Nothing else grants the flag, so a fresh cloud deployment has no administrator
+until you make one:
+
+```
+npm run grant:superadmin -- --list                    # who has it now
+npm run grant:superadmin -- someone@example.com       # grant
+npm run grant:superadmin -- someone@example.com --revoke
+```
+
+The account must already exist -- have them register first. They then need to
+sign out and back in, because the session cache holds the old value for up to
+five minutes.
+
+Self-hosted deployments are unaffected: the first user is still promoted.
+
+**Check this before cutting over, not after.** On an existing deployment that
+already has a super admin, nothing changes -- the hook only ever fired at
+`userCount === 1`. Confirm with `--list` that somebody holds it.
+
 ## 3. Group 2 and 3 — money
 
 Read this section fully before starting. Nothing here is hard; the order is what matters.

@@ -58,6 +58,42 @@ would remove access from every existing member without a role the moment it depl
 That second part is a product decision about who may void an invoice or adjust stock. It is not
 mine to invent, which is why it is recorded here rather than guessed at.
 
+## Super admin is not bootstrapped on cloud deployments
+
+`user.create.after` promoted the first registered user to `isSuperAdmin`. That
+is the correct bootstrap for a self-hosted install: someone stands the container
+up, needs an administrator, and is the only person who can reach it.
+
+It is wrong for a hosted deployment. Sign-up is public, so "first to register"
+is a race, and `isSuperAdmin` is not a tenant role -- it short-circuits the
+permission check in `resolveAuthorization` and the category check on the file
+route, so it reads across every organisation on the deployment. The prize for
+winning that race is every tenant's data.
+
+`shouldBootstrapSuperAdmin` (`lib/superadmin-bootstrap.ts`) therefore returns
+false whenever `TORQVOICE_MODE=cloud`, regardless of user count.
+
+**This leaves a fresh cloud deployment with no super admin, deliberately.** The
+only in-app way to set the flag is `toggleSuperAdmin`, which itself requires
+super admin, so without a replacement path a cloud deploy would be locked out
+of platform administration entirely. That path is:
+
+```
+npm run grant:superadmin -- someone@example.com
+```
+
+It promotes an account that already exists -- it never creates one, so no
+credentials are issued by a script -- refuses to revoke the last remaining super
+admin, and writes an audit entry with no `organizationId`, because the act is
+platform-wide rather than any one tenant's.
+
+The trade is deliberate: administration now requires database access rather than
+merely being first to a public form. That is a much smaller set of people.
+
+**Unverified:** the script has never been executed against a database. Its
+argument handling and its `DATABASE_URL` precondition were exercised; every path
+that reads or writes was not. Treat the first run as untested code.
+
 ## Alternatives considered
 
 **Fail closed immediately.** Correct in principle, and it would have locked real users out on

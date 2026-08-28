@@ -6,6 +6,8 @@ import { twoFactor } from 'better-auth/plugins/two-factor'
 import { db } from './db'
 import { logAudit } from './audit'
 import { isDemoMode } from './demo'
+import { isCloudMode } from './features'
+import { shouldBootstrapSuperAdmin } from './superadmin-bootstrap'
 
 const baseURL = process.env.NEXT_PUBLIC_APP_URL
 const isProduction = baseURL?.startsWith('https://')
@@ -133,7 +135,7 @@ export const auth = betterAuth({
       // Cloudflare (cf-connecting-ip); staging and self-hosted installs hit
       // nginx directly, which sets x-real-ip. Without this, Better Auth falls
       // back to one shared rate-limit bucket for the entire userbase.
-      ipAddressHeaders: ["cf-connecting-ip", "x-real-ip"],
+      ipAddressHeaders: ['cf-connecting-ip', 'x-real-ip'],
     },
   },
   databaseHooks: {
@@ -155,10 +157,12 @@ export const auth = betterAuth({
             {
               action: 'auth.login',
               message: 'User logged in',
-              ip: (session as Record<string, unknown>).ipAddress as string ?? null,
-              userAgent: (session as Record<string, unknown>).userAgent as string ?? null,
-            },
-          ).catch(() => { /* best-effort */ })
+              ip: ((session as Record<string, unknown>).ipAddress as string) ?? null,
+              userAgent: ((session as Record<string, unknown>).userAgent as string) ?? null,
+            }
+          ).catch(() => {
+            /* best-effort */
+          })
         },
       },
     },
@@ -187,9 +191,10 @@ export const auth = betterAuth({
           return { data: user }
         },
         after: async (user) => {
-          // Auto-promote the first registered user to super admin
+          // Self-hosted installs bootstrap their first user as super admin.
+          // Cloud deployments do not -- see shouldBootstrapSuperAdmin.
           const count = await db.user.count()
-          if (count === 1) {
+          if (shouldBootstrapSuperAdmin({ userCount: count, cloudMode: isCloudMode() })) {
             await db.user.update({
               where: { id: user.id },
               data: { isSuperAdmin: true, termsAcceptedAt: new Date() },
@@ -200,7 +205,6 @@ export const auth = betterAuth({
               data: { termsAcceptedAt: new Date() },
             })
           }
-
         },
       },
     },

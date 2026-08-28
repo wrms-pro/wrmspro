@@ -840,14 +840,14 @@ export function QuotePDF({
   const renderTotals = () => {
     // Stored line totals (sums of stored values — gross in inclusive mode,
     // net in exclusive). Excluded lines are not part of the totals.
-    const laborTotalStored = data.laborItems.reduce(
-      (sum, l) => (l.excluded ? sum : sum + l.total),
-      0
-    )
-    const partsTotalStored = data.partItems.reduce(
-      (sum, p) => (p.excluded ? sum : sum + p.total),
-      0
-    )
+    // Money.sum, not reduce(+): wrapping a float sum in Money afterwards
+    // cannot recover precision the reduce already lost.
+    const laborTotalStored = Money.sum(
+      data.laborItems.filter((l) => !l.excluded).map((l) => Money.fromNumber(l.total))
+    ).toNumber()
+    const partsTotalStored = Money.sum(
+      data.partItems.filter((p) => !p.excluded).map((p) => Money.fromNumber(p.total))
+    ).toNumber()
     const subStoredMoney = Money.fromNumber(laborTotalStored).add(
       Money.fromNumber(partsTotalStored)
     )

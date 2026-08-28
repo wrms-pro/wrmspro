@@ -978,14 +978,17 @@ export function QuoteView({
                     {(() => {
                       const quoteTaxInclusive = quote.taxInclusive ?? false
                       // Stored sums (gross in inclusive mode, net in exclusive)
-                      const laborTotalStored = quote.laborItems.reduce(
-                        (sum, l) => (l.excluded ? sum : sum + l.total),
-                        0
-                      )
-                      const partsTotalStored = quote.partItems.reduce(
-                        (sum, p) => (p.excluded ? sum : sum + p.total),
-                        0
-                      )
+                      // Money.sum, not reduce(+) -- see QuotePDF for why.
+                      const laborTotalStored = Money.sum(
+                        quote.laborItems
+                          .filter((l) => !l.excluded)
+                          .map((l) => Money.fromNumber(l.total))
+                      ).toNumber()
+                      const partsTotalStored = Money.sum(
+                        quote.partItems
+                          .filter((p) => !p.excluded)
+                          .map((p) => Money.fromNumber(p.total))
+                      ).toNumber()
                       const subStoredMoney = Money.fromNumber(laborTotalStored).add(
                         Money.fromNumber(partsTotalStored)
                       )

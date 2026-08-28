@@ -341,10 +341,12 @@ export default function RecurringInvoicesClient({
             {/* Card list (phones + small tablets) */}
             <div className="space-y-2 p-3 md:hidden">
               {invoices.map((inv) => {
-                const partsTotal = inv.templateParts.reduce(
-                  (s, p) => s + p.quantity * p.unitPrice,
-                  0
-                )
+                // Money, not reduce(+) -- see the table view below.
+                const partsTotal = Money.sum(
+                  inv.templateParts.map((p) =>
+                    Money.fromNumber(p.unitPrice).multiply(p.quantity)
+                  )
+                ).toNumber()
                 // Matches the exact totals the generator will write, so the preview
                 // and the resulting invoice cannot differ by a cent.
                 const total = calculateStoredTotalsExact({
@@ -427,10 +429,14 @@ export default function RecurringInvoicesClient({
                 </TableHeader>
                 <TableBody>
                   {invoices.map((inv) => {
-                    const partsTotal = inv.templateParts.reduce(
-                      (s, p) => s + p.quantity * p.unitPrice,
-                      0
-                    )
+                    // Money, not reduce(+): the comment below promises this
+                    // preview matches what the generator writes, and a float sum
+                    // is what would break that.
+                    const partsTotal = Money.sum(
+                      inv.templateParts.map((p) =>
+                        Money.fromNumber(p.unitPrice).multiply(p.quantity)
+                      )
+                    ).toNumber()
                     // Matches the exact totals the generator will write, so the preview
                     // and the resulting invoice cannot differ by a cent.
                     const total = calculateStoredTotalsExact({

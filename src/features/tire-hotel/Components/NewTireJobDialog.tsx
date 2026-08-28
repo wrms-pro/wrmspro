@@ -240,9 +240,13 @@ export function NewTireJobDialog({
   const total = Money.fromNumber(unit).multiply(quantity).round(2).toNumber()
 
   const prep = data?.prep ?? []
-  const prepTotal = prep
-    .filter((line) => includePrep.includes(line.type))
-    .reduce((sum, line) => sum + line.price, 0)
+  // Money.sum, not reduce(+): the result feeds Money.sum two lines below, and
+  // wrapping a float sum in Money afterwards cannot recover the lost precision.
+  const prepTotal = Money.sum(
+    prep
+      .filter((line) => includePrep.includes(line.type))
+      .map((line) => Money.fromNumber(line.price))
+  ).toNumber()
   const storage = includeStorage ? Math.max(0, Number(storageAmount) || 0) : 0
   const jobTotal = Money.sum([
     Money.fromNumber(includeTires ? total : 0),

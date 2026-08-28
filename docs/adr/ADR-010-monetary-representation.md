@@ -150,6 +150,45 @@ and requires every one of the 47 arithmetic sites to remember to round correctly
 - `__tests__/lib/money.test.ts` and `__tests__/lib/tax-exactness.test.ts` — 77 tests covering
   exactness, rounding modes, exact allocation, and the differential sweep.
 
+## The shape that hid five of these
+
+The float sites that survived Phase 1 shared a pattern worth naming, because it
+reads as converted:
+
+```ts
+const laborTotalStored = data.laborItems.reduce(
+  (sum, l) => (l.excluded ? sum : sum + l.total),
+  0
+)
+const subStoredMoney = Money.fromNumber(laborTotalStored).add(...)
+```
+
+`Money` appears on the next line, so the code looks like it was migrated. It was
+not. The error enters at the `reduce`, and `Money.fromNumber` cannot recover
+precision that is already gone. Five sites had this shape: the quote PDF, the
+public quote view, the quote editor, the recurring-invoice preview (twice), and
+the tyre-job dialog.
+
+Two of them sat directly beneath a comment promising the figure matched what the
+server would store -- "the live total in the editor matches the one the server
+recomputes and stores on save", and "the preview and the resulting invoice
+cannot differ by a cent". The float sum is precisely what broke those promises.
+
+`no-float-money-arithmetic.test.ts` now fails on any JS operator applied to a
+money-shaped field. Thirteen expressions are allowlisted with reasons: integer
+minor units at the Stripe and Vipps boundaries, sort comparators where only the
+sign is read, averages and percentages for display, byte counts, and the demo
+fixture.
+
+The allowlist is keyed on **the expression, not the file**. A per-file list
+would blind the gate to the next float bug in `reportActions.ts` -- the file
+where two have already been found -- which is the file it most needs to watch.
+Keying on the line means a new expression fails even inside an allowlisted file,
+and a reformat fails closed rather than silently widening the exemption.
+
+The sweep went 30 -> 19 -> 10 candidates across three passes, and the ten that
+remain are the allowlisted ones.
+
 ## The reporting layer exists twice
 
 `lib/cron/report-schedules.ts` reimplements all ten report queries. It has to:

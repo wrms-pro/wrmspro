@@ -164,12 +164,21 @@ export function useQuoteFormState({
   }, [hasUnsavedChanges])
 
   // Calculations
+  // Money.sum, not reduce(+). The comment below promises this matches what
+  // retotalQuote stores; a float reduce is what would break that promise, since
+  // wrapping the result in Money afterwards cannot recover the lost precision.
   const partsSubtotal = useMemo(
-    () => partItems.reduce((sum, p) => (p.excluded ? sum : sum + p.total), 0),
+    () =>
+      Money.sum(
+        partItems.filter((p) => !p.excluded).map((p) => Money.fromNumber(p.total))
+      ).toNumber(),
     [partItems]
   )
   const laborSubtotal = useMemo(
-    () => laborItems.reduce((sum, l) => (l.excluded ? sum : sum + l.total), 0),
+    () =>
+      Money.sum(
+        laborItems.filter((l) => !l.excluded).map((l) => Money.fromNumber(l.total))
+      ).toNumber(),
     [laborItems]
   )
   // Same exact arithmetic as retotalQuote, so the live total in the editor

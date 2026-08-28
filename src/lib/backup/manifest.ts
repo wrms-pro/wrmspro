@@ -78,6 +78,10 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
     clearOrder: 48,
   },
   { model: 'StatusReport', option: 'vehicles', nestedUnder: 'ServiceRecord', restore: 'replace' },
+  // Labour time rides with its work order. Omitting it would let a restore
+  // cascade-delete a technician's recorded hours and bring nothing back --
+  // which is precisely how the ten features this manifest exists for were lost.
+  { model: 'TimeEntry', option: 'vehicles', nestedUnder: 'ServiceRecord', restore: 'replace' },
   {
     model: 'Reminder',
     key: 'orgReminders',

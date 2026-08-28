@@ -276,6 +276,7 @@ model ServiceRecord {
 
   partItems      ServicePart[]
   laborItems     ServiceLabor[]
+  timeEntries    TimeEntry[]
   attachments    ServiceAttachment[]
   payments       Payment[]
   statusReports  StatusReport[]
@@ -868,6 +869,7 @@ model Organization {
   tireSetAttachments     TireSetAttachment[]
   tireMovements          TireMovement[]
   tireTreatments         TireTreatment[]
+  timeEntries            TimeEntry[]
 
   @@map("organizations")
 }
@@ -1371,6 +1373,7 @@ model Technician {
   serviceRecords ServiceRecord[]
   inspections    Inspection[]
   statusReports  StatusReport[]
+  timeEntries    TimeEntry[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1999,4 +2002,62 @@ model TireTreatment {
   @@unique([tireSetId, type])
   @@index([organizationId, status])
   @@map("tire_treatments")
+}
+
+/// A single stretch of a technician's time on one job.
+///
+/// Labour was previously only a billing quantity: ServiceLabor.hours is typed
+/// in by hand, so "what did we charge" was recorded and "what did it actually
+/// take" was not. Nothing in the system could answer how long a job really
+/// took, how much of that was waiting rather than working, or whether a
+/// technician's day adds up.
+///
+/// One row per continuous stretch. A job worked, paused for lunch and resumed
+/// is three rows -- two entries and a gap -- rather than one row edited twice,
+/// so the history is append-only and a correction never erases what happened.
+model TimeEntry {
+  id String @id @default(cuid())
+
+  /// Null while the clock is running. See the partial unique index in the
+  /// migration: a technician can only have one of these open at a time, and
+  /// that is enforced by the database rather than by a check-then-write.
+  startedAt DateTime
+  endedAt   DateTime?
+
+  /// Why the clock stopped, drawn from the work order vocabulary in
+  /// src/lib/work-order-status.ts. Distinguishes a technician taking a break
+  /// from a job blocked on a customer -- the thing the old status set could
+  /// not express, and the reason productivity reporting was impossible.
+  endReason String?
+
+  /// Minutes to bill, when that differs from the minutes worked: goodwill,
+  /// warranty, a trainee taking twice as long. Null means bill what was
+  /// actually worked. Stored rather than derived so the decision survives a
+  /// later edit to the entry.
+  billableMinutes Int?
+
+  note String?
+
+  serviceRecordId String
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+
+  /// SetNull rather than Cascade: a technician leaving must not delete the
+  /// record of work they did, which is on invoices and in reports.
+  technicianId String?
+  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+
+  /// Denormalised so the entry still reads correctly after the technician row
+  /// is gone, the same way StockMovement keeps serviceRecordLabel.
+  technicianName String?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([serviceRecordId, startedAt(sort: Desc)])
+  @@index([technicianId, startedAt(sort: Desc)])
+  @@index([organizationId, startedAt(sort: Desc)])
+  @@map("time_entries")
 }

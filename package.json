@@ -21,7 +21,8 @@
     "check:tenancy": "node scripts/check-tenant-scoping.ts",
     "check:deps": "node scripts/check-dependencies.ts",
     "check:queries": "node scripts/check-query-bounds.ts",
-    "grant:superadmin": "tsx scripts/grant-super-admin.ts"
+    "grant:superadmin": "npx tsx scripts/grant-super-admin.ts",
+    "money:migration": "npx tsx scripts/generate-money-migration.ts"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.1045.0",

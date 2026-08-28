@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { readFile, stat } from 'fs/promises'
-import path from 'path'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { fileResponseHeaders } from '@/lib/uploads'
+import { getStorage } from '@/lib/storage'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ orgId: string }> }) {
   const { orgId: orgParam } = await params
@@ -28,16 +27,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
     return NextResponse.json({ error: 'Invalid' }, { status: 400 })
   }
 
-  const filePath = path.join(process.cwd(), 'data', 'uploads', orgId, 'logos', filename)
-
-  try {
-    await stat(filePath)
-  } catch {
+  const stored = await getStorage().get({ organizationId: orgId, category: 'logos', filename })
+  if (!stored) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
-
-  const buffer = await readFile(filePath)
-  return new NextResponse(buffer, {
+  return new NextResponse(Buffer.from(stored.bytes), {
     headers: {
       ...fileResponseHeaders(filename, { cache: 'public, max-age=3600' }),
     },

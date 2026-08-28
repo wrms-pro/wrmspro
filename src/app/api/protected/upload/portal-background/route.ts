@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { getStorage, parseStorageUrl, storageUrl } from '@/lib/storage'
 import { validateUpload } from '@/lib/uploads'
-import { writeFile, mkdir, unlink } from 'fs/promises'
-import path from 'path'
+import { unlink } from 'fs/promises'
 import { randomUUID } from 'crypto'
 import { db } from '@/lib/db'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
@@ -36,13 +36,10 @@ export async function POST(request: Request) {
     }
 
     const fileName = `${randomUUID()}.${check.extension}`
-    const uploadDir = path.join(process.cwd(), 'data', 'uploads', ctx.organizationId, 'portal')
+    const key = { organizationId: ctx.organizationId, category: 'portal', filename: fileName }
+    await getStorage().put(key, bytes)
 
-    await mkdir(uploadDir, { recursive: true })
-
-    await writeFile(path.join(uploadDir, fileName), bytes)
-
-    const url = `/api/protected/files/${ctx.organizationId}/portal/${fileName}`
+    const url = storageUrl(key)
 
     // Delete the previous background image if one exists.
     const previous = await db.appSetting.findFirst({
@@ -54,7 +51,17 @@ export async function POST(request: Request) {
     })
     if (previous?.value) {
       try {
-        await unlink(resolveUploadPath(previous.value))
+        // Through the driver, so this keeps deleting when storage moves off
+        // local disk. A direct unlink would silently stop working under S3 and
+        // quietly accumulate orphaned objects.
+        const previousKey = parseStorageUrl(previous.value)
+        if (previousKey) {
+          await getStorage().delete(previousKey)
+        } else {
+          // Legacy /uploads/<category>/<file> URL: no organisation id, so it
+          // cannot be expressed as a key.
+          await unlink(resolveUploadPath(previous.value))
+        }
       } catch {
         // File may already be gone — best effort.
       }

@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { getStorage, storageUrl } from '@/lib/storage'
 import { validateUpload } from '@/lib/uploads'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
 import crypto from 'crypto'
 
 // Extensions, not client-declared MIME types: file.type is whatever the
@@ -35,14 +34,11 @@ export async function POST(request: NextRequest) {
     }
 
     const filename = `${crypto.randomUUID()}.${check.extension}`
-    const uploadDir = path.join(process.cwd(), 'data', 'uploads', ctx.organizationId, 'quotes')
-
-    await mkdir(uploadDir, { recursive: true })
-
-    await writeFile(path.join(uploadDir, filename), bytes)
+    const key = { organizationId: ctx.organizationId, category: 'quotes', filename: filename }
+    await getStorage().put(key, bytes)
 
     return NextResponse.json({
-      url: `/api/protected/files/${ctx.organizationId}/quotes/${filename}`,
+      url: storageUrl(key),
       fileName: file.name,
       // The sniffed type, not the declared one: a file that lied about
       // itself should not have that lie stored as its metadata.

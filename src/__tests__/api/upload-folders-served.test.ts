@@ -28,7 +28,10 @@ function uploadFolders(): { route: string; folder: string }[] {
       }
       if (entry.name !== 'route.ts') continue
       const source = readFileSync(full, 'utf-8')
-      for (const match of source.matchAll(/ctx\.organizationId,\s*['"]([a-z-]+)['"]/g)) {
+      // Upload routes now name their folder as the `category` of a storage
+      // key rather than as a path segment, which is both easier to read and
+      // harder to get wrong than the old positional match.
+      for (const match of source.matchAll(/category:\s*['"]([a-z-]+)['"]/g)) {
         found.push({ route: full, folder: match[1] })
       }
     }

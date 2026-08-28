@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { readFile, stat } from 'fs/promises'
-import path from 'path'
 import { fileResponseHeaders } from '@/lib/uploads'
+import { getStorage } from '@/lib/storage'
 
 export async function GET(
   _request: NextRequest,
@@ -47,16 +46,12 @@ export async function GET(
     return NextResponse.json({ error: 'Invalid filename' }, { status: 400 })
   }
 
-  const filePath = path.join(process.cwd(), 'data', 'uploads', orgId, category, filename)
-
-  try {
-    await stat(filePath)
-  } catch {
+  const stored = await getStorage().get({ organizationId: orgId, category, filename })
+  if (!stored) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
-  const buffer = await readFile(filePath)
-  return new NextResponse(buffer, {
+  return new NextResponse(Buffer.from(stored.bytes), {
     headers: {
       ...fileResponseHeaders(filename, { cache: 'private, max-age=31536000, immutable' }),
     },

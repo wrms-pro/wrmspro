@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { getStorage, storageUrl } from '@/lib/storage'
 import { validateUpload } from '@/lib/uploads'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
 import crypto from 'crypto'
 
 export async function POST(request: NextRequest) {
@@ -30,14 +29,11 @@ export async function POST(request: NextRequest) {
     }
 
     const filename = `${crypto.randomUUID()}.${check.extension}`
-    const uploadDir = path.join(process.cwd(), 'data', 'uploads', ctx.organizationId, 'vehicles')
-
-    await mkdir(uploadDir, { recursive: true })
-
-    await writeFile(path.join(uploadDir, filename), bytes)
+    const key = { organizationId: ctx.organizationId, category: 'vehicles', filename: filename }
+    await getStorage().put(key, bytes)
 
     return NextResponse.json({
-      url: `/api/protected/files/${ctx.organizationId}/vehicles/${filename}`,
+      url: storageUrl(key),
     })
   } catch (error) {
     console.error('[Upload] Error:', error)

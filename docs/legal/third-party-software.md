@@ -1,0 +1,176 @@
+# Third-party software inventory
+
+**Generated:** 2026-08-28 · **Method:** licence metadata read from every installed package plus
+`package-lock.json`, cross-checked against each package's own `LICENSE` file where the metadata
+was absent or ambiguous.
+
+**This is an engineering inventory, not legal advice.** It records what is present and what each
+licence asks for, so that counsel can review the items flagged below rather than the whole tree.
+
+---
+
+## 1. Summary
+
+**1,163 packages, 25 distinct licence expressions.** The tree is overwhelmingly permissive:
+
+| Licence | Packages | Obligation in practice |
+|---|---:|---|
+| MIT | 927 | Preserve copyright + licence text |
+| Apache-2.0 | 122 | Preserve notices; patent grant; state changes |
+| ISC | 61 | Preserve copyright + licence text |
+| BSD-3-Clause / BSD-2-Clause | 20 | Preserve copyright; no endorsement (3-clause) |
+| BlueOak-1.0.0, MIT-0, 0BSD, Unlicense, CC0-1.0 | 14 | Effectively none |
+| **Copyleft or attribution-specific** | **8** | **See §3** |
+
+**About 96% is MIT / Apache-2.0 / ISC / BSD.** Nothing in the tree is AGPL, SSPL or BUSL — the
+licences that would genuinely conflict with a commercial hosted product.
+
+---
+
+## 2. The governing constraint is the application itself, not its dependencies
+
+The dependency tree is the *lesser* licensing question here. `LICENSE` at the repository root is
+**Elastic License 2.0**, whose default terms restrict providing the software to third parties as a
+hosted service, disabling the licence-key check, and altering licensing notices.
+
+Origo One has confirmed a commercial agreement with Torqvoice covering hosted multi-tenant use and
+white-labelling. **That agreement, not this file, is what makes the deployment lawful.** See
+`docs/adr/ADR-010` §0 and the Phase 0 plan.
+
+Two practical notes that follow from it:
+
+- The "Origo One" rebrand is achieved by provisioning a valid white-label licence key. The gate is
+  real code (`src/lib/features.ts` → `brandingRemoved`, `customPlatformName`), fed by
+  `src/lib/cron/check-licenses.ts` calling `torqvoice.com/api/license/validate`. It is not a
+  find-and-replace, and editing the gate is precisely what ELv2's default terms forbid.
+- **UNKNOWN — REQUIRES VERIFICATION:** whether production is expected to keep reaching
+  `torqvoice.com` at runtime. An outbound dependency on a third party in the licence-check path is
+  worth an explicit availability decision regardless of the legal position.
+
+---
+
+## 3. Items needing review
+
+Each of these is in the **production** dependency tree.
+
+### 3.1 LGPL-3.0-or-later — `@img/sharp-libvips-*` (prebuilt libvips binaries)
+
+The most significant item. `sharp` itself is Apache-2.0; the platform-specific **libvips binaries
+it downloads are LGPL-3.0-or-later**, one per architecture, all optional dependencies.
+
+It is not removable: `sharp` is a direct dependency and Next.js uses it to optimise `next/image`,
+which appears at 11 call sites. It is never imported directly in application code, so a search for
+`from 'sharp'` finds nothing — worth knowing before anyone concludes it is unused and deletes it.
+
+The obligations turn on **whether the software is distributed**:
+
+- **Hosted SaaS (the intended model):** running LGPL software on your own servers is use, not
+  distribution. The reciprocal obligations do not trigger.
+- **Distributing a container image or a self-hosted build:** distribution obligations apply —
+  notably that recipients can replace the LGPL component (relinking). sharp loads libvips as a
+  separate native binary rather than statically linking it into proprietary code, which is the
+  arrangement LGPL is designed to accommodate.
+
+**Action:** confirm with counsel which model applies. If images are ever distributed, include the
+libvips licence text and source offer.
+
+### 3.2 Dual-licensed — elect the permissive option and record it
+
+| Package | Expression | Election |
+|---|---|---|
+| `jszip` | `MIT OR GPL-3.0-or-later` | **MIT** |
+| `dompurify` | `MPL-2.0 OR Apache-2.0` | **Apache-2.0** |
+
+Both are "or" expressions, so the choice is ours. **Recording the election matters** — an
+unrecorded dual licence gets read as its most restrictive half by the next person to audit this.
+
+### 3.3 Weak / file-level copyleft — no action while unmodified
+
+| Package | Licence | Position |
+|---|---|---|
+| `lightningcss`, `lightningcss-win32-x64-msvc` | MPL-2.0 | File-level copyleft. Obligations arise only if we modify *their* source files. Using the library does not trigger them. |
+| `elkjs` | EPL-2.0 | Weak copyleft, same reasoning. |
+
+**Action:** none, provided neither is forked or patched. If either is ever vendored and edited, the
+modified files must be published.
+
+### 3.4 CC-BY-4.0 — `caniuse-lite`
+
+Build-time browser-compatibility data pulled in by the toolchain. **CC-BY requires attribution**,
+which is cheap to satisfy and easy to forget. Listing it here is the attribution.
+
+### 3.5 Resolved on inspection — `seq-queue`
+
+Reported as `UNKNOWN` because its `package.json` carries no `license` field. Its `LICENSE` file is
+**MIT** (Netease / pomelo contributors). **No risk.**
+
+Kept in this document as the worked example of why metadata alone is not an audit: a scanner would
+have flagged this as unknown-licence, and a scanner alone would never have cleared it.
+
+It arrives via `mysql2`, an optional peer of both `better-auth` and `prisma` — a MySQL driver in a
+Postgres application, present because those libraries support several databases. MIT, unused at
+runtime, not a concern.
+
+---
+
+## 4. Fonts, icons and images
+
+### 4.1 ⚠️ Roboto is bundled with no licence text — open item
+
+Four font binaries ship in the repository:
+
+```
+src/assets/fonts/Roboto-Bold.ttf      public/fonts/Roboto-Bold.ttf
+src/assets/fonts/Roboto-Regular.ttf   public/fonts/Roboto-Regular.ttf
+```
+
+Both copies are live, for different documents — which is why there are two:
+
+- `src/assets/fonts/` is read at runtime and **embedded as base64 data URIs into invoice PDFs**
+  (`features/vehicles/Components/invoice-pdf/fonts.ts`).
+- `public/fonts/` is served over HTTP and referenced by URL from **report PDFs**
+  (`features/reports/Components/ReportPDF.tsx`).
+
+So the font binaries are redistributed to customers inside every invoice, and served publicly.
+Neither path carries a notice.
+
+**There is no licence file accompanying them anywhere in the repository.**
+
+**UNKNOWN — REQUIRES VERIFICATION:** which Roboto release these are. Google has distributed Roboto
+under **Apache-2.0** historically and under the **SIL Open Font Licence 1.1** more recently, and
+the two carry different notice requirements. The binaries here carry no accompanying metadata, and
+I have not asserted a version rather than guess at one.
+
+**Either candidate requires shipping a notice, and none is shipped.** This is the one concrete
+compliance gap found in this audit. It is cheap to close: identify the release, add
+`src/assets/fonts/LICENSE`, and reference it from this file.
+
+### 4.2 Icons
+
+`lucide-react` — **ISC**. Permissive; preserve the copyright notice. No per-icon attribution.
+
+### 4.3 Brand assets
+
+`assets/logo/torqvoice_app_logo*.png` and `public/torqvoice_app_logo.png` are **Torqvoice
+trademarks**, not open-source assets. ELv2 grants no trademark rights, and its default terms
+prohibit altering or obscuring licensing notices. Their replacement under the Origo One brand is
+governed by the commercial agreement (§2), not by this inventory.
+
+---
+
+## 5. Actions
+
+| # | Action | Owner | Blocking release? |
+|---|---|---|---|
+| 1 | Identify the Roboto release and add its licence file | Engineering | **Yes** — a notice is required and absent |
+| 2 | Confirm the libvips/LGPL position for the chosen distribution model | Counsel | Only if images are distributed |
+| 3 | Record the `jszip` → MIT and `dompurify` → Apache-2.0 elections | Counsel | No |
+| 4 | Confirm whether production keeps calling `torqvoice.com` for licence checks | Origo One | No, but an availability risk |
+| 5 | Regenerate this inventory on any dependency change | CI | No |
+
+## 6. Keeping this current
+
+This inventory is a point-in-time snapshot of 1,163 packages and will drift on the next
+`npm install`. It should be regenerated whenever dependencies change, and a licence-policy check
+(denying AGPL/SSPL/BUSL outright, flagging new copyleft) belongs in CI alongside `npm audit` —
+tracked as an open Phase 1 item.

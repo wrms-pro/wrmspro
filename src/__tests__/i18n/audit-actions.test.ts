@@ -16,7 +16,13 @@ const LOCALES = fs
   .filter((d) => fs.statSync(path.join(ROOT, "messages", d)).isDirectory());
 
 /** Audit actions are namespaced with a dot or an underscore; bare words in the
- *  `action:` position belong to permissions, API payloads and test fixtures. */
+ *  `action:` position belong to permissions, API payloads and test fixtures.
+ *
+ *  Both quote styles. This matched only double quotes until now, and the
+ *  project's own formatter prefers single -- so the scan was blind to 73 of the
+ *  ~122 actions the code emits, including every vehicle, customer, quote,
+ *  inventory and tire-hotel event. A test whose whole purpose is "no action
+ *  ships without a label" was checking two fifths of them. */
 function emittedActions(): string[] {
   const found = new Set<string>();
   const walk = (dir: string) => {
@@ -26,7 +32,7 @@ function emittedActions(): string[] {
         if (entry.name !== "node_modules" && entry.name !== "__tests__") walk(full);
       } else if (/\.tsx?$/.test(entry.name)) {
         const src = fs.readFileSync(full, "utf-8");
-        for (const m of src.matchAll(/action:\s*"([a-zA-Z][\w]*\.[\w.]+)"/g)) {
+        for (const m of src.matchAll(/action:\s*["']([a-zA-Z][\w]*\.[\w.]+)["']/g)) {
           found.add(m[1]);
         }
       }
@@ -40,7 +46,7 @@ const ACTIONS = emittedActions();
 
 describe("audit action labels", () => {
   it("finds the audit actions the code emits", () => {
-    expect(ACTIONS.length).toBeGreaterThan(50);
+    expect(ACTIONS.length).toBeGreaterThan(110);
     expect(ACTIONS).toContain("inspection.create");
   });
 

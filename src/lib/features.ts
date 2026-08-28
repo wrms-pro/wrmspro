@@ -131,40 +131,49 @@ export function isCloudMode(): boolean {
 // cron time to sync. 3 days covers Stripe's initial retry window.
 const SUBSCRIPTION_GRACE_MS = 3 * 24 * 60 * 60 * 1000
 
+/** The subscription fields the plan decision actually depends on. */
+export type SubscriptionForPlan = {
+  status: string
+  currentPeriodEnd: Date | null
+  plan: { name: string }
+}
+
+/**
+ * Which plan a subscription grants, as a pure function.
+ *
+ * Extracted from getFeatures so getMaxOrganizations can decide across several
+ * organisations from one query instead of one query each -- and so the rules
+ * (status, grace period, plan-name matching) can be tested without a database.
+ */
+export function planForSubscription(
+  subscription: SubscriptionForPlan | null,
+  now: Date = new Date()
+): Plan {
+  if (!subscription) return 'free'
+
+  // Only active and trialing subscriptions grant premium features
+  if (subscription.status !== 'active' && subscription.status !== 'trialing') return 'free'
+
+  // Defense-in-depth: if the billing period has ended and grace has elapsed,
+  // treat as expired even if status hasn't been updated yet (missed webhook).
+  if (subscription.currentPeriodEnd) {
+    const graceDeadline = new Date(subscription.currentPeriodEnd.getTime() + SUBSCRIPTION_GRACE_MS)
+    if (now > graceDeadline) return 'free'
+  }
+
+  const name = subscription.plan.name.toLowerCase()
+  if (name.includes('enterprise')) return 'enterprise'
+  if (name.includes('pro')) return 'pro'
+  return 'free'
+}
+
 export const getFeatures = cache(async (organizationId: string): Promise<PlanFeatures> => {
   if (isCloudMode()) {
     const subscription = await db.subscription.findUnique({
       where: { organizationId },
       include: { plan: true },
     })
-
-    if (!subscription) {
-      return PLAN_FEATURES.free
-    }
-
-    // Only active and trialing subscriptions grant premium features
-    if (subscription.status !== 'active' && subscription.status !== 'trialing') {
-      return PLAN_FEATURES.free
-    }
-
-    // Defense-in-depth: if the billing period has ended and grace has elapsed,
-    // treat as expired even if status hasn't been updated yet (missed webhook).
-    if (subscription.currentPeriodEnd) {
-      const graceDeadline = new Date(
-        subscription.currentPeriodEnd.getTime() + SUBSCRIPTION_GRACE_MS
-      )
-      if (new Date() > graceDeadline) {
-        return PLAN_FEATURES.free
-      }
-    }
-
-    const name = subscription.plan.name.toLowerCase()
-    const planName: Plan = name.includes('enterprise')
-      ? 'enterprise'
-      : name.includes('pro')
-        ? 'pro'
-        : 'free'
-    return PLAN_FEATURES[planName]
+    return PLAN_FEATURES[planForSubscription(subscription)]
   }
 
   // Self-hosted mode — all features unlocked, license only controls branding
@@ -198,17 +207,22 @@ export async function getMaxOrganizations(userId: string): Promise<number> {
     where: { userId, role: 'owner' },
     select: { organizationId: true },
   })
+  if (ownedOrgs.length === 0) return PLAN_FEATURES.free.maxOrganizations
 
-  let best = PLAN_FEATURES.free.maxOrganizations
+  // One query for every owned organisation. This used to await getFeatures
+  // inside the loop -- a database round trip per organisation, run in series,
+  // on a path that gates creating one. Fine at one organisation and linear
+  // after that.
+  const subscriptions = await db.subscription.findMany({
+    where: { organizationId: { in: ownedOrgs.map((m) => m.organizationId) } },
+    include: { plan: true },
+  })
 
-  for (const membership of ownedOrgs) {
-    const features = await getFeatures(membership.organizationId)
-    if (features.maxOrganizations > best) {
-      best = features.maxOrganizations
-    }
-  }
-
-  return best
+  return subscriptions.reduce(
+    (best, subscription) =>
+      Math.max(best, PLAN_FEATURES[planForSubscription(subscription)].maxOrganizations),
+    PLAN_FEATURES.free.maxOrganizations
+  )
 }
 
 export class FeatureGatedError extends Error {

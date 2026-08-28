@@ -1,5 +1,6 @@
+import { secretsMatch } from '@/lib/constant-time'
 import 'server-only'
-import { createHmac, timingSafeEqual } from 'crypto'
+import { createHmac } from 'crypto'
 
 /**
  * Short-lived public links for media we send over WhatsApp.
@@ -58,8 +59,7 @@ export function verifyWhatsappMediaToken(token: string): WhatsappMediaClaim | nu
   const signature = token.slice(separator + 1)
   const expected = sign(payload)
 
-  if (signature.length !== expected.length) return null
-  if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null
+  if (!secretsMatch(expected, signature)) return null
 
   try {
     const claim = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {

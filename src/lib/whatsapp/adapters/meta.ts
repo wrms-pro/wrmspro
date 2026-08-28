@@ -1,4 +1,5 @@
-import { createHmac, timingSafeEqual } from 'crypto'
+import { secretsMatch } from '@/lib/constant-time'
+import { createHmac } from 'crypto'
 import type {
   WhatsappAdapter,
   WhatsappContext,
@@ -190,7 +191,10 @@ export const metaAdapter: WhatsappAdapter = {
     const token = url.searchParams.get('hub.verify_token')
     const challenge = url.searchParams.get('hub.challenge')
 
-    if (mode === 'subscribe' && token && token === ctx.credentials.verifyToken) {
+    // secretsMatch, not ===: the verify token is a shared secret and this
+    // endpoint is public, so a plain comparison leaks it a byte at a time to
+    // anyone willing to call the URL repeatedly.
+    if (mode === 'subscribe' && token && secretsMatch(ctx.credentials.verifyToken, token)) {
       return new Response(challenge ?? '', { status: 200 })
     }
     return new Response('Forbidden', { status: 403 })
@@ -404,6 +408,5 @@ function isSignatureValid(raw: string, header: string | null, appSecret: string)
   if (!header?.startsWith('sha256=')) return false
   const expected = createHmac('sha256', appSecret).update(raw).digest('hex')
   const received = header.slice('sha256='.length)
-  if (received.length !== expected.length) return false
-  return timingSafeEqual(Buffer.from(received, 'utf8'), Buffer.from(expected, 'utf8'))
+  return secretsMatch(expected, received)
 }

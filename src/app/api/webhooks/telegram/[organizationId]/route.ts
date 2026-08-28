@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { secretsMatch } from '@/lib/constant-time'
 import { db } from '@/lib/db'
 import { ORG_TELEGRAM_KEYS } from '@/features/telegram/Schema/telegramSettingsSchema'
 import { sendTelegramMessage } from '@/lib/telegram'
@@ -37,7 +38,10 @@ export async function POST(
       },
     })
 
-    if (!secretSetting?.value || secretSetting.value !== secretHeader) {
+    // Constant time. A plain !== leaks the secret through response timing to
+    // anyone allowed to guess repeatedly, and this endpoint is public by
+    // necessity since Telegram has to reach it.
+    if (!secretSetting?.value || !secretsMatch(secretSetting.value, secretHeader)) {
       return NextResponse.json({ ok: true })
     }
 

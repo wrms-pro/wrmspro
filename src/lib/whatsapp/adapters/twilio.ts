@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'crypto'
+import { secretsMatch } from '@/lib/constant-time'
 import type {
   WhatsappAdapter,
   WhatsappContext,
@@ -276,6 +276,5 @@ export function buildTwilioForm(ctx: WhatsappContext, message: WhatsappOutbound)
 }
 
 function constantTimeEquals(a: string, b: string): boolean {
-  if (a.length !== b.length) return false
-  return timingSafeEqual(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'))
+  return secretsMatch(a, b)
 }

@@ -23,7 +23,23 @@ const deleteContentSchema = z.object({
 });
 
 export async function deleteContent(input: unknown) {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(async ({ organizationId, isAdmin }) => {
+    // This cascades through vehicles, customers, quotes, inventory and every
+    // service record, invoice and payment hanging off them.
+    //
+    // withAuth was called with no requiredPermissions, and an empty list is
+    // `[].every(...)` -- true for everyone. So a mechanic holding a custom role
+    // with nothing ticked could wipe the workshop's business records, and the
+    // typed confirmation in the dialog was the only thing in the way. A
+    // confirmation is a speed bump, not authorization: the settings page shows
+    // this button to every member, and the page has no permission check of its
+    // own.
+    //
+    // isAdmin means super admin, owner, admin, or a custom role marked as
+    // administrator -- the same predicate cancelInvitation already uses.
+    if (!isAdmin) {
+      throw new Error("Only owners and admins can delete workshop content");
+    }
     demoGuard()
     if (!organizationId) {
       throw new Error("No organization found");

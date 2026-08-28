@@ -6,7 +6,12 @@ import { getStripeClient } from "@/lib/stripe-config";
 import { demoGuard } from "@/lib/demo";
 
 export async function cancelSubscription() {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(async ({ organizationId, isAdmin }) => {
+    // Billing is not an ordinary member's to change. As with deleteContent,
+    // this ran with no requiredPermissions, which admits every member.
+    if (!isAdmin) {
+      throw new Error("Only owners and admins can change the subscription");
+    }
     demoGuard();
     const subscription = await db.subscription.findUnique({
       where: { organizationId },

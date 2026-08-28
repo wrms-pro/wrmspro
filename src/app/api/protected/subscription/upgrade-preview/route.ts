@@ -3,6 +3,8 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
+import { apiError } from "@/lib/api-error";
+import { showableStripeError } from "@/lib/stripe-errors";
 
 export async function POST() {
   try {
@@ -103,9 +105,9 @@ export async function POST() {
       prorationDate: proration_date,
     });
   } catch (error) {
-    console.error("[Subscription Upgrade Preview] Error:", error);
-    const message =
-      error instanceof Error ? error.message : "Preview failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiError(showableStripeError(error), {
+      fallback: "Preview failed",
+      context: { route: "subscription/upgrade-preview" },
+    });
   }
 }

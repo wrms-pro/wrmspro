@@ -257,19 +257,52 @@ describe("POST /api/protected/subscription/upgrade", () => {
     });
   });
 
-  it("returns 500 when Stripe API fails", async () => {
+  it("does not echo an internal Stripe failure to the caller", async () => {
+    // This used to assert the opposite -- that Stripe's own message was
+    // returned verbatim. A StripeInvalidRequestError reads "No such price:
+    // price_1Qxyz for account acct_1H2j3k", which names internal identifiers
+    // and means nothing to the person who clicked Upgrade.
     setupAuth();
     setupActiveSubscription();
     setupStripe();
-    mockSubscriptionsRetrieve.mockRejectedValue(new Error("Stripe API error"));
+    mockSubscriptionsRetrieve.mockRejectedValue(
+      new Error("No such price: price_1Qxyz for account acct_1H2j3k"),
+    );
 
     const res = await POST(makeRequest({ plan: "enterprise" }));
     expect(res.status).toBe(500);
     const data = await res.json();
-    expect(data.error).toBe("Stripe API error");
+    expect(data.error).toBe("Upgrade failed");
+    expect(JSON.stringify(data)).not.toContain("acct_1H2j3k");
+    // The reference is what ties the person reporting it to the logged cause.
+    expect(data.reference).toMatch(/^TQ-[A-Z2-9]{6}$/);
   });
 
-  it("returns 500 when Stripe update fails", async () => {
+  it("does show a card decline, which Stripe writes for the payer", async () => {
+    // The other half of the rule. Replacing this with "Upgrade failed" strands
+    // someone who only needed to be told to use a different card.
+    setupAuth();
+    setupActiveSubscription();
+    setupStripe();
+    mockSubscriptionsRetrieve.mockResolvedValue({
+      id: "sub_123",
+      items: { data: [{ id: "si_item_1" }] },
+    });
+    const declined = Object.assign(new Error("Your card was declined."), {
+      type: "StripeCardError",
+      code: "card_declined",
+    });
+    mockSubscriptionsUpdate.mockRejectedValue(declined);
+
+    const res = await POST(makeRequest({ plan: "enterprise" }));
+    const data = await res.json();
+    expect(data.error).toBe("Your card was declined.");
+    // A refused card is the caller's to fix, so it answers 400, not 500.
+    expect(res.status).toBe(400);
+    expect(data.reference).toBeUndefined();
+  });
+
+  it("redacts a Stripe failure that is not a card error", async () => {
     setupAuth();
     setupActiveSubscription();
     setupStripe();
@@ -278,13 +311,16 @@ describe("POST /api/protected/subscription/upgrade", () => {
       items: { data: [{ id: "si_item_1" }] },
     });
     mockSubscriptionsUpdate.mockRejectedValue(
-      new Error("Card was declined"),
+      Object.assign(new Error("Invalid API Key provided: sk_live_***"), {
+        type: "StripeAuthenticationError",
+      }),
     );
 
     const res = await POST(makeRequest({ plan: "enterprise" }));
-    expect(res.status).toBe(500);
     const data = await res.json();
-    expect(data.error).toBe("Card was declined");
+    expect(res.status).toBe(500);
+    expect(data.error).toBe("Upgrade failed");
+    expect(JSON.stringify(data)).not.toContain("sk_live");
   });
 
   it("handles subscription with past_due status", async () => {

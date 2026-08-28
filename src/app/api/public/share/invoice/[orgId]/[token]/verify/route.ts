@@ -5,6 +5,7 @@ import { getPaymentProvider, getEnabledProviders } from "@/lib/payment-providers
 import { rateLimit } from "@/lib/rate-limit";
 import { notify } from "@/lib/notify";
 import { resolvePortalOrg } from "@/lib/portal-slug";
+import { apiError } from "@/lib/api-error";
 
 const verifySchema = z.object({
   provider: z.enum(["stripe", "vipps", "paypal"]),
@@ -104,9 +105,9 @@ export async function POST(
       amount: result.amount,
     });
   } catch (error) {
-    console.error("[Verify] Error:", error);
-    const message =
-      error instanceof Error ? error.message : "Verification failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiError(error, {
+      fallback: "Verification failed",
+      context: { route: "share/invoice/verify" },
+    });
   }
 }

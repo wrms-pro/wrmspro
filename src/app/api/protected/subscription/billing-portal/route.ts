@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { getStripeClient } from "@/lib/stripe-config";
 import { isDemoMode } from "@/lib/demo";
+import { apiError } from "@/lib/api-error";
+import { showableStripeError } from "@/lib/stripe-errors";
 
 export async function POST() {
   try {
@@ -50,9 +52,9 @@ export async function POST() {
 
     return NextResponse.json({ url: portalSession.url });
   } catch (error) {
-    console.error("[Billing Portal] Error:", error);
-    const message =
-      error instanceof Error ? error.message : "Failed to create billing portal session";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiError(showableStripeError(error), {
+      fallback: "Failed to create billing portal session",
+      context: { route: "subscription/billing-portal" },
+    });
   }
 }

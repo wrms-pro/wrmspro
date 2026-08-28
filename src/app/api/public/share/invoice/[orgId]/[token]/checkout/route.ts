@@ -6,6 +6,8 @@ import { rateLimit } from "@/lib/rate-limit";
 import { resolvePortalOrg } from "@/lib/portal-slug";
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from "@/lib/tax";
 import { Money } from "@/lib/money";
+import { apiError } from "@/lib/api-error";
+import { showableStripeError } from "@/lib/stripe-errors";
 
 const checkoutSchema = z.object({
   provider: z.enum(["stripe", "vipps", "paypal"]),
@@ -138,9 +140,9 @@ export async function POST(
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("[Checkout] Error:", error);
-    const message =
-      error instanceof Error ? error.message : "Checkout failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiError(showableStripeError(error), {
+      fallback: "Checkout failed",
+      context: { route: "share/invoice/checkout" },
+    });
   }
 }

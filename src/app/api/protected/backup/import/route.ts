@@ -9,6 +9,8 @@ import { Prisma } from '@/generated/prisma/client'
 import JSZip from 'jszip'
 import { mkdir, rm, writeFile } from 'fs/promises'
 import path from 'path'
+import { apiError } from '@/lib/api-error'
+import { AppError } from '@/lib/errors'
 
 // Zip magic bytes: PK\x03\x04
 const ZIP_MAGIC = [0x50, 0x4b, 0x03, 0x04]
@@ -41,7 +43,7 @@ async function parseBackup(
     const zip = await JSZip.loadAsync(buffer)
     const dataJsonFile = zip.file('data.json')
     if (!dataJsonFile) {
-      throw new Error('Zip archive does not contain data.json')
+      throw new AppError('VALIDATION_ERROR', 'Zip archive does not contain data.json')
     }
     const jsonStr = await dataJsonFile.async('string')
     const backup = JSON.parse(jsonStr)
@@ -321,8 +323,7 @@ export async function POST(request: NextRequest) {
     backup = result.backup
     zipFiles = result.files
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Invalid backup file'
-    return NextResponse.json({ error: message }, { status: 400 })
+    return apiError(err, { fallback: 'Invalid backup file', context: { route: 'backup/import' } })
   }
 
   if (!backup?.version || (backup.version !== 1 && backup.version !== 2)) {
@@ -1272,8 +1273,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    console.error('[backup/import] Error:', error)
-    const message = error instanceof Error ? error.message : 'Import failed'
-    return NextResponse.json({ error: message }, { status: 500 })
+    return apiError(error, { fallback: 'Import failed', context: { route: 'backup/import' } })
   }
 }

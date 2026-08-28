@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { isDemoMode } from "@/lib/demo";
+import { apiError } from "@/lib/api-error";
+import { showableStripeError } from "@/lib/stripe-errors";
 
 export async function POST(request: Request) {
   try {
@@ -154,9 +156,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[Subscription Upgrade] Error:", error);
-    const message =
-      error instanceof Error ? error.message : "Upgrade failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiError(showableStripeError(error), {
+      fallback: "Upgrade failed",
+      context: { route: "subscription/upgrade" },
+    });
   }
 }

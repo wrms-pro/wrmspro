@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createQuoteRequest, cancelQuoteRequest } from "@/features/inspections/Actions/quoteRequestActions";
+import { apiError } from "@/lib/api-error";
 
 export async function POST(request: Request) {
   try {
@@ -7,8 +8,12 @@ export async function POST(request: Request) {
     const result = await createQuoteRequest(body);
     return NextResponse.json(result, { status: result.success ? 200 : 400 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to create quote request";
-    return NextResponse.json({ success: false, error: message }, { status: 400 });
+    return apiError(error, {
+      fallback: "Failed to create quote request",
+      status: 400,
+      extra: { success: false },
+      context: { route: "forms/inspection-quote-request" },
+    });
   }
 }
 
@@ -18,7 +23,11 @@ export async function DELETE(request: Request) {
     const result = await cancelQuoteRequest(body);
     return NextResponse.json(result, { status: result.success ? 200 : 400 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to cancel quote request";
-    return NextResponse.json({ success: false, error: message }, { status: 400 });
+    return apiError(error, {
+      fallback: "Failed to cancel quote request",
+      status: 400,
+      extra: { success: false },
+      context: { route: "forms/inspection-quote-request" },
+    });
   }
 }

@@ -153,6 +153,24 @@ export function errorReference(): string {
   return `TQ-${suffix}`
 }
 
+export type NormalizeOptions = {
+  /**
+   * Whether a plain `Error`'s message is safe to show.
+   *
+   * True for server actions, where almost every throw is a hand-written
+   * `new Error('Customer not found')` and the message *is* the answer.
+   *
+   * False where the code path calls someone else's SDK. A Stripe or S3 failure
+   * arrives as an ordinary `Error` and is indistinguishable from ours by type,
+   * so trusting it puts an upstream vendor in charge of what the browser sees
+   * -- account ids, price ids, internal endpoints. Route handlers that talk to
+   * third parties should pass false and supply their own wording.
+   *
+   * Defaults to true, which is the behaviour every existing caller relies on.
+   */
+  trustErrorMessages?: boolean
+}
+
 /**
  * Turn anything thrown into a category, a message fit to show, and the detail
  * to log.
@@ -160,7 +178,7 @@ export function errorReference(): string {
  * ZodError is handled by the caller rather than here, so this module stays free
  * of a Zod dependency and withAuth keeps its field-level message formatting.
  */
-export function normalizeError(error: unknown): NormalizedError {
+export function normalizeError(error: unknown, options: NormalizeOptions = {}): NormalizedError {
   if (error instanceof AppError) {
     return { code: error.code, message: error.message, logDetail: error }
   }
@@ -181,12 +199,13 @@ export function normalizeError(error: unknown): NormalizedError {
     }
   }
 
-  if (error instanceof Error) {
+  if (error instanceof Error && options.trustErrorMessages !== false) {
     // Author-written. The message is the point.
     return { code: 'INTERNAL_ERROR', message: error.message, logDetail: error }
   }
 
-  // A thrown string, object or undefined. Nothing here was written for a user.
+  // A thrown string or object, or -- when the caller does not trust plain
+  // Errors -- anything an SDK raised. Nothing here was written for a user.
   const reference = errorReference()
   return {
     code: 'INTERNAL_ERROR',

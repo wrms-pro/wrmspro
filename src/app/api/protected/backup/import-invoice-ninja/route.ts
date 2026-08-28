@@ -8,6 +8,7 @@ import path from 'path'
 import os from 'os'
 import JSZip from 'jszip'
 import { resolveWithinDir } from '@/lib/safe-path'
+import { apiError } from '@/lib/api-error'
 
 // Allow up to 5 minutes for large imports
 export const maxDuration = 300
@@ -535,9 +536,10 @@ export async function POST(request: NextRequest) {
       imported: counts,
     })
   } catch (error) {
-    console.error('[import-invoice-ninja] Error:', error)
-    const message = error instanceof Error ? error.message : 'Import failed'
-    return NextResponse.json({ error: message }, { status: 500 })
+    return apiError(error, {
+      fallback: 'Import failed',
+      context: { route: 'backup/import-invoice-ninja' },
+    })
   } finally {
     if (tmpDir) {
       rm(tmpDir, { recursive: true, force: true }).catch(() => {

@@ -58,6 +58,45 @@ would remove access from every existing member without a role the moment it depl
 That second part is a product decision about who may void an invoice or adjust stock. It is not
 mine to invent, which is why it is recorded here rather than guessed at.
 
+## `manage settings` is required but ungrantable
+
+Seven files in `features/team/Actions` gate on
+`{ action: MANAGE, subject: SETTINGS }`. Nothing can hold it: the Settings entry
+in `permissionGroups` offers only View and Edit, so the role editor never
+renders a "manage settings" checkbox and no `Permission` row with that pair can
+be created through the product.
+
+That leaves exactly four ways past the check:
+
+| Route | Expected? |
+|---|---|
+| super admin | yes |
+| `role` is owner or admin | yes |
+| custom role with `isAdmin: true` | yes |
+| **member with no custom role** (`UNASSIGNED_MEMBER_ACCESS`) | **no** |
+
+The last one is the default state of every new member, so the requirement reads
+like "administrators only" and behaves like "anyone we have not restricted yet".
+
+**This was live in `sendInvitation`.** Its nine siblings each carry an explicit
+owner/admin check; that one had a comment saying authorization was handled by
+`requiredPermissions` and nothing else. `sendInvitationSchema` accepts
+`role: "admin"`, and server actions are HTTP endpoints rather than UI
+affordances, so an ordinary member could invite an administrator and accept from
+a second account. That is escalation, and unlike the fail-open itself it
+survives the fail-open being closed. Fixed by adding the same check, in the same
+words `teamActions.inviteMember` already used.
+
+A test now fails if any action gated on `manage settings` lacks an explicit role
+check, and a second asserts the permission is still ungrantable -- because if it
+ever becomes grantable, this reasoning has to be redone.
+
+**Left for Origo One, not decided here:** `changeRole` is owner-only ("Only the
+owner can change roles"), but an admin may invite a new person directly as
+admin. So an admin cannot promote an existing member yet can bring in a new one
+at their own level. That is inconsistent, but tightening it would remove a
+workflow an existing customer may rely on, so it is flagged rather than changed.
+
 ## Super admin is not bootstrapped on cloud deployments
 
 `user.create.after` promoted the first registered user to `isSuperAdmin`. That

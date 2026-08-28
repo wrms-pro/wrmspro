@@ -1,7 +1,25 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { withAuth } from "@/lib/with-auth";
+
+/**
+ * Reading the audit trail requires settings access.
+ *
+ * The sidebar has always listed the audit log under `subject: 'settings'`
+ * and hides it from anyone without that. The server did not check, so the
+ * restriction was a rendering decision: a member could call these actions
+ * directly and read every recorded action in the organisation, with the IP
+ * address and user agent attached to each -- including failed logins and
+ * permission denials by their colleagues.
+ *
+ * This is not a new policy. It makes the server agree with what the product
+ * already said, using a permission the role editor already offers.
+ */
+const REQUIRES_SETTINGS_READ = [
+  { action: PermissionAction.READ, subject: PermissionSubject.SETTINGS },
+];
 
 export async function getRecentAuditLogs(limit = 10) {
   return withAuth(async ({ organizationId }) => {
@@ -12,7 +30,7 @@ export async function getRecentAuditLogs(limit = 10) {
       take: limit,
     });
     return logs;
-  });
+  }, { requiredPermissions: REQUIRES_SETTINGS_READ });
 }
 
 export async function getAuditLogsPaginated(params: {
@@ -104,6 +122,6 @@ export async function getAuditLogsPaginated(params: {
           })),
       },
     };
-  });
+  }, { requiredPermissions: REQUIRES_SETTINGS_READ });
 }
 

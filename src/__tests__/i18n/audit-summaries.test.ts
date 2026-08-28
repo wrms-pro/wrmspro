@@ -26,6 +26,11 @@ function keysInUse(): { file: string; key: string }[] {
       const full = path.join(dir, entry.name)
       if (entry.isDirectory()) {
         if (entry.name === '__tests__') continue
+        // src/generated is the Prisma client: 83 files and ~8MB of output that
+        // cannot contain an audit call site. It is also gitignored and rewritten
+        // by `prisma generate`, so walking it means reading files that another
+        // process may be replacing underneath us.
+        if (entry.name === 'generated') continue
         walk(full)
         continue
       }
@@ -51,21 +56,25 @@ function keysInUse(): { file: string; key: string }[] {
 }
 
 describe('audit summaries', () => {
+  // Walked once rather than per test: six tests each re-reading the tree was
+  // most of this file's runtime.
+  const inUse = keysInUse()
+
   it('finds the call sites at all', () => {
     // Without this the sweeps below pass by inspecting nothing.
-    expect(keysInUse().length).toBeGreaterThan(100)
+    expect(inUse.length).toBeGreaterThan(100)
   })
 
   it('has English wording for every key the app uses', () => {
     const en = summary('en')
-    const orphans = [...new Set(keysInUse().filter((k) => !en[k.key]).map((k) => k.key))]
+    const orphans = [...new Set(inUse.filter((k) => !en[k.key]).map((k) => k.key))]
     expect(orphans, `no English for:\n${orphans.join('\n')}`).toEqual([])
   })
 
   it('uses every key it defines', () => {
     // A key nothing writes is either a typo at the call site or wording left
     // behind by a rename. Both are worth knowing about.
-    const used = new Set(keysInUse().map((k) => k.key))
+    const used = new Set(inUse.map((k) => k.key))
     const unused = Object.keys(summary('en')).filter((k) => !used.has(k))
     expect(unused, `defined but never written:\n${unused.join('\n')}`).toEqual([])
   })
@@ -87,13 +96,37 @@ describe('audit summaries', () => {
     // in that language only, which is exactly the sort of thing that reaches
     // production because nobody tests in Lithuanian.
     const sample: Record<string, string | number> = {
-      name: 'X', id: 'X', ref: 'X', code: 'X', from: 'A', to: 'B', jobRef: 'J',
-      title: 'T', description: 'D', fileName: 'f.jpg', recipient: 'a@b.c',
-      email: 'a@b.c', phone: '+1', amount: '10', rate: 8, items: 'a, b',
-      channels: 'email', vehicleId: 'V', serviceRecordId: 'S', sendAt: 'now',
-      fields: 'colour', year: 2024, make: 'M', model: 'M',
-      status: 'draft', role: 'admin', channel: 'email', type: 'wash_tires',
-      count: 2, records: 2, quotes: 2,
+      name: 'X',
+      id: 'X',
+      ref: 'X',
+      code: 'X',
+      from: 'A',
+      to: 'B',
+      jobRef: 'J',
+      title: 'T',
+      description: 'D',
+      fileName: 'f.jpg',
+      recipient: 'a@b.c',
+      email: 'a@b.c',
+      phone: '+1',
+      amount: '10',
+      rate: 8,
+      items: 'a, b',
+      channels: 'email',
+      vehicleId: 'V',
+      serviceRecordId: 'S',
+      sendAt: 'now',
+      fields: 'colour',
+      year: 2024,
+      make: 'M',
+      model: 'M',
+      status: 'draft',
+      role: 'admin',
+      channel: 'email',
+      type: 'wash_tires',
+      count: 2,
+      records: 2,
+      quotes: 2,
     }
     for (const locale of LOCALES) {
       const messages = summary(locale)

@@ -59,7 +59,7 @@ describe('updateEmail', () => {
   it('returns Unauthorized when no session', async () => {
     mockGetCachedSession.mockResolvedValue(null)
     const result = await updateEmail({ email: 'new@example.com' })
-    expect(result).toEqual({ success: false, error: 'Unauthorized' })
+    expect(result).toMatchObject({ success: false, error: 'Unauthorized' })
   })
 
   it('returns validation error for invalid email', async () => {
@@ -73,7 +73,7 @@ describe('updateEmail', () => {
     setupAuth()
     mockFindFirst.mockResolvedValue({ id: 'other-user' } as any)
     const result = await updateEmail({ email: 'taken@example.com' })
-    expect(result).toEqual({ success: false, error: 'Email is already in use' })
+    expect(result).toMatchObject({ success: false, error: 'Email is already in use' })
   })
 
   it('updates email and sets emailVerified=false on success', async () => {
@@ -94,7 +94,7 @@ describe('requestEmailChange', () => {
   it('returns Unauthorized when no session', async () => {
     mockGetCachedSession.mockResolvedValue(null)
     const result = await requestEmailChange({ email: 'new@example.com' })
-    expect(result).toEqual({ success: false, error: 'Unauthorized' })
+    expect(result).toMatchObject({ success: false, error: 'Unauthorized' })
   })
 
   it('returns validation error for invalid email', async () => {
@@ -108,7 +108,7 @@ describe('requestEmailChange', () => {
     setupAuth()
     mockFindFirst.mockResolvedValue({ id: 'other-user' } as any)
     const result = await requestEmailChange({ email: 'taken@example.com' })
-    expect(result).toEqual({ success: false, error: 'Email is already in use' })
+    expect(result).toMatchObject({ success: false, error: 'Email is already in use' })
   })
 
   it('returns error when user not found', async () => {
@@ -118,7 +118,7 @@ describe('requestEmailChange', () => {
     // First call returns isSuperAdmin check, second returns null for user
     mockFindUnique.mockResolvedValueOnce({ isSuperAdmin: false } as any).mockResolvedValueOnce(null)
     const result = await requestEmailChange({ email: 'new@example.com' })
-    expect(result).toEqual({ success: false, error: 'User not found' })
+    expect(result).toMatchObject({ success: false, error: 'User not found' })
   })
 
   it('generates token, stores hash, and sends email to the new address', async () => {

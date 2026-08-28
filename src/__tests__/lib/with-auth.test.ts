@@ -40,7 +40,7 @@ describe("withAuth", () => {
   it("returns Unauthorized when there is no session", async () => {
     mockGetCachedSession.mockResolvedValue(null);
     const result = await withAuth(async () => "ok");
-    expect(result).toEqual({ success: false, error: "Unauthorized" });
+    expect(result).toMatchObject({ success: false, error: "Unauthorized" });
   });
 
   it("returns No organization found when user has no membership and is not super admin", async () => {
@@ -48,7 +48,7 @@ describe("withAuth", () => {
     mockFindUnique.mockResolvedValue({ isSuperAdmin: false } as any);
     mockGetCachedMembership.mockResolvedValue(null);
     const result = await withAuth(async () => "ok");
-    expect(result).toEqual({ success: false, error: "No organization found" });
+    expect(result).toMatchObject({ success: false, error: "No organization found" });
   });
 
   it("super admin with no membership returns No organization found", async () => {
@@ -56,7 +56,7 @@ describe("withAuth", () => {
     mockFindUnique.mockResolvedValue({ isSuperAdmin: true } as any);
     mockGetCachedMembership.mockResolvedValue(null);
     const result = await withAuth(async (ctx) => ctx);
-    expect(result).toEqual({ success: false, error: "No organization found" });
+    expect(result).toMatchObject({ success: false, error: "No organization found" });
   });
 
   it("regular member with no required permissions — action runs", async () => {
@@ -133,7 +133,7 @@ describe("withAuth", () => {
     const result = await withAuth(async () => "ok", {
       requiredPermissions: [{ action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS }],
     });
-    expect(result).toEqual({ success: false, error: "Insufficient permissions" });
+    expect(result).toMatchObject({ success: false, error: "Insufficient permissions" });
   });
 
   it("super admin with membership bypasses all permission checks", async () => {
@@ -167,6 +167,6 @@ describe("withAuth", () => {
     mockFindUnique.mockResolvedValue({ isSuperAdmin: false } as any);
     mockGetCachedMembership.mockResolvedValue(MEMBERSHIP as any);
     const result = await withAuth(async () => { throw new Error("something went wrong"); });
-    expect(result).toEqual({ success: false, error: "something went wrong" });
+    expect(result).toMatchObject({ success: false, error: "something went wrong" });
   });
 });

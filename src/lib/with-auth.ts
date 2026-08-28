@@ -4,6 +4,7 @@ import { getCachedSession, getCachedMembership } from './cached-session'
 import { db } from './db'
 import type { PermissionInput } from './permissions'
 import { resolveAuthorization } from './permissions'
+import { type ErrorCode, normalizeError } from './errors'
 import { logAudit } from '@/lib/audit'
 import type { AuditEvent } from '@/lib/audit'
 
@@ -11,6 +12,10 @@ export type ActionResult<T = unknown> = {
   success: boolean
   data?: T
   error?: string
+  /** Category of failure, so a caller can branch without matching on the message. */
+  code?: ErrorCode
+  /** Set when the real cause was withheld; the same code appears in the log. */
+  reference?: string
 }
 
 export type AuthContext = {
@@ -49,7 +54,7 @@ export async function withAuth<T>(
     const session = await getCachedSession()
 
     if (!session?.user?.id) {
-      return { success: false, error: 'Unauthorized' }
+      return { success: false, error: 'Unauthorized', code: 'AUTHORIZATION_ERROR' }
     }
 
     const user = await db.user.findUnique({
@@ -62,7 +67,7 @@ export async function withAuth<T>(
     const membership = await getCachedMembership(session.user.id)
 
     if (!membership?.organizationId) {
-      return { success: false, error: 'No organization found' }
+      return { success: false, error: 'No organization found', code: 'AUTHORIZATION_ERROR' }
     }
 
     const isOwnerOrAdmin = membership?.role === 'owner' || membership?.role === 'admin'
@@ -95,7 +100,7 @@ export async function withAuth<T>(
         }).catch(() => {
           /* best-effort */
         })
-        return { success: false, error: 'Insufficient permissions' }
+        return { success: false, error: 'Insufficient permissions', code: 'AUTHORIZATION_ERROR' }
       }
     }
 
@@ -131,10 +136,19 @@ export async function withAuth<T>(
       })
       const message = messages.join('. ')
       console.error('[withAuth] Validation error:', message)
-      return { success: false, error: message }
+      return { success: false, error: message, code: 'VALIDATION_ERROR' }
     }
-    const message = error instanceof Error ? error.message : 'An unexpected error occurred'
-    console.error('[withAuth] Error:', message)
-    return { success: false, error: message }
+
+    // normalizeError decides what may be shown. Author-written messages pass
+    // through; anything the infrastructure raised is redacted to a reference,
+    // and the real cause is logged under that same reference.
+    const normalized = normalizeError(error)
+    console.error('[withAuth]', normalized.code, normalized.reference ?? '', normalized.logDetail)
+    return {
+      success: false,
+      error: normalized.message,
+      code: normalized.code,
+      ...(normalized.reference ? { reference: normalized.reference } : {}),
+    }
   }
 }

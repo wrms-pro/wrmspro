@@ -1,0 +1,210 @@
+# Deploying Phase 1
+
+**Scope:** 25 commits on `phase-1/foundation`, 86 files, ~7,800 insertions.
+**Status:** everything here passes `typecheck`, `lint`, `check:tenancy`, `check:deps`, 2,116 tests
+and a real `next build` — **on a machine with no database, no Docker, no Redis and no AWS.**
+
+That last clause is the whole reason this document exists. Several changes are correct as far as
+they can be checked here and *unverified where it matters*. This is the list of what to prove
+before it reaches a workshop, in the order that limits the damage if something is wrong.
+
+---
+
+## 0. Before anything
+
+```bash
+npm ci && npx prisma generate
+npm run typecheck && npm run lint && npm run check:tenancy && npm run check:deps && npm test
+```
+
+All five must be green. `check:tenancy` and `check:deps` are new gates; if either fails on a clean
+checkout, stop — they are meant to be green and something has drifted.
+
+**Take a database backup and restore it somewhere.** Not "confirm backups are configured" —
+actually restore one. Step 3 is irreversible in practice, and a backup nobody has restored is a
+belief, not a control.
+
+---
+
+## 1. Deploy order, and why
+
+The work splits into three groups by risk. Ship them as separate deploys, not one.
+
+| | Group | Reversible? |
+|---|---|---|
+| **1** | Security, errors, logging, storage, status lifecycle | Yes — code only, revert the deploy |
+| **2** | Exact money arithmetic | Yes to revert, but **it writes different values while live** |
+| **3** | `Float → Decimal` schema migration | **No.** Backup and window required |
+
+Group 1 first, on its own, and watch it. Group 2 only once group 1 is quiet. Group 3 only once the
+audit in §3.1 is clean.
+
+---
+
+## 2. Group 1 — code-only changes
+
+### 2.1 The CSP is report-only. Leave it that way at first.
+
+`Content-Security-Policy-Report-Only` ships by default; `CSP_ENFORCE=true` switches it to
+enforcing. **Do not set that on the first deploy.** Enforcing a policy whose inline-script surface
+has not been exercised takes the product down, and a CSP failure is silent — a page simply stops
+working.
+
+Watch reports through a full cycle that includes **PDF generation, the customer portal, and share
+links**, since those are the least-trodden paths. Then enforce.
+
+Known gap: `script-src` still needs `'unsafe-inline'` because the App Router inlines hydration
+payloads. Removing it needs per-request nonces threaded through the proxy — a separate change,
+validated against a running app. There is a test asserting the gap so it cannot be closed by
+accident.
+
+### 2.2 Files: verify uploads and existing files both still work
+
+Storage moved behind a driver. The local driver writes the **same layout** —
+`data/uploads/<orgId>/<category>/<filename>` — so no data migration is needed. Check anyway:
+
+- upload a vehicle photo, a logo, a quote attachment
+- open a **pre-existing** attachment uploaded before this deploy
+- replace a logo, and confirm the old file is deleted rather than orphaned
+
+`STORAGE_DRIVER` must stay unset or `local`. Setting it to `s3` **throws** — there is no S3 driver
+yet, and failing loudly beats silently writing to local disk and losing files on the next container
+replacement.
+
+### 2.3 Uploads are stricter now
+
+Extensions are derived from magic bytes, not the filename or the browser's `Content-Type`. **SVG
+uploads are rejected** on the logo and portal-background routes, which previously accepted them —
+that was the stored-XSS vector. Re-uploading an SVG will now fail. That is intended; support should
+know to ask for a PNG.
+
+> ⚠️ **Possible visual regression — check this before deploying.**
+> An SVG already on disk is now served with `Content-Disposition: attachment` (verified). Whether a
+> browser still renders such a response inside `<img src="…">` is **browser-dependent, and I could
+> not test it here.** If it does not, any workshop whose logo is an SVG loses it from the portal,
+> share pages and invoice PDFs.
+>
+> **Check first:** `SELECT organizationId, value FROM app_settings WHERE key IN
+> ('workshop.logo','portal.backgroundImage') AND value LIKE '%.svg';`
+> If that returns nothing, this cannot bite you — deploy freely.
+> If it returns rows, load one of those logos in Chrome and Safari before deploying.
+>
+> If it does break, the options are, in order of preference: convert those few files to PNG (best —
+> removes the risky format entirely); or serve `svg` inline and rely on the response's
+> `default-src 'none'; sandbox` CSP, which is what actually neuters a directly-navigated SVG — one
+> line in `ACTIVE_CONTENT_TYPES` in `src/lib/uploads.ts`. `attachment` was chosen as the stronger
+> control because it holds even where the CSP is not honoured.
+
+### 2.4 Status transitions are enforced
+
+`pending → completed` is now rejected. If any integration or script moved statuses directly, it
+will start getting `CONFLICT`. Existing rows with unrecognised statuses stay correctable.
+
+### 2.5 Confirm the Dockerfile pin fix
+
+The image installed `prisma@7.6.0` while the project declared `^7.9.1` and CI tested 7.9.1 — a
+client generated at 7.8.0 paired with a 7.6.0 runtime. Pins now match CI.
+
+**I could not build the image.** Build it, run it, and confirm migrations still apply and the app
+starts before this reaches production.
+
+Still open: that same line installs `pg dotenv tsx sharp` **unpinned**, so the image resolves them
+fresh at build time and the shipped tree is not the audited tree. Left alone deliberately — pinning
+blind risks the Next.js tracing workaround the line exists for.
+
+---
+
+## 3. Group 2 and 3 — money
+
+Read this section fully before starting. Nothing here is hard; the order is what matters.
+
+### 3.1 Audit production first — **this gates everything else**
+
+```bash
+npm run reconcile:money            # human-readable
+npm run reconcile:money -- --json  # keep as an artefact
+```
+
+Read-only. Run it against **production** (or a restored copy), *before* deploying group 2. It
+reports two different things, and they are not interchangeable:
+
+**DRIFT** — a stored total that no longer matches a recomputation from its own line items, under
+today's float rules. This is pre-existing damage, unrelated to the migration. Expect some: a fixed
+`retotalServiceRecord` bug meant `discountAmount` was computed and never persisted, so any record
+edited after its discount was set has a stored discount disagreeing with its totals.
+
+> **Triage drift before migrating.** Migrating bakes it in permanently, and afterwards there is no
+> way to tell a pre-existing wrong total from one the migration caused.
+
+**DIVERGENCE** — where the exact rules would print a different figure at 2 dp. This is the blast
+radius. The sweep predicts ~1% of values moving by exactly one cent, always upward. The script
+exits non-zero on drift, or on any divergence larger than a cent — either means do not proceed.
+
+### 3.2 Deploy group 2 (exact arithmetic, still Float columns)
+
+Records **re-totalled after this deploy** may land one cent higher where the true value sits on a
+half-cent. Rounding is half-up, per the product decision. Untouched records are unchanged, so
+production will hold a mix until step 3.3 — expected, and why the audit runs first.
+
+Also live from this deploy: quote totals are recomputed server-side instead of trusted from the
+browser, and a tax-exempt quote no longer keeps a total that included tax.
+
+### 3.3 The schema migration — **not written yet**
+
+`Float → Decimal(19,4)` across 59 columns. **I have not written this migration**, deliberately: it
+rewrites live financial data and I have no database to rehearse it against. Writing it blind would
+hand you something nobody has run.
+
+What it needs to be, per ADR-010:
+
+- a single `ALTER COLUMN ... TYPE DECIMAL(19,4) USING ...::numeric(19,4)` per column, one
+  transaction, in a maintenance window;
+- at ~10k invoices this is seconds, which is why the expand/dual-write pattern the original plan
+  called for is unnecessary complexity here;
+- re-run `reconcile:money` afterwards and confirm the changed rows match the pre-migration
+  prediction **exactly**;
+- then delete the float implementations from `src/lib/tax.ts` — they exist only so the differential
+  test can keep proving the two agree.
+
+Prisma returns `Decimal` for these columns, so the read sites will need types adjusted. That is why
+conversion lives at the data-access boundary: the 47 arithmetic sites are already on `Money`, and
+the ~3,270 remaining references pass values through or format them.
+
+---
+
+## 4. Decisions still owed
+
+These are not engineering blockers; they are choices only Origo One can make.
+
+| Decision | Consequence of leaving it |
+|---|---|
+| **Roboto font licence** | The four bundled `.ttf` files ship with no licence text, embedded in every invoice PDF and served publicly. Both candidate licences require a notice. **Blocks release on licensing grounds.** |
+| **`UNASSIGNED_MEMBER_ACCESS`** | Still `"full"` — a member with no custom role passes every permission check. Flipping it needs a migration assigning everyone an explicit role, plus a decision on what each of the six roles grants. |
+| **Rounding confirmation** | Half-up is implemented. Worth confirming with whoever signs the tax return. |
+| **Redis** | Rate limiting is a per-process `Map` — ineffective past one instance. Blocks horizontal scaling. |
+| **Sentry / S3** | Error tracking and object storage. The interfaces are in place; the drivers are not. |
+
+---
+
+## 5. Rolling back
+
+**Group 1 and 2:** revert the deploy. Group 2 leaves behind records re-totalled with exact
+arithmetic; they are *more* correct than what preceded them, and the float code will not
+re-corrupt them.
+
+**Group 3:** the column type change is not practically reversible — `Float` cannot represent what
+`Decimal` held. Restore from the backup taken in §0. This is the step that needs the window and the
+rehearsed restore, and it is why it goes last.
+
+---
+
+## 6. What is genuinely unverified
+
+Stated plainly, because "all tests pass" is not the same as "this works":
+
+- **The image build.** No Docker here. The Prisma pin change is untested in an image.
+- **`reconcile:money`.** Type-checked and lint-clean; **never executed**. No database.
+- **The real-Postgres CI job.** Written and its YAML validated; runs for the first time on the next PR.
+- **Backup and restore.** Never rehearsed here.
+- **The CSP against a running app.** Which is exactly why it ships report-only.
+- **Whether an existing SVG logo still renders** now that it is served as an attachment (§2.3).

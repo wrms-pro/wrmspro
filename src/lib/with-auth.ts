@@ -5,6 +5,7 @@ import { db } from './db'
 import type { PermissionInput } from './permissions'
 import { resolveAuthorization } from './permissions'
 import { type ErrorCode, normalizeError } from './errors'
+import { requestLogger } from './request-context'
 import { logAudit } from '@/lib/audit'
 import type { AuditEvent } from '@/lib/audit'
 
@@ -135,7 +136,10 @@ export async function withAuth<T>(
         return field ? `${field}: ${e.message}` : e.message
       })
       const message = messages.join('. ')
-      console.error('[withAuth] Validation error:', message)
+      ;(await requestLogger()).warn('action rejected input', {
+        code: 'VALIDATION_ERROR',
+        issues: error.issues.map((e) => ({ path: e.path.join('.'), message: e.message })),
+      })
       return { success: false, error: message, code: 'VALIDATION_ERROR' }
     }
 
@@ -143,7 +147,13 @@ export async function withAuth<T>(
     // through; anything the infrastructure raised is redacted to a reference,
     // and the real cause is logged under that same reference.
     const normalized = normalizeError(error)
-    console.error('[withAuth]', normalized.code, normalized.reference ?? '', normalized.logDetail)
+    // The reference the user was shown is logged beside the real cause and the
+    // request id, so a support report names a line rather than a time window.
+    ;(await requestLogger()).error('action failed', {
+      code: normalized.code,
+      ...(normalized.reference ? { reference: normalized.reference } : {}),
+      err: normalized.logDetail,
+    })
     return {
       success: false,
       error: normalized.message,

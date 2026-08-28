@@ -71,7 +71,12 @@ RUN rm -rf \
       /app/node_modules/prisma \
       /app/node_modules/@prisma \
       /app/node_modules/.prisma \
-    && npm install prisma@7.6.0 @prisma/client@7.6.0 @prisma/adapter-pg@7.6.0 pg dotenv tsx sharp
+    # These pins MUST track package.json. They had drifted to 7.6.0 while the
+    # project moved to 7.8/7.9, so the image paired a client generated at 7.8.0
+    # with a 7.6.0 runtime, and shipped versions that did not satisfy the
+    # project's own declared ranges. CI installs from the lockfile and never
+    # sees this file, so nothing caught it; `npm run check:deps` does now.
+    && npm install prisma@7.9.1 @prisma/client@7.8.0 @prisma/adapter-pg@7.8.0 pg dotenv tsx sharp
 
 # The npm install above re-resolves the dependency tree and replaces the
 # standalone build's PATCHED next package with a fresh unpatched copy from the

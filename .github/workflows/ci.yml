@@ -32,6 +32,12 @@ jobs:
       # filter and sits behind no ownership check.
       - run: npm run check:tenancy
 
+      # Known vulnerabilities in the production tree, and a check that the
+      # versions the Dockerfile installs at runtime still satisfy what
+      # package.json declares -- CI installs from the lockfile and would
+      # otherwise never see that file drift.
+      - run: npm run check:deps
+
       - run: npm test
 
       - run: npm run build

@@ -18,7 +18,8 @@
     "test:coverage": "vitest --coverage",
     "seed:demo": "npx tsx prisma/seed_dummy_data.ts",
     "reconcile:money": "npx tsx scripts/reconcile-money.ts",
-    "check:tenancy": "node scripts/check-tenant-scoping.ts"
+    "check:tenancy": "node scripts/check-tenant-scoping.ts",
+    "check:deps": "node scripts/check-dependencies.ts"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.1045.0",

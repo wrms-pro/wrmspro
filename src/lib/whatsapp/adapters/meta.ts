@@ -11,6 +11,9 @@ import type {
   WhatsappStatusEvent,
   WhatsappWebhookEvents,
 } from '../types'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'whatsapp/meta' })
 
 /**
  * WhatsApp Cloud API, straight from Meta.
@@ -296,7 +299,7 @@ export const metaAdapter: WhatsappAdapter = {
         }),
       })
     } catch (error) {
-      console.error('[whatsapp/meta] could not mark as read:', error)
+      log.error('Could not mark WhatsApp message as read', { err: error })
     }
   },
 

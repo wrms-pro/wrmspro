@@ -11,6 +11,9 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
 import { copyFile, mkdir } from 'fs/promises'
 import path from 'path'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'quotes' })
 
 /**
  * Default valid-until for new quotes: today plus workshop.quoteValidDays
@@ -555,7 +558,10 @@ export async function convertQuoteToServiceRecord(quoteId: string, vehicleId: st
                 },
               })
             } catch (err) {
-              console.warn(`[convertQuote] Failed to copy attachment "${att.fileName}":`, err)
+              log.warn('Could not copy attachment while converting quote', {
+        file: att.fileName,
+        err,
+      })
             }
           }
         }

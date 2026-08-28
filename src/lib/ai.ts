@@ -4,6 +4,9 @@ import { AI_KEYS } from '@/features/ai/Schema/aiSettingsSchema'
 import { localeNames, type Locale } from '@/i18n/config'
 import OpenAI from 'openai'
 import { describeAiError } from '@/lib/ai-error'
+import { logger } from './logger'
+
+const log = logger.child({ component: 'ai' })
 
 interface AiConfig {
   provider: string
@@ -80,7 +83,7 @@ async function chatCompletion(
 
     return response.choices[0]?.message?.content ?? ''
   } catch (error) {
-    console.error('[ai] chat completion failed:', error)
+    log.error('Chat completion failed', { err: error })
     throw new Error(describeAiError(error))
   }
 }
@@ -115,7 +118,7 @@ export async function visionCompletion(
 
     return response.choices[0]?.message?.content ?? ''
   } catch (error) {
-    console.error('[ai] vision completion failed:', error)
+    log.error('Vision completion failed', { err: error })
     throw new Error(describeAiError(error))
   }
 }

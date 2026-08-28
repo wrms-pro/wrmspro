@@ -17,6 +17,45 @@ import { logger } from '@/lib/logger'
 
 const CRON_DIR = join(process.cwd(), 'src/lib/cron')
 const API_DIR = join(process.cwd(), 'src/app/api')
+const LIB_DIR = join(process.cwd(), 'src/lib')
+const FEATURES_DIR = join(process.cwd(), 'src/features')
+
+/**
+ * Files still allowed to call console, each with the reason.
+ *
+ * Not a parking space for anything inconvenient: an entry has to explain why
+ * the structured logger is the wrong tool, not why the migration was skipped.
+ */
+const CONSOLE_ALLOWED: Record<string, string> = {
+  'lib/logger.ts': 'This module is the sink. It has to reach console eventually.',
+  'features/vehicles/Components/service-page/useServiceActions.ts':
+    'A browser hook -- useState, useRouter, toast. The devtools console is the ' +
+    'right destination there, and a JSON line is worse to read than a sentence. ' +
+    'The server logger also reads process.env, which does not belong in a bundle.',
+}
+
+function sourcesUnder(root: string, label: string): { rel: string; source: string }[] {
+  const found: { rel: string; source: string }[] = []
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry)
+      if (statSync(full).isDirectory()) {
+        if (entry === '__tests__' || entry === 'generated') continue
+        walk(full)
+      } else if (entry.endsWith('.ts') || entry.endsWith('.tsx')) {
+        found.push({
+          rel: `${label}/${full
+            .slice(root.length + 1)
+            .split(sep)
+            .join('/')}`,
+          source: readFileSync(full, 'utf8'),
+        })
+      }
+    }
+  }
+  walk(root)
+  return found
+}
 
 const cronFiles = () =>
   readdirSync(CRON_DIR)
@@ -146,6 +185,44 @@ describe('route handlers write no raw console output', () => {
       offenders,
       'Use apiError(error, { fallback }) when returning a failure, or ' +
         'requestLogger()/logger when the response is fixed by a protocol.'
+    ).toEqual([])
+  })
+})
+
+/**
+ * Nothing server-side writes to console.
+ *
+ * The wide sweep, so a new file cannot quietly reintroduce the wall of prose
+ * this replaced. Scoped to server code: browser components legitimately use the
+ * devtools console, and the exceptions below say which and why.
+ */
+describe('server-side code writes no raw console output', () => {
+  const files = [...sourcesUnder(LIB_DIR, 'lib'), ...sourcesUnder(FEATURES_DIR, 'features')]
+
+  it('found the files', () => {
+    expect(files.length).toBeGreaterThan(300)
+  })
+
+  const offenders = files
+    // `console[level]` as well as `console.error` -- the logger itself uses
+    // bracket notation, and a gate that only knows dot access is one keystroke
+    // from being evaded by accident.
+    .filter((f) => /console\s*(\.\s*(log|info|warn|error|debug)|\[)/.test(f.source))
+    .map((f) => f.rel)
+
+  it('every remaining call site is a documented exception', () => {
+    expect(
+      offenders.filter((rel) => !(rel in CONSOLE_ALLOWED)),
+      'Use logger.child({ component }) so the line carries fields rather than prose.'
+    ).toEqual([])
+  })
+
+  it('keeps the exception list honest', () => {
+    // An entry matching nothing is stale, and a stale list stops describing
+    // the codebase.
+    expect(
+      Object.keys(CONSOLE_ALLOWED).filter((rel) => !offenders.includes(rel)),
+      'CONSOLE_ALLOWED names a file that no longer calls console; delete it'
     ).toEqual([])
   })
 })

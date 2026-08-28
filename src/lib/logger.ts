@@ -8,6 +8,12 @@
  * happened in the request that produced error TQ-K7M4PX -- can be answered by
  * grepping it.
  *
+ * Every server-side call site now routes through here. The only `console` left
+ * in application code is in a browser hook, where the devtools console is the
+ * right sink and a JSON line would be worse than a sentence. Two tests hold
+ * that line: one sweeps `lib/cron` and `app/api`, the other is biome's
+ * `noConsole`, which this module suppresses because it is the sink.
+ *
  * Deliberately dependency-free rather than pino. Three reasons, in order:
  *
  *   1. This has to be importable from route handlers, server actions, cron

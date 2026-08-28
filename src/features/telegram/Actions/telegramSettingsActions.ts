@@ -15,6 +15,9 @@ import {
   sendTelegramMessage,
 } from '@/lib/telegram'
 import { requireFeature } from '@/lib/features'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'telegram' })
 
 export async function getTelegramSettings() {
   return withAuth(
@@ -138,7 +141,7 @@ export async function disconnectTelegram() {
           await deleteTelegramWebhook(tokenSetting.value)
         } catch (error) {
           // Log but continue — we still want to remove local settings
-          console.error('[disconnectTelegram] Failed to delete webhook:', error)
+          log.error('Could not delete Telegram webhook on disconnect', { err: error })
         }
       }
 

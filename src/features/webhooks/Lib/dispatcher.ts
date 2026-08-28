@@ -1,6 +1,9 @@
 import { db } from "@/lib/db";
 import { WEBHOOK_EVENTS } from "../Schema/webhookSchema";
 import { deliverOnce } from "./deliver";
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ component: "webhooks/dispatcher" });
 
 const KNOWN = new Set<string>([...WEBHOOK_EVENTS, "*"]);
 
@@ -34,7 +37,7 @@ export async function dispatchWebhookEvent(input: DispatchInput): Promise<void> 
       select: { id: true, events: true },
     });
   } catch (err) {
-    console.error("[webhooks] failed to load subscribers:", err);
+    log.error("Could not load webhook subscribers", { err });
     return;
   }
   if (webhooks.length === 0) return;
@@ -75,7 +78,7 @@ export async function dispatchWebhookEvent(input: DispatchInput): Promise<void> 
           select: { id: true },
         })
         .catch((err) => {
-          console.error("[webhooks] failed to enqueue delivery:", err);
+          log.error("Could not enqueue webhook delivery", { err });
           return null;
         }),
     ),
@@ -86,7 +89,7 @@ export async function dispatchWebhookEvent(input: DispatchInput): Promise<void> 
     if (!row) continue;
     setImmediate(() => {
       deliverOnce(row.id).catch((err) => {
-        console.error("[webhooks] delivery failed:", err);
+        log.error("Webhook delivery failed", { err });
       });
     });
   }

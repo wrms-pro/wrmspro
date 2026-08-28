@@ -4,6 +4,9 @@ import {
   SAMPLE_DATA_IDS_KEY,
   parseSampleDataIds,
 } from "./onboardingKeys";
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ component: "onboarding" });
 
 /**
  * Records that the organization has produced a real invoice PDF.
@@ -45,9 +48,6 @@ export async function markInvoiceIssued(
       update: { value: "true" },
     });
   } catch (error) {
-    console.error(
-      "[markInvoiceIssued] Failed:",
-      error instanceof Error ? error.message : error
-    );
+    log.error("Could not mark invoice issued", { err: error });
   }
 }

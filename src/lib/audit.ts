@@ -1,6 +1,9 @@
 import { db } from "@/lib/db";
 import { createTranslator } from "next-intl";
 import enAudit from "../../messages/en/audit.json";
+import { logger } from "./logger";
+
+const log = logger.child({ component: "audit" });
 
 /**
  * The readable half of an audit row, as ingredients rather than a sentence.
@@ -101,7 +104,7 @@ export async function logAudit(
     });
   } catch (err) {
     // Don't block core flows due to logging failure
-    console.error("[audit] failed to write log:", err);
+    log.error("Could not write audit log", { action: event.action, err });
   }
 
   // Fan out to webhooks. Lazy-imported to avoid pulling Prisma webhook code
@@ -121,7 +124,7 @@ export async function logAudit(
         }),
       )
       .catch((err) => {
-        console.error("[webhooks] dispatch failed:", err);
+        log.error("Audit webhook dispatch failed", { action: event.action, err });
       });
   }
 }

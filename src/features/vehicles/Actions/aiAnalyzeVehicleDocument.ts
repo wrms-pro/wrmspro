@@ -7,6 +7,9 @@ import { AI_KEYS } from '@/features/ai/Schema/aiSettingsSchema'
 import { visionCompletion } from '@/lib/ai'
 import { getLocale } from 'next-intl/server'
 import { localeNames, type Locale } from '@/i18n/config'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'vehicles/ai' })
 
 /**
  * What a registration document can give us. Everything is optional: papers
@@ -116,7 +119,7 @@ Leave "make", "model", "vin", "licensePlate" and the owner details in their orig
       try {
         parsed = JSON.parse(cleaned) as VehicleDocumentScan
       } catch {
-        console.error('[aiAnalyzeVehicleDocument] unparseable response:', cleaned.slice(0, 500))
+        log.error('Unparseable AI response', { response: cleaned.slice(0, 500) })
         throw new Error('Could not read the document. Try a sharper, straight-on photo.')
       }
 

@@ -16,8 +16,10 @@ import {
   formatPreferredDate,
   parseRecipientList,
 } from "./serviceRequestAlert";
+import { logger } from "@/lib/logger";
 
-const LOG_PREFIX = "[service-request-alert]";
+const log = logger.child({ component: "portal/service-request-alert" });
+
 
 /** Fallback recipients when no addresses are configured. */
 async function getDefaultRecipients(organizationId: string): Promise<string[]> {
@@ -85,9 +87,9 @@ export async function sendServiceRequestAlert(
         : await getDefaultRecipients(input.organizationId);
 
     if (recipients.length === 0) {
-      console.warn(
-        `${LOG_PREFIX} enabled for org ${input.organizationId} but no valid recipients; skipping`,
-      );
+      log.warn("Alerts are enabled but no valid recipients are configured", {
+        organizationId: input.organizationId,
+      });
       return 0;
     }
 
@@ -105,10 +107,10 @@ export async function sendServiceRequestAlert(
     try {
       fromAddress = await getOrgFromAddress(input.organizationId);
     } catch (error) {
-      console.error(
-        `${LOG_PREFIX} could not resolve a sender address (email is likely not configured); skipping:`,
-        error,
-      );
+      log.error("Could not resolve a sender address; email is likely not configured", {
+        organizationId: input.organizationId,
+        err: error,
+      });
       return 0;
     }
 
@@ -146,7 +148,7 @@ export async function sendServiceRequestAlert(
         });
         sent++;
       } catch (error) {
-        console.error(`${LOG_PREFIX} email to ${recipient} failed:`, error);
+        log.error("Alert email failed", { recipient, err: error });
       }
     }
 
@@ -154,7 +156,7 @@ export async function sendServiceRequestAlert(
   } catch (error) {
     // Settings lookup, member lookup, anything unforeseen. The request is
     // already saved; losing the email is the acceptable outcome here.
-    console.error(`${LOG_PREFIX} alert failed:`, error);
+    log.error("Service request alert failed", { err: error });
     return 0;
   }
 }

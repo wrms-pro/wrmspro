@@ -6,6 +6,9 @@ import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { unlink } from 'fs/promises'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'quotes' })
 
 export async function deleteQuoteAttachment(attachmentId: string) {
   return withAuth(
@@ -26,7 +29,7 @@ export async function deleteQuoteAttachment(attachmentId: string) {
       try {
         await unlink(filePath)
       } catch (err) {
-        console.warn(`[deleteQuoteAttachment] Failed to delete file "${filePath}":`, err)
+        log.warn('Could not delete quote attachment file', { file: filePath, err })
       }
 
       await db.quoteAttachment.delete({ where: { id: attachmentId } })

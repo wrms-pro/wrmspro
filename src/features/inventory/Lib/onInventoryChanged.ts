@@ -1,5 +1,8 @@
 import { revalidateInventory } from "./revalidateInventory";
 import { processOrgLowStock } from "@/lib/cron/low-stock-alerts";
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ component: "inventory" });
 
 /**
  * Call after anything changes stock: a job consuming parts, a quote being
@@ -25,6 +28,6 @@ export async function onInventoryChanged(organizationId: string) {
   try {
     await processOrgLowStock(organizationId);
   } catch (error) {
-    console.error("[low-stock] immediate check failed:", error);
+    log.error("Immediate low-stock check failed", { err: error });
   }
 }

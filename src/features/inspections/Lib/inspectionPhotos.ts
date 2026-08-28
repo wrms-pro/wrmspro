@@ -3,6 +3,9 @@ import "server-only";
 import { readFile } from "fs/promises";
 import { resolveUploadPath } from "@/lib/resolve-upload-path";
 import { isDefect } from "./conditions";
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ component: "inspections/photos" });
 
 /**
  * Loads inspection photos as data URIs for the PDF certificate.
@@ -50,10 +53,9 @@ async function getSharp(): Promise<SharpFactory | null> {
     loaded.concurrency(1);
     cachedSharp = loaded;
   } catch (error) {
-    console.error(
-      "[Inspection photos] sharp is unavailable; certificates will render without photos:",
-      error
-    );
+    log.warn("sharp is unavailable; certificates will render without photos", {
+      err: error,
+    });
     cachedSharp = null;
   }
   return cachedSharp;

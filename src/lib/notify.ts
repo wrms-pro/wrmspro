@@ -1,5 +1,8 @@
 import { db } from "@/lib/db";
 import { notificationBus } from "@/lib/notification-bus";
+import { logger } from "./logger";
+
+const log = logger.child({ component: "notify" });
 
 type NotifyInput = {
   organizationId: string;
@@ -28,6 +31,6 @@ export async function notify(input: NotifyInput) {
     // Emit to in-process bus — the WS route subscribes and broadcasts
     notificationBus.emit("notification", notification);
   } catch (error) {
-    console.error("[notify] Failed:", error);
+    log.error("Notification delivery failed", { err: error });
   }
 }

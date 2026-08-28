@@ -16,6 +16,9 @@ import {
   SAMPLE_DATA_IDS_KEY,
 } from "../Lib/onboardingKeys";
 import type { ActionResult } from "@/lib/with-auth";
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ component: "onboarding" });
 
 export async function createOnboardingOrg(
   input: unknown,
@@ -97,10 +100,7 @@ export async function createOnboardingOrg(
         },
       });
     } catch (setupError) {
-      console.error(
-        "[createOnboardingOrg] First-run setup failed:",
-        setupError instanceof Error ? setupError.message : setupError
-      );
+      log.error("First-run setup failed", { err: setupError });
     }
 
     // Audit: log registration + org creation (first org = new user onboarding)
@@ -126,7 +126,7 @@ export async function createOnboardingOrg(
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "An unexpected error occurred";
-    console.error("[createOnboardingOrg] Error:", message);
+    log.error("Onboarding organisation creation failed", { reason: message });
     return { success: false, error: message };
   }
 }

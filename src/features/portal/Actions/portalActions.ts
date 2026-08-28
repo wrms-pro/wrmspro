@@ -9,6 +9,9 @@ import { withAuth, type ActionResult } from '@/lib/with-auth'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { Money } from '@/lib/money'
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ component: "portal" });
 
 type PortalResult<T = unknown> = {
   success: boolean
@@ -30,7 +33,7 @@ async function withPortalAuth<T>(
     return { success: true, data }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'An unexpected error occurred'
-    console.error('[portalAction]', message)
+    log.error('Portal action failed', { reason: message })
     return { success: false, error: message }
   }
 }
@@ -441,7 +444,7 @@ export async function createServiceRequest(input: {
         preferredDate: serviceRequest.preferredDate,
       })
     } catch (error) {
-      console.error('[createServiceRequest] alert email failed:', error)
+      log.error('Service request alert email failed', { err: error })
     }
 
     return serviceRequest

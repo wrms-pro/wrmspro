@@ -1,6 +1,9 @@
 import { getCachedSession } from "./cached-session";
 import { db } from "./db";
 import type { ActionResult } from "./with-auth";
+import { logger } from "./logger";
+
+const log = logger.child({ component: "with-super-admin" });
 
 type SuperAdminContext = {
   userId: string;
@@ -30,7 +33,7 @@ export async function withSuperAdmin<T>(
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "An unexpected error occurred";
-    console.error("[withSuperAdmin] Error:", message);
+    log.error("Super admin action failed", { reason: message });
     return { success: false, error: message };
   }
 }

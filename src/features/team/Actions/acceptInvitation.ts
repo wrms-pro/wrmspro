@@ -5,6 +5,9 @@ import { db } from "@/lib/db";
 import { getCachedSession } from "@/lib/cached-session";
 import { acceptInvitationSchema } from "../Schema/teamSchema";
 import { isDemoMode } from "@/lib/demo";
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ component: "team" });
 
 export async function acceptInvitation(input: unknown) {
   if (isDemoMode) {
@@ -83,7 +86,7 @@ export async function acceptInvitation(input: unknown) {
     return { success: true, data: { accepted: true } };
   } catch (error) {
     const message = error instanceof Error ? error.message : "An unexpected error occurred";
-    console.error("[acceptInvitation] Error:", message);
+    log.error("Could not accept invitation", { reason: message });
     return { success: false, error: message };
   }
 }

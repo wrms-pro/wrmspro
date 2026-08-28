@@ -8,6 +8,9 @@ import { logAudit } from './audit'
 import { isDemoMode } from './demo'
 import { isCloudMode } from './features'
 import { shouldBootstrapSuperAdmin } from './superadmin-bootstrap'
+import { logger } from './logger'
+
+const log = logger.child({ component: 'auth' })
 
 const baseURL = process.env.NEXT_PUBLIC_APP_URL
 const isProduction = baseURL?.startsWith('https://')
@@ -85,7 +88,7 @@ export const auth = betterAuth({
           `,
         })
       } catch (error) {
-        console.error('[emailVerification] Failed to send verification email:', error)
+        log.error('Could not send verification email', { err: error })
       }
     },
   },

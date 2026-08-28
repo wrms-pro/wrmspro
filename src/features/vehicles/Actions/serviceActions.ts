@@ -14,6 +14,9 @@ import { notificationBus } from '@/lib/notification-bus'
 import { assertTransition } from '@/lib/work-order-status'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'vehicles/service' })
 
 export async function getServiceRecords(vehicleId: string) {
   return withAuth(
@@ -714,7 +717,7 @@ export async function updateServiceRecord(input: unknown) {
         try {
           await unlink(resolveUploadPath(fileUrl))
         } catch (err) {
-          console.warn(`[updateServiceRecord] Failed to delete file "${fileUrl}":`, err)
+          log.warn('Could not delete replaced file', { file: fileUrl, err })
         }
       }
 
@@ -982,7 +985,7 @@ export async function deleteServiceRecord(recordId: string) {
         try {
           await unlink(filePath)
         } catch (err) {
-          console.warn(`[deleteServiceRecord] Failed to delete file "${filePath}":`, err)
+          log.warn('Could not delete file for removed service record', { file: filePath, err })
         }
       }
 
@@ -1041,7 +1044,7 @@ export async function deleteServiceAttachment(attachmentId: string) {
       try {
         await unlink(filePath)
       } catch (err) {
-        console.warn(`[deleteServiceAttachment] Failed to delete file "${filePath}":`, err)
+        log.warn('Could not delete removed attachment', { file: filePath, err })
       }
 
       await db.serviceAttachment.delete({ where: { id: attachmentId } })

@@ -1,8 +1,8 @@
 /**
  * Every folder the app uploads into must also be servable.
  *
- * The file route checks the folder against a whitelist. Add an upload route
- * and forget the whitelist and the upload succeeds, the bytes land on disk,
+ * The file route checks the folder against CATEGORY_PERMISSION. Add an upload
+ * route and forget that map and the upload succeeds, the bytes land on disk,
  * the row is written, and the image renders as broken with a 400 behind it.
  * Nothing in the stack calls that an error, so it reads as a bug in the
  * feature rather than as a missing line in a list.
@@ -41,12 +41,18 @@ function uploadFolders(): { route: string; folder: string }[] {
   return found
 }
 
-/** The folders the file route agrees to serve. */
+/**
+ * The folders the file route agrees to serve.
+ *
+ * Read from CATEGORY_PERMISSION, which is now both the allowlist and the map
+ * of which permission each folder requires — so a folder cannot become
+ * servable without someone deciding who may read it.
+ */
 function servedFolders(): string[] {
   const source = readFileSync(FILE_ROUTE, 'utf-8')
-  const block = source.slice(source.indexOf('const allowedCategories'))
-  const list = block.slice(0, block.indexOf(']'))
-  return [...list.matchAll(/'([a-z-]+)'/g)].map((match) => match[1])
+  const block = source.slice(source.indexOf('const CATEGORY_PERMISSION'))
+  const body = block.slice(0, block.indexOf('\n}'))
+  return [...body.matchAll(/^ {2}'?([a-z-]+)'?:/gm)].map((match) => match[1])
 }
 
 describe('upload folders', () => {

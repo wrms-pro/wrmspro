@@ -19,9 +19,17 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutSqlComments } from '../helpers/strip-comments'
 
 const SCHEMA = readFileSync(join(process.cwd(), 'prisma', 'schema.prisma'), 'utf8')
-const SQL = readFileSync(join(process.cwd(), 'prisma', 'manual', 'row-level-security.sql'), 'utf8')
+const RAW_SQL = readFileSync(
+  join(process.cwd(), 'prisma', 'manual', 'row-level-security.sql'),
+  'utf8'
+)
+
+// The header explains FORCE, ENABLE and the policy naming at length, so
+// counting statements means reading past it.
+const SQL = withoutSqlComments(RAW_SQL)
 
 /** Tables carrying organizationId, by mapped name. */
 function tenantTables(): string[] {
@@ -49,11 +57,16 @@ describe('RLS policy coverage', () => {
     expect(policed).toEqual(tables.filter((t) => !EXCLUDED.includes(t)))
   })
 
+  it('does not exclude a table that no longer carries organizationId', () => {
+    // A stale exclusion is an unpoliced table nobody is looking at.
+    expect(EXCLUDED.filter((t) => !tables.includes(t))).toEqual([])
+  })
+
   it('explains why organization_members is excluded', () => {
     // Circular: membership is what establishes which organisation the session
     // may act for, so a policy keyed on that setting makes it unreadable.
-    expect(SQL).toContain('organization_members')
-    expect(SQL).toMatch(/circular/)
+    expect(RAW_SQL).toContain('organization_members')
+    expect(RAW_SQL).toMatch(/circular/)
   })
 
   it('forces the policies on the table owner too', () => {
@@ -69,8 +82,8 @@ describe('RLS policy coverage', () => {
   })
 
   it('warns that the current connection role bypasses it entirely', () => {
-    expect(SQL).toMatch(/superuser/)
-    expect(SQL).toMatch(/Applying this file alone protects nothing/)
+    expect(RAW_SQL).toMatch(/superuser/)
+    expect(RAW_SQL).toMatch(/Applying this file alone protects nothing/)
   })
 
   it('fails closed when no organisation is set', () => {

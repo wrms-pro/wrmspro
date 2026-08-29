@@ -9,12 +9,19 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../helpers/strip-comments'
 
 const CRON_DIR = join(process.cwd(), 'src/lib/cron')
 
+// Comments stripped: this gate counts CronJob registrations against
+// withJobLease calls, so a comment mentioning either skews the count -- and in
+// the direction that makes an unleased job look leased.
 const files = readdirSync(CRON_DIR)
   .filter((f) => f.endsWith('.ts'))
-  .map((name) => ({ name, source: readFileSync(join(CRON_DIR, name), 'utf8') }))
+  .map((name) => ({
+    name,
+    source: withoutComments(readFileSync(join(CRON_DIR, name), 'utf8')),
+  }))
 
 const scheduled = files.filter(({ source }) => source.includes('new CronJob('))
 

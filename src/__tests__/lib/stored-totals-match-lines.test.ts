@@ -14,6 +14,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../helpers/strip-comments'
 
 const SRC = join(process.cwd(), 'src')
 
@@ -66,7 +67,9 @@ const mutators = sourceFiles(SRC)
       .slice(SRC.length + 1)
       .split(sep)
       .join('/'),
-    source: readFileSync(full, 'utf8'),
+    // Comments stripped: a note mentioning retotalServiceRecord would satisfy
+    // the presence check for a file that never calls it.
+    source: withoutComments(readFileSync(full, 'utf8')),
   }))
   .filter(({ source }) => MUTATION.test(source))
 

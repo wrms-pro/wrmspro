@@ -22,6 +22,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PermissionAction, permissionGroups, PermissionSubject } from '@/lib/permissions'
+import { withoutComments } from '../helpers/strip-comments'
 
 const SRC = join(process.cwd(), 'src')
 
@@ -76,7 +77,8 @@ function requiredPairs(): Map<string, string[]> {
 
   for (const file of sourceFiles(SRC)) {
     if (file.endsWith(`lib${sep}permissions.ts`)) continue
-    const source = readFileSync(file, 'utf8')
+    // A commented-out pair is not a requirement the code makes.
+    const source = withoutComments(readFileSync(file, 'utf8'))
     if (!source.includes('PermissionAction.')) continue
     for (const match of source.matchAll(pattern)) {
       const k = key(match[1], match[2])

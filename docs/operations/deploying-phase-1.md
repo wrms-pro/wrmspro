@@ -112,6 +112,22 @@ Still open: that same line installs `pg dotenv tsx sharp` **unpinned**, so the i
 fresh at build time and the shipped tree is not the audited tree. Left alone deliberately — pinning
 blind risks the Next.js tracing workaround the line exists for.
 
+`tsx` is worse than unpinned: it is **not declared anywhere**, in neither `dependencies` nor
+`devDependencies`, yet three npm scripts reach for it through `npx` — `seed:demo`,
+`reconcile:money` and `grant:superadmin`. Each run resolves whatever version the registry serves
+that day, and fails outright if the registry is unreachable. Those three do need it: all import
+`../src/lib/db`, so they need the path-alias and Prisma resolution bare `node` will not do.
+
+The two schema generators did not need it and now run on `node`, which strips types natively.
+That matters because `npm run money:migration -- --check` and `npm run rls:policies -- --check`
+are **CI gates**, and a gate that downloads its own runtime can fail for reasons that have
+nothing to do with the code it is guarding.
+
+Declaring `tsx` is one line in `package.json` plus a lockfile update. It is not done here for the
+same reason the pins above are not: `npm ci` times out on the machine this work was done on, and
+`npm install` prunes the Linux-only optional binaries CI needs, so the edit could not be verified.
+Do it on a machine that can install, in its own commit.
+
 ---
 
 ### 2.6 Cloud deployments: provision the super admin yourself

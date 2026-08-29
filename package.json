@@ -22,8 +22,8 @@
     "check:deps": "node scripts/check-dependencies.ts",
     "check:queries": "node scripts/check-query-bounds.ts",
     "grant:superadmin": "npx tsx scripts/grant-super-admin.ts",
-    "money:migration": "npx tsx scripts/generate-money-migration.ts",
-    "rls:policies": "npx tsx scripts/generate-rls-policies.ts"
+    "money:migration": "node scripts/generate-money-migration.ts",
+    "rls:policies": "node scripts/generate-rls-policies.ts"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.1045.0",

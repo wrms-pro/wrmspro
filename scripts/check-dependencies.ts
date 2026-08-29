@@ -123,27 +123,73 @@ function checkVulnerabilities(): number {
 }
 
 /**
+ * Packages the Dockerfile installs without a version, and why that is tolerated.
+ *
+ * Each is a real gap: the image ships whatever the registry resolves on build
+ * day, so two builds of the same commit can differ. They are listed rather than
+ * pinned because the `npm install` they sit in exists to work around Next.js
+ * standalone tracing, and pinning them blind risks breaking that workaround
+ * without a way to test it here.
+ *
+ * Listing them is the point. Before this, the gate skipped them in silence and
+ * reported "3 checked" while four specs went unexamined -- a gate that says
+ * nothing about what it could not check reads as a gate that found nothing.
+ */
+const UNPINNED_ACCEPTED: Record<string, string> = {
+  pg: 'Postgres driver. Also NOT declared in package.json -- it reaches the ' +
+    'build tree only via @prisma/adapter-pg, so an adapter release that ' +
+    'dropped or moved it would break the image and nothing here would say so.',
+  dotenv: 'Loads .env for the migration and seed scripts at container start.',
+  tsx: 'Runs the TypeScript seed and migration scripts in the image.',
+  sharp: 'Image resizing. Ships platform-specific binaries, which is part of ' +
+    'why it is reinstalled in the image rather than copied from the build.',
+}
+
+/**
  * The Dockerfile reinstalls part of the runtime tree from the registry after
  * copying the standalone build, to work around Next.js tracing. Those pins are
  * a second, parallel declaration of what ships, and nothing keeps them honest.
  */
 function checkRuntimePins(): number {
   const pkg = JSON.parse(readFileSync(`${ROOT}/package.json`, 'utf8'))
-  const dockerfile = readFileSync(`${ROOT}/Dockerfile`, 'utf8')
+  // Read line by line. The prose above the install line contains the words
+  // "npm install", so matching the whole file treated "the", "and" and
+  // "replaces" as package names -- invisible while unpinned specs were
+  // silently skipped, and obvious the moment they were not.
+  const dockerLines = readFileSync(`${ROOT}/Dockerfile`, 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => !line.trim().startsWith('#'))
 
   const problems: string[] = []
   let checked = 0
 
-  for (const match of dockerfile.matchAll(/npm install ([^\n\\]*)/g)) {
-    for (const spec of match[1].trim().split(/\s+/)) {
+  const unpinned: string[] = []
+  const undeclared: string[] = []
+
+  for (const line of dockerLines) {
+    const install = line.match(/npm install (.*)$/)
+    if (!install) continue
+    for (const spec of install[1].trim().split(/\s+/)) {
       const at = spec.lastIndexOf('@')
-      if (at <= 0) continue
-      const name = spec.slice(0, at)
-      const version = spec.slice(at + 1)
-      if (!/^\d+\.\d+\.\d+$/.test(version)) continue
+      const name = at > 0 ? spec.slice(0, at) : spec
+      const version = at > 0 ? spec.slice(at + 1) : null
+
+      if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
+        // Skipped silently until now, which meant the summary said "3 checked"
+        // while four specs went unexamined. An unpinned install ships whatever
+        // the registry resolves on the day the image is built.
+        unpinned.push(name)
+        continue
+      }
 
       const declared = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]
-      if (!declared) continue
+      if (!declared) {
+        // The image installs something the project does not declare. Nothing
+        // pins it, nothing audits it, and it is invisible to every tool that
+        // reads package.json.
+        undeclared.push(`${name}@${version}`)
+        continue
+      }
       checked++
 
       if (!satisfiesCaret(version, declared)) {
@@ -154,8 +200,28 @@ function checkRuntimePins(): number {
     }
   }
 
+  for (const name of unpinned) {
+    const reason = UNPINNED_ACCEPTED[name]
+    if (reason) continue
+    problems.push(
+      `  ${name}: installed by the Dockerfile with no version. The image ships ` +
+        'whatever the registry resolves that day. Pin it, or add it to ' +
+        'UNPINNED_ACCEPTED with the reason.'
+    )
+  }
+
+  for (const spec of undeclared) {
+    problems.push(
+      `  ${spec}: installed into the image but not declared in package.json, ` +
+        'so nothing else can see or audit it.'
+    )
+  }
+
   report()
   report(`Runtime pins in Dockerfile vs package.json: ${checked} checked`)
+  if (unpinned.length > 0) {
+    report(`  unpinned, accepted: ${unpinned.filter((n) => UNPINNED_ACCEPTED[n]).join(', ') || 'none'}`)
+  }
   if (problems.length > 0) {
     report()
     report('The image ships versions the project does not declare. CI installs')

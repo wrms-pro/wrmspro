@@ -53,12 +53,9 @@ const ALLOWED: Record<string, string> = {
   // Sort comparators. Only the sign is read, and a cent cannot change it.
   'return a.sellPrice - b.sellPrice': 'sort comparator',
   '.sort((a, b) => b.totalRevenue - a.totalRevenue)': 'sort comparator',
-  '})).sort((a, b) => b.totalRevenue - a.totalRevenue);': 'sort comparator',
 
   // Averages and percentages for display. Dividing money by a count is not a
   // money value; it is a statistic, and it is rounded where it is rendered.
-  'avgRevenue: d.jobCount > 0 ? d.totalRevenue / d.jobCount : 0,': 'average for display',
-  'avgRevenue: data.jobCount > 0 ? data.totalRevenue / data.jobCount : 0,': 'average for display',
   '? (item.totalCost / vehicleData.summary.totalCost) * 100': 'share-of-total percentage',
   '? Math.round(((effective - part.unitCost) / part.unitCost) * 100)': 'margin percentage',
 

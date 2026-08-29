@@ -1,75 +1,130 @@
 /**
- * The reports compute money exactly, in both of the places that compute them.
+ * The reports compute money exactly, in the one place that computes them.
  *
- * `lib/cron/report-schedules.ts` reimplements all ten report queries, because
- * the versions in `reportActions.ts` are server actions wrapped in `withAuth`
- * and the cron has no session to give them. So the figures on screen and the
- * figures in the emailed PDF come from different code.
+ * There used to be two. `lib/cron/report-schedules.ts` reimplemented all ten
+ * report queries, because the versions in `reportActions.ts` are server
+ * actions wrapped in `withAuth` and the cron has no session to give them. So
+ * the figures on screen and the figures in the emailed PDF came from different
+ * code, and they drifted -- twice that we found:
  *
- * They had already drifted. Phase 1 converted `getTaxReport`'s taxable base to
- * Money -- `Math.max(0, totalAmount - taxAmount)` became
- * `Money.max(zero, ...subtract(...))` -- and left the cron's copy of the same
- * line as a float subtraction. Same period, same records, two different
- * numbers, on a report someone may file.
+ *   * `getTaxReport`'s taxable base was converted to Money on screen and left
+ *     a float subtraction in the cron.
+ *   * The revenue pair drifted the other way. The cron summed `totalCollected`
+ *     and `totalPartsCost` exactly while the screen accumulated both with
+ *     `+=`, so the same period printed different figures depending on where a
+ *     workshop owner read it.
  *
- * Both also accumulated with `+=` across every record in the range, which is
- * where a float sum actually compounds: one subtraction is a rounding error, a
- * year of them is a discrepancy.
+ * The second one survived the first version of this test because the `+=`
+ * check only watched six accumulator names and neither of those was among
+ * them. The list below is now the accumulators that actually exist.
  *
- * These assertions are on source because the property is "this expression is
- * not used here", and the cron's fetch functions are module-private -- reaching
- * them would mean exporting internals purely to observe them.
+ * Both call sites now share `features/reports/Lib/reportQueries.ts`, so the
+ * drift cannot recur; what these assertions defend is that the shared
+ * implementation stays exact, and that a third copy does not grow back in
+ * either of the two files that used to hold one.
+ *
+ * The assertions are on source because the property is "this expression is not
+ * used here", and there is no database in this environment to compute against.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { Money } from '@/lib/money'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
+import { Money } from '@/lib/money'
+import { withoutComments } from '../../helpers/strip-comments'
 
-const IMPLEMENTATIONS = [
+/** Where the money lives now. */
+const SHARED = 'features/reports/Lib/reportQueries.ts'
+
+/**
+ * The two files that used to hold a copy each.
+ *
+ * Still checked, so a fourth implementation cannot quietly appear in the place
+ * the last two did.
+ */
+const FORMER_COPIES = [
   ['features/reports/Actions/reportActions.ts', 'the on-screen report'],
   ['lib/cron/report-schedules.ts', 'the emailed report'],
 ] as const
 
+const read = (file: string) =>
+  withoutComments(readFileSync(join(process.cwd(), 'src', file), 'utf8'))
+
 /**
- * Comments are stripped before matching.
+ * Money accumulators in the report layer.
  *
- * The comment written *above* each fix, explaining which float expression it
- * replaced, contains that expression -- so a test grepping raw source fails on
- * its own explanation. This bit once already, in the unpermissioned-actions
- * gate, in the opposite direction: there a comment made a broken gate pass.
+ * Counts, quantities and labour hours legitimately use `+=` and are not
+ * listed. Anything here is a currency amount summed across every record in the
+ * period, which is exactly where a float sum compounds.
  */
-const withoutComments = (source: string) =>
-  source.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/.*/g, ' ')
+const MONEY_ACCUMULATORS = [
+  'totalRevenue',
+  'totalCollected',
+  'totalCost',
+  'totalValue',
+  'totalSellValue',
+  'totalSpent',
+  'totalAmountDue',
+  'totalPartsCost',
+  'totalPartsRevenue',
+  'totalLaborRevenue',
+  'taxCollected',
+  'taxableAmount',
+  'totalTaxCollected',
+  'totalTaxableAmount',
+  'partsCost',
+  'partsRevenue',
+  'laborCost',
+  'laborRevenue',
+  'revenue',
+  'collected',
+]
 
-describe.each(IMPLEMENTATIONS)('%s', (file, label) => {
-  const source = withoutComments(readFileSync(join(process.cwd(), 'src', file), 'utf8'))
+const ACCUMULATE = new RegExp(String.raw`\b(${MONEY_ACCUMULATORS.join('|')})\s*\+=`, 'g')
+const FLOAT_TAX_BASE = /Math\.max\(\s*0\s*,\s*\w+\.totalAmount\s*-\s*\w+\.taxAmount/g
+const FLOAT_LINE_COST = /\w+\.unitCost\s*\*\s*\w+\.quantity/g
 
-  it(`${label} does not subtract tax from a total as floats`, () => {
-    const raw = source.match(/Math\.max\(\s*0\s*,\s*\w+\.totalAmount\s*-\s*\w+\.taxAmount/g) ?? []
+describe('the shared report queries', () => {
+  const source = read(SHARED)
+
+  it('is actually where the reports are computed', () => {
+    // Without this the three assertions below pass on an empty file, which is
+    // how a gate ends up guarding nothing. Two of them already scanned files
+    // whose money code had moved out from under them.
+    expect(source.length, `${SHARED} is missing or empty`).toBeGreaterThan(5000)
+    const queries = source.match(/export async function query\w+Report\(/g) ?? []
+    expect(queries.length, 'all ten report queries should live here').toBe(10)
+  })
+
+  it('does not subtract tax from a total as floats', () => {
+    expect(source.match(FLOAT_TAX_BASE) ?? []).toEqual([])
+  })
+
+  it('does not multiply a unit cost by a quantity as floats', () => {
+    expect(source.match(FLOAT_LINE_COST) ?? [], 'use lineTotal(quantity, unitCost)').toEqual([])
+  })
+
+  it('does not accumulate money with +=', () => {
     expect(
-      raw,
-      `${file} computes the taxable base as a float subtraction. Use Money, as ` +
-        'the other implementation does, or the two reports print different figures.'
+      source.match(ACCUMULATE) ?? [],
+      'accumulate into a Money instead: a year of invoices is where this compounds'
     ).toEqual([])
   })
+})
 
-  it(`${label} does not multiply a unit cost by a quantity as floats`, () => {
-    const raw = source.match(/\w+\.unitCost\s*\*\s*\w+\.quantity/g) ?? []
-    expect(raw, `${file} should use lineTotal(quantity, unitCost)`).toEqual([])
-  })
+describe.each(FORMER_COPIES)('%s', (file, label) => {
+  const source = read(file)
 
-  it(`${label} does not accumulate money with +=`, () => {
-    // The compounding case. Matching the money-named accumulators specifically;
-    // counts and quantities may legitimately use +=.
-    const raw =
-      source.match(
-        /\b(totalRevenue|totalCost|taxCollected|taxableAmount|totalTaxCollected|totalTaxableAmount)\s*\+=/g
-      ) ?? []
+  it(`${label} does not grow its own copy of the money arithmetic back`, () => {
+    const offenders = [
+      ...(source.match(FLOAT_TAX_BASE) ?? []),
+      ...(source.match(FLOAT_LINE_COST) ?? []),
+      ...(source.match(ACCUMULATE) ?? []),
+    ]
     expect(
-      raw,
-      `${file} accumulates a money total with +=. Collect and sum exactly ` +
-        'instead: a year of invoices is where this compounds.'
+      offenders,
+      `${file} computes money again. It should call reportQueries, which both ` +
+        'call sites share so the screen and the emailed PDF cannot disagree.'
     ).toEqual([])
   })
 })

@@ -3,8 +3,20 @@
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { netLineTotal, netLineTotalExact } from '@/lib/tax'
+import { netLineTotal } from '@/lib/tax'
 import { Money } from '@/lib/money'
+import {
+  queryCustomerReport,
+  queryCustomerRetentionReport,
+  queryInventoryReport,
+  queryJobAnalyticsReport,
+  queryPartsUsageReport,
+  queryPastDueInvoicesReport,
+  queryRevenueReport,
+  queryServiceReport,
+  queryTaxReport,
+  queryTechnicianReport,
+} from '@/features/reports/Lib/reportQueries'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 
 /**
@@ -18,25 +30,6 @@ import { lineTotal } from '@/features/inventory/Lib/partPricing'
  * Quantities and labour hours are deliberately left as plain numbers -- they
  * are not money, and Money is the wrong type for them.
  */
-function sumMoney(values: number[]): number {
-  return Money.sum(values.map((v) => Money.fromNumber(v)))
-    .round(2)
-    .toNumber()
-}
-
-/** Sum line totals, netted of tax where the record is tax-inclusive. */
-function sumNetLines(
-  lines: { total: number }[],
-  taxRate: number,
-  taxInclusive: boolean
-): number {
-  return Money.sum(
-    lines.map((l) => netLineTotalExact(Money.fromNumber(l.total), taxRate, taxInclusive))
-  )
-    .round(2)
-    .toNumber()
-}
-
 export async function getRevenueReport(params: { startDate?: string; endDate?: string }) {
   return withAuth(
     async ({ organizationId }) => {
@@ -46,113 +39,7 @@ export async function getRevenueReport(params: { startDate?: string; endDate?: s
       const end = params.endDate ? new Date(params.endDate) : new Date()
       end.setHours(23, 59, 59, 999)
 
-      const records = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          startDateTime: { gte: start, lte: end },
-        },
-        select: {
-          serviceDate: true,
-          startDateTime: true,
-          totalAmount: true,
-          cost: true,
-          type: true,
-          taxRate: true,
-          taxInclusive: true,
-          manuallyPaid: true,
-          payments: { select: { amount: true } },
-          partItems: { select: { unitCost: true, quantity: true, total: true } },
-          laborItems: { select: { total: true } },
-        },
-        orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
-      })
-
-      // Monthly breakdown.
-      // `revenue` is the gross customer-facing total (what was charged).
-      // `partsRevenue` and `laborRevenue` are NET (pre-tax) so they add up
-      // consistently with `partsCost` (which is always net) for profit math.
-      const monthly: Record<
-        string,
-        {
-          revenue: number
-          collected: number
-          count: number
-          partsCost: number
-          partsRevenue: number
-          laborRevenue: number
-        }
-      > = {}
-      let totalRevenue = 0
-      let totalCollected = 0
-      let totalCount = 0
-      let totalPartsCost = 0
-      let totalPartsRevenue = 0
-      let totalLaborRevenue = 0
-
-      // Type breakdown
-      const byType: Record<string, { revenue: number; count: number }> = {}
-
-      for (const r of records) {
-        const total = r.totalAmount > 0 ? r.totalAmount : r.cost
-        const paid = r.manuallyPaid ? total : sumMoney(r.payments.map((p) => p.amount))
-        const partsCost = Money.sum(
-          r.partItems.map((p) => Money.fromNumber(p.unitCost).multiply(p.quantity))
-        )
-          .round(2)
-          .toNumber()
-        const partsRevenue = sumNetLines(r.partItems, r.taxRate, r.taxInclusive)
-        const laborRevenue = sumNetLines(r.laborItems, r.taxRate, r.taxInclusive)
-        const _date = r.startDateTime ?? r.serviceDate
-        const month = `${_date.getFullYear()}-${String(_date.getMonth() + 1).padStart(2, '0')}`
-
-        if (!monthly[month])
-          monthly[month] = {
-            revenue: 0,
-            collected: 0,
-            count: 0,
-            partsCost: 0,
-            partsRevenue: 0,
-            laborRevenue: 0,
-          }
-        monthly[month].revenue += total
-        monthly[month].collected += paid
-        monthly[month].count += 1
-        monthly[month].partsCost += partsCost
-        monthly[month].partsRevenue += partsRevenue
-        monthly[month].laborRevenue += laborRevenue
-
-        totalRevenue = Money.fromNumber(totalRevenue).add(Money.fromNumber(total)).toNumber()
-        totalCollected += paid
-        totalCount += 1
-        totalPartsCost += partsCost
-        totalPartsRevenue += partsRevenue
-        totalLaborRevenue += laborRevenue
-
-        if (!byType[r.type]) byType[r.type] = { revenue: 0, count: 0 }
-        byType[r.type].revenue += total
-        byType[r.type].count += 1
-      }
-
-      return {
-        monthly: Object.entries(monthly).map(([month, data]) => ({
-          month,
-          ...data,
-          partsNetProfit: data.partsRevenue - data.partsCost,
-          netProfit: data.partsRevenue - data.partsCost + data.laborRevenue,
-        })),
-        byType: Object.entries(byType).map(([type, data]) => ({ type, ...data })),
-        summary: {
-          totalRevenue,
-          totalCollected,
-          outstanding: totalRevenue - totalCollected,
-          totalCount,
-          totalPartsCost,
-          totalPartsRevenue,
-          totalPartsNetProfit: totalPartsRevenue - totalPartsCost,
-          totalLaborRevenue,
-          netProfit: totalPartsRevenue - totalPartsCost + totalLaborRevenue,
-        },
-      }
+      return queryRevenueReport(organizationId, start, end)
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -167,32 +54,7 @@ export async function getServiceReport(params: { startDate?: string; endDate?: s
       const end = params.endDate ? new Date(params.endDate) : new Date()
       end.setHours(23, 59, 59, 999)
 
-      const records = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          startDateTime: { gte: start, lte: end },
-        },
-        select: {
-          type: true,
-          status: true,
-          totalAmount: true,
-          cost: true,
-        },
-      })
-
-      const byStatus: Record<string, number> = {}
-      const byType: Record<string, number> = {}
-
-      for (const r of records) {
-        byStatus[r.status] = (byStatus[r.status] || 0) + 1
-        byType[r.type] = (byType[r.type] || 0) + 1
-      }
-
-      return {
-        totalServices: records.length,
-        byStatus: Object.entries(byStatus).map(([status, count]) => ({ status, count })),
-        byType: Object.entries(byType).map(([type, count]) => ({ type, count })),
-      }
+      return queryServiceReport(organizationId, start, end)
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -207,43 +69,7 @@ export async function getCustomerReport(params: { startDate?: string; endDate?: 
       const end = params.endDate ? new Date(params.endDate) : new Date()
       end.setHours(23, 59, 59, 999)
 
-      const customers = await db.customer.findMany({
-        where: { organizationId },
-        select: {
-          id: true,
-          name: true,
-          company: true,
-          vehicles: {
-            select: {
-              serviceRecords: {
-                where: { startDateTime: { gte: start, lte: end } },
-                select: { totalAmount: true, cost: true },
-              },
-            },
-          },
-        },
-      })
-
-      const ranked = customers
-        .map((c) => {
-          let totalSpent = 0
-          let serviceCount = 0
-          for (const v of c.vehicles) {
-            for (const sr of v.serviceRecords) {
-              totalSpent += sr.totalAmount > 0 ? sr.totalAmount : sr.cost
-              serviceCount++
-            }
-          }
-          return { id: c.id, name: c.name, company: c.company, totalSpent, serviceCount }
-        })
-        .filter((c) => c.serviceCount > 0)
-        .sort((a, b) => b.totalSpent - a.totalSpent)
-
-      return {
-        totalCustomers: customers.length,
-        activeCustomers: ranked.length,
-        topCustomers: ranked.slice(0, 20),
-      }
+      return queryCustomerReport(organizationId, start, end)
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -258,56 +84,7 @@ export async function getTechnicianReport(params: { startDate?: string; endDate?
       const end = params.endDate ? new Date(params.endDate) : new Date()
       end.setHours(23, 59, 59, 999)
 
-      const records = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          startDateTime: { gte: start, lte: end },
-          OR: [{ technicianId: { not: null } }, { techName: { not: null } }],
-        },
-        select: {
-          techName: true,
-          technicianId: true,
-          technician: { select: { name: true } },
-          totalAmount: true,
-          cost: true,
-          laborItems: { select: { hours: true } },
-        },
-      })
-
-      // Group by technicianId (canonical) with techName fallback for legacy records
-      const byTech: Record<
-        string,
-        { techName: string; jobCount: number; totalRevenue: number; totalLaborHours: number }
-      > = {}
-
-      for (const r of records) {
-        const key = r.technicianId || `name:${r.techName}`
-        const displayName = r.technician?.name || r.techName || 'Unassigned'
-        if (!byTech[key])
-          byTech[key] = { techName: displayName, jobCount: 0, totalRevenue: 0, totalLaborHours: 0 }
-        byTech[key].jobCount += 1
-        byTech[key].totalRevenue = Money.fromNumber(byTech[key].totalRevenue)
-          .add(Money.fromNumber(r.totalAmount > 0 ? r.totalAmount : r.cost))
-          .toNumber()
-        byTech[key].totalLaborHours += r.laborItems.reduce((s, l) => s + l.hours, 0)
-      }
-
-      const technicians = Object.values(byTech)
-        .map((data) => ({
-          techName: data.techName,
-          jobCount: data.jobCount,
-          totalRevenue: data.totalRevenue,
-          avgRevenue: data.jobCount > 0 ? data.totalRevenue / data.jobCount : 0,
-          totalLaborHours: data.totalLaborHours,
-          avgHours: data.jobCount > 0 ? data.totalLaborHours / data.jobCount : 0,
-        }))
-        .sort((a, b) => b.totalRevenue - a.totalRevenue)
-
-      return {
-        technicians,
-        totalJobs: records.length,
-        totalRevenue: sumMoney(technicians.map((t) => t.totalRevenue)),
-      }
+      return queryTechnicianReport(organizationId, start, end)
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -322,101 +99,7 @@ export async function getPartsUsageReport(params: { startDate?: string; endDate?
       const end = params.endDate ? new Date(params.endDate) : new Date()
       end.setHours(23, 59, 59, 999)
 
-      const parts = await db.servicePart.findMany({
-        where: {
-          serviceRecord: {
-            organizationId,
-            startDateTime: { gte: start, lte: end },
-          },
-        },
-        select: {
-          name: true,
-          partNumber: true,
-          quantity: true,
-          total: true,
-          unitCost: true,
-          serviceRecord: { select: { taxRate: true, taxInclusive: true } },
-        },
-      })
-
-      // Use net (pre-tax) line totals so revenue/profit math is consistent
-      // across inclusive- and exclusive-tax records.
-      const partWithNet = parts.map((p) => ({
-        ...p,
-        netTotal: netLineTotal(p.total, p.serviceRecord.taxRate, p.serviceRecord.taxInclusive),
-      }))
-
-      const byPart: Record<
-        string,
-        {
-          partNumber: string | null
-          usageCount: number
-          totalQuantity: number
-          totalRevenue: number
-          totalCost: number
-        }
-      > = {}
-
-      for (const p of partWithNet) {
-        const key = p.name.toLowerCase()
-        if (!byPart[key])
-          byPart[key] = {
-            partNumber: p.partNumber,
-            usageCount: 0,
-            totalQuantity: 0,
-            totalRevenue: 0,
-            totalCost: 0,
-          }
-        byPart[key].usageCount += 1
-        byPart[key].totalQuantity += p.quantity
-        // Exact: a parts-profitability report accumulates across every line in
-        // the period, which is where a float sum compounds.
-        byPart[key].totalRevenue = Money.fromNumber(byPart[key].totalRevenue)
-          .add(Money.fromNumber(p.netTotal))
-          .round(2)
-          .toNumber()
-        byPart[key].totalCost = Money.fromNumber(byPart[key].totalCost)
-          .add(Money.fromNumber(lineTotal(p.quantity, p.unitCost)))
-          .round(2)
-          .toNumber()
-        if (p.partNumber && !byPart[key].partNumber) byPart[key].partNumber = p.partNumber
-      }
-
-      const partsByKey: Record<string, string> = {}
-      for (const p of parts) {
-        const key = p.name.toLowerCase()
-        if (!partsByKey[key]) partsByKey[key] = p.name
-      }
-
-      const result = Object.entries(byPart)
-        .map(([key, data]) => ({
-          name: partsByKey[key] || key,
-          partNumber: data.partNumber,
-          usageCount: data.usageCount,
-          totalQuantity: data.totalQuantity,
-          totalRevenue: data.totalRevenue,
-          totalCost: data.totalCost,
-          netProfit: Money.fromNumber(data.totalRevenue)
-            .subtract(Money.fromNumber(data.totalCost))
-            .toNumber(),
-        }))
-        .sort((a, b) => b.usageCount - a.usageCount)
-        .slice(0, 20)
-
-      const totalPartsRevenue = sumMoney(partWithNet.map((p) => p.netTotal))
-      const totalPartsCost = Money.sum(
-        parts.map((p) => Money.fromNumber(p.unitCost).multiply(p.quantity))
-      )
-        .round(2)
-        .toNumber()
-
-      return {
-        parts: result,
-        totalPartsRevenue,
-        totalPartsCost,
-        totalPartsNetProfit: totalPartsRevenue - totalPartsCost,
-        totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0),
-      }
+      return queryPartsUsageReport(organizationId, start, end)
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -431,83 +114,7 @@ export async function getJobAnalyticsReport(params: { startDate?: string; endDat
       const end = params.endDate ? new Date(params.endDate) : new Date()
       end.setHours(23, 59, 59, 999)
 
-      const records = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          startDateTime: { gte: start, lte: end },
-        },
-        select: {
-          type: true,
-          totalAmount: true,
-          cost: true,
-          serviceDate: true,
-          startDateTime: true,
-          laborItems: { select: { hours: true } },
-        },
-      })
-
-      // Average job value
-      const totalValue = records.reduce(
-        (s, r) => s + (r.totalAmount > 0 ? r.totalAmount : r.cost),
-        0
-      )
-      const avgJobValue = records.length > 0 ? totalValue / records.length : 0
-
-      // By type with avg value and avg hours
-      const byType: Record<string, { count: number; totalValue: number; totalHours: number }> = {}
-      for (const r of records) {
-        if (!byType[r.type]) byType[r.type] = { count: 0, totalValue: 0, totalHours: 0 }
-        byType[r.type].count += 1
-        byType[r.type].totalValue += r.totalAmount > 0 ? r.totalAmount : r.cost
-        byType[r.type].totalHours += r.laborItems.reduce((s, l) => s + l.hours, 0)
-      }
-
-      const topServiceTypes = Object.entries(byType)
-        .map(([type, data]) => ({
-          type,
-          count: data.count,
-          avgValue: data.count > 0 ? data.totalValue / data.count : 0,
-          avgHours: data.count > 0 ? data.totalHours / data.count : 0,
-        }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 10)
-
-      // Day of week distribution
-      const dayNames = [
-        'Sunday',
-        'Monday',
-        'Tuesday',
-        'Wednesday',
-        'Thursday',
-        'Friday',
-        'Saturday',
-      ]
-      const dayCount = [0, 0, 0, 0, 0, 0, 0]
-      for (const r of records) {
-        dayCount[(r.startDateTime ?? r.serviceDate).getDay()] += 1
-      }
-      const dayOfWeek = dayNames.map((day, i) => ({ day, count: dayCount[i] }))
-
-      // Monthly trend
-      const monthly: Record<string, { count: number; revenue: number }> = {}
-      for (const r of records) {
-        const _d = r.startDateTime ?? r.serviceDate
-        const month = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}`
-        if (!monthly[month]) monthly[month] = { count: 0, revenue: 0 }
-        monthly[month].count += 1
-        monthly[month].revenue += r.totalAmount > 0 ? r.totalAmount : r.cost
-      }
-      const monthlyTrend = Object.entries(monthly)
-        .map(([month, data]) => ({ month, ...data }))
-        .sort((a, b) => a.month.localeCompare(b.month))
-
-      return {
-        avgJobValue,
-        totalJobs: records.length,
-        topServiceTypes,
-        dayOfWeek,
-        monthlyTrend,
-      }
+      return queryJobAnalyticsReport(organizationId, start, end)
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -522,90 +129,7 @@ export async function getCustomerRetentionReport(params: { startDate?: string; e
       const end = params.endDate ? new Date(params.endDate) : new Date()
       end.setHours(23, 59, 59, 999)
 
-      const customers = await db.customer.findMany({
-        where: { organizationId },
-        select: {
-          id: true,
-          name: true,
-          company: true,
-          vehicles: {
-            select: {
-              serviceRecords: {
-                where: { startDateTime: { gte: start, lte: end } },
-                select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
-                orderBy: [
-                  { startDateTime: { sort: 'asc', nulls: 'last' } },
-                  { serviceDate: 'asc' },
-                ],
-              },
-            },
-          },
-        },
-      })
-
-      let returningCustomers = 0
-      let newCustomers = 0
-      const allTimeBetween: number[] = []
-      const topReturning: {
-        id: string
-        name: string
-        company: string | null
-        visitCount: number
-        totalSpent: number
-        avgTimeBetweenVisits: number | null
-      }[] = []
-
-      for (const c of customers) {
-        const visits: { date: Date; amount: number }[] = []
-        for (const v of c.vehicles) {
-          for (const sr of v.serviceRecords) {
-            visits.push({
-              date: sr.startDateTime ?? sr.serviceDate,
-              amount: sr.totalAmount > 0 ? sr.totalAmount : sr.cost,
-            })
-          }
-        }
-
-        if (visits.length === 0) continue
-
-        visits.sort((a, b) => a.date.getTime() - b.date.getTime())
-
-        if (visits.length > 1) {
-          returningCustomers += 1
-          const gaps: number[] = []
-          for (let i = 1; i < visits.length; i++) {
-            const diffDays =
-              (visits[i].date.getTime() - visits[i - 1].date.getTime()) / (1000 * 60 * 60 * 24)
-            gaps.push(diffDays)
-          }
-          const avgGap = gaps.reduce((s, g) => s + g, 0) / gaps.length
-          allTimeBetween.push(avgGap)
-
-          topReturning.push({
-            id: c.id,
-            name: c.name,
-            company: c.company,
-            visitCount: visits.length,
-            totalSpent: sumMoney(visits.map((v) => v.amount)),
-            avgTimeBetweenVisits: Math.round(avgGap),
-          })
-        } else {
-          newCustomers += 1
-        }
-      }
-
-      topReturning.sort((a, b) => b.visitCount - a.visitCount)
-
-      return {
-        returningCustomers,
-        newCustomers,
-        totalActive: returningCustomers + newCustomers,
-        avgTimeBetweenVisits:
-          allTimeBetween.length > 0
-            ? Math.round(allTimeBetween.reduce((s, v) => s + v, 0) / allTimeBetween.length)
-            : null,
-        topReturning: topReturning.slice(0, 20),
-      }
+      return queryCustomerRetentionReport(organizationId, start, end)
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
@@ -613,148 +137,14 @@ export async function getCustomerRetentionReport(params: { startDate?: string; e
 
 export async function getInventoryReport() {
   return withAuth(
-    async ({ organizationId }) => {
-      const parts = await db.inventoryPart.findMany({
-        where: { organizationId, isArchived: false },
-        select: {
-          id: true,
-          name: true,
-          partNumber: true,
-          quantity: true,
-          unit: true,
-          unitCost: true,
-          sellPrice: true,
-          minQuantity: true,
-        },
-        orderBy: { name: 'asc' },
-      })
-
-      let totalValue = 0
-      let totalSellValue = 0
-      let totalItems = 0
-      const lowStock: typeof parts = []
-
-      for (const p of parts) {
-        totalValue += (p.unitCost || 0) * p.quantity
-        totalSellValue += (p.sellPrice > 0 ? p.sellPrice : p.unitCost || 0) * p.quantity
-        totalItems += p.quantity
-        if (p.minQuantity && p.quantity <= p.minQuantity) {
-          lowStock.push(p)
-        }
-      }
-
-      return {
-        totalParts: parts.length,
-        totalItems,
-        totalValue,
-        totalSellValue,
-        lowStock,
-      }
-    },
+    async ({ organizationId }) => queryInventoryReport(organizationId),
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
 }
 
 export async function getPastDueInvoicesReport() {
   return withAuth(
-    async ({ organizationId }) => {
-      const now = new Date()
-
-      const records = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          invoiceDueDate: { lt: now },
-          status: { not: 'cancelled' },
-        },
-        select: {
-          id: true,
-          invoiceNumber: true,
-          invoiceDueDate: true,
-          totalAmount: true,
-          cost: true,
-          manuallyPaid: true,
-          payments: { select: { amount: true } },
-          customer: { select: { name: true, company: true } },
-          vehicle: {
-            select: {
-              year: true,
-              make: true,
-              model: true,
-              customer: { select: { name: true, company: true } },
-            },
-          },
-        },
-        orderBy: { invoiceDueDate: 'asc' },
-      })
-
-      const invoices: {
-        id: string
-        invoiceNumber: string | null
-        customerName: string
-        customerCompany: string | null
-        vehicleInfo: string
-        totalAmount: number
-        amountPaid: number
-        amountDue: number
-        dueDate: string
-        daysPastDue: number
-      }[] = []
-
-      let totalAmountDue = 0
-      let over30 = 0
-      let over60 = 0
-      let over90 = 0
-
-      for (const r of records) {
-        const total = r.totalAmount > 0 ? r.totalAmount : r.cost
-        const paid = r.manuallyPaid ? total : sumMoney(r.payments.map((p) => p.amount))
-        // Exact: a fully-paid invoice must land on zero. Summed as floats it
-        // can leave a residue of ~1e-13, which is > 0, so the invoice never
-        // leaves the aging report.
-        const amountDue = Money.fromNumber(total).subtract(Money.fromNumber(paid)).toNumber()
-
-        if (amountDue <= 0) continue
-
-        const dueDate = r.invoiceDueDate!
-        const daysPastDue = Math.floor((now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24))
-
-        const vehicleParts = r.vehicle
-          ? [r.vehicle.year, r.vehicle.make, r.vehicle.model].filter(Boolean)
-          : []
-        const vehicleInfo = vehicleParts.length > 0 ? vehicleParts.join(' ') : 'N/A'
-        const invoiceCustomer = r.customer ?? r.vehicle?.customer
-
-        invoices.push({
-          id: r.id,
-          invoiceNumber: r.invoiceNumber,
-          customerName: invoiceCustomer?.name ?? 'Unknown',
-          customerCompany: invoiceCustomer?.company ?? null,
-          vehicleInfo,
-          totalAmount: total,
-          amountPaid: paid,
-          amountDue,
-          dueDate: dueDate.toISOString().split('T')[0],
-          daysPastDue,
-        })
-
-        totalAmountDue += amountDue
-        if (daysPastDue > 30) over30++
-        if (daysPastDue > 60) over60++
-        if (daysPastDue > 90) over90++
-      }
-
-      return {
-        invoices,
-        summary: {
-          totalPastDue: invoices.length,
-          totalAmountDue,
-          totalInvoices: invoices.length,
-          over30,
-          over60,
-          over90,
-        },
-      }
-    },
+    async ({ organizationId }) => queryPastDueInvoicesReport(organizationId),
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )
 }
@@ -846,10 +236,13 @@ export async function getVehicleReport(params: {
           .toNumber()
         // Labor "cost" here is what was charged to the customer for labor.
         // Net (pre-tax) so monthly breakdowns are consistent across modes.
-        const laborCost = r.laborItems.reduce(
-          (s, l) => s + netLineTotal(l.total, r.taxRate, r.taxInclusive),
-          0
+        const laborCost = Money.sum(
+          r.laborItems.map((l) =>
+            Money.fromNumber(netLineTotal(l.total, r.taxRate, r.taxInclusive))
+          )
         )
+          .round(2)
+          .toNumber()
         const laborHrs = r.laborItems.reduce((s, l) => s + l.hours, 0)
         totalPartsUsed += r.partItems.reduce((s, p) => s + p.quantity, 0)
         totalLaborHours += laborHrs
@@ -863,8 +256,14 @@ export async function getVehicleReport(params: {
         const _d = r.startDateTime ?? r.serviceDate
         const month = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}`
         if (!monthly[month]) monthly[month] = { partsCost: 0, laborCost: 0, totalCost: 0, count: 0 }
-        monthly[month].partsCost += partsCost
-        monthly[month].laborCost += laborCost
+        // Exact, like the totalCost beside them. A vehicle's cost history sums
+        // every job it has ever had.
+        monthly[month].partsCost = Money.fromNumber(monthly[month].partsCost)
+          .add(Money.fromNumber(partsCost))
+          .toNumber()
+        monthly[month].laborCost = Money.fromNumber(monthly[month].laborCost)
+          .add(Money.fromNumber(laborCost))
+          .toNumber()
         monthly[month].totalCost = Money.fromNumber(monthly[month].totalCost)
           .add(Money.fromNumber(total))
           .toNumber()
@@ -947,75 +346,7 @@ export async function getTaxReport(params: { startDate?: string; endDate?: strin
       const end = params.endDate ? new Date(params.endDate) : new Date()
       end.setHours(23, 59, 59, 999)
 
-      const records = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          startDateTime: { gte: start, lte: end },
-        },
-        select: {
-          serviceDate: true,
-          startDateTime: true,
-          subtotal: true,
-          taxRate: true,
-          taxAmount: true,
-          taxInclusive: true,
-          totalAmount: true,
-        },
-        orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
-      })
-
-      const monthly: Record<
-        string,
-        { taxCollected: number; invoiceCount: number; taxableAmount: number }
-      > = {}
-      const byRate: Record<number, { taxCollected: number; invoiceCount: number }> = {}
-      let totalTaxCollected = 0
-      let totalTaxableAmount = 0
-      let totalInvoices = 0
-
-      for (const r of records) {
-        if (r.taxAmount <= 0) continue
-
-        const _dt = r.startDateTime ?? r.serviceDate
-        const month = `${_dt.getFullYear()}-${String(_dt.getMonth() + 1).padStart(2, '0')}`
-
-        // The taxable base = total - tax. This is the net amount on which tax
-        // was calculated, and it works in BOTH inclusive and exclusive modes
-        // (and accounts for any discount applied).
-        const taxableBase = Money.max(
-          Money.zero(),
-          Money.fromNumber(r.totalAmount).subtract(Money.fromNumber(r.taxAmount))
-        ).toNumber()
-
-        if (!monthly[month]) monthly[month] = { taxCollected: 0, invoiceCount: 0, taxableAmount: 0 }
-        monthly[month].taxCollected = Money.fromNumber(monthly[month].taxCollected)
-          .add(Money.fromNumber(r.taxAmount))
-          .toNumber()
-        monthly[month].invoiceCount += 1
-        monthly[month].taxableAmount = Money.fromNumber(monthly[month].taxableAmount)
-          .add(Money.fromNumber(taxableBase))
-          .toNumber()
-
-        if (!byRate[r.taxRate]) byRate[r.taxRate] = { taxCollected: 0, invoiceCount: 0 }
-        byRate[r.taxRate].taxCollected = Money.fromNumber(byRate[r.taxRate].taxCollected)
-          .add(Money.fromNumber(r.taxAmount))
-          .toNumber()
-        byRate[r.taxRate].invoiceCount += 1
-
-        totalTaxCollected = Money.fromNumber(totalTaxCollected)
-          .add(Money.fromNumber(r.taxAmount))
-          .toNumber()
-        totalTaxableAmount = Money.fromNumber(totalTaxableAmount)
-          .add(Money.fromNumber(taxableBase))
-          .toNumber()
-        totalInvoices += 1
-      }
-
-      return {
-        monthly: Object.entries(monthly).map(([month, data]) => ({ month, ...data })),
-        byRate: Object.entries(byRate).map(([rate, data]) => ({ taxRate: Number(rate), ...data })),
-        summary: { totalTaxCollected, totalTaxableAmount, totalInvoices },
-      }
+      return queryTaxReport(organizationId, start, end)
     },
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.REPORTS }] }
   )

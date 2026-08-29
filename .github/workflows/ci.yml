@@ -203,6 +203,59 @@ jobs:
             echo "reconcile:money looks for in production."
           fi
 
+      # Two instances cannot run the same scheduled job.
+      #
+      # The twelve cron jobs live inside the Next.js process, so at two
+      # containers each fires twice -- two low-stock emails, two SMS, two
+      # recurring invoices for the same period. That is risk R3, and the lease
+      # is what makes a second container safe. Asserting it in SQL rather than
+      # in a mocked test, because the property is "the database serialises two
+      # concurrent upserts", which a mock cannot demonstrate.
+      - name: A job lease admits one holder
+        run: |
+          set -e
+          acquire() {
+            psql "$DATABASE_URL" -At -c "
+              INSERT INTO job_leases (\"name\", \"holder\", \"expiresAt\", \"startedAt\", \"updatedAt\")
+              VALUES ('probe', '$1', NOW() + INTERVAL '10 minutes', NOW(), NOW())
+              ON CONFLICT (\"name\") DO UPDATE
+                SET \"holder\" = EXCLUDED.\"holder\",
+                    \"expiresAt\" = EXCLUDED.\"expiresAt\",
+                    \"updatedAt\" = NOW()
+                WHERE job_leases.\"expiresAt\" < NOW()
+              RETURNING \"holder\";"
+          }
+
+          first=$(acquire instance-one)
+          second=$(acquire instance-two)
+          echo "first attempt:  '${first}'  (expect instance-one)"
+          echo "second attempt: '${second}'  (expect empty)"
+          [ "$first" = "instance-one" ] || { echo "the first instance did not take the lease"; exit 1; }
+          [ -z "$second" ] || { echo "TWO INSTANCES HOLD THE SAME LEASE"; exit 1; }
+
+          # A lapsed lease is picked up by whoever asks next. This is what makes
+          # it a lease: an instance that is OOM-killed releases nothing, and the
+          # job must not stop running forever.
+          psql "$DATABASE_URL" -q -c "
+            UPDATE job_leases SET \"expiresAt\" = NOW() - INTERVAL '1 second' WHERE \"name\" = 'probe';"
+          third=$(acquire instance-two)
+          echo "after expiry:   '${third}'  (expect instance-two)"
+          [ "$third" = "instance-two" ] || { echo "an expired lease was not reclaimed"; exit 1; }
+
+          # Releasing checks the holder, so a job that overran its TTL cannot
+          # cut the new holder's lease out from under it.
+          psql "$DATABASE_URL" -q -c "
+            UPDATE job_leases SET \"expiresAt\" = NOW()
+             WHERE \"name\" = 'probe' AND \"holder\" = 'instance-one';"
+          holder=$(psql "$DATABASE_URL" -At -c "
+            SELECT \"holder\" FROM job_leases WHERE \"name\" = 'probe' AND \"expiresAt\" > NOW();")
+          echo "still held by:  '${holder}'  (expect instance-two)"
+          [ "$holder" = "instance-two" ] \
+            || { echo "a stale holder released someone else's lease"; exit 1; }
+
+          psql "$DATABASE_URL" -q -c "DELETE FROM job_leases WHERE \"name\" = 'probe';"
+          echo "job leases admit exactly one holder"
+
       # The last step, because FORCE ROW LEVEL SECURITY changes what every
       # query after it can see.
       #

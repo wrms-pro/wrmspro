@@ -75,3 +75,55 @@ timeouts, cleanup) that a managed queue provides.
 
 **Until this is done:** run exactly one application instance. Two will duplicate every scheduled
 side effect, and the first symptom will be a customer receiving the same invoice twice.
+
+## Interim: a database lease, so a second instance is safe
+
+The extraction described above has not happened. What has changed is the
+specific thing that made a second container unsafe.
+
+Twelve cron jobs run inside the Next.js process. At two instances every one
+fires twice -- two low-stock digests to the same workshop, two SMS to the same
+customer, two recurring invoices for the same period. That is risk R3, and it
+is not a scaling inefficiency; it is duplicate side effects on customer-visible
+things.
+
+`withJobLease(name, work, ttl)` takes a named lease in a `job_leases` table
+before running a tick, and releases it afterwards. All twelve ticks are wrapped,
+and a test fails if a new scheduled job is added without one.
+
+**A lease, not a lock.** A lock needs releasing, and an instance that is
+OOM-killed releases nothing. A lease lapses on its own, so the worst case is
+that the job waits out the remaining TTL.
+
+**A table, not `pg_advisory_lock`.** An advisory lock lives on a connection, and
+Prisma hands out pooled ones, so the release would have to happen on the
+connection that took it -- which nothing here can promise.
+`pg_advisory_xact_lock` avoids that but holds a transaction open for the length
+of the job, and these jobs send email.
+
+**It fails closed.** If the lease table cannot be reached, the tick is skipped
+rather than run. Running would mean every instance executing the job whenever
+the database hiccups, which is precisely the duplication being prevented.
+
+CI proves the properties that a mocked test cannot: two concurrent acquisitions
+yield one holder, an expired lease is reclaimed, and a stale holder's release
+does not cut the new holder loose.
+
+### What this is not
+
+Not a work queue. No retry, no backoff, no dead-letter queue, no distribution of
+work across instances -- one instance still does all of it while the others skip.
+It does not help when a single instance cannot keep up, and it does not survive
+the process dying mid-job with work half done.
+
+The known gap: **`ttlMs` must exceed the job's worst-case runtime.** If a job
+overruns, its lease expires and another instance may start it while the first is
+still working. Nothing here can distinguish a slow holder from a dead one. The
+TTLs are set from each job's worst case rather than its average -- 30 minutes for
+the demo reset, which spawns a seed process, 20 for report schedules, which
+renders PDFs and sends mail -- but they are estimates, not measurements, and
+should be revisited once there is production timing data.
+
+That gap is the argument for the worker extraction, not against the lease. The
+lease turns "cannot run two containers" into "can", which is what Phase 1 needed.
+

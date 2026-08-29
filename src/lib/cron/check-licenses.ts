@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { notify } from '@/lib/notify'
 import { logger } from '@/lib/logger'
+import { withJobLease } from './job-lease'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'check-licenses' })
@@ -141,26 +142,28 @@ export async function sendExpiryWarning(organizationId: string, daysLeft: number
 /** Revalidates all license keys against torqvoice.com daily at 00:00 UTC */
 export function checkLicenses() {
   const job = new CronJob('0 0 * * *', async () => {
-    try {
-      const licenseSettings = await db.appSetting.findMany({
-        where: { key: 'license.key' },
-        select: { organizationId: true, value: true },
-      })
+    await withJobLease('check-licenses', async () => {
+      try {
+        const licenseSettings = await db.appSetting.findMany({
+          where: { key: 'license.key' },
+          select: { organizationId: true, value: true },
+        })
 
-      for (const setting of licenseSettings) {
-        if (!setting.organizationId) continue
-        try {
-          await revalidateOrganizationLicense(setting.organizationId, setting.value)
-        } catch (error) {
-          log.error('License revalidation failed for organization', {
-            organizationId: setting.organizationId,
-            err: error,
-          })
+        for (const setting of licenseSettings) {
+          if (!setting.organizationId) continue
+          try {
+            await revalidateOrganizationLicense(setting.organizationId, setting.value)
+          } catch (error) {
+            log.error('License revalidation failed for organization', {
+              organizationId: setting.organizationId,
+              err: error,
+            })
+          }
         }
+      } catch (error) {
+        log.error('License revalidation sweep failed', { err: error })
       }
-    } catch (error) {
-      log.error('License revalidation sweep failed', { err: error })
-    }
+    })
   })
 
   job.start()

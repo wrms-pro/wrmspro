@@ -5,6 +5,7 @@ import { calculateStoredTotalsExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { logger } from '@/lib/logger'
+import { withJobLease } from './job-lease'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'recurring-invoices' })
@@ -63,104 +64,106 @@ async function generateInvoiceNumber(organizationId: string): Promise<string> {
 /** Generates invoices from recurring templates every hour */
 export function processRecurringInvoices() {
   const job = new CronJob('0 * * * *', async () => {
-    try {
-      const now = new Date()
+    await withJobLease('recurring-invoices', async () => {
+      try {
+        const now = new Date()
 
-      const dueInvoices = await db.recurringInvoice.findMany({
-        where: { isActive: true, nextRunDate: { lte: now } },
-        include: {
-          templateParts: true,
-          templateLabor: true,
-          vehicle: { select: { organizationId: true } },
-        },
-      })
+        const dueInvoices = await db.recurringInvoice.findMany({
+          where: { isActive: true, nextRunDate: { lte: now } },
+          include: {
+            templateParts: true,
+            templateLabor: true,
+            vehicle: { select: { organizationId: true } },
+          },
+        })
 
-      let processed = 0
+        let processed = 0
 
-      for (const ri of dueInvoices) {
-        const organizationId = ri.vehicle.organizationId
-        if (!organizationId) continue
+        for (const ri of dueInvoices) {
+          const organizationId = ri.vehicle.organizationId
+          if (!organizationId) continue
 
-        try {
-          const invoiceNumber = await generateInvoiceNumber(organizationId)
+          try {
+            const invoiceNumber = await generateInvoiceNumber(organizationId)
 
-          // Exact: this runs unattended and the invoice it writes is billed.
-          const subtotalMoney = Money.sum([
-            Money.fromNumber(ri.cost),
-            ...ri.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity)),
-            ...ri.templateLabor.map((l) => Money.fromNumber(l.rate).multiply(l.hours)),
-          ])
-          const recurringTotals = calculateStoredTotalsExact({
-            subtotal: subtotalMoney,
-            discountAmount: Money.zero(),
-            taxRate: ri.taxRate,
-            taxInclusive: ri.taxInclusive,
-          })
-          const subtotal = recurringTotals.subtotal.toNumber()
-          const taxAmount = recurringTotals.taxAmount.toNumber()
-          const totalAmount = recurringTotals.totalAmount.toNumber()
+            // Exact: this runs unattended and the invoice it writes is billed.
+            const subtotalMoney = Money.sum([
+              Money.fromNumber(ri.cost),
+              ...ri.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity)),
+              ...ri.templateLabor.map((l) => Money.fromNumber(l.rate).multiply(l.hours)),
+            ])
+            const recurringTotals = calculateStoredTotalsExact({
+              subtotal: subtotalMoney,
+              discountAmount: Money.zero(),
+              taxRate: ri.taxRate,
+              taxInclusive: ri.taxInclusive,
+            })
+            const subtotal = recurringTotals.subtotal.toNumber()
+            const taxAmount = recurringTotals.taxAmount.toNumber()
+            const totalAmount = recurringTotals.totalAmount.toNumber()
 
-          await db.$transaction(async (tx) => {
-            await tx.serviceRecord.create({
-              data: {
-                organizationId,
-                title: ri.title,
-                description: ri.description,
-                type: ri.type,
-                status: 'completed',
-                cost: ri.cost,
-                serviceDate: now,
-                startDateTime: now,
-                invoiceNotes: ri.invoiceNotes,
-                subtotal,
-                taxRate: ri.taxRate,
-                taxInclusive: ri.taxInclusive,
-                taxAmount,
-                totalAmount,
-                invoiceNumber,
-                vehicleId: ri.vehicleId,
-                partItems: {
-                  create: ri.templateParts.map((p) => ({
-                    name: p.name, partNumber: p.partNumber,
-                    quantity: p.quantity, unitPrice: p.unitPrice, total: lineTotal(p.quantity, p.unitPrice),
-                  })),
+            await db.$transaction(async (tx) => {
+              await tx.serviceRecord.create({
+                data: {
+                  organizationId,
+                  title: ri.title,
+                  description: ri.description,
+                  type: ri.type,
+                  status: 'completed',
+                  cost: ri.cost,
+                  serviceDate: now,
+                  startDateTime: now,
+                  invoiceNotes: ri.invoiceNotes,
+                  subtotal,
+                  taxRate: ri.taxRate,
+                  taxInclusive: ri.taxInclusive,
+                  taxAmount,
+                  totalAmount,
+                  invoiceNumber,
+                  vehicleId: ri.vehicleId,
+                  partItems: {
+                    create: ri.templateParts.map((p) => ({
+                      name: p.name, partNumber: p.partNumber,
+                      quantity: p.quantity, unitPrice: p.unitPrice, total: lineTotal(p.quantity, p.unitPrice),
+                    })),
+                  },
+                  laborItems: {
+                    create: ri.templateLabor.map((l) => ({
+                      description: l.description, hours: l.hours, rate: l.rate,
+                      // lineTotal, not hours * rate -- see the action for why.
+                      total: lineTotal(l.hours, l.rate), pricingType: l.pricingType || "hourly",
+                    })),
+                  },
                 },
-                laborItems: {
-                  create: ri.templateLabor.map((l) => ({
-                    description: l.description, hours: l.hours, rate: l.rate,
-                    // lineTotal, not hours * rate -- see the action for why.
-                    total: lineTotal(l.hours, l.rate), pricingType: l.pricingType || "hourly",
-                  })),
+              })
+
+              const nextRunDate = calculateNextRunDate(ri.nextRunDate, ri.frequency)
+              const shouldDeactivate = ri.endDate && nextRunDate > ri.endDate
+
+              await tx.recurringInvoice.update({
+                where: { id: ri.id },
+                data: {
+                  lastRunAt: now,
+                  runCount: { increment: 1 },
+                  nextRunDate,
+                  ...(shouldDeactivate && { isActive: false }),
                 },
-              },
+              })
             })
 
-            const nextRunDate = calculateNextRunDate(ri.nextRunDate, ri.frequency)
-            const shouldDeactivate = ri.endDate && nextRunDate > ri.endDate
-
-            await tx.recurringInvoice.update({
-              where: { id: ri.id },
-              data: {
-                lastRunAt: now,
-                runCount: { increment: 1 },
-                nextRunDate,
-                ...(shouldDeactivate && { isActive: false }),
-              },
-            })
-          })
-
-          processed++
-        } catch (error) {
-          log.error('Recurring invoice failed', { recurringInvoiceId: ri.id, err: error })
+            processed++
+          } catch (error) {
+            log.error('Recurring invoice failed', { recurringInvoiceId: ri.id, err: error })
+          }
         }
-      }
 
-      if (processed > 0) {
-        log.info('Recurring invoices processed', { processed })
+        if (processed > 0) {
+          log.info('Recurring invoices processed', { processed })
+        }
+      } catch (error) {
+        log.error('Recurring invoice sweep failed', { err: error })
       }
-    } catch (error) {
-      log.error('Recurring invoice sweep failed', { err: error })
-    }
+    }, 900000)
   })
 
   job.start()

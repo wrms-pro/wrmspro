@@ -2070,3 +2070,25 @@ model TimeEntry {
   @@index([organizationId, startedAt(sort: Desc)])
   @@map("time_entries")
 }
+
+/// A named lease taken by one application instance before it runs a scheduled
+/// job, so N instances do not all run it.
+///
+/// Not tenant-owned and not backed up: it is operational state about which
+/// process is doing what right now, and it is meaningless in a restore.
+model JobLease {
+  /// The job's stable name, e.g. "cleanup-audit-logs".
+  name      String   @id
+  /// Which instance holds it. Random per process, so a restarted instance
+  /// cannot mistake its own stale lease for one it still owns.
+  holder    String
+  /// When the lease lapses. A crashed holder stops renewing and the lease
+  /// simply expires, which is why this is a lease and not a lock.
+  expiresAt DateTime
+  /// When the job last started under this lease. Operational visibility.
+  startedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expiresAt])
+  @@map("job_leases")
+}

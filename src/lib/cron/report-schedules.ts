@@ -10,6 +10,7 @@ import { netLineTotal, netLineTotalExact } from "@/lib/tax";
 import { Money } from "@/lib/money";
 import { logger } from "@/lib/logger";
 import { lineTotal } from "@/features/inventory/Lib/partPricing";
+import { withJobLease } from "./job-lease";
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: "report-schedules" });
@@ -544,17 +545,19 @@ export async function processOneSchedule(schedule: {
 
 export function processReportSchedules() {
   const job = new CronJob("0 * * * *", async () => {
-    const dueSchedules = await db.reportSchedule.findMany({
-      where: { isActive: true, nextRunDate: { lte: new Date() } },
-    });
+    await withJobLease('report-schedules', async () => {
+      const dueSchedules = await db.reportSchedule.findMany({
+        where: { isActive: true, nextRunDate: { lte: new Date() } },
+      });
 
-    for (const schedule of dueSchedules) {
-      try {
-        await processOneSchedule(schedule);
-      } catch (err) {
-        log.error("Report schedule failed", { scheduleId: schedule.id, err });
+      for (const schedule of dueSchedules) {
+        try {
+          await processOneSchedule(schedule);
+        } catch (err) {
+          log.error("Report schedule failed", { scheduleId: schedule.id, err });
+        }
       }
-    }
+    }, 1200000)
   });
 
   job.start();

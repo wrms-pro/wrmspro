@@ -11,6 +11,7 @@ import {
   type LowStockCandidate,
 } from '@/features/inventory/Lib/lowStockAlerts'
 import { logger } from '@/lib/logger'
+import { withJobLease } from './job-lease'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'low-stock' })
@@ -265,33 +266,35 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
 /** Hourly low-stock scan. Organizations opt in via settings. */
 export function checkLowStock() {
   const job = new CronJob('15 * * * *', async () => {
-    try {
-      // Only organizations that switched the feature on.
-      const enabled = await db.appSetting.findMany({
-        where: { key: SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED, value: 'true' },
-        select: { organizationId: true },
-      })
+    await withJobLease('low-stock', async () => {
+      try {
+        // Only organizations that switched the feature on.
+        const enabled = await db.appSetting.findMany({
+          where: { key: SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED, value: 'true' },
+          select: { organizationId: true },
+        })
 
-      let alerted = 0
-      for (const row of enabled) {
-        if (!row.organizationId) continue
-        try {
-          const result = await processOrgLowStock(row.organizationId)
-          if (!result.skipped) alerted += result.alerted
-        } catch (error) {
-          log.error('Low-stock scan failed for organization', {
-            organizationId: row.organizationId,
-            err: error,
-          })
+        let alerted = 0
+        for (const row of enabled) {
+          if (!row.organizationId) continue
+          try {
+            const result = await processOrgLowStock(row.organizationId)
+            if (!result.skipped) alerted += result.alerted
+          } catch (error) {
+            log.error('Low-stock scan failed for organization', {
+              organizationId: row.organizationId,
+              err: error,
+            })
+          }
         }
-      }
 
-      if (alerted > 0) {
-        log.info('Low-stock alerts sent', { alerted })
+        if (alerted > 0) {
+          log.info('Low-stock alerts sent', { alerted })
+        }
+      } catch (error) {
+        log.error('Low-stock sweep failed', { err: error })
       }
-    } catch (error) {
-      log.error('Low-stock sweep failed', { err: error })
-    }
+    }, 900000)
   })
 
   job.start()

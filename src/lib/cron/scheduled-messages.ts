@@ -5,6 +5,7 @@ import {
   nextSendAt,
 } from "@/features/scheduled-messages/Lib/dispatchScheduledMessage";
 import { logger } from "@/lib/logger";
+import { withJobLease } from "./job-lease";
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: "scheduled-messages" });
@@ -99,14 +100,16 @@ export async function processDueMessages(now = new Date()): Promise<number> {
 /** Minute-by-minute scan, so a message goes out on the minute it was set for. */
 export function processScheduledMessages() {
   const job = new CronJob("* * * * *", async () => {
-    try {
-      const sent = await processDueMessages();
-      if (sent > 0) {
-        log.info("Scheduled messages sent", { sent });
+    await withJobLease('scheduled-messages', async () => {
+      try {
+        const sent = await processDueMessages();
+        if (sent > 0) {
+          log.info("Scheduled messages sent", { sent });
+        }
+      } catch (error) {
+        log.error("Scheduled-message sweep failed", { err: error });
       }
-    } catch (error) {
-      log.error("Scheduled-message sweep failed", { err: error });
-    }
+    })
   });
   job.start();
   log.info("Scheduled-message processor started", { schedule: "every minute" });

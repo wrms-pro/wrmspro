@@ -75,16 +75,25 @@ describe('cron jobs use the structured logger', () => {
     expect(calls, `${name} still calls console directly`).toEqual([])
   })
 
-  it.each(files.map((f) => [f.name, f.source]))('%s binds a job name', (name, src) => {
-    // Without `job` on every line, the eleven jobs are indistinguishable once
-    // their output is interleaved in one stream.
+  // A file in lib/cron that registers no CronJob is infrastructure rather than
+  // a job -- job-lease.ts, for instance -- and binds `component`, not `job`.
+  // Defining it by what the file does beats keeping a list of exceptions.
+  const jobs = files.filter((f) => f.source.includes('new CronJob('))
+
+  it('found the jobs, not just the directory', () => {
+    expect(jobs.length).toBeGreaterThanOrEqual(11)
+  })
+
+  it.each(jobs.map((f) => [f.name, f.source]))('%s binds a job name', (name, src) => {
+    // Without `job` on every line, the jobs are indistinguishable once their
+    // output is interleaved in one stream.
     expect(src, `${name} has no logger.child({ job })`).toMatch(
       /logger\.child\(\{\s*job:\s*['"][a-z-]+['"]\s*\}\)/
     )
   })
 
   it('gives every job a distinct name', () => {
-    const names = files
+    const names = jobs
       .map((f) => f.source.match(/job:\s*['"]([a-z-]+)['"]/)?.[1])
       .filter((n): n is string => Boolean(n))
     expect(new Set(names).size).toBe(names.length)

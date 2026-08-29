@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { db } from '@/lib/db'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
 import { logger } from '@/lib/logger'
+import { withJobLease } from './job-lease'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'check-subscriptions' })
@@ -107,48 +108,50 @@ export function checkSubscriptions() {
   if (!isCloud) return
 
   const job = new CronJob('0 1 * * *', async () => {
-    try {
-      const config = await getStripeConfig()
-      if (!config.secretKey) return
+    await withJobLease('check-subscriptions', async () => {
+      try {
+        const config = await getStripeConfig()
+        if (!config.secretKey) return
 
-      const stripe = await getStripeClient()
-      const subscriptions = await db.subscription.findMany({
-        where: { status: { in: ['active', 'past_due', 'trialing'] }, stripeSubscriptionId: { not: null } },
-        include: { plan: true },
-      })
+        const stripe = await getStripeClient()
+        const subscriptions = await db.subscription.findMany({
+          where: { status: { in: ['active', 'past_due', 'trialing'] }, stripeSubscriptionId: { not: null } },
+          include: { plan: true },
+        })
 
-      let synced = 0
-      let errors = 0
+        let synced = 0
+        let errors = 0
 
-      for (const sub of subscriptions) {
-        try {
-          const changed = await syncSubscription(stripe, sub)
-          if (changed) synced++
-        } catch (error) {
-          if (error instanceof Stripe.errors.StripeError && error.code === 'resource_missing') {
-            try {
-              await cancelOrphanedSubscription(sub.id, sub.organizationId)
-              synced++
-            } catch (dbError) {
+        for (const sub of subscriptions) {
+          try {
+            const changed = await syncSubscription(stripe, sub)
+            if (changed) synced++
+          } catch (error) {
+            if (error instanceof Stripe.errors.StripeError && error.code === 'resource_missing') {
+              try {
+                await cancelOrphanedSubscription(sub.id, sub.organizationId)
+                synced++
+              } catch (dbError) {
+                errors++
+                log.error('Could not cancel orphaned subscription', {
+                  subscriptionId: sub.id,
+                  err: dbError,
+                })
+              }
+            } else {
               errors++
-              log.error('Could not cancel orphaned subscription', {
-                subscriptionId: sub.id,
-                err: dbError,
-              })
+              log.error('Subscription validation failed', { subscriptionId: sub.id, err: error })
             }
-          } else {
-            errors++
-            log.error('Subscription validation failed', { subscriptionId: sub.id, err: error })
           }
         }
-      }
 
-      if (synced > 0 || errors > 0) {
-        log.info('Subscription validation complete', { synced, errors })
+        if (synced > 0 || errors > 0) {
+          log.info('Subscription validation complete', { synced, errors })
+        }
+      } catch (error) {
+        log.error('Subscription validation sweep failed', { err: error })
       }
-    } catch (error) {
-      log.error('Subscription validation sweep failed', { err: error })
-    }
+    })
   })
 
   job.start()

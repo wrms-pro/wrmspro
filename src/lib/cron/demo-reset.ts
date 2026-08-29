@@ -3,6 +3,7 @@ import { CronJob } from 'cron'
 import { db } from '@/lib/db'
 import { isDemoMode } from '@/lib/demo'
 import { logger } from '@/lib/logger'
+import { withJobLease } from './job-lease'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'demo-reset' })
@@ -90,11 +91,13 @@ export function startDemoResetCron() {
   void seedIfEmpty()
 
   const job = new CronJob('0 */3 * * *', async () => {
-    try {
-      await runSeed()
-    } catch (err) {
-      log.error('Scheduled reset failed', { err })
-    }
+    await withJobLease('demo-reset', async () => {
+      try {
+        await runSeed()
+      } catch (err) {
+        log.error('Scheduled reset failed', { err })
+      }
+    }, 1800000)
   })
   job.start()
   log.info('Demo reset scheduled', { schedule: '0 */3 * * *' })

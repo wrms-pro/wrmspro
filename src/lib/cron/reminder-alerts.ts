@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { notify } from "@/lib/notify";
 import { sendOrgMail, getOrgFromAddress } from "@/lib/email";
 import { logger } from "@/lib/logger";
+import { withJobLease } from "./job-lease";
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: "reminder-alerts" });
@@ -191,14 +192,16 @@ export async function processDueReminders(now = new Date()) {
 /** Hourly scan for reminders that have come due. */
 export function checkDueReminders() {
   const job = new CronJob("25 * * * *", async () => {
-    try {
-      const notified = await processDueReminders();
-      if (notified > 0) {
-        log.info("Due reminders notified", { notified });
+    await withJobLease('reminder-alerts', async () => {
+      try {
+        const notified = await processDueReminders();
+        if (notified > 0) {
+          log.info("Due reminders notified", { notified });
+        }
+      } catch (error) {
+        log.error("Due-reminder sweep failed", { err: error });
       }
-    } catch (error) {
-      log.error("Due-reminder sweep failed", { err: error });
-    }
+    })
   });
   job.start();
   log.info("Due-reminder processor started", { schedule: "hourly" });

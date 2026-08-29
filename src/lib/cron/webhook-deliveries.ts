@@ -5,6 +5,7 @@ import {
   recoverStuckDeliveries,
 } from "@/features/webhooks/Lib/deliver";
 import { logger } from "@/lib/logger";
+import { withJobLease } from "./job-lease";
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: "webhook-deliveries" });
@@ -16,18 +17,20 @@ const log = logger.child({ job: "webhook-deliveries" });
  */
 export function processWebhookDeliveries() {
   const job = new CronJob("* * * * *", async () => {
-    try {
-      const recovered = await recoverStuckDeliveries();
-      if (recovered > 0) {
-        log.info("Recovered stuck webhook deliveries", { recovered });
+    await withJobLease('webhook-deliveries', async () => {
+      try {
+        const recovered = await recoverStuckDeliveries();
+        if (recovered > 0) {
+          log.info("Recovered stuck webhook deliveries", { recovered });
+        }
+        const count = await processDueDeliveries(100);
+        if (count > 0) {
+          log.info("Webhook deliveries processed", { processed: count });
+        }
+      } catch (err) {
+        log.error("Webhook delivery processor failed", { err });
       }
-      const count = await processDueDeliveries(100);
-      if (count > 0) {
-        log.info("Webhook deliveries processed", { processed: count });
-      }
-    } catch (err) {
-      log.error("Webhook delivery processor failed", { err });
-    }
+    })
   });
   job.start();
   log.info("Webhook delivery processor started", { schedule: "every minute" });
@@ -39,20 +42,22 @@ export function processWebhookDeliveries() {
  */
 export function cleanupWebhookDeliveries() {
   const job = new CronJob("30 3 * * *", async () => {
-    try {
-      const parsed = parseInt(process.env.WEBHOOK_DELIVERY_RETENTION_DAYS || "30", 10);
-      const days = Number.isFinite(parsed) && parsed > 0 ? parsed : 30;
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - days);
-      const result = await db.webhookDelivery.deleteMany({
-        where: { createdAt: { lt: cutoff } },
-      });
-      if (result.count > 0) {
-        log.info("Webhook delivery cleanup complete", { deleted: result.count, days });
+    await withJobLease('webhook-deliveries-cleanup', async () => {
+      try {
+        const parsed = parseInt(process.env.WEBHOOK_DELIVERY_RETENTION_DAYS || "30", 10);
+        const days = Number.isFinite(parsed) && parsed > 0 ? parsed : 30;
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - days);
+        const result = await db.webhookDelivery.deleteMany({
+          where: { createdAt: { lt: cutoff } },
+        });
+        if (result.count > 0) {
+          log.info("Webhook delivery cleanup complete", { deleted: result.count, days });
+        }
+      } catch (err) {
+        log.error("Webhook delivery cleanup failed", { err });
       }
-    } catch (err) {
-      log.error("Webhook delivery cleanup failed", { err });
-    }
+    })
   });
   job.start();
 }

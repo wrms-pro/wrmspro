@@ -10,7 +10,7 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ orgId: string; token: string }> }
 ) {
-  const limited = rateLimit(request, { limit: 20, windowMs: 60_000 })
+  const limited = await rateLimit(request, { limit: 20, windowMs: 60_000 })
   if (limited) return limited
 
   try {

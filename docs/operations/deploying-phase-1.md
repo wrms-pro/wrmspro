@@ -205,6 +205,39 @@ Stage 3 must ship with the matching `schema.prisma` change (`String?` to
 `String` on all nine), or the next `prisma migrate dev` generates a migration
 undoing it. A test asserts the script and the schema list the same nine tables.
 
+### 2.9 Two containers are now safe; two caveats remain
+
+Two things that broke at more than one instance are fixed, both using the
+database rather than new infrastructure:
+
+**Scheduled jobs.** All twelve cron ticks take a lease in `job_leases` before
+running, so one instance runs each job and the rest skip. Without it, two
+containers meant two low-stock digests, two SMS, two recurring invoices for the
+same period.
+
+**Rate limiting.** Counters live in `rate_limit_counters` instead of a
+per-process `Map`. With the Map, each instance counted to the limit separately,
+so the effective limit multiplied by the instance count on sign-in, portal
+sign-in, SMS request and verify, share-link checkout and the backup heartbeat.
+
+Both fail in the direction that suits them. A job whose lease cannot be taken is
+skipped — running it would be the duplication the lease prevents. A rate-limit
+check that cannot reach the shared counter falls back to a per-process count —
+degraded, but failing closed there would turn a database hiccup into a total
+sign-in outage.
+
+**Still not safe at more than one instance:**
+
+- **Uploads on local disk.** Each container has its own `data/uploads`, so a
+  file written by one is a 404 from another. Needs the S3 driver (ADR-005).
+- **The in-process notification bus.** WebSocket clients connected to instance A
+  never see events emitted on instance B. Postgres `LISTEN`/`NOTIFY` would fix
+  it without new infrastructure, in the same spirit as the two above, but it has
+  not been done.
+
+So: two instances are safe for scheduled work and for throttling, and not yet
+for uploads or live updates.
+
 ## 3. Group 2 and 3 — money
 
 Read this section fully before starting. Nothing here is hard; the order is what matters.

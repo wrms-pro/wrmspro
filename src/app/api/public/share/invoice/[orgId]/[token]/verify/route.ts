@@ -16,7 +16,7 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ orgId: string; token: string }> },
 ) {
-  const limited = rateLimit(request, { limit: 10, windowMs: 60_000 });
+  const limited = await rateLimit(request, { limit: 10, windowMs: 60_000 });
   if (limited) return limited;
 
   try {

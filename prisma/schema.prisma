@@ -2092,3 +2092,23 @@ model JobLease {
   @@index([expiresAt])
   @@map("job_leases")
 }
+
+/// One counter per (caller, endpoint, time window).
+///
+/// The limiter was a per-process Map, which stops limiting anything the moment
+/// a second instance exists -- each one counts to the limit separately. Shared
+/// state makes it hold across instances.
+///
+/// Not tenant-owned and not backed up: it describes the last minute of traffic.
+model RateLimitCounter {
+  /// "<caller>:<path>:<window index>". The window is part of the key, so a new
+  /// window is a new row and nothing has to be reset.
+  bucket    String   @id
+  count     Int      @default(0)
+  /// When this window closed. Rows past it are deleted by the portal cleanup
+  /// job; nothing reads them.
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limit_counters")
+}

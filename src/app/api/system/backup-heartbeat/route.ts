@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     // Only failed auth is rate limited. The bucket key (X-Forwarded-For) is
     // spoofable, so limiting before auth would let strangers fill the real
     // backup job's bucket and block the legitimate hourly heartbeat.
-    const limited = rateLimit(request, { limit: 5, windowMs: 60_000 })
+    const limited = await rateLimit(request, { limit: 5, windowMs: 60_000 })
     if (limited) return limited
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

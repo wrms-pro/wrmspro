@@ -61,7 +61,7 @@ async function POST(request: Request) {
   }
 
   const config = strictPrefixes.find((p) => pathname.startsWith(p.prefix)) ?? defaultConfig
-  const limited = rateLimit(request, config)
+  const limited = await rateLimit(request, config)
   if (limited) return limited
 
   const isAuthAttempt = authAuditPrefixes.some((p) => pathname.startsWith(p))

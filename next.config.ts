@@ -16,6 +16,24 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['10.0.0.217', '192.168.30.111'],
   experimental: {
     proxyClientMaxBodySize: '2gb',
+    // Pinned to Next's own default rather than left to it.
+    //
+    // 216 of the 257 `z.string()` fields across the feature schemas carry no
+    // `.max()`, so nothing in the application layer stops a caller posting a
+    // very long name, description or note straight into a Postgres TEXT
+    // column. What actually bounds that today is this limit -- a framework
+    // default that nobody chose, that no comment mentions, and that a future
+    // Next release could change without anyone here noticing.
+    //
+    // Setting it makes the bound a decision. It does not change behaviour: 1mb
+    // is what was already in force.
+    //
+    // The per-field limits are still worth adding, and are not guessed at here
+    // -- "how long may a part description be?" is a question for the workshop,
+    // not for me.
+    serverActions: {
+      bodySizeLimit: '1mb',
+    },
   },
   async headers() {
     const isProduction = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https://') ?? false

@@ -238,6 +238,29 @@ sign-in outage.
 So: two instances are safe for scheduled work and for throttling, and not yet
 for uploads or live updates.
 
+### 2.10 Input validation: sound, with one bound worth knowing about
+
+Every one of the 88 server actions that accepts `unknown` validates it. 84 use
+Zod; the other four use purpose-built parsers (`parsePackage` throws on a
+malformed template package, `normalizeLayout` rebuilds a dashboard layout from
+defaults and accepts only known widget ids, `sanitizeConfig` rejects an invalid
+widget). No action casts its input and uses it.
+
+**But 216 of the 257 `z.string()` fields across the feature schemas carry no
+`.max()`.** Nothing in the application layer stops a very long name,
+description or note going into a Postgres TEXT column.
+
+What bounds it today is `serverActions.bodySizeLimit`, which was unset and
+therefore Next's 1mb default — a limit nobody chose and no comment mentioned.
+It is now pinned to that same value in `next.config.ts`, so the bound is a
+decision rather than an accident, and a future framework default cannot move it
+silently. Behaviour is unchanged.
+
+Per-field limits are still worth adding and are deliberately **not** guessed at
+here: "how long may a part description be?" is a question for the workshop.
+Note that route handlers are a separate path — `proxyClientMaxBodySize` is 2gb,
+and the upload routes are bounded individually (see 2.5).
+
 ## 3. Group 2 and 3 — money
 
 Read this section fully before starting. Nothing here is hard; the order is what matters.

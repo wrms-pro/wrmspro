@@ -173,6 +173,38 @@ entered payments have no external id and there will be many of them, and
 `CONCURRENTLY` so it does not lock the table -- which is also why it cannot be a
 Prisma migration.
 
+### 2.8 Tenant columns: backfill before RLS
+
+Nine tables still allow `organizationId` to be NULL -- customers, vehicles,
+service_records, quotes, reminders, inventory_parts, app_settings,
+custom_field_definitions and audit_logs. They are the oldest entities, and each
+still carries the `userId` that owned it before organisations existed.
+
+`prisma/manual/backfill-organization-id.sql` attributes those rows and then
+makes the columns NOT NULL, in three stages. Outside `prisma/migrations`
+because stage 3 fails if stage 1 left anything behind, and a deploy is the wrong
+place to find out that some rows cannot be attributed.
+
+Run **stage 0 first** — it counts the NULLs per table. All zeroes means the data
+is already clean and you can go straight to stage 3.
+
+The attribution order matters and is deliberate: derive from a parent record
+where one exists (a vehicle from its customer, a job from its vehicle), and fall
+back to the owning user only when that user belongs to exactly one organisation.
+A multi-org user's orphan is left alone. **Do not attribute an orphan by
+guessing** — attaching it to the wrong workshop makes another tenant's data
+visible, which is worse than leaving it NULL.
+
+Anything still NULL after stage 1 needs a decision rather than a query. Those
+rows are already invisible to the product, since every application query filters
+on `organizationId`, so deleting an orphan removes nothing anyone can currently
+see. Read it first: an orphaned service_record may still carry an invoice number
+and a total.
+
+Stage 3 must ship with the matching `schema.prisma` change (`String?` to
+`String` on all nine), or the next `prisma migrate dev` generates a migration
+undoing it. A test asserts the script and the schema list the same nine tables.
+
 ## 3. Group 2 and 3 — money
 
 Read this section fully before starting. Nothing here is hard; the order is what matters.

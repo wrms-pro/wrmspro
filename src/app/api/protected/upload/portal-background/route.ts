@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { getStorage, parseStorageUrl, storageUrl } from '@/lib/storage'
+import { getStorage, storageUrl } from '@/lib/storage'
 import { checkUploadSize, validateUpload } from '@/lib/uploads'
-import { unlink } from 'fs/promises'
 import { randomUUID } from 'crypto'
 import { db } from '@/lib/db'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { apiError } from '@/lib/api-error'
+import { deleteStoredFile } from '@/lib/storage'
 
 export async function POST(request: Request) {
   try {
@@ -60,16 +59,9 @@ export async function POST(request: Request) {
     if (previous?.value) {
       try {
         // Through the driver, so this keeps deleting when storage moves off
-        // local disk. A direct unlink would silently stop working under S3 and
-        // quietly accumulate orphaned objects.
-        const previousKey = parseStorageUrl(previous.value)
-        if (previousKey) {
-          await getStorage().delete(previousKey)
-        } else {
-          // Legacy /uploads/<category>/<file> URL: no organisation id, so it
-          // cannot be expressed as a key.
-          await unlink(resolveUploadPath(previous.value))
-        }
+        // local disk. A direct unlink would keep reporting success under S3
+        // while deleting nothing, quietly accumulating orphaned objects.
+        await deleteStoredFile(previous.value)
       } catch {
         // File may already be gone — best effort.
       }

@@ -4,9 +4,8 @@ import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { unlink } from 'fs/promises'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { logger } from '@/lib/logger'
+import { deleteStoredFile } from '@/lib/storage'
 
 const log = logger.child({ component: 'quotes' })
 
@@ -24,12 +23,10 @@ export async function deleteQuoteAttachment(attachmentId: string) {
       })
       if (!attachment) throw new Error('Attachment not found')
 
-      // Delete file from disk
-      const filePath = resolveUploadPath(attachment.fileUrl)
       try {
-        await unlink(filePath)
+        await deleteStoredFile(attachment.fileUrl)
       } catch (err) {
-        log.warn('Could not delete quote attachment file', { file: filePath, err })
+        log.warn('Could not delete quote attachment file', { file: attachment.fileUrl, err })
       }
 
       await db.quoteAttachment.delete({ where: { id: attachmentId } })

@@ -1,8 +1,8 @@
 import { db } from '@/lib/db'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
-import { unlink, rm } from 'fs/promises'
+import { rm } from 'fs/promises'
 import path from 'path'
 import { getStripeClient } from '@/lib/stripe-config'
+import { deleteStoredFile } from '@/lib/storage'
 
 /**
  * Delete an organization completely: cancels its Stripe subscription, deletes
@@ -17,14 +17,14 @@ import { getStripeClient } from '@/lib/stripe-config'
  */
 export async function deleteOrganizationWithData(organizationId: string, userId?: string) {
   // Collect file paths to clean up from disk
-  const filePaths: string[] = []
+  const fileUrls: string[] = []
 
   const attachments = await db.serviceAttachment.findMany({
     where: { serviceRecord: { organizationId } },
     select: { fileUrl: true },
   })
   for (const att of attachments) {
-    filePaths.push(resolveUploadPath(att.fileUrl))
+    fileUrls.push(att.fileUrl)
   }
 
   const inventoryParts = await db.inventoryPart.findMany({
@@ -32,7 +32,7 @@ export async function deleteOrganizationWithData(organizationId: string, userId?
     select: { imageUrl: true },
   })
   for (const part of inventoryParts) {
-    if (part.imageUrl) filePaths.push(resolveUploadPath(part.imageUrl))
+    if (part.imageUrl) fileUrls.push(part.imageUrl)
   }
 
   const vehicles = await db.vehicle.findMany({
@@ -40,7 +40,7 @@ export async function deleteOrganizationWithData(organizationId: string, userId?
     select: { imageUrl: true },
   })
   for (const v of vehicles) {
-    if (v.imageUrl) filePaths.push(resolveUploadPath(v.imageUrl))
+    if (v.imageUrl) fileUrls.push(v.imageUrl)
   }
 
   // Cancel Stripe subscription before deleting org data
@@ -75,10 +75,13 @@ export async function deleteOrganizationWithData(organizationId: string, userId?
     db.organization.delete({ where: { id: organizationId } }),
   ])
 
-  // Clean up files from disk (best effort)
-  for (const filePath of filePaths) {
+  // Through the driver. A direct unlink keeps reporting success under an S3
+  // driver while deleting nothing, and this is the erasure path -- the one
+  // place where a delete that silently did not happen is a compliance problem
+  // rather than an untidy bucket.
+  for (const fileUrl of fileUrls) {
     try {
-      await unlink(filePath)
+      await deleteStoredFile(fileUrl)
     } catch {
       // File may already be missing
     }

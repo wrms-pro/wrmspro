@@ -6,9 +6,8 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { createVehicleSchema, updateVehicleSchema } from '../Schema/vehicleSchema'
 import { revalidatePath } from 'next/cache'
-import { unlink } from 'fs/promises'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { auditDetails } from "@/lib/audit";
+import { deleteStoredFile } from '@/lib/storage';
 
 export async function getVehicles() {
   return withAuth(
@@ -222,7 +221,7 @@ export async function updateVehicle(input: unknown) {
         })
         if (existing?.imageUrl && existing.imageUrl !== data.imageUrl) {
           try {
-            await unlink(resolveUploadPath(existing.imageUrl))
+            await deleteStoredFile(existing.imageUrl)
           } catch {
             // Old file may already be gone
           }
@@ -310,7 +309,7 @@ export async function deleteVehicle(vehicleId: string) {
         }
         for (const fileUrl of filesToDelete) {
           try {
-            await unlink(resolveUploadPath(fileUrl))
+            await deleteStoredFile(fileUrl)
           } catch {
             // File may already be gone
           }

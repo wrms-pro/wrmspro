@@ -5,11 +5,12 @@
  * the twelve routes did when they called fs directly. A mocked fs would assert
  * that we call the functions we call, which proves nothing about that.
  */
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  deleteStoredFile,
   getStorage,
   LocalStorageDriver,
   parseStorageUrl,
@@ -193,5 +194,54 @@ describe('parseStorageUrl', () => {
   it('refuses traversal segments at the parsing boundary', () => {
     expect(parseStorageUrl('/api/protected/files/../../etc/passwd')).toBeNull()
     expect(parseStorageUrl('/api/protected/files/org-1/../passwd')).toBeNull()
+  })
+})
+
+describe('deleteStoredFile', () => {
+  // Against the real driver and a real directory. The whole point is that the
+  // file is gone afterwards, which a mocked unlink cannot tell you.
+  it('deletes through the driver when the URL carries an organisation', async () => {
+    setStorage(storage)
+    await storage.put(KEY, BYTES)
+
+    await deleteStoredFile(storageUrl(KEY))
+
+    expect(await storage.get(KEY), 'the object should be gone').toBeNull()
+  })
+
+  it('succeeds on an object that is already gone', async () => {
+    setStorage(storage)
+    // Idempotent, like the driver: deleting twice is not an error.
+    await expect(deleteStoredFile(storageUrl(KEY))).resolves.toBeUndefined()
+  })
+
+  it('does nothing when there is no URL', async () => {
+    setStorage(storage)
+    await expect(deleteStoredFile(null)).resolves.toBeUndefined()
+    await expect(deleteStoredFile(undefined)).resolves.toBeUndefined()
+    await expect(deleteStoredFile('')).resolves.toBeUndefined()
+  })
+
+  it('falls back to the filesystem for a legacy path with no organisation', async () => {
+    // /uploads/<category>/<file> cannot be expressed as a key. If this branch
+    // quietly did nothing, every legacy attachment would survive an erasure
+    // request while the code reported success.
+    setStorage(storage)
+    const legacyDir = path.join(process.cwd(), 'public', 'uploads', 'legacy')
+    const legacyFile = path.join(legacyDir, 'old.png')
+    await mkdir(legacyDir, { recursive: true })
+    await writeFile(legacyFile, BYTES)
+
+    try {
+      await deleteStoredFile('/uploads/legacy/old.png')
+      await expect(readFile(legacyFile)).rejects.toThrow()
+    } finally {
+      await rm(path.join(process.cwd(), 'public', 'uploads'), { recursive: true, force: true })
+    }
+  })
+
+  it('does not throw when a legacy file is already gone', async () => {
+    setStorage(storage)
+    await expect(deleteStoredFile('/uploads/legacy/missing.png')).resolves.toBeUndefined()
   })
 })

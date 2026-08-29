@@ -3,8 +3,7 @@
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
-import { unlink } from "fs/promises";
-import path from "path";
+import { deleteStoredFile } from "@/lib/storage";
 
 export async function deleteStatusReport(statusReportId: string) {
   return withAuth(
@@ -16,22 +15,13 @@ export async function deleteStatusReport(statusReportId: string) {
 
       if (!report) throw new Error("Status report not found");
 
-      // Delete video file from disk if present
+      // videoUrl already encodes the organisation, category and filename, so
+      // it is a storage key rather than something to rebuild by regex. Going
+      // through the driver also means the delete keeps working off local disk,
+      // and a legacy /uploads path still resolves instead of silently missing.
       if (report.videoUrl) {
         try {
-          const match = report.videoUrl.match(/\/services\/(.+)$/);
-          if (match) {
-            const filename = path.basename(match[1]);
-            const filePath = path.join(
-              process.cwd(),
-              "data",
-              "uploads",
-              report.organizationId,
-              "services",
-              filename
-            );
-            await unlink(filePath);
-          }
+          await deleteStoredFile(report.videoUrl);
         } catch {
           // File may already be deleted
         }

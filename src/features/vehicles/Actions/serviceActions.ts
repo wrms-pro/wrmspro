@@ -5,9 +5,7 @@ import { withAuth } from '@/lib/with-auth'
 import { createServiceSchema, updateServiceSchema } from '../Schema/serviceSchema'
 import { revalidatePath } from 'next/cache'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
-import { unlink } from 'fs/promises'
 import { randomUUID } from 'crypto'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { resolveInvoicePrefix, toSafeDate } from '@/lib/invoice-utils'
 import { serviceDateOrderBy } from '@/lib/date-sort'
 import { notificationBus } from '@/lib/notification-bus'
@@ -16,6 +14,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
 import { logger } from '@/lib/logger'
 import { retotalServiceRecord } from '../Lib/retotalServiceRecord'
+import { deleteStoredFile } from '@/lib/storage'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -753,7 +752,7 @@ export async function updateServiceRecord(input: unknown) {
       // Delete removed attachment files from disk (after successful DB transaction)
       for (const fileUrl of removedFileUrls) {
         try {
-          await unlink(resolveUploadPath(fileUrl))
+          await deleteStoredFile(fileUrl)
         } catch (err) {
           log.warn('Could not delete replaced file', { file: fileUrl, err })
         }
@@ -1017,13 +1016,14 @@ export async function deleteServiceRecord(recordId: string) {
       })
       if (!record) throw new Error('Record not found')
 
-      // Clean up attachment files from disk
       for (const attachment of record.attachments) {
-        const filePath = resolveUploadPath(attachment.fileUrl)
         try {
-          await unlink(filePath)
+          await deleteStoredFile(attachment.fileUrl)
         } catch (err) {
-          log.warn('Could not delete file for removed service record', { file: filePath, err })
+          log.warn('Could not delete file for removed service record', {
+            file: attachment.fileUrl,
+            err,
+          })
         }
       }
 
@@ -1077,12 +1077,10 @@ export async function deleteServiceAttachment(attachmentId: string) {
       })
       if (!attachment) throw new Error('Attachment not found')
 
-      // Delete file from disk
-      const filePath = resolveUploadPath(attachment.fileUrl)
       try {
-        await unlink(filePath)
+        await deleteStoredFile(attachment.fileUrl)
       } catch (err) {
-        log.warn('Could not delete removed attachment', { file: filePath, err })
+        log.warn('Could not delete removed attachment', { file: attachment.fileUrl, err })
       }
 
       await db.serviceAttachment.delete({ where: { id: attachmentId } })

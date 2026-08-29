@@ -2,11 +2,10 @@
 
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
-import { resolveUploadPath } from "@/lib/resolve-upload-path";
-import { unlink } from "fs/promises";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { demoGuard } from "@/lib/demo";
+import { deleteStoredFile } from "@/lib/storage";
 
 const deleteContentSchema = z.object({
   vehicles: z.boolean().default(false),
@@ -64,7 +63,7 @@ export async function deleteContent(input: unknown) {
         select: { imageUrl: true },
       });
       for (const v of vehicleImages) {
-        if (v.imageUrl) filesToClean.push(resolveUploadPath(v.imageUrl));
+        if (v.imageUrl) filesToClean.push(v.imageUrl);
       }
 
       const attachments = await db.serviceAttachment.findMany({
@@ -72,7 +71,7 @@ export async function deleteContent(input: unknown) {
         select: { fileUrl: true },
       });
       for (const att of attachments) {
-        filesToClean.push(resolveUploadPath(att.fileUrl));
+        filesToClean.push(att.fileUrl);
       }
 
       await db.vehicle.deleteMany({ where: { organizationId } });
@@ -133,7 +132,7 @@ export async function deleteContent(input: unknown) {
         select: { imageUrl: true },
       });
       for (const part of parts) {
-        if (part.imageUrl) filesToClean.push(resolveUploadPath(part.imageUrl));
+        if (part.imageUrl) filesToClean.push(part.imageUrl);
       }
 
       await db.inventoryPart.deleteMany({ where: { organizationId } });
@@ -165,10 +164,11 @@ export async function deleteContent(input: unknown) {
       deleted.push("customFields");
     }
 
-    // Clean up files from disk (best effort)
-    for (const filePath of filesToClean) {
+    // Through the driver, so this keeps deleting when storage moves off local
+    // disk rather than silently leaving every file behind.
+    for (const fileUrl of filesToClean) {
       try {
-        await unlink(filePath);
+        await deleteStoredFile(fileUrl);
       } catch {
         // File may already be missing
       }

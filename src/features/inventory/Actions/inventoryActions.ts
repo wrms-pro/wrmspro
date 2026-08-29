@@ -10,13 +10,12 @@ import {
 import { onInventoryChanged } from '../Lib/onInventoryChanged'
 import { Prisma } from '@/generated/prisma/client'
 import { z } from 'zod'
-import { unlink } from 'fs/promises'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { normalizeBarcode, withBarcodeConflictMessage } from '../Lib/barcode'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { recordAbsoluteStockChange } from '../Lib/reconcileStock'
 import { Money } from '@/lib/money'
+import { deleteStoredFile } from '@/lib/storage'
 
 export async function getInventoryPartsPaginated(params: {
   page?: number
@@ -211,7 +210,7 @@ export async function updateInventoryPart(input: unknown) {
         for (const old of existingImages) {
           if (!newUrls.has(old.url)) {
             try {
-              await unlink(resolveUploadPath(old.url))
+              await deleteStoredFile(old.url)
             } catch {
               /* already gone */
             }
@@ -302,7 +301,7 @@ export async function deleteInventoryPart(partId: string) {
         const uniqueUrls = [...new Set(allUrls)]
         for (const url of uniqueUrls) {
           try {
-            await unlink(resolveUploadPath(url))
+            await deleteStoredFile(url)
           } catch {
             /* already gone */
           }
@@ -349,7 +348,7 @@ export async function deleteInventoryParts(partIds: string[]) {
       const uniqueUrls = [...new Set(allUrls)]
       for (const url of uniqueUrls) {
         try {
-          await unlink(resolveUploadPath(url))
+          await deleteStoredFile(url)
         } catch {
           /* already gone */
         }
@@ -518,7 +517,7 @@ export async function deleteOrphanedUploads(fileUrls: string[]) {
       // Only allow deleting files belonging to this org's inventory folder
       if (!url.includes(`/${organizationId}/inventory/`)) continue
       try {
-        await unlink(resolveUploadPath(url))
+        await deleteStoredFile(url)
       } catch {
         // File may already be gone — ignore
       }

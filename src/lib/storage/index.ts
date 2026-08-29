@@ -1,5 +1,7 @@
 import { LocalStorageDriver } from './local-driver'
 import type { StorageDriver, StorageKey } from './types'
+import { unlink } from 'node:fs/promises'
+import { resolveUploadPath } from '@/lib/resolve-upload-path'
 
 export { LocalStorageDriver } from './local-driver'
 export { StorageError } from './types'
@@ -89,4 +91,39 @@ export function parseStorageUrl(url: string | null | undefined): StorageKey | nu
     return null
   }
   return { organizationId, category, filename }
+}
+
+/**
+ * Delete a stored object given the URL that was saved for it.
+ *
+ * Deletion starts from a URL in a database column, not from a key, so this
+ * lives beside the driver rather than on it. It was written out by hand at
+ * fourteen call sites as `unlink(resolveUploadPath(url))` -- a filesystem call
+ * that will keep returning success under an S3 driver while deleting nothing,
+ * quietly accumulating orphaned objects. One of those call sites is the
+ * organisation-erasure path, where "the delete silently did nothing" is not a
+ * tidiness problem.
+ *
+ * Legacy `/uploads/<category>/<file>` URLs predate per-tenant directories and
+ * carry no organisation id, so they cannot be expressed as a key and still go
+ * to the filesystem. That is the same split the upload routes make.
+ *
+ * Idempotent, matching `StorageDriver.delete`: an object that is already gone
+ * is a success. Anything else -- a permission error, a failing bucket -- is
+ * raised, because a delete that cannot happen should not report that it did.
+ */
+export async function deleteStoredFile(url: string | null | undefined): Promise<void> {
+  if (!url) return
+
+  const key = parseStorageUrl(url)
+  if (key) {
+    await getStorage().delete(key)
+    return
+  }
+
+  try {
+    await unlink(resolveUploadPath(url))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') throw error
+  }
 }

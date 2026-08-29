@@ -118,6 +118,10 @@ export async function createOrganization(input: unknown) {
 
 export async function inviteMember(input: unknown) {
   return withAuth(async ({ userId, organizationId }) => {
+    // sendInvitation, the other way into this, is already guarded.
+    // Inviting users is the second item on the demo block list, and it
+    // sends real email from a public instance.
+    demoGuard();
     const data = inviteMemberSchema.parse(input);
 
     // Find caller's org and verify they are owner/admin

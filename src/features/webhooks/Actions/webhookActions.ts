@@ -159,6 +159,9 @@ export async function updateWebhook(input: unknown) {
 export async function toggleWebhook(id: string) {
   return withAuth(
     async ({ organizationId }) => {
+      // Enabling one starts outbound delivery, which is the thing createWebhook
+      // and sendTestWebhook are already blocked for.
+      demoGuard();
       const existing = await db.webhook.findFirst({
         where: { id, organizationId },
       });
@@ -185,6 +188,8 @@ export async function toggleWebhook(id: string) {
 export async function deleteWebhook(id: string) {
   return withAuth(
     async ({ organizationId }) => {
+      // Same object whose create and update are blocked.
+      demoGuard();
       const existing = await db.webhook.findFirst({
         where: { id, organizationId },
       });
@@ -209,6 +214,8 @@ export async function deleteWebhook(id: string) {
 export async function rotateWebhookSecret(id: string) {
   return withAuth(
     async ({ organizationId }) => {
+      // Rotating a signing secret is admin-level state.
+      demoGuard();
       const existing = await db.webhook.findFirst({
         where: { id, organizationId },
       });

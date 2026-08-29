@@ -201,12 +201,19 @@ the issuing entity in most jurisdictions.
 
 Two halves, one of them shipped:
 
-- **Shipped.** The counter now takes the maximum over the trailing digits of
-  every invoice number in the organisation, rather than the trailing digits of
-  the most recently *created* record. Those are different: `invoiceNumber` is
+- **Shipped.** The counter takes the maximum over the trailing digits of every
+  invoice number in the organisation, rather than the trailing digits of the
+  most recently *created* record. Those are different: `invoiceNumber` is
   editable, so a workshop correcting one invoice upward used to send the
-  counter walking back over numbers it had already issued. `createDraftRecord`
-  also catches `P2002` and takes the next number.
+  counter walking back over numbers it had already issued.
+  `createDraftRecord` also catches `P2002` and takes the next number.
+
+  Ten paths issued a number and each derived it separately; they now share
+  `lib/document-numbers.ts`. Two of them ignored `workshop.invoiceStartNumber`
+  entirely, so **a workshop that set numbering to begin at 5000 got 1001 from a
+  quote or inspection conversion** -- into numbers it had already used. Quote
+  numbers had the same defect in their own two paths. If either has happened
+  here, the detection query below finds the collisions.
 - **Not shipped.** `prisma/manual/invoice-number-unique.sql` -- the partial
   unique index on `(organizationId, invoiceNumber)` that makes the retry
   reachable. Until it is applied the retry branch is dead code and duplicates
@@ -545,7 +552,8 @@ Stated plainly, because "all tests pass" is not the same as "this works":
   the invoice-number index and asserts one row survives -- and that job has never run.
 - **The two bulk tax conversions at production scale** (§2.12). The 120s transaction ceiling has
   never been measured against a real dataset.
-- **The raw SQL added for counters.** `nextCustomerNumber` and `highestInvoiceNumber` use
+- **The raw SQL added for counters.** `nextCustomerNumber`, `highestInvoiceNumber` and
+  `highestQuoteNumber` (`lib/document-numbers.ts`) use
   `substring(... )::bigint` against Postgres. Both type-check and neither has been executed; a
   syntax or cast error would surface on the first call, not at build time.
 - **The audit entries for platform actions.** `withSuperAdmin` writes them with no organisation.

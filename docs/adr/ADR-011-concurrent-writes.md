@@ -14,7 +14,7 @@ pass the check:
 | Portal magic link | Two sessions from one single-use link |
 | Portal SMS code | Two sessions from one single-use code |
 | Service request → work order | Two work orders, two invoice numbers, from one request |
-| Invoice numbering | Two invoices bearing the same number |
+| Invoice and quote numbering | Two documents bearing the same number |
 | Tire hotel: check in, check out, write off, relocate | Two movements in the billing history |
 | Onboarding | Not a race — an organisation with no owner if the second insert failed |
 | Team invitation | Nothing: `@@unique([userId, organizationId])` already decided it |
@@ -56,6 +56,9 @@ Three forms, in order of preference:
 
 `createDraftRecord` reads the highest number issued, adds one, and inserts. The obvious fix is a
 transaction around read-and-insert. It does not work.
+
+(Ten paths did this, not one. They now share `lib/document-numbers.ts`; the reasoning below is
+about all of them.)
 
 A duplicate number raises `P2002`, and **in Postgres a constraint violation aborts the whole
 transaction** — every subsequent statement fails with `25P02` until rollback. A retry inside that

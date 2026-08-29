@@ -388,8 +388,10 @@ checked-in SQL is what the generator produces today.
 
 The 52 ALTERs were cross-checked against all 43 files in `prisma/migrations`: every table and
 column name the generator emits exists in the migration history. That catches a wrong `@@map` or
-`@map` before it fails in a maintenance window. It does **not** substitute for running the
-migration, which has not been done.
+`@map` before it fails in a maintenance window. CI now also applies it to the seeded database in the `database` job and
+checks that no stored total changed, so it is no longer unexecuted -- but that
+is representative data, not production data. The stage 0 audit still has to run
+there first.
 
 ## Migration sequence
 

@@ -247,7 +247,9 @@ transaction. Regenerate with `npm run money:migration`; check coverage with
 `npm run money:migration -- --check`.
 
 It is **outside** `prisma/migrations` on purpose, so `migrate deploy` cannot pick it up
-before the audit has run and a restore has been rehearsed. It also does not change
+before the audit has run and a restore has been rehearsed. CI does apply it to the
+seeded database and verifies no stored total moved, which proves the SQL is valid
+and the column names are real -- not that production is ready for it. It also does not change
 `schema.prisma`: doing that flips the generated client from `number` to `Decimal` and
 breaks every arithmetic call site at once, which is the large part of this work and needs
 a database to verify against.

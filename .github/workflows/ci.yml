@@ -44,6 +44,14 @@ jobs:
       # and degrades in proportion to how successful the customer is.
       - run: npm run check:queries
 
+      # Every Float column in the schema has to be classified as an amount, a
+      # rate, a quantity that multiplies into one, or a physical measurement.
+      # Only the last stays a float. This fails when the schema grows a Float
+      # nobody has decided about, so a new money column cannot reach production
+      # still typed as a double -- which is the whole defect the Decimal
+      # migration exists to fix.
+      - run: npm run money:migration -- --check
+
       - run: npm test
 
       - run: npm run build
@@ -111,3 +119,81 @@ jobs:
       # migration is not safe to run yet.
       - name: Money reconciliation audit
         run: npm run reconcile:money
+
+      # Everything below runs the SQL under prisma/manual against this
+      # throwaway database.
+      #
+      # Those files are deliberately outside prisma/migrations, because each one
+      # can fail on real data in a way a deploy should not discover: the money
+      # migration must not run before the audit above is clean, the tenant
+      # backfill cannot attribute every orphan, and the payment index fails if
+      # duplicates already exist. That is the right call for production and it
+      # left them unexecuted anywhere, reviewed but never run.
+      #
+      # This closes that gap as far as it can be closed without production data.
+      # It proves the SQL parses, the table and column names are real, and the
+      # statements apply cleanly to a seeded database. It does not prove
+      # anything about production rows -- the stage 0 counts and the detection
+      # queries in each file still have to be run there first.
+      #
+      # Order matters. The type change goes last, because it makes the database
+      # disagree with schema.prisma, and `migrate diff` above would fail on the
+      # next run if these were not throwaway containers.
+
+      # Fail here with an obvious message rather than three steps later with a
+      # confusing one, if the runner image ever stops shipping a psql client.
+      - name: psql is available
+        run: psql --version
+
+      - name: Tenant backfill applies cleanly
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/manual/backfill-organization-id.sql
+          echo "backfill and NOT NULL applied"
+
+      - name: No payment is recorded twice
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
+            SELECT \"externalId\", COUNT(*)
+            FROM payments WHERE \"externalId\" IS NOT NULL
+            GROUP BY \"externalId\" HAVING COUNT(*) > 1;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -f prisma/manual/payment-external-id-unique.sql
+          echo "partial unique index created"
+
+      # Counted BEFORE the conversion as well as after, so a failure says which
+      # of the two things went wrong. A count that is already non-zero means the
+      # seed writes totals that disagree with their own components -- a problem
+      # with the seed, not the migration. A count that grows means the
+      # conversion changed stored values, which is the thing that must never
+      # happen.
+      - name: Record the totals invariant before converting
+        run: |
+          psql "$DATABASE_URL" -At -c "
+            SELECT COUNT(*) FROM service_records
+            WHERE ROUND((\"subtotal\" - \"discountAmount\" + \"taxAmount\")::numeric, 2)
+               <> ROUND(\"totalAmount\"::numeric, 2);" > /tmp/before.txt
+          echo "records whose total disagrees with its components, before: $(cat /tmp/before.txt)"
+
+      - name: Float -> Decimal migration applies cleanly
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/manual/float-to-decimal.sql
+          echo "52 columns converted"
+
+      - name: The conversion changed no stored total
+        run: |
+          psql "$DATABASE_URL" -At -c "
+            SELECT COUNT(*) FROM service_records
+            WHERE ROUND((\"subtotal\" - \"discountAmount\" + \"taxAmount\")::numeric, 2)
+               <> ROUND(\"totalAmount\"::numeric, 2);" > /tmp/after.txt
+          before=$(cat /tmp/before.txt); after=$(cat /tmp/after.txt)
+          echo "disagreeing records -- before: $before, after: $after"
+          if [ "$after" -gt "$before" ]; then
+            echo "the Float -> Decimal conversion changed stored totals. Do not ship it."
+            exit 1
+          fi
+          if [ "$before" -ne 0 ]; then
+            echo "note: the seed already writes $before record(s) whose total does not"
+            echo "match subtotal - discount + tax. That is a seed defect, not a"
+            echo "migration one, but it should be fixed -- it is the same drift"
+            echo "reconcile:money looks for in production."
+          fi

@@ -6,13 +6,13 @@ import { getAuthContext } from "@/lib/get-auth-context";
 import { db } from "@/lib/db";
 import { QuotePDF } from "@/features/quotes/Components/QuotePDF";
 import React from "react";
-import { readFile } from "fs/promises";
 import { PDFDocument } from "pdf-lib";
-import { resolveUploadPath } from "@/lib/resolve-upload-path";
 import { getFeatures } from "@/lib/features";
 import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
 import { apiError } from "@/lib/api-error";
+import { loadLogoDataUri } from "@/lib/logo-data-uri";
+import { readStoredFile } from "@/lib/storage";
 
 export async function GET(
   _request: Request,
@@ -79,20 +79,7 @@ export async function GET(
       labels.tax = `${customTaxLabel} ({rate}%)`;
     }
 
-    let logoDataUri: string | undefined;
-    const logoPath = settingsMap["workshop.logo"];
-    if (logoPath) {
-      try {
-        const fullPath = resolveUploadPath(logoPath);
-        const logoBuffer = await readFile(fullPath);
-        const ext = logoPath.split(".").pop()?.toLowerCase() || "png";
-        const mimeMap: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml" };
-        const mime = mimeMap[ext] || "image/png";
-        logoDataUri = `data:${mime};base64,${logoBuffer.toString("base64")}`;
-      } catch {
-        // Skip
-      }
-    }
+    const logoDataUri = await loadLogoDataUri(settingsMap["workshop.logo"]);
 
     // Process attachments for PDF
     const imageAttachments: { fileName: string; dataUri: string; description?: string }[] = [];
@@ -110,24 +97,22 @@ export async function GET(
 
     for (const att of uniqueAttachments) {
       if (att.fileType.startsWith("image/")) {
-        try {
-          const filePath = resolveUploadPath(att.fileUrl);
-          const buffer = await readFile(filePath);
-          const base64 = buffer.toString("base64");
+        const buffer = await readStoredFile(att.fileUrl).catch(() => null);
+        if (buffer) {
           imageAttachments.push({
             fileName: att.fileName,
-            dataUri: `data:${att.fileType};base64,${base64}`,
+            dataUri: `data:${att.fileType};base64,${buffer.toString("base64")}`,
             description: att.description || undefined,
           });
-        } catch {
+        } else {
+          // A file that is gone is listed by name rather than sinking the PDF.
           otherAttachments.push({ fileName: att.fileName, fileType: att.fileType });
         }
       } else if (att.fileType === "application/pdf") {
-        try {
-          const filePath = resolveUploadPath(att.fileUrl);
-          const buffer = await readFile(filePath);
+        const buffer = await readStoredFile(att.fileUrl).catch(() => null);
+        if (buffer) {
           pdfAttachments.push({ fileName: att.fileName, buffer });
-        } catch {
+        } else {
           otherAttachments.push({ fileName: att.fileName, fileType: att.fileType });
         }
       } else {

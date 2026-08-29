@@ -6,16 +6,12 @@
  * authenticate against the app to load a logo. This existed three times, once
  * per consumer, character-identical each time.
  *
- * Reads through the storage driver for keys that can be expressed as one, so
- * the logo keeps appearing when storage moves off local disk. Legacy
- * `/uploads/<category>/<file>` paths predate per-tenant directories and carry
- * no organisation id, so they fall back to the filesystem -- the same split
- * the upload routes make.
+ * Reads through `readStoredFile`, so the logo keeps appearing when storage
+ * moves off local disk and legacy `/uploads/<category>/<file>` paths still
+ * resolve off the filesystem.
  */
-import { readFile } from 'node:fs/promises'
 import { logger } from '@/lib/logger'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
-import { getStorage, parseStorageUrl } from '@/lib/storage'
+import { readStoredFile } from '@/lib/storage'
 
 const MIME_BY_EXTENSION: Record<string, string> = {
   png: 'image/png',
@@ -31,10 +27,7 @@ export async function loadLogoDataUri(
   if (!logoPath) return undefined
 
   try {
-    const key = parseStorageUrl(logoPath)
-    const bytes = key
-      ? (await getStorage().get(key))?.bytes
-      : await readFile(resolveUploadPath(logoPath))
+    const bytes = await readStoredFile(logoPath)
 
     if (!bytes) {
       logger.warn('workshop logo is configured but missing from storage', { logoPath })
@@ -43,7 +36,7 @@ export async function loadLogoDataUri(
 
     const extension = logoPath.split('.').pop()?.toLowerCase() ?? ''
     const mime = MIME_BY_EXTENSION[extension] ?? 'image/png'
-    return `data:${mime};base64,${Buffer.from(bytes).toString('base64')}`
+    return `data:${mime};base64,${bytes.toString('base64')}`
   } catch (error) {
     // A missing or unreadable logo must not stop an invoice going out, but it
     // should not vanish either: the workshop configured one and is not getting

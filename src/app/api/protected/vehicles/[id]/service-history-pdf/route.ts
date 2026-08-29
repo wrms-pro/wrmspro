@@ -6,11 +6,10 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
 import { ServiceHistoryPDF } from '@/features/vehicles/Components/service-history-pdf/ServiceHistoryPDF'
 import React from 'react'
-import { readFile } from 'fs/promises'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { getFeatures } from '@/lib/features'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { apiError } from '@/lib/api-error'
+import { loadLogoDataUri } from '@/lib/logo-data-uri'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -112,26 +111,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     }
 
     // Load company logo as base64 data URI
-    let logoDataUri: string | undefined
-    const logoPath = settingsMap['workshop.logo']
-    if (logoPath) {
-      try {
-        const fullPath = resolveUploadPath(logoPath)
-        const logoBuffer = await readFile(fullPath)
-        const ext = logoPath.split('.').pop()?.toLowerCase() || 'png'
-        const mimeMap: Record<string, string> = {
-          png: 'image/png',
-          jpg: 'image/jpeg',
-          jpeg: 'image/jpeg',
-          webp: 'image/webp',
-          svg: 'image/svg+xml',
-        }
-        const mime = mimeMap[ext] || 'image/png'
-        logoDataUri = `data:${mime};base64,${logoBuffer.toString('base64')}`
-      } catch {
-        // Logo file not found, skip
-      }
-    }
+    const logoDataUri = await loadLogoDataUri(settingsMap['workshop.logo'])
 
     const invoiceSettings = {
       currencyCode: settingsMap['workshop.currencyCode'] || 'USD',

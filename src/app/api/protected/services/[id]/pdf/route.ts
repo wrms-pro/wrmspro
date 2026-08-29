@@ -6,9 +6,7 @@ import { getAuthContext } from "@/lib/get-auth-context";
 import { db } from "@/lib/db";
 import { InvoicePDF } from "@/features/vehicles/Components/InvoicePDF";
 import React from "react";
-import { readFile } from "fs/promises";
 import { PDFDocument } from "pdf-lib";
-import { resolveUploadPath } from "@/lib/resolve-upload-path";
 import { getFeatures } from "@/lib/features";
 import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { formatDateForPdf } from "@/lib/format";
@@ -18,6 +16,7 @@ import { apiError } from "@/lib/api-error";
 import { sumPayments } from "@/features/invoices/Lib/invoiceAmounts";
 import { readInvoiceSettings } from "@/features/invoices/Lib/invoiceSettings";
 import { loadLogoDataUri } from "@/lib/logo-data-uri";
+import { readStoredFile } from "@/lib/storage";
 
 export async function GET(
   _request: Request,
@@ -165,25 +164,22 @@ export async function GET(
 
     for (const att of uniqueAttachments) {
       if (att.fileType.startsWith("image/")) {
-        try {
-          const filePath = resolveUploadPath(att.fileUrl);
-          const buffer = await readFile(filePath);
-          const base64 = buffer.toString("base64");
-          const mimeType = att.fileType;
+        const buffer = await readStoredFile(att.fileUrl).catch(() => null);
+        if (buffer) {
           imageAttachments.push({
             fileName: att.fileName,
-            dataUri: `data:${mimeType};base64,${base64}`,
+            dataUri: `data:${att.fileType};base64,${buffer.toString("base64")}`,
             description: att.description || undefined,
           });
-        } catch {
+        } else {
+          // A file that is gone is listed by name rather than sinking the PDF.
           otherAttachments.push({ fileName: att.fileName, fileType: att.fileType });
         }
       } else if (att.fileType === "application/pdf") {
-        try {
-          const filePath = resolveUploadPath(att.fileUrl);
-          const buffer = await readFile(filePath);
+        const buffer = await readStoredFile(att.fileUrl).catch(() => null);
+        if (buffer) {
           pdfAttachments.push({ fileName: att.fileName, buffer });
-        } catch {
+        } else {
           otherAttachments.push({ fileName: att.fileName, fileType: att.fileType });
         }
       } else {

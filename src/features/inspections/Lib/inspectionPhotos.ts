@@ -1,7 +1,6 @@
 import "server-only";
 
-import { readFile } from "fs/promises";
-import { resolveUploadPath } from "@/lib/resolve-upload-path";
+import { readStoredFile } from "@/lib/storage";
 import { isDefect } from "./conditions";
 import { logger } from "@/lib/logger";
 
@@ -72,7 +71,8 @@ async function loadPhoto(url: string): Promise<InspectionPhoto | null> {
   const sharp = await getSharp();
   if (!sharp) return null;
   try {
-    const buffer = await readFile(resolveUploadPath(url));
+    const buffer = await readStoredFile(url);
+    if (!buffer) return null;
     const resized = await sharp(buffer, { sequentialRead: true })
       .rotate() // honour the EXIF orientation before it is stripped
       .resize({ width: MAX_WIDTH, withoutEnlargement: true })

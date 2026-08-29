@@ -1,6 +1,6 @@
 import { LocalStorageDriver } from './local-driver'
 import type { StorageDriver, StorageKey } from './types'
-import { unlink } from 'node:fs/promises'
+import { readFile, unlink } from 'node:fs/promises'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
 
 export { LocalStorageDriver } from './local-driver'
@@ -125,5 +125,33 @@ export async function deleteStoredFile(url: string | null | undefined): Promise<
     await unlink(resolveUploadPath(url))
   } catch (error) {
     if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') throw error
+  }
+}
+
+/**
+ * Read a stored object given the URL that was saved for it.
+ *
+ * The read counterpart of {@link deleteStoredFile}, and the same split: through
+ * the driver when the URL carries an organisation, off the filesystem for
+ * legacy `/uploads/<category>/<file>` paths that cannot be expressed as a key.
+ *
+ * Null for an object that is not there, matching `StorageDriver.get` -- callers
+ * embedding an attachment in a PDF treat a missing file as "list it by name
+ * instead", not as a failed document. Any other fault is raised.
+ */
+export async function readStoredFile(url: string | null | undefined): Promise<Buffer | null> {
+  if (!url) return null
+
+  const key = parseStorageUrl(url)
+  if (key) {
+    const object = await getStorage().get(key)
+    return object ? Buffer.from(object.bytes) : null
+  }
+
+  try {
+    return await readFile(resolveUploadPath(url))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return null
+    throw error
   }
 }

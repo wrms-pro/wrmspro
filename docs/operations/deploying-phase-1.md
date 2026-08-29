@@ -306,6 +306,28 @@ None of this touches stored data — these are read-only aggregates recomputed o
 every run. A workshop comparing an old emailed PDF against a new one will see
 small differences, and the new figure is the correct one.
 
+### 2.10c Storage: what still bypasses the driver
+
+Reads and deletes of stored files now go through the storage driver rather than
+straight to the filesystem, so swapping in an S3 driver is a configuration
+change rather than an edit to seventeen files. Two places still do not, both
+deliberately:
+
+- **`api/protected/backup/export`** enumerates the upload directories to build
+  the archive. `StorageDriver` has no list operation, and inventing one to
+  serve a single caller is speculative. Whoever writes the S3 driver has to
+  decide what a backup means there, and that decision comes with the driver.
+- **`api/public/whatsapp-media/[token]`** resolves the claimed path and checks
+  it lands inside the claiming organisation's own directory before reading a
+  byte. Going through the driver would be *stronger* -- a parsed key carries
+  its organisation structurally rather than by string comparison -- but the
+  route is a public, signed-link endpoint with no test coverage, and rewriting
+  a traversal guard blind is not a refactor. It needs its own change and its
+  own test.
+
+Neither blocks anything today; both would need attention before the local
+driver is replaced.
+
 ### 2.10 Input validation: sound, with one bound worth knowing about
 
 Every one of the 88 server actions that accepts `unknown` validates it. 84 use

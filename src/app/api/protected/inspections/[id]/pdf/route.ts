@@ -6,13 +6,12 @@ import { getAuthContext } from "@/lib/get-auth-context";
 import { db } from "@/lib/db";
 import { InspectionPDF } from "@/features/inspections/Components/InspectionPDF";
 import React from "react";
-import { readFile } from "fs/promises";
-import { resolveUploadPath } from "@/lib/resolve-upload-path";
 import { loadInspectionPhotos } from "@/features/inspections/Lib/inspectionPhotos";
 import { getFeatures } from "@/lib/features";
 import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { apiError } from "@/lib/api-error";
 import { requestLogger } from "@/lib/request-context";
+import { loadLogoDataUri } from "@/lib/logo-data-uri";
 
 export async function GET(
   _request: Request,
@@ -80,20 +79,7 @@ export async function GET(
       if (pdfMessages.inspection.footerTextMarine) labels.footerText = pdfMessages.inspection.footerTextMarine;
     }
 
-    let logoDataUri: string | undefined;
-    const logoPath = settingsMap["workshop.logo"];
-    if (logoPath) {
-      try {
-        const fullPath = resolveUploadPath(logoPath);
-        const logoBuffer = await readFile(fullPath);
-        const ext = logoPath.split(".").pop()?.toLowerCase() || "png";
-        const mimeMap: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml" };
-        const mime = mimeMap[ext] || "image/png";
-        logoDataUri = `data:${mime};base64,${logoBuffer.toString("base64")}`;
-      } catch {
-        // Skip
-      }
-    }
+    const logoDataUri = await loadLogoDataUri(settingsMap["workshop.logo"]);
 
     const features = await getFeatures(ctx.organizationId);
     let torqvoiceLogoDataUri: string | undefined;

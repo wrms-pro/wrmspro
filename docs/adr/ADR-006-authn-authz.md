@@ -176,6 +176,22 @@ platform-wide rather than any one tenant's.
 The trade is deliberate: administration now requires database access rather than
 merely being first to a public form. That is a much smaller set of people.
 
+**The in-app super-admin actions wrote nothing until later.** The script above
+audited its promotion from the start, but `withSuperAdmin` -- the wrapper every
+platform action in the UI goes through -- had no audit option at all. Deleting a
+user, deleting an organisation together with its Stripe subscription and files,
+changing system settings, and granting or revoking super admin through the admin
+screen all left no record anywhere. It now takes the same audit option
+`withAuth` has, and those four use it.
+
+Those events carry no organisation, since a super admin acts across tenants
+rather than inside one. Both readers of the audit table filter by
+`organizationId`, so nothing renders them today; they exist so the operator can
+answer "who deleted this workshop?" from the database. An admin audit view is
+the obvious follow-up, and would need labels for the five action names, which
+are exempted from the localisation check for exactly as long as nothing shows
+them.
+
 **Unverified:** the script has never been executed against a database. Its
 argument handling and its `DATABASE_URL` precondition were exercised; every path
 that reads or writes was not. Treat the first run as untested code.

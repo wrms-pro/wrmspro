@@ -45,11 +45,25 @@ Two structural weaknesses in the schema make this worse than it looks:
 3. **Postgres row-level security as a backstop** (pending). Defence in depth, so an application-layer
    bug is a bug and not a breach.
 
+4. **A second gate for foreign keys taken from client input** (shipped). Layers 1 to 3 are all
+   about a *query* being scoped. None of them says anything about the *values* written into a
+   row, and that is a structural blind spot rather than an oversight: a `customerId` read off a
+   request body and stored on a vehicle is never queried cross-tenant. It is pointed at another
+   tenant's row, and every later read follows it happily. The invoice resolves its customer
+   *through* the vehicle, so that one prints another workshop's customer on your paperwork.
+
+   Six such writes existed. `check:tenancy` could not see any of them, and never will: it reads
+   Prisma model calls and this is a value in a `data` object. The rule is that an action writing a
+   foreign key from input looks the target up scoped by `organizationId` first, and a test in
+   `__tests__/multitenancy/foreign-keys-stay-in-tenant.test.ts` holds the sites to it. RLS (layer
+   3) would also catch this once enabled, since the insert would violate the policy — which is
+   another argument for finishing it.
+
 The gate distinguishes *how* a query is safe rather than lumping them together, because
 `organizationId`, a capability token, and a user-owned row are all safe for different reasons:
 
 ```
-scoped by organizationId:      745      allowed cross-tenant:  12
+scoped by organizationId:      740      allowed cross-tenant:  12
 scoped by enclosing-org-check: 171      violations:             0
 scoped by capability-token:     27
 scoped by user-owned:           10

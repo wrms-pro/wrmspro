@@ -15,6 +15,7 @@ and argued but *not built*. Nothing here describes work that does not exist.
 | [005](ADR-005-file-storage.md) | File storage strategy | Accepted — local driver shipped; S3 pending AWS |
 | [006](ADR-006-authn-authz.md) | Authentication and authorization | Accepted, with one decision **deferred to Origo One** |
 | [010](ADR-010-monetary-representation.md) | Monetary representation | Accepted — arithmetic shipped; schema migration pending a database |
+| [011](ADR-011-concurrent-writes.md) | Deciding a write once, under concurrency | Accepted — pattern applied; one supporting index pending a database |
 
 ## Numbers not yet used
 

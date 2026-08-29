@@ -14,6 +14,16 @@ export async function deleteOrganization(input: { organizationId: string }) {
     // files, which the previous bare `organization.delete` here leaked.
     await deleteOrganizationWithData(organizationId);
 
-    return { deleted: true };
+    return { deleted: true, organizationId };
+  }, {
+    // The heaviest action in the product: it takes the organisation, its
+    // Stripe subscription and its uploaded files.
+    audit: ({ result }) => ({
+      action: 'admin.organization.delete',
+      entity: 'Organization',
+      entityId: result.organizationId,
+      message: `Deleted organization ${result.organizationId} and all its data`,
+      metadata: { organizationId: result.organizationId },
+    }),
   });
 }

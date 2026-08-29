@@ -886,12 +886,28 @@ export async function toggleManuallyPaid(recordId: string) {
       } else {
         revalidatePath(`/sales/${recordId}`)
       }
-      return { success: true, manuallyPaid: !record.manuallyPaid }
+      return {
+        success: true,
+        manuallyPaid: !record.manuallyPaid,
+        recordId,
+        reference: record.invoiceNumber || recordId,
+      }
     },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
       ],
+      // Settling an invoice by hand records no Payment row, so without this
+      // there is nothing anywhere saying who decided it was paid. The label
+      // reuses service_update because details keys are translated into twelve
+      // locales; the fact itself is in metadata, which is not.
+      audit: ({ result }) => ({
+        action: 'service.update',
+        entity: 'ServiceRecord',
+        entityId: result.recordId,
+        details: { key: 'service_update', params: { ref: result.reference } },
+        metadata: { serviceRecordId: result.recordId, manuallyPaid: result.manuallyPaid },
+      }),
     }
   )
 }
@@ -1118,12 +1134,27 @@ export async function generatePublicLink(serviceRecordId: string) {
           ? `/vehicles/${record.vehicleId}/service/${serviceRecordId}`
           : `/sales/${serviceRecordId}`
       )
-      return { token, organizationId }
+      return {
+        token,
+        organizationId,
+        recordId: serviceRecordId,
+        reference: record.invoiceNumber || serviceRecordId,
+      }
     },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
       ],
+      // This mints a URL that shows the invoice -- customer, address, line
+      // items -- to anyone holding it. Who published it, and when, is worth
+      // knowing.
+      audit: ({ result }) => ({
+        action: 'service.update',
+        entity: 'ServiceRecord',
+        entityId: result.recordId,
+        details: { key: 'service_update', params: { ref: result.reference } },
+        metadata: { serviceRecordId: result.recordId, publicLink: 'generated' },
+      }),
     }
   )
 }
@@ -1142,12 +1173,26 @@ export async function revokePublicLink(serviceRecordId: string) {
       })
 
       revalidatePath(`/vehicles/${record.vehicleId}/service/${serviceRecordId}`)
-      return { revoked: true }
+      return {
+        revoked: true,
+        recordId: serviceRecordId,
+        reference: record.invoiceNumber || serviceRecordId,
+      }
     },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
       ],
+      // The other half of generatePublicLink. Revoking also resets the view
+      // count, so without a trail there is nothing left saying the link ever
+      // existed or who withdrew it.
+      audit: ({ result }) => ({
+        action: 'service.update',
+        entity: 'ServiceRecord',
+        entityId: result.recordId,
+        details: { key: 'service_update', params: { ref: result.reference } },
+        metadata: { serviceRecordId: result.recordId, publicLink: 'revoked' },
+      }),
     }
   )
 }

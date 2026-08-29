@@ -1,7 +1,9 @@
+import type { AuditEvent } from "./audit";
+import { logAuditAfterResponse } from "./audit";
 import { getCachedSession } from "./cached-session";
 import { db } from "./db";
-import type { ActionResult } from "./with-auth";
 import { logger } from "./logger";
+import { getRequestMeta, type ActionResult } from "./with-auth";
 
 const log = logger.child({ component: "with-super-admin" });
 
@@ -9,8 +11,20 @@ type SuperAdminContext = {
   userId: string;
 };
 
+type SuperAdminOptions<T> = {
+  /**
+   * What to record once the action succeeds.
+   *
+   * These events carry no organisation: they are platform-level, and a
+   * super admin acts across tenants rather than inside one. `logAudit` stores
+   * an empty organisationId as NULL, which is what a platform event is.
+   */
+  audit?: (args: { ctx: SuperAdminContext; result: T }) => AuditEvent;
+};
+
 export async function withSuperAdmin<T>(
   action: (ctx: SuperAdminContext) => Promise<T>,
+  options: SuperAdminOptions<T> = {},
 ): Promise<ActionResult<T>> {
   try {
     const session = await getCachedSession();
@@ -28,7 +42,28 @@ export async function withSuperAdmin<T>(
       return { success: false, error: "Forbidden" };
     }
 
-    const data = await action({ userId: session.user.id });
+    const ctx = { userId: session.user.id };
+    const data = await action(ctx);
+
+    if (options.audit) {
+      // Same shape as withAuth: after the response, and never able to fail the
+      // action it is recording.
+      getRequestMeta()
+        .then((meta) => {
+          const event = options.audit?.({ ctx, result: data });
+          if (event?.action) {
+            logAuditAfterResponse(
+              { userId: ctx.userId, organizationId: "" },
+              { ...event, ip: event.ip ?? meta.ip, userAgent: event.userAgent ?? meta.userAgent },
+            );
+          }
+        })
+        .catch(() => {
+          // getRequestMeta's, not the audit write's: failing to read the IP
+          // must not fail the action.
+        });
+    }
+
     return { success: true, data };
   } catch (error) {
     const message =

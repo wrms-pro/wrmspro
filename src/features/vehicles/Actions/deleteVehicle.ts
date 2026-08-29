@@ -16,12 +16,21 @@ export async function deleteVehicle(vehicleId: string) {
       revalidatePath('/')
       revalidatePath('/vehicles')
 
-      return { success: true as const }
+      return { success: true as const, vehicleId }
     },
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.VEHICLES },
       ],
+      // Deleting a vehicle takes its service history with it. Creating and
+      // updating one are both audited; this was not.
+      audit: ({ result }) => ({
+        action: 'vehicle.delete',
+        entity: 'Vehicle',
+        entityId: result.vehicleId,
+        details: { key: 'vehicle_delete', params: { id: result.vehicleId } },
+        metadata: { vehicleId: result.vehicleId },
+      }),
     }
   )
 }

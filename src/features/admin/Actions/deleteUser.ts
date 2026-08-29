@@ -34,6 +34,14 @@ export async function deleteUser(input: { userId: string }) {
       })
     }
 
-    return { deleted: true }
+    return { deleted: true, userId, email: user?.email ?? null }
+  }, {
+    audit: ({ result }) => ({
+      action: 'admin.user.delete',
+      entity: 'User',
+      entityId: result.userId,
+      message: `Deleted user account ${result.email ?? result.userId}`,
+      metadata: { userId: result.userId, email: result.email },
+    }),
   })
 }

@@ -35,7 +35,8 @@ type WithAuthOptions<T = unknown> = {
   audit?: AuditEvent | AuditBuilder<T>
 }
 
-async function getRequestMeta() {
+/** Shared with withSuperAdmin, which logs the same way. */
+export async function getRequestMeta() {
   try {
     const h = await headers()
     const forwarded = h.get('x-forwarded-for')

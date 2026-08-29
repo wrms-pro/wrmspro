@@ -19,5 +19,15 @@ export async function toggleSuperAdmin(input: { userId: string; isSuperAdmin: bo
     });
 
     return user;
+  }, {
+    // Granting or revoking platform administration. If one entry in this log
+    // matters, it is this one.
+    audit: ({ result }) => ({
+      action: result.isSuperAdmin ? 'admin.superAdmin.grant' : 'admin.superAdmin.revoke',
+      entity: 'User',
+      entityId: result.id,
+      message: `${result.isSuperAdmin ? 'Granted' : 'Revoked'} super admin for ${result.name ?? result.id}`,
+      metadata: { userId: result.id, isSuperAdmin: result.isSuperAdmin },
+    }),
   });
 }

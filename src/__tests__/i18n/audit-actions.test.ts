@@ -32,8 +32,14 @@ function emittedActions(): string[] {
         if (entry.name !== "node_modules" && entry.name !== "__tests__") walk(full);
       } else if (/\.tsx?$/.test(entry.name)) {
         const src = fs.readFileSync(full, "utf-8");
-        for (const m of src.matchAll(/action:\s*["']([a-zA-Z][\w]*\.[\w.]+)["']/g)) {
-          found.add(m[1]);
+        // Every quoted dotted string on the rest of the line, not just one
+        // sitting immediately after the colon. `action: x ? "a.grant" :
+        // "a.revoke"` matched neither branch before, so an action chosen by a
+        // ternary was invisible to a check that exists to catch exactly that.
+        for (const line of src.matchAll(/action:([^\n]*)/g)) {
+          for (const m of line[1].matchAll(/["']([a-zA-Z][\w]*\.[\w.]+)["']/g)) {
+            found.add(m[1]);
+          }
         }
       }
     }
@@ -42,12 +48,65 @@ function emittedActions(): string[] {
   return [...found].sort();
 }
 
-const ACTIONS = emittedActions();
+/**
+ * Platform-level events, which are never rendered and so need no label.
+ *
+ * They are written by `withSuperAdmin` with no organisation, and `logAudit`
+ * stores an empty organisationId as NULL. Both readers of the table --
+ * `auditActions` and the backup export -- filter by `organizationId`, so a
+ * NULL-organisation row reaches neither. Nothing renders them, which is the
+ * whole premise of the check below: a missing label matters because the raw
+ * key reaches the dashboard.
+ *
+ * They are recorded so the operator can answer "who deleted this workshop's
+ * organisation?" from the database, which is where a platform question is
+ * answered.
+ *
+ * If an admin audit view is ever built, these five need labels in every
+ * locale, and this exemption has to go with it.
+ */
+const PLATFORM_ONLY = new Set([
+  "admin.user.delete",
+  "admin.organization.delete",
+  "admin.superAdmin.grant",
+  "admin.superAdmin.revoke",
+  "admin.systemSettings.update",
+]);
+
+const ACTIONS = emittedActions().filter((a) => !PLATFORM_ONLY.has(a));
+
+/** Guards the exemption itself: an entry naming an action nobody emits is dead. */
+const EMITTED = new Set(emittedActions());
 
 describe("audit action labels", () => {
   it("finds the audit actions the code emits", () => {
     expect(ACTIONS.length).toBeGreaterThan(110);
     expect(ACTIONS).toContain("inspection.create");
+  });
+
+  it("every exempted action is still emitted somewhere", () => {
+    const stale = [...PLATFORM_ONLY].filter((a) => !EMITTED.has(a));
+    expect(
+      stale,
+      "PLATFORM_ONLY names an action the code no longer writes; delete the entry"
+    ).toEqual([]);
+  });
+
+  it("no exempted action is written with an organisation", () => {
+    // The exemption rests on these never reaching a tenant's audit screen.
+    // withSuperAdmin is the only wrapper that logs without an organisation, so
+    // they have to come from there.
+    const superAdminSources = fs
+      .readdirSync(path.join(ROOT, "src/features/admin/Actions"))
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => fs.readFileSync(path.join(ROOT, "src/features/admin/Actions", f), "utf-8"))
+      .join(String.fromCharCode(10));
+    for (const action of PLATFORM_ONLY) {
+      expect(
+        superAdminSources,
+        `${action} is exempted as platform-level but is not emitted from a super-admin action`
+      ).toContain(action);
+    }
   });
 
   it.each(LOCALES)("%s has a label for every emitted action", (locale) => {

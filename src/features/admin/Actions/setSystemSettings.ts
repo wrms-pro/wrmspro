@@ -75,6 +75,15 @@ export async function setSystemSettings(input: Record<string, string>) {
       );
     }
 
-    return { updated: entries.length };
+    return { updated: entries.length, keys: entries.map(([key]) => key) };
+  }, {
+    // Platform configuration, including the banner every tenant sees. Keys
+    // only: a value here can be a credential.
+    audit: ({ result }) => ({
+      action: 'admin.systemSettings.update',
+      entity: 'SystemSetting',
+      message: `Updated ${result.updated} system setting(s)`,
+      metadata: { keys: result.keys },
+    }),
   });
 }

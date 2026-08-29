@@ -184,12 +184,19 @@ export async function deleteCustomers(customerIds: string[]) {
         where: { id: { in: customerIds }, organizationId },
       })
       revalidatePath('/customers')
-      return { deleted: result.count }
+      return { deleted: result.count, customerIds }
     },
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.CUSTOMERS },
       ],
+      // Deleting one customer is audited; deleting fifty at once was not.
+      audit: ({ result }) => ({
+        action: 'customer.delete',
+        entity: 'Customer',
+        details: { key: 'customer_delete', params: { id: `${result.deleted} customers` } },
+        metadata: { deleted: result.deleted, customerIds: result.customerIds },
+      }),
     }
   )
 }

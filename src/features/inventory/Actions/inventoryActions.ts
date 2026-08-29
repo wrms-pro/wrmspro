@@ -15,6 +15,8 @@ import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { normalizeBarcode, withBarcodeConflictMessage } from '../Lib/barcode'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { recordAbsoluteStockChange } from '../Lib/reconcileStock'
+import { Money } from '@/lib/money'
 
 export async function getInventoryPartsPaginated(params: {
   page?: number
@@ -375,20 +377,48 @@ export async function adjustInventoryStock(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
       const { id, adjustment } = adjustStockSchema.parse(input)
-      const part = await db.inventoryPart.findFirst({
-        where: { id, organizationId },
-      })
-      if (!part) throw new Error('Part not found')
 
-      const newQuantity = part.quantity + adjustment
-      if (newQuantity < 0) throw new Error('Insufficient stock')
+      // In a transaction, and through recordAbsoluteStockChange, for three
+      // reasons this had none of:
+      //
+      //   1. It wrote no StockMovement. This is the one action whose whole
+      //      purpose is adjusting stock -- a stocktake, damage, a miscount --
+      //      and it left no trace, so the ledger stopped describing the shelf
+      //      and every later `quantityAfter` was a balance the history could
+      //      not account for.
+      //   2. findFirst-then-update is read-modify-write with nothing holding
+      //      the row. Two adjustments racing both read the same starting
+      //      quantity and the second silently discards the first.
+      //   3. `part.quantity + adjustment` is float addition, and stock has
+      //      been DOUBLE PRECISION since the fractional-units migration, so a
+      //      litre-priced part really can hold 0.1.
+      //
+      // recordAbsoluteStockChange does the update and the ledger row in one
+      // statement pair, deriving the delta in SQL. It was written for exactly
+      // this ("a manual edit on the inventory screen") and had no callers.
+      const quantity = await db.$transaction(async (tx) => {
+        const part = await tx.inventoryPart.findFirst({
+          where: { id, organizationId },
+          select: { quantity: true },
+        })
+        if (!part) throw new Error('Part not found')
 
-      await db.inventoryPart.updateMany({
-        where: { id, organizationId },
-        data: { quantity: newQuantity },
+        const newQuantity = Money.fromNumber(part.quantity)
+          .add(Money.fromNumber(adjustment))
+          .toNumber()
+        if (newQuantity < 0) throw new Error('Insufficient stock')
+
+        const applied = await recordAbsoluteStockChange(tx, organizationId, id, newQuantity, {
+          reason: 'manual_adjustment',
+          userId,
+        })
+        if (!applied) throw new Error('Part not found')
+
+        return newQuantity
       })
+
       await onInventoryChanged(organizationId)
-      return { quantity: newQuantity }
+      return { quantity }
     },
     {
       requiredPermissions: [

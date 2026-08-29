@@ -33,8 +33,12 @@ vi.mock('@/lib/features', () => ({
   },
 }))
 
-vi.mock('@/lib/db', () => ({
-  db: {
+vi.mock('@/lib/db', () => {
+  // `$transaction` hands back the same object, so `tx.x` and `db.x` are the one
+  // set of spies. adjustInventoryStock now reads inside a transaction, and the
+  // assertions below are about *which organization* it scopes the read to --
+  // a question that should not change because the read moved into a tx.
+  const db: Record<string, unknown> = {
     user: { findUnique: vi.fn() },
     customer: {
       findFirst: vi.fn(),
@@ -49,13 +53,17 @@ vi.mock('@/lib/db', () => ({
       deleteMany: vi.fn(),
       update: vi.fn(),
     },
+    stockMovement: { create: vi.fn() },
+    $queryRaw: vi.fn().mockResolvedValue([]),
     storedImage: {
       findMany: vi.fn().mockResolvedValue([]),
       deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
       createMany: vi.fn().mockResolvedValue({ count: 0 }),
     },
-  },
-}))
+  }
+  db.$transaction = vi.fn(async (fn: (client: unknown) => unknown) => fn(db))
+  return { db }
+})
 
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
@@ -416,38 +424,47 @@ describe('adjustInventoryStock — cross-org isolation', () => {
     )
   })
 
-  it('inventory update is never called when ownership check fails', async () => {
+  it('nothing is written when the ownership check fails', async () => {
     setupOrgAOwner()
     vi.mocked(db.inventoryPart.findFirst).mockResolvedValue(null)
 
     await adjustInventoryStock({ id: `${ORG_B}-part-id`, adjustment: 99 })
 
+    // The write moved into recordAbsoluteStockChange's raw UPDATE, so asserting
+    // only on updateMany would now pass without testing anything.
     expect(vi.mocked(db.inventoryPart.updateMany)).not.toHaveBeenCalled()
+    expect(vi.mocked(db.$queryRaw)).not.toHaveBeenCalled()
+    expect(vi.mocked(db.stockMovement.create)).not.toHaveBeenCalled()
   })
 
   it("successfully adjusts stock for the caller's own part", async () => {
     setupOrgAOwner()
     vi.mocked(db.inventoryPart.findFirst).mockResolvedValue(ORG_A_PART as any)
-    vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as any)
+    // The raw UPDATE reports the new balance and the delta it derived.
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ quantity: 15, delta: 5 }] as any)
 
     const result = await adjustInventoryStock({ id: 'part-a', adjustment: 5 })
 
     expect(result.success).toBe(true)
     expect((result.data as any).quantity).toBe(15)
+    // And the adjustment is in the ledger, which is the point of routing
+    // through recordAbsoluteStockChange at all.
+    expect(vi.mocked(db.stockMovement.create)).toHaveBeenCalled()
   })
 
   it('stock adjustment query includes organizationId for defense-in-depth', async () => {
     setupOrgAOwner()
     vi.mocked(db.inventoryPart.findFirst).mockResolvedValue(ORG_A_PART as any)
-    vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as any)
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ quantity: 15, delta: 5 }] as any)
 
     await adjustInventoryStock({ id: 'part-a', adjustment: 5 })
 
-    expect(vi.mocked(db.inventoryPart.updateMany)).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({ organizationId: ORG_A }),
-      })
-    )
+    // Same property as before -- the write is scoped to the caller's
+    // organization -- but the UPDATE is now raw SQL, so the organizationId is a
+    // template parameter rather than a Prisma `where`.
+    const params = vi.mocked(db.$queryRaw).mock.calls[0]
+    expect(params, 'the scoped UPDATE never ran').toBeDefined()
+    expect(params).toContain(ORG_A)
   })
 
   it("returns 'Insufficient stock' error when adjustment would make quantity negative", async () => {

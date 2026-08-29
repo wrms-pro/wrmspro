@@ -6,6 +6,7 @@ import {
   CUSTOMER_SESSION_DURATION,
 } from "@/lib/customer-session";
 import { resolvePortalOrg } from "@/lib/portal-slug";
+import { rateLimit } from "@/lib/rate-limit";
 
 function getBaseUrl(requestUrl: string): string {
   // Prefer configured app URL, fall back to request origin
@@ -18,6 +19,11 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ orgId: string }> },
 ) {
+  // The SMS verify beside this one is limited at 5/min. Both are a guess at a
+  // token that grants a customer session, and this one had no ceiling at all.
+  const limited = await rateLimit(request, { limit: 5, windowMs: 60_000 });
+  if (limited) return limited;
+
   const { orgId: orgParam } = await params;
   const { searchParams } = new URL(request.url);
   const token = searchParams.get("token");

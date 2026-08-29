@@ -3,6 +3,9 @@ import crypto from 'crypto'
 import { NextRequest } from 'next/server'
 
 // Mock db
+// The route is rate limited now, like the other token-guess surfaces. Mocked
+// to null (under the limit) so these tests exercise the handler itself.
+vi.mock('@/lib/rate-limit', () => ({ rateLimit: vi.fn(async () => null) }))
 vi.mock('@/lib/db', () => ({
   db: {
     verification: {

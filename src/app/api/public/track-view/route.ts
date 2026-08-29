@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
+  // Generous: a share page calls this once per view, and a viewer
+  // refreshing is normal. It is still a write, and the view count is
+  // what the workshop reads to know the customer opened the document.
+  const limited = await rateLimit(request, { limit: 60, windowMs: 60_000 });
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const { type, token } = body;

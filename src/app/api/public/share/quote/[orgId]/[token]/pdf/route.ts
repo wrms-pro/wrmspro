@@ -14,11 +14,17 @@ import { resolveCustomerLocale } from "@/i18n/locale-from-request";
 import { apiError } from "@/lib/api-error";
 import { loadLogoDataUri } from "@/lib/logo-data-uri";
 import { readStoredFile } from "@/lib/storage";
+import { rateLimit } from '@/lib/rate-limit'
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ orgId: string; token: string }> }
 ) {
+  // Same limit as the invoice share PDF beside it: rendering is synchronous and
+  // in the request path, so an unlimited caller is a CPU and memory cost.
+  const limited = await rateLimit(request, { limit: 20, windowMs: 60_000 })
+  if (limited) return limited
+
   try {
     const { orgId: orgParam, token } = await params;
 

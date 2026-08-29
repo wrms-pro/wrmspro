@@ -74,11 +74,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
       )
     }
 
-    // Mark the code as used
-    await db.customerSmsCode.update({
-      where: { id: codeRow.id },
+    // Consume the code in the same statement that checks it is unused. The
+    // findFirst above filters on `usedAt: null`, but that is a read: two
+    // requests carrying the same code both match it and both proceed to
+    // update, so a single-use code was usable more than once. Putting
+    // `usedAt: null` in the WHERE clause lets Postgres pick one winner.
+    const consumed = await db.customerSmsCode.updateMany({
+      where: { id: codeRow.id, usedAt: null },
       data: { usedAt: new Date() },
     })
+
+    if (consumed.count === 0) {
+      // Another request got there first. Same answer as an invalid code: a
+      // caller learns nothing from the difference.
+      return NextResponse.json(
+        { success: false, error: 'Invalid or expired code' },
+        { status: 400 }
+      )
+    }
 
     // Find the customer — try the same variants as sms-request so legacy
     // records without country codes still resolve.

@@ -64,11 +64,25 @@ export async function GET(
     );
   }
 
-  // Mark magic link as used
-  await db.customerMagicLink.update({
-    where: { id: magicLink.id },
+  // Consume the link in the same statement that checks it is unused.
+  //
+  // The `usedAt` test above is a read, and two requests carrying the same
+  // token both pass it before either writes -- so a link that is supposed to
+  // work once worked as many times as it was replayed concurrently. Email
+  // link scanners and forwarded mail make that a realistic race rather than a
+  // theoretical one. `usedAt: null` in the WHERE clause moves the decision
+  // into Postgres, where exactly one request can win it.
+  const consumed = await db.customerMagicLink.updateMany({
+    where: { id: magicLink.id, usedAt: null },
     data: { usedAt: new Date() },
   });
+
+  if (consumed.count === 0) {
+    // Someone else consumed it between the read above and this write.
+    return NextResponse.redirect(
+      `${loginUrl}?error=${encodeURIComponent("This link has already been used. Please request a new one.")}`,
+    );
+  }
 
   // Find customer
   const customer = await db.customer.findFirst({

@@ -175,6 +175,16 @@ jobs:
             -f prisma/manual/invoice-number-unique.sql
           echo "invoice number index created"
 
+      - name: No quote number is issued twice
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
+            SELECT \"organizationId\", \"quoteNumber\", COUNT(*)
+            FROM quotes WHERE \"quoteNumber\" IS NOT NULL
+            GROUP BY \"organizationId\", \"quoteNumber\" HAVING COUNT(*) > 1;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -f prisma/manual/quote-number-unique.sql
+          echo "quote number index created"
+
       # The index only forbids a duplicate; it does not show the counter avoids
       # one. Five concurrent inserts of the same number must leave exactly one
       # row, which is what the retry in createDraftRecord relies on.

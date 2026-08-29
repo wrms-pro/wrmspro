@@ -1,5 +1,5 @@
 /**
- * Invoice and quote numbers: one place, one rule.
+ * Invoice numbers, quote numbers and tire-set references: one place, one rule.
  *
  * Ten paths issued one of these and each derived it separately -- the
  * work-order draft, `createServiceRecord`, converting a quote, converting an
@@ -31,12 +31,22 @@
  * calls, so it is said here: `organizationId` is a bound parameter in the WHERE
  * clause and is never interpolated.
  *
+ * Tire-set references arrived here later with the same defect and a comment
+ * that already claimed the fix: it said the reference was "derived from the
+ * highest existing number ... which keeps it correct after imports and
+ * deletions", and then read the newest row. The backup restore writes each set
+ * with its original reference in archive order, which is exactly when those
+ * differ.
+ *
  * None of this makes issuing a number atomic. Two callers still read the same
- * maximum. What stops the duplicate is the unique index in
+ * maximum. What stops a duplicate invoice number is the unique index in
  * `prisma/manual/invoice-number-unique.sql` and the retry in
  * `createDraftRecord`; until that index is applied, duplicates remain possible.
- * See ADR-011.
+ * Tire sets already carry `@@unique([organizationId, reference])`, so there the
+ * loser gets an error rather than a duplicate. Quotes carry nothing at all --
+ * `prisma/manual/quote-number-unique.sql` is the missing half. See ADR-011.
  */
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { resolveInvoicePrefix } from '@/lib/invoice-utils'
 
@@ -67,6 +77,26 @@ export async function highestQuoteNumber(organizationId: string): Promise<number
     FROM "quotes"
     WHERE "organizationId" = ${organizationId}
       AND "quoteNumber" ~ '[0-9]$'
+  `
+  return toCount(rows[0]?.max)
+}
+
+/**
+ * The highest tire-set reference issued, for the sequential label staff read
+ * out as "set 142".
+ *
+ * Takes a client because it runs inside the check-in transaction and has to see
+ * that transaction's own writes.
+ */
+export async function highestTireSetReference(
+  organizationId: string,
+  client: Prisma.TransactionClient | typeof db = db
+): Promise<number> {
+  const rows = await client.$queryRaw<{ max: bigint | string | null }[]>`
+    SELECT MAX(substring("reference" from '([0-9]{1,18})$')::bigint) AS max
+    FROM "tire_sets"
+    WHERE "organizationId" = ${organizationId}
+      AND "reference" ~ '[0-9]$'
   `
   return toCount(rows[0]?.max)
 }

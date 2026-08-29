@@ -16,6 +16,7 @@ import {
 import type { MeasurementInput } from '../Schema/tireHotelSchema'
 import { requireTireHotel } from '../Lib/tireHotelSettings'
 import { auditDetails } from '@/lib/audit'
+import { highestTireSetReference } from '@/lib/document-numbers'
 
 const READ = [{ action: PermissionAction.READ, subject: PermissionSubject.TIRE_HOTEL }]
 const CREATE = [{ action: PermissionAction.CREATE, subject: PermissionSubject.TIRE_HOTEL }]
@@ -31,19 +32,23 @@ function revalidateTireHotel() {
  * Sequential per-organization reference, so staff can say "set 142" instead
  * of reading out a cuid. Derived from the highest existing number rather than
  * a counter row, which keeps it correct after imports and deletions.
+ *
+ * It used to read the most recently *created* set, which is not the same thing
+ * and broke the case the sentence above promises. The backup restore writes
+ * each set with its original reference in whatever order the archive lists
+ * them, so after a restore the newest row is not the highest-referenced one,
+ * the next check-in picks a reference already taken, and the unique index on
+ * (organizationId, reference) refuses it.
+ *
+ * Still not atomic: two check-ins at the same moment read the same maximum and
+ * one loses on that index. The retry cannot live here, for the reason ADR-011
+ * gives -- a constraint violation aborts the surrounding transaction.
  */
 async function nextReference(
   tx: Prisma.TransactionClient,
   organizationId: string
 ): Promise<string> {
-  const latest = await tx.tireSet.findFirst({
-    where: { organizationId, reference: { not: null } },
-    orderBy: { createdAt: 'desc' },
-    select: { reference: true },
-  })
-  const parsed = Number(latest?.reference)
-  const next = Number.isFinite(parsed) && parsed > 0 ? parsed + 1 : 1
-  return String(next)
+  return String((await highestTireSetReference(organizationId, tx)) + 1)
 }
 
 function measurementRows(measurements: MeasurementInput[] | undefined, userId: string) {

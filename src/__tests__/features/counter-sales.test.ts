@@ -32,6 +32,9 @@ vi.mock('@/lib/db', () => ({
     technician: { findFirst: vi.fn() },
     serviceRecord: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn() },
     $transaction: vi.fn(),
+    // The invoice counter asks Postgres for the highest number issued;
+    // an empty result means this organisation has issued none.
+    $queryRaw: vi.fn(async () => [{ max: null }]),
   },
 }))
 

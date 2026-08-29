@@ -189,6 +189,34 @@ entered payments have no external id and there will be many of them, and
 `CONCURRENTLY` so it does not lock the table -- which is also why it cannot be a
 Prisma migration.
 
+### 2.7a Invoice numbers: unique index not yet applied
+
+`createDraftRecord` issues a number by reading the highest one already used and
+adding one, then inserting. Nothing sits between the read and the write, so two
+work orders created at the same moment -- or one person and the work board,
+which creates a draft when a job is dropped into a bay -- are issued the same
+number. Two invoices bearing one number breaks reconciliation against an
+accounting system, and a sales invoice number is required to be unique within
+the issuing entity in most jurisdictions.
+
+Two halves, one of them shipped:
+
+- **Shipped.** The counter now takes the maximum over the trailing digits of
+  every invoice number in the organisation, rather than the trailing digits of
+  the most recently *created* record. Those are different: `invoiceNumber` is
+  editable, so a workshop correcting one invoice upward used to send the
+  counter walking back over numbers it had already issued. `createDraftRecord`
+  also catches `P2002` and takes the next number.
+- **Not shipped.** `prisma/manual/invoice-number-unique.sql` -- the partial
+  unique index on `(organizationId, invoiceNumber)` that makes the retry
+  reachable. Until it is applied the retry branch is dead code and duplicates
+  under concurrency remain possible.
+
+Run the detection query in that file first. Duplicates it finds are historical
+and are a bookkeeping question, not a scripting one: deciding which of two
+invoices bearing the same number keeps it has an audit trail attached. Do not
+renumber automatically.
+
 ### 2.8 Tenant columns: backfill before RLS
 
 Nine tables still allow `organizationId` to be NULL -- customers, vehicles,

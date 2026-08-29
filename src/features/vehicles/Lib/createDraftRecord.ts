@@ -1,4 +1,8 @@
 import { db } from '@/lib/db'
+import { highestInvoiceNumber, nextInvoiceNumber } from './invoiceNumber'
+
+/** Enough retries to step past a burst of concurrent drafts, not a spin. */
+const MAX_NUMBER_ATTEMPTS = 5
 
 /**
  * Shared draft-record creation for both work orders (with a vehicle) and
@@ -95,20 +99,8 @@ export async function createDraftRecord(
     .replace('{month}', String(now.getMonth() + 1).padStart(2, '0'))
 
   const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
-  const lastRecord = await db.serviceRecord.findFirst({
-    where: { organizationId },
-    orderBy: { createdAt: 'desc' },
-    select: { invoiceNumber: true },
-  })
-  let nextNum = startNumber || 1001
-  if (lastRecord?.invoiceNumber) {
-    const match = lastRecord.invoiceNumber.match(/(\d+)$/)
-    if (match) {
-      const lastNum = parseInt(match[1], 10) + 1
-      nextNum = Math.max(nextNum, lastNum)
-    }
-  }
-  const invoiceNumber = `${prefix}${nextNum}`
+  const highest = await highestInvoiceNumber(organizationId)
+  const nextNum = nextInvoiceNumber(highest, startNumber)
 
   if (startNumber && nextNum === startNumber) {
     await db.appSetting.updateMany({
@@ -140,25 +132,41 @@ export async function createDraftRecord(
     defaultStart.getDate()
   )
 
-  return db.serviceRecord.create({
-    data: {
-      organizationId,
-      title: opts.title,
-      type: 'maintenance',
-      status: 'pending',
-      vehicleId: opts.vehicleId,
-      customerId: opts.customerId,
-      shopName,
-      techName,
-      technicianId: resolvedTechId || undefined,
-      workBayId: opts.workBayId || undefined,
-      invoiceNumber,
-      taxRate: defaultTaxRate,
-      taxInclusive,
-      serviceDate,
-      invoiceDate: serviceDate,
-      startDateTime: defaultStart,
-      endDateTime: opts.endDateTime ?? new Date(defaultStart.getTime() + 3600000),
-    },
-  })
+  // Two drafts started at the same moment read the same maximum and would be
+  // issued the same number. Once the unique index in
+  // prisma/manual/invoice-number-unique.sql is applied, the loser gets P2002
+  // here and takes the next number instead of failing at the user; until then
+  // the retry never fires and nothing stops the duplicate.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await createWithNumber(`${prefix}${nextNum + attempt}`)
+    } catch (err: unknown) {
+      const conflict = err && typeof err === 'object' && (err as { code?: string }).code === 'P2002'
+      if (!conflict || attempt >= MAX_NUMBER_ATTEMPTS) throw err
+    }
+  }
+
+  function createWithNumber(invoiceNumber: string) {
+    return db.serviceRecord.create({
+      data: {
+        organizationId,
+        title: opts.title,
+        type: 'maintenance',
+        status: 'pending',
+        vehicleId: opts.vehicleId,
+        customerId: opts.customerId,
+        shopName,
+        techName,
+        technicianId: resolvedTechId || undefined,
+        workBayId: opts.workBayId || undefined,
+        invoiceNumber,
+        taxRate: defaultTaxRate,
+        taxInclusive,
+        serviceDate,
+        invoiceDate: serviceDate,
+        startDateTime: defaultStart,
+        endDateTime: opts.endDateTime ?? new Date(defaultStart.getTime() + 3600000),
+      },
+    })
+  }
 }

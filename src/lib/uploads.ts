@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto'
+import { getStorage, storageUrl } from '@/lib/storage'
+
 /**
  * Upload validation and hardened serving for user-supplied files.
  *
@@ -252,4 +255,50 @@ export function fileResponseHeaders(
  */
 export function sanitizeFilename(filename: string): string {
   return filename.replace(/[^\w.\-]/g, '_').slice(0, 128) || 'file'
+}
+
+export type ReceivedUpload =
+  | { ok: true; url: string; file: File; extension: string; mime: string }
+  | { ok: false; error: string; status: number }
+
+/**
+ * Take a file off a multipart request, check it, and store it.
+ *
+ * The three simple upload routes -- vehicle images, inventory images, quote
+ * files -- ran character-identical copies of this, differing only in the
+ * category, the allowed extensions and the size limit. Two of them were byte
+ * for byte the same but for a single word. That is the extension allowlist and
+ * the magic-byte check, which is what closed the stored-XSS chain: tighten it
+ * in one route and the others keep accepting what it used to.
+ *
+ * The size check runs before the bytes are read. `arrayBuffer()` costs a second
+ * full copy of the body, and a file already over the limit should not be paid
+ * for twice.
+ *
+ * Authentication stays in the route, where the 401 is visible.
+ */
+export async function receiveUpload(
+  request: Request,
+  options: UploadPolicy & { organizationId: string; category: string }
+): Promise<ReceivedUpload> {
+  const formData = await request.formData()
+  const file = formData.get('file') as File | null
+  if (!file) return { ok: false, error: 'No file provided', status: 400 }
+
+  const oversized = checkUploadSize(file, options.maxBytes)
+  if (oversized) return { ok: false, error: oversized.error, status: oversized.status }
+
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const check = validateUpload(file, bytes, { allow: options.allow, maxBytes: options.maxBytes })
+  if (!check.ok) return { ok: false, error: check.error, status: check.status }
+
+  const key = {
+    organizationId: options.organizationId,
+    category: options.category,
+    // Generated, never taken from the uploaded filename.
+    filename: `${randomUUID()}.${check.extension}`,
+  }
+  await getStorage().put(key, bytes)
+
+  return { ok: true, url: storageUrl(key), file, extension: check.extension, mime: check.mime }
 }

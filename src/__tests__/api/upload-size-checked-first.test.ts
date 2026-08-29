@@ -34,14 +34,71 @@ function uploadRoutes(): { name: string; source: string }[] {
   return routes
 }
 
+/**
+ * Three routes now delegate the whole pipeline to `receiveUpload`, so the
+ * ordering lives there for them. The rule is therefore: every upload route
+ * either delegates, or does the ordering itself. A route that does neither is
+ * reading the body before it knows how big it is.
+ */
+const UPLOADS_LIB = readFileSync(join(process.cwd(), 'src/lib/uploads.ts'), 'utf8')
+
+/**
+ * Only the body of `receiveUpload`, not the whole module.
+ *
+ * The first version of this searched the file and passed while the statements
+ * inside the function were in the wrong order -- `checkUploadSize` is *defined*
+ * near the top of the same file, so `indexOf` found the declaration and
+ * compared that against the read. Caught by planting the reordering; the gate
+ * has to look at the function it is talking about.
+ */
+const SHARED_PIPELINE = (() => {
+  const start = UPLOADS_LIB.indexOf('export async function receiveUpload(')
+  return start === -1 ? '' : UPLOADS_LIB.slice(start)
+})()
+
+describe('the shared upload pipeline checks size before reading the body', () => {
+  it('exists, and is what the delegating routes rely on', () => {
+    expect(SHARED_PIPELINE, 'receiveUpload not found in lib/uploads.ts').not.toBe('')
+  })
+
+  it('checks the size before it reads the bytes', () => {
+    const guard = SHARED_PIPELINE.indexOf('checkUploadSize(')
+    const read = SHARED_PIPELINE.indexOf('await file.arrayBuffer()')
+    expect(guard).toBeGreaterThan(-1)
+    expect(read).toBeGreaterThan(-1)
+    expect(guard, 'receiveUpload reads the file before checking its size').toBeLessThan(read)
+  })
+
+  it('checks the same limit it enforces', () => {
+    // One `maxBytes` reaches both the guard and validateUpload, so a route
+    // cannot set them apart. Pinned so that stays true.
+    expect(SHARED_PIPELINE).toContain('checkUploadSize(file, options.maxBytes)')
+    expect(SHARED_PIPELINE).toContain('maxBytes: options.maxBytes')
+  })
+})
+
 describe('upload routes check size before reading the body', () => {
-  const routes = uploadRoutes().filter((r) => r.source.includes('arrayBuffer()'))
+  const allRoutes = uploadRoutes()
+  const routes = allRoutes.filter((r) => r.source.includes('arrayBuffer()'))
 
   it('found the routes to check', () => {
     // Guards the sweep itself: a rename that silently matched nothing would
     // otherwise make every assertion below pass vacuously.
-    expect(routes.length).toBeGreaterThanOrEqual(7)
+    expect(allRoutes.length).toBeGreaterThanOrEqual(7)
+    expect(routes.length).toBeGreaterThanOrEqual(4)
   })
+
+  it.each(allRoutes.map((r) => [r.name, r.source]))(
+    '%s either delegates or guards its own read',
+    (name, source) => {
+      const delegates = source.includes('receiveUpload(')
+      const guards = source.includes('checkUploadSize(')
+      expect(
+        delegates || guards,
+        `${name} neither delegates to receiveUpload nor calls checkUploadSize`
+      ).toBe(true)
+    }
+  )
 
   it.each(routes.map((r) => [r.name, r.source]))('%s', (name, source) => {
     const guard = source.indexOf('checkUploadSize(')

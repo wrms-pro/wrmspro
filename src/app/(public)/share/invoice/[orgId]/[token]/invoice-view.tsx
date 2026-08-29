@@ -15,8 +15,8 @@ import {
 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { formatCurrency, formatDate as fmtDate, DEFAULT_DATE_FORMAT } from '@/lib/format'
-import { calculateDiscountAmountExact, calculateStoredTotalsExact, netLineTotal } from '@/lib/tax'
-import { Money } from '@/lib/money'
+import { netLineTotal } from '@/lib/tax'
+import { calculateInvoiceAmounts } from '@/features/invoices/Lib/invoiceAmounts'
 import { formatQuantity } from '@/lib/format-quantity'
 import { sanitizeHtml } from '@/lib/sanitize-html'
 import { useLocale, useTranslations } from 'next-intl'
@@ -296,58 +296,48 @@ export function InvoiceView({
   const vehicleName = record.vehicle
     ? `${record.vehicle.year} ${record.vehicle.make} ${record.vehicle.model}`
     : ''
-  // Mirrors the checkout route exactly, so the balance the customer is shown
-  // is the balance the payment endpoint will accept.
-  const partsSubtotalStored = Money.sum(record.partItems.map((p) => Money.fromNumber(p.total)))
-    .round(2)
-    .toNumber()
-  const laborSubtotalStored = Money.sum(record.laborItems.map((l) => Money.fromNumber(l.total)))
-    .round(2)
-    .toNumber()
-  const computedSubtotalMoney = Money.sum([
-    ...record.partItems.map((p) => Money.fromNumber(p.total)),
-    ...record.laborItems.map((l) => Money.fromNumber(l.total)),
-  ])
-  const computedSubtotalStored = computedSubtotalMoney.round(2).toNumber()
-  const computedDiscountMoney = calculateDiscountAmountExact({
-    subtotal: computedSubtotalMoney,
-    discountType: record.discountType,
-    discountValue: Money.fromNumber(record.discountValue),
-  })
-  const computedDiscountStored = computedDiscountMoney.round(2).toNumber()
+  // One calculation, shared with the checkout route, so the balance the
+  // customer is shown is the balance the payment endpoint will accept.
+  const amounts = calculateInvoiceAmounts(record)
   const recordTaxInclusive = record.taxInclusive ?? false
-  const computedTotals = calculateStoredTotalsExact({
-    subtotal: computedSubtotalMoney,
-    discountAmount: computedDiscountMoney,
-    taxRate: record.taxRate,
-    taxInclusive: recordTaxInclusive,
-  })
-  const computedTax = computedTotals.taxAmount.toNumber()
-  const computedTotal = computedTotals.totalAmount.toNumber()
+  const computedTax = amounts.taxAmount.toNumber()
+  const computedTotal = amounts.computedTotal.toNumber()
 
   // Universal display: net per-line/category in both modes (no-op for exclusive,
   // back-calculates for inclusive). The customer-facing total stays the same.
-  const partsSubtotal = netLineTotal(partsSubtotalStored, record.taxRate, recordTaxInclusive)
-  const laborSubtotal = netLineTotal(laborSubtotalStored, record.taxRate, recordTaxInclusive)
-  const computedSubtotal = netLineTotal(computedSubtotalStored, record.taxRate, recordTaxInclusive)
-  const computedDiscount = netLineTotal(computedDiscountStored, record.taxRate, recordTaxInclusive)
+  const partsSubtotal = netLineTotal(
+    amounts.partsSubtotal.toNumber(),
+    record.taxRate,
+    recordTaxInclusive
+  )
+  const laborSubtotal = netLineTotal(
+    amounts.laborSubtotal.toNumber(),
+    record.taxRate,
+    recordTaxInclusive
+  )
+  const computedSubtotal = netLineTotal(
+    amounts.storedSubtotal.toNumber(),
+    record.taxRate,
+    recordTaxInclusive
+  )
+  const computedDiscount = netLineTotal(
+    amounts.storedDiscountAmount.toNumber(),
+    record.taxRate,
+    recordTaxInclusive
+  )
   const displayDiscountAmount = netLineTotal(
     record.discountAmount,
     record.taxRate,
     recordTaxInclusive
   )
-  const displayTotal =
-    record.totalAmount > 0 ? record.totalAmount : computedTotal > 0 ? computedTotal : record.cost
+  const displayTotal = amounts.displayTotal.toNumber()
   const invoiceNum = record.invoiceNumber || `INV-${record.id.slice(-8).toUpperCase()}`
   const df = dateFormat || DEFAULT_DATE_FORMAT
   const tz = timezone || undefined
   const effectiveInvoiceDate = record.invoiceDate ?? record.startDateTime ?? record.serviceDate
   const serviceDate = fmtDate(effectiveInvoiceDate, df, tz)
-  const paidFromPayments = Money.sum(record.payments.map((p) => Money.fromNumber(p.amount)))
-    .round(2)
-    .toNumber()
-  const totalPaid = record.manuallyPaid ? displayTotal : paidFromPayments
-  const balanceDue = Money.fromNumber(displayTotal).subtract(Money.fromNumber(totalPaid)).toNumber()
+  const totalPaid = amounts.totalPaid.toNumber()
+  const balanceDue = amounts.balanceDue.toNumber()
   const shopName = workshop.name || record.shopName || 'Torqvoice'
 
   // Layout config overrides for header field visibility & ordering

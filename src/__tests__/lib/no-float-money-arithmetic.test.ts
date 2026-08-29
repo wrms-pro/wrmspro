@@ -20,6 +20,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { withoutComments } from '../helpers/strip-comments'
 
 const SRC = join(process.cwd(), 'src')
 
@@ -29,9 +30,23 @@ const MONEY_FIELD =
   'discountValue|totalCost|totalRevenue|pricePerGallon|purchasePrice|amount|price|' +
   'cost|rate|total|balance|paid|due|markupPercent|taxRate)'
 
+/**
+ * `[\w\]]+` rather than `\w+` before the dot, so an indexed access counts.
+ * `monthly[month].revenue - x` is the same defect as `record.revenue - x`, and
+ * `\b\w+\.` cannot see it: the character before the dot is a bracket.
+ *
+ * The third pattern is compound assignment, which the first two cannot express
+ * -- `+=` is an operator followed by `=`, not by an operand. That blind spot is
+ * how `totalCollected += paid` sat in the revenue report for a release while
+ * this gate reported the file clean.
+ *
+ * Verified as a superset before landing: over the whole tree the broadened set
+ * matches every line the narrow one did, and nothing further today.
+ */
 const PATTERNS = [
-  new RegExp(String.raw`\b\w+\.${MONEY_FIELD}\s*[-+*/]\s*\w`, 'i'),
-  new RegExp(String.raw`\b\w+\s*[-+*/]\s*\w+\.${MONEY_FIELD}\b`, 'i'),
+  new RegExp(String.raw`[\w\]]+\.${MONEY_FIELD}\s*[-+*/]\s*\w`, 'i'),
+  new RegExp(String.raw`\b\w+\s*[-+*/]\s*[\w\]]+\.${MONEY_FIELD}\b`, 'i'),
+  new RegExp(String.raw`[-+*]=\s*[^;\n]*[\w\]]+\.${MONEY_FIELD}\b`, 'i'),
 ]
 
 /**
@@ -85,11 +100,14 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
 function offenders(): string[] {
   const found = new Set<string>()
   for (const file of sourceFiles(SRC)) {
-    for (const raw of readFileSync(file, 'utf8').split('\n')) {
-      // Comments are stripped: the note explaining a fix names the expression it
-      // replaced, and matching prose is how this gate would lie in both
-      // directions.
-      const line = raw.replace(/\/\/.*/, ' ').replace(/\/\*.*?\*\//g, ' ')
+    // Stripped whole-file rather than line by line: the note explaining a fix
+    // names the expression it replaced, and matching prose is how this gate
+    // would lie in both directions. Line-by-line also truncated any line
+    // holding a URL at its `//`, hiding whatever came after.
+    const contents = readFileSync(file, 'utf8')
+    const original = contents.split('\n')
+    for (const [index, line] of withoutComments(contents).split('\n').entries()) {
+      const raw = original[index] ?? line
       if (/Money\.|\.add\(|\.subtract\(|\.multiply\(|\.divide\(/.test(line)) continue
       if (PATTERNS.some((pattern) => pattern.test(line))) found.add(raw.trim())
     }

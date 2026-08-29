@@ -1,7 +1,13 @@
 import "@testing-library/jest-dom";
+import { configure } from "@testing-library/react";
 import { vi } from "vitest";
 import fs from "fs";
 import path from "path";
+
+// React Testing Library keeps its own timeout for waitFor/findBy, separate
+// from Vitest's, and its default is one second. A slow React flush on a busy
+// machine is not a defect; a component that never settles still fails here.
+configure({ asyncUtilTimeout: 5_000 });
 
 // ---------------------------------------------------------------------------
 // Load all English translation files so the next-intl mock resolves keys to

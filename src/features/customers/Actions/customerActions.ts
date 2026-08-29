@@ -10,6 +10,9 @@ import { getFeatures, FeatureGatedError } from '@/lib/features'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
 import { nextCustomerNumber } from '@/features/customers/Lib/customerNumber'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'customers' })
 
 export async function getCustomer(customerId: string) {
   return withAuth(
@@ -389,17 +392,53 @@ export async function createWorkOrderFromRequest(requestId: string) {
         include: { vehicle: { select: { id: true } } },
       })
       if (!request) throw new Error('Service request not found')
-      if (request.status === 'converted')
+
+      // Claim the request before building anything from it. Testing the status
+      // and then setting it are two statements, and two people converting the
+      // same request -- or one person double-clicking -- both passed the test
+      // and both got a work order, each consuming an invoice number. Moving the
+      // condition into the WHERE clause lets Postgres pick one winner.
+      //
+      // Deliberately not a transaction around the whole thing: creating the
+      // draft retries on a duplicate invoice number, and a constraint violation
+      // inside a transaction aborts it, so the retry could not work there.
+      const claimed = await db.serviceRequest.updateMany({
+        where: { id: requestId, organizationId, status: { not: 'converted' } },
+        data: { status: 'converted' },
+      })
+      if (claimed.count === 0) {
         throw new Error('Work order already created for this request')
+      }
 
       const vehicleId = request.vehicleId
       const serviceDate = request.preferredDate ?? undefined
 
-      const result = await createDraftServiceRecord(vehicleId, serviceDate)
-      if (!result.success || !result.data) {
-        throw new Error(result.error ?? 'Failed to create work order')
+      let record: { id: string }
+      try {
+        const result = await createDraftServiceRecord(vehicleId, serviceDate)
+        if (!result.success || !result.data) {
+          throw new Error(result.error ?? 'Failed to create work order')
+        }
+        record = result.data
+      } catch (err) {
+        // Give the request back, so a transient failure does not leave it
+        // marked converted with nothing to show for it. Best effort: if this
+        // fails too the request needs a human, which is still better than two
+        // work orders and two invoices.
+        await db.serviceRequest
+          .updateMany({
+            where: { id: requestId, organizationId },
+            data: { status: request.status },
+          })
+          .catch((revertError) => {
+            log.error('Could not release a service request after a failed conversion', {
+              requestId,
+              organizationId,
+              err: revertError,
+            })
+          })
+        throw err
       }
-      const record = result.data
 
       const truncatedTitle =
         request.description.length > 60
@@ -414,13 +453,12 @@ export async function createWorkOrderFromRequest(requestId: string) {
         },
       })
 
+      // The status is already set by the claim above; this records which
+      // work order the request became.
       const existingNotes = request.adminNotes ? `${request.adminNotes}\n` : ''
       await db.serviceRequest.update({
         where: { id: requestId },
-        data: {
-          status: 'converted',
-          adminNotes: `${existingNotes}Work Order: ${record.id}`,
-        },
+        data: { adminNotes: `${existingNotes}Work Order: ${record.id}` },
       })
 
       revalidatePath('/customers')

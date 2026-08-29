@@ -282,6 +282,30 @@ did and what the preview promises. Practical effect on deploy:
 If any customer would object to their org number appearing, set the toggle to
 `false` for them before deploying rather than after.
 
+### 2.10b Report figures may move by a few cents, and the emailed copy gains units
+
+Every report query existed twice: once as a server action for the screen, once
+again in the cron, which has no session and could not call the action. The two
+had drifted, in both directions.
+
+What changes on deploy:
+
+- **Revenue.** `totalCollected`, `outstanding`, `totalPartsCost` and `netProfit`
+  were accumulated with `+=` on screen and summed exactly in the cron. The
+  screen now matches the emailed PDF. Expect movements of cents on long periods.
+- **Parts usage.** `totalPartsNetProfit` was a float subtraction on screen and
+  exact in the cron; `totalPartsCost` rounded at different points in each, so
+  the summary could disagree with the table above it. Now rounded per line, so
+  the total is the sum of its own rows.
+- **Inventory.** The emailed low-stock table did not select `unit` and so
+  arrived without units. It now matches the screen.
+- **Customers, job analytics, past due, vehicle history.** Both copies
+  accumulated with `+=`; both are now exact. Same direction of change, cents.
+
+None of this touches stored data — these are read-only aggregates recomputed on
+every run. A workshop comparing an old emailed PDF against a new one will see
+small differences, and the new figure is the correct one.
+
 ### 2.10 Input validation: sound, with one bound worth knowing about
 
 Every one of the 88 server actions that accepts `unknown` validates it. 84 use

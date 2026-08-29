@@ -413,15 +413,39 @@ export async function createServiceRecord(input: unknown) {
         if (partItems && partItems.length > 0) {
           // Enrich parts with unitCost from inventory (stock movement is handled
           // by reconcileInventoryForParts below).
+          //
+          // One query for all of them, not one per line. This used to call
+          // findFirst inside the loop, so a job with twenty inventory-linked
+          // parts cost twenty round trips inside the transaction -- unnoticeable
+          // on a demo database, and worse every day a workshop uses the product.
+          //
+          // Still scoped by organizationId: a part id from another workshop
+          // must not resolve, and dropping that in the rewrite would turn a
+          // performance fix into a tenancy leak.
+          const linkedIds = [
+            ...new Set(partItems.map((p) => p.inventoryPartId).filter((id): id is string => !!id)),
+          ]
+          const costByPartId = new Map(
+            linkedIds.length > 0
+              ? (
+                  await tx.inventoryPart.findMany({
+                    where: { id: { in: linkedIds }, organizationId },
+                    select: { id: true, unitCost: true },
+                  })
+                ).map((row) => [row.id, row.unitCost])
+              : []
+          )
+
           const enrichedParts = []
           for (const p of partItems) {
             let resolvedUnitCost = p.unitCost ?? 0
             if (p.inventoryPartId) {
-              const invPart = await tx.inventoryPart.findFirst({
-                where: { id: p.inventoryPartId, organizationId },
-              })
-              if (invPart) {
-                resolvedUnitCost = invPart.unitCost ?? resolvedUnitCost
+              // Absent means the id did not belong to this workshop, or the
+              // part is gone. Either way the caller's own cost stands, which is
+              // what the per-row lookup did.
+              const known = costByPartId.get(p.inventoryPartId)
+              if (known !== undefined && known !== null) {
+                resolvedUnitCost = known
               }
             }
             enrichedParts.push({

@@ -133,7 +133,7 @@ describe('createServiceRecord — invoice number', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -164,7 +164,7 @@ describe('createServiceRecord — invoice number', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -193,7 +193,7 @@ describe('createServiceRecord — invoice number', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -222,7 +222,7 @@ describe('createServiceRecord — invoice number', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -255,7 +255,7 @@ describe('createServiceRecord — parts and inventory', () => {
         servicePart: { createMany: mockPartCreateMany },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -290,6 +290,11 @@ describe('createServiceRecord — parts and inventory', () => {
     const mockInvFind = vi
       .fn()
       .mockResolvedValue({ id: 'inv-1', quantity: 10, organizationId: ORG })
+    // Costs are now enriched with one findMany for all linked parts rather than
+    // a findFirst per line; this test is about the stock deduction either way.
+    const mockInvFindMany = vi
+      .fn()
+      .mockResolvedValue([{ id: 'inv-1', unitCost: 0 }])
     // Stock moves via an atomic `UPDATE ... RETURNING`; params arrive as
     // (strings, decrement, inventoryPartId, organizationId).
     const mockQueryRaw = vi.fn().mockResolvedValue([{ quantity: 9 }])
@@ -300,7 +305,7 @@ describe('createServiceRecord — parts and inventory', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: mockInvFind },
+        inventoryPart: { findFirst: mockInvFind, findMany: mockInvFindMany },
         stockMovement: { createMany: mockMovementCreateMany },
         $queryRaw: mockQueryRaw,
       }))
@@ -346,6 +351,7 @@ describe('createServiceRecord — parts and inventory', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-neg' })
     const mockInvFind = vi.fn().mockResolvedValue({ id: 'inv-2', quantity: 1, organizationId: ORG })
+    const mockInvFindMany = vi.fn().mockResolvedValue([{ id: 'inv-2', unitCost: 0 }])
     // 1 on hand, 5 consumed -> the DB returns the resulting negative balance.
     const mockQueryRaw = vi.fn().mockResolvedValue([{ quantity: -4 }])
     const mockMovementCreateMany = vi.fn().mockResolvedValue({ count: 1 })
@@ -355,7 +361,7 @@ describe('createServiceRecord — parts and inventory', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: mockInvFind },
+        inventoryPart: { findFirst: mockInvFind, findMany: mockInvFindMany },
         stockMovement: { createMany: mockMovementCreateMany },
         $queryRaw: mockQueryRaw,
       }))
@@ -401,7 +407,7 @@ describe('createServiceRecord — vehicle mileage', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -429,7 +435,7 @@ describe('createServiceRecord — vehicle mileage', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -465,7 +471,7 @@ describe('createServiceRecord — labor items', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: mockLaborCreateMany },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -697,7 +703,7 @@ describe('createServiceRecord — tax injection', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -728,7 +734,7 @@ describe('createServiceRecord — tax injection', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 
@@ -757,7 +763,7 @@ describe('createServiceRecord — tax injection', () => {
         servicePart: { createMany: vi.fn() },
         serviceLabor: { createMany: vi.fn() },
         serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), update: vi.fn() },
+        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
       }))
     )
 

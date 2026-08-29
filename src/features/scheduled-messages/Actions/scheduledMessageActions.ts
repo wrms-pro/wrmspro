@@ -166,6 +166,23 @@ export async function updateScheduledMessage(input: unknown) {
       });
       if (!existing) throw new Error("Scheduled message not found");
 
+      // createScheduledMessage makes both of these checks; this path did not,
+      // so a message could be repointed at another organisation's customer.
+      if (data.customerId) {
+        const customer = await db.customer.findFirst({
+          where: { id: data.customerId, organizationId },
+          select: { id: true },
+        });
+        if (!customer) throw new Error("Customer not found");
+      }
+      if (data.vehicleId) {
+        const vehicle = await db.vehicle.findFirst({
+          where: { id: data.vehicleId, organizationId },
+          select: { id: true },
+        });
+        if (!vehicle) throw new Error("Vehicle not found");
+      }
+
       const message = await db.scheduledMessage.update({
         where: { id: data.id },
         data: {

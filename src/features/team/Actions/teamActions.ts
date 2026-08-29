@@ -149,6 +149,17 @@ export async function inviteMember(input: unknown) {
       throw new Error("This user is already a member");
     }
 
+    // Same check assignRole and sendInvitation already make. A roleId is a
+    // permission set, and one belonging to another organisation has no meaning
+    // here beyond whatever access it happens to grant.
+    if (data.roleId) {
+      const role = await db.role.findFirst({
+        where: { id: data.roleId, organizationId },
+        select: { id: true },
+      });
+      if (!role) throw new Error("Role not found");
+    }
+
     await db.organizationMember.create({
       data: {
         userId: invitedUser.id,

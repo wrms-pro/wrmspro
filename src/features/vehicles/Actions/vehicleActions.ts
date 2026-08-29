@@ -9,6 +9,27 @@ import { revalidatePath } from 'next/cache'
 import { auditDetails } from "@/lib/audit";
 import { deleteStoredFile } from '@/lib/storage';
 
+
+/**
+ * A vehicle's customer has to belong to the same workshop.
+ *
+ * check:tenancy proves the vehicle query is scoped; it says nothing about the
+ * customerId written into the row. The invoice resolves its customer *through*
+ * the vehicle, so a vehicle pointed at another workshop's customer prints that
+ * customer's name and address on this workshop's paperwork.
+ */
+async function assertCustomerInOrg(
+  customerId: string | null | undefined,
+  organizationId: string
+): Promise<void> {
+  if (!customerId) return
+  const customer = await db.customer.findFirst({
+    where: { id: customerId, organizationId },
+    select: { id: true },
+  })
+  if (!customer) throw new Error('Customer not found')
+}
+
 export async function getVehicles() {
   return withAuth(
     async ({ organizationId }) => {
@@ -173,6 +194,8 @@ export async function createVehicle(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
       const data = createVehicleSchema.parse(input)
+      await assertCustomerInOrg(data.customerId, organizationId)
+
       const vehicle = await db.vehicle.create({
         data: {
           ...data,
@@ -227,6 +250,8 @@ export async function updateVehicle(input: unknown) {
           }
         }
       }
+
+      await assertCustomerInOrg(data.customerId, organizationId)
 
       const updateResult = await db.vehicle.updateMany({
         where: { id, organizationId },

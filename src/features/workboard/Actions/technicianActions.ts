@@ -52,6 +52,18 @@ export async function createTechnician(input: unknown) {
         if (existing) return existing;
       }
 
+      // The technician list renders the linked user's name and email
+      // (see getTechnicians), so an arbitrary userId here shows one account's
+      // details inside another organisation. Membership is the check that
+      // makes the link meaningful.
+      if (data.userId) {
+        const member = await db.organizationMember.findFirst({
+          where: { userId: data.userId, organizationId },
+          select: { id: true },
+        });
+        if (!member) throw new Error("User is not a member of this organization");
+      }
+
       const maxOrder = await db.technician.aggregate({
         where: { organizationId },
         _max: { sortOrder: true },

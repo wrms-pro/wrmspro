@@ -252,6 +252,15 @@ export async function resolveFinding(input: unknown) {
       })
       if (!finding) throw new Error('Finding not found')
 
+      // The finding is scoped above; the work order it points at is not.
+      if (data.resolvedServiceRecordId) {
+        const record = await db.serviceRecord.findFirst({
+          where: { id: data.resolvedServiceRecordId, organizationId },
+          select: { id: true },
+        })
+        if (!record) throw new Error('Service record not found')
+      }
+
       const updated = await db.vehicleFinding.update({
         where: { id: data.id },
         data: {

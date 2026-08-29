@@ -21,6 +21,7 @@
 
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
+import { withoutComments } from './strip-comments.ts'
 
 const ROOT = process.cwd()
 const SRC = join(ROOT, 'src')
@@ -213,7 +214,13 @@ function main(): void {
   const scopeCounts: Record<string, number> = {}
 
   for (const file of sourceFiles(SRC)) {
-    const source = readFileSync(file, 'utf8')
+    // Comments stripped before anything is classified. classifyScope treats a
+    // nearby `organizationId` as proof the query is scoped, and a comment
+    // saying the word would satisfy that -- which for this gate is a false
+    // negative, the direction that matters. Nothing currently depends on a
+    // comment (measured: 161 enclosing checks, 0 comment-only), so this
+    // reclassifies nothing today.
+    const source = withoutComments(readFileSync(file, 'utf8'))
     const rel = relative(SRC, file).split(sep).join('/')
 
     for (const match of source.matchAll(callPattern)) {

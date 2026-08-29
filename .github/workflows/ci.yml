@@ -165,6 +165,38 @@ jobs:
             -f prisma/manual/payment-external-id-unique.sql
           echo "partial unique index created"
 
+      - name: No invoice number is issued twice
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
+            SELECT \"organizationId\", \"invoiceNumber\", COUNT(*)
+            FROM service_records WHERE \"invoiceNumber\" IS NOT NULL
+            GROUP BY \"organizationId\", \"invoiceNumber\" HAVING COUNT(*) > 1;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -f prisma/manual/invoice-number-unique.sql
+          echo "invoice number index created"
+
+      # The index only forbids a duplicate; it does not show the counter avoids
+      # one. Five concurrent inserts of the same number must leave exactly one
+      # row, which is what the retry in createDraftRecord relies on.
+      - name: The invoice number index actually holds under concurrency
+        run: |
+          ORG=$(psql "$DATABASE_URL" -At -c 'SELECT id FROM organizations LIMIT 1;')
+          NUM="CI-$(date +%s)"
+          for i in 1 2 3 4 5; do
+            psql "$DATABASE_URL" -q -c "
+              INSERT INTO service_records
+                (id, \"organizationId\", title, type, status, \"invoiceNumber\",
+                 \"serviceDate\", \"createdAt\", \"updatedAt\")
+              VALUES (gen_random_uuid()::text, '$ORG', 'race', 'maintenance', 'pending',
+                      '$NUM', NOW(), NOW(), NOW());" || true &
+          done
+          wait
+          WON=$(psql "$DATABASE_URL" -At -c "
+            SELECT COUNT(*) FROM service_records
+            WHERE \"organizationId\" = '$ORG' AND \"invoiceNumber\" = '$NUM';")
+          echo "rows that got the contested number: $WON"
+          test "$WON" = "1" || { echo "the unique index did not hold"; exit 1; }
+
       # Counted BEFORE the conversion as well as after, so a failure says which
       # of the two things went wrong. A count that is already non-zero means the
       # seed writes totals that disagree with their own components -- a problem

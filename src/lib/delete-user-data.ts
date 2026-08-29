@@ -147,11 +147,23 @@ async function reassignOrgData(organizationId: string, userId: string) {
  *  - If last member: delete the entire org and its data
  *  - If not last member: reassign data to another member
  */
-export async function deleteUserOrganizations(userId: string) {
+export type OrganizationCleanup = {
+  /** Organisations destroyed because this user was the last member. */
+  deleted: string[]
+  /** Organisations that survive, with this user's data handed to someone else. */
+  reassigned: string[]
+}
+
+export async function deleteUserOrganizations(userId: string): Promise<OrganizationCleanup> {
   const memberships = await db.organizationMember.findMany({
     where: { userId },
     select: { organizationId: true },
   })
+
+  // Returned rather than discarded: deleting an account can destroy an entire
+  // organisation, and "which ones" is the only part of that worth keeping once
+  // the rows are gone.
+  const cleanup: OrganizationCleanup = { deleted: [], reassigned: [] }
 
   for (const { organizationId } of memberships) {
     const memberCount = await db.organizationMember.count({
@@ -160,8 +172,12 @@ export async function deleteUserOrganizations(userId: string) {
 
     if (memberCount <= 1) {
       await deleteOrganizationWithData(organizationId, userId)
+      cleanup.deleted.push(organizationId)
     } else {
       await reassignOrgData(organizationId, userId)
+      cleanup.reassigned.push(organizationId)
     }
   }
+
+  return cleanup
 }

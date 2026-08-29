@@ -22,7 +22,7 @@ export async function deleteUser(input: { userId: string }) {
     })
 
     // Handle all org cleanup (delete empty orgs, reassign data in shared orgs)
-    await deleteUserOrganizations(userId)
+    const cleanup = await deleteUserOrganizations(userId)
 
     // Delete the user — cascades sessions, accounts, 2FA
     await db.user.delete({ where: { id: userId } })
@@ -34,14 +34,19 @@ export async function deleteUser(input: { userId: string }) {
       })
     }
 
-    return { deleted: true, userId, email: user?.email ?? null }
+    return { deleted: true, userId, email: user?.email ?? null, cleanup }
   }, {
     audit: ({ result }) => ({
       action: 'admin.user.delete',
       entity: 'User',
       entityId: result.userId,
       message: `Deleted user account ${result.email ?? result.userId}`,
-      metadata: { userId: result.userId, email: result.email },
+      metadata: {
+        userId: result.userId,
+        email: result.email,
+        organizationsDeleted: result.cleanup.deleted,
+        organizationsReassigned: result.cleanup.reassigned,
+      },
     }),
   })
 }

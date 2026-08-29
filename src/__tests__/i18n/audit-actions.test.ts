@@ -71,6 +71,7 @@ const PLATFORM_ONLY = new Set([
   "admin.superAdmin.grant",
   "admin.superAdmin.revoke",
   "admin.systemSettings.update",
+  "account.delete",
 ]);
 
 const ACTIONS = emittedActions().filter((a) => !PLATFORM_ONLY.has(a));
@@ -92,20 +93,37 @@ describe("audit action labels", () => {
     ).toEqual([]);
   });
 
-  it("no exempted action is written with an organisation", () => {
-    // The exemption rests on these never reaching a tenant's audit screen.
-    // withSuperAdmin is the only wrapper that logs without an organisation, so
-    // they have to come from there.
-    const superAdminSources = fs
-      .readdirSync(path.join(ROOT, "src/features/admin/Actions"))
-      .filter((f) => f.endsWith(".ts"))
-      .map((f) => fs.readFileSync(path.join(ROOT, "src/features/admin/Actions", f), "utf-8"))
-      .join(String.fromCharCode(10));
+  it("every exempted action is written without an organisation", () => {
+    // The exemption rests on these never reaching a tenant's audit screen, and
+    // that is true only while they are logged with no organisation. Two ways
+    // to do that: withSuperAdmin, which passes an empty one for every event,
+    // or an explicit logAudit that does the same. account.delete is the second
+    // kind -- it cannot use the wrapper's audit option, because the user it
+    // would attribute the entry to has just been deleted.
+    const sources: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== "node_modules" && entry.name !== "__tests__") walk(full);
+        } else if (/\.tsx?$/.test(entry.name)) {
+          sources.push(fs.readFileSync(full, "utf-8"));
+        }
+      }
+    };
+    walk(path.join(ROOT, "src"));
+
     for (const action of PLATFORM_ONLY) {
+      const writers = sources.filter((src) => src.includes(`"${action}"`) || src.includes(`'${action}'`));
+      expect(writers.length, `${action} is exempted but nothing emits it`).toBeGreaterThan(0);
+      const platformScoped = writers.some(
+        (src) => src.includes("withSuperAdmin") || src.includes("organizationId: ''")
+      );
       expect(
-        superAdminSources,
-        `${action} is exempted as platform-level but is not emitted from a super-admin action`
-      ).toContain(action);
+        platformScoped,
+        `${action} is exempted as platform-level, but nothing that emits it logs ` +
+          "without an organisation. It would reach a tenant's audit screen unlabelled."
+      ).toBe(true);
     }
   });
 

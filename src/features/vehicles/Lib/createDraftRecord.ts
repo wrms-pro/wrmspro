@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { highestInvoiceNumber, nextInvoiceNumber } from './invoiceNumber'
+import { highestInvoiceNumber, nextNumberAfter } from '@/lib/document-numbers'
 
 /** Enough retries to step past a burst of concurrent drafts, not a spin. */
 const MAX_NUMBER_ATTEMPTS = 5
@@ -100,7 +100,7 @@ export async function createDraftRecord(
 
   const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
   const highest = await highestInvoiceNumber(organizationId)
-  const nextNum = nextInvoiceNumber(highest, startNumber)
+  const nextNum = nextNumberAfter(highest, startNumber)
 
   if (startNumber && nextNum === startNumber) {
     await db.appSetting.updateMany({

@@ -41,6 +41,7 @@ vi.mock('@/lib/db', () => ({
     technician: { findFirst: vi.fn() },
     serviceRecord: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn() },
     $transaction: vi.fn(),
+    $queryRaw: vi.fn(),
   },
 }))
 
@@ -110,7 +111,7 @@ beforeEach(() => {
   vi.mocked(db.appSetting.updateMany).mockResolvedValue({ count: 0 } as never)
   vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Workshop A' } as never)
   vi.mocked(db.technician.findFirst).mockResolvedValue(null as never)
-  vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(null as never)
+  vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never)
   vi.mocked(db.customer.findFirst).mockResolvedValue({ id: 'cust-a', taxExempt: false } as never)
 })
 

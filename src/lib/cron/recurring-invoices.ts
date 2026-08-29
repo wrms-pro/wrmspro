@@ -1,11 +1,11 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
-import { resolveInvoicePrefix } from '@/lib/invoice-utils'
 import { calculateStoredTotalsExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
+import { issueInvoiceNumber } from '@/lib/document-numbers'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'recurring-invoices' })
@@ -32,34 +32,6 @@ function calculateNextRunDate(current: Date, frequency: string): Date {
   return next
 }
 
-async function generateInvoiceNumber(organizationId: string): Promise<string> {
-  const settings = await db.appSetting.findMany({
-    where: { organizationId, key: { in: ['workshop.invoicePrefix', 'workshop.invoiceStartNumber'] } },
-  })
-
-  const settingsMap: Record<string, string> = {}
-  for (const s of settings) settingsMap[s.key] = s.value
-
-  const prefix = resolveInvoicePrefix(settingsMap['workshop.invoicePrefix'] ?? '{year}-')
-  const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
-
-  const lastRecord = await db.serviceRecord.findFirst({
-    where: { organizationId },
-    orderBy: { createdAt: 'desc' },
-    select: { invoiceNumber: true },
-  })
-
-  let nextNum = startNumber || 1001
-  if (lastRecord?.invoiceNumber) {
-    const match = lastRecord.invoiceNumber.match(/(\d+)$/)
-    if (match) {
-      const lastNum = parseInt(match[1], 10) + 1
-      nextNum = Math.max(nextNum, lastNum)
-    }
-  }
-
-  return `${prefix}${nextNum}`
-}
 
 /** Generates invoices from recurring templates every hour */
 export function processRecurringInvoices() {
@@ -84,7 +56,7 @@ export function processRecurringInvoices() {
           if (!organizationId) continue
 
           try {
-            const invoiceNumber = await generateInvoiceNumber(organizationId)
+            const invoiceNumber = await issueInvoiceNumber(organizationId)
 
             // Exact: this runs unattended and the invoice it writes is billed.
             const subtotalMoney = Money.sum([

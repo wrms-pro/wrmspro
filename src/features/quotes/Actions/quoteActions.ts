@@ -6,12 +6,13 @@ import { withAuth } from '@/lib/with-auth'
 import { createQuoteSchema, updateQuoteSchema } from '../Schema/quoteSchema'
 import { revalidatePath } from 'next/cache'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
-import { resolveInvoicePrefix, toSafeDate } from '@/lib/invoice-utils'
+import { toSafeDate } from '@/lib/invoice-utils'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
 import { copyFile, mkdir } from 'fs/promises'
 import path from 'path'
 import { logger } from '@/lib/logger'
+import { issueInvoiceNumber, issueQuoteNumber } from '@/lib/document-numbers'
 
 const log = logger.child({ component: 'quotes' })
 
@@ -209,7 +210,6 @@ export async function createQuote(input: unknown) {
       })
       const settingsMap: Record<string, string> = {}
       for (const s of settings) settingsMap[s.key] = s.value
-      const prefix = resolveInvoicePrefix(settingsMap['workshop.quotePrefix'] ?? 'QT-')
 
       // Apply default tax rate from settings when the caller hasn't set one.
       // All current call sites send taxRate: 0 at creation, so 0 means "unset".
@@ -230,17 +230,7 @@ export async function createQuote(input: unknown) {
         }
       }
 
-      const lastQuote = await db.quote.findFirst({
-        where: { organizationId },
-        orderBy: { createdAt: 'desc' },
-        select: { quoteNumber: true },
-      })
-      let nextNum = 1001
-      if (lastQuote?.quoteNumber) {
-        const match = lastQuote.quoteNumber.match(/(\d+)$/)
-        if (match) nextNum = parseInt(match[1], 10) + 1
-      }
-      const quoteNumber = `${prefix}${nextNum}`
+      const quoteNumber = await issueQuoteNumber(organizationId, settingsMap)
 
       const { partItems, laborItems, ...quoteData } = data
 
@@ -436,19 +426,10 @@ export async function convertQuoteToServiceRecord(quoteId: string, vehicleId: st
       ])
       const settingsMap: Record<string, string> = {}
       for (const s of settings) settingsMap[s.key] = s.value
-      const prefix = resolveInvoicePrefix(settingsMap['workshop.invoicePrefix'] ?? '{year}-')
-
-      const lastRecord = await db.serviceRecord.findFirst({
-        where: { organizationId },
-        orderBy: { createdAt: 'desc' },
-        select: { invoiceNumber: true },
-      })
-      let nextNum = 1001
-      if (lastRecord?.invoiceNumber) {
-        const match = lastRecord.invoiceNumber.match(/(\d+)$/)
-        if (match) nextNum = parseInt(match[1], 10) + 1
-      }
-      const invoiceNumber = `${prefix}${nextNum}`
+      // Was its own counter, starting at 1001 and ignoring
+      // workshop.invoiceStartNumber, so a workshop numbering from 5000 got a
+      // quote conversion numbered into invoices it had already issued.
+      const invoiceNumber = await issueInvoiceNumber(organizationId, settingsMap)
 
       const record = await db.$transaction(async (tx) => {
         const created = await tx.serviceRecord.create({

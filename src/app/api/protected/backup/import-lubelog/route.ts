@@ -12,6 +12,7 @@ import JSZip from 'jszip'
 import { resolveWithinDir } from '@/lib/safe-path'
 import { apiError } from '@/lib/api-error'
 import { logger } from '@/lib/logger'
+import { highestInvoiceNumber, nextNumberAfter } from '@/lib/document-numbers'
 
 const log = logger.child({ route: 'backup/import-lubelog' })
 
@@ -261,17 +262,12 @@ export async function POST(request: NextRequest) {
     })
     const invoicePrefix = resolveInvoicePrefix(prefixSetting?.value ?? '{year}-')
 
-    // Get the current highest invoice number to continue the sequence
-    const lastRecord = await db.serviceRecord.findFirst({
-      where: { organizationId },
-      orderBy: { createdAt: 'desc' },
-      select: { invoiceNumber: true },
-    })
-    let nextInvoiceNum = 1001
-    if (lastRecord?.invoiceNumber) {
-      const match = lastRecord.invoiceNumber.match(/(\d+)$/)
-      if (match) nextInvoiceNum = Number.parseInt(match[1], 10) + 1
-    }
+    // The starting point only; the loop below increments locally, which is
+    // right for a batch -- one read, not one per row. What was wrong was the
+    // read: the most recently *created* record is not the highest-numbered
+    // one, so importing into a workshop that has ever edited an invoice
+    // number started below numbers it had already issued.
+    let nextInvoiceNum = nextNumberAfter(await highestInvoiceNumber(organizationId), 0)
 
     // Map LubeLog vehicle IDs → Torqvoice vehicle IDs
     const vehicleIdMap = new Map<number, string>()

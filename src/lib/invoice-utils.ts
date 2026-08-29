@@ -1,9 +1,19 @@
 /**
- * Resolves template variables in an invoice prefix string.
- * Supported variables: {year} -> current 4-digit year
+ * Resolves template variables in an invoice or quote prefix.
+ *
+ * `{year}` -> four digits, `{month}` -> two digits.
+ *
+ * `{month}` is here because two paths -- the work-order draft and the
+ * inspection conversion -- hand-rolled the substitution while every caller of
+ * this function left the literal text `{month}` in the number. A workshop
+ * configuring one template got different numbers depending on which screen
+ * created the invoice.
  */
 export function resolveInvoicePrefix(prefix: string): string {
-  return prefix.replace(/\{year\}/g, String(new Date().getFullYear()));
+  const now = new Date();
+  return prefix
+    .replace(/\{year\}/g, String(now.getFullYear()))
+    .replace(/\{month\}/g, String(now.getMonth() + 1).padStart(2, "0"));
 }
 
 /**

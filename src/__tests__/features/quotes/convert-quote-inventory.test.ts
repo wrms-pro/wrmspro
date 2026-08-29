@@ -35,6 +35,8 @@ vi.mock('@/lib/db', () => ({
     organization: { findUnique: vi.fn() },
     serviceRecord: { findFirst: vi.fn() },
     $transaction: vi.fn(),
+    // The invoice counter asks Postgres for the highest number issued.
+    $queryRaw: vi.fn(),
   },
 }))
 
@@ -58,6 +60,9 @@ function setupAuth() {
     customRole: null,
   } as any)
   vi.mocked(db.user.findUnique).mockResolvedValue({ isSuperAdmin: false } as any)
+  // resetAllMocks clears the factory implementation, so the invoice counter
+  // has to be seeded per test or it returns undefined and the action throws.
+  vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never)
 }
 
 /** Wire up a quote with the given part lines and capture what conversion does. */

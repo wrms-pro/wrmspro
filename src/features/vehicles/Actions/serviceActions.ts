@@ -6,7 +6,7 @@ import { createServiceSchema, updateServiceSchema } from '../Schema/serviceSchem
 import { revalidatePath } from 'next/cache'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { randomUUID } from 'crypto'
-import { resolveInvoicePrefix, toSafeDate } from '@/lib/invoice-utils'
+import { toSafeDate } from '@/lib/invoice-utils'
 import { serviceDateOrderBy } from '@/lib/date-sort'
 import { notificationBus } from '@/lib/notification-bus'
 import { assertTransition } from '@/lib/work-order-status'
@@ -15,6 +15,7 @@ import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileSt
 import { logger } from '@/lib/logger'
 import { retotalServiceRecord } from '../Lib/retotalServiceRecord'
 import { deleteStoredFile } from '@/lib/storage'
+import { issueInvoiceNumber } from '@/lib/document-numbers'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -327,7 +328,7 @@ export async function createServiceRecord(input: unknown) {
       for (const s of settings) settingsMap[s.key] = s.value
 
       const shopName = data.shopName || org?.name || undefined
-      const prefix = resolveInvoicePrefix(settingsMap['workshop.invoicePrefix'] ?? '{year}-')
+      const invoiceNumber = await issueInvoiceNumber(organizationId, settingsMap)
 
       // If the caller didn't pass taxInclusive, inherit the org's current setting.
       // Existing callers (vehicle-detail-client, ServiceForm) don't send the field,
@@ -344,25 +345,11 @@ export async function createServiceRecord(input: unknown) {
         data.taxAmount = 0
       }
 
-      // Generate sequential invoice number
+      // The number is issued above, by the one function that issues them.
+      // Clear the start number once it has been used, so it stops overriding
+      // future increments.
       const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
-      const lastRecord = await db.serviceRecord.findFirst({
-        where: { organizationId },
-        orderBy: { createdAt: 'desc' },
-        select: { invoiceNumber: true },
-      })
-      let nextNum = startNumber || 1001
-      if (lastRecord?.invoiceNumber) {
-        const match = lastRecord.invoiceNumber.match(/(\d+)$/)
-        if (match) {
-          const lastNum = parseInt(match[1], 10) + 1
-          nextNum = Math.max(nextNum, lastNum)
-        }
-      }
-      const invoiceNumber = `${prefix}${nextNum}`
-
-      // Clear start number after first use so it doesn't override future increments
-      if (startNumber && nextNum === startNumber) {
+      if (startNumber && invoiceNumber.endsWith(String(startNumber))) {
         await db.appSetting.updateMany({
           where: { organizationId, key: 'workshop.invoiceStartNumber' },
           data: { value: '' },

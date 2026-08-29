@@ -29,6 +29,9 @@ vi.mock('@/lib/db', () => ({
     quote: { findFirst: vi.fn() },
     customer: { findFirst: vi.fn() },
     $transaction: vi.fn(),
+    // The counter asks Postgres for the highest number issued; an empty
+    // result means this organisation has issued none.
+    $queryRaw: vi.fn(async () => [{ max: null }]),
   },
 }))
 
@@ -72,7 +75,8 @@ function setupAuth() {
 
 function setupQuoteCreation() {
   vi.mocked(db.appSetting.findMany).mockResolvedValue([])
-  vi.mocked(db.quote.findFirst).mockResolvedValue(null) // no previous quotes
+  // No previous quotes: the counter's MAX comes back empty.
+  vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never)
   vi.mocked(db.customer.findFirst).mockResolvedValue(null) // not tax-exempt by default
 }
 
@@ -120,7 +124,8 @@ describe('createQuote — quote number generation', () => {
   it('increments quote number from the last existing quote', async () => {
     setupAuth()
     vi.mocked(db.appSetting.findMany).mockResolvedValue([])
-    vi.mocked(db.quote.findFirst).mockResolvedValue({ quoteNumber: 'QT-1005' } as any)
+    // The highest number issued, which is what the counter asks for now.
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ max: 1005 }] as never)
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-2', quoteNumber: 'QT-1006' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>

@@ -79,7 +79,7 @@ function setupCommonMocks() {
   vi.mocked(db.vehicle.findFirst).mockResolvedValue(VEHICLE as any)
   vi.mocked(db.appSetting.findMany).mockResolvedValue([])
   vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Test Shop' } as any)
-  vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(null) // no previous records
+  vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never) // no previous records
   vi.mocked(db.vehicle.update).mockResolvedValue(VEHICLE as any)
 }
 
@@ -156,9 +156,9 @@ describe('createServiceRecord — invoice number', () => {
     setupAuth()
     setupCommonMocks()
     const year = new Date().getFullYear()
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
-      invoiceNumber: `${year}-1005`,
-    } as any)
+    // The highest number issued. The prefix still comes from settings, so the
+    // assertion below is unchanged -- only where the counter reads from moved.
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ max: 1005 }] as never)
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-2' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
@@ -540,7 +540,7 @@ describe('createDraftServiceRecord — technician resolution', () => {
     vi.mocked(db.vehicle.findFirst).mockResolvedValue(VEHICLE as any)
     vi.mocked(db.appSetting.findMany).mockResolvedValue([])
     vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Test Shop' } as any)
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(null)
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never)
     vi.mocked(db.technician.findFirst).mockResolvedValue({
       id: TECH_ID,
       name: 'John Mechanic',
@@ -567,7 +567,7 @@ describe('createDraftServiceRecord — technician resolution', () => {
       { key: 'workshop.defaultTechnician', value: 'Default Tech' } as any,
     ])
     vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Shop' } as any)
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(null)
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never)
     // First call: default tech lookup by name, second call: tech name lookup by id
     vi.mocked(db.technician.findFirst)
       .mockResolvedValueOnce({ id: 'default-tech-id', name: 'Default Tech' } as any)
@@ -601,7 +601,7 @@ describe('createDraftServiceRecord — technician resolution', () => {
     vi.mocked(db.vehicle.findFirst).mockResolvedValue(VEHICLE as any)
     vi.mocked(db.appSetting.findMany).mockResolvedValue([])
     vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Shop' } as any)
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(null)
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never)
 
     vi.mocked(db.serviceRecord.create).mockResolvedValue({ id: 'sr-notech' } as any)
 
@@ -650,7 +650,7 @@ describe('createDraftServiceRecord — scheduling', () => {
     vi.mocked(db.vehicle.findFirst).mockResolvedValue(VEHICLE as any)
     vi.mocked(db.appSetting.findMany).mockResolvedValue([])
     vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Shop' } as any)
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(null)
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never)
 
     vi.mocked(db.serviceRecord.create).mockResolvedValue({ id: 'sr-time' } as any)
 
@@ -674,7 +674,7 @@ describe('createDraftServiceRecord — scheduling', () => {
       { key: 'workboard.workDayStart', value: '08:30' } as any,
     ])
     vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'Shop' } as any)
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(null)
+    vi.mocked(db.$queryRaw).mockResolvedValue([{ max: null }] as never)
 
     vi.mocked(db.serviceRecord.create).mockResolvedValue({ id: 'sr-daystart' } as any)
 

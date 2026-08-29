@@ -10,10 +10,11 @@ import {
   type CreateRecurringInvoiceInput,
   type UpdateRecurringInvoiceInput,
 } from "../Schema/recurringInvoiceSchema";
-import { resolveInvoicePrefix, toSafeDate } from "@/lib/invoice-utils";
+import { toSafeDate } from "@/lib/invoice-utils";
 import { calculateStoredTotalsExact } from "@/lib/tax";
 import { Money } from "@/lib/money";
 import { lineTotal } from "@/features/inventory/Lib/partPricing";
+import { issueInvoiceNumber } from "@/lib/document-numbers";
 
 export async function getRecurringInvoices() {
   return withAuth(async ({ organizationId }) => {
@@ -244,37 +245,6 @@ function calculateNextRunDate(current: Date, frequency: string): Date {
   return next;
 }
 
-async function generateInvoiceNumber(organizationId: string): Promise<string> {
-  const settings = await db.appSetting.findMany({
-    where: {
-      organizationId,
-      key: { in: ["workshop.invoicePrefix", "workshop.invoiceStartNumber"] },
-    },
-  });
-
-  const settingsMap: Record<string, string> = {};
-  for (const s of settings) settingsMap[s.key] = s.value;
-
-  const prefix = resolveInvoicePrefix(settingsMap["workshop.invoicePrefix"] ?? "{year}-");
-  const startNumber = parseInt(settingsMap["workshop.invoiceStartNumber"] || "0", 10);
-
-  const lastRecord = await db.serviceRecord.findFirst({
-    where: { organizationId },
-    orderBy: { createdAt: "desc" },
-    select: { invoiceNumber: true },
-  });
-
-  let nextNum = startNumber || 1001;
-  if (lastRecord?.invoiceNumber) {
-    const match = lastRecord.invoiceNumber.match(/(\d+)$/);
-    if (match) {
-      const lastNum = parseInt(match[1], 10) + 1;
-      nextNum = Math.max(nextNum, lastNum);
-    }
-  }
-
-  return `${prefix}${nextNum}`;
-}
 
 export async function processRecurringInvoices() {
   return withAuth(async ({ organizationId }) => {
@@ -296,7 +266,7 @@ export async function processRecurringInvoices() {
     const results: { id: string; serviceRecordId: string }[] = [];
 
     for (const ri of dueInvoices) {
-      const invoiceNumber = await generateInvoiceNumber(organizationId);
+      const invoiceNumber = await issueInvoiceNumber(organizationId);
 
       // Calculate totals, exactly -- this writes a billable invoice.
       const subtotalMoney = Money.sum([

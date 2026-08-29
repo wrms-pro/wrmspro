@@ -12,6 +12,7 @@ import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { notificationBus } from "@/lib/notification-bus";
 import { isDefect } from "../Lib/conditions";
 import { findCompletionBlockers, summariseBlockers } from "../Lib/completion";
+import { issueInvoiceNumber } from "@/lib/document-numbers";
 
 export async function getInspectionsPaginated(params: {
   page?: number;
@@ -603,22 +604,11 @@ export async function createWorkOrderFromInspection(id: string) {
     const settingsMap: Record<string, string> = {};
     for (const s of settings) settingsMap[s.key] = s.value;
 
-    const rawPrefix = settingsMap["workshop.invoicePrefix"] ?? "{year}-";
+    // Was its own counter, starting at 1001 and ignoring
+    // workshop.invoiceStartNumber, with its own copy of the prefix
+    // substitution. resolveInvoicePrefix now handles {month} for everyone.
     const now = new Date();
-    const prefix = rawPrefix
-      .replace("{year}", now.getFullYear().toString())
-      .replace("{month}", String(now.getMonth() + 1).padStart(2, "0"));
-
-    const lastRecord = await db.serviceRecord.findFirst({
-      where: { organizationId },
-      orderBy: { createdAt: "desc" },
-      select: { invoiceNumber: true },
-    });
-    let nextNum = 1001;
-    if (lastRecord?.invoiceNumber) {
-      const match = lastRecord.invoiceNumber.match(/(\d+)$/);
-      if (match) nextNum = parseInt(match[1], 10) + 1;
-    }
+    const invoiceNumber = await issueInvoiceNumber(organizationId, settingsMap);
 
     const taxEnabled = settingsMap["workshop.taxEnabled"] !== "false";
     const laborRate = Number(settingsMap["workshop.defaultLaborRate"]) || 0;
@@ -637,7 +627,7 @@ export async function createWorkOrderFromInspection(id: string) {
           technicianId: inspection.technicianId,
           techName: inspection.technician?.name,
           shopName: org?.name || undefined,
-          invoiceNumber: `${prefix}${nextNum}`,
+          invoiceNumber,
           mileage: inspection.mileage,
           // Hours and totals stay at zero: the point is to get the job on the
           // board immediately, and the workshop prices it as it works.

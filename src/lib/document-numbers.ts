@@ -1,0 +1,123 @@
+/**
+ * Invoice and quote numbers: one place, one rule.
+ *
+ * Ten paths issued one of these and each derived it separately -- the
+ * work-order draft, `createServiceRecord`, converting a quote, converting an
+ * inspection, the recurring-invoice action, the recurring-invoice cron, the two
+ * importers, and the two quote creators. They had drifted three ways:
+ *
+ *   * Every one took the trailing digits of the most recently *created* record.
+ *     That is not the highest number issued. `invoiceNumber` and `quoteNumber`
+ *     are editable, so a workshop correcting one document upward sent the
+ *     counter walking back over numbers it had already used.
+ *   * `workshop.invoiceStartNumber` was honoured by four paths and ignored by
+ *     the quote and inspection conversions, which began at 1001 regardless. A
+ *     workshop numbering from 5000 got 1001 from a quote conversion, straight
+ *     into numbers it had issued.
+ *   * `{month}` was substituted by two paths that hand-rolled the prefix and
+ *     left as the literal text `{month}` by everything calling
+ *     `resolveInvoicePrefix`.
+ *
+ * The maximum comes from Postgres, over the trailing digits of every number in
+ * the organisation, whatever prefix it carries. Prefixes change each January;
+ * the counter does not reset with them, which is the existing behaviour.
+ *
+ * `substring(string from pattern)` returns the first parenthesised group when
+ * the pattern has one and the whole match when it does not; both patterns here
+ * anchor at the end and use a group. The 18-digit bound keeps the cast inside
+ * `bigint`.
+ *
+ * These queries are invisible to `check:tenancy`, which reads Prisma model
+ * calls, so it is said here: `organizationId` is a bound parameter in the WHERE
+ * clause and is never interpolated.
+ *
+ * None of this makes issuing a number atomic. Two callers still read the same
+ * maximum. What stops the duplicate is the unique index in
+ * `prisma/manual/invoice-number-unique.sql` and the retry in
+ * `createDraftRecord`; until that index is applied, duplicates remain possible.
+ * See ADR-011.
+ */
+import { db } from '@/lib/db'
+import { resolveInvoicePrefix } from '@/lib/invoice-utils'
+
+/** Where numbering starts when an organisation has issued none and set none. */
+const DEFAULT_START = 1001
+
+function toCount(value: bigint | string | null | undefined): number {
+  if (value === null || value === undefined) return 0
+  // int8 arrives as a BigInt through Prisma and as a string through some
+  // drivers; Number handles both.
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+export async function highestInvoiceNumber(organizationId: string): Promise<number> {
+  const rows = await db.$queryRaw<{ max: bigint | string | null }[]>`
+    SELECT MAX(substring("invoiceNumber" from '([0-9]{1,18})$')::bigint) AS max
+    FROM "service_records"
+    WHERE "organizationId" = ${organizationId}
+      AND "invoiceNumber" ~ '[0-9]$'
+  `
+  return toCount(rows[0]?.max)
+}
+
+export async function highestQuoteNumber(organizationId: string): Promise<number> {
+  const rows = await db.$queryRaw<{ max: bigint | string | null }[]>`
+    SELECT MAX(substring("quoteNumber" from '([0-9]{1,18})$')::bigint) AS max
+    FROM "quotes"
+    WHERE "organizationId" = ${organizationId}
+      AND "quoteNumber" ~ '[0-9]$'
+  `
+  return toCount(rows[0]?.max)
+}
+
+/**
+ * The number to issue next, respecting a configured starting point.
+ *
+ * `startNumber` is the workshop's "begin numbering here" setting. It wins while
+ * it is ahead of what has been issued and is ignored once the counter passes
+ * it, which is what stops it re-issuing old numbers if it is left set.
+ */
+export function nextNumberAfter(highest: number, startNumber: number): number {
+  return Math.max(startNumber || DEFAULT_START, highest + 1)
+}
+
+/** Loads the settings a caller has not already read. */
+async function numberingSettings(organizationId: string): Promise<Record<string, string>> {
+  const rows = await db.appSetting.findMany({
+    where: {
+      organizationId,
+      key: { in: ['workshop.invoicePrefix', 'workshop.quotePrefix', 'workshop.invoiceStartNumber'] },
+    },
+  })
+  const map: Record<string, string> = {}
+  for (const row of rows) map[row.key] = row.value
+  return map
+}
+
+/** The next invoice number, prefix and all. */
+export async function issueInvoiceNumber(
+  organizationId: string,
+  settings?: Record<string, string>
+): Promise<string> {
+  const settingsMap = settings ?? (await numberingSettings(organizationId))
+  const prefix = resolveInvoicePrefix(settingsMap['workshop.invoicePrefix'] ?? '{year}-')
+  const startNumber = Number.parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
+  return `${prefix}${nextNumberAfter(await highestInvoiceNumber(organizationId), startNumber)}`
+}
+
+/**
+ * The next quote number.
+ *
+ * Quotes have no start-number setting of their own, so they begin at 1001 and
+ * continue from the highest issued. Both quote creators started from the newest
+ * quote instead, with the same consequence as the invoice paths.
+ */
+export async function issueQuoteNumber(
+  organizationId: string,
+  settings?: Record<string, string>
+): Promise<string> {
+  const settingsMap = settings ?? (await numberingSettings(organizationId))
+  const prefix = resolveInvoicePrefix(settingsMap['workshop.quotePrefix'] ?? 'QT-')
+  return `${prefix}${nextNumberAfter(await highestQuoteNumber(organizationId), 0)}`
+}

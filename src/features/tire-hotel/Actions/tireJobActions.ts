@@ -13,12 +13,12 @@ import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceReco
 import { OPEN_SERVICE_STATUSES } from '@/lib/service-record'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
 import { addTireLineToRecord } from '../Lib/addTireLine'
-import { resolveInvoicePrefix } from '@/lib/invoice-utils'
 import { matchStock, parseTireSize, formatTireSize, sizesMatch } from '../Lib/tireMatching'
 import { TREATMENT_TYPES, billableTreatments, parseTreatmentPrices } from '../Lib/treatments'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { invoiceLineWords, jobNoteWords, seasonNames, treatmentNames } from '../Lib/serverMessages'
 import { isTireHotelEnabled, requireTireHotel } from '../Lib/tireHotelSettings'
+import { issueQuoteNumber } from '@/lib/document-numbers'
 
 const READ = [{ action: PermissionAction.READ, subject: PermissionSubject.TIRE_HOTEL }]
 const QUOTE = [
@@ -426,14 +426,11 @@ export async function createQuoteFromTireSet(input: unknown) {
       const taxRate =
         taxEnabled && !set.customer?.taxExempt ? Number(map.get('workshop.defaultTaxRate')) || 0 : 0
 
-      const prefix = resolveInvoicePrefix(map.get('workshop.quotePrefix') ?? 'QT-')
-      const lastQuote = await db.quote.findFirst({
-        where: { organizationId },
-        orderBy: { createdAt: 'desc' },
-        select: { quoteNumber: true },
+      // Was its own counter off the newest quote, like the one in
+      // quoteActions. `map` is a Map here rather than a plain object.
+      const quoteNumber = await issueQuoteNumber(organizationId, {
+        'workshop.quotePrefix': map.get('workshop.quotePrefix') ?? 'QT-',
       })
-      const lastNumber = Number(lastQuote?.quoteNumber?.match(/(\d+)$/)?.[1])
-      const quoteNumber = `${prefix}${Number.isFinite(lastNumber) ? lastNumber + 1 : 1001}`
 
       const validDays = Number(map.get('workshop.quoteValidDays')) || 30
       const validUntil = new Date()

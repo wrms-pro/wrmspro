@@ -52,6 +52,11 @@ jobs:
       # migration exists to fix.
       - run: npm run money:migration -- --check
 
+      # The RLS policy list is generated from the schema. This fails when the
+      # committed file no longer matches -- a new tenant-owned table without a
+      # policy is a table RLS would not protect.
+      - run: npm run rls:policies -- --check
+
       - run: npm test
 
       - run: npm run build
@@ -197,3 +202,70 @@ jobs:
             echo "migration one, but it should be fixed -- it is the same drift"
             echo "reconcile:money looks for in production."
           fi
+
+      # The last step, because FORCE ROW LEVEL SECURITY changes what every
+      # query after it can see.
+      #
+      # This is the first thing in the repository to demonstrate tenant
+      # isolation at the database level. The seven files under
+      # __tests__/multitenancy assert that organizationId reaches the where
+      # clause; none can observe whether the database would honour it if a query
+      # forgot. This can.
+      - name: Row-level security isolates tenants
+        run: |
+          set -e
+
+          # A role that is neither superuser nor table owner. Both bypass RLS --
+          # the owner unless FORCE is set, a superuser even with it -- and the
+          # application currently connects as a role that is both. That is why
+          # the policy file is not a migration.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "
+            CREATE ROLE rls_probe LOGIN PASSWORD 'probe' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+            GRANT USAGE ON SCHEMA public TO rls_probe;
+            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO rls_probe;
+            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO rls_probe;"
+
+          # Two workshops with one customer each, created before the policies.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "
+            INSERT INTO organizations (id, name, \"createdAt\", \"updatedAt\")
+              VALUES ('rls-org-a', 'Workshop A', NOW(), NOW()),
+                     ('rls-org-b', 'Workshop B', NOW(), NOW());
+            INSERT INTO users (id, name, email, \"emailVerified\", \"createdAt\", \"updatedAt\")
+              VALUES ('rls-user', 'RLS Probe', 'rls-probe@example.test', true, NOW(), NOW());
+            INSERT INTO customers (id, name, \"userId\", \"organizationId\", \"createdAt\", \"updatedAt\")
+              VALUES ('rls-cust-a', 'A Customer', 'rls-user', 'rls-org-a', NOW(), NOW()),
+                     ('rls-cust-b', 'B Customer', 'rls-user', 'rls-org-b', NOW(), NOW());"
+
+          # Stage 1 of the policy file creates an application role; this job
+          # already made its own, so apply the file and tolerate that one
+          # statement failing, then assert the policies themselves landed.
+          psql "$DATABASE_URL" -q -f prisma/manual/row-level-security.sql || true
+
+          policies=$(psql "$DATABASE_URL" -At -c "
+            SELECT COUNT(*) FROM pg_policies WHERE policyname LIKE '%_tenant_isolation';")
+          echo "policies created: $policies"
+          [ "$policies" -ge 40 ] || { echo "policies were not created"; exit 1; }
+
+          probe() {
+            PGPASSWORD=probe psql -h localhost -U rls_probe -d torqvoice_ci -At -c "$1" | tail -1
+          }
+
+          own=$(probe "BEGIN; SET LOCAL \"app.current_organization\" = 'rls-org-a';
+            SELECT COUNT(*) FROM customers WHERE id = 'rls-cust-a'; COMMIT;")
+          other=$(probe "BEGIN; SET LOCAL \"app.current_organization\" = 'rls-org-a';
+            SELECT COUNT(*) FROM customers WHERE id = 'rls-cust-b'; COMMIT;")
+
+          # With nothing set, current_setting returns NULL, `column = NULL` is
+          # NULL, and NULL is not true -- so a connection that forgets the
+          # tenant sees nothing rather than everything. Failing closed is the
+          # property that matters most here.
+          unset_rows=$(probe "SELECT COUNT(*) FROM customers;")
+
+          echo "own organisation visible:   $own   (expect 1)"
+          echo "other organisation visible: $other   (expect 0)"
+          echo "no organisation set:        $unset_rows   (expect 0)"
+
+          [ "$own" = "1" ]         || { echo "RLS hid a tenant's own row"; exit 1; }
+          [ "$other" = "0" ]       || { echo "RLS DID NOT ISOLATE TENANTS"; exit 1; }
+          [ "$unset_rows" = "0" ]  || { echo "RLS did not fail closed"; exit 1; }
+          echo "tenant isolation enforced by the database"

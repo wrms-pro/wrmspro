@@ -94,3 +94,60 @@ no tenant. Allowlisted with that reasoning, and flagged for when sign-in becomes
 `npm run check:tenancy` in CI. The seven mocked isolation tests should move onto the real-Postgres
 job once a database is available — that is what turns them from asserting intent into asserting
 enforcement.
+
+## RLS is a change of connection role, not a change of SQL
+
+Written while generating the policies, because the SQL turned out to be the
+smaller half.
+
+Postgres exempts two kinds of connection from row-level security: the table
+owner, unless the table also carries `FORCE ROW LEVEL SECURITY`, and any
+superuser — and `FORCE` does not change that second one.
+
+The application connects as `torqvoice`, which is `POSTGRES_USER` in
+docker-compose. That role owns every table Prisma created **and** is a
+superuser. So applying policies today would produce a database that lists them
+in `\d+` and bypasses every one of them on every query the application makes.
+That is worse than having none, because it looks like protection.
+
+Three things have to be true before RLS means anything here:
+
+1. **The nine nullable `organizationId` columns are NOT NULL.** A policy
+   comparing the column to a setting cannot evaluate against NULL, so those rows
+   become invisible rather than protected. See
+   `prisma/manual/backfill-organization-id.sql`.
+2. **A dedicated application role**, neither superuser nor table owner, with
+   `DATABASE_URL` pointed at it. Migrations keep running as the owner; the
+   application must not.
+3. **`SET LOCAL "app.current_organization"` per transaction.** `SET LOCAL`
+   rather than `SET`, so a pooled connection cannot carry one tenant's value
+   into another tenant's query — which means every read has to run inside a
+   transaction. Prisma does not do that for you, and that is the substantial
+   piece of work. **UNKNOWN — REQUIRES VERIFICATION** how it interacts with the
+   `@prisma/adapter-pg` pool and with PgBouncer in transaction mode.
+
+`prisma/manual/row-level-security.sql` is generated from the schema — 40
+policies over the 41 tenant-owned tables. `organization_members` is excluded
+deliberately: membership is what establishes which organisation a session may
+act for, so a policy keyed on that setting would make it unreadable.
+
+The policies fail closed. `current_setting(..., true)` returns NULL when unset,
+`column = NULL` is NULL, and NULL is not true — a connection that forgets the
+tenant sees nothing rather than everything.
+
+### It is proven, in CI
+
+The `database` job now creates a non-superuser role, applies the policies, and
+checks three things against two workshops it creates for the purpose: a tenant
+sees its own row, does not see the other tenant's, and sees nothing at all when
+no organisation is set.
+
+That is the first demonstration of tenant isolation at the database level in
+this repository. The seven files under `__tests__/multitenancy` assert that
+`organizationId` reaches the where clause; none of them can observe whether the
+database would honour it if a query forgot. This can.
+
+What it does **not** prove is that the application works under RLS — nothing
+sets `SET LOCAL` yet, so pointing the app at the restricted role today would
+make it return nothing. Item 3 above is still the open work.
+

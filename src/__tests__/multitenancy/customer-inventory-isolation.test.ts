@@ -211,6 +211,10 @@ describe('updateCustomer — cross-org isolation', () => {
     const result = await updateCustomer({ id: `${ORG_B}-customer-id`, name: 'Hacked' })
 
     expect(result.success).toBe(false)
+    // The message, not just the flag: `success: false` is also what a
+    // thrown TypeError produces, and a tenancy test that passes on a crash
+    // is not checking tenancy.
+    expect(result.error).toBe('Customer not found')
   })
 
   it('update query always includes organizationId to prevent cross-org writes', async () => {
@@ -249,6 +253,8 @@ describe('deleteCustomer — cross-org isolation', () => {
     const result = await deleteCustomer(`${ORG_B}-customer-id`)
 
     expect(result.success).toBe(false)
+    // The message, not just the flag -- see the update case above.
+    expect(result.error).toBe('Customer not found')
   })
 
   it('delete query always includes organizationId to prevent cross-org deletes', async () => {

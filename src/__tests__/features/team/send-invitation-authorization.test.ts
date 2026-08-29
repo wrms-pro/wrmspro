@@ -139,5 +139,6 @@ describe('sendInvitation authorization', () => {
     signedInAs({ role: 'member', roleId: null, customRole: null })
     const result = await sendInvitation({ email: 'x@example.com', role: 'member' })
     expect(result.success).toBe(false)
+    expect(result.error).toMatch(/Only owners and admins/)
   })
 })

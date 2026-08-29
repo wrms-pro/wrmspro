@@ -510,6 +510,9 @@ describe('createServiceRecord — input validation', () => {
     const result = await createServiceRecord({ vehicleId: VEHICLE_ID })
 
     expect(result.success).toBe(false)
+    // VALIDATION_ERROR, not just `false`: a crash also returns false, and a
+    // rejection test that a crash satisfies is not testing the rejection.
+    expect(result.code).toBe('VALIDATION_ERROR')
   })
 
   it('rejects empty title', async () => {
@@ -518,6 +521,9 @@ describe('createServiceRecord — input validation', () => {
     const result = await createServiceRecord({ vehicleId: VEHICLE_ID, title: '' })
 
     expect(result.success).toBe(false)
+    // VALIDATION_ERROR, not just `false`: a crash also returns false, and a
+    // rejection test that a crash satisfies is not testing the rejection.
+    expect(result.code).toBe('VALIDATION_ERROR')
   })
 })
 

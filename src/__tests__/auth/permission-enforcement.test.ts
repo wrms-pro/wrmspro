@@ -193,7 +193,7 @@ import {
   createVehicle,
   updateVehicle,
 } from '@/features/vehicles/Actions/vehicleActions'
-import { getCustomers } from '@/features/customers/Actions/customerActions'
+import { getCustomersPaginated } from '@/features/customers/Actions/customerActions'
 import { getWorkOrders, getServiceRecords } from '@/features/vehicles/Actions/serviceActions'
 import { getQuotesPaginated } from '@/features/quotes/Actions/quoteActions'
 import { getBillingHistory } from '@/features/billing/Actions/billingActions'
@@ -298,7 +298,7 @@ describe('Permission denial — restricted custom role with no permissions', () 
   const denialCases: [string, string, () => Promise<any>][] = [
     ['DASHBOARD', 'READ', () => getDashboardStats()],
     ['VEHICLES', 'READ', () => getVehicles()],
-    ['CUSTOMERS', 'READ', () => getCustomers()],
+    ['CUSTOMERS', 'READ', () => getCustomersPaginated({})],
     ['WORK_ORDERS', 'READ', () => getWorkOrders({})],
     ['QUOTES', 'READ', () => getQuotesPaginated({})],
     ['SERVICES', 'READ', () => getServiceRecords('any-vehicle-id')],
@@ -338,7 +338,7 @@ describe('Permission grant — correct permission allows access past the gate', 
     ['VEHICLES (CREATE)', { action: 'create', subject: 'vehicles' }, () => createVehicle({})],
     ['VEHICLES (UPDATE)', { action: 'update', subject: 'vehicles' }, () => updateVehicle({})],
     ['VEHICLES (DELETE)', { action: 'delete', subject: 'vehicles' }, () => deleteVehicle('any-id')],
-    ['CUSTOMERS (READ)', { action: 'read', subject: 'customers' }, () => getCustomers()],
+    ['CUSTOMERS (READ)', { action: 'read', subject: 'customers' }, () => getCustomersPaginated({})],
     ['WORK_ORDERS (READ)', { action: 'read', subject: 'work_orders' }, () => getWorkOrders({})],
     ['QUOTES (READ)', { action: 'read', subject: 'quotes' }, () => getQuotesPaginated({})],
     ['SERVICES (READ)', { action: 'read', subject: 'services' }, () => getServiceRecords('any-id')],
@@ -463,7 +463,7 @@ describe('Permission specificity — wrong action or subject is denied', () => {
 
   it('READ+VEHICLES does not grant access to READ+CUSTOMERS (wrong subject)', async () => {
     setupRestrictedUser([{ action: 'read', subject: 'vehicles' }])
-    const result = await getCustomers()
+    const result = await getCustomersPaginated({})
     expect(result).toEqual(
       expect.objectContaining({ success: false, error: 'Insufficient permissions' })
     )
@@ -508,7 +508,7 @@ describe('Multiple permissions — user can hold permissions for multiple subjec
     vi.mocked(db.customer.findMany).mockResolvedValue([])
 
     const vehicleResult = await getVehicles()
-    const customerResult = await getCustomers()
+    const customerResult = await getCustomersPaginated({})
 
     expect(vehicleResult.error).not.toBe('Insufficient permissions')
     expect(customerResult.error).not.toBe('Insufficient permissions')
@@ -558,7 +558,7 @@ describe('Unauthenticated access — all actions require authentication', () => 
   const unauthCases: [string, () => Promise<any>][] = [
     ['getDashboardStats', () => getDashboardStats()],
     ['getVehicles', () => getVehicles()],
-    ['getCustomers', () => getCustomers()],
+    ['getCustomersPaginated', () => getCustomersPaginated({})],
     ['getWorkOrders', () => getWorkOrders({})],
     ['getQuotesPaginated', () => getQuotesPaginated({})],
     ['getServiceRecords', () => getServiceRecords('any-id')],

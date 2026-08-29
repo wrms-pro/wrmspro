@@ -69,7 +69,7 @@ import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import {
   getCustomer,
-  getCustomers,
+  getCustomersPaginated,
   updateCustomer,
   deleteCustomer,
 } from '@/features/customers/Actions/customerActions'
@@ -172,12 +172,12 @@ describe('getCustomer — cross-org isolation', () => {
 // Customer list isolation
 // ---------------------------------------------------------------------------
 
-describe('getCustomers — org scoping', () => {
+describe('getCustomersPaginated — org scoping', () => {
   it("list query always scopes to the caller's organizationId", async () => {
     setupOrgAOwner()
     vi.mocked(db.customer.findMany).mockResolvedValue([ORG_A_CUSTOMER] as any)
 
-    await getCustomers()
+    await getCustomersPaginated({})
 
     expect(vi.mocked(db.customer.findMany)).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -190,11 +190,11 @@ describe('getCustomers — org scoping', () => {
     setupOrgAOwner()
     vi.mocked(db.customer.findMany).mockResolvedValue([ORG_A_CUSTOMER] as any)
 
-    const result = await getCustomers()
+    const result = await getCustomersPaginated({})
 
     expect(result.success).toBe(true)
-    expect(result.data).toHaveLength(1)
-    expect((result.data as any)[0].organizationId).toBe(ORG_A)
+    expect((result.data as any).customers).toHaveLength(1)
+    expect((result.data as any).customers[0].organizationId).toBe(ORG_A)
   })
 })
 

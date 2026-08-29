@@ -9,25 +9,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getFeatures, FeatureGatedError } from '@/lib/features'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
-
-export async function getCustomers() {
-  return withAuth(
-    async ({ userId, organizationId }) => {
-      return db.customer.findMany({
-        where: { organizationId },
-        include: {
-          _count: { select: { vehicles: true } },
-        },
-        orderBy: { updatedAt: 'desc' },
-      })
-    },
-    {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
-      ],
-    }
-  )
-}
+import { nextCustomerNumber } from '@/features/customers/Lib/customerNumber'
 
 export async function getCustomer(customerId: string) {
   return withAuth(
@@ -82,15 +64,7 @@ export async function createCustomer(input: unknown) {
       // per-org unique index guards against races and manual duplicates.
       let customerNumber = data.customerNumber?.trim() || null
       if (!customerNumber) {
-        const existing = await db.customer.findMany({
-          where: { organizationId, customerNumber: { not: null } },
-          select: { customerNumber: true },
-        })
-        const max = existing.reduce((acc, c) => {
-          const n = Number.parseInt(c.customerNumber ?? '', 10)
-          return Number.isFinite(n) && n > acc ? n : acc
-        }, 1000)
-        customerNumber = String(max + 1)
+        customerNumber = await nextCustomerNumber(organizationId)
       }
 
       try {
@@ -225,11 +199,8 @@ export async function deleteCustomers(customerIds: string[]) {
 export async function backfillCustomerNumbers() {
   return withAuth(
     async ({ organizationId }) => {
-      const [numbered, unnumbered] = await Promise.all([
-        db.customer.findMany({
-          where: { organizationId, customerNumber: { not: null } },
-          select: { customerNumber: true },
-        }),
+      const [firstNumber, unnumbered] = await Promise.all([
+        nextCustomerNumber(organizationId),
         db.customer.findMany({
           where: { organizationId, customerNumber: null },
           select: { id: true },
@@ -237,11 +208,7 @@ export async function backfillCustomerNumbers() {
         }),
       ])
 
-      let next =
-        numbered.reduce((acc, c) => {
-          const n = Number.parseInt(c.customerNumber ?? '', 10)
-          return Number.isFinite(n) && n > acc ? n : acc
-        }, 1000) + 1
+      let next = Number(firstNumber)
 
       await db.$transaction(
         unnumbered.map((c) =>

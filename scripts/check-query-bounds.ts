@@ -89,17 +89,6 @@ const ALLOWLIST: Array<{ file: string; reason: string; debt?: boolean }> = [
     file: 'lib/delete-user-data.ts',
     reason: 'Account deletion has to find every row it is deleting.',
   },
-  {
-    file: 'features/customers/Actions/customerActions.ts',
-    debt: true,
-    reason:
-      'Three unbounded reads. backfillCustomerNumbers is a one-off migration and fine. ' +
-      'The next-customer-number lookup fetches every numbered customer to compute max+1 on ' +
-      'EVERY customer creation -- it cannot simply order by customerNumber because the column ' +
-      'is a String and "9" sorts above "10", which is why it was written this way. ' +
-      'getCustomers() returns every customer with no pagination, but has NO production call ' +
-      'sites -- only tests reference it; getCustomersPaginated is what the UI uses.',
-  },
 ]
 
 type Finding = { file: string; line: number; model: string }

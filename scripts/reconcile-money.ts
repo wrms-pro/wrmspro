@@ -7,7 +7,7 @@
  *   npm run reconcile:money -- --json    # machine-readable, for CI artefacts
  *   npm run reconcile:money -- --limit 50  # cap rows listed per category
  *
- * It answers two separate questions that are easy to conflate:
+ * It answers three separate questions that are easy to conflate:
  *
  *   1. DRIFT -- does each record's stored total still match a recomputation
  *      from its own line items, using today's float rules? Non-zero drift is
@@ -21,6 +21,12 @@
  *      This is the migration's blast radius. Expect roughly 1% of values to
  *      move by exactly one cent, always upward, where the true value lands on
  *      a half-cent that float rounds down (see tax-exactness.test.ts).
+ *
+ *   3. UNSTORED TOTALS -- which records have no stored total at all? The share
+ *      page the customer reads then falls back to the total recomputed from
+ *      the lines, while both PDF builders fall back to `cost`, so one invoice
+ *      can carry two different figures. Reported but not gating: the migration
+ *      neither causes this nor makes it worse.
  *
  * Exit code is 0 when the only findings are expected one-cent divergences, and
  * 1 when there is drift or any divergence larger than a cent -- either of which
@@ -41,7 +47,7 @@ import {
 const FLOAT_EPSILON = 0.005
 
 type Finding = {
-  kind: 'drift' | 'divergence'
+  kind: 'drift' | 'divergence' | 'unstored-total'
   entity: 'ServiceRecord' | 'Quote'
   id: string
   organizationId: string | null
@@ -125,6 +131,7 @@ async function auditServiceRecords(findings: Finding[]) {
       taxInclusive: true,
       taxAmount: true,
       totalAmount: true,
+      cost: true,
       partItems: { select: { total: true } },
       laborItems: { select: { total: true } },
     },
@@ -185,6 +192,28 @@ async function auditServiceRecords(findings: Finding[]) {
       const es = exactValue.toString(2)
       if (fs !== es) {
         findings.push({ ...base, kind: 'divergence', field, float: fs, exact: es, deltaCents: cents(fs, es) })
+      }
+    }
+
+    // 3. Records the two invoice renderers disagree about. With no stored
+    //    total, the share page the customer reads falls back to the total
+    //    recomputed from the lines, while both PDF builders fall back to
+    //    `cost` -- so the same invoice can carry two different figures. Not a
+    //    migration hazard, which is why it does not gate the exit code, but
+    //    somebody is being shown the wrong number today.
+    if (r.totalAmount <= 0 && lineTotals.length > 0) {
+      const onThePdf = r.cost
+      const onThePage = e.totalAmount.toNumber()
+      if (Math.abs(onThePdf - onThePage) > FLOAT_EPSILON) {
+        findings.push({
+          ...base,
+          kind: 'unstored-total',
+          field: 'totalAmount',
+          stored: r.totalAmount.toFixed(2),
+          float: onThePdf.toFixed(2),
+          exact: e.totalAmount.toString(2),
+          deltaCents: Math.round(Math.abs(onThePdf - onThePage) * 100),
+        })
       }
     }
   }
@@ -282,6 +311,7 @@ async function main() {
   const quoteCount = await auditQuotes(findings)
 
   const drift = findings.filter((f) => f.kind === 'drift')
+  const unstored = findings.filter((f) => f.kind === 'unstored-total')
   const divergence = findings.filter((f) => f.kind === 'divergence')
   const oversized = divergence.filter((f) => f.deltaCents > 1)
 
@@ -291,6 +321,7 @@ async function main() {
     drift: drift.length,
     divergence: divergence.length,
     divergenceOverOneCent: oversized.length,
+    unstoredTotals: unstored.length,
     safeToMigrate: drift.length === 0 && oversized.length === 0,
   }
 
@@ -308,6 +339,7 @@ async function main() {
     out.push(`  DRIFT (stored vs its own lines, today's rules) : ${drift.length}`)
     out.push(`  DIVERGENCE (float vs exact at 2 dp)            : ${divergence.length}`)
     out.push(`     of which larger than one cent              : ${oversized.length}`)
+    out.push(`  UNSTORED TOTALS (PDF and share page disagree)  : ${unstored.length}`)
     out.push('')
 
     if (drift.length > 0) {
@@ -317,6 +349,15 @@ async function main() {
           `    ${d.entity} ${d.reference} [${d.field}] stored ${d.stored} but lines give ${d.float} (${d.deltaCents}c)`
         )
       }
+      out.push('')
+    }
+
+    if (unstored.length > 0) {
+      out.push(`  No stored total, so the PDF and the share page print different figures:`)
+      for (const d of unstored.slice(0, limit)) {
+        out.push(`    ${d.entity} ${d.reference} PDF shows ${d.float} (cost), share page shows ${d.exact} (lines)`)
+      }
+      out.push('  Re-save each record to persist its total, or backfill from the lines.')
       out.push('')
     }
 

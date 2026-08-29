@@ -289,7 +289,7 @@ npm run reconcile:money -- --json  # keep as an artefact
 ```
 
 Read-only. Run it against **production** (or a restored copy), *before* deploying group 2. It
-reports two different things, and they are not interchangeable:
+reports three different things, and they are not interchangeable:
 
 **DRIFT** — a stored total that no longer matches a recomputation from its own line items, under
 today's float rules. This is pre-existing damage, unrelated to the migration. Expect some: a fixed
@@ -302,6 +302,21 @@ edited after its discount was set has a stored discount disagreeing with its tot
 **DIVERGENCE** — where the exact rules would print a different figure at 2 dp. This is the blast
 radius. The sweep predicts ~1% of values moving by exactly one cent, always upward. The script
 exits non-zero on drift, or on any divergence larger than a cent — either means do not proceed.
+
+**UNSTORED TOTALS** — records with line items but no stored `totalAmount`. These are shown
+**two different figures depending on where the customer looks**: the share page falls back to the
+total recomputed from the lines, both invoice PDF builders fall back to `cost`. The share page is
+also what the checkout route charges against, so the customer can be invoiced one amount on paper
+and billed another on screen.
+
+This is not migration damage and does not gate the migration — the count is reported and the exit
+code ignores it. It is listed here because the audit is the first opportunity anyone has had to
+find out whether such records exist at all. If the count is zero, nothing to do. If it is not,
+decide which figure is right before the migration freezes both into decimals: re-saving a record
+persists its total, and a backfill from the line items would do the whole set.
+
+The two fallback rules were left as they are deliberately. Making the PDF agree with the share page
+changes what customers' paperwork says, which is a product decision, not a refactor.
 
 ### 3.2 Deploy group 2 (exact arithmetic, still Float columns)
 

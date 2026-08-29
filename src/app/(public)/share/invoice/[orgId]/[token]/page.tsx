@@ -5,6 +5,7 @@ import { getFeatures } from '@/lib/features'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import type { Metadata } from 'next'
+import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
 
 /** Rewrites /api/protected/files/[orgId]/[category]/[filename] to /api/public/files/[token]/[category]/[filename] */
 function toPublicFileUrl(fileUrl: string, token: string): string {
@@ -178,15 +179,7 @@ export default async function PublicInvoicePage({
   const currencyFormat: 'symbol' | 'code' =
     settingsMap['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol'
 
-  const invoiceSettings = {
-    bankAccount: settingsMap['invoice.bankAccount'] || '',
-    orgNumber: settingsMap['invoice.orgNumber'] || '',
-    paymentTerms: settingsMap['invoice.paymentTerms'] || '',
-    footerNote: settingsMap['invoice.footerNote'] || '',
-    showBankAccount: settingsMap['invoice.showBankAccount'] !== 'false',
-    showOrgNumber: settingsMap['invoice.showOrgNumber'] !== 'false',
-    dueDays: Number(settingsMap['invoice.dueDays']) || 0,
-  }
+  const invoiceSettings = readInvoiceSettings(settingsMap)
 
   const showLogo = settingsMap['invoice.showLogo'] !== 'false'
   const showCompanyName = settingsMap['invoice.showCompanyName'] !== 'false'

@@ -33,6 +33,7 @@ import { formatDateForPdf } from '@/lib/format'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
 import { sumPayments } from '@/features/invoices/Lib/invoiceAmounts'
+import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
 import { loadLogoDataUri } from '@/lib/logo-data-uri'
 
 type PdfMessages = Record<string, Record<string, string>>
@@ -167,20 +168,7 @@ export async function buildInvoicePdfBuffer(
 
   const logoDataUri = await loadLogoDataUri(settingsMap['workshop.logo'])
 
-  const invoiceSettings = {
-    bankAccount: settingsMap['invoice.bankAccount'] || '',
-    orgNumber: settingsMap['invoice.orgNumber'] || '',
-    paymentTerms: settingsMap['invoice.paymentTerms'] || '',
-    footerNote: settingsMap['invoice.footerNote'] || '',
-    showBankAccount: settingsMap['invoice.showBankAccount'] === 'true',
-    showOrgNumber: settingsMap['invoice.showOrgNumber'] === 'true',
-    dueDays: Number(settingsMap['invoice.dueDays']) || 0,
-    currencyCode: settingsMap['workshop.currencyCode'] || 'USD',
-    currencyFormat: (settingsMap['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol') as 'symbol' | 'code',
-    unitSystem: settingsMap['workshop.unitSystem'] || 'imperial',
-    dateFormat: settingsMap['workshop.dateFormat'] || undefined,
-    timezone: settingsMap['workshop.timezone'] || undefined,
-  }
+  const invoiceSettings = readInvoiceSettings(settingsMap)
 
   const pdfDateFormat = settingsMap['workshop.dateFormat'] || undefined
   const pdfTimezone = settingsMap['workshop.timezone'] || undefined

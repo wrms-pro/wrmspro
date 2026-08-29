@@ -254,6 +254,34 @@ sign-in outage.
 So: two instances are safe for scheduled work and for throttling, and not yet
 for uploads or live updates.
 
+### 2.10a Invoices now print bank details that were being dropped
+
+**This changes what customers receive.** Read it before deploying group 1.
+
+`invoice.showBankAccount` and `invoice.showOrgNumber` were read two different
+ways. Both invoice PDF builders tested `=== 'true'`, so an unset toggle meant
+*hide*. The share page, the invoice view and the settings preview all tested
+`!== 'false'`, so the same unset toggle meant *show*.
+
+Neither key is ever written with a default — the settings schema marks them
+optional and nothing seeds them — so "unset" is the normal state, not an edge
+case. A workshop that entered a bank account and never touched the toggle (and
+why would they: the preview already shows the account) had the details on the
+web page and missing from the PDF the customer actually pays from.
+
+All surfaces now default to showing them, which is what the other four already
+did and what the preview promises. Practical effect on deploy:
+
+- A workshop with a bank account or org number configured, and the toggle never
+  set, **starts printing them on invoice PDFs**. This is the fix.
+- A workshop that deliberately set either toggle to `false` is unaffected; the
+  stored value still wins.
+- Nothing is added to an invoice for a workshop that never entered the details,
+  because the fields are still empty strings.
+
+If any customer would object to their org number appearing, set the toggle to
+`false` for them before deploying rather than after.
+
 ### 2.10 Input validation: sound, with one bound worth knowing about
 
 Every one of the 88 server actions that accepts `unknown` validates it. 84 use

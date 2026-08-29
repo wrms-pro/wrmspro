@@ -42,6 +42,7 @@ import {
   updateServiceRecord,
 } from '@/features/vehicles/Actions/serviceActions'
 import { createDraftCounterSale } from '@/features/vehicles/Actions/createDraftServiceRecord'
+import { withRetotalStubs } from '../helpers/retotal-tx'
 
 const mockSession = vi.mocked(getCachedSession)
 const mockMembership = vi.mocked(getCachedMembership)
@@ -110,7 +111,7 @@ describe('createServiceRecord — counter sale (no vehicle)', () => {
       .fn()
       .mockResolvedValue({ id: 'sr-new', invoiceNumber: '2026-1001', vehicleId: null })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ serviceRecord: { create: txCreate } })
+      fn(withRetotalStubs({ serviceRecord: { create: txCreate } }))
     )
 
     const result = await createServiceRecord({
@@ -147,7 +148,7 @@ describe('createServiceRecord — counter sale (no vehicle)', () => {
       .fn()
       .mockResolvedValue({ id: 'sr-new', invoiceNumber: '2026-1001', vehicleId: 'veh-a' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ serviceRecord: { create: txCreate } })
+      fn(withRetotalStubs({ serviceRecord: { create: txCreate } }))
     )
 
     const result = await createServiceRecord({
@@ -192,7 +193,7 @@ describe('updateServiceRecord — counter sale semantics', () => {
     } as any)
     const txUpdate = vi.fn().mockResolvedValue({ id: 'sr-a', status: 'pending', title: 'x' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ serviceRecord: { update: txUpdate } })
+      fn(withRetotalStubs({ serviceRecord: { update: txUpdate } }))
     )
 
     const result = await updateServiceRecord({ id: 'sr-a', vehicleId: null, title: 'x' })
@@ -243,7 +244,7 @@ describe('updateServiceRecord — counter sale semantics', () => {
     vi.mocked(db.vehicle.findFirst).mockResolvedValue({ id: 'veh-a' } as any)
     const txUpdate = vi.fn().mockResolvedValue({ id: 'sr-a', status: 'pending', title: 'x' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ serviceRecord: { update: txUpdate } })
+      fn(withRetotalStubs({ serviceRecord: { update: txUpdate } }))
     )
 
     const result = await updateServiceRecord({ id: 'sr-a', vehicleId: 'veh-a' })

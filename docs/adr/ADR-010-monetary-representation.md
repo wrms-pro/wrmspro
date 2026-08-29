@@ -150,6 +150,35 @@ and requires every one of the 47 arithmetic sites to remember to round correctly
 - `__tests__/lib/money.test.ts` and `__tests__/lib/tax-exactness.test.ts` — 77 tests covering
   exactness, rounding modes, exact allocation, and the differential sweep.
 
+## Invoice totals were client-supplied
+
+Phase 1 recorded, as a bug found while converting: "Quote totals were entirely
+client-supplied and never recomputed server-side." It fixed quotes. It did not
+check the record that becomes the invoice, which had the same bug.
+
+`serviceSchema` accepts `subtotal`, `taxAmount`, `discountAmount` and
+`totalAmount` from the browser. `createServiceRecord` and `updateServiceRecord`
+wrote them exactly as sent -- so a work order's stored total did not have to
+agree with the parts and labour beneath it, and the total is what the
+share-invoice checkout charges.
+
+`retotalServiceRecord` already existed and was called from precisely one place,
+`addPartToServiceRecord`. Both paths now call it before their transaction
+closes, matching what `quoteActions` has done since Phase 1.
+
+That drift is the same thing `reconcile:money` reports as DRIFT, and step 1 of
+the migration sequence says to triage DRIFT before converting -- because the
+`ALTER` would make every disagreeing total permanent. So the two are the same
+problem seen from opposite ends: this is one of the ways production data could
+have acquired the drift the audit is meant to catch.
+
+`stored-totals-match-lines.test.ts` now fails if any file writes invoice or
+quote line items without re-totalling. Four exceptions, each with a reason: the
+two backup importers (a restore must write the totals the backup recorded, not
+recomputed ones), the inspection-to-job path (creates zero-valued lines, so
+lines and totals already agree), and `addTireLine` (a helper whose callers
+re-total once after adding every line).
+
 ## The shape that hid five of these
 
 The float sites that survived Phase 1 shared a pattern worth naming, because it

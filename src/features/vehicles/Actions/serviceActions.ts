@@ -15,6 +15,7 @@ import { assertTransition } from '@/lib/work-order-status'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
 import { logger } from '@/lib/logger'
+import { retotalServiceRecord } from '../Lib/retotalServiceRecord'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -466,6 +467,15 @@ export async function createServiceRecord(input: unknown) {
           })
         }
 
+        // Recompute from the lines just written rather than trusting the totals
+        // the browser sent alongside them. serviceSchema accepts subtotal,
+        // taxAmount, discountAmount and totalAmount from the client, and this
+        // path stored them as given -- so an invoice's total did not have to
+        // agree with the parts and labour beneath it. Quotes were fixed in
+        // Phase 1 and invoices were not, which is the same bug in the record
+        // that actually gets charged.
+        await retotalServiceRecord(created.id, organizationId, tx)
+
         return created
       })
 
@@ -693,6 +703,10 @@ export async function updateServiceRecord(input: unknown) {
             })
           }
         }
+
+        // As in create: recompute from the stored lines, so the total cannot
+        // disagree with them.
+        await retotalServiceRecord(id, organizationId, tx)
 
         return updated
       })

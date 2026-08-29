@@ -39,16 +39,24 @@ export async function createOnboardingOrg(
       return { success: false, error: "You already belong to an organization" };
     }
 
-    const org = await db.organization.create({
-      data: { name: data.workshopName },
-    });
-
-    await db.organizationMember.create({
-      data: {
-        userId: session.user.id,
-        organizationId: org.id,
-        role: "owner",
-      },
+    // One transaction, because an organisation without its owner is
+    // unrecoverable: nobody can see it, nothing deletes it, and it still
+    // counts against the plan's organisation limit. Retrying would not find
+    // it either -- the membership check above is what decides whether the
+    // user already has one -- so the user ends up with a second org and an
+    // orphan they cannot reach.
+    const org = await db.$transaction(async (tx) => {
+      const created = await tx.organization.create({
+        data: { name: data.workshopName },
+      });
+      await tx.organizationMember.create({
+        data: {
+          userId: session.user.id,
+          organizationId: created.id,
+          role: "owner",
+        },
+      });
+      return created;
     });
 
     const cookieStore = await cookies();

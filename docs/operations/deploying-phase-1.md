@@ -189,7 +189,7 @@ entered payments have no external id and there will be many of them, and
 `CONCURRENTLY` so it does not lock the table -- which is also why it cannot be a
 Prisma migration.
 
-### 2.7a Invoice numbers: unique index not yet applied
+### 2.8 Invoice numbers: unique index not yet applied
 
 `createDraftRecord` issues a number by reading the highest one already used and
 adding one, then inserting. Nothing sits between the read and the write, so two
@@ -217,7 +217,7 @@ and are a bookkeeping question, not a scripting one: deciding which of two
 invoices bearing the same number keeps it has an audit trail attached. Do not
 renumber automatically.
 
-### 2.8 Tenant columns: backfill before RLS
+### 2.9 Tenant columns: backfill before RLS
 
 Nine tables still allow `organizationId` to be NULL -- customers, vehicles,
 service_records, quotes, reminders, inventory_parts, app_settings,
@@ -249,7 +249,7 @@ Stage 3 must ship with the matching `schema.prisma` change (`String?` to
 `String` on all nine), or the next `prisma migrate dev` generates a migration
 undoing it. A test asserts the script and the schema list the same nine tables.
 
-### 2.9 Two containers are now safe; two caveats remain
+### 2.10 Two containers are now safe; two caveats remain
 
 Two things that broke at more than one instance are fixed, both using the
 database rather than new infrastructure:
@@ -282,81 +282,30 @@ sign-in outage.
 So: two instances are safe for scheduled work and for throttling, and not yet
 for uploads or live updates.
 
-### 2.10a Invoices now print bank details that were being dropped
+### 2.11 Input validation: sound, with one bound worth knowing about
 
-**This changes what customers receive.** Read it before deploying group 1.
+Every one of the 88 server actions that accepts `unknown` validates it. 84 use
+Zod; the other four use purpose-built parsers (`parsePackage` throws on a
+malformed template package, `normalizeLayout` rebuilds a dashboard layout from
+defaults and accepts only known widget ids, `sanitizeConfig` rejects an invalid
+widget). No action casts its input and uses it.
 
-`invoice.showBankAccount` and `invoice.showOrgNumber` were read two different
-ways. Both invoice PDF builders tested `=== 'true'`, so an unset toggle meant
-*hide*. The share page, the invoice view and the settings preview all tested
-`!== 'false'`, so the same unset toggle meant *show*.
+**But 216 of the 257 `z.string()` fields across the feature schemas carry no
+`.max()`.** Nothing in the application layer stops a very long name,
+description or note going into a Postgres TEXT column.
 
-Neither key is ever written with a default — the settings schema marks them
-optional and nothing seeds them — so "unset" is the normal state, not an edge
-case. A workshop that entered a bank account and never touched the toggle (and
-why would they: the preview already shows the account) had the details on the
-web page and missing from the PDF the customer actually pays from.
+What bounds it today is `serverActions.bodySizeLimit`, which was unset and
+therefore Next's 1mb default — a limit nobody chose and no comment mentioned.
+It is now pinned to that same value in `next.config.ts`, so the bound is a
+decision rather than an accident, and a future framework default cannot move it
+silently. Behaviour is unchanged.
 
-All surfaces now default to showing them, which is what the other four already
-did and what the preview promises. Practical effect on deploy:
+Per-field limits are still worth adding and are deliberately **not** guessed at
+here: "how long may a part description be?" is a question for the workshop.
+Note that route handlers are a separate path — `proxyClientMaxBodySize` is 2gb,
+and the upload routes are bounded individually (see 2.5).
 
-- A workshop with a bank account or org number configured, and the toggle never
-  set, **starts printing them on invoice PDFs**. This is the fix.
-- A workshop that deliberately set either toggle to `false` is unaffected; the
-  stored value still wins.
-- Nothing is added to an invoice for a workshop that never entered the details,
-  because the fields are still empty strings.
-
-If any customer would object to their org number appearing, set the toggle to
-`false` for them before deploying rather than after.
-
-### 2.10b Report figures may move by a few cents, and the emailed copy gains units
-
-Every report query existed twice: once as a server action for the screen, once
-again in the cron, which has no session and could not call the action. The two
-had drifted, in both directions.
-
-What changes on deploy:
-
-- **Revenue.** `totalCollected`, `outstanding`, `totalPartsCost` and `netProfit`
-  were accumulated with `+=` on screen and summed exactly in the cron. The
-  screen now matches the emailed PDF. Expect movements of cents on long periods.
-- **Parts usage.** `totalPartsNetProfit` was a float subtraction on screen and
-  exact in the cron; `totalPartsCost` rounded at different points in each, so
-  the summary could disagree with the table above it. Now rounded per line, so
-  the total is the sum of its own rows.
-- **Inventory.** The emailed low-stock table did not select `unit` and so
-  arrived without units. It now matches the screen.
-- **Customers, job analytics, past due, vehicle history.** Both copies
-  accumulated with `+=`; both are now exact. Same direction of change, cents.
-
-None of this touches stored data — these are read-only aggregates recomputed on
-every run. A workshop comparing an old emailed PDF against a new one will see
-small differences, and the new figure is the correct one.
-
-### 2.10c Storage: what still bypasses the driver
-
-Reads and deletes of stored files now go through the storage driver rather than
-straight to the filesystem, so swapping in an S3 driver is a configuration
-change rather than an edit to seventeen files. Two places still do not, both
-deliberately:
-
-- **`api/protected/backup/export`** enumerates the upload directories to build
-  the archive. `StorageDriver` has no list operation, and inventing one to
-  serve a single caller is speculative. Whoever writes the S3 driver has to
-  decide what a backup means there, and that decision comes with the driver.
-- **`api/public/whatsapp-media/[token]`** resolves the claimed path and checks
-  it lands inside the claiming organisation's own directory before reading a
-  byte. Going through the driver would be *stronger* -- a parsed key carries
-  its organisation structurally rather than by string comparison -- but the
-  route is a public, signed-link endpoint with no test coverage, and rewriting
-  a traversal guard blind is not a refactor. It needs its own change and its
-  own test.
-
-Neither blocks anything today; both would need attention before the local
-driver is replaced.
-
-### 2.9a The bulk tax operations are bounded by organisation size
+### 2.12 The bulk tax operations are bounded by organisation size
 
 Three settings actions rewrite every matching record in the organisation inside
 a single transaction: applying the default tax rate to untaxed records, and the
@@ -391,28 +340,79 @@ Each operation now logs its record and quote counts before opening the
 transaction, so a timeout leaves evidence of how much was attempted rather than
 a bare Prisma error.
 
-### 2.10 Input validation: sound, with one bound worth knowing about
+### 2.13 Invoices now print bank details that were being dropped
 
-Every one of the 88 server actions that accepts `unknown` validates it. 84 use
-Zod; the other four use purpose-built parsers (`parsePackage` throws on a
-malformed template package, `normalizeLayout` rebuilds a dashboard layout from
-defaults and accepts only known widget ids, `sanitizeConfig` rejects an invalid
-widget). No action casts its input and uses it.
+**This changes what customers receive.** Read it before deploying group 1.
 
-**But 216 of the 257 `z.string()` fields across the feature schemas carry no
-`.max()`.** Nothing in the application layer stops a very long name,
-description or note going into a Postgres TEXT column.
+`invoice.showBankAccount` and `invoice.showOrgNumber` were read two different
+ways. Both invoice PDF builders tested `=== 'true'`, so an unset toggle meant
+*hide*. The share page, the invoice view and the settings preview all tested
+`!== 'false'`, so the same unset toggle meant *show*.
 
-What bounds it today is `serverActions.bodySizeLimit`, which was unset and
-therefore Next's 1mb default — a limit nobody chose and no comment mentioned.
-It is now pinned to that same value in `next.config.ts`, so the bound is a
-decision rather than an accident, and a future framework default cannot move it
-silently. Behaviour is unchanged.
+Neither key is ever written with a default — the settings schema marks them
+optional and nothing seeds them — so "unset" is the normal state, not an edge
+case. A workshop that entered a bank account and never touched the toggle (and
+why would they: the preview already shows the account) had the details on the
+web page and missing from the PDF the customer actually pays from.
 
-Per-field limits are still worth adding and are deliberately **not** guessed at
-here: "how long may a part description be?" is a question for the workshop.
-Note that route handlers are a separate path — `proxyClientMaxBodySize` is 2gb,
-and the upload routes are bounded individually (see 2.5).
+All surfaces now default to showing them, which is what the other four already
+did and what the preview promises. Practical effect on deploy:
+
+- A workshop with a bank account or org number configured, and the toggle never
+  set, **starts printing them on invoice PDFs**. This is the fix.
+- A workshop that deliberately set either toggle to `false` is unaffected; the
+  stored value still wins.
+- Nothing is added to an invoice for a workshop that never entered the details,
+  because the fields are still empty strings.
+
+If any customer would object to their org number appearing, set the toggle to
+`false` for them before deploying rather than after.
+
+### 2.14 Report figures may move by a few cents, and the emailed copy gains units
+
+Every report query existed twice: once as a server action for the screen, once
+again in the cron, which has no session and could not call the action. The two
+had drifted, in both directions.
+
+What changes on deploy:
+
+- **Revenue.** `totalCollected`, `outstanding`, `totalPartsCost` and `netProfit`
+  were accumulated with `+=` on screen and summed exactly in the cron. The
+  screen now matches the emailed PDF. Expect movements of cents on long periods.
+- **Parts usage.** `totalPartsNetProfit` was a float subtraction on screen and
+  exact in the cron; `totalPartsCost` rounded at different points in each, so
+  the summary could disagree with the table above it. Now rounded per line, so
+  the total is the sum of its own rows.
+- **Inventory.** The emailed low-stock table did not select `unit` and so
+  arrived without units. It now matches the screen.
+- **Customers, job analytics, past due, vehicle history.** Both copies
+  accumulated with `+=`; both are now exact. Same direction of change, cents.
+
+None of this touches stored data — these are read-only aggregates recomputed on
+every run. A workshop comparing an old emailed PDF against a new one will see
+small differences, and the new figure is the correct one.
+
+### 2.15 Storage: what still bypasses the driver
+
+Reads and deletes of stored files now go through the storage driver rather than
+straight to the filesystem, so swapping in an S3 driver is a configuration
+change rather than an edit to seventeen files. Two places still do not, both
+deliberately:
+
+- **`api/protected/backup/export`** enumerates the upload directories to build
+  the archive. `StorageDriver` has no list operation, and inventing one to
+  serve a single caller is speculative. Whoever writes the S3 driver has to
+  decide what a backup means there, and that decision comes with the driver.
+- **`api/public/whatsapp-media/[token]`** resolves the claimed path and checks
+  it lands inside the claiming organisation's own directory before reading a
+  byte. Going through the driver would be *stronger* -- a parsed key carries
+  its organisation structurally rather than by string comparison -- but the
+  route is a public, signed-link endpoint with no test coverage, and rewriting
+  a traversal guard blind is not a refactor. It needs its own change and its
+  own test.
+
+Neither blocks anything today; both would need attention before the local
+driver is replaced.
 
 ## 3. Group 2 and 3 — money
 
@@ -539,3 +539,15 @@ Stated plainly, because "all tests pass" is not the same as "this works":
 - **Backup and restore.** Never rehearsed here.
 - **The CSP against a running app.** Which is exactly why it ships report-only.
 - **Whether an existing SVG logo still renders** now that it is served as an attachment (§2.3).
+- **Every concurrency fix.** Seven check-then-act sites now put their condition in the statement
+  that writes. The tests assert the condition reaches the statement, which is what a mocked client
+  can show. Only one is proven end to end -- the CI `database` job fires five concurrent inserts at
+  the invoice-number index and asserts one row survives -- and that job has never run.
+- **The two bulk tax conversions at production scale** (§2.12). The 120s transaction ceiling has
+  never been measured against a real dataset.
+- **The raw SQL added for counters.** `nextCustomerNumber` and `highestInvoiceNumber` use
+  `substring(... )::bigint` against Postgres. Both type-check and neither has been executed; a
+  syntax or cast error would surface on the first call, not at build time.
+- **The audit entries for platform actions.** `withSuperAdmin` writes them with no organisation.
+  The write path is the same `logAudit` every other event uses, but no super-admin action has been
+  run against a database here.

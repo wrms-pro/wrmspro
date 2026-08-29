@@ -32,6 +32,12 @@ import { db } from '@/lib/db'
 const DEFAULT_START = 1001
 
 export async function highestInvoiceNumber(organizationId: string): Promise<number> {
+  // `substring(string from pattern)` returns the first parenthesised group when
+  // the pattern has one, and the whole match when it does not. Here the two are
+  // the same, because `$` is zero-width -- the group is for readability. It
+  // becomes load-bearing the moment the pattern needs context it should not
+  // return, say `'-([0-9]+)$'` to require a separator, and parenthesising more
+  // than the digits then changes the answer silently rather than failing.
   const rows = await db.$queryRaw<{ max: bigint | string | null }[]>`
     SELECT MAX(substring("invoiceNumber" from '([0-9]{1,18})$')::bigint) AS max
     FROM "service_records"

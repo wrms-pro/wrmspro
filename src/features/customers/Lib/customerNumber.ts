@@ -29,6 +29,11 @@ export async function nextCustomerNumber(
   organizationId: string,
   client: Client = db
 ): Promise<string> {
+  // `substring(string from pattern)` returns the first parenthesised group when
+  // the pattern has one, and the whole match when it does not. No parentheses
+  // here, so this is the leading digit run -- what Number.parseInt used to
+  // give. Worth knowing when editing: parenthesising part of the pattern
+  // changes what comes back without raising anything.
   const rows = await client.$queryRaw<{ max: bigint | string | null }[]>`
     SELECT MAX(substring("customerNumber" from '^[0-9]{1,18}')::bigint) AS max
     FROM "customers"

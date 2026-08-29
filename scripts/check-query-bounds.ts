@@ -199,6 +199,29 @@ function main(): void {
 
   const debt = ALLOWLIST.filter((entry) => entry.debt)
 
+  // Same reasoning as check-tenant-scoping: no findMany calls found means the
+  // scan broke, not that the codebase stopped querying.
+  if (checked < 50 || growthModels.length < 20) {
+    report('')
+    report(`Refusing to pass: ${checked} findMany calls across ${growthModels.length}`)
+    report('growth models. Both numbers should be far higher, so this run')
+    report('examined almost nothing. Fix the scan, do not lower the floor.')
+    process.exit(1)
+  }
+
+  const unusedAllowances = ALLOWLIST.filter(
+    (entry) => !allowed.some((f) => f.file === entry.file)
+  )
+  if (unusedAllowances.length > 0) {
+    report('')
+    report('These files are allowlisted but no longer have an unbounded read.')
+    report('Remove them: the exemption is per file, so each one silently covers')
+    report('any new unbounded query added to that file.')
+    report('')
+    for (const entry of unusedAllowances) report(`  ${entry.file}`)
+    process.exit(1)
+  }
+
   report(`Query bounds: ${checked} findMany calls on ${growthModels.length} growth models`)
   report(`  documented exceptions: ${allowed.length}`)
   report(`  violations: ${violations.length}`)

@@ -60,65 +60,21 @@ const ALLOWLIST: Array<{ file: string; reason: string }> = [
     reason: 'Expiry sweep across all tenants; scoping it would leave other tenants uncleaned.',
   },
   {
-    file: 'lib/cron/check-licenses.ts',
-    reason: 'Iterates every organisation by design to revalidate licences.',
-  },
-  {
     file: 'lib/cron/check-subscriptions.ts',
     reason: 'Reconciles Stripe state for every organisation.',
-  },
-  {
-    file: 'lib/cron/recurring-invoices.ts',
-    reason: 'Scans all tenants for due invoices, then scopes per record via the vehicle.',
   },
   {
     file: 'lib/cron/report-schedules.ts',
     reason: 'Scans all tenants for due schedules, then scopes per schedule.',
   },
   {
-    file: 'lib/cron/reminder-alerts.ts',
-    reason: 'Scans all tenants for due reminders, then scopes per reminder.',
-  },
-  {
-    file: 'lib/cron/low-stock-alerts.ts',
-    reason: 'Scans all tenants for low stock, then scopes per organisation.',
-  },
-  {
-    file: 'lib/cron/scheduled-messages.ts',
-    reason: 'Scans all tenants for due messages, then scopes per message.',
-  },
-  {
-    file: 'lib/cron/webhook-deliveries.ts',
-    reason: 'Drains the delivery queue across tenants; each delivery carries its own webhook.',
-  },
-  {
-    file: 'lib/cron/demo-reset.ts',
-    reason: 'Demo-only reset, gated behind isDemoMode.',
-  },
-  {
     file: 'features/webhooks/Lib/deliver.ts',
     reason: 'Background delivery worker acting on an already-scoped webhook row.',
-  },
-  {
-    file: 'features/status-reports/Actions/sendStatusReport.ts',
-    reason: 'Updates a status report already loaded and org-checked by the caller.',
-  },
-  {
-    file: 'lib/with-super-admin.ts',
-    reason: 'Platform administration is cross-tenant by definition.',
   },
   {
     file: 'lib/auth.ts',
     reason:
       'Runs during sign-up, before any tenant exists. Looks up a pending invitation by email.',
-  },
-  {
-    file: 'features/team/Actions/createNewOrganization.ts',
-    reason: "Counts the caller's own owned organisations to enforce the plan limit.",
-  },
-  {
-    file: 'features/team/Actions/teamActions.ts',
-    reason: "Counts the caller's own owned organisations to enforce the plan limit.",
   },
   {
     file: 'features/settings/Actions/deleteAccount.ts',
@@ -285,6 +241,34 @@ function main(): void {
 
   const violations = findings.filter((f) => !f.allowed)
   const allowed = findings.filter((f) => f.allowed)
+
+  // A gate that scans nothing reports no violations and passes. If the source
+  // moves, a glob breaks, or the schema stops parsing, this is the difference
+  // between a red build and a green one that checked nothing.
+  const scanned = Object.values(scopeCounts).reduce((sum, n) => sum + n, 0) + findings.length
+  if (models.size < 20 || scanned < 200) {
+    report('')
+    report(`Refusing to pass: found ${models.size} tenant-owned models and ${scanned}`)
+    report('scoped queries. The codebase has far more than that, so this run')
+    report('examined almost nothing -- a moved directory, a broken glob, or a')
+    report('schema that no longer parses. Fix the scan, do not lower the floor.')
+    process.exit(1)
+  }
+
+  // An allowlist entry that matches nothing is stale, and stale matters here:
+  // the exemption is per file, so an entry left behind after its query was
+  // fixed goes on exempting every new finding in that same file.
+  const unusedAllowances = ALLOWLIST.filter(
+    (entry) => !allowed.some((f) => f.file === entry.file)
+  )
+  if (unusedAllowances.length > 0) {
+    report('')
+    report('These documented exceptions no longer match a query. Remove them --')
+    report('while they are listed, the file they name is exempt from new findings:')
+    report('')
+    for (const entry of unusedAllowances) report(`  ${entry.file}`)
+    process.exit(1)
+  }
 
   report(`Tenant scoping: checked ${models.size} tenant-owned models across src/`)
   for (const [kind, count] of Object.entries(scopeCounts).sort()) {

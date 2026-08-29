@@ -30,7 +30,10 @@ vi.mock('@/lib/cached-session', () => ({
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/lib/demo', () => ({ demoGuard: vi.fn(), isDemoMode: false }))
-vi.mock('@/lib/audit', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('@/lib/audit', () => ({
+  logAudit: vi.fn().mockResolvedValue(undefined),
+  logAuditAfterResponse: vi.fn(),
+}))
 vi.mock('@/lib/email', () => ({
   sendOrgMail: vi.fn().mockResolvedValue(undefined),
   getOrgFromAddress: vi.fn().mockResolvedValue('workshop@example.com'),
@@ -95,6 +98,9 @@ describe('sendInvitation authorization', () => {
     const result = await sendInvitation({ email: 'accomplice@example.com', role: 'admin' })
 
     expect(result.success).toBe(false)
+    // This one is refused by the in-function guard rather than by
+    // resolveAuthorization, so it carries the message, not the code.
+    expect(result.error).toMatch(/Only owners and admins/)
     expect(db.teamInvitation.create).not.toHaveBeenCalled()
   })
 
@@ -108,6 +114,10 @@ describe('sendInvitation authorization', () => {
     const result = await sendInvitation({ email: 'someone@example.com', role: 'member' })
 
     expect(result.success).toBe(false)
+    // The code, not just the flag. `success: false` is also what a thrown
+    // TypeError produces, and this test passed against exactly that when
+    // withAuth gained a call the audit mock did not export.
+    expect(result.code).toBe('AUTHORIZATION_ERROR')
     expect(db.teamInvitation.create).not.toHaveBeenCalled()
   })
 

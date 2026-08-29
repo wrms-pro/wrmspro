@@ -6,7 +6,7 @@ import type { PermissionInput } from './permissions'
 import { resolveAuthorization } from './permissions'
 import { type ErrorCode, normalizeError } from './errors'
 import { requestLogger } from './request-context'
-import { logAudit } from '@/lib/audit'
+import { logAuditAfterResponse } from '@/lib/audit'
 import type { AuditEvent } from '@/lib/audit'
 
 export type ActionResult<T = unknown> = {
@@ -92,14 +92,12 @@ export async function withAuth<T>(
 
       if (!decision.allowed) {
         const meta = await getRequestMeta()
-        logAudit(ctx, {
+        logAuditAfterResponse(ctx, {
           action: 'auth.permissionDenied',
           message: `Permission denied: ${options.requiredPermissions.map((p) => `${p.action}:${p.subject}`).join(', ')}`,
           metadata: { requiredPermissions: options.requiredPermissions, reason: decision.reason },
           ip: meta.ip,
           userAgent: meta.userAgent,
-        }).catch(() => {
-          /* best-effort */
         })
         return { success: false, error: 'Insufficient permissions', code: 'AUTHORIZATION_ERROR' }
       }
@@ -116,7 +114,7 @@ export async function withAuth<T>(
               ? (options.audit as AuditBuilder<T>)({ ctx, result: data })
               : options.audit
           if (event && event.action) {
-            logAudit(ctx, {
+            logAuditAfterResponse(ctx, {
               ...event,
               ip: event.ip ?? meta.ip,
               userAgent: event.userAgent ?? meta.userAgent,
@@ -124,7 +122,10 @@ export async function withAuth<T>(
           }
         })
         .catch(() => {
-          /* best-effort */
+          // This catch is getRequestMeta's, not the audit write's: failing to
+          // read the IP and user agent must not fail the action. The audit
+          // write itself handles its own errors and is now scheduled with
+          // after(), so it is no longer racing the response.
         })
     }
 

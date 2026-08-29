@@ -15,7 +15,10 @@ vi.mock('@/lib/cached-session', () => ({
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/lib/demo', () => ({ demoGuard: vi.fn(), isDemoMode: false }))
-vi.mock('@/lib/audit', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('@/lib/audit', () => ({
+  logAudit: vi.fn().mockResolvedValue(undefined),
+  logAuditAfterResponse: vi.fn(),
+}))
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },

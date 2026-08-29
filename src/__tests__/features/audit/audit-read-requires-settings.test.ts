@@ -18,7 +18,10 @@ vi.mock('@/lib/cached-session', () => ({
   getCachedSession: vi.fn(),
   getCachedMembership: vi.fn(),
 }))
-vi.mock('@/lib/audit', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('@/lib/audit', () => ({
+  logAudit: vi.fn().mockResolvedValue(undefined),
+  logAuditAfterResponse: vi.fn(),
+}))
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },

@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { createTranslator } from "next-intl";
 import enAudit from "../../messages/en/audit.json";
 import { logger } from "./logger";
+import { after } from "next/server";
 
 const log = logger.child({ component: "audit" });
 
@@ -126,5 +127,35 @@ export async function logAudit(
       .catch((err) => {
         log.error("Audit webhook dispatch failed", { action: event.action, err });
       });
+  }
+}
+
+/**
+ * Write an audit entry after the response, without dropping it.
+ *
+ * Five of the six `logAudit` call sites do not await, deliberately: blocking
+ * every audited action on a database write would put the audit trail in the
+ * user's latency path. The cost of that is a promise nobody is holding. On a
+ * long-lived server it usually finishes; on a container receiving SIGTERM
+ * during a deploy, or a scale-down, it may not. `auth.permissionDenied` is
+ * among the entries that can be lost that way, which is the wrong one to lose.
+ *
+ * `after()` is the primitive for this: the work runs once the response is sent,
+ * so latency is unchanged, but the runtime keeps the invocation alive until it
+ * finishes rather than letting it race the process.
+ *
+ * The fallback is not decoration. `after()` throws outside a request scope, and
+ * this module is reachable from places that have none -- the test suite most
+ * obviously. Losing the entry there is better than turning an audit write into
+ * a failed action.
+ */
+export function logAuditAfterResponse(
+  ctx: { userId: string; organizationId: string },
+  event: AuditEvent,
+): void {
+  try {
+    after(() => logAudit(ctx, event));
+  } catch {
+    void logAudit(ctx, event);
   }
 }

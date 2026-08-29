@@ -446,7 +446,7 @@ These are not engineering blockers; they are choices only Origo One can make.
 
 | Decision | Consequence of leaving it |
 |---|---|
-| **Roboto font licence** | The four bundled `.ttf` files ship with no licence text, embedded in every invoice PDF and served publicly. Both candidate licences require a notice. **Blocks release on licensing grounds.** |
+| **Roboto font licence** | Identified from the files' own `name` table: Roboto 3.015 under **OFL-1.1** (not Apache-2.0). Embedding in PDFs is permitted; serving the `.ttf` files from `public/fonts/` is redistribution and needs the copyright notice and licence beside them. **Still blocks release** until `OFL.txt` is added — the text has to come from its canonical source, which needed network access this work did not have. |
 | **`UNASSIGNED_MEMBER_ACCESS`** | Still `"full"` — a member with no custom role passes every permission check. Flipping it needs a migration assigning everyone an explicit role, plus a decision on what each of the six roles grants. |
 | **Rounding confirmation** | Half-up is implemented. Worth confirming with whoever signs the tax return. |
 | **Redis** | Rate limiting is a per-process `Map` — ineffective past one instance. Blocks horizontal scaling. |

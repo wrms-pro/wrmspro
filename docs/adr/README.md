@@ -37,5 +37,7 @@ Three things are recorded as open because they are not engineering calls:
 - **What a booking means** — whether `startDateTime..endDateTime` is a technician's occupancy or a
   job's span — before double-booking can be prevented in the database. See
   `prisma/manual/booking-exclusion-constraints.sql`.
-- **Which Roboto release** the bundled fonts are, since both candidate licences require a notice and
-  none is shipped. See `docs/legal/third-party-software.md`.
+- ~~**Which Roboto release** the bundled fonts are~~ — settled: the TrueType `name` table in all
+  four files gives Roboto 3.015 under OFL-1.1, not Apache-2.0. What remains is shipping the
+  licence text beside the fonts served from `public/fonts/`. See
+  `docs/legal/third-party-software.md`.

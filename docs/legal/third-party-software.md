@@ -115,7 +115,7 @@ runtime, not a concern.
 
 ## 4. Fonts, icons and images
 
-### 4.1 ⚠️ Roboto is bundled with no licence text — open item
+### 4.1 ⚠️ Roboto is bundled with no licence text — version identified, notice still missing
 
 Four font binaries ship in the repository:
 
@@ -124,26 +124,51 @@ src/assets/fonts/Roboto-Bold.ttf      public/fonts/Roboto-Bold.ttf
 src/assets/fonts/Roboto-Regular.ttf   public/fonts/Roboto-Regular.ttf
 ```
 
-Both copies are live, for different documents — which is why there are two:
+The two copies are byte-identical pairs (`sha256` prefixes `dece7c71bbe61710` for Regular,
+`35757eaa996b3359` for Bold) and both are live, for different documents:
 
 - `src/assets/fonts/` is read at runtime and **embedded as base64 data URIs into invoice PDFs**
   (`features/vehicles/Components/invoice-pdf/fonts.ts`).
-- `public/fonts/` is served over HTTP and referenced by URL from **report PDFs**
+- `public/fonts/` is **served over HTTP** and referenced by URL from report PDFs
   (`features/reports/Components/ReportPDF.tsx`).
 
-So the font binaries are redistributed to customers inside every invoice, and served publicly.
-Neither path carries a notice.
+**Which release these are is no longer unknown.** An earlier revision of this document said the
+binaries carried no accompanying metadata. That was wrong: a TrueType file carries a `name` table,
+and the licence fields are part of the format. Read directly from all four files:
 
-**There is no licence file accompanying them anywhere in the repository.**
+| `name` ID | Field | Value |
+|---|---|---|
+| 0 | Copyright | `Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)` |
+| 3 | Unique ID | `3.015;GOOG;Roboto-Regular` / `3.015;GOOG;Roboto-Bold` |
+| 5 | Version | `Version 3.015; 2026` |
+| 14 | Licence URL | `https://openfontlicense.org` |
 
-**UNKNOWN — REQUIRES VERIFICATION:** which Roboto release these are. Google has distributed Roboto
-under **Apache-2.0** historically and under the **SIL Open Font Licence 1.1** more recently, and
-the two carry different notice requirements. The binaries here carry no accompanying metadata, and
-I have not asserted a version rather than guess at one.
+Name ID 13 (licence description) is absent, so the licence *text* is not embedded — only the URL.
 
-**Either candidate requires shipping a notice, and none is shipped.** This is the one concrete
-compliance gap found in this audit. It is cheap to close: identify the release, add
-`src/assets/fonts/LICENSE`, and reference it from this file.
+**These are Roboto 3.015 under the SIL Open Font License 1.1**, from the `roboto-classic` project,
+not the Apache-2.0 releases. Anyone can re-check this in a minute by reading the `name` table of
+the files in this repository; the identification does not rest on judgement.
+
+**What is still open is the notice, and only the notice.** OFL-1.1 permits bundling and
+redistribution with commercial software, and permits embedding in documents — so the invoice-PDF
+path is not the problem. The problem is `public/fonts/`, which serves the font *files themselves*
+over HTTP. That is redistribution of the Font Software, and OFL-1.1 requires the copyright notice
+and licence to travel with it. Nothing accompanies them today.
+
+**To close it:**
+
+1. Add the canonical OFL-1.1 text as `public/fonts/OFL.txt` and `src/assets/fonts/OFL.txt`,
+   together with the copyright line quoted verbatim above.
+2. Reference it from this document.
+
+This was not done here because it needs the licence text from its canonical source, and this work
+was carried out without network access. Writing an approximation of a licence from memory would be
+worse than leaving the gap recorded: a notice that misstates its own terms is not a notice. The
+text is the one at the URL in the font's own metadata.
+
+3. Have a reviewer confirm the obligations above against the actual OFL-1.1 wording. The licence
+   identification is a fact read out of the files; the summary of what it requires is not legal
+   advice.
 
 ### 4.2 Icons
 
@@ -162,7 +187,7 @@ governed by the commercial agreement (§2), not by this inventory.
 
 | # | Action | Owner | Blocking release? |
 |---|---|---|---|
-| 1 | Identify the Roboto release and add its licence file | Engineering | **Yes** — a notice is required and absent |
+| 1 | Add the OFL-1.1 text beside the fonts (release identified: Roboto 3.015, OFL-1.1) | Engineering | **Yes** — a notice is required and absent |
 | 2 | Confirm the libvips/LGPL position for the chosen distribution model | Counsel | Only if images are distributed |
 | 3 | Record the `jszip` → MIT and `dompurify` → Apache-2.0 elections | Counsel | No |
 | 4 | Confirm whether production keeps calling `torqvoice.com` for licence checks | Origo One | No, but an availability risk |

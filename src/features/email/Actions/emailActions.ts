@@ -6,8 +6,7 @@ import { withAuth } from "@/lib/with-auth";
 import { renderToBuffer } from "@react-pdf/renderer";
 import "@/features/vehicles/Components/invoice-pdf/fonts";
 import React from "react";
-import { readFile } from "fs/promises";
-import { resolveUploadPath } from "@/lib/resolve-upload-path";
+import { loadLogoDataUri } from "@/lib/logo-data-uri";
 import { QuotePDF } from "@/features/quotes/Components/QuotePDF";
 import { InvoicePDF } from "@/features/vehicles/Components/InvoicePDF";
 import { InspectionPDF } from "@/features/inspections/Components/InspectionPDF";
@@ -50,26 +49,6 @@ async function getWorkshopSettings(organizationId: string) {
   for (const s of settings) map[s.key] = s.value;
   map["workshop.name"] = org?.name || "";
   return map;
-}
-
-async function loadLogoDataUri(logoPath: string | undefined): Promise<string | undefined> {
-  if (!logoPath) return undefined;
-  try {
-    const fullPath = resolveUploadPath(logoPath);
-    const logoBuffer = await readFile(fullPath);
-    const ext = logoPath.split(".").pop()?.toLowerCase() || "png";
-    const mimeMap: Record<string, string> = {
-      png: "image/png",
-      jpg: "image/jpeg",
-      jpeg: "image/jpeg",
-      webp: "image/webp",
-      svg: "image/svg+xml",
-    };
-    const mime = mimeMap[ext] || "image/png";
-    return `data:${mime};base64,${logoBuffer.toString("base64")}`;
-  } catch {
-    return undefined;
-  }
 }
 
 export async function sendQuoteEmail(input: {

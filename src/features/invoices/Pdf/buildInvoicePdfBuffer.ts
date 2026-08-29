@@ -25,16 +25,15 @@
 import { renderToBuffer } from '@react-pdf/renderer'
 import '@/features/vehicles/Components/invoice-pdf/fonts'
 import React from 'react'
-import { readFile } from 'fs/promises'
 import { db } from '@/lib/db'
 import { InvoicePDF } from '@/features/vehicles/Components/InvoicePDF'
-import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { getFeatures } from '@/lib/features'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { formatDateForPdf } from '@/lib/format'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
 import { sumPayments } from '@/features/invoices/Lib/invoiceAmounts'
+import { loadLogoDataUri } from '@/lib/logo-data-uri'
 
 type PdfMessages = Record<string, Record<string, string>>
 
@@ -46,25 +45,6 @@ async function loadPdfMessages(locale: string): Promise<PdfMessages> {
   }
 }
 
-async function loadLogoDataUri(logoPath: string | undefined): Promise<string | undefined> {
-  if (!logoPath) return undefined
-  try {
-    const fullPath = resolveUploadPath(logoPath)
-    const logoBuffer = await readFile(fullPath)
-    const ext = logoPath.split('.').pop()?.toLowerCase() || 'png'
-    const mimeMap: Record<string, string> = {
-      png: 'image/png',
-      jpg: 'image/jpeg',
-      jpeg: 'image/jpeg',
-      webp: 'image/webp',
-      svg: 'image/svg+xml',
-    }
-    const mime = mimeMap[ext] || 'image/png'
-    return `data:${mime};base64,${logoBuffer.toString('base64')}`
-  } catch {
-    return undefined
-  }
-}
 
 export async function buildInvoicePdfBuffer(
   serviceRecordId: string,

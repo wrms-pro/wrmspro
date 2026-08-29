@@ -16,6 +16,7 @@ import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchem
 import { markInvoiceIssued } from "@/features/onboarding/Lib/markInvoiceIssued";
 import { apiError } from "@/lib/api-error";
 import { sumPayments } from "@/features/invoices/Lib/invoiceAmounts";
+import { loadLogoDataUri } from "@/lib/logo-data-uri";
 
 export async function GET(
   _request: Request,
@@ -189,21 +190,7 @@ export async function GET(
       }
     }
 
-    // Load company logo as base64 data URI
-    let logoDataUri: string | undefined;
-    const logoPath = settingsMap["workshop.logo"];
-    if (logoPath) {
-      try {
-        const fullPath = resolveUploadPath(logoPath);
-        const logoBuffer = await readFile(fullPath);
-        const ext = logoPath.split(".").pop()?.toLowerCase() || "png";
-        const mimeMap: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", svg: "image/svg+xml" };
-        const mime = mimeMap[ext] || "image/png";
-        logoDataUri = `data:${mime};base64,${logoBuffer.toString("base64")}`;
-      } catch {
-        // Logo file not found, skip
-      }
-    }
+    const logoDataUri = await loadLogoDataUri(settingsMap["workshop.logo"]);
 
     const invoiceSettings = {
       bankAccount: settingsMap["invoice.bankAccount"] || "",

@@ -62,6 +62,15 @@ export function normalizeCountryCode(input: string | null | undefined): string |
  *   normalizePortalPhone('12345678',       null)  → null
  *   normalizePortalPhone('004712345678',   null)  → '+4712345678'
  */
+/**
+ * E.164: a leading +, a non-zero country code, then 7 to 15 digits in total.
+ *
+ * One definition, because `sms.ts` carried a byte-identical copy and the two
+ * could have drifted -- a number this file normalised successfully could then
+ * have failed the other check, or the reverse.
+ */
+export const E164_PATTERN = /^\+[1-9]\d{6,14}$/
+
 export function normalizePortalPhone(
   input: string,
   defaultCountryCode: string | null
@@ -87,7 +96,7 @@ export function normalizePortalPhone(
     e164 = `${cc}${local}`
   }
 
-  if (!/^\+[1-9]\d{6,14}$/.test(e164)) return null
+  if (!E164_PATTERN.test(e164)) return null
   return e164
 }
 

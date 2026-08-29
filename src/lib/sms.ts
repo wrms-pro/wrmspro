@@ -2,6 +2,7 @@ import { db } from './db'
 import { ORG_SMS_KEYS } from '@/features/sms/Schema/smsSettingsSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { normalizePortalPhone } from './portal-phone'
+import { E164_PATTERN } from './portal-phone'
 
 export type SmsProvider = 'twilio' | 'vonage' | 'telnyx'
 
@@ -181,10 +182,18 @@ async function sendViaTelnyx(
 
 // ─── Validation ─────────────────────────────────────────────────────────────
 
-const E164_REGEX = /^\+[1-9]\d{6,14}$/
-
+/**
+ * Re-exported from portal-phone, which owns the pattern. This file used to
+ * declare a byte-identical copy of the regex.
+ *
+ * Note that the send path does not call this: `sendOrgSms` runs the number
+ * through `normalizePortalPhone`, which applies the same pattern *after*
+ * resolving local formats against the workshop's country code, and throws when
+ * that fails. Validating a raw input here would reject numbers the normaliser
+ * would have accepted.
+ */
 export function isValidE164(phone: string): boolean {
-  return E164_REGEX.test(phone)
+  return E164_PATTERN.test(phone)
 }
 
 // ─── Phone normalization ────────────────────────────────────────────────────

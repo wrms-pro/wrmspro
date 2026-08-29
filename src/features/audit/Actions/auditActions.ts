@@ -83,26 +83,42 @@ export async function getAuditLogsPaginated(params: {
       db.auditLog.count({ where }),
     ]);
 
-    // Fetch distinct filter values for dropdowns
-    const [actionValues, entityValues, userValues] = await Promise.all([
-      db.auditLog.findMany({
+    // groupBy, not findMany + distinct. Prisma resolves `distinct` in the
+    // query engine, so each of these read every audit row for the organisation
+    // into memory to build a dropdown -- on every page view of the log, which
+    // is the one table guaranteed to grow forever. GROUP BY runs in Postgres
+    // and returns one row per distinct value.
+    const [actionValues, entityValues, userIdValues] = await Promise.all([
+      db.auditLog.groupBy({
+        by: ["action"],
         where: { organizationId },
-        select: { action: true },
-        distinct: ["action"],
         orderBy: { action: "asc" },
       }),
-      db.auditLog.findMany({
+      db.auditLog.groupBy({
+        by: ["entity"],
         where: { organizationId, entity: { not: null } },
-        select: { entity: true },
-        distinct: ["entity"],
         orderBy: { entity: "asc" },
       }),
-      db.auditLog.findMany({
+      db.auditLog.groupBy({
+        by: ["userId"],
         where: { organizationId, userId: { not: null } },
-        select: { userId: true, user: { select: { name: true, email: true } } },
-        distinct: ["userId"],
       }),
     ]);
+
+    // One lookup keyed on the ids above, rather than joining a user onto every
+    // audit row just to read a handful of distinct names. Bounded by the number
+    // of people who have ever acted in this organisation.
+    const userIds = userIdValues
+      .map((u) => u.userId)
+      .filter((id): id is string => id !== null);
+    const users =
+      userIds.length > 0
+        ? await db.user.findMany({
+            where: { id: { in: userIds } },
+            select: { id: true, name: true, email: true },
+            orderBy: { name: "asc" },
+          })
+        : [];
 
     return {
       logs,
@@ -113,13 +129,7 @@ export async function getAuditLogsPaginated(params: {
       filters: {
         actions: actionValues.map((a) => a.action),
         entities: entityValues.map((e) => e.entity).filter(Boolean) as string[],
-        users: userValues
-          .filter((u) => u.userId && u.user)
-          .map((u) => ({
-            id: u.userId!,
-            name: u.user!.name,
-            email: u.user!.email,
-          })),
+        users,
       },
     };
   }, { requiredPermissions: REQUIRES_SETTINGS_READ });

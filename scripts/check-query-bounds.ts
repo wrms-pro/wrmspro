@@ -100,15 +100,6 @@ const ALLOWLIST: Array<{ file: string; reason: string; debt?: boolean }> = [
       'getCustomers() returns every customer with no pagination, but has NO production call ' +
       'sites -- only tests reference it; getCustomersPaginated is what the UI uses.',
   },
-  {
-    file: 'features/audit/Actions/auditActions.ts',
-    debt: true,
-    reason:
-      'Three distinct() scans over audit_logs to populate filter dropdowns, run on every load ' +
-      'of the audit screen. Retention is 365 days, so this scans up to a year of audit history ' +
-      'to produce a list of perhaps twenty action names. Wants a bounded window or a cached ' +
-      'summary; left as recorded debt rather than changed without a database to measure against.',
-  },
 ]
 
 type Finding = { file: string; line: number; model: string }

@@ -595,7 +595,11 @@ export async function returnTireSet(input: unknown) {
         }
 
         const updated = await tx.tireSet.update({
-          where: { id: set.id },
+          // The status is part of the condition, not just something checked
+          // earlier. Two of these running at once both read the old status;
+          // the UPDATE re-checks it under a row lock, so the loser matches
+          // nothing, raises, and rolls back its movement rows with it.
+          where: { id: set.id, status: set.status },
           data: {
             status: 'stored',
             locationId: location.id,
@@ -663,7 +667,11 @@ export async function disposeTireSet(input: unknown) {
         })
 
         return tx.tireSet.update({
-          where: { id: set.id },
+          // The status is part of the condition, not just something checked
+          // earlier. Two of these running at once both read the old status;
+          // the UPDATE re-checks it under a row lock, so the loser matches
+          // nothing, raises, and rolls back its movement rows with it.
+          where: { id: set.id, status: set.status },
           data: {
             status: 'disposed',
             locationId: null,
@@ -723,7 +731,11 @@ export async function checkOutTireSet(input: unknown) {
         }
 
         return tx.tireSet.update({
-          where: { id: set.id },
+          // The status is part of the condition, not just something checked
+          // earlier. Two of these running at once both read the old status;
+          // the UPDATE re-checks it under a row lock, so the loser matches
+          // nothing, raises, and rolls back its movement rows with it.
+          where: { id: set.id, status: 'stored' },
           data: { status: 'released', locationId: null, checkedOutAt: new Date() },
         })
       })
@@ -776,7 +788,10 @@ export async function relocateTireSet(input: unknown) {
         })
 
         const moved = await tx.tireSet.update({
-          where: { id: set.id },
+          // Same reason as the transitions above: a set checked out while this
+          // was in flight must not be moved into a location it no longer
+          // occupies, which would leave that location counting it.
+          where: { id: set.id, status: 'stored' },
           data: { locationId: target.id },
         })
         return { ...moved, fromCode: set.location?.code ?? null, toCode: target.code }

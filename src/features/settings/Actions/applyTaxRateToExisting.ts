@@ -9,6 +9,7 @@ import { calculateStoredTotalsExact } from "@/lib/tax";
 import { Money } from "@/lib/money";
 import { retotalServiceRecord } from "@/features/vehicles/Lib/retotalServiceRecord";
 import { retotalQuote } from "@/features/quotes/Lib/retotalQuote";
+import { logger } from "@/lib/logger";
 
 /**
  * Bulk tax conversions touch every matching record for the organisation and
@@ -54,6 +55,8 @@ function netDown(value: number, taxRate: number): number {
  * Records with an explicit taxRate > 0 are left untouched so individual
  * overrides are never clobbered.
  */
+const log = logger.child({ component: "tax-backfill" });
+
 export async function applyTaxRateToExisting() {
   return withAuth(
     async ({ organizationId }) => {
@@ -113,6 +116,19 @@ export async function applyTaxRateToExisting() {
       // interactive-transaction timeout is 5s, which a few hundred records
       // will exceed. Raised explicitly so the limit is a stated decision
       // rather than a surprise, and so a partial rewrite can never commit.
+      // Logged before the transaction opens. Each of these rewrites every
+      // matching record at once under a 120s ceiling, and the cost per record
+      // is roughly (parts + labour + 1) statements, so the ceiling is a
+      // function of how big the organisation is. Nobody has measured where it
+      // lands. If the transaction times out it rolls back, which is the
+      // intended outcome, but without this line the operator is left with a
+      // bare timeout and no idea how much was attempted.
+      log.info("applying the default tax rate to untaxed records", {
+        organizationId,
+        serviceRecords: serviceRecords.length,
+        quotes: quotes.length,
+      });
+
       await db.$transaction(async (tx) => {
         for (const r of serviceRecords) {
           const { taxAmount, totalAmount } = calculateStoredTotalsExact({
@@ -325,6 +341,19 @@ export async function convertRecordsToInclusive() {
       // interactive-transaction timeout is 5s, which a few hundred records
       // will exceed. Raised explicitly so the limit is a stated decision
       // rather than a surprise, and so a partial rewrite can never commit.
+      // Logged before the transaction opens. Each of these rewrites every
+      // matching record at once under a 120s ceiling, and the cost per record
+      // is roughly (parts + labour + 1) statements, so the ceiling is a
+      // function of how big the organisation is. Nobody has measured where it
+      // lands. If the transaction times out it rolls back, which is the
+      // intended outcome, but without this line the operator is left with a
+      // bare timeout and no idea how much was attempted.
+      log.info("converting records to tax-inclusive prices", {
+        organizationId,
+        serviceRecords: serviceRecords.length,
+        quotes: quotes.length,
+      });
+
       await db.$transaction(async (tx) => {
         for (const r of serviceRecords) {
           // Fixed discount: scale discountValue too. Percentage: leave it alone.
@@ -483,6 +512,19 @@ export async function convertRecordsToExclusive() {
       // interactive-transaction timeout is 5s, which a few hundred records
       // will exceed. Raised explicitly so the limit is a stated decision
       // rather than a surprise, and so a partial rewrite can never commit.
+      // Logged before the transaction opens. Each of these rewrites every
+      // matching record at once under a 120s ceiling, and the cost per record
+      // is roughly (parts + labour + 1) statements, so the ceiling is a
+      // function of how big the organisation is. Nobody has measured where it
+      // lands. If the transaction times out it rolls back, which is the
+      // intended outcome, but without this line the operator is left with a
+      // bare timeout and no idea how much was attempted.
+      log.info("converting records to tax-exclusive prices", {
+        organizationId,
+        serviceRecords: serviceRecords.length,
+        quotes: quotes.length,
+      });
+
       await db.$transaction(async (tx) => {
         for (const r of serviceRecords) {
           const newDiscountValue =

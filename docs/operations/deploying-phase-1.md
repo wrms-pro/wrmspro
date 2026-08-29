@@ -356,6 +356,41 @@ deliberately:
 Neither blocks anything today; both would need attention before the local
 driver is replaced.
 
+### 2.9a The bulk tax operations are bounded by organisation size
+
+Three settings actions rewrite every matching record in the organisation inside
+a single transaction: applying the default tax rate to untaxed records, and the
+two inclusive/exclusive price conversions.
+
+The simple one costs a single update per record. The two conversions cost
+roughly **(parts + labour + 1) statements per record**, because every line item
+is rewritten and the record is re-totalled. The transaction ceiling is 120
+seconds, raised from Prisma's 5s default so the limit is a stated decision.
+
+**Nobody has measured where that ceiling lands**, and it is a function of how
+big the organisation is rather than a fixed number of records. With production
+around 10,000 invoices, a conversion is plausibly tens of thousands of
+statements in one transaction, and 120 seconds is not obviously enough.
+
+The failure mode is safe: the transaction rolls back, so a partial rewrite
+never commits. But it is a failure — the operator waits two minutes and gets a
+timeout, with nothing changed.
+
+Before running either conversion on production:
+
+1. Read the count the settings screen shows first; those come from
+   `getInclusiveBackfillCounts` / `getExclusiveBackfillCounts`.
+2. **Rehearse on a restored copy of production.** This is the one operation
+   whose cost scales with the whole table, and the only way to learn whether
+   120 seconds is enough for this data is to run it against this data.
+3. If it times out, the work needs batching before it can be used at all, and
+   batching means deciding whether a partial conversion may commit — which is
+   a product question, not a tuning one.
+
+Each operation now logs its record and quote counts before opening the
+transaction, so a timeout leaves evidence of how much was attempted rather than
+a bare Prisma error.
+
 ### 2.10 Input validation: sound, with one bound worth knowing about
 
 Every one of the 88 server actions that accepts `unknown` validates it. 84 use

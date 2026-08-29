@@ -37,7 +37,10 @@ Three things are recorded as open because they are not engineering calls:
   ([006](ADR-006-authn-authz.md)).
 - **What a booking means** — whether `startDateTime..endDateTime` is a technician's occupancy or a
   job's span — before double-booking can be prevented in the database. See
-  `prisma/manual/booking-exclusion-constraints.sql`.
+  `prisma/manual/booking-exclusion-constraints.sql` for the constraint and the evidence (the seed
+  books a rebuild across three working days, which reads as a span), and `lib/booking-conflicts.ts`
+  for the advisory half. **Neither is in use**: the SQL is not under `prisma/migrations` and the
+  library has no callers, so nothing prevents a double booking today.
 - ~~**Which Roboto release** the bundled fonts are~~ — settled: the TrueType `name` table in all
   four files gives Roboto 3.015 under OFL-1.1, not Apache-2.0. What remains is shipping the
   licence text beside the fonts served from `public/fonts/`. See

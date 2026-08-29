@@ -7,6 +7,14 @@
  * the only symptom was two narrow cards in a lane. `dailyCapacity` has been on
  * Technician and WorkBay all along, at 480 minutes, and nothing read it.
  *
+ * ## Nothing calls this yet
+ *
+ * Deliberately. Wiring it means choosing which reading of a booking to enforce,
+ * and that choice is open (below). Until then these functions have exactly one
+ * consumer, their own test file. Stated here because a library named
+ * `booking-conflicts` reads as protection that exists, and a reader who assumes
+ * it is wired will conclude double-booking is already prevented. It is not.
+ *
  * ## What this is, and what it is not
  *
  * This is the **advisory** half: what a UI needs to warn before saving, and

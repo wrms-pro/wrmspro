@@ -33,18 +33,26 @@ export async function validateLicense(licenseKey: string) {
           }
         )
 
-        if (response.ok) {
-          const data = await response.json()
-          valid = data.valid === true
-          if (valid && data.plan) {
-            plan = data.plan
-          }
-          if (data.expiresAt) {
-            expiresAt = data.expiresAt
-          }
+        if (!response.ok) {
+          // A 5xx is no more an answer than a dropped connection, and the
+          // difference is not something the caller chose. Falling out of the
+          // `if` instead left `valid` at its `false` initialiser and stored
+          // that, so a bad minute at the licence server revoked a good
+          // licence. Throwing reuses the cached fallback already written for
+          // the unreachable case rather than repeating it here.
+          throw new Error(`License server returned ${response.status}`)
+        }
+
+        const data = await response.json()
+        valid = data.valid === true
+        if (valid && data.plan) {
+          plan = data.plan
+        }
+        if (data.expiresAt) {
+          expiresAt = data.expiresAt
         }
       } catch {
-        // API unreachable — fall back to cached result
+        // No answer from the licence server — fall back to the cached result
         const cached = await db.appSetting.findMany({
           where: {
             organizationId: ctx.organizationId,

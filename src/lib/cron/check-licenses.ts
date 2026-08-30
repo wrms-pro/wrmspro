@@ -16,19 +16,48 @@ export async function revalidateOrganizationLicense(organizationId: string, lice
   let plan = 'free'
   let expiresAt = ''
 
-  const response = await fetch(`${TORQVOICE_COM_URL}/api/license/validate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key: licenseKey, organizationId }),
-    signal: AbortSignal.timeout(10000),
-  })
+  // Only a 2xx answer is authoritative. Being unable to ask is not the same as
+  // being told the licence is invalid, and the two used to take opposite
+  // paths: a thrown network error left the stored state alone, while a 503
+  // fell through to `valid = false` and wrote it. So an outage at the licence
+  // server -- or a deploy, or a ten-second timeout on a slow link -- revoked
+  // white-label branding for every tenant, and the next successful tick put it
+  // back. Both now leave the stored state untouched.
+  //
+  // That cannot hand out an unearned licence, because `getFeatures` requires
+  // `license.expiresAt` to be in the future as well as `license.valid` to be
+  // true. An unreachable server means a licence lapses on its own schedule
+  // rather than being cut off early. `license.checkedAt` stops advancing,
+  // which is what the settings page shows, so the staleness is visible.
+  let data: { valid?: unknown; plan?: string; expiresAt?: string }
+  try {
+    const response = await fetch(`${TORQVOICE_COM_URL}/api/license/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: licenseKey, organizationId }),
+      signal: AbortSignal.timeout(10000),
+    })
 
-  if (response.ok) {
-    const data = await response.json()
-    valid = data.valid === true
-    if (valid && data.plan) plan = data.plan
-    if (data.expiresAt) expiresAt = data.expiresAt
+    if (!response.ok) {
+      log.warn('Licence server returned an error; keeping the stored licence state', {
+        organizationId,
+        status: response.status,
+      })
+      return
+    }
+
+    data = await response.json()
+  } catch (error) {
+    log.warn('Could not reach the licence server; keeping the stored licence state', {
+      organizationId,
+      error: error instanceof Error ? error.message : String(error),
+    })
+    return
   }
+
+  valid = data.valid === true
+  if (valid && data.plan) plan = data.plan
+  if (data.expiresAt) expiresAt = data.expiresAt
 
   const now = new Date().toISOString()
   const orgMember = await db.organizationMember.findFirst({

@@ -190,10 +190,12 @@ describe("sendExpiryWarning", () => {
 describe("revalidateOrganizationLicense", () => {
   function mockFetch(response: {
     ok: boolean;
+    status?: number;
     data?: Record<string, unknown>;
   }) {
     global.fetch = vi.fn().mockResolvedValue({
       ok: response.ok,
+      status: response.status ?? (response.ok ? 200 : 500),
       json: () => Promise.resolve(response.data || {}),
     });
   }
@@ -272,14 +274,48 @@ describe("revalidateOrganizationLicense", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
-  it("handles API failure gracefully", async () => {
-    mockFetch({ ok: false });
+  /**
+   * An outage at the licence server is not a statement about the licence.
+   *
+   * This assertion used to run the other way. Named "handles API failure
+   * gracefully", it required a 500 to write `valid=false` -- a revocation. So
+   * every tenant lost white-label branding for as long as torqvoice.com was
+   * down, and a thrown network error took the other path and wrote nothing:
+   * the same outage gave opposite results depending on whether it failed
+   * before or after the response arrived.
+   */
+  it("keeps the stored licence when the server returns an error status", async () => {
+    mockFetch({ ok: false, status: 503 });
 
     await revalidateOrganizationLicense(ORG_ID, LICENSE_KEY);
 
-    // Should still store the result (valid=false)
-    expect(db.$transaction).toHaveBeenCalled();
+    expect(
+      db.$transaction,
+      "a 503 from the licence server must not revoke a valid licence"
+    ).not.toHaveBeenCalled();
     expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("keeps the stored licence when the server cannot be reached", async () => {
+    global.fetch = vi.fn().mockRejectedValue(new Error("ETIMEDOUT"));
+
+    await revalidateOrganizationLicense(ORG_ID, LICENSE_KEY);
+
+    expect(
+      db.$transaction,
+      "a timeout must not revoke a valid licence"
+    ).not.toHaveBeenCalled();
+  });
+
+  it("still records a revocation the server actually reports", async () => {
+    mockFetch({ ok: true, data: { valid: false } });
+
+    await revalidateOrganizationLicense(ORG_ID, LICENSE_KEY);
+
+    expect(
+      db.$transaction,
+      "a 200 saying the licence is invalid is authoritative and must be stored"
+    ).toHaveBeenCalled();
   });
 
   it("skips if no org member found", async () => {

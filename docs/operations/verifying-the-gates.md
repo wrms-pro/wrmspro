@@ -61,19 +61,42 @@ Each was made to fail, then restored.
 - `tire-hotel/status-transitions-decide-once` — dropped a status from a `WHERE`
 - `check:deps`, `failure-assertions-say-why`, `audit-actions`
 
-## Not verified this way
+**The rest, checked in a second pass**
+- `work-order-status` — allowed pending straight to completed
+- `open-service-statuses` — dropped a status from the constant
+- `upload-folders-served` — uploaded into a category the file route cannot serve
+- `part-restore-fields` — dropped a column from the restore
+- `backup-manifest` — removed Customer from the backup plan
+- `tire-hotel/backup-coverage` — removed the measurement restore
+- `tire-hotel/audit-entries` — left an audit block without an `entity`
+- `tire-hotel/messageTemplates` — removed a subject from one locale
+- `manage-settings-needs-a-guard` — removed the role check from `deleteRole`
+- `audit-summaries` — emitted a summary key with no translation
+- `translation-parity` — added a key to English only
 
-Not suspected of anything — simply never broken on purpose. Worth doing before
-relying on any of them:
+Every one fires.
 
-`upload-folders-served`, `part-restore-fields`, `arm-feature-hints`,
-`manage-settings-needs-a-guard`, `tire-hotel/audit-entries`,
-`tire-hotel/backup-coverage`, `tire-hotel/labels`,
-`tire-hotel/messageTemplates`, `audit-summaries`, `translation-parity`,
-`backup-manifest`, `open-service-statuses`, `work-order-status`.
+## Aim the mutation at what the gate actually checks
 
-`labour-time` and `importer-path-safety` are behavioural unit tests rather than
-source scans, and are exercised by their own assertions.
+Seven plants in that pass looked like gate failures and were not. Each was a
+mutation the gate had no reason to notice:
+
+- the payment gate ignores importers; it watches four named payment routes
+- `tire-hotel/audit-entries` never looks at action *names* — it checks that each
+  block has an `entity` and no `(s)`
+- `tire-hotel/backup-coverage` reads the import route, not `backup/manifest.ts`
+- `deleteRole` carries two guard patterns, so renaming one left the other
+  matching and the guard genuinely still present
+- `backfill-organization-id.sql` writes `ALTER TABLE customers` unquoted, so a
+  replacement of the quoted form changed nothing
+
+**Read what a gate covers before breaking something.** A plant that misses is
+indistinguishable from a gate that does not work, and the natural conclusion —
+"this gate is broken" — is the wrong one.
+
+`labour-time`, `importer-path-safety`, `arm-feature-hints` and
+`tire-hotel/labels` are behavioural unit tests of pure functions rather than
+source scans; their own assertions exercise them.
 
 ## What a source-scanning gate cannot promise
 

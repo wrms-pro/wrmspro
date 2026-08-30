@@ -115,7 +115,7 @@ runtime, not a concern.
 
 ## 4. Fonts, icons and images
 
-### 4.1 ⚠️ Roboto is bundled with no licence text — version identified, notice still missing
+### 4.1 ✅ Roboto — version identified, notice and licence text now shipped
 
 Four font binaries ship in the repository:
 
@@ -162,12 +162,13 @@ file so a swap is visible. `src/__tests__/legal/bundled-font-licence.test.ts` di
 files on every run rather than working from a list, so a typeface added tomorrow fails the build
 until it is recorded, and it rejects an `OFL.txt` that is not the real text.
 
-**What remains is the licence text itself, and it is still a release blocker:**
+**Closed.** `public/fonts/OFL.txt` is the SIL Open Font License 1.1, fetched from the address
+the binaries give in name ID 14, with the licence body byte-for-byte as published and the
+template's placeholder copyright block replaced by the line the fonts declare. One copy covers
+all four files. The gate rejects a truncated or substituted document, so it cannot rot into a
+file that merely has the right name.
 
-1. Add the canonical OFL-1.1 text as `public/fonts/OFL.txt`, together with the copyright line
-   quoted verbatim above. One copy is enough -- the two directories hold byte-identical files,
-   and both ship from the same repository.
-2. Reference it from this document.
+Still worth a reviewer's eye, and not something a test can answer:
 
 This was not done here because it needs the licence text from its canonical source, and this work
 was carried out without network access. Writing an approximation of a licence from memory would be
@@ -195,10 +196,10 @@ governed by the commercial agreement (§2), not by this inventory.
 
 | # | Action | Owner | Blocking release? |
 |---|---|---|---|
-| 1 | Add the OFL-1.1 text beside the fonts (release identified: Roboto 3.015, OFL-1.1) | Engineering | **Yes** — a notice is required and absent |
+| 1 | ~~Add the OFL-1.1 text beside the fonts~~ — done: `public/fonts/OFL.txt` + `OFL-NOTICE.md`, gated by a test | Engineering | No longer |
 | 2 | Confirm the libvips/LGPL position for the chosen distribution model | Counsel | Only if images are distributed |
 | 3 | Record the `jszip` → MIT and `dompurify` → Apache-2.0 elections | Counsel | No |
-| 4 | Confirm whether production keeps calling `torqvoice.com` for licence checks | Origo One | No, but an availability risk |
+| 4 | Confirm whether production keeps calling `torqvoice.com` for licence checks | Origo One | No — an outage no longer revokes a licence, but the dependency remains |
 | 5 | Regenerate this inventory on any dependency change | CI | No |
 
 ## 6. Keeping this current

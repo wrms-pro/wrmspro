@@ -24,20 +24,24 @@ actually in this repository and not whatever the upstream project ships today.
 do not state a version number, and name ID 13, which is where a font may carry
 its licence text, is empty in all four.
 
-## Outstanding before release
+## The licence text
 
-The SIL Open Font License requires that the licence text accompany the font
-wherever the font is redistributed. **That text is not in this repository**,
-and the fonts do not carry it internally, so this obligation is currently
-unmet. It is a release blocker, not a paperwork detail: the fonts are served
-publicly and embedded in documents sent to customers.
+[`OFL.txt`](./OFL.txt) beside this file is the SIL Open Font License, Version 1.1,
+fetched from <https://openfontlicense.org> -- the address the binaries themselves give in
+name ID 14. The licence body is byte-for-byte as published. The placeholder copyright
+block the template carries at the top was replaced with the line above, taken from name
+ID 0 of the fonts, which is what the template exists for. No Reserved Font Name is
+claimed, because the binaries declare none.
 
-Closing it means putting the verbatim licence published at
-<https://openfontlicense.org> into `public/fonts/OFL.txt`. It has deliberately
-not been written from memory -- a licence reproduced approximately is not the
-licence, and this is the one file in the repository where being close is worth
-nothing.
+One copy covers all four files: the two directories hold byte-identical fonts and ship
+from the same repository.
 
-`src/__tests__/legal/bundled-font-licence.test.ts` reads the binaries on every
-run and fails if a font appears that this file does not account for, or if an
-`OFL.txt` appears that is not the real text.
+`src/__tests__/legal/bundled-font-licence.test.ts` reads the binaries on every run and
+fails if a font appears that this file does not account for, or if `OFL.txt` stops being
+the real text.
+
+## Not legal advice
+
+The identification here is a fact read out of the files. Whether the notice as arranged
+discharges the obligation in the jurisdictions Origo One sells into is a question for a
+reviewer, and the licence itself is the authority, not this summary.

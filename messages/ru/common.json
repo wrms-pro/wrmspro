@@ -80,7 +80,8 @@
     "installDescription": "Добавьте на главный экран для быстрого доступа",
     "enterFullscreen": "Полный экран",
     "exitFullscreen": "Выйти из полного экрана",
-    "selectAll": "Выбрать все"
+    "selectAll": "Выбрать все",
+    "message": "Сообщение"
   },
   "broadcast": {
     "dismiss": "Закрыть",

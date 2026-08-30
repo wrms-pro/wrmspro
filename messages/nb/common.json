@@ -80,7 +80,8 @@
     "installDescription": "Legg den til på hjem-skjermen for rask tilgang",
     "enterFullscreen": "Fullskjerm",
     "exitFullscreen": "Avslutt fullskjerm",
-    "selectAll": "Velg alle"
+    "selectAll": "Velg alle",
+    "message": "Melding"
   },
   "broadcast": {
     "dismiss": "Lukk",

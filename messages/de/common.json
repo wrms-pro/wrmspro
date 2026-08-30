@@ -80,7 +80,8 @@
     "installDescription": "Zum Home-Bildschirm hinzufügen für schnellen Zugriff",
     "enterFullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
-    "selectAll": "Alle auswählen"
+    "selectAll": "Alle auswählen",
+    "message": "Nachricht"
   },
   "broadcast": {
     "dismiss": "Schließen",

@@ -293,12 +293,13 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
 
           <div className="flex items-center justify-between">
             <div className="pr-4">
-              <Label>{t('localization.forceCustomerLocale')}</Label>
+              <Label htmlFor="force-customer-locale">{t('localization.forceCustomerLocale')}</Label>
               <p className="text-xs text-muted-foreground">
                 {t('localization.forceCustomerLocaleHint')}
               </p>
             </div>
             <Switch
+              id="force-customer-locale"
               checked={forceCustomerLocale}
               onCheckedChange={handleForceCustomerLocaleChange}
             />

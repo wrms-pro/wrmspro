@@ -80,7 +80,8 @@
     "installDescription": "Dodaj do ekranu głównego, aby mieć szybki dostęp",
     "enterFullscreen": "Pełny ekran",
     "exitFullscreen": "Zamknij pełny ekran",
-    "selectAll": "Zaznacz wszystko"
+    "selectAll": "Zaznacz wszystko",
+    "message": "Wiadomość"
   },
   "broadcast": {
     "dismiss": "Zamknij",

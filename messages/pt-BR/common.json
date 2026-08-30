@@ -80,7 +80,8 @@
     "installDescription": "Adicione à tela de início para acesso rápido",
     "enterFullscreen": "Tela cheia",
     "exitFullscreen": "Sair da tela cheia",
-    "selectAll": "Selecionar todos"
+    "selectAll": "Selecionar todos",
+    "message": "Mensagem"
   },
   "broadcast": {
     "dismiss": "Fechar",

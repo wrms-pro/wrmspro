@@ -598,8 +598,9 @@ export default function RecurringInvoicesClient({
             </div>
 
             <div className="space-y-1.5">
-              <Label>{t('recurring.descriptionLabel')}</Label>
+              <Label htmlFor="recurring-description">{t('recurring.descriptionLabel')}</Label>
               <Textarea
+                id="recurring-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
@@ -677,8 +678,9 @@ export default function RecurringInvoicesClient({
             </div>
 
             <div className="space-y-1.5">
-              <Label>{t('recurring.invoiceNotes')}</Label>
+              <Label htmlFor="recurring-invoice-notes">{t('recurring.invoiceNotes')}</Label>
               <Textarea
+                id="recurring-invoice-notes"
                 value={invoiceNotes}
                 onChange={(e) => setInvoiceNotes(e.target.value)}
                 rows={2}

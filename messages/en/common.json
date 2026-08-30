@@ -80,7 +80,8 @@
     "installDescription": "Add to your home screen for quick access",
     "enterFullscreen": "Fullscreen",
     "exitFullscreen": "Exit fullscreen",
-    "selectAll": "Select all"
+    "selectAll": "Select all",
+    "message": "Message"
   },
   "broadcast": {
     "dismiss": "Dismiss",

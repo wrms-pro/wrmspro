@@ -80,7 +80,8 @@
     "installDescription": "Hızlı erişim için ana ekranınıza ekleyin",
     "enterFullscreen": "Tam ekran",
     "exitFullscreen": "Tam ekrandan çık",
-    "selectAll": "Tümünü seç"
+    "selectAll": "Tümünü seç",
+    "message": "Mesaj"
   },
   "broadcast": {
     "dismiss": "Kapat",

@@ -133,7 +133,10 @@ export function CustomFieldsForm({
           return (
             <div key={field.id} className="space-y-1.5">
               {field.fieldType !== "checkbox" && (
-                <Label className={cn(hasError && "text-destructive")}>
+                <Label
+                  htmlFor={`custom-field-${field.id}`}
+                  className={cn(hasError && "text-destructive")}
+                >
                   {field.label}
                   {field.required && <span className="text-destructive ml-1">*</span>}
                 </Label>
@@ -141,6 +144,7 @@ export function CustomFieldsForm({
 
               {field.fieldType === "text" && (
                 <Input
+                  id={`custom-field-${field.id}`}
                   value={val}
                   onChange={(e) => updateValue(field.id, e.target.value)}
                   className={cn(hasError && "border-destructive focus-visible:ring-destructive")}
@@ -149,6 +153,7 @@ export function CustomFieldsForm({
 
               {field.fieldType === "number" && (
                 <Input
+                  id={`custom-field-${field.id}`}
                   type="number"
                   value={val}
                   onChange={(e) => updateValue(field.id, e.target.value)}
@@ -158,6 +163,7 @@ export function CustomFieldsForm({
 
               {field.fieldType === "date" && (
                 <DateInput
+                  id={`custom-field-${field.id}`}
                   value={val}
                   onChange={(v) => updateValue(field.id, v)}
                   className={cn(hasError && "border-destructive focus-visible:ring-destructive")}
@@ -166,6 +172,7 @@ export function CustomFieldsForm({
 
               {field.fieldType === "textarea" && (
                 <Textarea
+                  id={`custom-field-${field.id}`}
                   value={val}
                   onChange={(e) => updateValue(field.id, e.target.value)}
                   rows={3}
@@ -189,7 +196,10 @@ export function CustomFieldsForm({
 
               {field.fieldType === "select" && (
                 <Select value={val || "none"} onValueChange={(v) => updateValue(field.id, v === "none" ? "" : v)}>
-                  <SelectTrigger className={cn(hasError && "border-destructive focus-visible:ring-destructive")}>
+                  <SelectTrigger
+                    id={`custom-field-${field.id}`}
+                    className={cn(hasError && "border-destructive focus-visible:ring-destructive")}
+                  >
                     <SelectValue placeholder="Select..." />
                   </SelectTrigger>
                   <SelectContent>

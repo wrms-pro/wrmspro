@@ -51,6 +51,7 @@ export function NotifyCustomerDialog({
   const [sendEmail, setSendEmail] = useState(false);
   const [sending, setSending] = useState(false);
   const t = useTranslations("workOrders.notify");
+  const tCommon = useTranslations("common");
 
   const hasPhone = !!customer.phone;
   const hasEmail = !!customer.email;
@@ -118,7 +119,9 @@ export function NotifyCustomerDialog({
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* The only field in the dialog, and it had no label of any kind. */}
           <Textarea
+            aria-label={tCommon("shared.message")}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             rows={4}

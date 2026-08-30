@@ -368,7 +368,7 @@ function SmsTemplateTab({
             {smsTemplateFields.map((field) => (
               <div key={field.key} className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">{t('templates.' + field.labelKey)}</Label>
+                  <Label htmlFor={`sms-template-${field.key}`} className="text-sm font-medium">{t('templates.' + field.labelKey)}</Label>
                   <Button
                     type="button"
                     variant="ghost"
@@ -382,6 +382,7 @@ function SmsTemplateTab({
                 </div>
                 <p className="text-xs text-muted-foreground">{t('templates.' + field.descriptionKey)}</p>
                 <Textarea
+                  id={`sms-template-${field.key}`}
                   value={values[field.key] || ""}
                   onChange={(e) => setValues({ ...values, [field.key]: e.target.value })}
                   rows={2}

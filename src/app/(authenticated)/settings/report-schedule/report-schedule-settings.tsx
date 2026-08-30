@@ -479,7 +479,12 @@ function ScheduleCard({
               ))}
             </div>
           </div>
-          <Switch checked={schedule.isActive} onCheckedChange={handleToggle} disabled={isPending} />
+          <Switch
+            aria-label={schedule.name}
+            checked={schedule.isActive}
+            onCheckedChange={handleToggle}
+            disabled={isPending}
+          />
         </div>
 
         {/* Meta row */}

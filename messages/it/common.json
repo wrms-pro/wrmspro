@@ -80,7 +80,8 @@
     "installDescription": "Aggiungila alla schermata Home per un accesso rapido",
     "enterFullscreen": "Schermo intero",
     "exitFullscreen": "Esci da schermo intero",
-    "selectAll": "Seleziona tutto"
+    "selectAll": "Seleziona tutto",
+    "message": "Messaggio"
   },
   "broadcast": {
     "dismiss": "Chiudi",

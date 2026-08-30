@@ -80,7 +80,8 @@
     "installDescription": "Zet de app op je beginscherm voor snelle toegang",
     "enterFullscreen": "Volledig scherm",
     "exitFullscreen": "Volledig scherm afsluiten",
-    "selectAll": "Alles selecteren"
+    "selectAll": "Alles selecteren",
+    "message": "Bericht"
   },
   "broadcast": {
     "dismiss": "Sluiten",

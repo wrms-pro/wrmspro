@@ -193,6 +193,7 @@ function SortableField({
         )}
         <Switch
           size="sm"
+          aria-label={getFieldDisplayName(field.id, t, customFields)}
           checked={field.visible}
           onCheckedChange={() => onToggleVisibility(sectionId, field.id)}
         />
@@ -511,6 +512,7 @@ function SectionCard({
           )}
           <Switch
             size="sm"
+            aria-label={getSectionName(section.id, t)}
             checked={section.visible}
             onCheckedChange={() => onToggleVisibility(section.id)}
           />

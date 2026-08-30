@@ -397,17 +397,19 @@ export function CustomFieldsManager({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Switch
+                  id="custom-field-required"
                   checked={formData.required}
                   onCheckedChange={(checked) => setFormData({ ...formData, required: checked })}
                 />
-                <Label>{t('customFields.required')}</Label>
+                <Label htmlFor="custom-field-required">{t('customFields.required')}</Label>
               </div>
               <div className="flex items-center gap-2">
                 <Switch
+                  id="custom-field-active"
                   checked={formData.isActive}
                   onCheckedChange={(checked) => setFormData({ ...formData, isActive: checked })}
                 />
-                <Label>{t('customFields.active')}</Label>
+                <Label htmlFor="custom-field-active">{t('customFields.active')}</Label>
               </div>
             </div>
 

@@ -80,7 +80,8 @@
     "installDescription": "Ajoutez-la à votre écran d'accueil pour un accès rapide",
     "enterFullscreen": "Plein écran",
     "exitFullscreen": "Quitter le plein écran",
-    "selectAll": "Tout sélectionner"
+    "selectAll": "Tout sélectionner",
+    "message": "Message"
   },
   "broadcast": {
     "dismiss": "Fermer",

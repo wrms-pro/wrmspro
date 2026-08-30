@@ -107,12 +107,12 @@ export function TaxSettings({
             <div className="space-y-6">
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <Label>{t("currency.enableTax")}</Label>
+                  <Label htmlFor="tax-enabled">{t("currency.enableTax")}</Label>
                   <p className="text-xs text-muted-foreground">
                     {t("currency.enableTaxHint")}
                   </p>
                 </div>
-                <Switch checked={taxEnabled} onCheckedChange={setTaxEnabled} />
+                <Switch id="tax-enabled" checked={taxEnabled} onCheckedChange={setTaxEnabled} />
               </div>
 
               {taxEnabled && (

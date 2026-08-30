@@ -80,7 +80,8 @@
     "installDescription": "Įtraukite į pradžios ekraną, kad pasiektumėte greičiau",
     "enterFullscreen": "Visas ekranas",
     "exitFullscreen": "Išjungti visą ekraną",
-    "selectAll": "Pasirinkti visus"
+    "selectAll": "Pasirinkti visus",
+    "message": "Žinutė"
   },
   "broadcast": {
     "dismiss": "Uždaryti",

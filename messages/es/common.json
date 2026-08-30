@@ -80,7 +80,8 @@
     "installDescription": "Añádela a tu pantalla de inicio para acceder rápido",
     "enterFullscreen": "Pantalla completa",
     "exitFullscreen": "Salir de pantalla completa",
-    "selectAll": "Seleccionar todo"
+    "selectAll": "Seleccionar todo",
+    "message": "Mensaje"
   },
   "broadcast": {
     "dismiss": "Cerrar",

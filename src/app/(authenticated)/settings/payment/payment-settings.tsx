@@ -161,10 +161,10 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
           <div className="space-y-4 rounded-lg border p-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label className="text-base font-semibold">{t('payment.stripe')}</Label>
+                <Label htmlFor="payment-stripe" className="text-base font-semibold">{t('payment.stripe')}</Label>
                 <p className="text-xs text-muted-foreground">{t('payment.stripeDescription')}</p>
               </div>
-              <Switch checked={stripeEnabled} onCheckedChange={setStripeEnabled} />
+              <Switch id="payment-stripe" checked={stripeEnabled} onCheckedChange={setStripeEnabled} />
             </div>
 
             {stripeEnabled && (
@@ -229,10 +229,10 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
           <div className="space-y-4 rounded-lg border p-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label className="text-base font-semibold">{t('payment.vipps')}</Label>
+                <Label htmlFor="payment-vipps" className="text-base font-semibold">{t('payment.vipps')}</Label>
                 <p className="text-xs text-muted-foreground">{t('payment.vippsDescription')}</p>
               </div>
-              <Switch checked={vippsEnabled} onCheckedChange={setVippsEnabled} />
+              <Switch id="payment-vipps" checked={vippsEnabled} onCheckedChange={setVippsEnabled} />
             </div>
 
             {vippsEnabled && (
@@ -277,8 +277,8 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
                   />
                 </div>
                 <div className="flex items-center gap-3">
-                  <Switch checked={vippsTestMode} onCheckedChange={setVippsTestMode} />
-                  <Label>{t('payment.testMode')}</Label>
+                  <Switch id="payment-vipps-test-mode" checked={vippsTestMode} onCheckedChange={setVippsTestMode} />
+                  <Label htmlFor="payment-vipps-test-mode">{t('payment.testMode')}</Label>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">{t('payment.callbackUrl')}</Label>
@@ -362,10 +362,10 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
           <div className="space-y-4 rounded-lg border p-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label className="text-base font-semibold">{t('payment.paypal')}</Label>
+                <Label htmlFor="payment-paypal" className="text-base font-semibold">{t('payment.paypal')}</Label>
                 <p className="text-xs text-muted-foreground">{t('payment.paypalDescription')}</p>
               </div>
-              <Switch checked={paypalEnabled} onCheckedChange={setPaypalEnabled} />
+              <Switch id="payment-paypal" checked={paypalEnabled} onCheckedChange={setPaypalEnabled} />
             </div>
 
             {paypalEnabled && (
@@ -391,8 +391,8 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
                   />
                 </div>
                 <div className="flex items-center gap-3">
-                  <Switch checked={paypalSandbox} onCheckedChange={setPaypalSandbox} />
-                  <Label>{t('payment.sandboxMode')}</Label>
+                  <Switch id="payment-paypal-sandbox" checked={paypalSandbox} onCheckedChange={setPaypalSandbox} />
+                  <Label htmlFor="payment-paypal-sandbox">{t('payment.sandboxMode')}</Label>
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs text-muted-foreground">{t('payment.webhookUrl')}</Label>

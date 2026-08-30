@@ -278,10 +278,10 @@ export function CustomerForm({
 
             <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
               <div className="space-y-0.5">
-                <Label>{t('taxExempt')}</Label>
+                <Label htmlFor="customer-tax-exempt">{t('taxExempt')}</Label>
                 <p className="text-xs text-muted-foreground">{t('taxExemptHint')}</p>
               </div>
-              <Switch checked={taxExempt} onCheckedChange={setTaxExempt} />
+              <Switch id="customer-tax-exempt" checked={taxExempt} onCheckedChange={setTaxExempt} />
             </div>
           </div>
 

@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "SMS žinutės",
-    "featureDescription": "Siųskite ir gaukite SMS žinutes su klientais tiesiogiai iš Torqvoice.",
+    "featureDescription": "Siųskite ir gaukite SMS žinutes su klientais tiesiogiai iš WRMS Pro.",
     "tabs": {
       "inbox": "Gauta",
       "scheduled": "Suplanuota",

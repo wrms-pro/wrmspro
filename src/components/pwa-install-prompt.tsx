@@ -147,13 +147,13 @@ export function InstallBanner() {
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
           <Image
             src="/icons/icon-192.png"
-            alt="TorqVoice"
+            alt="WRMS Pro"
             width={40}
             height={40}
             className="shrink-0 rounded-lg"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">{t("installTorqvoice")}</p>
+            <p className="text-sm font-medium">{t("installWRMS Pro")}</p>
             <p className="truncate text-xs text-muted-foreground">
               {isIOS ? t("iosInstallHint") : t("installDescription")}
             </p>

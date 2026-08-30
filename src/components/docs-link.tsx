@@ -32,7 +32,7 @@ export function DocsLink({
   if (variant === 'header') {
     return (
       <a
-        href={`https://torqvoice.com${href}`}
+        href={`https://wrms-pro.com${href}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
@@ -49,7 +49,7 @@ export function DocsLink({
 
   return (
     <a
-      href={`https://torqvoice.com${href}`}
+      href={`https://wrms-pro.com${href}`}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(

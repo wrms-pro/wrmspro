@@ -19,7 +19,7 @@ let storage: LocalStorageDriver
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10])
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'torqvoice-logo-'))
+  root = await mkdtemp(path.join(tmpdir(), 'WRMS Pro-logo-'))
   storage = new LocalStorageDriver(root)
   setStorage(storage)
 })

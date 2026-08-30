@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "SMS-meldinger",
-    "featureDescription": "Send og motta SMS-meldinger med kundene dine direkte fra Torqvoice.",
+    "featureDescription": "Send og motta SMS-meldinger med kundene dine direkte fra WRMS Pro.",
     "tabs": {
       "inbox": "Innboks",
       "scheduled": "Planlagt",

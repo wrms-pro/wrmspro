@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "Telegram-berichten",
-    "featureDescription": "Verstuur en ontvang Telegram-berichten met je klanten rechtstreeks vanuit Torqvoice."
+    "featureDescription": "Verstuur en ontvang Telegram-berichten met je klanten rechtstreeks vanuit WRMS Pro."
   },
   "notConfigured": {
     "title": "Telegram niet geconfigureerd",

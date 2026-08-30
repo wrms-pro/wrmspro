@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "URL do webhook",
-      "description": "Cole isto no seu provedor para que as mensagens recebidas cheguem ao Torqvoice.",
+      "description": "Cole isto no seu provedor para que as mensagens recebidas cheguem ao WRMS Pro.",
       "copy": "Copiar URL do webhook",
       "copied": "URL do webhook copiada",
       "saveFirst": "Salve estas configurações antes de o provedor verificar a URL. A checagem usa o que está salvo aqui, então um formulário não salvo falha."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "Desconectar WhatsApp",
-      "hint": "Remove as credenciais do Torqvoice. Suas conversas são mantidas.",
+      "hint": "Remove as credenciais do WRMS Pro. Suas conversas são mantidas.",
       "done": "WhatsApp desconectado",
       "title": "Desconectar"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Registre o webhook",
-        "description": "Cole este endereço no {provider} para que as mensagens dos clientes cheguem ao Torqvoice. Salve esta página antes: o endereço é conferido com o que está salvo aqui.",
+        "description": "Cole este endereço no {provider} para que as mensagens dos clientes cheguem ao WRMS Pro. Salve esta página antes: o endereço é conferido com o que está salvo aqui.",
         "open": "Abrir configurações de webhook do {provider}",
         "recheck": "Verificar de novo",
         "waiting": "Nada chegou a este endereço ainda. Ele fica verde assim que o provedor o verificar ou entregar uma mensagem.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "Mensagens WhatsApp",
-    "featureDescription": "Envie e receba mensagens de WhatsApp, incluindo fotos de peças, direto do Torqvoice.",
+    "featureDescription": "Envie e receba mensagens de WhatsApp, incluindo fotos de peças, direto do WRMS Pro.",
     "noThreads": "Ainda não há conversas",
     "noThreadsHint": "As mensagens aparecem aqui assim que um cliente escrever para o seu número de WhatsApp, ou você para ele.",
     "selectThread": "Escolha uma conversa",

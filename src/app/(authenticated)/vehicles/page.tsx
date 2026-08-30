@@ -20,7 +20,7 @@ export default async function VehiclesPage({
   const params = await searchParams
   const isArchived = params.archived === 'true'
   const cookieStore = await cookies()
-  const viewCookie = cookieStore.get('torqvoice-vehicles-view')?.value
+  const viewCookie = cookieStore.get('WRMS Pro-vehicles-view')?.value
   const initialView = viewCookie === 'table' ? 'table' : viewCookie === 'grid6' ? 'grid6' : 'grid'
   const [result, customersResult] = await Promise.all([
     getVehiclesPaginated({

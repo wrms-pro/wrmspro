@@ -123,7 +123,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
 }
 
 export function isCloudMode(): boolean {
-  return process.env.TORQVOICE_MODE === 'cloud'
+  return process.env.WRMS_MODE === 'cloud'
 }
 
 // Grace period (in ms) after currentPeriodEnd before we cut off features.

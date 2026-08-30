@@ -14,7 +14,7 @@ interface FooterProps {
   invoiceNum: string
   primaryColor: string
   fontFamily: string
-  torqvoiceLogoDataUri?: string
+  wrmsLogoDataUri?: string
   paymentTerms?: string
   portalUrl?: string
   styles: Record<string, Style>
@@ -26,7 +26,7 @@ export function Footer({
   serviceDate,
   invoiceSettings,
   fontFamily,
-  torqvoiceLogoDataUri,
+  wrmsLogoDataUri,
   portalUrl,
   styles,
   labels,
@@ -45,7 +45,7 @@ export function Footer({
         </View>
       )}
 
-      {torqvoiceLogoDataUri ? (
+      {wrmsLogoDataUri ? (
         <View
           style={{
             ...styles.footer,
@@ -59,8 +59,8 @@ export function Footer({
             <Text style={{ fontSize: 8, color: gray }}>{invoiceSettings.footerNote} · </Text>
           ) : null}
           <Text style={{ fontSize: 7, color: gray }}>{labels.poweredBy || 'Powered by'}</Text>
-          <Image src={torqvoiceLogoDataUri} style={{ width: 14, height: 14 }} />
-          <Text style={{ fontSize: 7, color: gray, fontFamily: fontBold }}>Torqvoice</Text>
+          <Image src={wrmsLogoDataUri} style={{ width: 14, height: 14 }} />
+          <Text style={{ fontSize: 7, color: gray, fontFamily: fontBold }}>WRMS Pro</Text>
         </View>
       ) : (
         <Text style={styles.footer}>

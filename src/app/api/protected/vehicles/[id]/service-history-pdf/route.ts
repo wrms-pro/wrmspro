@@ -7,7 +7,7 @@ import { db } from '@/lib/db'
 import { ServiceHistoryPDF } from '@/features/vehicles/Components/service-history-pdf/ServiceHistoryPDF'
 import React from 'react'
 import { getFeatures } from '@/lib/features'
-import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
+import { getWrmsLogoDataUri } from '@/lib/wrms-branding'
 import { apiError } from '@/lib/api-error'
 import { loadLogoDataUri } from '@/lib/logo-data-uri'
 
@@ -138,11 +138,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       logoSize: Number(settingsMap['invoice.logoSize']) || 100,
     }
 
-    // Check if Torqvoice branding should be shown
+    // Check if WRMS Pro branding should be shown
     const features = await getFeatures(ctx.organizationId)
-    let torqvoiceLogoDataUri: string | undefined
+    let wrmsLogoDataUri: string | undefined
     if (!features.brandingRemoved) {
-      torqvoiceLogoDataUri = await getTorqvoiceLogoDataUri()
+      wrmsLogoDataUri = await getWrmsLogoDataUri()
     }
 
     const element = React.createElement(ServiceHistoryPDF, {
@@ -157,7 +157,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       invoiceSettings,
       logoDataUri,
       template: templateConfig,
-      torqvoiceLogoDataUri,
+      wrmsLogoDataUri,
       labels,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }) as any

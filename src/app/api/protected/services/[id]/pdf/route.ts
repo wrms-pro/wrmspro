@@ -8,7 +8,7 @@ import { InvoicePDF } from "@/features/vehicles/Components/InvoicePDF";
 import React from "react";
 import { PDFDocument } from "pdf-lib";
 import { getFeatures } from "@/lib/features";
-import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
+import { getWrmsLogoDataUri } from "@/lib/wrms-branding";
 import { formatDateForPdf } from "@/lib/format";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
 import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
@@ -229,11 +229,11 @@ export async function GET(
       layoutConfig,
     };
 
-    // Check if Torqvoice branding should be shown
+    // Check if WRMS Pro branding should be shown
     const features = await getFeatures(ctx.organizationId);
-    let torqvoiceLogoDataUri: string | undefined;
+    let wrmsLogoDataUri: string | undefined;
     if (!features.brandingRemoved) {
-      torqvoiceLogoDataUri = await getTorqvoiceLogoDataUri();
+      wrmsLogoDataUri = await getWrmsLogoDataUri();
     }
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL
@@ -270,7 +270,7 @@ export async function GET(
       pdfAttachmentNames: pdfAttachments.map((a) => a.fileName),
       logoDataUri,
       template,
-      torqvoiceLogoDataUri,
+      wrmsLogoDataUri,
       portalUrl,
       telegramQrDataUri,
       telegramLabel: labels?.telegramConnect || "Chat with us on Telegram",

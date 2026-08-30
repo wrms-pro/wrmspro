@@ -62,7 +62,7 @@ export const SYSTEM_SETTING_KEYS = {
   BROADCAST_LEVEL: "broadcast.level",
   BROADCAST_UPDATED_AT: "broadcast.updatedAt",
 
-  // In-app support requests. Written from the torqvoice.com admin dashboard
+  // In-app support requests. Written from the wrms-pro.com admin dashboard
   // rather than from this app: whether a workshop may reach support is a
   // platform decision, not one the workshop makes for itself.
   SUPPORT_ENABLED: "support.enabled",

@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "Webhook-URL",
-      "description": "Lim denne inn hos leverandøren så innkommende meldinger når Torqvoice.",
+      "description": "Lim denne inn hos leverandøren så innkommende meldinger når WRMS Pro.",
       "copy": "Kopier webhook-URL",
       "copied": "Webhook-URL kopiert",
       "saveFirst": "Lagre disse innstillingene før leverandøren verifiserer URL-en. Den sjekkes mot det som er lagret her, så et ulagret skjema feiler."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "Koble fra WhatsApp",
-      "hint": "Fjerner legitimasjonen fra Torqvoice. Samtalene beholdes.",
+      "hint": "Fjerner legitimasjonen fra WRMS Pro. Samtalene beholdes.",
       "done": "WhatsApp koblet fra",
       "title": "Koble fra"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Registrer webhooken",
-        "description": "Kopier denne adressen inn i {provider} slik at meldinger fra kunder når Torqvoice. Lagre denne siden først: adressen sjekkes mot det som er lagret her.",
+        "description": "Kopier denne adressen inn i {provider} slik at meldinger fra kunder når WRMS Pro. Lagre denne siden først: adressen sjekkes mot det som er lagret her.",
         "open": "Åpne webhook-innstillinger hos {provider}",
         "recheck": "Sjekk på nytt",
         "waiting": "Ingenting har nådd denne adressen ennå. Den blir grønn straks leverandøren verifiserer den eller leverer en melding.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "WhatsApp-meldinger",
-    "featureDescription": "Send og motta WhatsApp-meldinger, inkludert bilder av deler, rett fra Torqvoice.",
+    "featureDescription": "Send og motta WhatsApp-meldinger, inkludert bilder av deler, rett fra WRMS Pro.",
     "noThreads": "Ingen samtaler ennå",
     "noThreadsHint": "Meldinger dukker opp her så snart en kunde skriver til WhatsApp-nummeret ditt, eller du skriver til dem.",
     "selectThread": "Velg en samtale",

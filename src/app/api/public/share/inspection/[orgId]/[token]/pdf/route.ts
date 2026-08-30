@@ -7,7 +7,7 @@ import { InspectionPDF } from "@/features/inspections/Components/InspectionPDF";
 import React from "react";
 import { loadInspectionPhotos } from "@/features/inspections/Lib/inspectionPhotos";
 import { getFeatures } from "@/lib/features";
-import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
+import { getWrmsLogoDataUri } from "@/lib/wrms-branding";
 import { resolvePortalOrg } from "@/lib/portal-slug";
 import { resolveCustomerLocale } from "@/i18n/locale-from-request";
 import { apiError } from "@/lib/api-error";
@@ -92,9 +92,9 @@ export async function GET(
     const logoDataUri = await loadLogoDataUri(settingsMap["workshop.logo"]);
 
     const features = await getFeatures(orgId);
-    let torqvoiceLogoDataUri: string | undefined;
+    let wrmsLogoDataUri: string | undefined;
     if (!features.brandingRemoved) {
-      torqvoiceLogoDataUri = await getTorqvoiceLogoDataUri();
+      wrmsLogoDataUri = await getWrmsLogoDataUri();
     }
 
     const template = {
@@ -135,7 +135,7 @@ export async function GET(
         email: settingsMap["workshop.email"] || "",
       },
       logoDataUri,
-      torqvoiceLogoDataUri,
+      wrmsLogoDataUri,
       dateFormat: settingsMap["workshop.dateFormat"] || undefined,
       timezone: settingsMap["workshop.timezone"] || undefined,
       template,

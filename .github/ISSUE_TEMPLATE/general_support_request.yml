@@ -1,5 +1,5 @@
 name: Support Request
-description: Submit a request for assistance or inquiry about Torqvoice
+description: Submit a request for assistance or inquiry about WrmsPro
 title: "[Support]: "
 labels: ["support"]
 
@@ -8,21 +8,21 @@ body:
     id: description
     attributes:
       label: "Inquiry"
-      description: "Please provide a detailed description of your inquiry, issue, or the assistance you require with Torqvoice."
+      description: "Please provide a detailed description of your inquiry, issue, or the assistance you require with WrmsPro."
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: "Version"
-      description: "Please provide the Torqvoice version tag"
+      description: "Please provide the WrmsPro version tag"
     validations:
       required: true
   - type: checkboxes
     id: deployment-type
     attributes:
       label: "Deployment Type"
-      description: "Select the type of Torqvoice deployment you are using."
+      description: "Select the type of WrmsPro deployment you are using."
       options:
         - label: Docker
         - label: Standalone

@@ -55,7 +55,7 @@ async function POST(request: Request) {
 
   if (isDemoMode && demoBlockedPrefixes.some((p) => pathname.startsWith(p))) {
     return NextResponse.json(
-      { error: 'This action is disabled on the demo. Install Torqvoice on your own server to use it.' },
+      { error: 'This action is disabled on the demo. Install WRMS Pro on your own server to use it.' },
       { status: 403 },
     )
   }

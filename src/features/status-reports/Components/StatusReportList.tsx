@@ -146,7 +146,7 @@ export function StatusReportList({
           <div className="flex items-baseline gap-2">
             <h3 className="text-sm font-medium">{t("title")}</h3>
             <a
-              href="https://torqvoice.com/docs/features/status-reports"
+              href="https://wrms-pro.com/docs/features/status-reports"
               target="_blank"
               rel="noopener noreferrer"
               className="shrink-0 rounded text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

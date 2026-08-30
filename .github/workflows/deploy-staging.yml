@@ -33,8 +33,8 @@ jobs:
           POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
           BACKUP_HEARTBEAT_TOKEN: ${{ secrets.BACKUP_HEARTBEAT_TOKEN }}
         run: |
-          mkdir -p $HOME/torqvoice-deploy/staging
-          cd $HOME/torqvoice-deploy/staging
+          mkdir -p $HOME/wrms-deploy/staging
+          cd $HOME/wrms-deploy/staging
 
           env | grep -E '^(VIRTUAL_HOST|DATA_PATH|DATABASE_URL|BETTER_AUTH_SECRET|APP_URL|STRIPE_|POSTHOG_|BACKUP_)' > .env
 
@@ -44,12 +44,12 @@ jobs:
               external: true
               name: proxy
           services:
-            torqvoice-app-staging:
-              container_name: torqvoice-app-staging
-              image: ghcr.io/torqvoice/torqvoice:${APP_TAG:-latest}
+            wrms-app-staging:
+              container_name: wrms-app-staging
+              image: ghcr.io/wrms/wrms:${APP_TAG:-latest}
               restart: unless-stopped
               volumes:
-                - ${DATA_PATH}/torqvoice_staging_data:/app/data
+                - ${DATA_PATH}/wrms_staging_data:/app/data
               expose:
                 - "3000"
               environment:
@@ -59,7 +59,7 @@ jobs:
                 DATABASE_URL: ${DATABASE_URL}
                 BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
                 NEXT_PUBLIC_APP_URL: ${APP_URL}
-                TORQVOICE_MODE: cloud
+                WRMS_MODE: cloud
                 STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
                 STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
                 STRIPE_PRO_PRICE_ID: ${STRIPE_PRO_PRICE_ID}
@@ -72,7 +72,7 @@ jobs:
 
       - name: Ensure data directory permissions
         run: |
-          DATA_DIR="${{ secrets.DATA_PATH }}/torqvoice_staging_data"
+          DATA_DIR="${{ secrets.DATA_PATH }}/wrms_staging_data"
           mkdir -p "$DATA_DIR"
           docker run --rm -v "$DATA_DIR":/data alpine chown -R 1001:1001 /data
 
@@ -118,11 +118,11 @@ jobs:
           DUMP="$BACKUP_DIR/${DB_NAME}-$(date +%Y%m%d-%H%M%S)-pre-${{ inputs.tag || 'latest' }}.dump"
 
           echo "Dumping $DB_NAME to $DUMP"
-          docker exec torqvoice-db pg_dump -U "$DB_USER" -d "$DB_NAME" -Fc > "$DUMP"
+          docker exec wrms-db pg_dump -U "$DB_USER" -d "$DB_NAME" -Fc > "$DUMP"
 
           # A dump nobody can read is worse than no dump, because you think you
           # have one. Fail the deploy rather than proceed on a bad backup.
-          docker exec -i torqvoice-db pg_restore --list < "$DUMP" > /dev/null
+          docker exec -i wrms-db pg_restore --list < "$DUMP" > /dev/null
           echo "Verified $(du -h "$DUMP" | cut -f1) backup"
 
           # Keep the 10 most recent pre-deploy dumps; hourly dumps in the same
@@ -131,7 +131,7 @@ jobs:
 
       - name: Deploy staging
         run: |
-          cd $HOME/torqvoice-deploy/staging
+          cd $HOME/wrms-deploy/staging
           TAG=${{ inputs.tag || 'latest' }}
           APP_TAG=$TAG docker compose up -d --pull always
 
@@ -139,7 +139,7 @@ jobs:
         run: |
           echo "Waiting for staging container to be ready..."
           for i in $(seq 1 12); do
-            STATUS=$(docker inspect --format='{{.State.Status}}' torqvoice-app-staging 2>/dev/null || echo "not found")
+            STATUS=$(docker inspect --format='{{.State.Status}}' wrms-app-staging 2>/dev/null || echo "not found")
             if [ "$STATUS" = "running" ]; then
               echo "Container is running!"
               exit 0
@@ -148,7 +148,7 @@ jobs:
             sleep 5
           done
           echo "::error::Container failed to start"
-          docker logs torqvoice-app-staging --tail 50
+          docker logs wrms-app-staging --tail 50
           exit 1
 
       - name: Prune old images and build cache

@@ -77,7 +77,7 @@ async function sendVerificationEmailHook(params: {
     await sendMail({
       from,
       to: user.email,
-      subject: 'Verify your Torqvoice email',
+      subject: 'Verify your WRMS Pro email',
       html: `
             <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
               <h2>Email Verification</h2>
@@ -169,7 +169,7 @@ describe('sendVerificationEmail callback', () => {
       expect.objectContaining({
         from: 'noreply@test.com',
         to: USER.email,
-        subject: 'Verify your Torqvoice email',
+        subject: 'Verify your WRMS Pro email',
       })
     )
   })

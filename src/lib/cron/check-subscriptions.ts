@@ -104,7 +104,7 @@ async function cancelOrphanedSubscription(subId: string, organizationId: string)
 
 /** Cloud mode: validates subscriptions against Stripe daily at 01:00 UTC */
 export function checkSubscriptions() {
-  const isCloud = process.env.TORQVOICE_MODE === 'cloud'
+  const isCloud = process.env.WRMS_MODE === 'cloud'
   if (!isCloud) return
 
   const job = new CronJob('0 1 * * *', async () => {

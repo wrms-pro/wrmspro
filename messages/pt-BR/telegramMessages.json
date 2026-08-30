@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "Mensagens do Telegram",
-    "featureDescription": "Envie e receba mensagens do Telegram com seus clientes diretamente do Torqvoice."
+    "featureDescription": "Envie e receba mensagens do Telegram com seus clientes diretamente do WRMS Pro."
   },
   "notConfigured": {
     "title": "Telegram não configurado",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'torqvoice-offline-v1'
+const CACHE_NAME = 'wrms-offline-v1'
 const OFFLINE_URL = '/offline.html'
 const OFFLINE_ASSETS = [OFFLINE_URL, '/icons/icon-192.png']
 

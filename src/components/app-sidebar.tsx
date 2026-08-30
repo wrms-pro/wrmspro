@@ -306,7 +306,7 @@ export function AppSidebar({
   const dashboardActive = pathname === '/'
 
   return (
-    <Sidebar variant="floating" {...props}>
+    <Sidebar variant="floating" collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem className="flex items-center gap-1">
@@ -318,12 +318,15 @@ export function AppSidebar({
                 >
                   <div className="flex aspect-square size-12 items-center justify-center overflow-hidden rounded-lg">
                     <Image
-                      src={companyLogo || '/torqvoice_app_logo.png'}
+                      src={companyLogo || '/wrms_logo_new.jpg'}
                       alt={activeOrg?.name ?? 'Company'}
                       width={38}
                       height={38}
                       unoptimized
-                      className="h-auto w-auto object-contain"
+                      className={cn(
+                        "h-auto w-auto object-contain",
+                        !companyLogo && "mix-blend-multiply dark:invert dark:grayscale dark:brightness-200 dark:contrast-200 dark:mix-blend-screen"
+                      )}
                     />
                   </div>
                   <div className="flex flex-col gap-0.5 leading-none">

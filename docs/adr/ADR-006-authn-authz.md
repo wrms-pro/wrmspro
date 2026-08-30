@@ -157,7 +157,7 @@ route, so it reads across every organisation on the deployment. The prize for
 winning that race is every tenant's data.
 
 `shouldBootstrapSuperAdmin` (`lib/superadmin-bootstrap.ts`) therefore returns
-false whenever `TORQVOICE_MODE=cloud`, regardless of user count.
+false whenever `WRMS_MODE=cloud`, regardless of user count.
 
 **This leaves a fresh cloud deployment with no super admin, deliberately.** The
 only in-app way to set the flag is `toggleSuperAdmin`, which itself requires

@@ -3,7 +3,7 @@
  * migration.
  *
  * The important content of that file is not the policies. It is the warning
- * above them: the application connects as `torqvoice`, which owns every table
+ * above them: the application connects as `WRMS Pro`, which owns every table
  * and is a superuser. Postgres exempts the owner from RLS unless FORCE is set,
  * and exempts a superuser even with it. Applying the policies without changing
  * the connection role produces a database that shows policies in `\d+` and

@@ -279,7 +279,7 @@ describe("revalidateOrganizationLicense", () => {
    *
    * This assertion used to run the other way. Named "handles API failure
    * gracefully", it required a 500 to write `valid=false` -- a revocation. So
-   * every tenant lost white-label branding for as long as torqvoice.com was
+   * every tenant lost white-label branding for as long as wrms-pro.com was
    * down, and a thrown network error took the other path and wrote nothing:
    * the same outage gave opposite results depending on whether it failed
    * before or after the response arrived.

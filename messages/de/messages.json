@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "SMS-Nachrichten",
-    "featureDescription": "Senden und empfangen Sie SMS-Nachrichten mit Ihren Kunden direkt über Torqvoice.",
+    "featureDescription": "Senden und empfangen Sie SMS-Nachrichten mit Ihren Kunden direkt über WRMS Pro.",
     "tabs": {
       "inbox": "Posteingang",
       "scheduled": "Geplant",

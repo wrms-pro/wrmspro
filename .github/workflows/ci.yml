@@ -74,20 +74,20 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: torqvoice
-          POSTGRES_PASSWORD: torqvoice
-          POSTGRES_DB: torqvoice_ci
+          POSTGRES_USER: wrms
+          POSTGRES_PASSWORD: wrms
+          POSTGRES_DB: wrms_ci
         ports:
           - 5432:5432
         # Without this the first migration can race the server's startup.
         options: >-
-          --health-cmd "pg_isready -U torqvoice"
+          --health-cmd "pg_isready -U wrms"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
 
     env:
-      DATABASE_URL: postgresql://torqvoice:torqvoice@localhost:5432/torqvoice_ci
+      DATABASE_URL: postgresql://wrms:wrms@localhost:5432/wrms_ci
 
     steps:
       - uses: actions/checkout@v4
@@ -342,7 +342,7 @@ jobs:
           [ "$policies" -ge 40 ] || { echo "policies were not created"; exit 1; }
 
           probe() {
-            PGPASSWORD=probe psql -h localhost -U rls_probe -d torqvoice_ci -At -c "$1" | tail -1
+            PGPASSWORD=probe psql -h localhost -U rls_probe -d wrms_ci -At -c "$1" | tail -1
           }
 
           own=$(probe "BEGIN; SET LOCAL \"app.current_organization\" = 'rls-org-a';

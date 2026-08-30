@@ -105,7 +105,7 @@
       },
       "install": {
         "title": "Uygulamayı yükle",
-        "description": "Torqvoice'i bu cihaza ekleyin"
+        "description": "WRMS Pro'i bu cihaza ekleyin"
       },
       "license": {
         "title": "Lisans",
@@ -869,7 +869,7 @@
   },
   "appearance": {
     "title": "Görünüm",
-    "description": "Torqvoice'un görünümünü ve hissini özelleştirin.",
+    "description": "WRMS Pro'un görünümünü ve hissini özelleştirin.",
     "themeLabel": "Tema",
     "themeHint": "Uygulamanın renk şemasını seçin. Seçim bu cihazda kaydedilir.",
     "themes": {
@@ -992,7 +992,7 @@
   },
   "license": {
     "title": "Beyaz Etiket Lisansı",
-    "description": "Faturalardan ve uygulamadan Torqvoice markasını kaldırmak için beyaz etiket lisansını etkinleştirin.",
+    "description": "Faturalardan ve uygulamadan WRMS Pro markasını kaldırmak için beyaz etiket lisansını etkinleştirin.",
     "purchaseWhiteLabel": "Beyaz Etiket Satın Al",
     "status": "Durum:",
     "active": "Aktif",
@@ -1006,8 +1006,8 @@
     "keyHint": "Her lisans anahtarı bu kuruluşa bağlıdır ve birden fazla kuruluşta paylaşılamaz."
   },
   "about": {
-    "title": "Torqvoice Hakkında",
-    "description": "Torqvoice, eksiksiz araç servis yönetim çözümünüzdür. Servis geçmişini, onarımları ve daha fazlasını takip edin.",
+    "title": "WRMS Pro Hakkında",
+    "description": "WRMS Pro, eksiksiz araç servis yönetim çözümünüzdür. Servis geçmişini, onarımları ve daha fazlasını takip edin.",
     "version": "Sürüm",
     "website": "Web Sitesi",
     "documentation": "Belgeler",
@@ -1143,7 +1143,7 @@
   },
   "subscription": {
     "title": "Abonelik Planı",
-    "description": "Kuruluşunuzun mevcut Torqvoice abonelik seviyesi ve kullanılabilir özellikler.",
+    "description": "Kuruluşunuzun mevcut WRMS Pro abonelik seviyesi ve kullanılabilir özellikler.",
     "currentPlan": "Mevcut Plan",
     "planFree": "Ücretsiz",
     "planPro": "Torq Pro",
@@ -1363,7 +1363,7 @@
     "confirmDeleteDescription": "“{name}” derhal olay almayı durduracak. Bu işlem geri alınamaz.",
     "secretShownOnceTitle": "“{name}” webhook'u oluşturuldu",
     "secretShownOnceDescription": "Bu imzalama anahtarını şimdi kopyalayın. Tekrar gösterilmeyecek.",
-    "secretCopyHint": "Her isteğin X-Torqvoice-Signature başlığını doğrulamak için bu anahtarı kullanın.",
+    "secretCopyHint": "Her isteğin X-WRMS Pro-Signature başlığını doğrulamak için bu anahtarı kullanın.",
     "deliveriesTitle": "Teslimatlar — {name}",
     "deliveriesDescription": "Son 50 deneme. Başarısız olaylar üstel geri çekilme ile otomatik olarak yeniden denenir.",
     "deliveriesEmpty": "Henüz teslimat yok. Denemek için bir test olayı gönderin.",
@@ -1381,7 +1381,7 @@
     "emptyTitle": "Henüz webhook yok",
     "emptyDescription": "Olayları kendi sistemlerinize göndermek için webhook ekleyin — muhasebe senkronu, özel panolar, Zapier, HTTP konuşan her şey.",
     "helpTitle": "Webhook imzalarını doğrulama",
-    "helpIntro": "Her teslimat HMAC-SHA256 imzası içerir, böylece isteğin Torqvoice'tan geldiğini onaylayabilirsiniz.",
+    "helpIntro": "Her teslimat HMAC-SHA256 imzası içerir, böylece isteğin WRMS Pro'tan geldiğini onaylayabilirsiniz.",
     "helpHeadersTitle": "Her istekle gönderilen başlıklar",
     "helpVerify": "İmzalanmış dizeyi `[timestamp].[body]` olarak yeniden oluşturun ve zamana karşı güvenli eşitlikle karşılaştırın:",
     "tabWebhooks": "Webhooks",
@@ -1453,7 +1453,7 @@
   },
   "support": {
     "title": "Destek",
-    "description": "Uygulamadan çıkmadan Torqvoice destek ekibine ulaşın. Talebiniz kuruluşunuzu ve bulunduğunuz sayfayı içerir.",
+    "description": "Uygulamadan çıkmadan WRMS Pro destek ekibine ulaşın. Talebiniz kuruluşunuzu ve bulunduğunuz sayfayı içerir.",
     "showButton": "Destek düğmesini göster",
     "showButtonHint": "Bu cihazda her sayfada sürüklenebilir bir düğme. Gizlendiğinde sağ kenardaki küçük bir sekme onu geri getirir.",
     "contactTitle": "Destekle iletişime geç",
@@ -1461,9 +1461,9 @@
     "contactAction": "Formu aç"
   },
   "install": {
-    "title": "Torqvoice'i yükle",
-    "description": "Torqvoice'i bu cihaza yükleyin; ana ekrandan, tam ekran ve tarayıcı çubuğu olmadan açılsın. Aynı uygulama ve aynı veriler kalır.",
-    "installed": "Torqvoice bu cihaza yüklü.",
+    "title": "WRMS Pro'i yükle",
+    "description": "WRMS Pro'i bu cihaza yükleyin; ana ekrandan, tam ekran ve tarayıcı çubuğu olmadan açılsın. Aynı uygulama ve aynı veriler kalır.",
+    "installed": "WRMS Pro bu cihaza yüklü.",
     "iosHint": "Safari'de Paylaş düğmesine, ardından \"Ana Ekrana Ekle\" seçeneğine dokunun.",
     "unavailable": "Bu tarayıcı yükleme önermedi. Tarayıcı menüsünü açın ve \"Uygulamayı yükle\" ya da \"Ana Ekrana Ekle\" seçeneğini arayın.",
     "bannerHidden": "Yükleme başlığı bu cihazda gizli.",
@@ -1510,15 +1510,15 @@
       },
       "sms": {
         "feature": "SMS mesajlaşma",
-        "description": "Müşterilerinizle SMS'i doğrudan Torqvoice üzerinden gönderip alın."
+        "description": "Müşterilerinizle SMS'i doğrudan WRMS Pro üzerinden gönderip alın."
       },
       "whatsapp": {
         "feature": "WhatsApp mesajlaşma",
-        "description": "Parça fotoğrafları dahil WhatsApp mesajlarını doğrudan Torqvoice üzerinden gönderip alın."
+        "description": "Parça fotoğrafları dahil WhatsApp mesajlarını doğrudan WRMS Pro üzerinden gönderip alın."
       },
       "telegram": {
         "feature": "Telegram mesajlaşma",
-        "description": "Müşterilerinizle Telegram mesajlarını doğrudan Torqvoice üzerinden gönderip alın."
+        "description": "Müşterilerinizle Telegram mesajlarını doğrudan WRMS Pro üzerinden gönderip alın."
       }
     }
   }

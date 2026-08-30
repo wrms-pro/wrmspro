@@ -214,7 +214,7 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
       title={t("alerts.lowStock.title")}
       action={
         <a
-          href="https://torqvoice.com/docs/features/low-stock-alerts"
+          href="https://wrms-pro.com/docs/features/low-stock-alerts"
           target="_blank"
           rel="noopener noreferrer"
           className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"

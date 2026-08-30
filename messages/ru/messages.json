@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "SMS-сообщения",
-    "featureDescription": "Отправляйте и получайте SMS-сообщения с клиентами прямо из Torqvoice.",
+    "featureDescription": "Отправляйте и получайте SMS-сообщения с клиентами прямо из WRMS Pro.",
     "tabs": {
       "inbox": "Входящие",
       "scheduled": "Запланированные",

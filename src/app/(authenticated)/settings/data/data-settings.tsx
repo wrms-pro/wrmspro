@@ -174,7 +174,7 @@ export function DataSettings({
       a.href = url
       a.download =
         res.headers.get('Content-Disposition')?.match(/filename="(.+)"/)?.[1] ??
-        `torqvoice-backup-${new Date().toISOString().slice(0, 10)}.zip`
+        `WRMS Pro-backup-${new Date().toISOString().slice(0, 10)}.zip`
       document.body.appendChild(a)
       a.click()
       a.remove()

@@ -346,7 +346,7 @@ async function readHandledPresets(organizationId: string): Promise<Set<string>> 
  * Brings the organization's list up to the current library.
  *
  * Runs on read rather than behind a button, so a workshop that has been using
- * Torqvoice for a year gets the new checklists without being told to go and
+ * WRMS Pro for a year gets the new checklists without being told to go and
  * fetch them. It writes nothing once every preset has been handled.
  */
 async function syncPresetLibrary(organizationId: string, userId: string) {

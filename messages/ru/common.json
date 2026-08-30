@@ -1,5 +1,5 @@
 {
-  "brandName": "Torqvoice",
+  "brandName": "WRMS Pro",
   "buttons": {
     "signIn": "Войти",
     "save": "Сохранить",
@@ -50,7 +50,7 @@
     "backToDashboard": "Вернуться на главную"
   },
   "updateBanner": {
-    "updated": "Torqvoice обновлён до версии {version}",
+    "updated": "WRMS Pro обновлён до версии {version}",
     "whatsNew": "Что нового",
     "dismiss": "Закрыть"
   },
@@ -70,7 +70,7 @@
     "installOwn": "Установить свой",
     "install": "Установить",
     "installApp": "Установить приложение",
-    "installTorqvoice": "Установить Torqvoice",
+    "installWRMS Pro": "Установить WRMS Pro",
     "dismiss": "Закрыть",
     "useCamera": "Использовать камеру",
     "enterManually": "Ввести вручную",

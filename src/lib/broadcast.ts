@@ -17,7 +17,7 @@ import {
  * come back here.
  *
  * Two reasons it matters. These pages carry the workshop's branding, not ours,
- * and a white-label licence exists precisely so Torqvoice does not appear on
+ * and a white-label licence exists precisely so WRMS Pro does not appear on
  * that paperwork. And a notice aimed at staff, about maintenance or an
  * incident, is not something a customer opening an invoice should read.
  */

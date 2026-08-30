@@ -105,7 +105,7 @@
       },
       "install": {
         "title": "App installeren",
-        "description": "Voeg Torqvoice toe aan dit apparaat"
+        "description": "Voeg WRMS Pro toe aan dit apparaat"
       },
       "license": {
         "title": "Licentie",
@@ -869,7 +869,7 @@
   },
   "appearance": {
     "title": "Weergave",
-    "description": "Pas aan hoe Torqvoice eruitziet.",
+    "description": "Pas aan hoe WRMS Pro eruitziet.",
     "themeLabel": "Thema",
     "themeHint": "Kies het kleurenschema van de app. De keuze wordt op dit apparaat opgeslagen.",
     "themes": {
@@ -992,7 +992,7 @@
   },
   "license": {
     "title": "White-label licentie",
-    "description": "Activeer een white-label licentie om de Torqvoice-branding te verwijderen van facturen en de applicatie.",
+    "description": "Activeer een white-label licentie om de wrms-branding te verwijderen van facturen en de applicatie.",
     "purchaseWhiteLabel": "White-label kopen",
     "status": "Status:",
     "active": "Actief",
@@ -1006,8 +1006,8 @@
     "keyHint": "Elke licentiesleutel is gekoppeld aan deze organisatie en kan niet worden gedeeld tussen meerdere organisaties."
   },
   "about": {
-    "title": "Over Torqvoice",
-    "description": "Torqvoice is uw complete oplossing voor voertuigservicebeheer. Volg servicehistorie, reparaties en meer.",
+    "title": "Over WRMS Pro",
+    "description": "WRMS Pro is uw complete oplossing voor voertuigservicebeheer. Volg servicehistorie, reparaties en meer.",
     "version": "Versie",
     "website": "Website",
     "documentation": "Documentatie",
@@ -1143,7 +1143,7 @@
   },
   "subscription": {
     "title": "Abonnementsplan",
-    "description": "Het huidige Torqvoice-abonnementsniveau van uw organisatie en beschikbare functies.",
+    "description": "Het huidige WRMS Pro-abonnementsniveau van uw organisatie en beschikbare functies.",
     "currentPlan": "Huidig plan",
     "planFree": "Gratis",
     "planPro": "Torq Pro",
@@ -1363,7 +1363,7 @@
     "confirmDeleteDescription": "„{name}“ stopt direct met het ontvangen van gebeurtenissen. Dit kan niet ongedaan worden gemaakt.",
     "secretShownOnceTitle": "Webhook „{name}“ aangemaakt",
     "secretShownOnceDescription": "Kopieer deze ondertekeningssleutel nu. Hij wordt niet opnieuw getoond.",
-    "secretCopyHint": "Gebruik deze sleutel om de X-Torqvoice-Signature-header bij elke aanvraag te verifiëren.",
+    "secretCopyHint": "Gebruik deze sleutel om de X-WRMS Pro-Signature-header bij elke aanvraag te verifiëren.",
     "deliveriesTitle": "Leveringen — {name}",
     "deliveriesDescription": "Laatste 50 pogingen. Mislukte gebeurtenissen worden automatisch opnieuw geprobeerd met exponentiële backoff.",
     "deliveriesEmpty": "Nog geen leveringen. Stuur een testgebeurtenis om het te proberen.",
@@ -1381,7 +1381,7 @@
     "emptyTitle": "Nog geen webhooks",
     "emptyDescription": "Voeg een webhook toe om gebeurtenissen naar je eigen systemen te sturen — boekhouding-sync, eigen dashboards, Zapier, alles wat HTTP spreekt.",
     "helpTitle": "Webhook-handtekeningen verifiëren",
-    "helpIntro": "Elke levering bevat een HMAC-SHA256-handtekening zodat je kunt bevestigen dat de aanvraag van Torqvoice komt.",
+    "helpIntro": "Elke levering bevat een HMAC-SHA256-handtekening zodat je kunt bevestigen dat de aanvraag van WRMS Pro komt.",
     "helpHeadersTitle": "Headers die met elke aanvraag worden verzonden",
     "helpVerify": "Stel de ondertekende string samen als `[timestamp].[body]` en vergelijk met tijdsveilige gelijkheid:",
     "tabWebhooks": "Webhooks",
@@ -1453,7 +1453,7 @@
   },
   "support": {
     "title": "Support",
-    "description": "Bereik het Torqvoice-supportteam zonder de app te verlaten. Uw verzoek bevat uw organisatie en de pagina waarop u was.",
+    "description": "Bereik het WRMS Pro-supportteam zonder de app te verlaten. Uw verzoek bevat uw organisatie en de pagina waarop u was.",
     "showButton": "Supportknop tonen",
     "showButtonHint": "Een versleepbare knop op elke pagina, op dit apparaat. Wanneer verborgen, haalt een klein tabblad aan de rechterrand hem terug.",
     "contactTitle": "Contact met support",
@@ -1461,9 +1461,9 @@
     "contactAction": "Formulier openen"
   },
   "install": {
-    "title": "Torqvoice installeren",
-    "description": "Installeer Torqvoice op dit apparaat om de app vanaf het beginscherm te openen, schermvullend en zonder browserbalk. Het blijft dezelfde app met dezelfde gegevens.",
-    "installed": "Torqvoice is op dit apparaat geïnstalleerd.",
+    "title": "WRMS Pro installeren",
+    "description": "Installeer WRMS Pro op dit apparaat om de app vanaf het beginscherm te openen, schermvullend en zonder browserbalk. Het blijft dezelfde app met dezelfde gegevens.",
+    "installed": "WRMS Pro is op dit apparaat geïnstalleerd.",
     "iosHint": "Tik in Safari op Deel en daarna op 'Zet op beginscherm'.",
     "unavailable": "Deze browser heeft geen installatie aangeboden. Open het browsermenu en zoek naar 'App installeren' of 'Zet op beginscherm'.",
     "bannerHidden": "De installatiebanner is verborgen op dit apparaat.",
@@ -1510,15 +1510,15 @@
       },
       "sms": {
         "feature": "Sms-berichten",
-        "description": "Verstuur en ontvang sms met je klanten rechtstreeks vanuit Torqvoice."
+        "description": "Verstuur en ontvang sms met je klanten rechtstreeks vanuit WRMS Pro."
       },
       "whatsapp": {
         "feature": "WhatsApp-berichten",
-        "description": "Verstuur en ontvang WhatsApp-berichten, inclusief foto's van onderdelen, vanuit Torqvoice."
+        "description": "Verstuur en ontvang WhatsApp-berichten, inclusief foto's van onderdelen, vanuit WRMS Pro."
       },
       "telegram": {
         "feature": "Telegram-berichten",
-        "description": "Verstuur en ontvang Telegram-berichten met je klanten vanuit Torqvoice."
+        "description": "Verstuur en ontvang Telegram-berichten met je klanten vanuit WRMS Pro."
       }
     }
   }

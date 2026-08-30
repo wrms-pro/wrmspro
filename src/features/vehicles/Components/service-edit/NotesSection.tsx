@@ -18,7 +18,7 @@ import { RichTextEditor } from './RichTextEditor'
 import type { InitialData } from './form-types'
 import { aiGenerateServiceNotes } from '@/features/ai/Actions/aiActions'
 
-const SKIP_AI_DIALOG_KEY = 'torqvoice:skipAiWriteDialog'
+const SKIP_AI_DIALOG_KEY = 'WRMS Pro:skipAiWriteDialog'
 
 interface NotesSectionProps {
   initialData: InitialData

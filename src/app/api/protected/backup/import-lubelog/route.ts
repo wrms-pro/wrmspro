@@ -269,7 +269,7 @@ export async function POST(request: NextRequest) {
     // number started below numbers it had already issued.
     let nextInvoiceNum = nextNumberAfter(await highestInvoiceNumber(organizationId), 0)
 
-    // Map LubeLog vehicle IDs → Torqvoice vehicle IDs
+    // Map LubeLog vehicle IDs → WRMS Pro vehicle IDs
     const vehicleIdMap = new Map<number, string>()
 
     // Compute highest mileage per vehicle from service records

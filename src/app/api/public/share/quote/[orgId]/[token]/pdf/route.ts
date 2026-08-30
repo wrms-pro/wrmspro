@@ -7,7 +7,7 @@ import { QuotePDF } from "@/features/quotes/Components/QuotePDF";
 import React from "react";
 import { PDFDocument } from "pdf-lib";
 import { getFeatures } from "@/lib/features";
-import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
+import { getWrmsLogoDataUri } from "@/lib/wrms-branding";
 import { resolvePortalOrg } from "@/lib/portal-slug";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
 import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
@@ -144,9 +144,9 @@ export async function GET(
       .map((v) => ({ fieldId: v.fieldId, label: v.field.label, value: v.value, fieldType: v.field.fieldType }));
 
     const features = await getFeatures(orgId);
-    let torqvoiceLogoDataUri: string | undefined;
+    let wrmsLogoDataUri: string | undefined;
     if (!features.brandingRemoved) {
-      torqvoiceLogoDataUri = await getTorqvoiceLogoDataUri();
+      wrmsLogoDataUri = await getWrmsLogoDataUri();
     }
 
     // Fetch layout config for quotes
@@ -185,7 +185,7 @@ export async function GET(
       currencyCode: settingsMap["workshop.currencyCode"] || "USD",
       currencyFormat: (settingsMap["workshop.currencyFormat"] === "code" ? "code" : "symbol") as "symbol" | "code",
       logoDataUri,
-      torqvoiceLogoDataUri,
+      wrmsLogoDataUri,
       dateFormat: settingsMap["workshop.dateFormat"] || undefined,
       timezone: settingsMap["workshop.timezone"] || undefined,
       template,

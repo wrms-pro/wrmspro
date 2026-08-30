@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "URL webhook",
-      "description": "Incollalo nel tuo provider così i messaggi in arrivo raggiungono Torqvoice.",
+      "description": "Incollalo nel tuo provider così i messaggi in arrivo raggiungono WRMS Pro.",
       "copy": "Copia URL webhook",
       "copied": "URL webhook copiato",
       "saveFirst": "Salva queste impostazioni prima che il provider verifichi l'URL. Il controllo avviene su ciò che è salvato qui, quindi un modulo non salvato fallisce."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "Disconnetti WhatsApp",
-      "hint": "Rimuove le credenziali da Torqvoice. Le conversazioni restano.",
+      "hint": "Rimuove le credenziali da WRMS Pro. Le conversazioni restano.",
       "done": "WhatsApp disconnesso",
       "title": "Disconnetti"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Registra il webhook",
-        "description": "Copia questo indirizzo in {provider} così i messaggi dei clienti arrivano a Torqvoice. Salva prima questa pagina: l'indirizzo viene confrontato con quanto è salvato qui.",
+        "description": "Copia questo indirizzo in {provider} così i messaggi dei clienti arrivano a WRMS Pro. Salva prima questa pagina: l'indirizzo viene confrontato con quanto è salvato qui.",
         "open": "Apri le impostazioni webhook di {provider}",
         "recheck": "Controlla di nuovo",
         "waiting": "A questo indirizzo non è ancora arrivato nulla. Diventa verde appena il provider lo verifica o consegna un messaggio.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "Messaggi WhatsApp",
-    "featureDescription": "Invia e ricevi messaggi WhatsApp, foto dei ricambi comprese, da Torqvoice.",
+    "featureDescription": "Invia e ricevi messaggi WhatsApp, foto dei ricambi comprese, da WRMS Pro.",
     "noThreads": "Ancora nessuna conversazione",
     "noThreadsHint": "I messaggi compaiono qui appena un cliente scrive al tuo numero WhatsApp, o tu scrivi a lui.",
     "selectThread": "Scegli una conversazione",

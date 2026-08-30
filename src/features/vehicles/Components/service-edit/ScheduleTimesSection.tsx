@@ -219,7 +219,7 @@ export function ScheduleTimesSection({
           <h3 className="text-sm font-semibold">{t('title')}</h3>
         </div>
         <a
-          href="https://torqvoice.com/docs/configuration/work-orders/technician-assignment"
+          href="https://wrms-pro.com/docs/configuration/work-orders/technician-assignment"
           target="_blank"
           rel="noopener noreferrer"
           className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"

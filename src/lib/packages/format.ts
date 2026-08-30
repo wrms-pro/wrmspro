@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The shape of anything a workshop can share out of Torqvoice.
+ * The shape of anything a workshop can share out of WRMS Pro.
  *
  * Deliberately not "an exported inspection template". A package is a manifest
  * plus a list of typed contents, so labour presets, custom fields or a bundle
@@ -38,7 +38,7 @@ export const packageContentSchema = z.object({
 export const packageManifestSchema = z.object({
   formatVersion: z.number().int().positive(),
   kind: packageKindSchema,
-  /** Namespaced and stable across renames, e.g. "torqvoice/eu-roadworthiness". */
+  /** Namespaced and stable across renames, e.g. "WRMS Pro/eu-roadworthiness". */
   id: z.string().min(1).max(200),
   version: z.string().min(1).max(32),
   name: z.string().min(1).max(200),
@@ -57,27 +57,27 @@ export class PackageFormatError extends Error {}
 /**
  * Parses untrusted JSON into a package.
  *
- * The version is checked before the shape, so a file from a newer Torqvoice
+ * The version is checked before the shape, so a file from a newer WRMS Pro
  * says so plainly instead of failing as a list of unrecognised fields.
  */
 export function parsePackage(raw: unknown): PackageManifest {
   if (raw === null || typeof raw !== "object") {
-    throw new PackageFormatError("This file is not a Torqvoice package.");
+    throw new PackageFormatError("This file is not a WRMS Pro package.");
   }
 
   const version = (raw as { formatVersion?: unknown }).formatVersion;
   if (typeof version !== "number") {
-    throw new PackageFormatError("This file is not a Torqvoice package.");
+    throw new PackageFormatError("This file is not a WRMS Pro package.");
   }
   if (version > PACKAGE_FORMAT_VERSION) {
     throw new PackageFormatError(
-      `This package was made with a newer version of Torqvoice (format ${version}). Update before importing it.`
+      `This package was made with a newer version of WRMS Pro (format ${version}). Update before importing it.`
     );
   }
 
   const parsed = packageManifestSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new PackageFormatError("This package is missing information Torqvoice needs to read it.");
+    throw new PackageFormatError("This package is missing information WRMS Pro needs to read it.");
   }
   return parsed.data;
 }
@@ -92,5 +92,5 @@ export function packageFileName(manifest: Pick<PackageManifest, "name">): string
       .trim()
       .replace(/\s+/g, "-")
       .slice(0, 60) || "template";
-  return `torqvoice-${slug}${PACKAGE_FILE_EXTENSION}`;
+  return `WRMS Pro-${slug}${PACKAGE_FILE_EXTENSION}`;
 }

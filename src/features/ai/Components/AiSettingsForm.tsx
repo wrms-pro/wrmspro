@@ -156,7 +156,7 @@ export function AiSettingsForm({
           description={t("ai.description")}
           action={
             <a
-              href="https://torqvoice.com/docs/integrations/ai"
+              href="https://wrms-pro.com/docs/integrations/ai"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"

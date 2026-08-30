@@ -9,7 +9,7 @@ name: "[Prod] Rollback"
 # That is why a database restore additionally requires typing
 # "restore-production" into the confirm field.
 #
-# Reuses the compose file and .env that "Deploy: app.torqvoice.com" wrote, so
+# Reuses the compose file and .env that "Deploy: app.wrms.com" wrote, so
 # prod must have been deployed at least once before this can run.
 
 on:
@@ -23,7 +23,7 @@ on:
         type: boolean
         default: false
       dump:
-        description: "Dump filename to restore from (e.g. torqvoice-20260815-120000-pre-v1.2.39.dump). Only used when restore_database is on."
+        description: "Dump filename to restore from (e.g. wrms-20260815-120000-pre-v1.2.39.dump). Only used when restore_database is on."
         required: false
         default: ""
       confirm:
@@ -44,7 +44,7 @@ jobs:
           fi
 
       - name: Show available dumps
-        run: ls -lht "${{ secrets.DATA_PATH }}/db-backups/torqvoice" 2>/dev/null | head -20 || echo "No dumps yet."
+        run: ls -lht "${{ secrets.DATA_PATH }}/db-backups/wrms" 2>/dev/null | head -20 || echo "No dumps yet."
 
       # Everything that can fail is checked before the app is stopped, so a bad
       # input leaves production untouched and still running.
@@ -63,8 +63,8 @@ jobs:
           # This job may only ever drop the production database. If the secret
           # is ever miswired, refuse rather than drop whatever it points at.
           DB_NAME=$(echo "$DATABASE_URL" | sed -E 's|.*/([^/?]+)(\?.*)?$|\1|')
-          if [ "$DB_NAME" != "torqvoice" ]; then
-            echo "::error::CLOUD_DATABASE_URL points at \"$DB_NAME\", expected \"torqvoice\". Refusing."
+          if [ "$DB_NAME" != "wrms" ]; then
+            echo "::error::CLOUD_DATABASE_URL points at \"$DB_NAME\", expected \"wrms\". Refusing."
             exit 1
           fi
 
@@ -81,18 +81,18 @@ jobs:
               exit 1
               ;;
           esac
-          DUMP="${{ secrets.DATA_PATH }}/db-backups/torqvoice/${{ inputs.dump }}"
+          DUMP="${{ secrets.DATA_PATH }}/db-backups/wrms/${{ inputs.dump }}"
           if [ ! -f "$DUMP" ]; then
             echo "::error::Dump not found: $DUMP"
             exit 1
           fi
-          docker exec -i torqvoice-db pg_restore --list < "$DUMP" > /dev/null
+          docker exec -i wrms-db pg_restore --list < "$DUMP" > /dev/null
           echo "Dump is readable: $DUMP"
 
       - name: Stop prod app
         run: |
-          cd $HOME/torqvoice-deploy/prod
-          docker compose stop torqvoice-app
+          cd $HOME/wrms-deploy/prod
+          docker compose stop wrms-app
 
       - name: Restore database
         if: inputs.restore_database
@@ -100,26 +100,26 @@ jobs:
           DATABASE_URL: ${{ secrets.CLOUD_DATABASE_URL }}
         run: |
           set -euo pipefail
-          DUMP="${{ secrets.DATA_PATH }}/db-backups/torqvoice/${{ inputs.dump }}"
+          DUMP="${{ secrets.DATA_PATH }}/db-backups/wrms/${{ inputs.dump }}"
           DB_USER=$(echo "$DATABASE_URL" | sed -E 's|^[^:]+://([^:]+):.*|\1|')
           DB_NAME=$(echo "$DATABASE_URL" | sed -E 's|.*/([^/?]+)(\?.*)?$|\1|')
 
           echo "Restoring $DB_NAME from $(basename "$DUMP")"
-          docker exec -i torqvoice-db psql -U "$DB_USER" -d postgres -c "DROP DATABASE \"$DB_NAME\" WITH (FORCE);"
-          docker exec -i torqvoice-db psql -U "$DB_USER" -d postgres -c "CREATE DATABASE \"$DB_NAME\" OWNER \"$DB_USER\";"
-          docker exec -i torqvoice-db pg_restore -U "$DB_USER" -d "$DB_NAME" --no-owner < "$DUMP"
+          docker exec -i wrms-db psql -U "$DB_USER" -d postgres -c "DROP DATABASE \"$DB_NAME\" WITH (FORCE);"
+          docker exec -i wrms-db psql -U "$DB_USER" -d postgres -c "CREATE DATABASE \"$DB_NAME\" OWNER \"$DB_USER\";"
+          docker exec -i wrms-db pg_restore -U "$DB_USER" -d "$DB_NAME" --no-owner < "$DUMP"
           echo "Restore complete."
 
       - name: Deploy previous tag
         run: |
-          cd $HOME/torqvoice-deploy/prod
+          cd $HOME/wrms-deploy/prod
           APP_TAG=${{ inputs.tag }} docker compose up -d --pull always
 
       - name: Health check
         run: |
           echo "Waiting for prod container to be ready..."
           for i in $(seq 1 12); do
-            STATUS=$(docker inspect --format='{{.State.Status}}' torqvoice-app 2>/dev/null || echo "not found")
+            STATUS=$(docker inspect --format='{{.State.Status}}' wrms-app 2>/dev/null || echo "not found")
             if [ "$STATUS" = "running" ]; then
               echo "Rolled back to ${{ inputs.tag }}."
               exit 0
@@ -128,5 +128,5 @@ jobs:
             sleep 5
           done
           echo "::error::Container failed to start after rollback"
-          docker logs torqvoice-app --tail 50
+          docker logs wrms-app --tail 50
           exit 1

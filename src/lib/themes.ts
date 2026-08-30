@@ -62,7 +62,7 @@ export const THEMES: ThemeDefinition[] = [
 export const THEME_IDS = THEMES.map((t) => t.id)
 
 /** Storage key shared with the pre-hydration script in the root layout. */
-export const THEME_STORAGE_KEY = 'torqvoice-theme'
+export const THEME_STORAGE_KEY = 'WRMS Pro-theme'
 
 export const DEFAULT_THEME: ThemeId = 'dark'
 

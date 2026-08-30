@@ -8,7 +8,7 @@ import { QuotePDF } from "@/features/quotes/Components/QuotePDF";
 import React from "react";
 import { PDFDocument } from "pdf-lib";
 import { getFeatures } from "@/lib/features";
-import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
+import { getWrmsLogoDataUri } from "@/lib/wrms-branding";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
 import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import { apiError } from "@/lib/api-error";
@@ -132,11 +132,11 @@ export async function GET(
       .filter((v) => v.field.isActive && v.value)
       .map((v) => ({ fieldId: v.fieldId, label: v.field.label, value: v.value, fieldType: v.field.fieldType }));
 
-    // Check if Torqvoice branding should be shown
+    // Check if WRMS Pro branding should be shown
     const features = await getFeatures(ctx.organizationId);
-    let torqvoiceLogoDataUri: string | undefined;
+    let wrmsLogoDataUri: string | undefined;
     if (!features.brandingRemoved) {
-      torqvoiceLogoDataUri = await getTorqvoiceLogoDataUri();
+      wrmsLogoDataUri = await getWrmsLogoDataUri();
     }
 
     // Fetch layout config for quotes
@@ -167,7 +167,7 @@ export async function GET(
       currencyCode: settingsMap["workshop.currencyCode"] || "USD",
       currencyFormat: (settingsMap["workshop.currencyFormat"] === "code" ? "code" : "symbol") as "symbol" | "code",
       logoDataUri,
-      torqvoiceLogoDataUri,
+      wrmsLogoDataUri,
       dateFormat: settingsMap["workshop.dateFormat"] || undefined,
       timezone: settingsMap["workshop.timezone"] || undefined,
       template,

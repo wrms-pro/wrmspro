@@ -105,7 +105,7 @@
       },
       "install": {
         "title": "Instalar app",
-        "description": "Añade Torqvoice a este dispositivo"
+        "description": "Añade WRMS Pro a este dispositivo"
       },
       "license": {
         "title": "Licencia",
@@ -869,7 +869,7 @@
   },
   "appearance": {
     "title": "Apariencia",
-    "description": "Personalice como se ve y se siente Torqvoice.",
+    "description": "Personalice como se ve y se siente WRMS Pro.",
     "themeLabel": "Tema",
     "themeHint": "Elige la combinación de colores de la aplicación. La elección se guarda en este dispositivo.",
     "themes": {
@@ -992,7 +992,7 @@
   },
   "license": {
     "title": "Licencia marca blanca",
-    "description": "Active una licencia de marca blanca para eliminar la marca Torqvoice de las facturas y la aplicación.",
+    "description": "Active una licencia de marca blanca para eliminar la marca WRMS Pro de las facturas y la aplicación.",
     "purchaseWhiteLabel": "Comprar marca blanca",
     "status": "Estado:",
     "active": "Activa",
@@ -1006,8 +1006,8 @@
     "keyHint": "Cada clave de licencia esta vinculada a esta organización y no puede compartirse entre varias organizaciones."
   },
   "about": {
-    "title": "Acerca de Torqvoice",
-    "description": "Torqvoice es su solucion completa de gestión de servicios de vehículos. Rastree historial de servicio, reparaciones y mas.",
+    "title": "Acerca de WRMS Pro",
+    "description": "WRMS Pro es su solucion completa de gestión de servicios de vehículos. Rastree historial de servicio, reparaciones y mas.",
     "version": "Version",
     "website": "Sitio web",
     "documentation": "Documentacion",
@@ -1143,7 +1143,7 @@
   },
   "subscription": {
     "title": "Plan de suscripción",
-    "description": "El nivel de suscripción actual de Torqvoice de su organización y las funciones disponibles.",
+    "description": "El nivel de suscripción actual de WRMS Pro de su organización y las funciones disponibles.",
     "currentPlan": "Plan actual",
     "planFree": "Gratis",
     "planPro": "Torq Pro",
@@ -1363,7 +1363,7 @@
     "confirmDeleteDescription": "«{name}» dejará de recibir eventos inmediatamente. Esto no se puede deshacer.",
     "secretShownOnceTitle": "Webhook «{name}» creado",
     "secretShownOnceDescription": "Copia esta clave de firma ahora. No volverá a mostrarse.",
-    "secretCopyHint": "Usa esta clave para verificar el encabezado X-Torqvoice-Signature de cada solicitud.",
+    "secretCopyHint": "Usa esta clave para verificar el encabezado X-WRMS Pro-Signature de cada solicitud.",
     "deliveriesTitle": "Entregas — {name}",
     "deliveriesDescription": "Últimos 50 intentos. Los eventos fallidos se reintentan automáticamente con retroceso exponencial.",
     "deliveriesEmpty": "Aún no hay entregas. Envía un evento de prueba para probarlo.",
@@ -1381,7 +1381,7 @@
     "emptyTitle": "Aún no hay webhooks",
     "emptyDescription": "Añade un webhook para enviar eventos a tus propios sistemas — sincronización contable, paneles personalizados, Zapier, cualquier cosa que hable HTTP.",
     "helpTitle": "Verificar firmas de webhook",
-    "helpIntro": "Cada entrega incluye una firma HMAC-SHA256 para que puedas confirmar que la solicitud proviene de Torqvoice.",
+    "helpIntro": "Cada entrega incluye una firma HMAC-SHA256 para que puedas confirmar que la solicitud proviene de WRMS Pro.",
     "helpHeadersTitle": "Encabezados enviados con cada solicitud",
     "helpVerify": "Reconstruye la cadena firmada como `[timestamp].[body]` y compara con igualdad de tiempo seguro:",
     "tabWebhooks": "Webhooks",
@@ -1453,7 +1453,7 @@
   },
   "support": {
     "title": "Soporte",
-    "description": "Contacte con el equipo de soporte de Torqvoice sin salir de la aplicación. Su solicitud incluye su organización y la página en la que estaba.",
+    "description": "Contacte con el equipo de soporte de WRMS Pro sin salir de la aplicación. Su solicitud incluye su organización y la página en la que estaba.",
     "showButton": "Mostrar el botón de soporte",
     "showButtonHint": "Un botón que puede arrastrar, en todas las páginas de este dispositivo. Cuando está oculto, una pequeña pestaña en el borde derecho lo recupera.",
     "contactTitle": "Contactar con soporte",
@@ -1461,9 +1461,9 @@
     "contactAction": "Abrir formulario"
   },
   "install": {
-    "title": "Instalar Torqvoice",
-    "description": "Instala Torqvoice en este dispositivo para abrirlo desde la pantalla de inicio, a pantalla completa y sin la barra del navegador. Es la misma app y los mismos datos.",
-    "installed": "Torqvoice está instalada en este dispositivo.",
+    "title": "Instalar WRMS Pro",
+    "description": "Instala WRMS Pro en este dispositivo para abrirlo desde la pantalla de inicio, a pantalla completa y sin la barra del navegador. Es la misma app y los mismos datos.",
+    "installed": "WRMS Pro está instalada en este dispositivo.",
     "iosHint": "En Safari, toca el botón Compartir y luego «Añadir a pantalla de inicio».",
     "unavailable": "Este navegador no ha ofrecido la instalación. Abre el menú del navegador y busca «Instalar app» o «Añadir a pantalla de inicio».",
     "bannerHidden": "El aviso de instalación está oculto en este dispositivo.",
@@ -1510,15 +1510,15 @@
       },
       "sms": {
         "feature": "Mensajería SMS",
-        "description": "Envía y recibe SMS con tus clientes desde Torqvoice."
+        "description": "Envía y recibe SMS con tus clientes desde WRMS Pro."
       },
       "whatsapp": {
         "feature": "Mensajería WhatsApp",
-        "description": "Envía y recibe mensajes de WhatsApp, incluidas fotos de piezas, desde Torqvoice."
+        "description": "Envía y recibe mensajes de WhatsApp, incluidas fotos de piezas, desde WRMS Pro."
       },
       "telegram": {
         "feature": "Mensajería Telegram",
-        "description": "Envía y recibe mensajes de Telegram con tus clientes desde Torqvoice."
+        "description": "Envía y recibe mensajes de Telegram con tus clientes desde WRMS Pro."
       }
     }
   }

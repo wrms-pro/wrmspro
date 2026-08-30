@@ -19,11 +19,11 @@ export function AuthLogo({ alt }: { alt: string }) {
 
   return (
     <Image
-      src="/torqvoice_app_logo.png"
+      src="/wrms_logo_new.jpg"
       alt={alt}
       width={48}
-      height={44}
-      className="h-11 w-auto"
+      height={48}
+      className="h-11 w-auto mix-blend-multiply dark:invert dark:grayscale dark:brightness-200 dark:contrast-200 dark:mix-blend-screen"
       priority
     />
   );

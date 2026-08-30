@@ -73,7 +73,7 @@ export async function testOrgEmailConnection() {
       await sendOrgMail(organizationId, {
         from,
         to: user.email,
-        subject: "Email Test - Torqvoice",
+        subject: "Email Test - WRMS Pro",
         html: `
           <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
             <h2>Email Configuration Test</h2>

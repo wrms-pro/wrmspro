@@ -61,7 +61,7 @@ export function InvoicePDF({
   pdfAttachmentNames = [],
   logoDataUri,
   template,
-  torqvoiceLogoDataUri,
+  wrmsLogoDataUri,
   portalUrl,
   telegramQrDataUri,
   telegramLabel,
@@ -76,7 +76,7 @@ export function InvoicePDF({
   pdfAttachmentNames?: string[]
   logoDataUri?: string
   template?: TemplateConfig
-  torqvoiceLogoDataUri?: string
+  wrmsLogoDataUri?: string
   portalUrl?: string
   telegramQrDataUri?: string
   telegramLabel?: string
@@ -145,7 +145,7 @@ export function InvoicePDF({
   const balanceDue = paymentSummary ? totalMoney.subtract(paidMoney).toNumber() : displayTotal
   const isPaidInFull = paymentSummary ? paidMoney.greaterThanOrEqual(totalMoney) : false
 
-  const shopDisplayName = workshop?.name || data.shopName || 'Torqvoice'
+  const shopDisplayName = workshop?.name || data.shopName || 'WRMS Pro'
   const hasAttachments = imageAttachments.length > 0 || otherAttachments.length > 0
 
   // ---------------------------------------------------------------------------
@@ -178,7 +178,7 @@ export function InvoicePDF({
         showCompanyName={showCompanyName}
         visibleFields={visibleHeaderFields}
         logoDataUri={logoDataUri}
-        torqvoiceLogoDataUri={torqvoiceLogoDataUri}
+        wrmsLogoDataUri={wrmsLogoDataUri}
         workshop={workshop}
         invoiceSettings={invoiceSettings}
         shopDisplayName={shopDisplayName}
@@ -260,7 +260,7 @@ export function InvoicePDF({
           styles={styles}
           labels={labels}
         />
-        {torqvoiceLogoDataUri && (
+        {wrmsLogoDataUri && (
           <View
             style={{
               flexDirection: 'row',
@@ -271,8 +271,8 @@ export function InvoicePDF({
             }}
           >
             <Text style={{ fontSize: 7, color: gray }}>{labels.poweredBy || 'Powered by'}</Text>
-            <Image src={torqvoiceLogoDataUri} style={{ width: 12, height: 12 }} />
-            <Text style={{ fontSize: 7, color: gray, fontFamily: fontBold }}>Torqvoice</Text>
+            <Image src={wrmsLogoDataUri} style={{ width: 12, height: 12 }} />
+            <Text style={{ fontSize: 7, color: gray, fontFamily: fontBold }}>WRMS Pro</Text>
           </View>
         )}
       </>
@@ -357,7 +357,7 @@ export function InvoicePDF({
         invoiceNum={invoiceNum}
         primaryColor={primaryColor}
         fontFamily={fontFamily}
-        torqvoiceLogoDataUri={torqvoiceLogoDataUri}
+        wrmsLogoDataUri={wrmsLogoDataUri}
         portalUrl={portalUrl}
         styles={styles}
         labels={labels}

@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Torqvoice",
-  description: "Terms of Service for Torqvoice workshop management platform",
+  title: "Terms of Service | WRMS Pro",
+  description: "Terms of Service for WRMS Pro workshop management platform",
 };
 
 export default function TermsOfServicePage() {
@@ -15,14 +15,14 @@ export default function TermsOfServicePage() {
         <div className="border-b pb-6">
           <div className="flex items-center gap-3">
             <Image
-              src="/torqvoice_app_logo.png"
-              alt="Torqvoice"
+              src="/wrms_app_logo.png"
+              alt="WRMS Pro"
               width={32}
               height={32}
               className="object-contain"
             />
             <span className="text-lg font-bold tracking-wider uppercase">
-              Torqvoice
+              WRMS Pro
             </span>
           </div>
           <h1 className="mt-4 text-2xl font-bold">Terms of Service</h1>
@@ -38,7 +38,7 @@ export default function TermsOfServicePage() {
               1. Acceptance of Terms
             </h2>
             <p>
-              By accessing or using Torqvoice (&quot;the Service&quot;,
+              By accessing or using WRMS Pro (&quot;the Service&quot;,
               &quot;the Platform&quot;), you agree to be bound by these Terms of
               Service (&quot;Terms&quot;). If you do not agree to these Terms, do
               not use the Service. Your continued use of the Service constitutes
@@ -51,7 +51,7 @@ export default function TermsOfServicePage() {
               2. Description of Service
             </h2>
             <p>
-              Torqvoice is a workshop management platform that provides tools
+              WRMS Pro is a workshop management platform that provides tools
               for managing vehicles, service records, customers, quotes,
               invoices, and inventory. The Service is provided &quot;as is&quot;
               and &quot;as available&quot; for your use.
@@ -104,7 +104,7 @@ export default function TermsOfServicePage() {
               NON-INFRINGEMENT, OR COURSE OF PERFORMANCE.
             </p>
             <p className="mt-2">
-              Torqvoice and its operators do not warrant that: (a) the Service
+              WRMS Pro and its operators do not warrant that: (a) the Service
               will function uninterrupted, secure, or available at any
               particular time or location; (b) any errors or defects will be
               corrected; (c) the Service is free of viruses or other harmful
@@ -119,7 +119,7 @@ export default function TermsOfServicePage() {
             </h2>
             <p className="font-medium text-foreground">
               TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT
-              SHALL TORQVOICE, ITS OPERATORS, OWNERS, DEVELOPERS, AFFILIATES,
+              SHALL WRMS Pro, ITS OPERATORS, OWNERS, DEVELOPERS, AFFILIATES,
               OR SERVICE PROVIDERS BE LIABLE FOR ANY INDIRECT, INCIDENTAL,
               SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT
               LIMITED TO: LOSS OF PROFITS, DATA, BUSINESS, GOODWILL, OR OTHER
@@ -149,7 +149,7 @@ export default function TermsOfServicePage() {
             <p className="mt-2 font-medium text-foreground">
               THIS LIMITATION APPLIES WHETHER THE ALLEGED LIABILITY IS BASED ON
               CONTRACT, TORT, NEGLIGENCE, STRICT LIABILITY, OR ANY OTHER BASIS,
-              EVEN IF TORQVOICE HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+              EVEN IF WRMS Pro HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
               DAMAGE.
             </p>
           </section>
@@ -159,7 +159,7 @@ export default function TermsOfServicePage() {
               6. Indemnification
             </h2>
             <p>
-              You agree to defend, indemnify, and hold harmless Torqvoice, its
+              You agree to defend, indemnify, and hold harmless WRMS Pro, its
               operators, owners, developers, and affiliates from and against any
               claims, damages, obligations, losses, liabilities, costs, or debt,
               and expenses (including attorney&apos;s fees) arising from: (a)
@@ -200,13 +200,13 @@ export default function TermsOfServicePage() {
                 information, part details, and uploaded images may be sent to
                 these providers for processing. You are responsible for
                 reviewing and complying with their respective terms of service
-                and privacy policies. Torqvoice does not control how these
+                and privacy policies. WRMS Pro does not control how these
                 providers process, store, or use the data sent to them.
               </li>
               <li>
                 <strong>Payment Providers</strong> (Stripe, Vipps, PayPal): If
                 you enable online payments, customer payment information is
-                processed directly by these providers. Torqvoice does not store
+                processed directly by these providers. WRMS Pro does not store
                 credit card numbers or bank account details. You are responsible
                 for compliance with PCI-DSS and applicable payment regulations.
               </li>
@@ -217,7 +217,7 @@ export default function TermsOfServicePage() {
               </li>
             </ul>
             <p className="mt-2">
-              Torqvoice is not responsible for the practices, content, or
+              WRMS Pro is not responsible for the practices, content, or
               availability of any third-party service. Your use of third-party
               integrations is at your own risk and subject to those
               providers&apos; terms.
@@ -233,7 +233,7 @@ export default function TermsOfServicePage() {
               Service. You retain ownership of all uploaded content. By
               uploading content, you represent that you have the right to do so
               and that the content does not violate any third-party rights.
-              Torqvoice is not responsible for the content you upload and does
+              WRMS Pro is not responsible for the content you upload and does
               not monitor uploaded files for legality or appropriateness.
             </p>
             <p className="mt-2">
@@ -255,7 +255,7 @@ export default function TermsOfServicePage() {
               data you provide and may not comply with the specific legal
               requirements of your jurisdiction. You are solely responsible for
               ensuring that all financial documents comply with applicable laws
-              and regulations. Torqvoice is not a licensed accounting, tax, or
+              and regulations. WRMS Pro is not a licensed accounting, tax, or
               legal service provider.
             </p>
           </section>
@@ -265,7 +265,7 @@ export default function TermsOfServicePage() {
               11. Service Availability
             </h2>
             <p>
-              Torqvoice reserves the right to modify, suspend, or discontinue
+              WRMS Pro reserves the right to modify, suspend, or discontinue
               the Service (or any part thereof) at any time, with or without
               notice. We shall not be liable to you or any third party for any
               modification, suspension, or discontinuance of the Service.
@@ -328,7 +328,7 @@ export default function TermsOfServicePage() {
             </h2>
             <p>
               These Terms constitute the entire agreement between you and
-              Torqvoice regarding your use of the Service and supersede all
+              WRMS Pro regarding your use of the Service and supersede all
               prior agreements and understandings.
             </p>
           </section>

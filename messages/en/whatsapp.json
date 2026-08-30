@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "Webhook URL",
-      "description": "Paste this into your provider so incoming messages reach Torqvoice.",
+      "description": "Paste this into your provider so incoming messages reach WRMS Pro.",
       "copy": "Copy webhook URL",
       "copied": "Webhook URL copied",
       "saveFirst": "Save these settings before your provider verifies the URL. It is checked against what is stored here, so an unsaved form fails the check."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "Disconnect WhatsApp",
-      "hint": "Removes the credentials from Torqvoice. Your conversations are kept.",
+      "hint": "Removes the credentials from WRMS Pro. Your conversations are kept.",
       "done": "WhatsApp disconnected",
       "title": "Disconnect"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Register the webhook",
-        "description": "Copy this address into {provider} so messages from customers reach Torqvoice. Save this page first: the address is checked against what is stored here.",
+        "description": "Copy this address into {provider} so messages from customers reach WRMS Pro. Save this page first: the address is checked against what is stored here.",
         "open": "Open {provider} webhook settings",
         "recheck": "Check again",
         "waiting": "Nothing has reached this address yet. It turns green the moment your provider verifies it or delivers a message.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "WhatsApp Messaging",
-    "featureDescription": "Send and receive WhatsApp messages, including photos of parts, directly from Torqvoice.",
+    "featureDescription": "Send and receive WhatsApp messages, including photos of parts, directly from WRMS Pro.",
     "noThreads": "No conversations yet",
     "noThreadsHint": "Messages appear here as soon as a customer writes to your WhatsApp number, or you write to them.",
     "selectThread": "Pick a conversation",

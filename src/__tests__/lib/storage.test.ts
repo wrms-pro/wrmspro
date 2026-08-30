@@ -26,7 +26,7 @@ const KEY = { organizationId: 'org-1', category: 'vehicles', filename: 'a1b2c3.p
 const BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), 'torqvoice-storage-'))
+  root = await mkdtemp(path.join(tmpdir(), 'WRMS Pro-storage-'))
   storage = new LocalStorageDriver(root)
 })
 

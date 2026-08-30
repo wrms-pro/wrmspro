@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "Webhook URL",
-      "description": "Įklijuokite tai pas tiekėją, kad gaunamos žinutės pasiektų „Torqvoice“.",
+      "description": "Įklijuokite tai pas tiekėją, kad gaunamos žinutės pasiektų „WRMS Pro“.",
       "copy": "Kopijuoti webhook URL",
       "copied": "Webhook URL nukopijuotas",
       "saveFirst": "Įrašykite šiuos nustatymus prieš tiekėjui tikrinant URL. Tikrinama pagal tai, kas čia įrašyta, todėl neįrašyta forma testo neišlaikys."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "Atjungti „WhatsApp“",
-      "hint": "Pašalina prisijungimo duomenis iš „Torqvoice“. Pokalbiai išlieka.",
+      "hint": "Pašalina prisijungimo duomenis iš „WRMS Pro“. Pokalbiai išlieka.",
       "done": "„WhatsApp“ atjungtas",
       "title": "Atjungti"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Užregistruokite webhook",
-        "description": "Nukopijuokite šį adresą į {provider}, kad klientų žinutės pasiektų „Torqvoice“. Pirma įrašykite šį puslapį: adresas tikrinamas pagal tai, kas čia įrašyta.",
+        "description": "Nukopijuokite šį adresą į {provider}, kad klientų žinutės pasiektų „WRMS Pro“. Pirma įrašykite šį puslapį: adresas tikrinamas pagal tai, kas čia įrašyta.",
         "open": "Atidaryti {provider} webhook nustatymus",
         "recheck": "Tikrinti dar kartą",
         "waiting": "Į šį adresą dar nieko neatėjo. Jis taps žalias, kai tiekėjas jį patvirtins arba pristatys žinutę.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "„WhatsApp“ žinutės",
-    "featureDescription": "Siųskite ir gaukite „WhatsApp“ žinutes, įskaitant detalių nuotraukas, tiesiai iš „Torqvoice“.",
+    "featureDescription": "Siųskite ir gaukite „WhatsApp“ žinutes, įskaitant detalių nuotraukas, tiesiai iš „WRMS Pro“.",
     "noThreads": "Pokalbių dar nėra",
     "noThreadsHint": "Žinutės atsiras čia, kai klientas parašys jūsų „WhatsApp“ numeriu arba jūs jam.",
     "selectThread": "Pasirinkite pokalbį",

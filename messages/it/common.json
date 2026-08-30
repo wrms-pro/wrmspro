@@ -1,5 +1,5 @@
 {
-  "brandName": "Torqvoice",
+  "brandName": "WRMS Pro",
   "buttons": {
     "signIn": "Accedi",
     "save": "Salva",
@@ -50,7 +50,7 @@
     "backToDashboard": "Torna alla dashboard"
   },
   "updateBanner": {
-    "updated": "Torqvoice è stato aggiornato alla versione {version}",
+    "updated": "WRMS Pro è stato aggiornato alla versione {version}",
     "whatsNew": "Scopri le novità",
     "dismiss": "Chiudi"
   },
@@ -70,7 +70,7 @@
     "installOwn": "Installa la tua",
     "install": "Installa",
     "installApp": "Installa l'app",
-    "installTorqvoice": "Installa Torqvoice",
+    "installWRMS Pro": "Installa WRMS Pro",
     "dismiss": "Chiudi",
     "useCamera": "Usa la fotocamera",
     "enterManually": "Inserisci manualmente",

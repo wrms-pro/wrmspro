@@ -44,7 +44,7 @@ const TEMPLATE: PackagedTemplate = packagedTemplateSchema.parse({
 const packageFor = (data: PackagedTemplate) => ({
   formatVersion: PACKAGE_FORMAT_VERSION,
   kind: 'bundle',
-  id: 'torqvoice/no-eu-kontroll',
+  id: 'WRMS Pro/no-eu-kontroll',
   version: '1.0.0',
   name: data.name,
   contents: [{ type: INSPECTION_TEMPLATE_TYPE, data }],
@@ -53,11 +53,11 @@ const packageFor = (data: PackagedTemplate) => ({
 describe('package format', () => {
   it('accepts a package it wrote itself', () => {
     const parsed = parsePackage(packageFor(TEMPLATE))
-    expect(parsed.id).toBe('torqvoice/no-eu-kontroll')
+    expect(parsed.id).toBe('WRMS Pro/no-eu-kontroll')
     expect(parsed.contents).toHaveLength(1)
   })
 
-  it('says plainly when a package is from a newer Torqvoice', () => {
+  it('says plainly when a package is from a newer WRMS Pro', () => {
     // Rather than failing as a list of unrecognised fields.
     expect(() =>
       parsePackage({ ...packageFor(TEMPLATE), formatVersion: PACKAGE_FORMAT_VERSION + 1 })
@@ -77,9 +77,9 @@ describe('package format', () => {
 
   it('builds a filename that survives a downloads folder', () => {
     expect(packageFileName({ name: 'Norway — EU-kontroll' })).toBe(
-      'torqvoice-norway-eu-kontroll.json'
+      'WRMS Pro-norway-eu-kontroll.json'
     )
-    expect(packageFileName({ name: '///' })).toBe('torqvoice-template.json')
+    expect(packageFileName({ name: '///' })).toBe('WRMS Pro-template.json')
   })
 })
 

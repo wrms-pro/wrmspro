@@ -735,7 +735,7 @@ export function getPreset(id: string): TemplatePreset | undefined {
  * Recorded on the template so the library recognises its own checklists after a
  * workshop renames them, and so an update can be told from a duplicate.
  */
-export const PRESET_NAMESPACE = 'torqvoice'
+export const PRESET_NAMESPACE = 'WRMS Pro'
 
 export function presetPackageId(preset: TemplatePreset | string): string {
   return `${PRESET_NAMESPACE}/${typeof preset === 'string' ? preset : preset.id}`

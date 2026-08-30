@@ -7,16 +7,16 @@
  * preference, and losing it on a new device is a smaller cost than that.
  */
 
-export const SUPPORT_HIDDEN_STORAGE_KEY = "torqvoice.support.hidden";
+export const SUPPORT_HIDDEN_STORAGE_KEY = "WRMS Pro.support.hidden";
 
 /**
  * `storage` only fires in *other* tabs, so the tab that changed the value needs
  * its own signal to keep the button and the settings toggle in step.
  */
-export const SUPPORT_VISIBILITY_EVENT = "torqvoice:support:visibility";
+export const SUPPORT_VISIBILITY_EVENT = "WRMS Pro:support:visibility";
 
 /** Asks the mounted widget to open, for the "contact support" button in settings. */
-export const SUPPORT_OPEN_EVENT = "torqvoice:support:open";
+export const SUPPORT_OPEN_EVENT = "WRMS Pro:support:open";
 
 export function isSupportBubbleHidden(): boolean {
   if (typeof window === "undefined") return false;
@@ -30,7 +30,7 @@ export function isSupportBubbleHidden(): boolean {
 }
 
 /** Where this person dragged the button to, as the trigger's top-left corner. */
-export const SUPPORT_POSITION_STORAGE_KEY = "torqvoice.support.position";
+export const SUPPORT_POSITION_STORAGE_KEY = "WRMS Pro.support.position";
 
 export interface SupportPosition {
   x: number;

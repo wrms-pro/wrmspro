@@ -47,7 +47,7 @@ const icons: Record<ModalType, React.ReactNode> = {
  * the chip, and the same radial sheen that makes the header read as lit by
  * the chip — only in the status hue instead of primary. The modal is a
  * miniature of the cards the rest of the app is built from, which is what
- * makes it look like Torqvoice rather than a library default.
+ * makes it look like WRMS Pro rather than a library default.
  */
 const chip: Record<ModalType, string> = {
   error: 'from-red-500/12 to-red-500/4 text-red-600 ring-red-500/25 dark:text-red-400',

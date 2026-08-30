@@ -53,7 +53,7 @@ export function reviewContents(contents: PackageContent[]): ReviewedContent[] {
     const installer = getInstaller(content.type);
     if (!installer) {
       throw new PackageFormatError(
-        `This package contains "${content.type}", which this version of Torqvoice cannot install.`
+        `This package contains "${content.type}", which this version of WRMS Pro cannot install.`
       );
     }
     const parsed = installer.schema.safeParse(content.data);

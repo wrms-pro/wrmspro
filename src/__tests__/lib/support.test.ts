@@ -32,7 +32,7 @@ beforeEach(() => {
 
 describe("isSupportEnabled", () => {
   it("is off on a self-hosted install even when the flag is set", async () => {
-    vi.stubEnv("TORQVOICE_MODE", "self-hosted");
+    vi.stubEnv("WRMS_MODE", "self-hosted");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockFindUnique.mockResolvedValue({ value: "true" } as any);
     expect(await isSupportEnabled()).toBe(false);
@@ -45,26 +45,26 @@ describe("isSupportEnabled", () => {
   });
 
   it("does not even read the setting outside cloud mode", async () => {
-    vi.stubEnv("TORQVOICE_MODE", "self-hosted");
+    vi.stubEnv("WRMS_MODE", "self-hosted");
     await isSupportEnabled();
     expect(mockFindUnique).not.toHaveBeenCalled();
   });
 
   it("is off in cloud mode until someone turns it on", async () => {
-    vi.stubEnv("TORQVOICE_MODE", "cloud");
+    vi.stubEnv("WRMS_MODE", "cloud");
     mockFindUnique.mockResolvedValue(null);
     expect(await isSupportEnabled()).toBe(false);
   });
 
   it("is on only in cloud mode with the flag set to exactly 'true'", async () => {
-    vi.stubEnv("TORQVOICE_MODE", "cloud");
+    vi.stubEnv("WRMS_MODE", "cloud");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mockFindUnique.mockResolvedValue({ value: "true" } as any);
     expect(await isSupportEnabled()).toBe(true);
   });
 
   it("treats any other stored value as off", async () => {
-    vi.stubEnv("TORQVOICE_MODE", "cloud");
+    vi.stubEnv("WRMS_MODE", "cloud");
     for (const value of ["false", "TRUE", "1", "yes", "", " true "]) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       mockFindUnique.mockResolvedValue({ value } as any);

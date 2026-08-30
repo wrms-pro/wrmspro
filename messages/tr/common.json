@@ -1,5 +1,5 @@
 {
-  "brandName": "Torqvoice",
+  "brandName": "WRMS Pro",
   "buttons": {
     "signIn": "Giriş Yap",
     "save": "Kaydet",
@@ -50,7 +50,7 @@
     "backToDashboard": "Panele Dön"
   },
   "updateBanner": {
-    "updated": "Torqvoice {version} sürümüne güncellendi",
+    "updated": "WRMS Pro {version} sürümüne güncellendi",
     "whatsNew": "Yenilikleri gör",
     "dismiss": "Kapat"
   },
@@ -70,7 +70,7 @@
     "installOwn": "Kendinizinkini kurun",
     "install": "Kur",
     "installApp": "Uygulamayı kur",
-    "installTorqvoice": "Torqvoice'i kur",
+    "installWRMS Pro": "WRMS Pro'i kur",
     "dismiss": "Kapat",
     "useCamera": "Kamerayı kullan",
     "enterManually": "Elle gir",

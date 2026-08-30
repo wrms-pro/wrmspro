@@ -89,7 +89,7 @@ async function sendReminderEmail(organizationId: string, reminders: DueReminder[
     <div style="font-family: sans-serif; max-width: 600px;">
       <h2 style="margin-bottom: 4px;">${subject}</h2>
       <ul style="padding-left: 18px;">${rows}</ul>
-      <p style="color: #666; font-size: 13px;">Open Torqvoice to complete or reschedule the reminder.</p>
+      <p style="color: #666; font-size: 13px;">Open WRMS Pro to complete or reschedule the reminder.</p>
     </div>`;
 
   for (const recipient of recipients) {

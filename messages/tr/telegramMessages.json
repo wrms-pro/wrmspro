@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "Telegram Mesajları",
-    "featureDescription": "Torqvoice üzerinden müşterilerinizle doğrudan Telegram mesajları gönderin ve alın."
+    "featureDescription": "WRMS Pro üzerinden müşterilerinizle doğrudan Telegram mesajları gönderin ve alın."
   },
   "notConfigured": {
     "title": "Telegram yapılandırılmadı",

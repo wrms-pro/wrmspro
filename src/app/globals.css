@@ -41,90 +41,166 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: 'Plus Jakarta Sans', var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', var(--font-geist-mono), monospace;
 }
 
-/* ── Light: warm cream + amber/gold primary ── */
+/* ════════════════════════════════════════════════════════════════════════
+   DESIGN SYSTEM — WRMS Pro
+   
+   Philosophy: Professional-grade workshop software needs authority, not decoration.
+   The color language is deliberate — blue for trust/action, orange for urgency,
+   green for done, clean type hierarchy for scan-ability.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── Default (Dark): Masterpiece Deep Slate ── */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.98 0.008 85);
-  --foreground: oklch(0.18 0.02 75);
-  --card: oklch(0.995 0.004 85);
-  --card-foreground: oklch(0.18 0.02 75);
-  --popover: oklch(0.995 0.004 85);
-  --popover-foreground: oklch(0.18 0.02 75);
-  --primary: oklch(0.72 0.17 75);
-  --primary-foreground: oklch(0.16 0.03 75);
-  --secondary: oklch(0.94 0.02 85);
-  --secondary-foreground: oklch(0.30 0.03 75);
-  --muted: oklch(0.95 0.01 85);
-  --muted-foreground: oklch(0.52 0.03 75);
-  --accent: oklch(0.93 0.04 80);
-  --accent-foreground: oklch(0.25 0.03 75);
-  --destructive: oklch(0.55 0.22 27);
+  --radius: 0.5rem;
+
+  /* Backgrounds: ultra-deep slate, almost black but with blue depth */
+  --background: oklch(0.13 0.015 255);
+  --foreground: oklch(0.98 0.005 255);
+
+  /* Cards: noticeably elevated, deep surface */
+  --card: oklch(0.16 0.015 255);
+  --card-foreground: oklch(0.98 0.005 255);
+  --popover: oklch(0.16 0.015 255);
+  --popover-foreground: oklch(0.98 0.005 255);
+
+  /* Primary: Vibrant Royal Blue for actions */
+  --primary: oklch(0.62 0.20 255);
+  --primary-foreground: oklch(0.98 0 0);
+
+  /* Secondary: Soft, muted surface for badges/secondary actions */
+  --secondary: oklch(0.20 0.015 255);
+  --secondary-foreground: oklch(0.90 0.010 255);
+
+  /* Muted: for supporting text */
+  --muted: oklch(0.20 0.015 255);
+  --muted-foreground: oklch(0.65 0.015 255);
+
+  /* Accent: Hover states */
+  --accent: oklch(0.24 0.020 255);
+  --accent-foreground: oklch(0.98 0.005 255);
+
+  /* Destructive: Refined red */
+  --destructive: oklch(0.55 0.20 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.91 0.02 85);
-  --input: oklch(0.91 0.02 85);
-  --ring: oklch(0.72 0.17 75);
-  --chart-1: oklch(0.72 0.17 75);
-  --chart-2: oklch(0.65 0.15 160);
-  --chart-3: oklch(0.60 0.18 30);
-  --chart-4: oklch(0.60 0.12 280);
-  --chart-5: oklch(0.55 0.14 340);
-  --sidebar: oklch(0.97 0.01 80);
-  --sidebar-foreground: oklch(0.18 0.02 75);
-  --sidebar-primary: oklch(0.72 0.17 75);
-  --sidebar-primary-foreground: oklch(0.16 0.03 75);
-  --sidebar-accent: oklch(0.93 0.04 80);
-  --sidebar-accent-foreground: oklch(0.25 0.03 75);
-  --sidebar-border: oklch(0.91 0.02 85);
-  --sidebar-ring: oklch(0.72 0.17 75);
+
+  /* Borders: delicate separation */
+  --border: oklch(0.22 0.015 255);
+  --input: oklch(0.22 0.015 255);
+  --ring: oklch(0.62 0.20 255);
+
+  /* Status chart colors */
+  --chart-1: oklch(0.62 0.20 255);   /* blue */
+  --chart-2: oklch(0.65 0.16 165);   /* emerald */
+  --chart-3: oklch(0.70 0.16 60);    /* amber */
+  --chart-4: oklch(0.65 0.18 300);   /* violet */
+  --chart-5: oklch(0.60 0.22 25);    /* rose */
+
+  /* Sidebar */
+  --sidebar: oklch(0.14 0.015 255);
+  --sidebar-foreground: oklch(0.95 0.010 255);
+  --sidebar-primary: oklch(0.62 0.20 255);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.18 0.015 255);
+  --sidebar-accent-foreground: oklch(0.98 0.005 255);
+  --sidebar-border: oklch(0.22 0.015 255);
+  --sidebar-ring: oklch(0.62 0.20 255);
 }
 
-/* ── Dark: deep charcoal + vibrant amber/gold ── */
+/* ── Light mode: Creamy, warm, elegant ── */
+.light {
+  /* Background: A soft, creamy off-white that reduces eye strain */
+  --background: oklch(0.985 0.005 85);
+  --foreground: oklch(0.20 0.020 255);
+
+  /* Cards: Pure white to stand out from the creamy background */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.20 0.020 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.20 0.020 255);
+
+  /* Primary: Deep, refined blue */
+  --primary: oklch(0.48 0.18 255);
+  --primary-foreground: oklch(0.99 0 0);
+
+  /* Secondary: Soft beige/gray for muted elements */
+  --secondary: oklch(0.95 0.008 85);
+  --secondary-foreground: oklch(0.30 0.015 255);
+
+  /* Muted: Soft backgrounds and tertiary text */
+  --muted: oklch(0.96 0.006 85);
+  --muted-foreground: oklch(0.50 0.010 255);
+
+  /* Accent: Hover states */
+  --accent: oklch(0.93 0.012 85);
+  --accent-foreground: oklch(0.25 0.020 255);
+
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  /* Borders: Very subtle separation */
+  --border: oklch(0.90 0.010 85);
+  --input: oklch(0.90 0.010 85);
+  --ring: oklch(0.48 0.18 255);
+
+  --chart-1: oklch(0.48 0.18 255);
+  --chart-2: oklch(0.55 0.15 165);
+  --chart-3: oklch(0.65 0.18 60);
+  --chart-4: oklch(0.55 0.18 300);
+  --chart-5: oklch(0.55 0.20 25);
+
+  --sidebar: oklch(0.97 0.005 85);
+  --sidebar-foreground: oklch(0.20 0.020 255);
+  --sidebar-primary: oklch(0.48 0.18 255);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.94 0.010 85);
+  --sidebar-accent-foreground: oklch(0.25 0.020 255);
+  --sidebar-border: oklch(0.90 0.010 85);
+  --sidebar-ring: oklch(0.48 0.18 255);
+}
+
+/* Legacy .dark maps to the same deep-slate default */
 .dark {
-  --background: oklch(0.12 0.01 70);
-  --foreground: oklch(0.93 0.01 85);
-  --card: oklch(0.16 0.012 70);
-  --card-foreground: oklch(0.93 0.01 85);
-  --popover: oklch(0.16 0.012 70);
-  --popover-foreground: oklch(0.93 0.01 85);
-  --primary: oklch(0.78 0.16 80);
-  --primary-foreground: oklch(0.14 0.02 70);
-  --secondary: oklch(0.22 0.015 70);
-  --secondary-foreground: oklch(0.90 0.01 85);
-  --muted: oklch(0.20 0.01 70);
-  --muted-foreground: oklch(0.58 0.02 80);
-  --accent: oklch(0.24 0.03 75);
-  --accent-foreground: oklch(0.90 0.01 85);
-  --destructive: oklch(0.55 0.22 27);
+  --background: oklch(0.13 0.015 255);
+  --foreground: oklch(0.98 0.005 255);
+  --card: oklch(0.16 0.015 255);
+  --card-foreground: oklch(0.98 0.005 255);
+  --popover: oklch(0.16 0.015 255);
+  --popover-foreground: oklch(0.98 0.005 255);
+  --primary: oklch(0.62 0.20 255);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.20 0.015 255);
+  --secondary-foreground: oklch(0.90 0.010 255);
+  --muted: oklch(0.20 0.015 255);
+  --muted-foreground: oklch(0.65 0.015 255);
+  --accent: oklch(0.24 0.020 255);
+  --accent-foreground: oklch(0.98 0.005 255);
+  --destructive: oklch(0.55 0.20 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.25 0.015 70);
-  --input: oklch(0.25 0.015 70);
-  --ring: oklch(0.78 0.16 80);
-  --chart-1: oklch(0.78 0.16 80);
-  --chart-2: oklch(0.65 0.15 160);
-  --chart-3: oklch(0.60 0.18 30);
-  --chart-4: oklch(0.60 0.12 280);
-  --chart-5: oklch(0.55 0.14 340);
-  --sidebar: oklch(0.14 0.012 70);
-  --sidebar-foreground: oklch(0.93 0.01 85);
-  --sidebar-primary: oklch(0.78 0.16 80);
-  --sidebar-primary-foreground: oklch(0.14 0.02 70);
-  --sidebar-accent: oklch(0.24 0.03 75);
-  --sidebar-accent-foreground: oklch(0.90 0.01 85);
-  --sidebar-border: oklch(0.25 0.015 70);
-  --sidebar-ring: oklch(0.78 0.16 80);
+  --border: oklch(0.22 0.015 255);
+  --input: oklch(0.22 0.015 255);
+  --ring: oklch(0.62 0.20 255);
+  --chart-1: oklch(0.62 0.20 255);
+  --chart-2: oklch(0.65 0.16 165);
+  --chart-3: oklch(0.70 0.16 60);
+  --chart-4: oklch(0.65 0.18 300);
+  --chart-5: oklch(0.60 0.22 25);
+  --sidebar: oklch(0.14 0.015 255);
+  --sidebar-foreground: oklch(0.95 0.010 255);
+  --sidebar-primary: oklch(0.62 0.20 255);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.18 0.015 255);
+  --sidebar-accent-foreground: oklch(0.98 0.005 255);
+  --sidebar-border: oklch(0.22 0.015 255);
+  --sidebar-ring: oklch(0.62 0.20 255);
 }
 
-/* ── Theme presets ───────────────────────────────────────────────────────
-   Each preset is applied on top of its base mode class (`light`/`dark`), so
-   `dark:` utilities and the `.dark`-scoped rules further down keep working.
-   These blocks must stay after `:root` and `.dark`: they carry the same
-   specificity, so source order is what makes them win. ── */
+/* ── Theme Presets ─────────────────────────────────────────────────────── */
 
-/* ── Graphite (light): neutral grey + steel blue ── */
+/* Graphite: neutral grey + steel blue */
 .theme-graphite {
   --background: oklch(0.98 0.002 250);
   --foreground: oklch(0.20 0.01 250);
@@ -160,7 +236,7 @@
   --sidebar-ring: oklch(0.52 0.13 250);
 }
 
-/* ── Ocean (light): cool blue paper + marine blue ── */
+/* Ocean: cool blue paper + marine blue */
 .theme-ocean {
   --background: oklch(0.98 0.012 220);
   --foreground: oklch(0.20 0.03 235);
@@ -196,7 +272,7 @@
   --sidebar-ring: oklch(0.52 0.12 215);
 }
 
-/* ── Forest (light): soft sage + deep green ── */
+/* Forest: soft sage + deep green */
 .theme-forest {
   --background: oklch(0.98 0.008 140);
   --foreground: oklch(0.20 0.02 150);
@@ -232,104 +308,125 @@
   --sidebar-ring: oklch(0.50 0.12 150);
 }
 
-/* ── Midnight (dark): deep navy + sky blue ── */
+/* Midnight: deep navy + sky blue */
 .theme-midnight {
-  --background: oklch(0.16 0.03 260);
+  --background: oklch(0.13 0.025 265);
   --foreground: oklch(0.93 0.015 250);
-  --card: oklch(0.20 0.035 260);
+  --card: oklch(0.17 0.028 262);
   --card-foreground: oklch(0.93 0.015 250);
-  --popover: oklch(0.20 0.035 260);
+  --popover: oklch(0.16 0.026 263);
   --popover-foreground: oklch(0.93 0.015 250);
-  --primary: oklch(0.70 0.14 245);
+  --primary: oklch(0.70 0.16 245);
   --primary-foreground: oklch(0.15 0.04 260);
-  --secondary: oklch(0.26 0.035 260);
+  --secondary: oklch(0.23 0.030 262);
   --secondary-foreground: oklch(0.90 0.015 250);
-  --muted: oklch(0.24 0.03 260);
-  --muted-foreground: oklch(0.65 0.03 250);
-  --accent: oklch(0.30 0.05 255);
+  --muted: oklch(0.20 0.025 262);
+  --muted-foreground: oklch(0.58 0.030 252);
+  --accent: oklch(0.26 0.042 258);
   --accent-foreground: oklch(0.92 0.02 250);
   --destructive: oklch(0.55 0.22 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.30 0.04 260);
-  --input: oklch(0.30 0.04 260);
-  --ring: oklch(0.70 0.14 245);
-  --chart-1: oklch(0.70 0.14 245);
+  --border: oklch(0.26 0.032 260);
+  --input: oklch(0.26 0.032 260);
+  --ring: oklch(0.70 0.16 245);
+  --chart-1: oklch(0.70 0.16 245);
   --chart-2: oklch(0.72 0.13 190);
   --chart-3: oklch(0.70 0.14 300);
   --chart-4: oklch(0.78 0.14 85);
   --chart-5: oklch(0.68 0.16 350);
-  --sidebar: oklch(0.18 0.032 260);
+  --sidebar: oklch(0.15 0.026 264);
   --sidebar-foreground: oklch(0.93 0.015 250);
-  --sidebar-primary: oklch(0.70 0.14 245);
+  --sidebar-primary: oklch(0.70 0.16 245);
   --sidebar-primary-foreground: oklch(0.15 0.04 260);
-  --sidebar-accent: oklch(0.30 0.05 255);
+  --sidebar-accent: oklch(0.26 0.042 258);
   --sidebar-accent-foreground: oklch(0.92 0.02 250);
-  --sidebar-border: oklch(0.30 0.04 260);
-  --sidebar-ring: oklch(0.70 0.14 245);
+  --sidebar-border: oklch(0.26 0.032 260);
+  --sidebar-ring: oklch(0.70 0.16 245);
 }
 
-/* ── Carbon (dark): true neutral black + mint ── */
+/* Carbon: true black + mint */
 .theme-carbon {
-  --background: oklch(0.15 0 0);
-  --foreground: oklch(0.94 0 0);
-  --card: oklch(0.19 0 0);
-  --card-foreground: oklch(0.94 0 0);
-  --popover: oklch(0.19 0 0);
-  --popover-foreground: oklch(0.94 0 0);
+  --background: oklch(0.10 0 0);
+  --foreground: oklch(0.95 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(0.95 0 0);
+  --popover: oklch(0.13 0 0);
+  --popover-foreground: oklch(0.95 0 0);
   --primary: oklch(0.72 0.15 165);
   --primary-foreground: oklch(0.16 0.02 165);
-  --secondary: oklch(0.25 0 0);
+  --secondary: oklch(0.20 0 0);
   --secondary-foreground: oklch(0.92 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.66 0 0);
-  --accent: oklch(0.28 0.02 165);
-  --accent-foreground: oklch(0.94 0 0);
+  --muted: oklch(0.17 0 0);
+  --muted-foreground: oklch(0.62 0 0);
+  --accent: oklch(0.22 0.02 165);
+  --accent-foreground: oklch(0.95 0 0);
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.27 0 0);
-  --input: oklch(0.27 0 0);
+  --border: oklch(0.22 0 0);
+  --input: oklch(0.22 0 0);
   --ring: oklch(0.72 0.15 165);
   --chart-1: oklch(0.72 0.15 165);
   --chart-2: oklch(0.70 0.13 220);
   --chart-3: oklch(0.75 0.15 90);
   --chart-4: oklch(0.65 0.15 300);
   --chart-5: oklch(0.62 0.18 20);
-  --sidebar: oklch(0.17 0 0);
-  --sidebar-foreground: oklch(0.94 0 0);
+  --sidebar: oklch(0.12 0 0);
+  --sidebar-foreground: oklch(0.95 0 0);
   --sidebar-primary: oklch(0.72 0.15 165);
   --sidebar-primary-foreground: oklch(0.16 0.02 165);
-  --sidebar-accent: oklch(0.28 0.02 165);
-  --sidebar-accent-foreground: oklch(0.94 0 0);
-  --sidebar-border: oklch(0.27 0 0);
+  --sidebar-accent: oklch(0.22 0.02 165);
+  --sidebar-accent-foreground: oklch(0.95 0 0);
+  --sidebar-border: oklch(0.22 0 0);
   --sidebar-ring: oklch(0.72 0.15 165);
 }
 
-/* Card edges. --border sits about one shade off the card fill, which reads as
-   no edge at all once a shadow is over it. This mixes the theme's own
-   foreground into the edge instead, so it stays visible in every theme —
-   dark ones included — without hardcoding a colour per theme. Declared on the
-   same element the theme classes land on (documentElement), so `var(--foreground)`
-   resolves to whichever theme is active. */
+/* Card edge: visible hairline in every theme */
 :root {
-  --card-edge: color-mix(in oklab, var(--foreground) 20%, transparent);
+  --card-edge: color-mix(in oklab, var(--foreground) 12%, transparent);
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   BASE LAYER
+   ════════════════════════════════════════════════════════════════════════ */
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   html {
-    /* Reserve scrollbar space so its appearance never shifts layout width
-       (the dashboard grid measures its container on mount) */
     scrollbar-gutter: stable;
+    /* Smooth text rendering */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
+
   body {
     @apply bg-background text-foreground;
+    font-family: 'Plus Jakarta Sans', var(--font-geist-sans), system-ui, sans-serif;
+    font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+    /* Prevent layout shift from scrollbar appearing */
+    overflow-x: hidden;
+  }
+
+  /* Better heading hierarchy — scannable at a glance */
+  h1 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+  h2 { font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+  h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+  h4 { font-weight: 600; letter-spacing: -0.01em; }
+
+  /* Code blocks use JetBrains Mono */
+  code, pre, kbd, samp {
+    font-family: 'JetBrains Mono', var(--font-geist-mono), monospace;
   }
 }
 
-/* Keyboard-focusable rows (see src/lib/interactive-row.ts). Inset outline so
-   the ring survives overflow-hidden card and table corners. */
+/* ════════════════════════════════════════════════════════════════════════
+   INTERACTIVE STATES
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Keyboard-focusable rows */
 [data-row-interactive] {
   cursor: pointer;
 }
@@ -338,7 +435,17 @@
   outline-offset: -2px;
 }
 
-/* Hide scrollbar utility */
+/* Smooth transitions for interactive elements */
+button, a, [role="button"] {
+  transition: color 150ms ease, background-color 150ms ease,
+              border-color 150ms ease, box-shadow 150ms ease,
+              opacity 150ms ease, transform 100ms ease;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SCROLLBARS — thin and tasteful
+   ════════════════════════════════════════════════════════════════════════ */
+
 .scrollbar-none {
   scrollbar-width: none;
 }
@@ -346,51 +453,160 @@
   display: none;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-/* Derived from the theme tokens so every preset gets a matching thumb */
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
-  border-radius: 3px;
+  background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+  border-radius: 99px;
 }
-.dark ::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
 }
 
-/* Glass effect utility */
+/* ════════════════════════════════════════════════════════════════════════
+   GLASS MORPHISM — intentional, not decorative
+   ════════════════════════════════════════════════════════════════════════ */
+
 .glass {
   background: color-mix(in oklab, var(--card) 70%, transparent);
-  backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--border) 30%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 6%, transparent),
+    0 4px 24px -4px rgba(0, 0, 0, 0.25),
+    0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Gradient text */
+.glass-panel {
+  background: color-mix(in oklab, var(--background) 75%, transparent);
+  backdrop-filter: blur(12px) saturate(110%);
+  -webkit-backdrop-filter: blur(12px) saturate(110%);
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 40%, transparent);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   TYPOGRAPHY UTILITIES
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Primary gradient — used on hero headings */
 .gradient-text {
   background: linear-gradient(
     135deg,
-    var(--primary),
-    color-mix(in oklab, var(--primary) 55%, var(--chart-3))
+    var(--primary) 0%,
+    oklch(from var(--primary) calc(l + 0.12) calc(c - 0.03) calc(h + 15)) 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* Subtle grid bg */
+/* ════════════════════════════════════════════════════════════════════════
+   BACKGROUND PATTERNS
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Subtle dot grid — engineering feel */
 .grid-bg {
-  background-image:
-    linear-gradient(color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklab, var(--border) 45%, transparent) 1px, transparent 1px);
-  background-size: 40px 40px;
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--border) 60%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
 }
 
-/* Tiptap editor styles */
+/* Subtle line grid for dashboards */
+.line-grid-bg {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--border) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--border) 30%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   STATUS BADGE SYSTEM — semantic color language
+   Every job status maps to a precise color. Zero ambiguity.
+   ════════════════════════════════════════════════════════════════════════ */
+
+.status-pending {
+  background: color-mix(in oklab, oklch(0.72 0.18 55) 15%, transparent);
+  color: oklch(0.72 0.18 55);
+  border-color: color-mix(in oklab, oklch(0.72 0.18 55) 30%, transparent);
+}
+
+.status-in-progress {
+  background: color-mix(in oklab, oklch(0.60 0.20 250) 15%, transparent);
+  color: oklch(0.70 0.18 250);
+  border-color: color-mix(in oklab, oklch(0.60 0.20 250) 30%, transparent);
+}
+
+.status-completed {
+  background: color-mix(in oklab, oklch(0.65 0.17 165) 15%, transparent);
+  color: oklch(0.65 0.17 165);
+  border-color: color-mix(in oklab, oklch(0.65 0.17 165) 30%, transparent);
+}
+
+.status-urgent {
+  background: color-mix(in oklab, oklch(0.58 0.22 27) 15%, transparent);
+  color: oklch(0.65 0.22 27);
+  border-color: color-mix(in oklab, oklch(0.58 0.22 27) 30%, transparent);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   CARD ELEVATION SYSTEM — depth creates hierarchy
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Level 0: flat, for dense tables */
+.card-flat {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Level 1: default card — slightly lifted */
+.card-raised {
+  border: 1px solid var(--card-edge);
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+}
+
+/* Level 2: featured cards, stat panels */
+.card-float {
+  border: 1px solid var(--card-edge);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow:
+    0 4px 12px rgba(0,0,0,0.12),
+    0 2px 4px rgba(0,0,0,0.08),
+    inset 0 1px 0 color-mix(in oklab, white 4%, transparent);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SIDEBAR REFINEMENTS
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Active nav item: accent left border + subtle fill */
+[data-active="true"] .sidebar-item-active-indicator,
+.sidebar-menu-button[data-active="true"] {
+  position: relative;
+}
+.sidebar-menu-button[data-active="true"]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  background: var(--primary);
+  border-radius: 0 2px 2px 0;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   TIPTAP RICH TEXT EDITOR
+   ════════════════════════════════════════════════════════════════════════ */
+
 .tiptap-content {
   overflow-wrap: anywhere;
   &:focus {
@@ -401,7 +617,8 @@
   }
   h2 {
     font-size: 1.25rem;
-    font-weight: 600;
+    font-weight: 650;
+    letter-spacing: -0.015em;
     line-height: 1.4;
   }
   h3 {
@@ -421,7 +638,7 @@
     margin-top: 0.15em;
   }
   blockquote {
-    border-left: 3px solid var(--border);
+    border-left: 3px solid var(--primary);
     padding-left: 0.75rem;
     color: var(--muted-foreground);
     font-style: italic;
@@ -440,12 +657,13 @@
   }
 }
 
-/* Notes display (rendered HTML) */
+/* Notes display */
 .notes-content {
   overflow-wrap: anywhere;
   h2 {
     font-size: 1.25rem;
-    font-weight: 600;
+    font-weight: 650;
+    letter-spacing: -0.015em;
     line-height: 1.4;
   }
   h3 {
@@ -465,7 +683,7 @@
     margin-top: 0.15em;
   }
   blockquote {
-    border-left: 3px solid var(--border);
+    border-left: 3px solid var(--primary);
     padding-left: 0.75rem;
     color: var(--muted-foreground);
     font-style: italic;
@@ -486,13 +704,14 @@
   }
   h1, h2, h3 {
     font-weight: 600;
+    letter-spacing: -0.01em;
     margin-top: 0.75em;
   }
   h1 { font-size: 1.25rem; }
   h2 { font-size: 1.1rem; }
   h3 { font-size: 1rem; }
-  p { line-height: 1.5; }
-  strong { font-weight: 600; }
+  p { line-height: 1.6; }
+  strong { font-weight: 650; }
   ul {
     list-style: disc;
     padding-left: 1.25rem;
@@ -503,23 +722,25 @@
   }
   li { margin-top: 0.15em; }
   code {
-    font-size: 0.85em;
+    font-size: 0.82em;
     background: var(--muted);
-    padding: 0.15em 0.35em;
+    padding: 0.1em 0.35em;
     border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
   }
   pre {
     background: var(--muted);
     padding: 0.75rem 1rem;
-    border-radius: 6px;
+    border-radius: 8px;
     overflow-x: auto;
+    border: 1px solid var(--border);
   }
   pre code {
     background: none;
     padding: 0;
   }
   blockquote {
-    border-left: 3px solid var(--border);
+    border-left: 3px solid var(--primary);
     padding-left: 0.75rem;
     color: var(--muted-foreground);
     font-style: italic;
@@ -542,19 +763,25 @@
   th {
     font-weight: 600;
     background: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
   tr:last-child td {
     border-bottom: none;
   }
 }
 
-/* ─── Dashboard grid (react-grid-layout) ─────────────────────────────── */
+/* ════════════════════════════════════════════════════════════════════════
+   DASHBOARD GRID (react-grid-layout)
+   ════════════════════════════════════════════════════════════════════════ */
+
 .dashboard-grid .react-grid-item {
   transition: transform 200ms ease, width 200ms ease, height 200ms ease;
 }
 .dashboard-grid .react-grid-item.react-grid-placeholder {
-  background: color-mix(in oklab, var(--primary) 12%, transparent);
-  border: 2px dashed color-mix(in oklab, var(--primary) 50%, transparent);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  border: 2px dashed color-mix(in oklab, var(--primary) 40%, transparent);
   border-radius: var(--radius, 0.75rem);
   opacity: 1;
 }
@@ -562,10 +789,8 @@
 .dashboard-grid .react-grid-item.resizing {
   z-index: 30;
   transition: none;
-  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.25);
+  box-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.30);
 }
-/* Replace the faint default resize arrow with a clear corner grip in the
-   theme color; only rendered in edit mode (when resizing is enabled) */
 .dashboard-grid .react-grid-item > .react-resizable-handle {
   z-index: 20;
   width: 28px;
@@ -583,10 +808,10 @@
   bottom: 7px;
   width: 13px;
   height: 13px;
-  border-right: 3px solid var(--primary);
-  border-bottom: 3px solid var(--primary);
-  border-bottom-right-radius: 5px;
-  opacity: 0.9;
+  border-right: 2.5px solid var(--primary);
+  border-bottom: 2.5px solid var(--primary);
+  border-bottom-right-radius: 4px;
+  opacity: 0.7;
   transition: transform 120ms ease, opacity 120ms ease;
 }
 .dashboard-grid .react-grid-item > .react-resizable-handle:hover::after,
@@ -597,7 +822,6 @@
 .dashboard-grid-editing .react-grid-item {
   user-select: none;
 }
-/* Cards fill their grid tile; the last section (CardContent) scrolls */
 .dashboard-card-wrap {
   height: 100%;
 }
@@ -607,27 +831,60 @@
   flex-direction: column;
   overflow: hidden;
 }
-/* Legacy Card markup: whatever comes last is the content, so it scrolls.
-   Guarded so an AppCard footer (which is also a last child) never becomes
-   the scroll area. */
 .dashboard-card-wrap > *:first-child > *:last-child:not([data-slot="app-card-footer"]) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
-/* AppCard names its content region, so target it directly. */
 .dashboard-card-wrap > *:first-child > [data-slot="app-card-content"] {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
 
-/* Masks a value without a password input. A password field anywhere in a card
-   makes Chrome read the whole card as a sign-in form and offer the user's
-   saved email into the text field above it, which is how provider credential
-   forms end up autofilled with an address. Masking in CSS keeps the secret
-   hidden and leaves the browser nothing to recognise. */
+/* ════════════════════════════════════════════════════════════════════════
+   SECURITY UTILITIES
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Masks a value without a password input */
 .masked-value {
   -webkit-text-security: disc;
   text-security: disc;
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   ANIMATION UTILITIES
+   ════════════════════════════════════════════════════════════════════════ */
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 25%,
+    color-mix(in oklab, var(--muted-foreground) 8%, var(--muted)) 50%,
+    var(--muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up {
+  animation: fade-up 300ms ease forwards;
+}
+
+/* Stagger children animations */
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 50ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 100ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 150ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 200ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 250ms; }

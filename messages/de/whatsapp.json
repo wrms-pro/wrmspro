@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "Webhook-URL",
-      "description": "Diese URL beim Anbieter eintragen, damit eingehende Nachrichten in Torqvoice ankommen.",
+      "description": "Diese URL beim Anbieter eintragen, damit eingehende Nachrichten in WRMS Pro ankommen.",
       "copy": "Webhook-URL kopieren",
       "copied": "Webhook-URL kopiert",
       "saveFirst": "Speichern Sie diese Einstellungen, bevor Ihr Anbieter die URL prüft. Geprüft wird gegen das hier Gespeicherte, ein ungespeichertes Formular fällt durch."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "WhatsApp trennen",
-      "hint": "Entfernt die Zugangsdaten aus Torqvoice. Ihre Konversationen bleiben erhalten.",
+      "hint": "Entfernt die Zugangsdaten aus WRMS Pro. Ihre Konversationen bleiben erhalten.",
       "done": "WhatsApp getrennt",
       "title": "Trennen"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Webhook eintragen",
-        "description": "Kopieren Sie diese Adresse zu {provider}, damit Nachrichten von Kunden bei Torqvoice ankommen. Speichern Sie zuerst diese Seite: Die Adresse wird gegen das hier Gespeicherte geprüft.",
+        "description": "Kopieren Sie diese Adresse zu {provider}, damit Nachrichten von Kunden bei WRMS Pro ankommen. Speichern Sie zuerst diese Seite: Die Adresse wird gegen das hier Gespeicherte geprüft.",
         "open": "Webhook-Einstellungen bei {provider} öffnen",
         "recheck": "Erneut prüfen",
         "waiting": "An dieser Adresse ist noch nichts angekommen. Sie wird grün, sobald Ihr Anbieter sie bestätigt oder eine Nachricht zustellt.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "WhatsApp-Nachrichten",
-    "featureDescription": "WhatsApp-Nachrichten samt Fotos von Bauteilen direkt aus Torqvoice senden und empfangen.",
+    "featureDescription": "WhatsApp-Nachrichten samt Fotos von Bauteilen direkt aus WRMS Pro senden und empfangen.",
     "noThreads": "Noch keine Konversationen",
     "noThreadsHint": "Nachrichten erscheinen hier, sobald ein Kunde an Ihre WhatsApp-Nummer schreibt oder Sie ihm schreiben.",
     "selectThread": "Konversation auswählen",

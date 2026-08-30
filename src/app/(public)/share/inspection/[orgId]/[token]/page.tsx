@@ -138,7 +138,7 @@ export default async function PublicInspectionPage({
       workshop={workshop}
       logoUrl={logoUrl}
       primaryColor={primaryColor}
-      showTorqvoiceBranding={!features.brandingRemoved}
+      showWrmsProBranding={!features.brandingRemoved}
       dateFormat={settingsMap["workshop.dateFormat"] || undefined}
       timezone={settingsMap["workshop.timezone"] || undefined}
       publicToken={token}

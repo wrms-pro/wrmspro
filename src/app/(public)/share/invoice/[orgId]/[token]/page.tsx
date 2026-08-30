@@ -238,7 +238,7 @@ export default async function PublicInvoicePage({
       logoUrl={logoUrl}
       showLogo={showLogo}
       showCompanyName={showCompanyName}
-      showTorqvoiceBranding={!features.brandingRemoved}
+      showWrmsProBranding={!features.brandingRemoved}
       dateFormat={settingsMap['workshop.dateFormat'] || undefined}
       timezone={settingsMap['workshop.timezone'] || undefined}
       termsOfSaleUrl={termsOfSaleUrl}

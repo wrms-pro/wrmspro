@@ -132,7 +132,7 @@ Do it on a machine that can install, in its own commit.
 
 ### 2.6 Cloud deployments: provision the super admin yourself
 
-If this deployment runs with `TORQVOICE_MODE=cloud`, the first person to
+If this deployment runs with `WRMS_MODE=cloud`, the first person to
 register is **no longer** promoted to super admin. Previously they were, which
 made platform administration a race on a public sign-up form.
 

@@ -12,7 +12,7 @@ import { Separator } from '@/components/ui/separator'
 import { Fingerprint, Loader2, PlayCircle, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
 
-const DEMO_EMAIL = 'demo@torqvoice.com'
+const DEMO_EMAIL = 'demo@wrms-pro.com'
 const DEMO_PASSWORD = 'demo'
 
 function SignInFormInner({ registrationDisabled, demoMode = false }: { registrationDisabled: boolean; demoMode?: boolean }) {
@@ -243,14 +243,34 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
 
 export function SignInForm({ registrationDisabled, demoMode = false }: { registrationDisabled: boolean; demoMode?: boolean }) {
   return (
-    <div className="grid-bg flex min-h-screen items-center justify-center p-4">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
+    <div className="min-h-screen w-full flex bg-background">
+      {/* Left side: Premium Branding */}
+      <div className="hidden lg:flex w-1/2 relative bg-card border-r border-border/40 items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 grid-bg opacity-20" />
+        <div className="absolute -top-[20%] -left-[10%] h-[70%] w-[70%] rounded-full bg-primary/20 blur-[120px] mix-blend-screen animate-pulse" />
+        <div className="absolute bottom-[10%] -right-[10%] h-[60%] w-[60%] rounded-full bg-chart-3/20 blur-[120px] mix-blend-screen" />
+        
+        <div className="relative z-10 p-12 text-center max-w-lg">
+          <div className="mb-8 flex justify-center">
+             <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+               <Fingerprint className="h-8 w-8 text-primary" />
+             </div>
+          </div>
+          <h2 className="text-4xl font-bold tracking-tight mb-4">Welcome back to WRMS Pro</h2>
+          <p className="text-lg text-muted-foreground">The most powerful self-hosted workshop management platform. Everything you need to scale your business.</p>
+        </div>
       </div>
-      <Suspense>
-        <SignInFormInner registrationDisabled={registrationDisabled} demoMode={demoMode} />
-      </Suspense>
+
+      {/* Right side: Form */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative overflow-hidden">
+        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-primary/10 blur-[100px]" />
+        
+        <div className="w-full max-w-md relative z-10">
+          <Suspense fallback={<div className="h-[500px] w-full rounded-2xl glass animate-pulse" />}>
+            <SignInFormInner registrationDisabled={registrationDisabled} demoMode={demoMode} />
+          </Suspense>
+        </div>
+      </div>
     </div>
   )
 }

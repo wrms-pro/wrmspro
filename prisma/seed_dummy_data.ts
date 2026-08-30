@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { randomBytes, scryptSync } from "node:crypto";
@@ -16,13 +17,16 @@ function hashPassword(password: string): string {
   return `${salt}:${key.toString("hex")}`;
 }
 
+import { Pool } from "pg";
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  adapter: new PrismaPg(pool),
 });
 
 const USER_ID = "IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU";
 const ORG_ID = "cmmh0vczm0000oiyan37vuyqf";
-const DEMO_EMAIL = process.env.DEMO_USER_EMAIL || "demo@torqvoice.com";
+const DEMO_EMAIL = process.env.DEMO_USER_EMAIL || "demo@wrms-pro.com";
 const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || "demo";
 const DEMO_ORG_NAME = process.env.DEMO_ORG_NAME || "Demo Auto Workshop";
 const DATA_ROOT = process.env.DATA_ROOT || path.join(process.cwd(), "data");

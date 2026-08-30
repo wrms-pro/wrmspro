@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "Wiadomości SMS",
-    "featureDescription": "Wysyłaj i odbieraj wiadomości SMS z klientami bezpośrednio z Torqvoice.",
+    "featureDescription": "Wysyłaj i odbieraj wiadomości SMS z klientami bezpośrednio z WRMS Pro.",
     "tabs": {
       "inbox": "Odebrane",
       "scheduled": "Zaplanowane",

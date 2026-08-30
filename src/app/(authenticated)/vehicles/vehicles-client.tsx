@@ -98,7 +98,7 @@ interface PaginatedData {
   archivedCount: number
 }
 
-const VIEW_COOKIE = 'torqvoice-vehicles-view'
+const VIEW_COOKIE = 'WRMS Pro-vehicles-view'
 
 export function VehiclesClient({
   data,

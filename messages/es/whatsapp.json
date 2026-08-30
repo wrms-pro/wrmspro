@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "URL del webhook",
-      "description": "Pega esto en tu proveedor para que los mensajes entrantes lleguen a Torqvoice.",
+      "description": "Pega esto en tu proveedor para que los mensajes entrantes lleguen a WRMS Pro.",
       "copy": "Copiar URL del webhook",
       "copied": "URL del webhook copiada",
       "saveFirst": "Guarda estos ajustes antes de que tu proveedor verifique la URL. Se comprueba contra lo guardado aquí, así que un formulario sin guardar falla."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "Desconectar WhatsApp",
-      "hint": "Elimina las credenciales de Torqvoice. Se conservan tus conversaciones.",
+      "hint": "Elimina las credenciales de WRMS Pro. Se conservan tus conversaciones.",
       "done": "WhatsApp desconectado",
       "title": "Desconectar"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Registra el webhook",
-        "description": "Copia esta dirección en {provider} para que los mensajes de clientes lleguen a Torqvoice. Guarda antes esta página: la dirección se comprueba contra lo guardado aquí.",
+        "description": "Copia esta dirección en {provider} para que los mensajes de clientes lleguen a WRMS Pro. Guarda antes esta página: la dirección se comprueba contra lo guardado aquí.",
         "open": "Abrir ajustes de webhook en {provider}",
         "recheck": "Comprobar de nuevo",
         "waiting": "Todavía no ha llegado nada a esta dirección. Se pondrá en verde en cuanto tu proveedor la verifique o entregue un mensaje.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "Mensajería WhatsApp",
-    "featureDescription": "Envía y recibe mensajes de WhatsApp, incluidas fotos de piezas, desde Torqvoice.",
+    "featureDescription": "Envía y recibe mensajes de WhatsApp, incluidas fotos de piezas, desde WRMS Pro.",
     "noThreads": "Aún no hay conversaciones",
     "noThreadsHint": "Los mensajes aparecen aquí en cuanto un cliente escribe a tu número de WhatsApp, o tú le escribes.",
     "selectThread": "Elige una conversación",

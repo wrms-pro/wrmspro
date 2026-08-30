@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "Webhook-URL",
-      "description": "Plak dit bij je provider zodat inkomende berichten in Torqvoice aankomen.",
+      "description": "Plak dit bij je provider zodat inkomende berichten in WRMS Pro aankomen.",
       "copy": "Webhook-URL kopiëren",
       "copied": "Webhook-URL gekopieerd",
       "saveFirst": "Sla deze instellingen op voordat je provider de URL verifieert. Er wordt gecontroleerd tegen wat hier is opgeslagen, dus een niet-opgeslagen formulier faalt."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "WhatsApp loskoppelen",
-      "hint": "Verwijdert de gegevens uit Torqvoice. Je gesprekken blijven bewaard.",
+      "hint": "Verwijdert de gegevens uit WRMS Pro. Je gesprekken blijven bewaard.",
       "done": "WhatsApp losgekoppeld",
       "title": "Loskoppelen"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Registreer de webhook",
-        "description": "Plak dit adres in {provider} zodat berichten van klanten bij Torqvoice aankomen. Sla eerst deze pagina op: het adres wordt gecontroleerd tegen wat hier is opgeslagen.",
+        "description": "Plak dit adres in {provider} zodat berichten van klanten bij WRMS Pro aankomen. Sla eerst deze pagina op: het adres wordt gecontroleerd tegen wat hier is opgeslagen.",
         "open": "Webhook-instellingen bij {provider} openen",
         "recheck": "Opnieuw controleren",
         "waiting": "Er is nog niets op dit adres binnengekomen. Het wordt groen zodra je provider het verifieert of een bericht aflevert.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "WhatsApp-berichten",
-    "featureDescription": "Verstuur en ontvang WhatsApp-berichten, inclusief foto's van onderdelen, vanuit Torqvoice.",
+    "featureDescription": "Verstuur en ontvang WhatsApp-berichten, inclusief foto's van onderdelen, vanuit WRMS Pro.",
     "noThreads": "Nog geen gesprekken",
     "noThreadsHint": "Berichten verschijnen hier zodra een klant naar je WhatsApp-nummer schrijft, of jij naar hen.",
     "selectThread": "Kies een gesprek",

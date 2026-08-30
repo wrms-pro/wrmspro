@@ -11,7 +11,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: torqvoice/torqvoice-demo
+  IMAGE_NAME: wrms/wrms-demo
 
 jobs:
   build:
@@ -73,19 +73,19 @@ jobs:
 
       - name: Create deployment files
         env:
-          VIRTUAL_HOST: "demo.torqvoice.com"
+          VIRTUAL_HOST: "demo.wrms.com"
           DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
           BETTER_AUTH_SECRET: ${{ secrets.DEMO_BETTER_AUTH_SECRET }}
-          APP_URL: "https://demo.torqvoice.com"
-          DEMO_USER_EMAIL: "demo@torqvoice.com"
+          APP_URL: "https://demo.wrms.com"
+          DEMO_USER_EMAIL: "demo@wrms.com"
           DEMO_USER_PASSWORD: "demo"
           DATA_PATH: ${{ secrets.DATA_PATH }}
           POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
           POSTHOG_KEY: ${{ secrets.POSTHOG_DEMO_KEY }}
           DEMO_IMAGE: ${{ needs.build.outputs.image }}
         run: |
-          mkdir -p $HOME/torqvoice-deploy/demo
-          cd $HOME/torqvoice-deploy/demo
+          mkdir -p $HOME/wrms-deploy/demo
+          cd $HOME/wrms-deploy/demo
 
           env | grep -E '^(VIRTUAL_HOST|DATA_PATH|DATABASE_URL|BETTER_AUTH_SECRET|APP_URL|DEMO_|POSTHOG_)' > .env
 
@@ -95,12 +95,12 @@ jobs:
               external: true
               name: proxy
           services:
-            torqvoice-app-demo:
-              container_name: torqvoice-app-demo
+            wrms-app-demo:
+              container_name: wrms-app-demo
               image: ${DEMO_IMAGE}:latest
               restart: unless-stopped
               volumes:
-                - ${DATA_PATH}/torqvoice_demo_data:/app/data
+                - ${DATA_PATH}/wrms_demo_data:/app/data
               expose:
                 - "3000"
               environment:
@@ -121,7 +121,7 @@ jobs:
 
       - name: Ensure data directory permissions
         run: |
-          DATA_DIR="${{ secrets.DATA_PATH }}/torqvoice_demo_data"
+          DATA_DIR="${{ secrets.DATA_PATH }}/wrms_demo_data"
           mkdir -p "$DATA_DIR"
           docker run --rm -v "$DATA_DIR":/data alpine chown -R 1001:1001 /data
 
@@ -139,14 +139,14 @@ jobs:
 
       - name: Deploy demo
         run: |
-          cd $HOME/torqvoice-deploy/demo
+          cd $HOME/wrms-deploy/demo
           docker compose up -d --pull always
 
       - name: Health check
         run: |
           echo "Waiting for demo container to be ready..."
           for i in $(seq 1 12); do
-            STATUS=$(docker inspect --format='{{.State.Status}}' torqvoice-app-demo 2>/dev/null || echo "not found")
+            STATUS=$(docker inspect --format='{{.State.Status}}' wrms-app-demo 2>/dev/null || echo "not found")
             if [ "$STATUS" = "running" ]; then
               echo "Container is running!"
               exit 0
@@ -155,17 +155,17 @@ jobs:
             sleep 5
           done
           echo "::error::Container failed to start"
-          docker logs torqvoice-app-demo --tail 50
+          docker logs wrms-app-demo --tail 50
           exit 1
 
       - name: Seed demo data
         if: ${{ github.event_name == 'push' || inputs.reseed }}
         run: |
           docker exec \
-            -e DEMO_USER_EMAIL="demo@torqvoice.com" \
+            -e DEMO_USER_EMAIL="demo@wrms.com" \
             -e DEMO_USER_PASSWORD="demo" \
             -e DATA_ROOT=/app/data \
-            torqvoice-app-demo \
+            wrms-app-demo \
             npx tsx prisma/seed_dummy_data.ts
 
       - name: Prune old images and build cache

@@ -42,7 +42,7 @@ let storage: LocalStorageDriver
 
 beforeEach(async () => {
   vi.clearAllMocks()
-  root = await mkdtemp(path.join(tmpdir(), 'torqvoice-quote-attachment-'))
+  root = await mkdtemp(path.join(tmpdir(), 'WRMS Pro-quote-attachment-'))
   storage = new LocalStorageDriver(root)
   setStorage(storage)
 

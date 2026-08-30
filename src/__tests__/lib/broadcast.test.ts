@@ -30,7 +30,7 @@ beforeEach(() => {
 describe('who the notice reaches', () => {
   it('never reaches a page a workshop customer opens', async () => {
     // These carry the workshop's branding, not ours, and a white-label licence
-    // exists so Torqvoice does not appear on that paperwork at all. A notice
+    // exists so WRMS Pro does not appear on that paperwork at all. A notice
     // aimed at staff is also none of a customer's business.
     const { isCustomerFacingPath } = await import('@/lib/broadcast')
     for (const path of [

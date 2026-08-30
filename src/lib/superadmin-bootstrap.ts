@@ -19,7 +19,7 @@
 export type BootstrapContext = {
   /** Users in the database *including* the one just created. */
   userCount: number
-  /** True when this deployment serves many tenants, per TORQVOICE_MODE. */
+  /** True when this deployment serves many tenants, per WRMS_MODE. */
   cloudMode: boolean
 }
 

@@ -33,7 +33,7 @@ The dependency tree is the *lesser* licensing question here. `LICENSE` at the re
 **Elastic License 2.0**, whose default terms restrict providing the software to third parties as a
 hosted service, disabling the licence-key check, and altering licensing notices.
 
-Origo One has confirmed a commercial agreement with Torqvoice covering hosted multi-tenant use and
+Origo One has confirmed a commercial agreement with WRMS Pro covering hosted multi-tenant use and
 white-labelling. **That agreement, not this file, is what makes the deployment lawful.** See
 `docs/adr/ADR-010` §0 and the Phase 0 plan.
 
@@ -41,10 +41,10 @@ Two practical notes that follow from it:
 
 - The "Origo One" rebrand is achieved by provisioning a valid white-label licence key. The gate is
   real code (`src/lib/features.ts` → `brandingRemoved`, `customPlatformName`), fed by
-  `src/lib/cron/check-licenses.ts` calling `torqvoice.com/api/license/validate`. It is not a
+  `src/lib/cron/check-licenses.ts` calling `wrms-pro.com/api/license/validate`. It is not a
   find-and-replace, and editing the gate is precisely what ELv2's default terms forbid.
 - **UNKNOWN — REQUIRES VERIFICATION:** whether production is expected to keep reaching
-  `torqvoice.com` at runtime. An outbound dependency on a third party in the licence-check path is
+  `wrms-pro.com` at runtime. An outbound dependency on a third party in the licence-check path is
   worth an explicit availability decision regardless of the legal position.
 
 ---
@@ -185,7 +185,7 @@ text is the one at the URL in the font's own metadata.
 
 ### 4.3 Brand assets
 
-`assets/logo/torqvoice_app_logo*.png` and `public/torqvoice_app_logo.png` are **Torqvoice
+`assets/logo/wrms_app_logo*.png` and `public/wrms_app_logo.png` are **WRMS Pro
 trademarks**, not open-source assets. ELv2 grants no trademark rights, and its default terms
 prohibit altering or obscuring licensing notices. Their replacement under the Origo One brand is
 governed by the commercial agreement (§2), not by this inventory.
@@ -199,7 +199,7 @@ governed by the commercial agreement (§2), not by this inventory.
 | 1 | ~~Add the OFL-1.1 text beside the fonts~~ — done: `public/fonts/OFL.txt` + `OFL-NOTICE.md`, gated by a test | Engineering | No longer |
 | 2 | Confirm the libvips/LGPL position for the chosen distribution model | Counsel | Only if images are distributed |
 | 3 | Record the `jszip` → MIT and `dompurify` → Apache-2.0 elections | Counsel | No |
-| 4 | Confirm whether production keeps calling `torqvoice.com` for licence checks | Origo One | No — an outage no longer revokes a licence, but the dependency remains |
+| 4 | Confirm whether production keeps calling `wrms-pro.com` for licence checks | Origo One | No — an outage no longer revokes a licence, but the dependency remains |
 | 5 | Regenerate this inventory on any dependency change | CI | No |
 
 ## 6. Keeping this current

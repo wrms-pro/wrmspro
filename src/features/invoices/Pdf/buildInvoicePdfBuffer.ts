@@ -14,7 +14,7 @@
  *   - resolving the customer locale and PDF translations
  *   - reading the workshop logo from disk and converting it to a data URI
  *   - optionally generating a Telegram QR code
- *   - resolving Torqvoice branding visibility
+ *   - resolving WRMS Pro branding visibility
  *   - constructing the InvoicePDF React element and rendering it to a buffer
  *
  * Splitting these into separate modules would just spread the same logic
@@ -28,7 +28,7 @@ import React from 'react'
 import { db } from '@/lib/db'
 import { InvoicePDF } from '@/features/vehicles/Components/InvoicePDF'
 import { getFeatures } from '@/lib/features'
-import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
+import { getWrmsLogoDataUri } from '@/lib/wrms-branding'
 import { formatDateForPdf } from '@/lib/format'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
@@ -208,11 +208,11 @@ export async function buildInvoicePdfBuffer(
     layoutConfig,
   }
 
-  // Check if Torqvoice branding should be shown
+  // Check if WRMS Pro branding should be shown
   const features = await getFeatures(orgId)
-  let torqvoiceLogoDataUri: string | undefined
+  let wrmsLogoDataUri: string | undefined
   if (!features.brandingRemoved) {
-    torqvoiceLogoDataUri = await getTorqvoiceLogoDataUri()
+    wrmsLogoDataUri = await getWrmsLogoDataUri()
   }
 
   const appUrl =
@@ -245,7 +245,7 @@ export async function buildInvoicePdfBuffer(
     paymentSummary,
     logoDataUri,
     template,
-    torqvoiceLogoDataUri,
+    wrmsLogoDataUri,
     portalUrl,
     telegramQrDataUri,
     telegramLabel: labels?.telegramConnect || 'Chat with us on Telegram',

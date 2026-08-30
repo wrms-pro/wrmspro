@@ -193,7 +193,7 @@ export function buildSupportEmailHtml(
   return `
     <div style="font-family: sans-serif; max-width: 640px; margin: 0 auto;">
       <h2 style="margin:0 0 4px;">${escapeHtml(subject)}</h2>
-      <p style="margin:0 0 16px;color:#666;font-size:13px;">Support request from the Torqvoice app</p>
+      <p style="margin:0 0 16px;color:#666;font-size:13px;">Support request from the WRMS Pro app</p>
       <div style="white-space:pre-wrap;line-height:1.5;color:#111;">${escapeHtml(message)}</div>
       <hr style="border:none;border-top:1px solid #eee;margin:20px 0;" />
       <table style="font-size:13px;border-collapse:collapse;">${detailRows}</table>

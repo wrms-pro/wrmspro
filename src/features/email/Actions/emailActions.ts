@@ -11,7 +11,7 @@ import { QuotePDF } from "@/features/quotes/Components/QuotePDF";
 import { InvoicePDF } from "@/features/vehicles/Components/InvoicePDF";
 import { InspectionPDF } from "@/features/inspections/Components/InspectionPDF";
 import { getFeatures } from "@/lib/features";
-import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
+import { getWrmsLogoDataUri } from "@/lib/wrms-branding";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { requireFeature } from "@/lib/features";
 import { demoGuard } from "@/lib/demo";
@@ -336,9 +336,9 @@ export async function sendInspectionEmail(input: {
     const fromName = settings["workshop.emailFromName"] || settings["workshop.name"] || "Workshop";
 
     const features = await getFeatures(organizationId);
-    let torqvoiceLogoDataUri: string | undefined;
+    let wrmsLogoDataUri: string | undefined;
     if (!features.brandingRemoved) {
-      torqvoiceLogoDataUri = await getTorqvoiceLogoDataUri();
+      wrmsLogoDataUri = await getWrmsLogoDataUri();
     }
 
     const template = {
@@ -358,7 +358,7 @@ export async function sendInspectionEmail(input: {
         email: settings["workshop.email"] || "",
       },
       logoDataUri,
-      torqvoiceLogoDataUri,
+      wrmsLogoDataUri,
       dateFormat: settings["workshop.dateFormat"] || undefined,
       timezone: settings["workshop.timezone"] || undefined,
       template,

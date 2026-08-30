@@ -401,7 +401,7 @@ export async function POST(request: NextRequest) {
   return new Response(zipBuffer, {
     headers: {
       'Content-Type': 'application/zip',
-      'Content-Disposition': `attachment; filename="torqvoice-backup-${dateStr}.zip"`,
+      'Content-Disposition': `attachment; filename="WRMS Pro-backup-${dateStr}.zip"`,
     },
   })
 }

@@ -6,7 +6,7 @@ import { createHmac } from 'crypto'
  * Short-lived public links for media we send over WhatsApp.
  *
  * Providers fetch the file themselves at send time, from their own servers,
- * with no session and no credentials of ours. Every upload in Torqvoice sits
+ * with no session and no credentials of ours. Every upload in WRMS Pro sits
  * behind `/api/protected/files`, so a photo of a worn brake disc would reach
  * Meta as a 401 and arrive at the customer as an empty message.
  *

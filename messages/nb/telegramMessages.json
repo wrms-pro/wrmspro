@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "Telegram-meldinger",
-    "featureDescription": "Send og motta Telegram-meldinger med kundene dine direkte fra Torqvoice."
+    "featureDescription": "Send og motta Telegram-meldinger med kundene dine direkte fra WRMS Pro."
   },
   "notConfigured": {
     "title": "Telegram er ikke konfigurert",

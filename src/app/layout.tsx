@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 import { Toaster } from '@/components/ui/sonner'
@@ -20,14 +20,18 @@ import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
 import './globals.css'
 
-const geistSans = Geist({
+const jakartaSans = Plus_Jakarta_Sans({
   variable: '--font-geist-sans',
   subsets: ['latin', 'latin-ext'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  display: 'swap',
 })
 
-const geistMono = Geist_Mono({
+const jetbrainsMono = JetBrains_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500'],
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -35,14 +39,14 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'TorqVoice',
+    title: 'WRMS Pro',
   },
   other: {
     'mobile-web-app-capable': 'yes',
   },
   title: {
-    default: 'TorqVoice - Workshop Management Platform',
-    template: '%s | TorqVoice',
+    default: 'WRMS Pro - Workshop Management Platform',
+    template: '%s | WRMS Pro',
   },
   description:
     'Self-hosted workshop management platform for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
@@ -56,30 +60,30 @@ export const metadata: Metadata = {
     'repair shop software',
     'self-hosted',
   ],
-  authors: [{ name: 'TorqVoice' }],
-  creator: 'TorqVoice',
+  authors: [{ name: 'WRMS Pro' }],
+  creator: 'WRMS Pro',
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    siteName: 'TorqVoice',
-    title: 'TorqVoice - Workshop Management Platform',
+    siteName: 'WRMS Pro',
+    title: 'WRMS Pro - Workshop Management Platform',
     description:
       'Self-hosted workshop management platform for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
     images: [
       {
-        url: '/images/torqvoice_opengraph.png',
+        url: '/images/wrms_opengraph.png',
         width: 1200,
         height: 630,
-        alt: 'TorqVoice - Workshop Management Platform',
+        alt: 'WRMS Pro - Workshop Management Platform',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TorqVoice - Workshop Management Platform',
+    title: 'WRMS Pro - Workshop Management Platform',
     description:
       'Self-hosted workshop management platform for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
-    images: ['/images/torqvoice_opengraph.png'],
+    images: ['/images/wrms_opengraph.png'],
   },
 }
 
@@ -93,7 +97,7 @@ export default async function RootLayout({
   // Staff only, deliberately. This layout also wraps the invoice, quote and
   // portal pages a workshop's own customers open, and those carry the
   // workshop's branding, not ours. A white-label licence exists precisely so
-  // Torqvoice does not appear on that paperwork, and a platform notice there
+  // WRMS Pro does not appear on that paperwork, and a platform notice there
   // would be both off-brand and none of the customer's business.
   const pathname = (await headers()).get('x-pathname')
   const broadcast = isCustomerFacingPath(pathname) ? null : await getBroadcast()
@@ -106,11 +110,11 @@ export default async function RootLayout({
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var M={light:'light',dark:'dark',graphite:'light',ocean:'light',forest:'light',midnight:'dark',carbon:'dark'};var t=localStorage.getItem('torqvoice-theme')||'dark';if(t==='system'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}var m=M[t];if(!m){t='dark';m='dark'}c.add(m);if(t!==m){c.add('theme-'+t)}}catch(e){}})()`,
+            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var M={light:'light',dark:'dark',graphite:'light',ocean:'light',forest:'light',midnight:'dark',carbon:'dark'};var t=localStorage.getItem('wrms-theme')||localStorage.getItem('WRMS Pro-theme')||'dark';if(t==='system'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}var m=M[t];if(!m){t='dark';m='dark'}c.add(m);if(t!==m){c.add('theme-'+t)}}catch(e){}})()`,
           }}
         />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+      <body className={`${jakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
         <PostHogProvider
           enabled={isCloudMode() || isDemoMode}
           posthogKey={process.env.POSTHOG_KEY}

@@ -13,7 +13,7 @@ version-resolver:
       - 'minor'
   patch:
     labels:
-      - 'torqvoice'
+      - 'wrms'
       - 'documentation'
   default: patch
 template: |

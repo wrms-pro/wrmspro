@@ -8,7 +8,7 @@ import { withJobLease } from './job-lease'
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'check-licenses' })
 
-const TORQVOICE_COM_URL = process.env.NEXT_PUBLIC_TORQVOICE_COM_URL || 'https://torqvoice.com'
+const WRMS_PRO_COM_URL = process.env.NEXT_PUBLIC_WRMS_PRO_COM_URL || 'https://wrms-pro.com'
 const EXPIRY_WARNING_DAYS = 14
 
 export async function revalidateOrganizationLicense(organizationId: string, licenseKey: string) {
@@ -31,7 +31,7 @@ export async function revalidateOrganizationLicense(organizationId: string, lice
   // which is what the settings page shows, so the staleness is visible.
   let data: { valid?: unknown; plan?: string; expiresAt?: string }
   try {
-    const response = await fetch(`${TORQVOICE_COM_URL}/api/license/validate`, {
+    const response = await fetch(`${WRMS_PRO_COM_URL}/api/license/validate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key: licenseKey, organizationId }),
@@ -168,7 +168,7 @@ export async function sendExpiryWarning(organizationId: string, daysLeft: number
   }
 }
 
-/** Revalidates all license keys against torqvoice.com daily at 00:00 UTC */
+/** Revalidates all license keys against wrms-pro.com daily at 00:00 UTC */
 export function checkLicenses() {
   const job = new CronJob('0 0 * * *', async () => {
     await withJobLease('check-licenses', async () => {

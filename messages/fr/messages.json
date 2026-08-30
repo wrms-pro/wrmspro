@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "Messagerie SMS",
-    "featureDescription": "Envoyez et recevez des SMS avec vos clients directement depuis Torqvoice.",
+    "featureDescription": "Envoyez et recevez des SMS avec vos clients directement depuis WRMS Pro.",
     "tabs": {
       "inbox": "Boîte de réception",
       "scheduled": "Programmés",

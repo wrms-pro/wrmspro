@@ -59,7 +59,7 @@ export function LicenseSettings({
           !licenseValid && !demoMode ? (
             <Button asChild variant="default" size="sm" className="shrink-0">
               <a
-                href={`${process.env.NEXT_PUBLIC_TORQVOICE_COM_URL || 'https://torqvoice.com'}/subscriptions/white-label`}
+                href={`${process.env.NEXT_PUBLIC_WRMS_PRO_COM_URL || 'https://wrms-pro.com'}/subscriptions/white-label`}
                 target="_blank"
                 rel="noopener noreferrer"
               >

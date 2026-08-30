@@ -303,7 +303,7 @@ export async function POST(request: NextRequest) {
     // Uploads directory for this org
     const uploadsBase = path.join(process.cwd(), 'data', 'uploads', organizationId)
 
-    // Maps: IN hashed_id → Torqvoice ID
+    // Maps: IN hashed_id → WRMS Pro ID
     const clientIdMap = new Map<string, string>()
     const invoiceIdMap = new Map<string, string>()
 

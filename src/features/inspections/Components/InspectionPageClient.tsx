@@ -867,7 +867,7 @@ export function InspectionPageClient({
                 {t("template")}
               </h2>
               <a
-                href="https://torqvoice.com/docs/features/inspections"
+                href="https://wrms-pro.com/docs/features/inspections"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-muted-foreground hover:text-foreground focus-visible:ring-ring shrink-0 rounded text-[11px] transition-colors focus-visible:ring-2 focus-visible:outline-none"

@@ -95,7 +95,7 @@ export function InspectionView({
   workshop,
   logoUrl,
   primaryColor,
-  showTorqvoiceBranding,
+  showWrmsProBranding,
   dateFormat,
   timezone,
   publicToken,
@@ -109,7 +109,7 @@ export function InspectionView({
   workshop: { name: string; address: string; phone: string; email: string };
   logoUrl: string;
   primaryColor: string;
-  showTorqvoiceBranding: boolean;
+  showWrmsProBranding: boolean;
   dateFormat?: string;
   timezone?: string;
   publicToken: string;
@@ -584,18 +584,18 @@ export function InspectionView({
           </p>
         )}
 
-        {showTorqvoiceBranding && (
+        {showWrmsProBranding && (
           <p className="flex items-center justify-center gap-1.5">
             <span className="text-xs text-gray-400">{tc("poweredBy")}</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/torqvoice_app_logo.png" alt="" className="h-4 w-4" />
+            <img src="/wrms_app_logo.png" alt="" className="h-4 w-4" />
             <a
-              href="https://torqvoice.com"
+              href="https://wrms.com"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-semibold text-gray-500 hover:text-gray-700"
             >
-              Torqvoice
+              WRMS Pro
             </a>
           </p>
         )}

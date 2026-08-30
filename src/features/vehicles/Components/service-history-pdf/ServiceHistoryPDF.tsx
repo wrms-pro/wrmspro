@@ -54,7 +54,7 @@ interface ServiceHistoryPDFProps {
     showCompanyName?: boolean
     logoSize?: number
   }
-  torqvoiceLogoDataUri?: string
+  wrmsLogoDataUri?: string
   labels?: Record<string, string>
 }
 
@@ -65,7 +65,7 @@ export function ServiceHistoryPDF({
   invoiceSettings,
   logoDataUri,
   template,
-  torqvoiceLogoDataUri,
+  wrmsLogoDataUri,
   labels = {},
 }: ServiceHistoryPDFProps) {
   const primaryColor = template?.primaryColor || '#d97706'
@@ -81,7 +81,7 @@ export function ServiceHistoryPDF({
   const unitLabel = invoiceSettings?.unitSystem === 'metric' ? labels.km || 'km' : labels.mi || 'mi'
 
   const vehicleName = `${vehicle.year} ${vehicle.make} ${vehicle.model}`
-  const shopDisplayName = workshop?.name || 'Torqvoice'
+  const shopDisplayName = workshop?.name || 'WRMS Pro'
 
   const grandTotal = records.reduce((sum, r) => {
     const display = r.totalAmount > 0 ? r.totalAmount : r.cost
@@ -122,10 +122,10 @@ export function ServiceHistoryPDF({
               </Text>
             )}
             {workshop?.email && <Text style={styles.brandContact}>{workshop.email}</Text>}
-            {torqvoiceLogoDataUri && (
+            {wrmsLogoDataUri && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 4 }}>
-                <Image src={torqvoiceLogoDataUri} style={{ width: 16, height: 16 }} />
-                <Text style={{ fontSize: 9, fontFamily: fontBold, color: gray }}>Torqvoice</Text>
+                <Image src={wrmsLogoDataUri} style={{ width: 16, height: 16 }} />
+                <Text style={{ fontSize: 9, fontFamily: fontBold, color: gray }}>WRMS Pro</Text>
               </View>
             )}
           </View>
@@ -312,7 +312,7 @@ export function ServiceHistoryPDF({
         </View>
 
         {/* Footer */}
-        {torqvoiceLogoDataUri ? (
+        {wrmsLogoDataUri ? (
           <View
             style={{
               ...styles.footer,
@@ -326,8 +326,8 @@ export function ServiceHistoryPDF({
               {shopDisplayName} · {labels.serviceHistoryTitle || 'Service History'}
             </Text>
             <Text style={{ fontSize: 7, color: gray }}> · {labels.poweredBy || 'Powered by'}</Text>
-            <Image src={torqvoiceLogoDataUri} style={{ width: 14, height: 14 }} />
-            <Text style={{ fontSize: 7, color: gray, fontFamily: fontBold }}>Torqvoice</Text>
+            <Image src={wrmsLogoDataUri} style={{ width: 14, height: 14 }} />
+            <Text style={{ fontSize: 7, color: gray, fontFamily: fontBold }}>WRMS Pro</Text>
           </View>
         ) : (
           <Text style={styles.footer}>

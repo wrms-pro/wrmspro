@@ -20,7 +20,7 @@ beforeEach(() => {
 
 describe("getFeatures — cloud mode", () => {
   beforeEach(() => {
-    vi.stubEnv("TORQVOICE_MODE", "cloud");
+    vi.stubEnv("WRMS_MODE", "cloud");
   });
 
   it("returns free features when no subscription exists", async () => {
@@ -124,7 +124,7 @@ describe("getFeatures — cloud mode", () => {
 
 describe("getFeatures — self-hosted mode", () => {
   beforeEach(() => {
-    vi.stubEnv("TORQVOICE_MODE", "self-hosted");
+    vi.stubEnv("WRMS_MODE", "self-hosted");
   });
 
   it("unlocks all features except branding when no license", async () => {

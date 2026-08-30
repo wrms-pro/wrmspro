@@ -105,7 +105,7 @@
       },
       "install": {
         "title": "Installer app",
-        "description": "Legg Torqvoice til på denne enheten"
+        "description": "Legg WRMS Pro til på denne enheten"
       },
       "license": {
         "title": "Lisens",
@@ -869,7 +869,7 @@
   },
   "appearance": {
     "title": "Utseende",
-    "description": "Tilpass hvordan Torqvoice ser ut og foler seg.",
+    "description": "Tilpass hvordan WRMS Pro ser ut og foler seg.",
     "themeLabel": "Tema",
     "themeHint": "Velg fargetema for appen. Valget lagres på denne enheten.",
     "themes": {
@@ -992,7 +992,7 @@
   },
   "license": {
     "title": "White-label-lisens",
-    "description": "Aktiver en white-label-lisens for a fjerne Torqvoice-merkevaren fra fakturaer og applikasjonen.",
+    "description": "Aktiver en white-label-lisens for a fjerne WRMS Pro-merkevaren fra fakturaer og applikasjonen.",
     "purchaseWhiteLabel": "Kjop white-label",
     "status": "Status:",
     "active": "Aktiv",
@@ -1006,8 +1006,8 @@
     "keyHint": "Hver lisensnokkel er knyttet til denne organisasjonen og kan ikke deles mellom flere organisasjoner."
   },
   "about": {
-    "title": "Om Torqvoice",
-    "description": "Torqvoice er din komplette losning for kjoretoysserviceadministrasjon. Spor servicehistorikk, reparasjoner og mer.",
+    "title": "Om WRMS Pro",
+    "description": "WRMS Pro er din komplette losning for kjoretoysserviceadministrasjon. Spor servicehistorikk, reparasjoner og mer.",
     "version": "Versjon",
     "website": "Nettsted",
     "documentation": "Dokumentasjon",
@@ -1143,7 +1143,7 @@
   },
   "subscription": {
     "title": "Abonnementsplan",
-    "description": "Din organisasjons gjeldende Torqvoice-abonnement og tilgjengelige funksjoner.",
+    "description": "Din organisasjons gjeldende WRMS Pro-abonnement og tilgjengelige funksjoner.",
     "currentPlan": "Gjeldende plan",
     "planFree": "Gratis",
     "planPro": "Torq Pro",
@@ -1363,7 +1363,7 @@
     "confirmDeleteDescription": "«{name}» vil slutte å motta hendelser umiddelbart. Dette kan ikke angres.",
     "secretShownOnceTitle": "Webhook «{name}» opprettet",
     "secretShownOnceDescription": "Kopier denne signeringsnøkkelen nå. Den vil ikke vises igjen.",
-    "secretCopyHint": "Bruk denne nøkkelen til å verifisere X-Torqvoice-Signature-headeren i hver forespørsel.",
+    "secretCopyHint": "Bruk denne nøkkelen til å verifisere X-WRMS Pro-Signature-headeren i hver forespørsel.",
     "deliveriesTitle": "Leveringer — {name}",
     "deliveriesDescription": "Siste 50 forsøk. Mislykkede hendelser prøves automatisk på nytt med eksponentiell backoff.",
     "deliveriesEmpty": "Ingen leveringer ennå. Send en testhendelse for å prøve.",
@@ -1381,7 +1381,7 @@
     "emptyTitle": "Ingen webhooks ennå",
     "emptyDescription": "Legg til en webhook for å sende hendelser til dine egne systemer — regnskapssynk, egendefinerte dashbord, Zapier, alt som snakker HTTP.",
     "helpTitle": "Verifisere webhook-signaturer",
-    "helpIntro": "Hver levering inkluderer en HMAC-SHA256-signatur så du kan bekrefte at forespørselen kom fra Torqvoice.",
+    "helpIntro": "Hver levering inkluderer en HMAC-SHA256-signatur så du kan bekrefte at forespørselen kom fra WRMS Pro.",
     "helpHeadersTitle": "Headers sendt med hver forespørsel",
     "helpVerify": "Bygg opp den signerte strengen som `[timestamp].[body]` og sammenlign med tidssikker likhet:",
     "tabWebhooks": "Webhooks",
@@ -1453,7 +1453,7 @@
   },
   "support": {
     "title": "Support",
-    "description": "Nå Torqvoice-supporten uten å forlate appen. Henvendelsen inkluderer organisasjonen din og siden du var på.",
+    "description": "Nå WRMS Pro-supporten uten å forlate appen. Henvendelsen inkluderer organisasjonen din og siden du var på.",
     "showButton": "Vis supportknappen",
     "showButtonHint": "En flyttbar knapp på alle sider, på denne enheten. Når den er skjult, henter en liten fane i høyre kant den tilbake.",
     "contactTitle": "Kontakt support",
@@ -1461,9 +1461,9 @@
     "contactAction": "Åpne skjema"
   },
   "install": {
-    "title": "Installer Torqvoice",
-    "description": "Installer Torqvoice på denne enheten for å åpne den fra hjem-skjermen, i fullskjerm og uten nettleserlinjen. Det er samme app og samme data.",
-    "installed": "Torqvoice er installert på denne enheten.",
+    "title": "Installer WRMS Pro",
+    "description": "Installer WRMS Pro på denne enheten for å åpne den fra hjem-skjermen, i fullskjerm og uten nettleserlinjen. Det er samme app og samme data.",
+    "installed": "WRMS Pro er installert på denne enheten.",
     "iosHint": "I Safari, trykk Del-knappen og velg «Legg til på Hjem-skjerm».",
     "unavailable": "Denne nettleseren har ikke tilbudt installasjon. Åpne nettlesermenyen og se etter «Installer app» eller «Legg til på Hjem-skjerm».",
     "bannerHidden": "Installasjonsbanneret er skjult på denne enheten.",
@@ -1510,15 +1510,15 @@
       },
       "sms": {
         "feature": "SMS-meldinger",
-        "description": "Send og motta SMS med kundene dine rett fra Torqvoice."
+        "description": "Send og motta SMS med kundene dine rett fra WRMS Pro."
       },
       "whatsapp": {
         "feature": "WhatsApp-meldinger",
-        "description": "Send og motta WhatsApp-meldinger, inkludert bilder av deler, rett fra Torqvoice."
+        "description": "Send og motta WhatsApp-meldinger, inkludert bilder av deler, rett fra WRMS Pro."
       },
       "telegram": {
         "feature": "Telegram-meldinger",
-        "description": "Send og motta Telegram-meldinger med kundene dine rett fra Torqvoice."
+        "description": "Send og motta Telegram-meldinger med kundene dine rett fra WRMS Pro."
       }
     }
   }

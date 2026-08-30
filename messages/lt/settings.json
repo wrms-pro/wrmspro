@@ -105,7 +105,7 @@
       },
       "install": {
         "title": "Įdiegti programą",
-        "description": "Pridėkite „Torqvoice“ į šį įrenginį"
+        "description": "Pridėkite „WRMS Pro“ į šį įrenginį"
       },
       "license": {
         "title": "Licencija",
@@ -869,7 +869,7 @@
   },
   "appearance": {
     "title": "Išvaizda",
-    "description": "Pritaikykite, kaip atrodo ir jaučiasi Torqvoice.",
+    "description": "Pritaikykite, kaip atrodo ir jaučiasi WRMS Pro.",
     "themeLabel": "Tema",
     "themeHint": "Pasirinkite programos spalvų schemą. Pasirinkimas išsaugomas šiame įrenginyje.",
     "themes": {
@@ -992,7 +992,7 @@
   },
   "license": {
     "title": "\"White-Label\" licencija",
-    "description": "Aktyvuokite \"white-label\" licenciją, kad pašalintumėte Torqvoice prekės ženklą iš sąskaitų ir programos.",
+    "description": "Aktyvuokite \"white-label\" licenciją, kad pašalintumėte WRMS Pro prekės ženklą iš sąskaitų ir programos.",
     "purchaseWhiteLabel": "Įsigyti \"White-Label\"",
     "status": "Būsena:",
     "active": "Aktyvi",
@@ -1006,8 +1006,8 @@
     "keyHint": "Kiekvienas licencijos raktas susietas su šia organizacija ir negali būti naudojamas keliose organizacijose."
   },
   "about": {
-    "title": "Apie Torqvoice",
-    "description": "Torqvoice yra jūsų visapusiška transporto priemonių aptarnavimo valdymo sistema. Sekite aptarnavimo istoriją, remontus ir daugiau.",
+    "title": "Apie WRMS Pro",
+    "description": "WRMS Pro yra jūsų visapusiška transporto priemonių aptarnavimo valdymo sistema. Sekite aptarnavimo istoriją, remontus ir daugiau.",
     "version": "Versija",
     "website": "Svetainė",
     "documentation": "Dokumentacija",
@@ -1143,7 +1143,7 @@
   },
   "subscription": {
     "title": "Prenumeratos planas",
-    "description": "Jūsų organizacijos dabartinė Torqvoice prenumeratos pakopa ir prieinamos funkcijos.",
+    "description": "Jūsų organizacijos dabartinė WRMS Pro prenumeratos pakopa ir prieinamos funkcijos.",
     "currentPlan": "Dabartinis planas",
     "planFree": "Nemokamas",
     "planPro": "Torq Pro",
@@ -1363,7 +1363,7 @@
     "confirmDeleteDescription": "„{name}“ iš karto nustos gauti įvykius. Šio veiksmo negalima atšaukti.",
     "secretShownOnceTitle": "Webhook „{name}“ sukurtas",
     "secretShownOnceDescription": "Nukopijuokite šį pasirašymo raktą dabar. Jis nebus rodomas dar kartą.",
-    "secretCopyHint": "Naudokite šį raktą, kad patikrintumėte X-Torqvoice-Signature antraštę kiekvienoje užklausoje.",
+    "secretCopyHint": "Naudokite šį raktą, kad patikrintumėte X-WRMS Pro-Signature antraštę kiekvienoje užklausoje.",
     "deliveriesTitle": "Pristatymai — {name}",
     "deliveriesDescription": "Paskutiniai 50 bandymų. Nepavykę įvykiai automatiškai bandomi pakartotinai su eksponentine atidėjimo strategija.",
     "deliveriesEmpty": "Pristatymų dar nėra. Siųskite testo įvykį, kad išbandytumėte.",
@@ -1381,7 +1381,7 @@
     "emptyTitle": "Webhook dar nėra",
     "emptyDescription": "Pridėkite webhook, kad siųstumėte įvykius į savo sistemas — apskaitos sinchronizavimą, pasirinktinus skydelius, Zapier, viską, kas kalba HTTP.",
     "helpTitle": "Webhook parašų tikrinimas",
-    "helpIntro": "Kiekvienas pristatymas turi HMAC-SHA256 parašą, kad galėtumėte patvirtinti, jog užklausa atvyko iš Torqvoice.",
+    "helpIntro": "Kiekvienas pristatymas turi HMAC-SHA256 parašą, kad galėtumėte patvirtinti, jog užklausa atvyko iš WRMS Pro.",
     "helpHeadersTitle": "Antraštės, siunčiamos su kiekviena užklausa",
     "helpVerify": "Sudarykite pasirašytą eilutę kaip `[timestamp].[body]` ir palyginkite su saugiu laiko atžvilgiu palyginimu:",
     "tabWebhooks": "Webhooks",
@@ -1453,7 +1453,7 @@
   },
   "support": {
     "title": "Pagalba",
-    "description": "Susisiekite su Torqvoice pagalbos komanda neišeidami iš programos. Užklausoje nurodoma jūsų organizacija ir puslapis, kuriame buvote.",
+    "description": "Susisiekite su WRMS Pro pagalbos komanda neišeidami iš programos. Užklausoje nurodoma jūsų organizacija ir puslapis, kuriame buvote.",
     "showButton": "Rodyti pagalbos mygtuką",
     "showButtonHint": "Velkamas mygtukas kiekviename puslapyje šiame įrenginyje. Kai paslėptas, jį grąžina maža kortelė dešiniajame krašte.",
     "contactTitle": "Susisiekti su pagalba",
@@ -1461,9 +1461,9 @@
     "contactAction": "Atidaryti formą"
   },
   "install": {
-    "title": "Įdiegti „Torqvoice“",
-    "description": "Įdiekite „Torqvoice“ šiame įrenginyje, kad atidarytumėte ją iš pradžios ekrano visame ekrane ir be naršyklės juostos. Tai ta pati programa ir tie patys duomenys.",
-    "installed": "„Torqvoice“ įdiegta šiame įrenginyje.",
+    "title": "Įdiegti „WRMS Pro“",
+    "description": "Įdiekite „WRMS Pro“ šiame įrenginyje, kad atidarytumėte ją iš pradžios ekrano visame ekrane ir be naršyklės juostos. Tai ta pati programa ir tie patys duomenys.",
+    "installed": "„WRMS Pro“ įdiegta šiame įrenginyje.",
     "iosHint": "„Safari“ palieskite bendrinimo mygtuką, tada „Į pradžios ekraną“.",
     "unavailable": "Ši naršyklė nepasiūlė įdiegimo. Atidarykite naršyklės meniu ir ieškokite „Įdiegti programą“ arba „Į pradžios ekraną“.",
     "bannerHidden": "Įdiegimo juosta šiame įrenginyje paslėpta.",
@@ -1510,15 +1510,15 @@
       },
       "sms": {
         "feature": "SMS žinutės",
-        "description": "Siųskite ir gaukite SMS su klientais tiesiai iš „Torqvoice“."
+        "description": "Siųskite ir gaukite SMS su klientais tiesiai iš „WRMS Pro“."
       },
       "whatsapp": {
         "feature": "„WhatsApp“ žinutės",
-        "description": "Siųskite ir gaukite „WhatsApp“ žinutes, įskaitant detalių nuotraukas, tiesiai iš „Torqvoice“."
+        "description": "Siųskite ir gaukite „WhatsApp“ žinutes, įskaitant detalių nuotraukas, tiesiai iš „WRMS Pro“."
       },
       "telegram": {
         "feature": "„Telegram“ žinutės",
-        "description": "Siųskite ir gaukite „Telegram“ žinutes su klientais tiesiai iš „Torqvoice“."
+        "description": "Siųskite ir gaukite „Telegram“ žinutes su klientais tiesiai iš „WRMS Pro“."
       }
     }
   }

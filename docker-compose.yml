@@ -1,12 +1,12 @@
 services:
   app:
-    container_name: torqvoice
-    image: ghcr.io/torqvoice/torqvoice:latest
+    container_name: wrms
+    image: ghcr.io/wrms/wrms:latest
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
-      - DATABASE_URL=postgresql://torqvoice:torqvoice@db:5432/torqvoice
+      - DATABASE_URL=postgresql://wrms:wrms@db:5432/wrms
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       - RESEND_API_KEY=${RESEND_API_KEY:-}
@@ -19,18 +19,18 @@ services:
 
   db:
     image: postgres:16-alpine
-    container_name: torqvoice-db
+    container_name: wrms-db
     restart: unless-stopped
     volumes:
       - postgres-data:/var/lib/postgresql/data
     environment:
-      POSTGRES_USER: torqvoice
-      POSTGRES_PASSWORD: torqvoice
-      POSTGRES_DB: torqvoice
+      POSTGRES_USER: wrms
+      POSTGRES_PASSWORD: wrms
+      POSTGRES_DB: wrms
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U torqvoice"]
+      test: ["CMD-SHELL", "pg_isready -U wrms"]
       interval: 5s
       timeout: 5s
       retries: 5

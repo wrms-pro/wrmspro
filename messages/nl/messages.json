@@ -1,7 +1,7 @@
 {
   "page": {
     "featureName": "SMS-berichten",
-    "featureDescription": "Verzend en ontvang SMS-berichten met uw klanten rechtstreeks vanuit Torqvoice.",
+    "featureDescription": "Verzend en ontvang SMS-berichten met uw klanten rechtstreeks vanuit WRMS Pro.",
     "tabs": {
       "inbox": "Postvak in",
       "scheduled": "Gepland",

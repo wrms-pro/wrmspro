@@ -231,7 +231,7 @@ export function InvoiceView({
   logoUrl,
   showLogo = true,
   showCompanyName = true,
-  showTorqvoiceBranding,
+  showWrmsProBranding,
   dateFormat,
   timezone,
   termsOfSaleUrl,
@@ -257,7 +257,7 @@ export function InvoiceView({
   logoUrl?: string
   showLogo?: boolean
   showCompanyName?: boolean
-  showTorqvoiceBranding?: boolean
+  showWrmsProBranding?: boolean
   dateFormat?: string
   timezone?: string
   termsOfSaleUrl?: string
@@ -340,7 +340,7 @@ export function InvoiceView({
   const serviceDate = fmtDate(effectiveInvoiceDate, df, tz)
   const totalPaid = amounts.totalPaid.toNumber()
   const balanceDue = amounts.balanceDue.toNumber()
-  const shopName = workshop.name || record.shopName || 'Torqvoice'
+  const shopName = workshop.name || record.shopName || 'WRMS Pro'
 
   // Layout config overrides for header field visibility & ordering
   const headerVisibleFields = getVisibleFieldsForSection(layoutConfig, 'header')
@@ -906,15 +906,15 @@ export function InvoiceView({
                         >
                           <div>{headerFieldOrder.map(renderStandardField)}</div>
                           <div className="sm:text-right">
-                            {showTorqvoiceBranding && (
+                            {showWrmsProBranding && (
                               <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 dark:bg-gray-800">
                                 <img
-                                  src="/torqvoice_app_logo.png"
-                                  alt="Torqvoice"
+                                  src="/wrms_app_logo.png"
+                                  alt="WRMS Pro"
                                   className="h-4 w-4"
                                 />
                                 <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                                  Torqvoice
+                                  WRMS Pro
                                 </span>
                               </div>
                             )}
@@ -1383,17 +1383,17 @@ export function InvoiceView({
                       )}
                     </div>
 
-                    {/* Torqvoice branding near totals */}
-                    {showTorqvoiceBranding && (
+                    {/* WRMS Pro branding near totals */}
+                    {showWrmsProBranding && (
                       <div className="mt-3 flex items-center justify-end gap-1.5">
                         <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
                         <img
-                          src="/torqvoice_app_logo.png"
-                          alt="Torqvoice"
+                          src="/wrms_app_logo.png"
+                          alt="WRMS Pro"
                           className="h-3.5 w-3.5"
                         />
                         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                          Torqvoice
+                          WRMS Pro
                         </span>
                       </div>
                     )}
@@ -1781,17 +1781,17 @@ export function InvoiceView({
       )}
 
       <div className="mt-4 flex flex-col items-center gap-1">
-        {showTorqvoiceBranding ? (
+        {showWrmsProBranding ? (
           <div className="flex items-center justify-center gap-1.5">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
-            <img src="/torqvoice_app_logo.png" alt="Torqvoice" className="h-4 w-4" />
+            <img src="/wrms_app_logo.png" alt="WRMS Pro" className="h-4 w-4" />
             <a
-              href="https://torqvoice.com"
+              href="https://wrms.com"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-semibold text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
             >
-              Torqvoice
+              WRMS Pro
             </a>
           </div>
         ) : (

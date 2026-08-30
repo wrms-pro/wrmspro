@@ -33,7 +33,7 @@ const UTC_DATE = /toISOString\(\)\s*\.\s*(?:split\(['"]T['"]\)\[0\]|slice\(0,\s*
 /**
  * Client files allowed to keep it, with the reason.
  *
- * A filename is not a date someone reads off a form. `torqvoice-backup-…zip`
+ * A filename is not a date someone reads off a form. `WRMS Pro-backup-…zip`
  * being stamped in UTC is consistent for everyone and matches the name the
  * server gives the same archive.
  */

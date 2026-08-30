@@ -1,5 +1,5 @@
 {
-  "brandName": "Torqvoice",
+  "brandName": "WRMS Pro",
   "buttons": {
     "signIn": "Logg inn",
     "save": "Lagre",
@@ -50,7 +50,7 @@
     "backToDashboard": "Tilbake til dashbordet"
   },
   "updateBanner": {
-    "updated": "Torqvoice er oppdatert til {version}",
+    "updated": "WRMS Pro er oppdatert til {version}",
     "whatsNew": "Se hva som er nytt",
     "dismiss": "Lukk"
   },
@@ -70,7 +70,7 @@
     "installOwn": "Installer din egen",
     "install": "Installer",
     "installApp": "Installer app",
-    "installTorqvoice": "Installer Torqvoice",
+    "installWRMS Pro": "Installer WRMS Pro",
     "dismiss": "Lukk",
     "useCamera": "Bruk kamera",
     "enterManually": "Skriv inn manuelt",

@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'TorqVoice - Workshop Management',
-    short_name: 'TorqVoice',
+    name: 'WRMS Pro - Workshop Management',
+    short_name: 'WRMS Pro',
     description:
       'Workshop management platform for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
     start_url: '/',

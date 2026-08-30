@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "URL du webhook",
-      "description": "Collez-la chez votre fournisseur pour que les messages entrants arrivent dans Torqvoice.",
+      "description": "Collez-la chez votre fournisseur pour que les messages entrants arrivent dans WRMS Pro.",
       "copy": "Copier l'URL du webhook",
       "copied": "URL du webhook copiée",
       "saveFirst": "Enregistrez ces paramètres avant que votre fournisseur ne vérifie l'URL. La vérification porte sur ce qui est enregistré ici : un formulaire non enregistré échoue."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "Déconnecter WhatsApp",
-      "hint": "Supprime les identifiants de Torqvoice. Vos conversations sont conservées.",
+      "hint": "Supprime les identifiants de WRMS Pro. Vos conversations sont conservées.",
       "done": "WhatsApp déconnecté",
       "title": "Déconnecter"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Enregistrez le webhook",
-        "description": "Copiez cette adresse dans {provider} pour que les messages des clients parviennent à Torqvoice. Enregistrez d'abord cette page : l'adresse est vérifiée par rapport à ce qui est enregistré ici.",
+        "description": "Copiez cette adresse dans {provider} pour que les messages des clients parviennent à WRMS Pro. Enregistrez d'abord cette page : l'adresse est vérifiée par rapport à ce qui est enregistré ici.",
         "open": "Ouvrir les réglages webhook de {provider}",
         "recheck": "Vérifier à nouveau",
         "waiting": "Rien n'est encore arrivé à cette adresse. Elle passe au vert dès que votre fournisseur la vérifie ou livre un message.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "Messagerie WhatsApp",
-    "featureDescription": "Envoyez et recevez des messages WhatsApp, photos de pièces comprises, depuis Torqvoice.",
+    "featureDescription": "Envoyez et recevez des messages WhatsApp, photos de pièces comprises, depuis WRMS Pro.",
     "noThreads": "Aucune conversation pour l'instant",
     "noThreadsHint": "Les messages apparaissent ici dès qu'un client écrit à votre numéro WhatsApp, ou que vous lui écrivez.",
     "selectThread": "Choisissez une conversation",

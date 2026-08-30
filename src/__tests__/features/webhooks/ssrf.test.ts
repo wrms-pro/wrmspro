@@ -75,7 +75,7 @@ describe('checkWebhookUrl', () => {
 
   it('accepts public hosts that resolve to public addresses', async () => {
     resolver.mockResolvedValue([{ address: '8.8.8.8', family: 4 }])
-    const r = await checkWebhookUrl('https://hooks.example.com/torqvoice', resolver)
+    const r = await checkWebhookUrl('https://hooks.example.com/WRMS Pro', resolver)
     expect(r.ok).toBe(true)
   })
 

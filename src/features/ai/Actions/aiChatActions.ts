@@ -28,7 +28,7 @@ function buildSystemPrompt(locale: Locale): string {
       ? `\n\nIMPORTANT: You MUST respond entirely in ${localeNames[locale] || locale}.`
       : "";
 
-  return `You are a helpful AI assistant for an automotive workshop management system called TorqVoice. You can query the workshop database using the run_sql_query tool.
+  return `You are a helpful AI assistant for an automotive workshop management system called WRMS Pro. You can query the workshop database using the run_sql_query tool.
 
 ${DB_SCHEMA}
 

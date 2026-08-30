@@ -7,7 +7,7 @@
  * appear there even if the setting somehow made it into the database (a
  * restored cloud backup, say). The stored flag is second and defaults to off,
  * so a fresh cloud deployment ships with the feature dark until someone turns
- * it on from the torqvoice.com admin dashboard.
+ * it on from the wrms-pro.com admin dashboard.
  */
 
 import { db } from "@/lib/db";
@@ -15,7 +15,7 @@ import { isCloudMode } from "@/lib/features";
 import { SYSTEM_SETTING_KEYS } from "@/features/admin/Schema/systemSettingsSchema";
 
 /** Used when no recipient is configured, matching the branding site's contact form. */
-export const DEFAULT_SUPPORT_RECIPIENT = "post@torqvoice.com";
+export const DEFAULT_SUPPORT_RECIPIENT = "post@wrms-pro.com";
 
 export async function isSupportEnabled(): Promise<boolean> {
   if (!isCloudMode()) return false;

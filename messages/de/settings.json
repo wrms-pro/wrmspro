@@ -105,7 +105,7 @@
       },
       "install": {
         "title": "App installieren",
-        "description": "Torqvoice auf diesem Gerät hinzufügen"
+        "description": "WRMS Pro auf diesem Gerät hinzufügen"
       },
       "license": {
         "title": "Lizenz",
@@ -869,7 +869,7 @@
   },
   "appearance": {
     "title": "Darstellung",
-    "description": "Passen Sie das Erscheinungsbild von Torqvoice an.",
+    "description": "Passen Sie das Erscheinungsbild von WRMS Pro an.",
     "themeLabel": "Design",
     "themeHint": "Wählen Sie das Farbschema der App. Die Auswahl wird auf diesem Gerät gespeichert.",
     "themes": {
@@ -992,7 +992,7 @@
   },
   "license": {
     "title": "White-Label-Lizenz",
-    "description": "Aktivieren Sie eine White-Label-Lizenz, um das Torqvoice-Branding von Rechnungen und der Anwendung zu entfernen.",
+    "description": "Aktivieren Sie eine White-Label-Lizenz, um das WRMS Pro-Branding von Rechnungen und der Anwendung zu entfernen.",
     "purchaseWhiteLabel": "White-Label kaufen",
     "status": "Status:",
     "active": "Aktiv",
@@ -1006,8 +1006,8 @@
     "keyHint": "Jeder Lizenzschlüssel ist an diese Organisation gebunden und kann nicht für mehrere Organisationen verwendet werden."
   },
   "about": {
-    "title": "Uber Torqvoice",
-    "description": "Torqvoice ist Ihre komplette Lösung für die Fahrzeug-Serviceverwaltung. Verfolgen Sie Servicehistorie, Reparaturen und mehr.",
+    "title": "Uber WRMS Pro",
+    "description": "WRMS Pro ist Ihre komplette Lösung für die Fahrzeug-Serviceverwaltung. Verfolgen Sie Servicehistorie, Reparaturen und mehr.",
     "version": "Version",
     "website": "Website",
     "documentation": "Dokumentation",
@@ -1143,7 +1143,7 @@
   },
   "subscription": {
     "title": "Abonnementplan",
-    "description": "Das aktuelle Torqvoice-Abonnement und die verfügbaren Funktionen Ihrer Organisation.",
+    "description": "Das aktuelle WRMS Pro-Abonnement und die verfügbaren Funktionen Ihrer Organisation.",
     "currentPlan": "Aktueller Plan",
     "planFree": "Kostenlos",
     "planPro": "Torq Pro",
@@ -1363,7 +1363,7 @@
     "confirmDeleteDescription": "„{name}“ empfängt sofort keine Ereignisse mehr. Dies kann nicht rückgängig gemacht werden.",
     "secretShownOnceTitle": "Webhook „{name}“ erstellt",
     "secretShownOnceDescription": "Kopieren Sie diesen Signaturschlüssel jetzt. Er wird nicht erneut angezeigt.",
-    "secretCopyHint": "Verwenden Sie diesen Schlüssel, um den X-Torqvoice-Signature-Header bei jeder Anfrage zu überprüfen.",
+    "secretCopyHint": "Verwenden Sie diesen Schlüssel, um den X-WRMS Pro-Signature-Header bei jeder Anfrage zu überprüfen.",
     "deliveriesTitle": "Zustellungen — {name}",
     "deliveriesDescription": "Letzte 50 Versuche. Fehlgeschlagene Ereignisse werden automatisch mit exponentiellem Backoff wiederholt.",
     "deliveriesEmpty": "Noch keine Zustellungen. Senden Sie ein Test-Ereignis, um es auszuprobieren.",
@@ -1381,7 +1381,7 @@
     "emptyTitle": "Noch keine Webhooks",
     "emptyDescription": "Fügen Sie einen Webhook hinzu, um Ereignisse an Ihre eigenen Systeme zu senden — Buchhaltungs-Sync, eigene Dashboards, Zapier, alles was HTTP spricht.",
     "helpTitle": "Webhook-Signaturen überprüfen",
-    "helpIntro": "Jede Zustellung enthält eine HMAC-SHA256-Signatur, damit Sie bestätigen können, dass die Anfrage von Torqvoice stammt.",
+    "helpIntro": "Jede Zustellung enthält eine HMAC-SHA256-Signatur, damit Sie bestätigen können, dass die Anfrage von WRMS Pro stammt.",
     "helpHeadersTitle": "Header, die mit jeder Anfrage gesendet werden",
     "helpVerify": "Setzen Sie den signierten String als `[timestamp].[body]` zusammen und vergleichen Sie zeitsicher:",
     "tabWebhooks": "Webhooks",
@@ -1453,7 +1453,7 @@
   },
   "support": {
     "title": "Support",
-    "description": "Erreichen Sie das Torqvoice-Supportteam, ohne die App zu verlassen. Ihre Anfrage enthält Ihre Organisation und die Seite, auf der Sie waren.",
+    "description": "Erreichen Sie das WRMS Pro-Supportteam, ohne die App zu verlassen. Ihre Anfrage enthält Ihre Organisation und die Seite, auf der Sie waren.",
     "showButton": "Support-Schaltfläche anzeigen",
     "showButtonHint": "Eine verschiebbare Schaltfläche auf jeder Seite, auf diesem Gerät. Wenn sie ausgeblendet ist, holt sie ein kleiner Reiter am rechten Rand zurück.",
     "contactTitle": "Support kontaktieren",
@@ -1461,9 +1461,9 @@
     "contactAction": "Formular öffnen"
   },
   "install": {
-    "title": "Torqvoice installieren",
-    "description": "Installieren Sie Torqvoice auf diesem Gerät, um es im Vollbild vom Home-Bildschirm aus zu öffnen, ohne Browserleiste. Es bleibt dieselbe App mit denselben Daten.",
-    "installed": "Torqvoice ist auf diesem Gerät installiert.",
+    "title": "WRMS Pro installieren",
+    "description": "Installieren Sie WRMS Pro auf diesem Gerät, um es im Vollbild vom Home-Bildschirm aus zu öffnen, ohne Browserleiste. Es bleibt dieselbe App mit denselben Daten.",
+    "installed": "WRMS Pro ist auf diesem Gerät installiert.",
     "iosHint": "Tippen Sie in Safari auf Teilen und dann auf „Zum Home-Bildschirm“.",
     "unavailable": "Dieser Browser hat keine Installation angeboten. Öffnen Sie das Browsermenü und suchen Sie nach „App installieren“ oder „Zum Home-Bildschirm“.",
     "bannerHidden": "Das Installations-Banner ist auf diesem Gerät ausgeblendet.",
@@ -1510,15 +1510,15 @@
       },
       "sms": {
         "feature": "SMS-Nachrichten",
-        "description": "SMS mit Ihren Kunden direkt aus Torqvoice senden und empfangen."
+        "description": "SMS mit Ihren Kunden direkt aus WRMS Pro senden und empfangen."
       },
       "whatsapp": {
         "feature": "WhatsApp-Nachrichten",
-        "description": "WhatsApp-Nachrichten samt Fotos von Bauteilen direkt aus Torqvoice senden und empfangen."
+        "description": "WhatsApp-Nachrichten samt Fotos von Bauteilen direkt aus WRMS Pro senden und empfangen."
       },
       "telegram": {
         "feature": "Telegram-Nachrichten",
-        "description": "Telegram-Nachrichten mit Ihren Kunden direkt aus Torqvoice senden und empfangen."
+        "description": "Telegram-Nachrichten mit Ihren Kunden direkt aus WRMS Pro senden und empfangen."
       }
     }
   }

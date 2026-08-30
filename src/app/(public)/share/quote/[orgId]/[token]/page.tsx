@@ -192,7 +192,7 @@ export default async function PublicQuotePage({
       orgId={orgId}
       token={token}
       logoUrl={logoUrl}
-      showTorqvoiceBranding={!features.brandingRemoved}
+      showWrmsProBranding={!features.brandingRemoved}
       dateFormat={settingsMap['workshop.dateFormat'] || undefined}
       timezone={settingsMap['workshop.timezone'] || undefined}
       primaryColor={primaryColor}

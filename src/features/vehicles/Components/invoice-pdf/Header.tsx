@@ -26,7 +26,7 @@ interface HeaderProps {
   /** When provided by layoutConfig, takes priority over showLogo/showCompanyName */
   visibleFields?: Set<string> | null
   logoDataUri?: string
-  torqvoiceLogoDataUri?: string
+  wrmsLogoDataUri?: string
   workshop?: WorkshopInfo
   invoiceSettings?: InvoiceSettingsProps
   shopDisplayName: string
@@ -46,7 +46,7 @@ export function Header({
   showCompanyName: showCompanyNameProp,
   visibleFields,
   logoDataUri,
-  torqvoiceLogoDataUri,
+  wrmsLogoDataUri,
   workshop,
   invoiceSettings,
   shopDisplayName,
@@ -154,7 +154,7 @@ export function Header({
             )}
           </View>
         </View>
-        {torqvoiceLogoDataUri && (
+        {wrmsLogoDataUri && (
           <View
             style={{
               flexDirection: 'row',
@@ -165,8 +165,8 @@ export function Header({
               paddingHorizontal: 2,
             }}
           >
-            <Image src={torqvoiceLogoDataUri} style={{ width: 12, height: 12 }} />
-            <Text style={{ fontSize: 7, fontFamily: fontBold, color: gray }}>Torqvoice</Text>
+            <Image src={wrmsLogoDataUri} style={{ width: 12, height: 12 }} />
+            <Text style={{ fontSize: 7, fontFamily: fontBold, color: gray }}>WRMS Pro</Text>
           </View>
         )}
       </View>
@@ -252,7 +252,7 @@ export function Header({
           }}
         >
           <View style={{ alignItems: 'center' }}>{fieldOrder.map(renderModernField)}</View>
-          {torqvoiceLogoDataUri && (
+          {wrmsLogoDataUri && (
             <View
               style={{
                 flexDirection: 'row',
@@ -262,9 +262,9 @@ export function Header({
                 marginTop: 8,
               }}
             >
-              <Image src={torqvoiceLogoDataUri} style={{ width: 12, height: 12 }} />
+              <Image src={wrmsLogoDataUri} style={{ width: 12, height: 12 }} />
               <Text style={{ fontSize: 7, fontFamily: fontBold, color: 'rgba(255,255,255,0.7)' }}>
-                Torqvoice
+                WRMS Pro
               </Text>
             </View>
           )}
@@ -358,7 +358,7 @@ export function Header({
     <View style={styles.header}>
       <View>
         {fieldOrder.map(renderStandardField)}
-        {torqvoiceLogoDataUri && (
+        {wrmsLogoDataUri && (
           <View
             style={{
               flexDirection: 'row',
@@ -368,8 +368,8 @@ export function Header({
               marginBottom: 6,
             }}
           >
-            <Image src={torqvoiceLogoDataUri} style={{ width: 16, height: 16 }} />
-            <Text style={{ fontSize: 9, fontFamily: fontBold, color: gray }}>Torqvoice</Text>
+            <Image src={wrmsLogoDataUri} style={{ width: 16, height: 16 }} />
+            <Text style={{ fontSize: 9, fontFamily: fontBold, color: gray }}>WRMS Pro</Text>
           </View>
         )}
       </View>

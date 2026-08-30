@@ -26,7 +26,7 @@
     },
     "webhook": {
       "label": "Webhook adresi",
-      "description": "Gelen mesajların Torqvoice'a ulaşması için bunu sağlayıcınıza yapıştırın.",
+      "description": "Gelen mesajların WRMS Pro'a ulaşması için bunu sağlayıcınıza yapıştırın.",
       "copy": "Webhook adresini kopyala",
       "copied": "Webhook adresi kopyalandı",
       "saveFirst": "Sağlayıcınız adresi doğrulamadan önce bu ayarları kaydedin. Doğrulama burada kayıtlı olana göre yapılır, kaydedilmemiş form geçemez."
@@ -77,7 +77,7 @@
     },
     "disconnect": {
       "action": "WhatsApp bağlantısını kes",
-      "hint": "Kimlik bilgilerini Torqvoice'tan siler. Görüşmeleriniz kalır.",
+      "hint": "Kimlik bilgilerini WRMS Pro'tan siler. Görüşmeleriniz kalır.",
       "done": "WhatsApp bağlantısı kesildi",
       "title": "Bağlantıyı kes"
     },
@@ -98,7 +98,7 @@
       },
       "webhook": {
         "title": "Webhook'u kaydedin",
-        "description": "Müşteri mesajlarının Torqvoice'a ulaşması için bu adresi {provider} tarafına yapıştırın. Önce bu sayfayı kaydedin: adres burada kayıtlı olana göre denetlenir.",
+        "description": "Müşteri mesajlarının WRMS Pro'a ulaşması için bu adresi {provider} tarafına yapıştırın. Önce bu sayfayı kaydedin: adres burada kayıtlı olana göre denetlenir.",
         "open": "{provider} webhook ayarlarını aç",
         "recheck": "Yeniden denetle",
         "waiting": "Bu adrese henüz bir şey ulaşmadı. Sağlayıcınız doğruladığı ya da mesaj ilettiği anda yeşile döner.",
@@ -127,7 +127,7 @@
   },
   "messages": {
     "featureName": "WhatsApp mesajlaşma",
-    "featureDescription": "Parça fotoğrafları dahil WhatsApp mesajlarını doğrudan Torqvoice üzerinden gönderip alın.",
+    "featureDescription": "Parça fotoğrafları dahil WhatsApp mesajlarını doğrudan WRMS Pro üzerinden gönderip alın.",
     "noThreads": "Henüz görüşme yok",
     "noThreadsHint": "Bir müşteri WhatsApp numaranıza yazdığında ya da siz ona yazdığınızda mesajlar burada belirir.",
     "selectThread": "Bir görüşme seçin",

@@ -1,5 +1,5 @@
 {
-  "name": "Torqvoice",
+  "name": "WRMS Pro",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspace",

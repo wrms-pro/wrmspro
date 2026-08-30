@@ -248,7 +248,7 @@ describe('buildSupportEmailHtml', () => {
     organizationId: 'org_123',
     userName: 'Kari',
     userEmail: 'kari@example.com',
-    pageUrl: 'https://app.torqvoice.com/vehicles/1',
+    pageUrl: 'https://app.wrms-pro.com/vehicles/1',
     userAgent: 'Mozilla/5.0',
     appVersion: '1.4.2',
     submittedAt: '2026-07-28T09:00:00.000Z',
@@ -259,7 +259,7 @@ describe('buildSupportEmailHtml', () => {
     expect(html).toContain('Bergen Bil')
     expect(html).toContain('org_123')
     expect(html).toContain('kari@example.com')
-    expect(html).toContain('https://app.torqvoice.com/vehicles/1')
+    expect(html).toContain('https://app.wrms-pro.com/vehicles/1')
     expect(html).toContain('1.4.2')
   })
 

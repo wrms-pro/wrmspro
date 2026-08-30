@@ -106,7 +106,7 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
         title={t('payment.detailsTitle')}
         action={
           <a
-            href="https://torqvoice.com/docs/configuration/payment-providers"
+            href="https://wrms-pro.com/docs/configuration/payment-providers"
             target="_blank"
             rel="noopener noreferrer"
             className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"

@@ -3,7 +3,7 @@
  *
  * When `DEMO_MODE=true`, actions that would send external messages,
  * invite users, or touch billing/admin-level state are blocked so the
- * public demo instance at demo.torqvoice.com can't be abused.
+ * public demo instance at demo.wrms-pro.com can't be abused.
  *
  * Regular CRUD (customers, vehicles, service records, settings, ...) is
  * intentionally NOT blocked — demo visitors should be able to play with
@@ -13,7 +13,7 @@
 export const isDemoMode = process.env.DEMO_MODE === "true";
 
 /** Credentials the sign-in page auto-fills. The seed script provisions this user. */
-export const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || "demo@torqvoice.com";
+export const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || "demo@wrms-pro.com";
 export const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD || "demo";
 
 /**
@@ -23,7 +23,7 @@ export const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD || "demo";
  */
 export function demoGuard(): void {
   if (isDemoMode) {
-    throw new Error("This action is disabled on the demo. Install Torqvoice on your own server to use it.");
+    throw new Error("This action is disabled on the demo. Install WRMS Pro on your own server to use it.");
   }
 }
 

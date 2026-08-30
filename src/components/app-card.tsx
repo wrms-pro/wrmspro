@@ -57,7 +57,7 @@ export function AppCard({
         // Hover: the whole card wakes one step — deeper drop, edge leaning
         // primary. Deliberately smaller than the tiles' hover so containers
         // never read as buttons.
-        'transition-[border-color,box-shadow] duration-300 hover:border-primary/30 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]',
+        'transition-[border-color,box-shadow,transform] duration-300 hover:border-primary/30 hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]',
         // The sheen: a radial glow centred on the icon chip rather than a flat
         // band, so the header reads as lit by the chip. A second, brighter
         // pass fades in on hover — gradients can't transition, opacity can.

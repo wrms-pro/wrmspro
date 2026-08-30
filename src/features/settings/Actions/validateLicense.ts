@@ -24,7 +24,7 @@ export async function validateLicense(licenseKey: string) {
 
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_TORQVOICE_COM_URL || 'https://torqvoice.com'}/api/license/validate`,
+          `${process.env.NEXT_PUBLIC_WRMS_PRO_COM_URL || 'https://wrms-pro.com'}/api/license/validate`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

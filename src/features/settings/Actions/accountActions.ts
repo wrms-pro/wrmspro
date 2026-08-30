@@ -96,12 +96,12 @@ export async function requestEmailChange(data: { email: string }) {
     await sendMail({
       from,
       to: parsed.email,
-      subject: "Confirm your new Torqvoice email",
+      subject: "Confirm your new WRMS Pro email",
       html: `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
           <h2>Email Change Confirmation</h2>
           <p>Hi${user.name ? ` ${user.name}` : ""},</p>
-          <p>You requested to change your Torqvoice email to this address. Click the button below to confirm:</p>
+          <p>You requested to change your WRMS Pro email to this address. Click the button below to confirm:</p>
           <div style="margin: 24px 0;">
             <a href="${confirmUrl}" style="display: inline-block; padding: 12px 24px; background-color: #171717; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
               Confirm Email Change

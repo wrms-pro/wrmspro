@@ -118,7 +118,7 @@ Postgres exempts two kinds of connection from row-level security: the table
 owner, unless the table also carries `FORCE ROW LEVEL SECURITY`, and any
 superuser — and `FORCE` does not change that second one.
 
-The application connects as `torqvoice`, which is `POSTGRES_USER` in
+The application connects as `WRMS Pro`, which is `POSTGRES_USER` in
 docker-compose. That role owns every table Prisma created **and** is a
 superuser. So applying policies today would produce a database that lists them
 in `\d+` and bypasses every one of them on every query the application makes.

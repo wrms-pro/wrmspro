@@ -106,7 +106,7 @@ export async function testTelegramSend(input: { chatId: string; message: string 
         chatId: input.chatId.trim(),
         text:
           input.message?.trim() ||
-          'Test message from Torqvoice -- your Telegram bot is configured correctly.',
+          'Test message from WRMS Pro -- your Telegram bot is configured correctly.',
       })
 
       return { sentTo: input.chatId.trim() }

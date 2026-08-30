@@ -35,6 +35,29 @@ export function processRecurringInvoices() {
           const organizationId = ri.vehicle.organizationId
           if (!organizationId) continue
 
+          // A schedule whose next run is long past raises one invoice per tick
+          // until it catches up, and this job ticks hourly. That happens when
+          // a workshop enters a start date in the past -- nothing prevents it,
+          // and a two-year-old date means roughly twenty-four real invoices a
+          // day until the counter reaches today.
+          //
+          // Whether a back-dated contract should raise every missed invoice or
+          // simply start now is a billing decision, so this reports rather than
+          // decides. The report scheduler beside it made the other choice: it
+          // advances from `now` and skips what was missed.
+          const behindMs = now.getTime() - ri.nextRunDate.getTime()
+          const behindDays = Math.floor(behindMs / (1000 * 60 * 60 * 24))
+          if (behindDays > 45) {
+            log.warn('Recurring invoice is running well behind its schedule', {
+              recurringInvoiceId: ri.id,
+              organizationId,
+              frequency: ri.frequency,
+              nextRunDate: ri.nextRunDate.toISOString(),
+              behindDays,
+              note: 'one invoice is raised per hourly tick until it catches up',
+            })
+          }
+
           try {
             const invoiceNumber = await issueInvoiceNumber(organizationId)
 

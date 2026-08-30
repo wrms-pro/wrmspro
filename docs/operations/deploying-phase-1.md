@@ -583,6 +583,44 @@ the ~3,270 remaining references pass values through or format them.
 
 ---
 
+### 3.4 A back-dated recurring invoice raises one invoice per hour
+
+**Needs a decision before anyone relies on recurring billing.**
+
+The two schedulers disagree about catching up, and both are in the codebase
+today:
+
+- **Report schedules** advance from `now`. A missed window is skipped and the
+  next report is the next one due.
+- **Recurring invoices** advance from the stored `nextRunDate`, one period at a
+  time. The cron ticks hourly, so a schedule whose next run is long past raises
+  **one real invoice per hour** until it catches up.
+
+Nothing prevents that being set up. The start date is a plain date input with no
+minimum and the schema asks only for a non-empty string, so a workshop entering
+"this contract started in January 2024" on a monthly schedule gets roughly
+twenty-five invoices, each numbered and billable, over the following day.
+
+**The decision, which is yours:** should a back-dated contract raise every
+missed invoice, or start from now? Both are defensible. The hourly drip is
+neither -- it is what falls out of advancing one period per tick, and whichever
+answer you pick, it is not that.
+
+Nothing here changes billing. The cron now logs a warning when a schedule is
+more than 45 days behind, so this is visible before the invoices are rather than
+after. Find any that already exist:
+
+```sql
+SELECT r.id, r.title, r.frequency, r."nextRunDate", r."runCount",
+       NOW()::date - r."nextRunDate"::date AS days_behind
+FROM recurring_invoices r
+WHERE r."isActive" AND r."nextRunDate" < NOW() - INTERVAL '45 days'
+ORDER BY days_behind DESC;
+```
+
+Deactivate anything that surfaces before starting the cron on production, and
+decide the policy before reactivating it.
+
 ## 4. Decisions still owed
 
 These are not engineering blockers; they are choices only Origo One can make.

@@ -31,7 +31,14 @@ reference to "ADR-008" means the same thing in six months.
 
 ## Decisions that need someone else
 
-Three things are recorded as open because they are not engineering calls:
+Four things are recorded as open because they are not engineering calls:
+
+- **What a back-dated recurring invoice should do.** The two schedulers already
+  disagree: report schedules advance from `now` and skip what was missed, while
+  recurring invoices advance one period per hourly tick and so raise every
+  missed invoice, an hour apart. Nothing stops a start date in the past being
+  entered. Whether a contract back-dated a year should raise twelve invoices or
+  one is a billing decision. See §3.4 of the deployment runbook.
 
 - **What each of the six roles grants**, before `UNASSIGNED_MEMBER_ACCESS` can be tightened
   ([006](ADR-006-authn-authz.md)).

@@ -93,6 +93,7 @@ function RecipientPicker({
   onRemove: (id: string) => void
 }) {
   const t = useTranslations('settings.reportSchedule')
+  const tCommon = useTranslations('common')
   const [open, setOpen] = useState(false)
 
   const available = members.filter((m) => !selected.includes(m.id))
@@ -150,6 +151,7 @@ function RecipientPicker({
                 size="sm"
                 className="h-6 w-6 shrink-0 p-0 text-muted-foreground hover:text-destructive"
                 onClick={() => onRemove(member.id)}
+                aria-label={tCommon('shared.close')}
               >
                 <X className="h-3.5 w-3.5" />
               </Button>

@@ -31,6 +31,7 @@ export function WarrantySection({
   onWarrantyNotesChange,
 }: WarrantySectionProps) {
   const t = useTranslations('service.warranty')
+  const tCommon = useTranslations('common')
   const { formatDate } = useFormatDate()
 
   const hasValues = !!(warrantyMonths || warrantyMileage || warrantyNotes)
@@ -79,6 +80,7 @@ export function WarrantySection({
               onWarrantyMileageChange(null)
               onWarrantyNotesChange(null)
             }}
+            aria-label={tCommon('shared.close')}
           >
             <X className="h-3 w-3" />
           </Button>

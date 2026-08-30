@@ -301,6 +301,7 @@ export function VehiclePickerDialog({
                   size="icon"
                   className="h-7 w-7 shrink-0"
                   onClick={() => setPickerStep("select")}
+                  aria-label={tc("back")}
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
@@ -397,6 +398,7 @@ export function VehiclePickerDialog({
                   size="icon"
                   className="h-7 w-7 shrink-0"
                   onClick={() => setPickerStep("select")}
+                  aria-label={tc("back")}
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Button>

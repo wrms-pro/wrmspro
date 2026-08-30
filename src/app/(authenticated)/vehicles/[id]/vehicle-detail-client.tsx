@@ -326,6 +326,7 @@ export function VehicleDetailClient({
   const searchParams = useSearchParams()
   const { formatDate } = useFormatDate()
   const t = useTranslations('vehicles.detail')
+  const tShared = useTranslations('common')
   const ti = useTranslations('vehicles.inspections')
   const tr = useTranslations('vehicles.reminders')
   const tc = useTranslations('common.buttons')
@@ -618,7 +619,7 @@ export function VehicleDetailClient({
             )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t('openMenu')}>
+              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t('openMenu')}>
                   <MoreVertical className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -919,6 +920,7 @@ export function VehicleDetailClient({
                   size="sm"
                   className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
                   onClick={() => handleClearAiMessage(AI_MESSAGE_TYPES.SUMMARY)}
+                  aria-label={tShared('shared.close')}
                 >
                   <X className="h-3.5 w-3.5" />
                 </Button>
@@ -1080,6 +1082,7 @@ export function VehicleDetailClient({
                   size="sm"
                   className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
                   onClick={() => handleClearAiMessage(AI_MESSAGE_TYPES.COMMON_ISSUES)}
+                  aria-label={tShared('shared.close')}
                 >
                   <X className="h-3.5 w-3.5" />
                 </Button>

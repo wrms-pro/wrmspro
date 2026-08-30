@@ -95,6 +95,7 @@ export function UnifiedInbox({
   onChanged?: () => void
 }) {
   const t = useTranslations('messaging.inbox')
+  const tNav = useTranslations('navigation')
   const [threads, setThreads] = useState(initialThreads)
   const [cursor, setCursor] = useState<string | null>(initialCursor)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -377,7 +378,12 @@ export function UnifiedInbox({
               {(selected.customerId || selected.channel === 'whatsapp') && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 shrink-0"
+                      aria-label={tNav('sidebar.more')}
+                    >
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>

@@ -255,6 +255,7 @@ function WebhookRow({
   onRefresh: () => void;
 }) {
   const t = useTranslations("settings.webhooks");
+  const tCommon = useTranslations("common");
   const [isPending, startTransition] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmRotate, setConfirmRotate] = useState(false);
@@ -449,7 +450,14 @@ function WebhookRow({
             </Button>
             {canEdit && (
               <>
-                <Button variant="outline" size="sm" onClick={onEdit} disabled={isPending}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onEdit}
+                  disabled={isPending}
+                  title={tCommon("buttons.edit")}
+                  aria-label={tCommon("buttons.edit")}
+                >
                   <Pencil className="h-4 w-4" />
                 </Button>
                 <Button
@@ -467,6 +475,7 @@ function WebhookRow({
                   onClick={() => setConfirmDelete(true)}
                   disabled={isPending}
                   className="text-red-600 hover:text-red-700"
+                  aria-label={tCommon("buttons.delete")}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

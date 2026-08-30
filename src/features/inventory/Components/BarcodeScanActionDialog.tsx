@@ -38,6 +38,7 @@ export function BarcodeScanActionDialog({
   onCreatePart,
 }: BarcodeScanActionDialogProps) {
   const t = useTranslations('inventory.barcodeScan')
+  const tCommon = useTranslations('common')
   const [customQty, setCustomQty] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -110,7 +111,13 @@ export function BarcodeScanActionDialog({
                     onChange={(e) => setCustomQty(e.target.value)}
                     className="h-8"
                   />
-                  <Button size="sm" onClick={handleCustomAdd} disabled={loading || !customQty}>
+                  <Button
+                    size="sm"
+                    onClick={handleCustomAdd}
+                    disabled={loading || !customQty}
+                    title={tCommon('buttons.add')}
+                    aria-label={tCommon('buttons.add')}
+                  >
                     <Plus className="h-3.5 w-3.5" />
                   </Button>
                 </div>

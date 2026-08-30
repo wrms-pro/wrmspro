@@ -48,6 +48,7 @@ export function CustomCardDialog({
   onSaved: (widget: CustomWidget) => void
 }) {
   const t = useTranslations('dashboard.customCards')
+  const tCommon = useTranslations('common')
   const [name, setName] = useState('')
   const [entity, setEntity] = useState<CardEntity>('vehicles')
   const [filters, setFilters] = useState<CardFilter[]>([])
@@ -258,6 +259,7 @@ export function CustomCardDialog({
                     size="icon"
                     className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
                     onClick={() => setFilters(filters.filter((_, i) => i !== index))}
+                    aria-label={tCommon('shared.close')}
                   >
                     <X className="h-4 w-4" />
                   </Button>

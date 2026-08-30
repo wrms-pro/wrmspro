@@ -84,6 +84,7 @@ export function MobileBottomNav({
     : [...workshopItems]
   const router = useRouter()
   const t = useTranslations('navigation.sidebar')
+  const tCommonButtons = useTranslations('common.buttons')
   const tScan = useTranslations('inventory.barcodeScan')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [scannerOpen, setScannerOpen] = useState(false)
@@ -356,6 +357,7 @@ export function MobileBottomNav({
                     setShowScanActions(false)
                     setShowPartForm(true)
                   }}
+                  aria-label={tCommonButtons('edit')}
                 >
                   <Pencil className="h-4 w-4" />
                 </Button>

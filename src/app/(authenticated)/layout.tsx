@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { AppSidebar } from '@/components/app-sidebar'
 import { FeatureHintProvider } from '@/components/feature-hint'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { SearchCommand } from '@/features/search/Components/SearchCommand'
 import { NotificationInitializer } from '@/features/notifications/Components/NotificationInitializer'
 import { ConfirmProvider } from '@/components/confirm-dialog'
@@ -36,7 +36,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // dashboard grid).
   const sidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false'
 
-  if (data.status === 'unauthenticated') redirect('/auth/sign-in')
+  if (data.status === 'unauthenticated') {
+    // The dashboard sits at `/`, so this layout is what a logged-out visitor
+    // arriving at the site root meets first. Sending them to a sign-in form
+    // means the landing page can never be seen by the people it is written
+    // for. Only the root is redirected to it: a deep link like
+    // `/vehicles/abc` still goes to sign-in, so signing in can return the
+    // visitor to the page they actually asked for.
+    const pathname = (await headers()).get('x-pathname')
+    redirect(pathname === '/' ? '/welcome' : '/auth/sign-in')
+  }
   if (data.status === 'no-organization') redirect('/onboarding')
 
   // Check email verification requirement (super admins bypass this)

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
+import { demoGuard } from "@/lib/demo";
 import {
   createReportScheduleSchema,
   updateReportScheduleSchema,
@@ -216,6 +217,11 @@ export async function deleteReportSchedule(id: string) {
 export async function sendReportNow(id: string) {
   return withAuth(
     async ({ organizationId }) => {
+      // Renders the report and emails it to the schedule's recipients, so it
+      // is exactly what demo mode blocks. The coverage sweep missed it because
+      // it reaches email through processOneSchedule rather than a named helper.
+      demoGuard();
+
       const schedule = await db.reportSchedule.findFirst({
         where: { id, organizationId },
       });

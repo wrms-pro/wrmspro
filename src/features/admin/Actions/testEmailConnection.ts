@@ -4,9 +4,13 @@ import { withSuperAdmin } from "@/lib/with-super-admin";
 import { db } from "@/lib/db";
 import { sendMail, getFromAddress } from "@/lib/email";
 import { SYSTEM_SETTING_KEYS } from "../Schema/systemSettingsSchema";
+import { demoGuard } from "@/lib/demo";
 
 export async function testEmailConnection() {
   return withSuperAdmin(async (ctx) => {
+    // Sends a real email. Only a super admin can reach it, which the demo
+    // does not seed, but the rule is about what the action does.
+    demoGuard();
     const user = await db.user.findUnique({
       where: { id: ctx.userId },
       select: { email: true, name: true },

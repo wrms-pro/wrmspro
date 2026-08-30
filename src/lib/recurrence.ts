@@ -49,13 +49,14 @@ const MONTHS: Record<string, number> = {
 }
 
 /**
- * Add whole months without rolling into the next one.
+ * Add whole months without rolling into the next one. Negative counts go
+ * backwards, which is what a reporting window needs.
  *
  * The date is moved to the 1st before the month changes, so the intermediate
  * value can never be an impossible date, then clamped to the last day the
  * target month actually has.
  */
-function addMonths(from: Date, months: number): Date {
+export function addMonths(from: Date, months: number): Date {
   const day = from.getDate()
   const next = new Date(from)
   next.setDate(1)

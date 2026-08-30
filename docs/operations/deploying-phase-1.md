@@ -347,6 +347,20 @@ Each operation now logs its record and quote counts before opening the
 transaction, so a timeout leaves evidence of how much was attempted rather than
 a bare Prisma error.
 
+### 2.13 Scheduled report windows, and when reports are sent
+
+**A "last 30 days" report now covers 30 days.**
+
+`last30d` was implemented as `setMonth(getMonth() - 1)`. A month is not thirty
+days, and `setMonth` overflows -- on 31 May it asks for 31 April and rolls to
+1 May. Measured across the month-ends of one year the window came out at 29,
+31 or 32 days and **never 30**, so a scheduled revenue report could show 32
+days of trading in a figure read as a month's.
+
+The `*d` ranges now count days and the `*m` ranges count months, clamped. A
+workshop comparing this month's emailed report against last month's will see
+the totals move, and the new ones are the ones that match the label.
+
 ### 2.13 A quarterly report now arrives every three months
 
 **This changes when scheduled reports are sent.**

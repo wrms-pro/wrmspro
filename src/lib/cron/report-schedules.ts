@@ -21,6 +21,7 @@ import {
 import { logger } from "@/lib/logger";
 import { withJobLease } from "./job-lease";
 import { nextRunAfter } from "@/lib/recurrence";
+import { addMonths } from "@/lib/recurrence";
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: "report-schedules" });
@@ -29,46 +30,55 @@ const log = logger.child({ job: "report-schedules" });
 // --------------- date helpers ---------------
 
 
-function getDateRange(dateRange: string): { start: Date; end: Date } {
+/**
+ * The period a scheduled report covers.
+ *
+ * The `*d` ranges count days and the `*m` ranges count months. That sounds
+ * obvious; `last30d` used to be `setMonth(getMonth() - 1)`, which is a month
+ * rather than thirty days and overflows besides. Across the month-ends of one
+ * year it produced windows of 29, 31 and 32 days and never 30 -- so a report
+ * labelled "last 30 days" could show 32 days of revenue, which somebody reads
+ * as a month's trading.
+ *
+ * Both ends are inclusive, so a 30-day window starts 29 days before the end.
+ */
+const RANGE_DAYS: Record<string, number> = {
+  last1d: 1,
+  last7d: 7,
+  last14d: 14,
+  last30d: 30,
+  last60d: 60,
+  last90d: 90,
+};
+
+const RANGE_MONTHS: Record<string, number> = {
+  last6m: 6,
+  last12m: 12,
+};
+
+/** Exported for the window-length test; nothing else calls it. */
+export function getDateRange(dateRange: string): { start: Date; end: Date } {
   const end = new Date();
   end.setHours(23, 59, 59, 999);
-  const start = new Date(end);
 
-  switch (dateRange) {
-    case "last1d":
-      start.setDate(start.getDate() - 1);
-      break;
-    case "last7d":
-      start.setDate(start.getDate() - 7);
-      break;
-    case "last14d":
-      start.setDate(start.getDate() - 14);
-      break;
-    case "last30d":
-      start.setMonth(start.getMonth() - 1);
-      break;
-    case "last60d":
-      start.setMonth(start.getMonth() - 2);
-      break;
-    case "last90d":
-      start.setMonth(start.getMonth() - 3);
-      break;
-    case "last6m":
-      start.setMonth(start.getMonth() - 6);
-      break;
-    case "last12m":
-      start.setFullYear(start.getFullYear() - 1);
-      break;
-    case "ytd":
-      start.setMonth(0, 1);
-      break;
-    case "allTime":
-      start.setFullYear(2000, 0, 1);
-      break;
-    default:
-      start.setMonth(start.getMonth() - 1);
-      break;
+  let start = new Date(end);
+  const days = RANGE_DAYS[dateRange];
+  const months = RANGE_MONTHS[dateRange];
+
+  if (days !== undefined) {
+    // Inclusive of both ends: a 30-day window starts 29 days back.
+    start.setDate(start.getDate() - (days - 1));
+  } else if (months !== undefined) {
+    start = addMonths(start, -months);
+  } else if (dateRange === "ytd") {
+    start.setMonth(0, 1);
+  } else if (dateRange === "allTime") {
+    start.setFullYear(2000, 0, 1);
+  } else {
+    // Unchanged default: the previous month.
+    start = addMonths(start, -1);
   }
+
   start.setHours(0, 0, 0, 0);
   return { start, end };
 }

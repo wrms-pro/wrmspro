@@ -185,9 +185,18 @@ export function validateSql(sql: string): { valid: boolean; error?: string } {
  * 2. Temporary views shadow every allowed table name, pre-filtered by orgId
  * 3. Child tables (service_records, payments, etc.) are scoped via JOIN
  *    to their org-scoped parent — no direct organizationId needed
- * 4. The orgId is passed as a parameterized value, not string-interpolated
- * 5. search_path is set to pg_temp first, so unqualified table names
- *    always resolve to our temporary views, never the real tables
+ * 4. The orgId is interpolated into the view definitions, and is safe only
+ *    because it is checked against /^[a-zA-Z0-9_-]+$/ first. This comment used
+ *    to claim the opposite -- that the value was parameterized -- which is not
+ *    what the code does and is the more dangerous way to be wrong: a
+ *    maintainer relaxing that regex on the strength of it would open SQL
+ *    injection straight into a CREATE VIEW. A parameter is not accepted here;
+ *    Postgres does not allow one in a view definition, which is why the
+ *    interpolation exists.
+ * 5. search_path is set to pg_temp first, so *unqualified* table names resolve
+ *    to our temporary views. Qualified ones do not, which is why the validator
+ *    refuses them -- see `validateSql`. The allowlist is what stops the quoted
+ *    spelling, `"public".customers`; the schema check alone does not catch it.
  */
 async function executeOrgScopedQuery(sql: string, orgId: string): Promise<unknown[]> {
   // Validate orgId is a safe CUID (alphanumeric only) — defense-in-depth

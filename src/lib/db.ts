@@ -1,11 +1,13 @@
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
+import { logger } from "@/lib/logger";
+
+const log = logger.child({ component: "db" });
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
-
-import { Pool } from "pg";
 
 function createPrismaClient() {
   const pool = new Pool({
@@ -16,10 +18,13 @@ function createPrismaClient() {
     keepAlive: true,                  // keep connections alive
     keepAliveInitialDelayMillis: 10000,
   });
-  // Log pool errors so they surface in dev logs instead of silently crashing
-  pool.on('error', (err) => {
-    console.error('[pg-pool] idle client error', err)
-  })
+  // An idle client fails on the pool, not on a query, so nothing awaits it.
+  // Without a listener Node treats that as an unhandled 'error' event and
+  // exits the process. Logged through the structured logger so a connection
+  // outage is searchable by component alongside every other server line.
+  pool.on("error", (err) => {
+    log.error("Idle database client errored", { err });
+  });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({
     adapter,

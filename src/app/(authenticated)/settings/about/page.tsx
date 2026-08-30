@@ -8,7 +8,7 @@ export default async function AboutSettingsPage() {
   const t = await getTranslations('settings')
   const version = process.env.APP_VERSION || 'development'
   const releaseNotesUrl =
-    process.env.RELEASE_NOTES_URL || 'https://github.com/WRMS Pro/WRMS Pro/releases'
+    process.env.RELEASE_NOTES_URL || 'https://wrms-pro.com/releases'
 
   const links = [
     { label: t('about.website'), href: 'https://wrms-pro.com/' },

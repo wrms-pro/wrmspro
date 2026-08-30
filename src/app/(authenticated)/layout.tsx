@@ -136,7 +136,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               currentVersion={process.env.APP_VERSION || 'development'}
               lastSeenVersion={data.lastSeenVersion}
               releaseNotesUrl={
-                process.env.RELEASE_NOTES_URL || 'https://github.com/WRMS Pro/WRMS Pro/releases'
+                process.env.RELEASE_NOTES_URL || 'https://wrms-pro.com/releases'
               }
             />
           )}

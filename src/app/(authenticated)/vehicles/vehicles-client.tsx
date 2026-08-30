@@ -98,7 +98,7 @@ interface PaginatedData {
   archivedCount: number
 }
 
-const VIEW_COOKIE = 'WRMS Pro-vehicles-view'
+const VIEW_COOKIE = 'wrms-vehicles-view'
 
 export function VehiclesClient({
   data,

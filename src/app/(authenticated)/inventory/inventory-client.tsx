@@ -6,7 +6,7 @@ import { interactiveRow } from '@/lib/interactive-row'
 import { useDebouncedSearch } from '@/hooks/use-debounced-search'
 import { isLow as isLowStock } from '@/features/inventory/Lib/lowStockAlerts'
 
-import { useState, useCallback, useTransition, useEffect } from 'react'
+import { useState, useCallback, useTransition, useEffect, useRef } from 'react'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
 import { BarcodeScanActionDialog } from '@/features/inventory/Components/BarcodeScanActionDialog'
 import { useHardwareScanner } from '@/hooks/use-hardware-scanner'
@@ -88,6 +88,7 @@ import {
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { toast } from 'sonner'
 import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 
 interface InventoryPart {
   id: string
@@ -176,6 +177,8 @@ export function InventoryClient({
   const [galleryImages, setGalleryImages] = useState<string[]>([])
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null)
   useCloseOnEscape(galleryIndex !== null, () => setGalleryIndex(null))
+  const lightbox = useRef<HTMLDivElement>(null)
+  useFocusTrap(galleryIndex !== null, lightbox)
   const [scannedPart, setScannedPart] = useState<{
     id: string
     name: string
@@ -982,6 +985,7 @@ export function InventoryClient({
 
       {galleryIndex !== null && galleryImages.length > 0 && (
         <div
+          ref={lightbox}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
           onClick={() => setGalleryIndex(null)}
         >

@@ -119,5 +119,9 @@ which enforces what *is* closed. In short:
   component spreads `{...props}` so a caller can supply one, and no caller
   does. Naming them inside the component would mean shipping an untranslated
   English word to eleven other locales.
-- **The five hand-rolled lightboxes close on Escape but do not trap focus.**
-  Tab moves to the page behind them.
+- **The five hand-rolled lightboxes are not announced as dialogs.** They now
+  close on Escape and keep focus inside themselves, but none carries
+  `role="dialog"` or `aria-modal`, so a screen reader's virtual cursor can
+  still browse the page behind the overlay. Adding the role without an
+  accessible name is its own violation, and naming them needs strings in twelve
+  locales — so it is one change, not two, and it has not been made.

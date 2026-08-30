@@ -2,7 +2,7 @@
 
 import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav'
 import { interactiveRow } from '@/lib/interactive-row'
-import { useState, useTransition, useCallback } from 'react'
+import { useState, useTransition, useCallback, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
@@ -100,6 +100,7 @@ import {
 import { useTranslations } from 'next-intl'
 import { useServiceType } from '@/components/service-type-context'
 import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 
 interface CustomerOption {
   id: string
@@ -378,6 +379,8 @@ export function VehicleDetailClient({
   // The lightbox below has no close control at all, so without this there
   // is no way out of it without a mouse.
   useCloseOnEscape(showImage, () => setShowImage(false))
+  const lightbox = useRef<HTMLDivElement>(null)
+  useFocusTrap(showImage, lightbox)
   const [selectedNote, setSelectedNote] = useState<PaginatedNotes['records'][number] | null>(null)
   const [showArchiveDialog, setShowArchiveDialog] = useState(false)
   const [showNewQuoteDialog, setShowNewQuoteDialog] = useState(false)
@@ -1766,6 +1769,7 @@ export function VehicleDetailClient({
       {/* Image lightbox */}
       {showImage && vehicle.imageUrl && (
         <div
+          ref={lightbox}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           onClick={() => setShowImage(false)}
         >

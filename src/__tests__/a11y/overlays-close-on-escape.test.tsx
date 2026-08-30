@@ -83,17 +83,36 @@ describe('the hand-rolled lightboxes', () => {
     ['app/(public)/share/invoice/[orgId]/[token]/invoice-view.tsx', 'shared invoice image'],
   ] as const
 
-  it.each(OVERLAYS)('%s (%s) can be dismissed from the keyboard', (file) => {
+  const sourceOf = (file: string) => {
     const { readFileSync } = require('node:fs') as typeof import('node:fs')
     const { join } = require('node:path') as typeof import('node:path')
-    const source = readFileSync(join(process.cwd(), 'src', file), 'utf8')
+    return readFileSync(join(process.cwd(), 'src', file), 'utf8')
+  }
 
+  it.each(OVERLAYS)('%s (%s) can be dismissed from the keyboard', (file) => {
     // The call, not the name: `import { useCloseOnEscape }` left behind by a
     // deleted call satisfied the first version of this, so removing the
     // handler passed.
     expect(
-      /useCloseOnEscape\(|['"]Escape['"]/.test(source),
+      /useCloseOnEscape\(|['"]Escape['"]/.test(sourceOf(file)),
       `${file} renders a fixed overlay with no way out of it from the keyboard`
+    ).toBe(true)
+  })
+
+  it.each(OVERLAYS)('%s (%s) keeps focus inside itself', (file) => {
+    const source = sourceOf(file)
+
+    // Both halves. Calling the hook without attaching the ref reads as done
+    // and does nothing -- the container is null, so it returns immediately.
+    // That is exactly what happened to the shared invoice carousel when these
+    // were wired up, and only a typecheck error on an unrelated line caught it.
+    expect(
+      /useFocusTrap\(/.test(source),
+      `${file} does not trap focus, so Tab leaves for the page underneath`
+    ).toBe(true)
+    expect(
+      /ref=\{lightbox\}/.test(source),
+      `${file} calls useFocusTrap but never attaches the ref, so it does nothing`
     ).toBe(true)
   })
 })

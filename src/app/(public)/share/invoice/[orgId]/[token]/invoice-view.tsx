@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 import {
   Camera,
   ChevronLeft,
@@ -395,6 +396,9 @@ export function InvoiceView({
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [carouselIndex, prevImage, nextImage])
+
+  const lightbox = useRef<HTMLDivElement>(null)
+  useFocusTrap(carouselIndex !== null, lightbox)
 
   // Touch swipe for carousel
   const touchStartX = useRef<number | null>(null)
@@ -1808,6 +1812,7 @@ export function InvoiceView({
       {/* Image Carousel Modal */}
       {carouselIndex !== null && imageAttachments[carouselIndex] && (
         <div
+          ref={lightbox}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}

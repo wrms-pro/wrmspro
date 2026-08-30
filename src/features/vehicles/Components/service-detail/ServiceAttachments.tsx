@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,6 +19,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { formatFileSize } from './types'
 import type { Attachment } from './types'
 import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 
 function getFileIcon(type: string) {
   if (type === 'application/pdf') return <FileText className="h-5 w-5 text-red-500" />
@@ -110,6 +111,8 @@ export function ServiceAttachments({
   const videos = attachments.filter((a) => a.category === 'video')
   const [activeVideo, setActiveVideo] = useState<Attachment | null>(null)
   useCloseOnEscape(activeVideo !== null, () => setActiveVideo(null))
+  const lightbox = useRef<HTMLDivElement>(null)
+  useFocusTrap(activeVideo !== null, lightbox)
 
   return (
     <TooltipProvider>
@@ -288,6 +291,7 @@ export function ServiceAttachments({
         {/* Fullscreen video player */}
         {activeVideo && (
           <div
+            ref={lightbox}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
             onClick={() => setActiveVideo(null)}
           >

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, X as XIcon } from 'lucide-react'
 import type { Attachment } from './types'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 
 interface ImageCarouselProps {
   images: Attachment[]
@@ -18,6 +19,10 @@ export function ImageCarousel({
   onChangeIndex,
 }: ImageCarouselProps) {
   const touchStartX = useRef<number | null>(null)
+  // The parent mounts this only while the carousel is open, so the trap
+  // is active for as long as the component exists.
+  const lightbox = useRef<HTMLDivElement>(null)
+  useFocusTrap(true, lightbox)
 
   const prev = () => {
     if (currentIndex !== null && currentIndex > 0) onChangeIndex(currentIndex - 1)
@@ -43,6 +48,7 @@ export function ImageCarousel({
 
   return (
     <div
+      ref={lightbox}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
       onClick={onClose}
       onTouchStart={(e) => {

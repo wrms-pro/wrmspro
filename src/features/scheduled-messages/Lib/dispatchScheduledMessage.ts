@@ -5,6 +5,7 @@ import { sendOrgSms, getOrgSmsPhoneNumber, normalizeOrgPhone } from '@/lib/sms'
 import { sendTelegramMessage } from '@/lib/telegram'
 import { sendOrgWhatsapp } from '@/lib/whatsapp'
 import type { MessageFrequency } from '../Schema/scheduledMessageSchema'
+import { nextRunAfter, repeats } from '@/lib/recurrence'
 
 /** Everything a send needs, whether it comes from the cron or a manual push. */
 export type DispatchableMessage = {
@@ -183,26 +184,12 @@ export function nextSendAt(
   frequency: MessageFrequency | string,
   endDate: Date | null
 ): Date | null {
-  const next = new Date(current)
-  switch (frequency) {
-    case 'daily':
-      next.setDate(next.getDate() + 1)
-      break
-    case 'weekly':
-      next.setDate(next.getDate() + 7)
-      break
-    case 'biweekly':
-      next.setDate(next.getDate() + 14)
-      break
-    case 'monthly':
-      next.setMonth(next.getMonth() + 1)
-      break
-    case 'yearly':
-      next.setFullYear(next.getFullYear() + 1)
-      break
-    default:
-      return null // "once"
-  }
+  // Was its own switch, with the same setMonth overflow as the other four:
+  // a monthly message scheduled on the 31st skipped a month and then moved
+  // permanently. "once" and anything unrecognised still stop the series.
+  if (!repeats(frequency)) return null
+  const next = nextRunAfter(current, frequency)
+
   if (endDate && next > endDate) return null
   return next
 }

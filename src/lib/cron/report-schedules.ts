@@ -20,6 +20,7 @@ import {
 } from "@/features/reports/Lib/reportQueries";
 import { logger } from "@/lib/logger";
 import { withJobLease } from "./job-lease";
+import { nextRunAfter } from "@/lib/recurrence";
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: "report-schedules" });
@@ -27,37 +28,6 @@ const log = logger.child({ job: "report-schedules" });
 /** Sum monetary amounts exactly. See the note in reports/Actions/reportActions.ts. */
 // --------------- date helpers ---------------
 
-function calculateNextRunDate(current: Date, frequency: string): Date {
-  const next = new Date(current);
-  switch (frequency) {
-    case "daily":
-      next.setDate(next.getDate() + 1);
-      break;
-    case "weekly":
-      next.setDate(next.getDate() + 7);
-      break;
-    case "biweekly":
-      next.setDate(next.getDate() + 14);
-      break;
-    case "monthly":
-      next.setMonth(next.getMonth() + 1);
-      break;
-    case "bimonthly":
-      next.setMonth(next.getMonth() + 2);
-      break;
-    case "quarterly":
-      next.setMonth(next.getMonth() + 4);
-      break;
-    case "semiannually":
-      next.setMonth(next.getMonth() + 6);
-      break;
-    case "yearly":
-      next.setFullYear(next.getFullYear() + 1);
-      break;
-  }
-  next.setHours(8, 0, 0, 0);
-  return next;
-}
 
 function getDateRange(dateRange: string): { start: Date; end: Date } {
   const end = new Date();
@@ -223,7 +193,7 @@ export async function processOneSchedule(schedule: {
   }
 
   // Update schedule
-  const nextRunDate = calculateNextRunDate(now, schedule.frequency);
+  const nextRunDate = nextRunAfter(now, schedule.frequency);
   const shouldDeactivate = schedule.endDate && nextRunDate > schedule.endDate;
 
   await db.reportSchedule.update({

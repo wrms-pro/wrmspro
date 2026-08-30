@@ -347,6 +347,45 @@ Each operation now logs its record and quote counts before opening the
 transaction, so a timeout leaves evidence of how much was attempted rather than
 a bare Prisma error.
 
+### 2.13 A quarterly report now arrives every three months
+
+**This changes when scheduled reports are sent.**
+
+`calculateNextRunDate` existed five times. Both report-schedule copies advanced
+**four** months for `quarterly` while both recurring-invoice copies advanced
+three, so a workshop that asked for a quarterly report received one every four
+months -- three a year rather than four. It is now three months everywhere.
+
+Any existing quarterly schedule keeps its stored `nextRunDate`; the interval
+changes from the following send onward. Nobody needs to do anything, but a
+workshop that had learned to expect the report in a particular month will see
+it move.
+
+The same five copies advanced months with `setMonth(getMonth() + n)`, which
+overflows: asking for 31 February rolls into March. A **monthly recurring
+invoice starting on the 29th, 30th or 31st therefore skipped a month** -- eleven
+invoices in its first year instead of twelve -- and its date then moved
+permanently to the 1st, 2nd or 3rd. Months are now clamped to the last day the
+target month has, so 31 January becomes 28 February and 31 March becomes 30
+April.
+
+**Worth checking after deploy:** any monthly recurring invoice created on the
+29th to 31st has a `nextRunDate` that has already drifted. The drift is in the
+stored date, not the code, so it will not correct itself. Look for schedules
+whose day-of-month is not the one the workshop intended:
+
+```sql
+SELECT id, title, frequency, "nextRunDate", "runCount"
+FROM recurring_invoices
+WHERE "isActive" AND frequency IN ('monthly', 'quarterly')
+ORDER BY "runCount" DESC;
+```
+
+One limitation remains, recorded rather than guessed at: once clamped the day
+sticks, so 31 January becomes 28 February and then 28 March. Returning to the
+31st needs the original day-of-month stored on the schedule, which neither
+model has.
+
 ### 2.13 Invoices now print bank details that were being dropped
 
 **This changes what customers receive.** Read it before deploying group 1.

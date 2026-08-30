@@ -6,43 +6,12 @@ import { withAuth } from "@/lib/with-auth";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 import { demoGuard } from "@/lib/demo";
+import { nextRunAfter } from "@/lib/recurrence";
 import {
   createReportScheduleSchema,
   updateReportScheduleSchema,
 } from "../Schema/reportScheduleSchema";
 
-function calculateNextRunDate(from: Date, frequency: string): Date {
-  const next = new Date(from);
-  switch (frequency) {
-    case "daily":
-      next.setDate(next.getDate() + 1);
-      break;
-    case "weekly":
-      next.setDate(next.getDate() + 7);
-      break;
-    case "biweekly":
-      next.setDate(next.getDate() + 14);
-      break;
-    case "monthly":
-      next.setMonth(next.getMonth() + 1);
-      break;
-    case "bimonthly":
-      next.setMonth(next.getMonth() + 2);
-      break;
-    case "quarterly":
-      next.setMonth(next.getMonth() + 4);
-      break;
-    case "semiannually":
-      next.setMonth(next.getMonth() + 6);
-      break;
-    case "yearly":
-      next.setFullYear(next.getFullYear() + 1);
-      break;
-  }
-  // Set to 8:00 AM
-  next.setHours(8, 0, 0, 0);
-  return next;
-}
 
 export async function getReportSchedules() {
   return withAuth(
@@ -116,7 +85,7 @@ export async function createReportSchedule(input: unknown) {
     async ({ organizationId, userId }) => {
       const data = createReportScheduleSchema.parse(input);
       await assertRecipientsAreMembers(organizationId, data.recipients);
-      const nextRunDate = calculateNextRunDate(new Date(), data.frequency);
+      const nextRunDate = nextRunAfter(new Date(), data.frequency);
 
       const schedule = await db.reportSchedule.create({
         data: {
@@ -159,7 +128,7 @@ export async function updateReportSchedule(input: unknown) {
 
       const frequencyChanged = data.frequency !== existing.frequency;
       const nextRunDate = frequencyChanged
-        ? calculateNextRunDate(new Date(), data.frequency)
+        ? nextRunAfter(new Date(), data.frequency)
         : existing.nextRunDate;
 
       const schedule = await db.reportSchedule.update({
@@ -255,7 +224,7 @@ export async function toggleReportSchedule(id: string) {
 
       const isActive = !existing.isActive;
       const nextRunDate = isActive
-        ? calculateNextRunDate(new Date(), existing.frequency)
+        ? nextRunAfter(new Date(), existing.frequency)
         : existing.nextRunDate;
 
       const schedule = await db.reportSchedule.update({

@@ -6,31 +6,11 @@ import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
 import { issueInvoiceNumber } from '@/lib/document-numbers'
+import { nextRunAfter } from '@/lib/recurrence'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'recurring-invoices' })
 
-function calculateNextRunDate(current: Date, frequency: string): Date {
-  const next = new Date(current)
-  switch (frequency) {
-    case 'weekly':
-      next.setDate(next.getDate() + 7)
-      break
-    case 'biweekly':
-      next.setDate(next.getDate() + 14)
-      break
-    case 'monthly':
-      next.setMonth(next.getMonth() + 1)
-      break
-    case 'quarterly':
-      next.setMonth(next.getMonth() + 3)
-      break
-    case 'yearly':
-      next.setFullYear(next.getFullYear() + 1)
-      break
-  }
-  return next
-}
 
 
 /** Generates invoices from recurring templates every hour */
@@ -109,7 +89,7 @@ export function processRecurringInvoices() {
                 },
               })
 
-              const nextRunDate = calculateNextRunDate(ri.nextRunDate, ri.frequency)
+              const nextRunDate = nextRunAfter(ri.nextRunDate, ri.frequency)
               const shouldDeactivate = ri.endDate && nextRunDate > ri.endDate
 
               await tx.recurringInvoice.update({

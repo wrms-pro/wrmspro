@@ -15,6 +15,7 @@ import { calculateStoredTotalsExact } from "@/lib/tax";
 import { Money } from "@/lib/money";
 import { lineTotal } from "@/features/inventory/Lib/partPricing";
 import { issueInvoiceNumber } from "@/lib/document-numbers";
+import { nextRunAfter } from "@/lib/recurrence";
 
 export async function getRecurringInvoices() {
   return withAuth(async ({ organizationId }) => {
@@ -223,27 +224,6 @@ export async function toggleRecurringInvoice(id: string) {
   }, { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.BILLING }] });
 }
 
-function calculateNextRunDate(current: Date, frequency: string): Date {
-  const next = new Date(current);
-  switch (frequency) {
-    case "weekly":
-      next.setDate(next.getDate() + 7);
-      break;
-    case "biweekly":
-      next.setDate(next.getDate() + 14);
-      break;
-    case "monthly":
-      next.setMonth(next.getMonth() + 1);
-      break;
-    case "quarterly":
-      next.setMonth(next.getMonth() + 3);
-      break;
-    case "yearly":
-      next.setFullYear(next.getFullYear() + 1);
-      break;
-  }
-  return next;
-}
 
 
 export async function processRecurringInvoices() {
@@ -327,7 +307,7 @@ export async function processRecurringInvoices() {
         });
 
         // Update recurring invoice
-        const nextRunDate = calculateNextRunDate(ri.nextRunDate, ri.frequency);
+        const nextRunDate = nextRunAfter(ri.nextRunDate, ri.frequency);
         const shouldDeactivate = ri.endDate && nextRunDate > ri.endDate;
 
         await tx.recurringInvoice.update({

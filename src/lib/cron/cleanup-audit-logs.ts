@@ -9,9 +9,18 @@ const log = logger.child({ job: 'cleanup-audit-logs' })
 /**
  * Audit log retention cleanup — runs daily at 03:00 UTC.
  *
- * ISO 27001/27002 (A.8.15) requires a defined retention policy for audit logs.
- * Default retention: 365 days (1 year). Override with AUDIT_LOG_RETENTION_DAYS env var.
- * ISO recommends minimum 1 year; many organizations retain for 2-3 years.
+ * Default retention: 365 days. Override with AUDIT_LOG_RETENTION_DAYS.
+ *
+ * The year comes from ISO 27002 A.8.15, which asks for a defined retention
+ * period for logs and suggests at least one; many organisations keep two or
+ * three. That is where the number is from and nothing more. **Having this job
+ * is not conformance with anything.** A certification is an audited process
+ * covering scope, risk assessment, a statement of applicability and dozens of
+ * other controls, and this repository has none of that.
+ *
+ * Said plainly because a file citing a control number reads as a claim, and
+ * this one had been noted as the only such reference in the codebase. Do not
+ * repeat it in anything customer-facing.
  */
 export function cleanupAuditLogs() {
   const job = new CronJob('0 3 * * *', async () => {

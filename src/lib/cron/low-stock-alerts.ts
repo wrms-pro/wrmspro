@@ -179,13 +179,20 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
   // The COALESCE mirrors effectiveThreshold(): the part's own reorder point
   // wins, else the org-wide default.
   const threshold = settings.defaultThreshold
-  const candidates = await db.$queryRaw<
+  // `quantity` and `minQuantity` are declared `unknown`, not `number`, because
+  // that is the truth: a raw query is typed from the generic the author wrote,
+  // never from the column. Once the money migration converts these to numeric,
+  // pg returns a Decimal object here while the generic would still claim
+  // `number` -- and `Decimal <= Decimal` compares `valueOf()`, which is a
+  // string. "5" <= "10" is false, so a part with 5 left and a reorder point of
+  // 10 would silently stop being reported low. Converted at the boundary below.
+  const rows = await db.$queryRaw<
     {
       id: string
       name: string
       partNumber: string | null
-      quantity: number
-      minQuantity: number
+      quantity: unknown
+      minQuantity: unknown
       unit: string | null
       lowStockAlertedAt: Date | null
     }[]
@@ -202,6 +209,15 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
         OR "lowStockAlertedAt" IS NOT NULL
       )
   `
+
+  // Number() is correct for both shapes: it is the identity on the number a
+  // `double precision` column yields today, and reads the value out of the
+  // Decimal a `numeric` column will yield after the migration.
+  const candidates = rows.map((row) => ({
+    ...row,
+    quantity: Number(row.quantity),
+    minQuantity: Number(row.minQuantity),
+  }))
 
   const { newlyLow, toRearm } = decideLowStockAlerts(candidates, settings.defaultThreshold)
 

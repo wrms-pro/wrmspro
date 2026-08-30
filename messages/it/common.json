@@ -79,7 +79,8 @@
     "iosInstallHint": "Tocca Condividi > Aggiungi a Home",
     "installDescription": "Aggiungila alla schermata Home per un accesso rapido",
     "enterFullscreen": "Schermo intero",
-    "exitFullscreen": "Esci da schermo intero"
+    "exitFullscreen": "Esci da schermo intero",
+    "selectAll": "Seleziona tutto"
   },
   "broadcast": {
     "dismiss": "Chiudi",

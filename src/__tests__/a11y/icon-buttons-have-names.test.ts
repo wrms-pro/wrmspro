@@ -22,6 +22,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { readOpeningTag } from '../helpers/jsx-tags'
 
 const SRC = join(process.cwd(), 'src')
 
@@ -40,23 +41,16 @@ const ONLY_AN_ELEMENT = /^\s*<(\w+)\b[^>]*\/>\s*$/
 /** Buttons whose name comes from somewhere this cannot see. */
 const KNOWN_UNNAMED: Record<string, string> = {}
 
-/** Index just past the `>` that closes a JSX opening tag, or -1. */
+/**
+ * Index just past the `>` that closes a JSX opening tag, or -1 when the tag
+ * closes itself and so has no body to inspect.
+ *
+ * The walk lives in `helpers/jsx-tags` because the checkbox gate needs the
+ * same one, and both had written their own.
+ */
 function endOfOpeningTag(source: string, from: number): number {
-  let depth = 0
-  let quote: string | null = null
-  for (let i = from; i < source.length; i++) {
-    const c = source[i]
-    if (quote) {
-      if (c === quote) quote = null
-      continue
-    }
-    if (c === '"' || c === "'" || c === '`') quote = c
-    else if (c === '{') depth++
-    else if (c === '}') depth--
-    else if (c === '>' && depth === 0) return i + 1
-    else if (c === '/' && source[i + 1] === '>' && depth === 0) return -1 // self-closing
-  }
-  return -1
+  const tag = readOpeningTag(source, from)
+  return tag.selfClosing ? -1 : tag.end
 }
 
 function iconOnlyButtons(source: string): { icon: string; open: string; index: number }[] {

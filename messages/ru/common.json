@@ -79,7 +79,8 @@
     "iosInstallHint": "Нажмите «Поделиться» > «На экран «Домой»»",
     "installDescription": "Добавьте на главный экран для быстрого доступа",
     "enterFullscreen": "Полный экран",
-    "exitFullscreen": "Выйти из полного экрана"
+    "exitFullscreen": "Выйти из полного экрана",
+    "selectAll": "Выбрать все"
   },
   "broadcast": {
     "dismiss": "Закрыть",

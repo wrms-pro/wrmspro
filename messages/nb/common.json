@@ -79,7 +79,8 @@
     "iosInstallHint": "Trykk Del > Legg til på Hjem-skjerm",
     "installDescription": "Legg den til på hjem-skjermen for rask tilgang",
     "enterFullscreen": "Fullskjerm",
-    "exitFullscreen": "Avslutt fullskjerm"
+    "exitFullscreen": "Avslutt fullskjerm",
+    "selectAll": "Velg alle"
   },
   "broadcast": {
     "dismiss": "Lukk",

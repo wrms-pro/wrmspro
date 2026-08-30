@@ -361,6 +361,7 @@ export function CustomersClient({
             <TableRow>
               <TableHead className="w-[40px]">
                 <Checkbox
+                  aria-label={tc("shared.selectAll")}
                   checked={
                     data.customers.length > 0 && selected.size === data.customers.length
                       ? true

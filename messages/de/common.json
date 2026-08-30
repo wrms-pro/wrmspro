@@ -79,7 +79,8 @@
     "iosInstallHint": "Auf Teilen > Zum Home-Bildschirm tippen",
     "installDescription": "Zum Home-Bildschirm hinzufügen für schnellen Zugriff",
     "enterFullscreen": "Vollbild",
-    "exitFullscreen": "Vollbild beenden"
+    "exitFullscreen": "Vollbild beenden",
+    "selectAll": "Alle auswählen"
   },
   "broadcast": {
     "dismiss": "Schließen",

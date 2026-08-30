@@ -175,11 +175,15 @@ export function CustomFieldsForm({
 
               {field.fieldType === "checkbox" && (
                 <div className="flex items-center gap-2">
+                  {/* The label was a sibling with no htmlFor, so it named
+                      nothing: the box announced as an unlabelled checkbox and
+                      clicking the text did not toggle it. */}
                   <Checkbox
+                    id={`custom-field-${field.id}`}
                     checked={val === "true"}
                     onCheckedChange={(checked) => updateValue(field.id, String(checked))}
                   />
-                  <Label>{field.label}</Label>
+                  <Label htmlFor={`custom-field-${field.id}`}>{field.label}</Label>
                 </div>
               )}
 

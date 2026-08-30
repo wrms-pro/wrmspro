@@ -79,7 +79,8 @@
     "iosInstallHint": "Toque Compartir > Añadir a inicio",
     "installDescription": "Añádela a tu pantalla de inicio para acceder rápido",
     "enterFullscreen": "Pantalla completa",
-    "exitFullscreen": "Salir de pantalla completa"
+    "exitFullscreen": "Salir de pantalla completa",
+    "selectAll": "Seleccionar todo"
   },
   "broadcast": {
     "dismiss": "Cerrar",

@@ -79,7 +79,8 @@
     "iosInstallHint": "Toque em Compartilhar > Adicionar à Tela de Início",
     "installDescription": "Adicione à tela de início para acesso rápido",
     "enterFullscreen": "Tela cheia",
-    "exitFullscreen": "Sair da tela cheia"
+    "exitFullscreen": "Sair da tela cheia",
+    "selectAll": "Selecionar todos"
   },
   "broadcast": {
     "dismiss": "Fechar",

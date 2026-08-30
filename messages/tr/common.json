@@ -79,7 +79,8 @@
     "iosInstallHint": "Paylaş > Ana Ekrana Ekle'ye dokunun",
     "installDescription": "Hızlı erişim için ana ekranınıza ekleyin",
     "enterFullscreen": "Tam ekran",
-    "exitFullscreen": "Tam ekrandan çık"
+    "exitFullscreen": "Tam ekrandan çık",
+    "selectAll": "Tümünü seç"
   },
   "broadcast": {
     "dismiss": "Kapat",

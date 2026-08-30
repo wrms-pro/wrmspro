@@ -79,7 +79,8 @@
     "iosInstallHint": "Palieskite Bendrinti > Įtraukti į pradžios ekraną",
     "installDescription": "Įtraukite į pradžios ekraną, kad pasiektumėte greičiau",
     "enterFullscreen": "Visas ekranas",
-    "exitFullscreen": "Išjungti visą ekraną"
+    "exitFullscreen": "Išjungti visą ekraną",
+    "selectAll": "Pasirinkti visus"
   },
   "broadcast": {
     "dismiss": "Uždaryti",

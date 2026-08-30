@@ -79,7 +79,8 @@
     "iosInstallHint": "Tik op Deel > Zet op beginscherm",
     "installDescription": "Zet de app op je beginscherm voor snelle toegang",
     "enterFullscreen": "Volledig scherm",
-    "exitFullscreen": "Volledig scherm afsluiten"
+    "exitFullscreen": "Volledig scherm afsluiten",
+    "selectAll": "Alles selecteren"
   },
   "broadcast": {
     "dismiss": "Sluiten",

@@ -82,6 +82,7 @@ export function FindingsTable({
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
   const t = useTranslations('vehicles.findings')
+  const tCommon = useTranslations('common')
   const [selected, setSelected] = useState<Set<string>>(new Set())
 
   const toggleSelect = (id: string) => {
@@ -248,6 +249,7 @@ export function FindingsTable({
                 {records.length > 0 && (
                   <Checkbox
                     checked={selected.size === records.length && records.length > 0}
+                    aria-label={tCommon('shared.selectAll')}
                     onCheckedChange={toggleAll}
                   />
                 )}

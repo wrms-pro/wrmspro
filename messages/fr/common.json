@@ -79,7 +79,8 @@
     "iosInstallHint": "Touchez Partager > Sur l'écran d'accueil",
     "installDescription": "Ajoutez-la à votre écran d'accueil pour un accès rapide",
     "enterFullscreen": "Plein écran",
-    "exitFullscreen": "Quitter le plein écran"
+    "exitFullscreen": "Quitter le plein écran",
+    "selectAll": "Tout sélectionner"
   },
   "broadcast": {
     "dismiss": "Fermer",

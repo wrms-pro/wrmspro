@@ -163,6 +163,7 @@ export function InventoryClient({
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const t = useTranslations('inventory')
+  const tCommon = useTranslations('common')
   const [isPending, startTransition] = useTransition()
   const tableNav = useTableKeyboardNav()
   const [showForm, setShowForm] = useState(false)
@@ -594,6 +595,7 @@ export function InventoryClient({
             <TableRow>
               <TableHead className="w-[40px]">
                 <Checkbox
+                  aria-label={tCommon('shared.selectAll')}
                   checked={
                     data.parts.length > 0 && selected.size === data.parts.length
                       ? true

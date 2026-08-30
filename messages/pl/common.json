@@ -79,7 +79,8 @@
     "iosInstallHint": "Dotknij Udostępnij > Do ekranu początkowego",
     "installDescription": "Dodaj do ekranu głównego, aby mieć szybki dostęp",
     "enterFullscreen": "Pełny ekran",
-    "exitFullscreen": "Zamknij pełny ekran"
+    "exitFullscreen": "Zamknij pełny ekran",
+    "selectAll": "Zaznacz wszystko"
   },
   "broadcast": {
     "dismiss": "Zamknij",

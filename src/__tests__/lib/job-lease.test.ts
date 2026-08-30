@@ -91,8 +91,21 @@ describe('withJobLease', () => {
       vi.mocked(db.$queryRaw).mockRejectedValue(new Error('connection refused'))
       const work = vi.fn()
 
-      expect(await withJobLease('nightly', work)).toBe('held-elsewhere')
+      await withJobLease('nightly', work)
+
       expect(work).not.toHaveBeenCalled()
+    })
+
+    it('does not call it held elsewhere', async () => {
+      // This assertion used to read `.toBe('held-elsewhere')`, under a heading
+      // that says the table is unreachable -- the test documented the
+      // conflation it was pinning. Seen for real while running the app with no
+      // database: a single instance logged "Lease held elsewhere" on every
+      // tick, which sends whoever reads it looking for a second instance that
+      // does not exist.
+      vi.mocked(db.$queryRaw).mockRejectedValue(new Error('connection refused'))
+
+      expect(await withJobLease('nightly', vi.fn())).toBe('failed')
     })
   })
 

@@ -50,6 +50,12 @@ export type LeaseOutcome = 'ran' | 'held-elsewhere' | 'failed'
  * unexpired lease. That is the normal path on every instance but one, and it is
  * not an error.
  *
+ * Returns 'failed' when the lease table could not be reached. The tick is
+ * skipped either way -- failing closed is right, see `acquire` -- but the two
+ * are not the same thing and were reported as if they were. A single-instance
+ * deployment with a database outage logged "Lease held elsewhere", which sends
+ * whoever is reading looking for a second instance that does not exist.
+ *
  * `ttlMs` must exceed how long the job can take. If it does not, a second
  * instance may start the job while the first is still working -- the lease has
  * expired, and nothing here can tell a slow holder from a dead one. Choose it
@@ -60,9 +66,15 @@ export async function withJobLease(
   work: () => Promise<void>,
   ttlMs: number = DEFAULT_LEASE_MS
 ): Promise<LeaseOutcome> {
-  if (!(await acquire(name, ttlMs))) {
+  const claim = await acquire(name, ttlMs)
+
+  if (claim === 'held-elsewhere') {
     log.debug('Lease held elsewhere, skipping', { job: name })
     return 'held-elsewhere'
+  }
+  if (claim === 'unreachable') {
+    // `acquire` already logged the cause; saying it twice adds nothing.
+    return 'failed'
   }
 
   try {
@@ -80,13 +92,15 @@ export async function withJobLease(
 }
 
 /**
- * Claim the lease, or report that someone else has it.
+ * Claim the lease, or report why not.
  *
  * One statement, so two instances racing cannot both win: the conflicting
  * upsert is resolved by the row lock Postgres takes on the existing row, and
  * the `WHERE` then sees the other transaction's committed `expiresAt`.
  */
-async function acquire(name: string, ttlMs: number): Promise<boolean> {
+type Claim = 'acquired' | 'held-elsewhere' | 'unreachable'
+
+async function acquire(name: string, ttlMs: number): Promise<Claim> {
   try {
     const rows = await db.$queryRaw<{ holder: string }[]>`
       INSERT INTO "job_leases" ("name", "holder", "expiresAt", "startedAt", "updatedAt")
@@ -105,13 +119,16 @@ async function acquire(name: string, ttlMs: number): Promise<boolean> {
         WHERE "job_leases"."expiresAt" < NOW()
       RETURNING "holder"
     `
-    return rows.length > 0
+    return rows.length > 0 ? 'acquired' : 'held-elsewhere'
   } catch (error) {
     // A lease we cannot take is a job we do not run. Failing closed is right:
     // the alternative is every instance running the job whenever the lease
     // table is unreachable, which is the exact duplication this prevents.
+    //
+    // Distinct from 'held-elsewhere' only in what it is called. Both skip the
+    // tick; one of them is an outage and should not read as routine.
     log.error('Could not acquire lease; skipping this tick', { job: name, err: error })
-    return false
+    return 'unreachable'
   }
 }
 

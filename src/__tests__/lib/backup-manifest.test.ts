@@ -135,29 +135,75 @@ describe('backup manifest', () => {
     expect(missing).toEqual([])
   })
 
-  it('carries every upload folder the app writes to', () => {
-    const written = new Set<string>()
+  /**
+   * Upload folders the app actually uses, found two ways.
+   *
+   * The path-join shape was the only one this looked for, and it sees three of
+   * the seven. The other four -- logos, vehicles, inventory, portal -- are
+   * written by passing a storage key, so a new folder added that way would
+   * never have been noticed missing from the manifest.
+   *
+   * The key shape is anchored on `organizationId` in the same object literal.
+   * Matching a bare `category:` instead pulls in attachment types
+   * (`diagnostic`, `document`, `image`, `video`) and even a sort direction,
+   * none of which are folders.
+   */
+  const usedUploadFolders = (): Set<string> => {
+    const PATH_JOIN = /['"]uploads['"],\s*[^,)]+,\s*['"]([a-z-]+)['"]/g
+    const STORAGE_KEY = /organizationId[^{}]{0,160}?\bcategory:\s*['"]([a-z-]+)['"]/g
+
+    const found = new Set<string>()
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === 'generated' || entry.name === '__tests__') continue
         const full = path.join(dir, entry.name)
-        if (entry.isDirectory()) walk(full)
-        else if (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) {
-          const source = fs.readFileSync(full, 'utf-8')
-          const pattern = /['"]uploads['"],\s*[^,)]+,\s*['"]([a-z-]+)['"]/g
+        if (entry.isDirectory()) {
+          walk(full)
+          continue
+        }
+        if (!entry.name.endsWith('.ts') && !entry.name.endsWith('.tsx')) continue
+
+        const source = fs.readFileSync(full, 'utf-8')
+        for (const pattern of [PATH_JOIN, STORAGE_KEY]) {
+          pattern.lastIndex = 0
           let hit = pattern.exec(source)
           while (hit) {
-            written.add(hit[1])
+            found.add(hit[1])
             hit = pattern.exec(source)
           }
         }
       }
     }
     walk('src')
+    return found
+  }
 
-    const missing = [...written].filter((category) => !UPLOAD_CATEGORIES.includes(category))
+  it('recognises the upload folders at all', () => {
+    // Vacuity guard. Both patterns are shape-matching, so a refactor of how an
+    // upload path is built makes them match nothing -- and a check that finds
+    // no folders reports that every folder is carried.
+    expect(usedUploadFolders().size, 'no upload folders were recognised').toBeGreaterThanOrEqual(5)
+  })
+
+  it('carries every upload folder the app writes to', () => {
+    const missing = [...usedUploadFolders()].filter(
+      (category) => !UPLOAD_CATEGORIES.includes(category)
+    )
     expect(
       missing,
       `The app writes uploads to these folders, but no backup carries them: ${missing.join(', ')}`
+    ).toEqual([])
+  })
+
+  it('does not carry folders the app stopped using', () => {
+    // The other direction. A category left in the manifest after the code
+    // stopped writing it is drift, and it is the half that goes unnoticed
+    // because nothing breaks.
+    const used = usedUploadFolders()
+    const stale = UPLOAD_CATEGORIES.filter((category) => !used.has(category))
+    expect(
+      stale,
+      `The manifest carries folders nothing writes to: ${stale.join(', ')}`
     ).toEqual([])
   })
 })

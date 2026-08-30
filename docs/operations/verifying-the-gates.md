@@ -115,31 +115,65 @@ Every gate should also carry a vacuity guard — an assertion that the sweep
 found something to check. Without one, a renamed directory reports a clean
 sweep.
 
+**That was an aspiration, not a fact.** An audit of all 48 source-reading gates
+found three enumerating a directory with no floor under them:
+
+| Gate | What an empty sweep did |
+|---|---|
+| `lib/backup-manifest` (upload folders) | Reported that every folder is carried, having found none |
+| `features/tire-hotel/messageTemplates` | Generated no cases at all: 42 tests became 6 |
+| `features/team/manage-settings-needs-a-guard` | Nothing — it asserts an exact list, which cannot pass empty |
+
+The third is the useful one to notice: a gate does not need a floor if its
+assertion cannot be satisfied by an empty set. Comparing against an exact list
+is its own guard. Comparing against `[]` is not.
+
+Auditing this is mechanical — find the gates that call `readdirSync`, then for
+each one force the sweep to return nothing and check the file still fails. The
+`messageTemplates` case is the clearest illustration: with no locales it
+dropped from 42 passing tests to 6, and nothing about the run said so.
+
+While fixing the backup one, its detector turned out to be finding three of the
+seven upload folders. It matched only the path-join spelling; `logos`,
+`vehicles`, `inventory` and `portal` are written by passing a storage key
+instead, so a new folder added that way would never have been reported missing.
+It now matches both, anchored on `organizationId` in the same object literal --
+a bare `category:` pulls in attachment types and a sort direction. It also
+checks the other direction now, that the manifest carries nothing the code has
+stopped writing.
+
 ## Accessibility: what is checked, and what is not
 
-Two gates cover a slice of it: `a11y/icon-buttons-have-names` and
-`a11y/overlays-close-on-escape`. Both were verified by mutation.
+Four gates cover a slice of it, all verified by mutation:
+`a11y/icon-buttons-have-names`, `a11y/form-controls-have-names`,
+`a11y/overlays-close-on-escape` and `a11y/focus-stays-in-overlays`.
 
-Left open deliberately, because each needs someone who can see the interface
-rather than a pattern:
+Every checkbox, switch, textarea and input now has an accessible name. Getting
+there meant correcting two of my own numbers, both of which had been recorded
+as findings:
 
-- **Eight unlabelled checkboxes.** Three "select all" headers, which want a
-  `selectAll` key somewhere sensible -- the three that exist live in
-  `settings.data`, `settings.reportSchedule` and `share.quoteRequest`, and
-  borrowing one of those into the customers list would be a translation lying
-  about where it belongs. And five whose visible label is adjacent text rather
-  than a `<label>`: in `data-settings`, `team-settings`, `CustomFieldsForm`,
-  `QuoteRequestDialog` and `VehicleForm`. The six per-row checkboxes are done,
-  labelled with the row's own subject.
-- **Focus is not trapped** in the hand-rolled lightboxes. Tabbing moves behind
-  the overlay. Escape now closes them, which was the blocking problem; a trap
-  is the next step and belongs with a decision about whether those should be
-  Radix dialogs instead.
+- **"Eight unlabelled checkboxes" was four.** The scan behind the eight counted
+  every checkbox wrapped in a `<label>` as unnamed. Rendering one against
+  `dom-accessibility-api` settled it: a wrapping label does name a Radix
+  checkbox, because `<button>` is a labelable element. The rule is usually
+  quoted as applying only to `<input>`, which is where the wrong number came
+  from.
+- **"165 unlabelled form controls" was 14.** All 73 `<Select>` roots take their
+  name from `SelectValue placeholder`, and the switches sit inside `<label>`
+  elements. Worth stating because the crude number is the one that looks
+  alarming in a report.
+
+Left open deliberately, each recorded in `known-limits.md`:
+
+- **71 inputs and 13 textareas are named only by their `placeholder`**, which
+  disappears as soon as anyone types. Replacing it is a visible design change
+  rather than a wiring one.
+- **The datetime picker's hour and minute fields have no name.** The component
+  spreads `{...props}` so a caller can supply one, and none does. Naming them
+  inside would ship an untranslated English word to eleven other locales.
+- **The lightboxes are not announced as dialogs.** They close on Escape and
+  trap focus now, but none carries `role="dialog"`, so a screen reader can
+  still browse behind them. Adding the role without an accessible name is its
+  own violation, so it is one change rather than two.
 - **Contrast, heading order and focus-visible styling** are not checked at all.
   They need a real audit against a rendered page, which Phase 8 schedules.
-
-A first sweep reported 165 unlabelled form controls. That number was wrong:
-all 73 `<Select>` roots take their name from `SelectValue placeholder`, and the
-switches sit inside `<label>` elements. The real figure was 14, of which 6 were
-mechanical. Worth stating because the crude number is the one that looks
-alarming in a report.

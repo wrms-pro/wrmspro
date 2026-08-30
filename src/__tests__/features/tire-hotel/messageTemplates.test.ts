@@ -58,6 +58,13 @@ describe('interpolate', () => {
 })
 
 describe('message templates', () => {
+  it('found the locales', () => {
+    // Vacuity guard: every check below is `it.each(LOCALES)`, so an empty list
+    // generates no cases at all and the file reports clean. The locale set is
+    // read off disk, so moving or renaming `messages/` is enough to empty it.
+    expect(LOCALES.length, 'no locales were found to check').toBeGreaterThanOrEqual(10)
+  })
+
   it.each(LOCALES)('%s defines every reason', (locale) => {
     const { subjects, bodies } = templatesFor(locale)
     for (const reason of TIRE_MESSAGE_REASONS) {

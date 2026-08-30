@@ -20,6 +20,7 @@ import { calculateInvoiceAmounts } from '@/features/invoices/Lib/invoiceAmounts'
 import { formatQuantity } from '@/lib/format-quantity'
 import { sanitizeHtml } from '@/lib/sanitize-html'
 import { useLocale, useTranslations } from 'next-intl'
+import { addDays } from '@/lib/recurrence'
 import {
   isCustomFieldId,
   fromCustomFieldId,
@@ -1583,10 +1584,7 @@ export function InvoiceView({
                         const dueDate = record.invoiceDueDate
                           ? new Date(record.invoiceDueDate)
                           : invoiceSettings.dueDays > 0
-                            ? new Date(
-                                new Date(effectiveInvoiceDate).getTime() +
-                                  invoiceSettings.dueDays * 86400000
-                              )
+                            ? addDays(effectiveInvoiceDate, invoiceSettings.dueDays)
                             : null
                         const netDays = dueDate
                           ? Math.ceil(
@@ -1617,10 +1615,7 @@ export function InvoiceView({
                             {fmtDate(
                               record.invoiceDueDate
                                 ? new Date(record.invoiceDueDate)
-                                : new Date(
-                                    new Date(effectiveInvoiceDate).getTime() +
-                                      invoiceSettings.dueDays * 86400000
-                                  ),
+                                : addDays(effectiveInvoiceDate, invoiceSettings.dueDays),
                               df,
                               tz
                             )}

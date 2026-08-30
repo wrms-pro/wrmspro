@@ -13,6 +13,7 @@ import { WarrantySection } from './Warranty'
 import { CustomFields } from './CustomFields'
 import { Footer, AttachmentsFooter } from './Footer'
 import type { InvoiceLayoutConfig } from '@/features/settings/Schema/invoiceLayoutSchema'
+import { addDays } from '@/lib/recurrence'
 import {
   isCustomFieldId,
   fromCustomFieldId,
@@ -128,7 +129,7 @@ export function InvoicePDF({
     : (invoiceSettings?.dueDays || 0) > 0
       ? formatDateForPdf(
           new Date(
-            new Date(effectiveInvoiceDate).getTime() + (invoiceSettings?.dueDays || 0) * 86400000
+            addDays(effectiveInvoiceDate, invoiceSettings?.dueDays || 0)
           ),
           df,
           tz

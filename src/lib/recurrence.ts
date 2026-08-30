@@ -90,3 +90,17 @@ export function nextRunAfter(from: Date, frequency: string): Date {
 export function repeats(frequency: string): boolean {
   return frequency in DAYS || frequency in MONTHS
 }
+
+/**
+ * Add whole calendar days.
+ *
+ * Not `getTime() + days * 86400000`. A day is not always 86,400,000
+ * milliseconds: where clocks go back in autumn one of them is 25 hours, so
+ * fourteen "days" of milliseconds from midnight land at 23:00 the evening
+ * before, and a due date prints a day early. `setDate` moves calendar days.
+ */
+export function addDays(from: Date | string, days: number): Date {
+  const next = new Date(from)
+  next.setDate(next.getDate() + days)
+  return next
+}

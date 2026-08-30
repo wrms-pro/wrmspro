@@ -5,8 +5,8 @@
  * `setMonth(getMonth() + n)`, which overflows. Two of them also disagreed with
  * the other three about what a quarter is.
  */
-import { describe, expect, it } from 'vitest'
-import { nextRunAfter, repeats } from '@/lib/recurrence'
+import { afterAll, describe, expect, it } from 'vitest'
+import { addDays, nextRunAfter, repeats } from '@/lib/recurrence'
 
 /** Local dates, because the callers store and compare local dates. */
 const on = (iso: string) => new Date(`${iso}T09:00:00`)
@@ -105,5 +105,64 @@ describe('repeats', () => {
 
   it.each(['once', '', 'fortnightly'])('%s does not', (frequency) => {
     expect(repeats(frequency)).toBe(false)
+  })
+})
+
+describe('addDays', () => {
+  /**
+   * Six places computed an invoice due date as
+   * `getTime() + days * 86400000`. A day is not always 86,400,000
+   * milliseconds: where clocks go back in autumn one of them is 25 hours.
+   */
+  const OSLO = 'Europe/Oslo'
+  const original = process.env.TZ
+
+  afterAll(() => {
+    process.env.TZ = original
+  })
+
+  it('crosses a clocks-go-back weekend without losing a day', () => {
+    process.env.TZ = OSLO
+    // 18 October 2026 + 14 days spans the last Sunday in October. Adding
+    // milliseconds lands at 23:00 on the 31st; the due date printed on the
+    // invoice was a day early.
+    const invoiceDate = new Date(2026, 9, 18)
+    const inNovember = new Date(2026, 10, 1)
+
+    // Guard the test itself. Setting TZ mid-run works on this Node, but if it
+    // ever stops the offsets match, the assertion below holds trivially, and
+    // this would claim to cover DST while covering nothing.
+    expect(
+      invoiceDate.getTimezoneOffset(),
+      'the clocks do not change in the test timezone, so this proves nothing'
+    ).not.toBe(inNovember.getTimezoneOffset())
+
+    const byMilliseconds = new Date(invoiceDate.getTime() + 14 * 86_400_000)
+    const result = addDays(invoiceDate, 14)
+
+    expect(byMilliseconds.getDate(), 'the old arithmetic lands a day early').toBe(31)
+    expect(result.getDate(), 'should be the 1st of November').toBe(1)
+    expect(result.getMonth()).toBe(10)
+  })
+
+  it('keeps the time of day', () => {
+    const from = new Date(2026, 0, 15, 14, 30)
+    const next = addDays(from, 30)
+    expect([next.getHours(), next.getMinutes()]).toEqual([14, 30])
+  })
+
+  it('accepts a date string, as the invoice paths pass', () => {
+    expect(addDays('2026-01-15T00:00:00', 14).getDate()).toBe(29)
+  })
+
+  it('walks into the next month and year', () => {
+    expect(addDays(new Date(2026, 11, 20), 20).getFullYear()).toBe(2027)
+    expect(addDays(new Date(2026, 11, 20), 20).getDate()).toBe(9)
+  })
+
+  it('does not mutate what it was given', () => {
+    const from = new Date(2026, 0, 15)
+    addDays(from, 30)
+    expect(from.getDate()).toBe(15)
   })
 })

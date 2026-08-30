@@ -48,6 +48,7 @@ import { DetailsRightColumn } from './DetailsRightColumn'
 import { ObservationsManager, type ObservationsControls } from './ObservationsManager'
 import type { ServicePageClientProps } from './service-page-types'
 import { lineTotal, resolvePartPrice } from '@/features/inventory/Lib/partPricing'
+import { addDays } from '@/lib/recurrence'
 
 export type { ServicePageClientProps, BoardTechnicianOption } from './service-page-types'
 
@@ -116,7 +117,7 @@ export function ServicePageClient({
   const dateCheckResolveRef = useRef<((proceed: boolean) => void) | null>(null)
   const today = new Date(new Date().toISOString().split('T')[0])
   const suggestedDueDate =
-    defaultDueDays > 0 ? new Date(today.getTime() + defaultDueDays * 86400000) : today
+    defaultDueDays > 0 ? addDays(today, defaultDueDays) : today
   const [pendingInvoiceDate, setPendingInvoiceDate] = useState<Date>(today)
   const [pendingDueDate, setPendingDueDate] = useState<Date>(suggestedDueDate)
   const [updatingDates, setUpdatingDates] = useState(false)
@@ -566,8 +567,8 @@ export function ServicePageClient({
                   const now = new Date(new Date().toISOString().split('T')[0])
                   const due =
                     defaultDueDays > 0
-                      ? new Date(now.getTime() + defaultDueDays * 86400000)
-                      : new Date(now.getTime() + 14 * 86400000)
+                      ? addDays(now, defaultDueDays)
+                      : addDays(now, 14)
                   setPendingInvoiceDate(now)
                   setPendingDueDate(due)
                   setUpdatingDates(true)

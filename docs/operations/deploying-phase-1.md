@@ -347,6 +347,26 @@ Each operation now logs its record and quote counts before opening the
 transaction, so a timeout leaves evidence of how much was attempted rather than
 a bare Prisma error.
 
+### 2.13 Invoice due dates were a day early across the autumn clock change
+
+Six places worked out a due date as
+`new Date(invoiceDate.getTime() + dueDays * 86400000)` -- the invoice PDF, the
+customer's share page (twice), and three defaults in the work-order editor.
+
+A day is not always 86,400,000 milliseconds. Where clocks go back in autumn one
+of them is 25 hours, so fourteen of those from midnight on 18 October land at
+23:00 on **31 October**, and the invoice printed a due date of the 31st rather
+than 1 November. Every invoice whose payment window crossed the change was
+dated a day early, on paperwork the customer pays from.
+
+All six now add calendar days. Nothing needs correcting in the data: the due
+date was computed for display each time, not stored -- except where a user
+accepted the editor's default and saved it, which is worth a glance if a
+workshop has queried a due date this autumn.
+
+The tire-hotel quote path already did this correctly, which is how the two
+approaches came to sit side by side in one codebase.
+
 ### 2.13 Scheduled report windows, and when reports are sent
 
 **A "last 30 days" report now covers 30 days.**

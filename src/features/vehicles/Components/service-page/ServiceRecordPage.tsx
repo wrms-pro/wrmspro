@@ -17,6 +17,7 @@ import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { ServicePageClient } from '@/features/vehicles/Components/service-page/ServicePageClient'
 import { PageHeader } from '@/components/page-header'
 import { getTranslations } from 'next-intl/server'
+import { addDays } from '@/lib/recurrence'
 
 /**
  * Shared server component behind both service-record routes:
@@ -170,7 +171,7 @@ export async function ServiceRecordPage({
     invoiceDueDate: isRenderable(record.invoiceDueDate)
       ? record.invoiceDueDate.toISOString().split('T')[0]
       : defaultDueDays > 0
-        ? new Date(effectiveInvoiceDate.getTime() + defaultDueDays * 86400000)
+        ? addDays(effectiveInvoiceDate, defaultDueDays)
             .toISOString()
             .split('T')[0]
         : '',

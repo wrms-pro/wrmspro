@@ -49,6 +49,7 @@ import { ObservationsManager, type ObservationsControls } from './ObservationsMa
 import type { ServicePageClientProps } from './service-page-types'
 import { lineTotal, resolvePartPrice } from '@/features/inventory/Lib/partPricing'
 import { addDays } from '@/lib/recurrence'
+import { startOfDay, toDateInputValue } from '@/lib/format'
 
 export type { ServicePageClientProps, BoardTechnicianOption } from './service-page-types'
 
@@ -115,7 +116,7 @@ export function ServicePageClient({
   // Date check dialog state
   const [showDateCheck, setShowDateCheck] = useState(false)
   const dateCheckResolveRef = useRef<((proceed: boolean) => void) | null>(null)
-  const today = new Date(new Date().toISOString().split('T')[0])
+  const today = startOfDay()
   const suggestedDueDate =
     defaultDueDays > 0 ? addDays(today, defaultDueDays) : today
   const [pendingInvoiceDate, setPendingInvoiceDate] = useState<Date>(today)
@@ -125,13 +126,11 @@ export function ServicePageClient({
 
   const formatDate = (date: Date) =>
     date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-  const toISODate = (date: Date) =>
-    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
   const areDatesExpired = useMemo(() => {
     const invoiceDateStr = initialData.invoiceDate
     const dueDateStr = initialData.invoiceDueDate
-    const todayStr = new Date().toISOString().split('T')[0]
+    const todayStr = toDateInputValue()
     const invoiceExpired = invoiceDateStr ? invoiceDateStr < todayStr : false
     const dueExpired = dueDateStr ? dueDateStr < todayStr : false
     return invoiceExpired || dueExpired
@@ -564,7 +563,7 @@ export function ServicePageClient({
                 disabled={updatingDates}
                 onClick={async () => {
                   if (updatingDates) return
-                  const now = new Date(new Date().toISOString().split('T')[0])
+                  const now = startOfDay()
                   const due =
                     defaultDueDays > 0
                       ? addDays(now, defaultDueDays)
@@ -575,8 +574,8 @@ export function ServicePageClient({
                   try {
                     await updateServiceRecord({
                       id: record.id,
-                      invoiceDate: toISODate(now),
-                      invoiceDueDate: toISODate(due),
+                      invoiceDate: toDateInputValue(now),
+                      invoiceDueDate: toDateInputValue(due),
                     })
                     setShowDateCheck(false)
                     dateCheckResolveRef.current?.(true)
@@ -667,8 +666,8 @@ export function ServicePageClient({
                     try {
                       await updateServiceRecord({
                         id: record.id,
-                        invoiceDate: toISODate(pendingInvoiceDate),
-                        invoiceDueDate: toISODate(pendingDueDate),
+                        invoiceDate: toDateInputValue(pendingInvoiceDate),
+                        invoiceDueDate: toDateInputValue(pendingDueDate),
                       })
                       setShowDateCheck(false)
                       setCustomizingDates(false)

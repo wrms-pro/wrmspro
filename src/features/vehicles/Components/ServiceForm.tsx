@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useGlassModal } from '@/components/glass-modal'
 import { createServiceRecord } from '../Actions/serviceActions'
 import { Loader2 } from 'lucide-react'
+import { toDateInputValue } from '@/lib/format'
 
 interface ServiceFormProps {
   vehicleId: string
@@ -30,7 +31,7 @@ export function ServiceForm({ vehicleId, open, onOpenChange }: ServiceFormProps)
   const modal = useGlassModal()
   const [loading, setLoading] = useState(false)
   const [type, setType] = useState('maintenance')
-  const [serviceDate, setServiceDate] = useState(new Date().toISOString().split('T')[0])
+  const [serviceDate, setServiceDate] = useState(toDateInputValue())
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()

@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import { Check, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { toDateInputValue } from '@/lib/format'
 import type { InitialData } from './form-types'
 
 interface InvoiceDetailsSectionProps {
@@ -99,7 +100,7 @@ export function InvoiceDetailsSection({
       <input
         type="hidden"
         name="serviceDate"
-        value={initialData.serviceDate || new Date().toISOString().split('T')[0]}
+        value={initialData.serviceDate || toDateInputValue()}
       />
 
       <div className={showType ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'}>

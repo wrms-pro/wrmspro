@@ -107,7 +107,36 @@ being any.
 
 ---
 
-## 3. Accessibility gaps that are recorded rather than closed
+## 3. Server-side dates are grouped by UTC, not by the workshop's day
+
+Client components now derive calendar dates from the reader's own timezone,
+enforced by `src/__tests__/lib/client-dates-are-local.test.ts`. Server code
+still uses UTC, in two places where it changes what a number means:
+
+- `reports/Actions/reportActions.ts` and `reports/Lib/reportQueries.ts` group
+  rows by `toISOString().split('T')[0]`.
+
+For a workshop in Auckland, a job finished at 09:00 Tuesday is stamped Monday
+in UTC; for one in Los Angeles, a job at 18:00 Monday is stamped Tuesday. A
+daily sales report therefore attributes work to the wrong day for part of every
+day, and a "yesterday" total can be missing several hours of trade.
+
+**This cannot be fixed without deciding what timezone a workshop is in, and
+that is not stored anywhere.** There is no timezone field on `Organization`.
+`formatDate` accepts one, so the display half was anticipated; nothing supplies
+it. Until an organisation has a timezone, UTC is at least consistent and
+predictable, which is why it has been left rather than replaced with the
+server's own timezone — that would make reports depend on which region the
+container happens to run in.
+
+The remaining UTC uses are deliberate and harmless: archive and report
+filenames, prose inside a generated description, an AI prompt, and the
+"already warned today" key in the licence cron, where a globally consistent day
+is exactly what is wanted.
+
+---
+
+## 4. Accessibility gaps that are recorded rather than closed
 
 Detail and reasoning live in `src/__tests__/a11y/form-controls-have-names.test.ts`,
 which enforces what *is* closed. In short:

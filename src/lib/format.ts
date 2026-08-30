@@ -337,3 +337,38 @@ export function formatDateForPdf(
   }
   return formatWithPattern(d, dateFormat)
 }
+
+/**
+ * A date in the form `<input type="date">` wants, in the reader's own timezone.
+ *
+ * Not `toISOString().split('T')[0]`, which was used at sixteen call sites and
+ * gives the **UTC** calendar date. For a workshop in Auckland that is
+ * yesterday for most of the working day; for one in California it becomes
+ * tomorrow every evening. The payment-date field defaulted that way, so a
+ * payment taken on Friday evening in Los Angeles was dated Saturday unless
+ * somebody noticed and corrected it.
+ *
+ * `getFullYear`/`getMonth`/`getDate` read the local calendar date, which is
+ * the one the person filling in the form is looking at.
+ */
+export function toDateInputValue(date: Date | string = new Date()): string {
+  const d = typeof date === 'string' ? new Date(date) : date
+  if (Number.isNaN(d.getTime())) return ''
+  const year = String(d.getFullYear()).padStart(4, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+/**
+ * Midnight at the start of the reader's own day.
+ *
+ * `new Date(new Date().toISOString().split('T')[0])` was the version in use.
+ * It takes the UTC calendar date and then parses it back as UTC midnight, so
+ * it is wrong twice: in Kolkata at 02:00 it yields yesterday, and in Los
+ * Angeles at 18:00 it yields tomorrow. That value was being written to invoice
+ * records as their date.
+ */
+export function startOfDay(date: Date = new Date()): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
+}

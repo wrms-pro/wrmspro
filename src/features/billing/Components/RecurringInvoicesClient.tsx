@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { useFormatDate } from '@/lib/use-format-date'
+import { toDateInputValue } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -153,7 +154,7 @@ export default function RecurringInvoicesClient({
   const [frequency, setFrequency] = useState<
     'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'yearly'
   >('monthly')
-  const [nextRunDate, setNextRunDate] = useState(new Date().toISOString().split('T')[0])
+  const [nextRunDate, setNextRunDate] = useState(toDateInputValue())
   const [endDate, setEndDate] = useState('')
   const [vehicleId, setVehicleId] = useState('')
   const [serviceType, setServiceType] = useState('maintenance')
@@ -168,7 +169,7 @@ export default function RecurringInvoicesClient({
     setTitle('')
     setDescription('')
     setFrequency('monthly')
-    setNextRunDate(new Date().toISOString().split('T')[0])
+    setNextRunDate(toDateInputValue())
     setEndDate('')
     setVehicleId('')
     setServiceType('maintenance')

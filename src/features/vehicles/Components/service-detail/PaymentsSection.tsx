@@ -18,6 +18,7 @@ import { Check, CreditCard, Loader2, Plus, Trash2, X } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
+import { toDateInputValue } from '@/lib/format'
 import { paymentStatusColors, paymentStatusLabels } from './types'
 import type { Payment } from './types'
 
@@ -60,7 +61,7 @@ export function PaymentsSection({
   const tc = useTranslations('common.buttons')
   const [showForm, setShowForm] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState('other')
-  const [paymentDate, setPaymentDate] = useState(new Date().toISOString().split('T')[0])
+  const [paymentDate, setPaymentDate] = useState(toDateInputValue())
   const { formatDate } = useFormatDate()
   const formRef = useRef<HTMLDivElement>(null)
 

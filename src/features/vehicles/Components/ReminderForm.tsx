@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 import { createReminder, updateReminder } from '../Actions/reminderActions'
 import { Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { toDateInputValue } from '@/lib/format'
 
 interface ReminderData {
   id: string
@@ -51,7 +52,7 @@ export function ReminderForm({ vehicleId, open, onOpenChange, reminder }: Remind
     if (open && reminder) {
       setTitle(reminder.title)
       setDescription(reminder.description || '')
-      setDueDate(reminder.dueDate ? new Date(reminder.dueDate).toISOString().split('T')[0] : '')
+      setDueDate(reminder.dueDate ? toDateInputValue(reminder.dueDate) : '')
       setDueMileage(reminder.dueMileage ? String(reminder.dueMileage) : '')
       setNotifyInApp(reminder.notifyInApp ?? true)
       setNotifyEmail(reminder.notifyEmail ?? false)

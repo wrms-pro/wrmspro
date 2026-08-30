@@ -20,6 +20,7 @@ import { Camera, Loader2, Upload, Video, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { createStatusReport } from "../Actions/createStatusReport";
+import { toDateInputValue } from '@/lib/format'
 
 interface CreateStatusReportDialogProps {
   open: boolean;
@@ -54,14 +55,14 @@ export function CreateStatusReportDialog({
   const [uploadProgress, setUploadProgress] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [expiresAt, setExpiresAt] = useState(
-    new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    toDateInputValue(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)),
   );
 
   useEffect(() => {
     if (open) {
       setTitle(""); setMessage(""); setVideoUrl(null); setVideoFileName(null);
       setUploading(false); setUploadProgress(0); setSubmitting(false);
-      setExpiresAt(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]);
+      setExpiresAt(toDateInputValue(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)));
     }
   }, [open]);
 

@@ -8,6 +8,7 @@ import { getLaborPresetsList } from '@/features/labor-presets/Actions/laborPrese
 
 import { getTechnicians, getOrgMembers } from '@/features/workboard/Actions/technicianActions'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { toDateInputValue } from '@/lib/format'
 import { getFeatures } from '@/lib/features'
 import { getTireHotelSettings } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import { getStatusReportsForService } from '@/features/status-reports/Actions/getStatusReportsForService'
@@ -167,9 +168,9 @@ export async function ServiceRecordPage({
     diagnosticNotes: record.diagnosticNotes || '',
     invoiceNotes: record.invoiceNotes || '',
     invoiceNumber: record.invoiceNumber || '',
-    invoiceDate: effectiveInvoiceDate.toISOString().split('T')[0],
+    invoiceDate: toDateInputValue(effectiveInvoiceDate),
     invoiceDueDate: isRenderable(record.invoiceDueDate)
-      ? record.invoiceDueDate.toISOString().split('T')[0]
+      ? toDateInputValue(record.invoiceDueDate)
       : defaultDueDays > 0
         ? addDays(effectiveInvoiceDate, defaultDueDays)
             .toISOString()

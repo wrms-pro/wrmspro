@@ -53,6 +53,7 @@ import {
   DATE_RANGES,
 } from '@/features/report-schedule/Schema/reportScheduleSchema'
 import type { ReportSection } from '@/features/report-schedule/Schema/reportScheduleSchema'
+import { toDateInputValue } from '@/lib/format'
 
 interface Schedule {
   id: string
@@ -184,7 +185,7 @@ function ScheduleForm({
   const [sections, setSections] = useState<string[]>(schedule?.sections || [...REPORT_SECTIONS])
   const [recipients, setRecipients] = useState<string[]>(schedule?.recipients || [])
   const [endDate, setEndDate] = useState(
-    schedule?.endDate ? new Date(schedule.endDate).toISOString().split('T')[0] : ''
+    schedule?.endDate ? toDateInputValue(schedule.endDate) : ''
   )
 
   const toggleSection = (section: string) => {

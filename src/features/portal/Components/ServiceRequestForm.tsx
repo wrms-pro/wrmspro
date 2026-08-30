@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Loader2, Plus, Wrench } from "lucide-react";
 import { createServiceRequest } from "@/features/portal/Actions/portalActions";
+import { toDateInputValue } from '@/lib/format'
 
 type Vehicle = {
   id: string;
@@ -211,7 +212,7 @@ export function ServiceRequestForm({
               type="date"
               value={preferredDate}
               onChange={(e) => setPreferredDate(e.target.value)}
-              min={new Date().toISOString().split("T")[0]}
+              min={toDateInputValue()}
             />
           </div>
 

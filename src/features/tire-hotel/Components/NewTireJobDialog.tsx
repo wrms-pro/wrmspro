@@ -27,6 +27,7 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { cn } from '@/lib/utils'
+import { toDateInputValue } from '@/lib/format'
 import { Check, ChevronsUpDown, ClipboardList, FilePlus2, Loader2, Receipt } from 'lucide-react'
 import {
   addTireSetToWorkOrder,
@@ -158,7 +159,7 @@ export function NewTireJobDialog({
       // blank on purpose: nobody knows when the customer will come back for
       // them, and a guessed date would print on the invoice as if they did.
       setStorageAmount(String(defaultStoragePrice || ''))
-      setStorageFrom(new Date().toISOString().slice(0, 10))
+      setStorageFrom(toDateInputValue())
       setStorageTo('')
 
       const rows = jobs?.success && jobs.data ? jobs.data : []

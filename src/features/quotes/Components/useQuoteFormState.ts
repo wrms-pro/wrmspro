@@ -12,6 +12,7 @@ import {
 } from '@/features/quotes/Actions/quoteActions'
 import { acknowledgeQuoteResponse } from '@/features/quotes/Actions/quoteResponseActions'
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
+import { toDateInputValue } from '@/lib/format'
 import { Money } from '@/lib/money'
 import {
   lineTotal,
@@ -107,7 +108,7 @@ export function useQuoteFormState({
   const [resolving, setResolving] = useState(false)
 
   const [defaultValidDate] = useState(() =>
-    quote.validUntil ? new Date(quote.validUntil).toISOString().split('T')[0] : ''
+    quote.validUntil ? toDateInputValue(quote.validUntil) : ''
   )
 
   // Track selected vehicle/customer for display (initial from quote data)

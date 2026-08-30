@@ -291,6 +291,7 @@ export function CustomersClient({
               }`}
             >
               <Checkbox
+                aria-label={c.name}
                 className="mt-1 shrink-0"
                 checked={selected.has(c.id)}
                 onCheckedChange={() => toggleSelect(c.id)}
@@ -421,6 +422,7 @@ export function CustomersClient({
                 >
                   <TableCell className="w-[40px]">
                     <Checkbox
+                      aria-label={c.name}
                       checked={selected.has(c.id)}
                       onCheckedChange={() => toggleSelect(c.id)}
                       onClick={(e) => e.stopPropagation()}

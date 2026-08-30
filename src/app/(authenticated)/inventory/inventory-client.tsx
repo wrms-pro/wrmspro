@@ -496,6 +496,7 @@ export function InventoryClient({
             return (
               <div key={part.id} className="flex items-start gap-3 rounded-lg border bg-card p-3">
                 <Checkbox
+                  aria-label={part.name}
                   className="mt-1 shrink-0"
                   checked={selected.has(part.id)}
                   onCheckedChange={() => toggleSelect(part.id)}
@@ -710,6 +711,7 @@ export function InventoryClient({
                       >
                         <TableCell className="w-[40px]" onClick={(e) => e.stopPropagation()}>
                           <Checkbox
+                            aria-label={part.name}
                             checked={selected.has(part.id)}
                             onCheckedChange={() => toggleSelect(part.id)}
                           />

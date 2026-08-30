@@ -174,6 +174,7 @@ export function FindingsTable({
             <div key={f.id} className="rounded-lg border bg-card p-3">
               <div className="flex items-start gap-3">
                 <Checkbox
+                  aria-label={f.description}
                   className="mt-0.5"
                   checked={selected.has(f.id)}
                   onCheckedChange={() => toggleSelect(f.id)}
@@ -271,6 +272,7 @@ export function FindingsTable({
                     <TableRow>
                       <TableCell className="px-2">
                         <Checkbox
+                          aria-label={f.description}
                           checked={selected.has(f.id)}
                           onCheckedChange={() => toggleSelect(f.id)}
                         />

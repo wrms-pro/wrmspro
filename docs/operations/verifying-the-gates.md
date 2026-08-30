@@ -114,3 +114,32 @@ Most of these match text. Two limits follow, and both have bitten:
 Every gate should also carry a vacuity guard — an assertion that the sweep
 found something to check. Without one, a renamed directory reports a clean
 sweep.
+
+## Accessibility: what is checked, and what is not
+
+Two gates cover a slice of it: `a11y/icon-buttons-have-names` and
+`a11y/overlays-close-on-escape`. Both were verified by mutation.
+
+Left open deliberately, because each needs someone who can see the interface
+rather than a pattern:
+
+- **Eight unlabelled checkboxes.** Three "select all" headers, which want a
+  `selectAll` key somewhere sensible -- the three that exist live in
+  `settings.data`, `settings.reportSchedule` and `share.quoteRequest`, and
+  borrowing one of those into the customers list would be a translation lying
+  about where it belongs. And five whose visible label is adjacent text rather
+  than a `<label>`: in `data-settings`, `team-settings`, `CustomFieldsForm`,
+  `QuoteRequestDialog` and `VehicleForm`. The six per-row checkboxes are done,
+  labelled with the row's own subject.
+- **Focus is not trapped** in the hand-rolled lightboxes. Tabbing moves behind
+  the overlay. Escape now closes them, which was the blocking problem; a trap
+  is the next step and belongs with a decision about whether those should be
+  Radix dialogs instead.
+- **Contrast, heading order and focus-visible styling** are not checked at all.
+  They need a real audit against a rendered page, which Phase 8 schedules.
+
+A first sweep reported 165 unlabelled form controls. That number was wrong:
+all 73 `<Select>` roots take their name from `SelectValue placeholder`, and the
+switches sit inside `<label>` elements. The real figure was 14, of which 6 were
+mechanical. Worth stating because the crude number is the one that looks
+alarming in a report.

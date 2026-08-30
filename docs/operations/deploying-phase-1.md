@@ -581,6 +581,42 @@ Prisma returns `Decimal` for these columns, so the read sites will need types ad
 conversion lives at the data-access boundary: the 47 arithmetic sites are already on `Money`, and
 the ~3,270 remaining references pass values through or format them.
 
+#### What rehearsing it on a restored copy found
+
+The SQL applies cleanly -- 52 columns across 17 tables, one transaction, 1.3 s on the seeded set --
+and no stored value moves. `93421.62000000002` becomes `93421.6200`, which is the same number
+finally represented exactly.
+
+**But applying it alone is not safe, and the reason is not in the SQL.**
+
+`$queryRaw<T>` is typed from the generic the author wrote; Prisma never consults the column. While
+these columns are `double precision` those generics are accidentally true. After conversion pg
+returns a `Decimal` object and every one of them is a lie `tsc` cannot see. Decimal's `valueOf()`
+returns a **string**, so:
+
+| expression | before | after |
+|---|---|---|
+| `a + b` | `179923.12` | `"93421.6286501.5"` |
+| `Number.isFinite(a)` | `true` | `false` |
+| `a <= b` (both from the query) | numeric | **lexicographic** |
+| `a > 100` (one plain number) | numeric | numeric -- unaffected |
+| `Number(a)` | correct | correct |
+
+The decimal-to-decimal comparison is the dangerous one, because it is silent and only sometimes
+wrong. `isLow()` in the low-stock cron asks `quantity <= threshold`, and after conversion both
+sides are Decimals: `'5' <= '10'` is false, so **a part with 5 units left and a reorder point of 10
+would stop being reported low**. No error, no exception -- the sweep finds nothing and sends no
+email until someone runs out of parts.
+
+Nine raw queries name a converted column. Five declared a `number`; four of those were already safe
+because they convert with `Number()` at the boundary, and the fifth was the low-stock cron, now
+fixed. `src/__tests__/lib/raw-queries-survive-decimal.test.ts` holds the line, with the four safe
+sites listed and the reason each is safe.
+
+> **Order of operations.** Deploy the raw-query fix *before* applying the SQL, not with it. The fix
+> is correct against both column types -- `Number()` is the identity on a double -- so it can ship
+> early and independently, which removes it from the maintenance window.
+
 ---
 
 ### 3.4 Back-dated recurring schedules skip their missed periods
@@ -657,9 +693,15 @@ rehearsed restore, and it is why it goes last.
 Stated plainly, because "all tests pass" is not the same as "this works":
 
 - **The image build.** No Docker here. The Prisma pin change is untested in an image.
-- **`reconcile:money`.** Type-checked and lint-clean; **never executed**. No database.
+- ~~**`reconcile:money`.** Never executed.~~ **Executed 31 Aug 2026** against a seeded
+  database: 101 service records, 15 quotes, zero drift, zero divergence, `safe to migrate`.
+  Not production data, so the production audit in §3.1 still gates the real migration.
 - **The real-Postgres CI job.** Written and its YAML validated; runs for the first time on the next PR.
-- **Backup and restore.** Never rehearsed here.
+- ~~**Backup and restore.** Never rehearsed.~~ **Rehearsed 31 Aug 2026.** `pg_dump -Fc` →
+  fresh database → `pg_restore --exit-on-error`, then every table compared row for row:
+  **78 tables, 4,514 rows, identical**. Dump 0.8 s / 335 KB, restore 5.8 s at that size.
+  The comparison carries a floor -- the first attempt compared two empty files and reported
+  them identical, which is what a broken query looks like from the outside.
 - **The CSP against a running app.** Which is exactly why it ships report-only.
 - **Whether an existing SVG logo still renders** now that it is served as an attachment (§2.3).
 - **Every concurrency fix.** Seven check-then-act sites now put their condition in the statement

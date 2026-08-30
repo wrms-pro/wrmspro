@@ -81,7 +81,9 @@
     "enterFullscreen": "Visas ekranas",
     "exitFullscreen": "Išjungti visą ekraną",
     "selectAll": "Pasirinkti visus",
-    "message": "Žinutė"
+    "message": "Žinutė",
+    "quantity": "Kiekis",
+    "unitPrice": "Vnt. kaina"
   },
   "broadcast": {
     "dismiss": "Uždaryti",

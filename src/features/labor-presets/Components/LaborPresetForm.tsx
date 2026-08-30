@@ -440,6 +440,7 @@ export function LaborPresetForm({
                       min="0"
                       step="0.01"
                       value={item.rate}
+                      aria-label={t('form.itemRate')}
                       onChange={(e) => updateSingleItem(i, 'rate', e.target.value)}
                     />
                     <Button
@@ -549,6 +550,7 @@ export function LaborPresetForm({
                       min="0"
                       step="0.01"
                       value={item.rate}
+                      aria-label={t('form.itemRate')}
                       onChange={(e) => updateItem(i, 'rate', e.target.value)}
                     />
                     <Button

@@ -21,6 +21,7 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
   tSwitchToService,
   tQty,
   tHours,
+  tRate,
   tDeleteRow,
   tExcludeFromTotal,
 }: {
@@ -36,6 +37,7 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
   tSwitchToService: string
   tQty: string
   tHours: string
+  tRate: string
   tDeleteRow: string
   tExcludeFromTotal: string
 }) {
@@ -78,6 +80,7 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
         min="0"
         step="0.01"
         value={labor.rate}
+        aria-label={tRate}
         onChange={(e) => onUpdate(index, 'rate', e.target.value)}
       />
       <div className="flex items-center rounded-md bg-muted/50 px-3 text-sm font-medium">
@@ -187,6 +190,7 @@ export const QuoteLaborEditor = memo(function QuoteLaborEditor({
                 tSwitchToService={t('labor.switchToServiceHint')}
                 tQty={t('labor.qty')}
                 tHours={t('labor.hours')}
+                tRate={t('labor.rate', { currency: cs })}
                 tDeleteRow={t('labor.deleteRow')}
                 tExcludeFromTotal={t('labor.excludeFromTotal')}
               />

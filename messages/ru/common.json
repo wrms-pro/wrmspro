@@ -81,7 +81,9 @@
     "enterFullscreen": "Полный экран",
     "exitFullscreen": "Выйти из полного экрана",
     "selectAll": "Выбрать все",
-    "message": "Сообщение"
+    "message": "Сообщение",
+    "quantity": "Кол-во",
+    "unitPrice": "Цена за ед."
   },
   "broadcast": {
     "dismiss": "Закрыть",

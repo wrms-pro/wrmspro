@@ -103,6 +103,7 @@ export function TotalsSection({
                 min="0"
                 step="0.01"
                 value={discountValue}
+                aria-label={t('discount')}
                 onChange={(e) =>
                   setDiscountValue(e.target.value === '' ? 0 : Number(e.target.value))
                 }
@@ -127,6 +128,7 @@ export function TotalsSection({
                 min="0"
                 step="0.1"
                 value={taxRate}
+                aria-label={t('tax')}
                 onChange={(e) => setTaxRate(e.target.value === '' ? 0 : Number(e.target.value))}
                 className="h-7 w-20 text-right text-xs"
               />

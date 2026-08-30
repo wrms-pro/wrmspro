@@ -100,25 +100,25 @@ export function TelegramSettingsForm({
 
                 {isConnected && (
                   <div className="space-y-2">
-                    <Label>{t("botUsername.label")}</Label>
-                    <Input readOnly value={`@${botUsername}`} className="font-mono text-sm" />
+                    <Label htmlFor="telegram-bot-username">{t("botUsername.label")}</Label>
+                    <Input id="telegram-bot-username" readOnly value={`@${botUsername}`} className="font-mono text-sm" />
                   </div>
                 )}
 
                 {isConnected && (
                   <div className="space-y-2">
-                    <Label>{t("webhook.label")}</Label>
-                    <Input readOnly value={`${appUrl}/api/webhooks/telegram`} className="font-mono text-xs" />
+                    <Label htmlFor="telegram-webhook-url">{t("webhook.label")}</Label>
+                    <Input id="telegram-webhook-url" readOnly value={`${appUrl}/api/webhooks/telegram`} className="font-mono text-xs" />
                     <p className="text-xs text-muted-foreground">{t("webhook.description")}</p>
                   </div>
                 )}
 
                 {isConnected && (
                   <div className="space-y-2">
-                    <Label>{t("deepLink.title")}</Label>
+                    <Label htmlFor="telegram-deep-link">{t("deepLink.title")}</Label>
                     <p className="text-xs text-muted-foreground">{t("deepLink.description")}</p>
                     <div className="flex items-center gap-2">
-                      <Input readOnly value={deepLink} className="font-mono text-xs" />
+                      <Input id="telegram-deep-link" readOnly value={deepLink} className="font-mono text-xs" />
                       <Button type="button" variant="outline" size="icon" onClick={handleCopyLink} aria-label={t("deepLink.copy")}>
                         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                       </Button>

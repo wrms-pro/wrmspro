@@ -180,6 +180,7 @@ function TemplateTab({
             <div className="flex items-center gap-3">
               <Input
                 type="color"
+                aria-label={t('templates.primaryColor')}
                 value={values.primaryColor}
                 onChange={(e) => setValues({ ...values, primaryColor: e.target.value })}
                 className="h-10 w-14 cursor-pointer p-1"

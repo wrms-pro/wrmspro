@@ -81,7 +81,9 @@
     "enterFullscreen": "Pełny ekran",
     "exitFullscreen": "Zamknij pełny ekran",
     "selectAll": "Zaznacz wszystko",
-    "message": "Wiadomość"
+    "message": "Wiadomość",
+    "quantity": "Ilość",
+    "unitPrice": "Cena Jednostkowa"
   },
   "broadcast": {
     "dismiss": "Zamknij",

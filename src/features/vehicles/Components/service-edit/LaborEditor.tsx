@@ -144,6 +144,7 @@ function SortableLaborRow({
             min="0"
             step="0.01"
             value={labor.rate}
+            aria-label={rateLabel}
             onChange={(e) => updateLabor(index, 'rate', e.target.value)}
           />
         </FieldRow>

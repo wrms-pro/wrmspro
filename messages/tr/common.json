@@ -81,7 +81,9 @@
     "enterFullscreen": "Tam ekran",
     "exitFullscreen": "Tam ekrandan çık",
     "selectAll": "Tümünü seç",
-    "message": "Mesaj"
+    "message": "Mesaj",
+    "quantity": "Mik.",
+    "unitPrice": "Birim Fiyatı"
   },
   "broadcast": {
     "dismiss": "Kapat",

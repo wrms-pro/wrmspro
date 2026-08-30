@@ -81,7 +81,9 @@
     "enterFullscreen": "Volledig scherm",
     "exitFullscreen": "Volledig scherm afsluiten",
     "selectAll": "Alles selecteren",
-    "message": "Bericht"
+    "message": "Bericht",
+    "quantity": "Hoeveelheid",
+    "unitPrice": "Eenheidsprijs"
   },
   "broadcast": {
     "dismiss": "Sluiten",

@@ -133,6 +133,7 @@ export default function RecurringInvoicesClient({
   const formatCurrency = useFormatCurrency()
   const router = useRouter()
   const t = useTranslations('billing')
+  const tCommon = useTranslations('common')
   const tcm = useTranslations('common.contextMenu')
   const { formatDate } = useFormatDate()
   const [isPending, startTransition] = useTransition()
@@ -655,8 +656,9 @@ export default function RecurringInvoicesClient({
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>{t('recurring.baseCost')}</Label>
+                <Label htmlFor="recurring-base-cost">{t('recurring.baseCost')}</Label>
                 <Input
+                  id="recurring-base-cost"
                   type="number"
                   step="0.01"
                   min="0"
@@ -665,8 +667,9 @@ export default function RecurringInvoicesClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>{t('recurring.taxRate')}</Label>
+                <Label htmlFor="recurring-tax-rate">{t('recurring.taxRate')}</Label>
                 <Input
+                  id="recurring-tax-rate"
                   type="number"
                   step="0.01"
                   min="0"
@@ -723,6 +726,7 @@ export default function RecurringInvoicesClient({
                         min="0"
                         step="any"
                         value={p.quantity}
+                        aria-label={tCommon('shared.quantity')}
                         onChange={(e) => updatePart(i, 'quantity', parseFloat(e.target.value) || 1)}
                         className="text-sm h-8 w-16"
                       />
@@ -731,6 +735,7 @@ export default function RecurringInvoicesClient({
                         step="0.01"
                         min="0"
                         value={p.unitPrice}
+                        aria-label={tCommon('shared.unitPrice')}
                         onChange={(e) =>
                           updatePart(i, 'unitPrice', parseFloat(e.target.value) || 0)
                         }

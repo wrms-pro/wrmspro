@@ -158,7 +158,7 @@ export function InspectionShareDialog({
           {shareUrl ? (
             <>
               <div className="flex items-center gap-2">
-                <Input value={shareUrl} readOnly className="font-mono text-xs" />
+                <Input value={shareUrl} readOnly aria-label={t("title")} className="font-mono text-xs" />
                 <Button size="icon" variant="outline" onClick={handleCopy} aria-label={t("copyLink")}>
                   {copied ? (
                     <Check className="h-4 w-4 text-emerald-500" />

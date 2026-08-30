@@ -162,6 +162,7 @@ function SortablePartRow({
               min="0"
               step="any"
               value={part.quantity}
+              aria-label={t('qty')}
               onChange={(e) => updatePart(index, 'quantity', e.target.value)}
               className={cn(part.unit && 'pr-9')}
             />
@@ -204,6 +205,7 @@ function SortablePartRow({
             min="0"
             step="0.01"
             value={part.unitPrice}
+            aria-label={t('unitPrice')}
             onChange={(e) => updatePart(index, 'unitPrice', e.target.value)}
           />
         </FieldRow>

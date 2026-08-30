@@ -81,7 +81,9 @@
     "enterFullscreen": "Fullskjerm",
     "exitFullscreen": "Avslutt fullskjerm",
     "selectAll": "Velg alle",
-    "message": "Melding"
+    "message": "Melding",
+    "quantity": "Antall",
+    "unitPrice": "Enhetspris"
   },
   "broadcast": {
     "dismiss": "Lukk",

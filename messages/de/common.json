@@ -81,7 +81,9 @@
     "enterFullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
     "selectAll": "Alle auswählen",
-    "message": "Nachricht"
+    "message": "Nachricht",
+    "quantity": "Menge",
+    "unitPrice": "Stückpreis"
   },
   "broadcast": {
     "dismiss": "Schließen",

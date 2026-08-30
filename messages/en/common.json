@@ -81,7 +81,9 @@
     "enterFullscreen": "Fullscreen",
     "exitFullscreen": "Exit fullscreen",
     "selectAll": "Select all",
-    "message": "Message"
+    "message": "Message",
+    "quantity": "Qty",
+    "unitPrice": "Unit Price"
   },
   "broadcast": {
     "dismiss": "Dismiss",

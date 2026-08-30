@@ -28,6 +28,10 @@ const QuotePartRow = memo(function QuotePartRow({
   onDelete,
   tPartNumber,
   tNamePlaceholder,
+  tQty,
+  tUnitCost,
+  tMarkupPercent,
+  tUnitPrice,
   tDeleteRow,
   tExcludeFromTotal,
   inventoryParts,
@@ -46,6 +50,10 @@ const QuotePartRow = memo(function QuotePartRow({
   onSelectSuggestion: (index: number, part: PartSuggestion) => void
   tPartNumber: string
   tNamePlaceholder: string
+  tQty: string
+  tUnitCost: string
+  tMarkupPercent: string
+  tUnitPrice: string
   tDeleteRow: string
   tExcludeFromTotal: string
 }) {
@@ -92,6 +100,7 @@ const QuotePartRow = memo(function QuotePartRow({
           min="0"
           step="any"
           value={part.quantity}
+          aria-label={tQty}
           onChange={(e) => onUpdate(index, 'quantity', e.target.value)}
           className={cn(part.unit && 'pr-9')}
         />
@@ -106,6 +115,7 @@ const QuotePartRow = memo(function QuotePartRow({
         min="0"
         step="0.01"
         value={part.unitCost}
+        aria-label={tUnitCost}
         onChange={(e) => onUpdate(index, 'unitCost', e.target.value)}
       />
       <Input
@@ -113,6 +123,7 @@ const QuotePartRow = memo(function QuotePartRow({
         min="0"
         step="0.1"
         value={part.markupPercent}
+        aria-label={tMarkupPercent}
         onChange={(e) => onUpdate(index, 'markupPercent', e.target.value)}
       />
       <Input
@@ -120,6 +131,7 @@ const QuotePartRow = memo(function QuotePartRow({
         min="0"
         step="0.01"
         value={part.unitPrice}
+        aria-label={tUnitPrice}
         onChange={(e) => onUpdate(index, 'unitPrice', e.target.value)}
       />
       <div className="flex items-center rounded-md bg-muted/50 px-3 text-sm font-medium">
@@ -244,6 +256,10 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
               onSelectSuggestion={handleSelectSuggestion}
               tPartNumber={t('parts.partNumber')}
               tNamePlaceholder={t('parts.namePlaceholder')}
+              tQty={t('parts.qty')}
+              tUnitCost={t('parts.unitCost')}
+              tMarkupPercent={t('parts.markupPercent')}
+              tUnitPrice={t('parts.unitPrice')}
               tDeleteRow={t('parts.deleteRow')}
               tExcludeFromTotal={t('parts.excludeFromTotal')}
             />

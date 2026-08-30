@@ -81,7 +81,9 @@
     "enterFullscreen": "Schermo intero",
     "exitFullscreen": "Esci da schermo intero",
     "selectAll": "Seleziona tutto",
-    "message": "Messaggio"
+    "message": "Messaggio",
+    "quantity": "Qty",
+    "unitPrice": "Prezzo Unitario"
   },
   "broadcast": {
     "dismiss": "Chiudi",

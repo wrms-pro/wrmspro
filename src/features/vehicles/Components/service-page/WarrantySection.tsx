@@ -91,9 +91,10 @@ export function WarrantySection({
         <div className="mt-3 space-y-3">
           {/* Duration (months) */}
           <div className="space-y-1.5">
-            <Label className="text-xs">{t('months')}</Label>
+            <Label htmlFor="warranty-months" className="text-xs">{t('months')}</Label>
             <div className="flex items-center gap-2">
               <Input
+                id="warranty-months"
                 type="number"
                 min={0}
                 className="h-8 w-24 text-sm"
@@ -132,8 +133,9 @@ export function WarrantySection({
 
           {/* Mileage limit */}
           <div className="space-y-1.5">
-            <Label className="text-xs">{t('mileage')}</Label>
+            <Label htmlFor="warranty-mileage" className="text-xs">{t('mileage')}</Label>
             <Input
+              id="warranty-mileage"
               type="number"
               min={0}
               className="h-8 w-40 text-sm"

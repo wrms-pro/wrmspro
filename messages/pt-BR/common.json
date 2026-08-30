@@ -81,7 +81,9 @@
     "enterFullscreen": "Tela cheia",
     "exitFullscreen": "Sair da tela cheia",
     "selectAll": "Selecionar todos",
-    "message": "Mensagem"
+    "message": "Mensagem",
+    "quantity": "Qtd",
+    "unitPrice": "Preço Unitário"
   },
   "broadcast": {
     "dismiss": "Fechar",

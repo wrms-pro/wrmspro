@@ -145,7 +145,7 @@ export function ShareDialog({
           {publicUrl ? (
             <>
               <div className="flex items-center gap-2">
-                <Input value={publicUrl} readOnly className="text-xs font-mono" />
+                <Input value={publicUrl} readOnly aria-label={t('title')} className="text-xs font-mono" />
                 <Button
                   variant="outline"
                   size="icon"

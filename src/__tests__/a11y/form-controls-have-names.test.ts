@@ -22,19 +22,31 @@
  * boxes in three table headers -- each toggling every row on the page -- and
  * the only field in the notify-customer dialog were unnamed outright.
  *
+ * The line-item editors were the other cluster. `FieldRow` shows each column
+ * name in a `<span>` beside the control, and its own comment explains why: a
+ * bare column of number boxes "gives no clue which box is the price and which
+ * is the markup". That was solved for people who can see it and for nobody
+ * else -- a span names nothing, and it is `display: none` from `lg` up, so
+ * even wrapping it in a `<label>` would have named the control only on a
+ * phone.
+ *
  * ## What this deliberately does not cover
  *
  * **`placeholder` counts as a name here.** It is a weak one: it disappears as
- * soon as anyone types, and it is a poor substitute for a visible label. 13
- * textareas rely on it alone. Rejecting it would be the stricter rule, but the
- * fix is a visible design change rather than a wiring change, so it is
- * recorded rather than forced.
+ * soon as anyone types, and it is a poor substitute for a visible label. 71
+ * inputs and 13 textareas rely on it alone. Rejecting it would be the stricter
+ * rule, but the fix is a visible design change rather than a wiring change, so
+ * it is recorded rather than forced.
  *
- * **`Input` and `SelectTrigger` are not checked.** 33 of 357 inputs have no
- * name and want the same treatment -- worth doing, not done here. Selects are
- * excluded for a different reason: they take their name from the placeholder
- * on the nested `SelectValue`, which this cannot see, so it would report 57
- * failures that are not real.
+ * **`src/components/ui` is skipped.** Both controls left unnamed there --
+ * `sidebar.tsx` and the hour/minute fields in `datetime-picker.tsx` -- are
+ * generic primitives that spread `{...props}`, so naming them is the caller's
+ * job. Worth knowing that no caller currently names the time fields; that is a
+ * real gap, recorded rather than papered over with an untranslated string.
+ *
+ * **`SelectTrigger` is not checked.** It takes its name from the placeholder
+ * on the nested `SelectValue`, which a source scan cannot see, so it would
+ * report 57 failures that are not real.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -48,6 +60,7 @@ const CONTROLS = [
   { tag: 'Checkbox', placeholderNames: false },
   { tag: 'Switch', placeholderNames: false },
   { tag: 'Textarea', placeholderNames: true },
+  { tag: 'Input', placeholderNames: true },
 ] as const
 
 /** Below this, assume the scan broke rather than that the code got better. */
@@ -55,10 +68,15 @@ const EXPECTED_AT_LEAST: Record<string, number> = {
   Checkbox: 40,
   Switch: 45,
   Textarea: 40,
+  Input: 300,
 }
+
+/** Generic primitives, named by whoever uses them. See the note above. */
+const SKIP = join(ROOT, 'components', 'ui')
 
 function componentFiles(dir: string): string[] {
   const out: string[] = []
+  if (dir === SKIP) return out
   for (const entry of readdirSync(dir)) {
     if (entry === '__tests__' || entry === 'node_modules') continue
     const full = join(dir, entry)

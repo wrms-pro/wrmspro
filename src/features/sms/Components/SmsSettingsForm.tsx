@@ -301,9 +301,10 @@ export function SmsSettingsForm({
                 {/* Webhook URL */}
                 {webhookSecret && (
                   <div className="space-y-2">
-                    <Label>{t("sms.webhookUrl")}</Label>
+                    <Label htmlFor="sms-webhook-url">{t("sms.webhookUrl")}</Label>
                     <div className="flex items-center gap-2">
                       <Input
+                        id="sms-webhook-url"
                         readOnly
                         value={webhookUrl}
                         className="font-mono text-xs"

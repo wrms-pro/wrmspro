@@ -257,9 +257,9 @@ export function CustomerPortalSettings({
                 </div>
 
                 <div className="space-y-2">
-                  <Label>{t('portal.portalUrl')}</Label>
+                  <Label htmlFor="portal-url">{t('portal.portalUrl')}</Label>
                   <div className="flex gap-2">
-                    <Input value={portalUrl} readOnly className="font-mono text-sm" />
+                    <Input id="portal-url" value={portalUrl} readOnly className="font-mono text-sm" />
                     <Button type="button" variant="outline" size="icon" onClick={handleCopy} aria-label={t('portal.copyUrl')}>
                       {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                     </Button>

@@ -386,6 +386,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                       min="0"
                       step="0.01"
                       value={state.discountValue}
+                      aria-label={t('totals.discount')}
                       onChange={(e) => {
                         state.setDiscountValue(e.target.value === '' ? 0 : Number(e.target.value))
                         state.markDirty()
@@ -412,6 +413,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                       min="0"
                       step="0.1"
                       value={state.taxRate}
+                      aria-label={t('totals.tax')}
                       onChange={(e) => {
                         state.setTaxRate(e.target.value === '' ? 0 : Number(e.target.value))
                         state.markDirty()

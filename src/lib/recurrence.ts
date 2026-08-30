@@ -86,6 +86,66 @@ export function nextRunAfter(from: Date, frequency: string): Date {
   return months === undefined ? new Date(from) : addMonths(from, months)
 }
 
+/**
+ * The next run strictly after `now`, keeping the schedule's own anchor.
+ *
+ * `nextRunAfter` advances exactly one period, which is right when a job runs
+ * on time. It is wrong when a schedule is behind: advancing one period at a
+ * time means a start date two years back raises one real invoice per tick
+ * until the counter reaches today, and this job ticks hourly. Nothing stopped
+ * such a date being entered -- the form is a plain date input with no minimum.
+ *
+ * Origo One chose to skip missed periods rather than bill them, matching the
+ * report scheduler, so the arithmetic runs forward until it lands in the
+ * future while the caller raises a single invoice for the current period.
+ *
+ * Advancing from `from` rather than from `now` is what keeps the anchor. A
+ * monthly invoice dated the 1st stays on the 1st, where restarting from the
+ * moment the job happened to run would walk it forward by the cron's lateness
+ * every period.
+ *
+ * The loop is bounded. A frequency that does not repeat cannot terminate it,
+ * and neither can a date arithmetic bug; either way the fallback is a date
+ * known to be ahead of `now`.
+ */
+export function nextRunSkippingMissed(from: Date, frequency: string, now: Date): Date {
+  if (!repeats(frequency)) return nextRunAfter(from, frequency)
+
+  // Daily over a decade is ~3,650 turns of integer date arithmetic. The bound
+  // is for the case that should be impossible, not the slow one.
+  const MAX_PERIODS = 20_000
+  let next = nextRunAfter(from, frequency)
+  for (let i = 0; next <= now; i++) {
+    if (i >= MAX_PERIODS) return nextRunAfter(now, frequency)
+    next = nextRunAfter(next, frequency)
+  }
+  return next
+}
+
+/**
+ * Whether a schedule's term has ended as of `now`, so there is nothing left to
+ * bill.
+ *
+ * Since missed periods are skipped rather than back-billed (ADR-012), the
+ * invoice a late run raises is the one for the period containing `now`. A
+ * schedule whose end date is behind us has no such period, so it should
+ * deactivate without billing.
+ *
+ * The cron used to read `endDate` only *after* creating an invoice, to decide
+ * whether to deactivate. That is one invoice too late: a contract entered with
+ * both its dates in the past -- a workshop recording an agreement that ran
+ * through last year -- was immediately due, so it raised a real invoice dated
+ * today and only then noticed it had finished.
+ *
+ * Comparing `nextRunDate` against `endDate` instead does not work, and looked
+ * like it did. That contract's `nextRunDate` sits at the start of its term,
+ * comfortably inside it; what has passed is the term itself, not the schedule's
+ * position in it.
+ */
+export function termHasEnded(endDate: Date | null | undefined, now: Date): boolean {
+  return endDate != null && endDate < now
+}
+
 /** Whether a frequency repeats at all. `once` and anything unknown do not. */
 export function repeats(frequency: string): boolean {
   return frequency in DAYS || frequency in MONTHS

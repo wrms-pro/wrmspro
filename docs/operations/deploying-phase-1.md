@@ -583,41 +583,37 @@ the ~3,270 remaining references pass values through or format them.
 
 ---
 
-### 3.4 A back-dated recurring invoice raises one invoice per hour
+### 3.4 Back-dated recurring schedules skip their missed periods
 
-**Needs a decision before anyone relies on recurring billing.**
+**Decided on 2026-08-30 by Origo One and implemented. Recorded here because it
+changes what existing back-dated schedules will do the next time they run.**
 
-Three schedulers, three answers, all in the codebase today:
+Three schedulers repeat on a timer, and they used to give three different
+answers when they ran late:
 
-- **Report schedules** advance from `now`. A missed window is skipped and the
-  next report is the next one due.
-- **Scheduled messages** refuse to act on anything more than 24 hours late:
-  `MAX_LATENESS_MS`, recorded as "Missed its send window and was skipped", with
-  the reason in the code that "a day late is no longer the message the workshop
-  meant to send". They also cap each run at 200.
-- **Recurring invoices** advance from the stored `nextRunDate`, one period at a
-  time, with no staleness check and no cap. The cron ticks hourly, so a
-  schedule whose next run is long past raises **one real invoice per hour**
-  until it catches up.
+- **Report schedules** advanced from `now`. A missed window was skipped.
+- **Scheduled messages** refused to act on anything more than 24 hours late
+  (`MAX_LATENESS_MS`, "a day late is no longer the message the workshop meant
+  to send"), and cap each run at 200 -- but still advanced one period per tick,
+  and that job runs every minute.
+- **Recurring invoices** advanced one period per hourly tick with no staleness
+  check and no cap, so a schedule long past due raised **one real invoice per
+  hour** until it caught up. A contract back-dated to January 2024 produced
+  roughly twenty-five numbered, billable invoices over the following day.
 
-That the message scheduler already refuses stale work, with a comment
-explaining why, is the strongest argument that the invoice behaviour is an
-oversight rather than a decision. It is still a billing question, so it is
-still yours.
+All three now skip. A schedule that is behind raises one invoice for the
+current period and moves to its next future date; the periods in between are
+not billed. The reasoning, the alternatives and what this costs are in
+[ADR-012](../adr/ADR-012-recurring-catch-up.md).
 
-Nothing prevents that being set up. The start date is a plain date input with no
-minimum and the schema asks only for a non-empty string, so a workshop entering
-"this contract started in January 2024" on a monthly schedule gets roughly
-twenty-five invoices, each numbered and billable, over the following day.
+**What this means for your data.** Any back-dated schedule already in the
+database will *not* raise its missed invoices. If a workshop entered one
+expecting to be caught up, that billing has to be raised by hand -- there is no
+tooling for it, and building any would put back the risk this removed. So it is
+worth looking before the first run rather than after.
 
-**The decision, which is yours:** should a back-dated contract raise every
-missed invoice, or start from now? Both are defensible. The hourly drip is
-neither -- it is what falls out of advancing one period per tick, and whichever
-answer you pick, it is not that.
-
-Nothing here changes billing. The cron now logs a warning when a schedule is
-more than 45 days behind, so this is visible before the invoices are rather than
-after. Find any that already exist:
+The cron still logs a warning when a schedule is more than 45 days behind, now
+saying that the missed periods were skipped. Find any that already exist:
 
 ```sql
 SELECT r.id, r.title, r.frequency, r."nextRunDate", r."runCount",

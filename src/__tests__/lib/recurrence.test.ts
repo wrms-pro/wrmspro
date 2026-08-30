@@ -6,7 +6,13 @@
  * the other three about what a quarter is.
  */
 import { afterAll, describe, expect, it } from 'vitest'
-import { addDays, nextRunAfter, repeats } from '@/lib/recurrence'
+import {
+  addDays,
+  termHasEnded,
+  nextRunAfter,
+  nextRunSkippingMissed,
+  repeats,
+} from '@/lib/recurrence'
 
 /** Local dates, because the callers store and compare local dates. */
 const on = (iso: string) => new Date(`${iso}T09:00:00`)
@@ -164,5 +170,132 @@ describe('addDays', () => {
     const from = new Date(2026, 0, 15)
     addDays(from, 30)
     expect(from.getDate()).toBe(15)
+  })
+})
+
+describe('nextRunSkippingMissed', () => {
+  /**
+   * A back-dated schedule used to raise one real invoice per tick until it
+   * reached today, and the job ticks hourly -- roughly twenty-four invoices a
+   * day to a customer who was owed one. Origo One chose to skip the missed
+   * periods rather than bill them.
+   */
+  const at = (y: number, m: number, d: number) => new Date(y, m - 1, d)
+
+  it('advances one period when the schedule is on time', () => {
+    const from = at(2026, 3, 1)
+    const now = at(2026, 3, 1)
+
+    expect(nextRunSkippingMissed(from, 'monthly', now)).toEqual(at(2026, 4, 1))
+  })
+
+  it('lands in the future in one step when years behind', () => {
+    const from = at(2024, 1, 1)
+    const now = at(2026, 8, 30)
+
+    const next = nextRunSkippingMissed(from, 'monthly', now)
+
+    expect(next.getTime(), 'a skipped schedule must not still be due').toBeGreaterThan(now.getTime())
+    expect(next).toEqual(at(2026, 9, 1))
+  })
+
+  it('keeps the day of the month rather than restarting from now', () => {
+    // Advancing from `now` would move a schedule dated the 1st onto whatever
+    // day the cron happened to run, and again every period after that.
+    const from = at(2024, 1, 1)
+    const now = at(2026, 8, 17)
+
+    expect(nextRunSkippingMissed(from, 'monthly', now).getDate()).toBe(1)
+  })
+
+  it('skips whole years for an annual schedule', () => {
+    expect(nextRunSkippingMissed(at(2019, 6, 15), 'yearly', at(2026, 8, 30))).toEqual(
+      at(2027, 6, 15)
+    )
+  })
+
+  it('terminates on a daily schedule a decade behind', () => {
+    const next = nextRunSkippingMissed(at(2016, 1, 1), 'daily', at(2026, 8, 30))
+
+    expect(next).toEqual(at(2026, 8, 31))
+  })
+
+  it('does not loop forever on a frequency that never repeats', () => {
+    // `once` and anything unrecognised return the date unchanged, so the loop
+    // condition could never be satisfied by advancing.
+    const from = at(2020, 1, 1)
+    const now = at(2026, 8, 30)
+
+    expect(nextRunSkippingMissed(from, 'once', now)).toEqual(from)
+    expect(nextRunSkippingMissed(from, 'fortnightly-ish', now)).toEqual(from)
+  })
+
+  it('agrees with nextRunAfter whenever nothing was missed', () => {
+    const from = at(2026, 8, 30)
+    const now = at(2026, 8, 30)
+
+    for (const frequency of ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly', 'yearly']) {
+      expect(
+        nextRunSkippingMissed(from, frequency, now),
+        `${frequency} should not skip when the schedule is current`
+      ).toEqual(nextRunAfter(from, frequency))
+    }
+  })
+
+  it('always returns a date after now, for every repeating frequency', () => {
+    const now = at(2026, 8, 30)
+    const from = at(2011, 2, 28)
+
+    for (const frequency of ['daily', 'weekly', 'biweekly', 'monthly', 'bimonthly', 'quarterly', 'semiannually', 'yearly']) {
+      expect(
+        nextRunSkippingMissed(from, frequency, now).getTime(),
+        `${frequency} left the schedule in the past`
+      ).toBeGreaterThan(now.getTime())
+    }
+  })
+})
+
+describe('termHasEnded', () => {
+  /**
+   * The cron read `endDate` only after creating an invoice, so a contract
+   * entered with both dates already in the past raised one real invoice dated
+   * today and deactivated itself immediately afterwards.
+   *
+   * The first version of this guard compared `nextRunDate` against `endDate`
+   * and did nothing at all for that case -- such a schedule sits at the *start*
+   * of its term, well inside it. What has passed is the term, not the
+   * schedule's position in it.
+   */
+  const at = (y: number, m: number, d: number) => new Date(y, m - 1, d)
+  const NOW = at(2026, 8, 30)
+
+  it('has ended when the end date is behind us', () => {
+    expect(termHasEnded(at(2024, 12, 31), NOW)).toBe(true)
+  })
+
+  it('has not ended while the end date is still ahead', () => {
+    expect(termHasEnded(at(2026, 12, 31), NOW)).toBe(false)
+  })
+
+  it('never ends without an end date', () => {
+    expect(termHasEnded(null, NOW)).toBe(false)
+    expect(termHasEnded(undefined, NOW)).toBe(false)
+  })
+
+  it('catches the contract entered wholly in the past', () => {
+    // Start January 2024, end December 2024, first run never happened. The
+    // rule this replaced returned false here and let the invoice through.
+    const nextRunDate = at(2024, 1, 1)
+    const endDate = at(2024, 12, 31)
+
+    expect(
+      nextRunDate < endDate,
+      'the schedule is inside its own term, which is why the old rule missed it'
+    ).toBe(true)
+    expect(termHasEnded(endDate, NOW), 'a finished contract must not be billed').toBe(true)
+  })
+
+  it('lets a live schedule bill on the last day of its term', () => {
+    expect(termHasEnded(at(2026, 8, 30), at(2026, 8, 30))).toBe(false)
   })
 })

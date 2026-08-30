@@ -5,7 +5,7 @@ import { sendOrgSms, getOrgSmsPhoneNumber, normalizeOrgPhone } from '@/lib/sms'
 import { sendTelegramMessage } from '@/lib/telegram'
 import { sendOrgWhatsapp } from '@/lib/whatsapp'
 import type { MessageFrequency } from '../Schema/scheduledMessageSchema'
-import { nextRunAfter, repeats } from '@/lib/recurrence'
+import { nextRunSkippingMissed, repeats } from '@/lib/recurrence'
 
 /** Everything a send needs, whether it comes from the cron or a manual push. */
 export type DispatchableMessage = {
@@ -182,13 +182,21 @@ export async function dispatchScheduledMessage(message: DispatchableMessage): Pr
 export function nextSendAt(
   current: Date,
   frequency: MessageFrequency | string,
-  endDate: Date | null
+  endDate: Date | null,
+  now: Date
 ): Date | null {
   // Was its own switch, with the same setMonth overflow as the other four:
   // a monthly message scheduled on the 31st skipped a month and then moved
   // permanently. "once" and anything unrecognised still stop the series.
   if (!repeats(frequency)) return null
-  const next = nextRunAfter(current, frequency)
+
+  // Skips missed periods, as the invoice and report schedulers do. The
+  // staleness guard in the cron already stops a back-dated message being
+  // *sent* late, so nothing reaches a customer either way -- but advancing a
+  // single period took one tick per missed period to work through, and this
+  // job runs every minute. A message back-dated a year spent six hours
+  // walking the schedule forward a day at a time. Now it takes one tick.
+  const next = nextRunSkippingMissed(current, frequency, now)
 
   if (endDate && next > endDate) return null
   return next

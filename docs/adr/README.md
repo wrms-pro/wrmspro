@@ -16,6 +16,7 @@ and argued but *not built*. Nothing here describes work that does not exist.
 | [006](ADR-006-authn-authz.md) | Authentication and authorization | Accepted, with one decision **deferred to Origo One** |
 | [010](ADR-010-monetary-representation.md) | Monetary representation | Accepted — arithmetic shipped; schema migration pending a database |
 | [011](ADR-011-concurrent-writes.md) | Deciding a write once, under concurrency | Accepted — pattern applied; one supporting index pending a database |
+| [012](ADR-012-recurring-catch-up.md) | A missed recurring period is skipped, not back-billed | Accepted — applied to all three schedulers |
 
 ## Numbers not yet used
 
@@ -31,14 +32,9 @@ reference to "ADR-008" means the same thing in six months.
 
 ## Decisions that need someone else
 
-Four things are recorded as open because they are not engineering calls:
-
-- **What a back-dated recurring invoice should do.** The two schedulers already
-  disagree: report schedules advance from `now` and skip what was missed, while
-  recurring invoices advance one period per hourly tick and so raise every
-  missed invoice, an hour apart. Nothing stops a start date in the past being
-  entered. Whether a contract back-dated a year should raise twelve invoices or
-  one is a billing decision. See §3.4 of the deployment runbook.
+Three things are recorded as open because they are not engineering calls. A fourth, what a
+back-dated recurring invoice should do, was answered on 2026-08-30 and is now
+[012](ADR-012-recurring-catch-up.md):
 
 - **What each of the six roles grants**, before `UNASSIGNED_MEMBER_ACCESS` can be tightened
   ([006](ADR-006-authn-authz.md)).

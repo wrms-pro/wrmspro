@@ -15,7 +15,7 @@ import { calculateStoredTotalsExact } from "@/lib/tax";
 import { Money } from "@/lib/money";
 import { lineTotal } from "@/features/inventory/Lib/partPricing";
 import { issueInvoiceNumber } from "@/lib/document-numbers";
-import { nextRunAfter } from "@/lib/recurrence";
+import { nextRunSkippingMissed } from "@/lib/recurrence";
 
 export async function getRecurringInvoices() {
   return withAuth(async ({ organizationId }) => {
@@ -307,7 +307,11 @@ export async function processRecurringInvoices() {
         });
 
         // Update recurring invoice
-        const nextRunDate = nextRunAfter(ri.nextRunDate, ri.frequency);
+        // Same rule as the cron: missed periods are skipped, not billed. If
+        // this advanced a single period instead, a back-dated schedule run
+        // from here would still be due the moment it was saved, and the cron
+        // would pick it up on the hour and raise the flood anyway.
+        const nextRunDate = nextRunSkippingMissed(ri.nextRunDate, ri.frequency, now);
         const shouldDeactivate = ri.endDate && nextRunDate > ri.endDate;
 
         await tx.recurringInvoice.update({

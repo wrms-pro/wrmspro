@@ -46,7 +46,7 @@ export async function processDueMessages(now = new Date()): Promise<number> {
 
   for (const message of due) {
     const isStale = now.getTime() - message.sendAt.getTime() > MAX_LATENESS_MS;
-    const following = nextSendAt(message.sendAt, message.frequency, message.endDate);
+    const following = nextSendAt(message.sendAt, message.frequency, message.endDate, now);
 
     if (isStale) {
       // A day late is no longer the message the workshop meant to send, so it

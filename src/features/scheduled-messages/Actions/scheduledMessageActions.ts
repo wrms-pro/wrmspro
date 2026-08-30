@@ -305,7 +305,7 @@ export async function sendScheduledMessageNow(id: string) {
       if (!message) throw new Error("Scheduled message not found");
 
       const now = new Date();
-      const following = nextSendAt(message.sendAt, message.frequency, message.endDate);
+      const following = nextSendAt(message.sendAt, message.frequency, message.endDate, now);
 
       try {
         await dispatchScheduledMessage(message);

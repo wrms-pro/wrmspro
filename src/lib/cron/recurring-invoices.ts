@@ -6,7 +6,7 @@ import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
 import { issueInvoiceNumber } from '@/lib/document-numbers'
-import { nextRunAfter } from '@/lib/recurrence'
+import { nextRunSkippingMissed, termHasEnded } from '@/lib/recurrence'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'recurring-invoices' })
@@ -41,20 +41,42 @@ export function processRecurringInvoices() {
           // and a two-year-old date means roughly twenty-four real invoices a
           // day until the counter reaches today.
           //
-          // Whether a back-dated contract should raise every missed invoice or
-          // simply start now is a billing decision, so this reports rather than
-          // decides. The report scheduler beside it made the other choice: it
-          // advances from `now` and skips what was missed.
+          // A schedule whose term ended before now has no current period, and
+          // missed periods are skipped rather than billed, so there is nothing
+          // to raise. `endDate` was only ever read *after* an invoice had been
+          // created, to decide whether to deactivate -- one invoice too late
+          // for a contract entered with both dates in the past.
+          if (termHasEnded(ri.endDate, now)) {
+            await db.recurringInvoice.update({
+              where: { id: ri.id },
+              data: { isActive: false },
+            })
+            log.info('Recurring invoice passed its end date; deactivated without billing', {
+              recurringInvoiceId: ri.id,
+              organizationId,
+              nextRunDate: ri.nextRunDate.toISOString(),
+              endDate: ri.endDate?.toISOString(),
+            })
+            continue
+          }
+
+          // A schedule can be far behind because its start date was back-dated
+          // -- the form is a plain date input with no minimum. Origo One's
+          // decision is to skip the missed periods rather than bill them, so
+          // one invoice is raised for the current period and the schedule
+          // moves to its next future date. Worth a line in the log either way:
+          // somebody entered a date they may not have meant, and the invoices
+          // they might have expected are deliberately not coming.
           const behindMs = now.getTime() - ri.nextRunDate.getTime()
           const behindDays = Math.floor(behindMs / (1000 * 60 * 60 * 24))
           if (behindDays > 45) {
-            log.warn('Recurring invoice is running well behind its schedule', {
+            log.warn('Recurring invoice was well behind its schedule; missed periods skipped', {
               recurringInvoiceId: ri.id,
               organizationId,
               frequency: ri.frequency,
               nextRunDate: ri.nextRunDate.toISOString(),
               behindDays,
-              note: 'one invoice is raised per hourly tick until it catches up',
+              note: 'one invoice is raised for the current period, not one per missed period',
             })
           }
 
@@ -112,7 +134,12 @@ export function processRecurringInvoices() {
                 },
               })
 
-              const nextRunDate = nextRunAfter(ri.nextRunDate, ri.frequency)
+              // Skipping, not catching up: advancing a single period would
+              // leave a back-dated schedule still in the past, due again on
+              // the next tick, and again, once an hour until it reached today.
+              // Advancing from `ri.nextRunDate` rather than from `now` keeps
+              // the schedule's own day of the month.
+              const nextRunDate = nextRunSkippingMissed(ri.nextRunDate, ri.frequency, now)
               const shouldDeactivate = ri.endDate && nextRunDate > ri.endDate
 
               await tx.recurringInvoice.update({

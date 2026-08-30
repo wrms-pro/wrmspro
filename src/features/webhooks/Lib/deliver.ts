@@ -5,7 +5,7 @@ import { checkWebhookUrl } from "./ssrf";
 const DELIVERY_TIMEOUT_MS = 10_000;
 const RESPONSE_TRUNCATE_BYTES = 4096;
 const MAX_PAYLOAD_BYTES = 256 * 1024;
-const USER_AGENT = "WRMS Pro-Webhooks/1.0";
+const USER_AGENT = "WRMS-Pro-Webhooks/1.0";
 const AUTO_DISABLE_THRESHOLD = 20;
 const STUCK_INFLIGHT_MS = 5 * 60 * 1000;
 
@@ -112,10 +112,10 @@ export async function deliverOnce(deliveryId: string): Promise<void> {
       headers: {
         "content-type": "application/json",
         "user-agent": USER_AGENT,
-        "x-WRMS Pro-event": delivery.event,
-        "x-WRMS Pro-delivery": delivery.id,
-        "x-WRMS Pro-signature": signature,
-        "x-WRMS Pro-attempt": String(attempt),
+        "x-wrms-event": delivery.event,
+        "x-wrms-delivery": delivery.id,
+        "x-wrms-signature": signature,
+        "x-wrms-attempt": String(attempt),
       },
       body,
     });

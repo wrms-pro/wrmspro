@@ -655,7 +655,7 @@ function WebhookFormDialog({
               type="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://example.com/hooks/WRMS Pro"
+              placeholder="https://example.com/hooks/wrms"
               maxLength={2048}
             />
             <p className="text-xs text-muted-foreground">{t("urlHint")}</p>
@@ -1135,10 +1135,10 @@ function EventsReference() {
           <div className="rounded-md bg-muted/40 p-3 font-mono text-[11px]">
             <p>POST [your-endpoint]</p>
             <p>Content-Type: application/json</p>
-            <p>X-WRMS Pro-Event: customer.create</p>
-            <p>X-WRMS Pro-Delivery: cmh3...</p>
-            <p>X-WRMS Pro-Attempt: 1</p>
-            <p>X-WRMS Pro-Signature: t=1714397253123,v1=[hex]</p>
+            <p>X-Wrms-Event: customer.create</p>
+            <p>X-Wrms-Delivery: cmh3...</p>
+            <p>X-Wrms-Attempt: 1</p>
+            <p>X-Wrms-Signature: t=1714397253123,v1=[hex]</p>
           </div>
         </CardContent>
       </Card>
@@ -1203,10 +1203,10 @@ function SignatureHelpCard() {
             {t("helpHeadersTitle")}
           </p>
           <ul className="ml-4 list-disc space-y-1 font-mono text-xs">
-            <li>X-WRMS Pro-Event</li>
-            <li>X-WRMS Pro-Delivery</li>
-            <li>X-WRMS Pro-Attempt</li>
-            <li>X-WRMS Pro-Signature</li>
+            <li>X-Wrms-Event</li>
+            <li>X-Wrms-Delivery</li>
+            <li>X-Wrms-Attempt</li>
+            <li>X-Wrms-Signature</li>
           </ul>
         </div>
         <p className="text-xs text-muted-foreground">{t("helpVerify")}</p>

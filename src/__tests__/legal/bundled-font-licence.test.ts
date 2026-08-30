@@ -11,16 +11,32 @@
  * legal document. This reads the table again on every run, so it cannot go
  * quietly stale: if the fonts change, the inventory has to be revisited.
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const FONTS = [
-  'public/fonts/Roboto-Regular.ttf',
-  'public/fonts/Roboto-Bold.ttf',
-  'src/assets/fonts/Roboto-Regular.ttf',
-  'src/assets/fonts/Roboto-Bold.ttf',
-]
+/** Both directories are redistribution: one is served, one is embedded in PDFs. */
+const FONT_DIRS = ['public/fonts', 'src/assets/fonts']
+
+/**
+ * Discovered, not listed. A fixed list only ever covers the fonts someone
+ * remembered to add to it, and the failure it misses -- a new typeface
+ * bundled with no licence recorded -- is the one that matters.
+ */
+function bundledFonts(): string[] {
+  const found: string[] = []
+  for (const dir of FONT_DIRS) {
+    const full = join(process.cwd(), dir)
+    if (!existsSync(full)) continue
+    for (const entry of readdirSync(full)) {
+      if (/[.](ttf|otf|woff2?)$/i.test(entry)) found.push(`${dir}/${entry}`)
+    }
+  }
+  return found.sort()
+}
+
+const FONTS = bundledFonts()
+const NOTICE_PATH = 'public/fonts/OFL-NOTICE.md'
 
 /** name IDs from the TrueType spec. */
 const COPYRIGHT = 0
@@ -89,6 +105,56 @@ describe.each(FONTS)('%s', (font) => {
 
   it('carries the copyright line the inventory quotes', () => {
     expect(names.get(COPYRIGHT)).toContain('The Roboto Project Authors')
+  })
+})
+
+describe('the bundled set', () => {
+  it('found the fonts', () => {
+    // Vacuity guard: a renamed directory would otherwise report a clean sweep
+    // over nothing at all.
+    expect(FONTS.length, 'no font files were discovered').toBeGreaterThanOrEqual(4)
+  })
+})
+
+describe('the notice shipped beside the fonts', () => {
+  const notice = readFileSync(join(process.cwd(), NOTICE_PATH), 'utf8')
+
+  it.each(FONTS)('accounts for %s', (font) => {
+    expect(
+      notice.includes(font),
+      `${font} ships with the application but ${NOTICE_PATH} does not mention it`
+    ).toBe(true)
+  })
+
+  it('quotes the copyright the binaries declare', () => {
+    for (const font of FONTS) {
+      const declared = fontNames(font).get(COPYRIGHT)
+      expect(declared, `${font} declares no copyright`).toBeTruthy()
+      expect(
+        notice.includes(declared as string),
+        `${NOTICE_PATH} does not carry the copyright line ${font} declares`
+      ).toBe(true)
+    }
+  })
+
+  it('says the licence text is still outstanding, until it is not', () => {
+    // The obligation OFL actually imposes is that the text travels with the
+    // font. It is not here yet, so the notice has to say so plainly rather
+    // than let the table of versions read as if the paperwork were done.
+    const licenceText = join(process.cwd(), 'public/fonts/OFL.txt')
+    if (existsSync(licenceText)) {
+      const text = readFileSync(licenceText, 'utf8')
+      expect(
+        text,
+        'public/fonts/OFL.txt is not the SIL Open Font License'
+      ).toContain('SIL OPEN FONT LICENSE')
+      expect(text.length, 'the licence text is truncated').toBeGreaterThan(3000)
+    } else {
+      expect(
+        /release blocker/i.test(notice),
+        'the licence text is absent, so the notice must record it as outstanding'
+      ).toBe(true)
+    }
   })
 })
 

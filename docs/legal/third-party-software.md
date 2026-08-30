@@ -155,10 +155,18 @@ path is not the problem. The problem is `public/fonts/`, which serves the font *
 over HTTP. That is redistribution of the Font Software, and OFL-1.1 requires the copyright notice
 and licence to travel with it. Nothing accompanies them today.
 
-**To close it:**
+**Partly closed.** `public/fonts/OFL-NOTICE.md` now ships beside the fonts and carries the
+attribution the licence requires -- the copyright line, the family, the version and the licence
+URL, each read out of the binaries rather than copied from a website, plus the SHA-256 of each
+file so a swap is visible. `src/__tests__/legal/bundled-font-licence.test.ts` discovers the font
+files on every run rather than working from a list, so a typeface added tomorrow fails the build
+until it is recorded, and it rejects an `OFL.txt` that is not the real text.
 
-1. Add the canonical OFL-1.1 text as `public/fonts/OFL.txt` and `src/assets/fonts/OFL.txt`,
-   together with the copyright line quoted verbatim above.
+**What remains is the licence text itself, and it is still a release blocker:**
+
+1. Add the canonical OFL-1.1 text as `public/fonts/OFL.txt`, together with the copyright line
+   quoted verbatim above. One copy is enough -- the two directories hold byte-identical files,
+   and both ship from the same repository.
 2. Reference it from this document.
 
 This was not done here because it needs the licence text from its canonical source, and this work

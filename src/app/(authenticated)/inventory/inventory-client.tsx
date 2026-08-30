@@ -87,6 +87,7 @@ import {
 } from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { toast } from 'sonner'
+import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
 
 interface InventoryPart {
   id: string
@@ -173,6 +174,7 @@ export function InventoryClient({
   const [showScanner, setShowScanner] = useState(false)
   const [galleryImages, setGalleryImages] = useState<string[]>([])
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null)
+  useCloseOnEscape(galleryIndex !== null, () => setGalleryIndex(null))
   const [scannedPart, setScannedPart] = useState<{
     id: string
     name: string

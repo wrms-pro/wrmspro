@@ -99,6 +99,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useTranslations } from 'next-intl'
 import { useServiceType } from '@/components/service-type-context'
+import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
 
 interface CustomerOption {
   id: string
@@ -374,6 +375,9 @@ export function VehicleDetailClient({
   >()
   const [reminderFilter, setReminderFilter] = useState<'active' | 'completed' | 'all'>('active')
   const [showImage, setShowImage] = useState(false)
+  // The lightbox below has no close control at all, so without this there
+  // is no way out of it without a mouse.
+  useCloseOnEscape(showImage, () => setShowImage(false))
   const [selectedNote, setSelectedNote] = useState<PaginatedNotes['records'][number] | null>(null)
   const [showArchiveDialog, setShowArchiveDialog] = useState(false)
   const [showNewQuoteDialog, setShowNewQuoteDialog] = useState(false)

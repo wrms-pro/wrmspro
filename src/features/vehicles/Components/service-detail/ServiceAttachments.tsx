@@ -18,6 +18,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { formatFileSize } from './types'
 import type { Attachment } from './types'
+import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
 
 function getFileIcon(type: string) {
   if (type === 'application/pdf') return <FileText className="h-5 w-5 text-red-500" />
@@ -108,6 +109,7 @@ export function ServiceAttachments({
   const documents = attachments.filter((a) => a.category === 'document')
   const videos = attachments.filter((a) => a.category === 'video')
   const [activeVideo, setActiveVideo] = useState<Attachment | null>(null)
+  useCloseOnEscape(activeVideo !== null, () => setActiveVideo(null))
 
   return (
     <TooltipProvider>

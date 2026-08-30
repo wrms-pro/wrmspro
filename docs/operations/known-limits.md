@@ -1,0 +1,123 @@
+# Known limits
+
+Measured, not assumed. Each entry says what was counted, how, and what the
+number does *not* mean. Anything here that is a risk rather than a fact says so
+plainly and says what would close it.
+
+---
+
+## 1. Unbounded queries: one endpoint, not two hundred
+
+The Phase 0 audit recorded **"74% of 285 `findMany` calls have no `take`"** and
+listed *mandatory pagination* as the fix for risk R11. The percentage is
+roughly right and the conclusion drawn from it is wrong. A query for one
+vehicle's service history does not need a row limit, because the vehicle bounds
+it. What matters is a query bounded by neither a limit nor anything in its
+filter.
+
+Counted across 282 call sites, excluding the generated Prisma client:
+
+| What bounds it | Sites |
+|---|---|
+| An explicit `take` or `cursor` | 75 |
+| A parent id — one vehicle's parts, one quote's lines | 107 |
+| A date window | 13 |
+| Only `organizationId` | 79 |
+| A status flag | 1 |
+| **Nothing at all** | **7** |
+
+The seven bounded by nothing are all configuration lookups — `systemSetting`,
+`appSetting`, `customFieldDefinition`. They are bounded in practice by how many
+settings exist, which is tens.
+
+Of the 79 bounded only by the tenant, most are small per-organisation tables:
+settings, roles, technicians, work bays, webhooks, warehouses, report
+schedules, inspection templates. The ones on tables that grow for as long as a
+workshop trades fall into two groups, and both are deliberate:
+
+- **Deletion paths** (`deleteContent`, `delete-user-data`) must be complete. A
+  paginated delete that stops early leaves data behind, which is worse than
+  slow.
+- **The backup export** must also be complete — see below, because completeness
+  is exactly what makes it a problem.
+
+**So R11 is not 200 queries needing pagination. It is one endpoint.** Adding
+`take` to the rest would be busywork, and to the deletion paths it would be a
+bug.
+
+### How this was measured, and what it is worth
+
+A source scan, classifying each `findMany` by what appears in its `where`. It
+is not a proof: it cannot tell how many rows a filter actually admits, and it
+reads text rather than types.
+
+Two of its own bugs were found by hand-checking samples against it, which is
+the only reason the numbers above are not the first ones it produced:
+
+- It required `id:` with a colon, so `where: { vehicleId }` — the shorthand
+  form, and the common one — looked unbounded. That alone accounted for 55
+  sites.
+- It tested for an id before testing for a date, so every date-ranged report
+  landed in the tenant-only bucket. `queryServiceReport` filters explicitly on
+  `startDateTime` between two dates and was still reported as unbounded.
+
+Treat the table as a guide to where to look, not as an audit.
+
+---
+
+## 2. The backup export builds the whole archive in memory
+
+`src/app/api/protected/backup/export/route.ts` is a real risk on a shared
+instance, and it is not fixed.
+
+For one organisation it reads every row of every table into JavaScript objects,
+serialises them with `JSON.stringify(backup, null, 2)`, reads every uploaded
+file into a `Buffer`, adds all of it to a `JSZip` instance, and calls
+`generateAsync` to produce one more buffer holding the finished archive. Only
+then does it respond.
+
+Peak memory is therefore roughly: every row, plus a pretty-printed JSON string
+of every row, plus every uploaded photo, plus the compressed copy of all of it.
+Nothing streams and nothing is bounded.
+
+**Why this matters beyond one request.** Node runs the whole application in one
+process. A workshop with several years of history and job photos clicking
+*Export* can exhaust the container's memory, and what dies is the process
+serving every other tenant on that instance.
+
+### Why it is not fixed here
+
+The fix is to stream: hand `zip.file` a read stream per attachment rather than
+a `Buffer`, and pipe `generateNodeStream()` into the response instead of
+buffering the result. Both are small changes to write and neither can be
+verified on this machine — there is no database, no uploaded files, and no
+backup test of any kind to catch a regression. A backup path that has been
+rewritten but never exercised is worse than a slow one: the failure shows up on
+the day someone needs to restore.
+
+**Before this is considered production-ready, it needs an export/import
+round-trip test against a real database with real attachments, and then the
+streaming change, in that order.**
+
+The one-line half-measure — dropping `null, 2` to halve the JSON string — was
+deliberately not taken. It reduces the peak by a fraction while leaving the
+attachments, which dominate, exactly as they are, and it would make the archive
+harder for a human to inspect during a restore. It reads as progress without
+being any.
+
+---
+
+## 3. Accessibility gaps that are recorded rather than closed
+
+Detail and reasoning live in `src/__tests__/a11y/form-controls-have-names.test.ts`,
+which enforces what *is* closed. In short:
+
+- **71 inputs and 13 textareas are named only by their `placeholder`.** That
+  name disappears the moment someone types. Replacing it means adding visible
+  labels, which is a design decision rather than a wiring one.
+- **The hour and minute fields of the datetime picker have no name.** The
+  component spreads `{...props}` so a caller can supply one, and no caller
+  does. Naming them inside the component would mean shipping an untranslated
+  English word to eleven other locales.
+- **The five hand-rolled lightboxes close on Escape but do not trap focus.**
+  Tab moves to the page behind them.

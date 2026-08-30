@@ -604,9 +604,20 @@ returns a **string**, so:
 
 The decimal-to-decimal comparison is the dangerous one, because it is silent and only sometimes
 wrong. `isLow()` in the low-stock cron asks `quantity <= threshold`, and after conversion both
-sides are Decimals: `'5' <= '10'` is false, so **a part with 5 units left and a reorder point of 10
-would stop being reported low**. No error, no exception -- the sweep finds nothing and sends no
-email until someone runs out of parts.
+sides are Decimals.
+
+Both directions occur, at roughly equal rates. Measured across stock and reorder values from 0 to
+60:
+
+| | rate | example |
+|---|---|---|
+| genuinely low, **not reported** | 16% | 5 in stock, reorder at 10 — `'5' <= '10'` is false |
+| healthy, **falsely reported** | 17% | 10 in stock, reorder at 4 — `'10' <= '4'` is true |
+
+Run against the seeded database after conversion it produced **8 false alarms and 0 missed**, but
+only because a single part there is genuinely low. The missed direction is the one that matters:
+it is silent, and it happens precisely when a part *is* low and the reorder point has more digits
+than the stock — a routine shape, not an exotic one.
 
 Nine raw queries name a converted column. Five declared a `number`; four of those were already safe
 because they convert with `Number()` at the boundary, and the fifth was the low-stock cron, now

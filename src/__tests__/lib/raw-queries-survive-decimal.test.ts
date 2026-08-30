@@ -21,9 +21,18 @@
  *
  * Found by rehearsing the migration against a restored copy: `isLow()` in the
  * low-stock cron compares `quantity <= threshold` where, after conversion, both
- * sides are Decimals. A part with 5 units left and a reorder point of 10 would
- * have stopped being reported as low -- no error, no exception, the sweep just
- * finds nothing and sends no email.
+ * sides are Decimals.
+ *
+ * It is wrong in both directions, which is worth stating because the first
+ * example that comes to mind only shows one of them. Measured across stock and
+ * reorder values from 0 to 60: **16% of genuinely low parts are missed** (5 in
+ * stock, reorder at 10 -- '5' <= '10' is false) and **17% of healthy parts
+ * raise a false alarm** (10 in stock, reorder at 4 -- '10' <= '4' is true).
+ *
+ * Run against the seeded database after conversion, the real numbers were 8
+ * false alarms and 0 missed, because only one part there is genuinely low. A
+ * dataset with more low stock would have shown the other direction, which is
+ * the one nobody notices until the shelf is empty.
  *
  * The rule here is deliberately blunt: any raw query naming a converted column
  * while declaring some field `number` has to be looked at by a person. Four of

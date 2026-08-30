@@ -587,14 +587,23 @@ the ~3,270 remaining references pass values through or format them.
 
 **Needs a decision before anyone relies on recurring billing.**
 
-The two schedulers disagree about catching up, and both are in the codebase
-today:
+Three schedulers, three answers, all in the codebase today:
 
 - **Report schedules** advance from `now`. A missed window is skipped and the
   next report is the next one due.
+- **Scheduled messages** refuse to act on anything more than 24 hours late:
+  `MAX_LATENESS_MS`, recorded as "Missed its send window and was skipped", with
+  the reason in the code that "a day late is no longer the message the workshop
+  meant to send". They also cap each run at 200.
 - **Recurring invoices** advance from the stored `nextRunDate`, one period at a
-  time. The cron ticks hourly, so a schedule whose next run is long past raises
-  **one real invoice per hour** until it catches up.
+  time, with no staleness check and no cap. The cron ticks hourly, so a
+  schedule whose next run is long past raises **one real invoice per hour**
+  until it catches up.
+
+That the message scheduler already refuses stale work, with a comment
+explaining why, is the strongest argument that the invoice behaviour is an
+oversight rather than a decision. It is still a billing question, so it is
+still yours.
 
 Nothing prevents that being set up. The start date is a plain date input with no
 minimum and the schema asks only for a non-empty string, so a workshop entering

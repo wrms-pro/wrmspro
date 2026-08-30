@@ -4,6 +4,7 @@ import { InvoiceView } from './invoice-view'
 import { getFeatures } from '@/lib/features'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
+import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import type { Metadata } from 'next'
 import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
 
@@ -207,7 +208,7 @@ export default async function PublicInvoicePage({
 
   // Parse layout config
   const layoutConfig = mergeWithDefaults(
-    settingsMap['invoice.layoutConfig'] ? JSON.parse(settingsMap['invoice.layoutConfig']) : {}
+    readLayoutConfig(settingsMap['invoice.layoutConfig'], 'invoice.layoutConfig')
   )
 
   const termsOfSaleUrl =

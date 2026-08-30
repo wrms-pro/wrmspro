@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
 import { revalidatePath } from "next/cache";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
+import { readLayoutConfig } from "../Lib/readLayoutConfig";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import {
   type InvoiceLayoutConfig,
@@ -27,8 +28,7 @@ export async function getInvoiceLayoutConfig() {
       return getDefaultInvoiceLayout();
     }
 
-    const parsed = JSON.parse(setting.value);
-    return mergeWithDefaults(parsed);
+    return mergeWithDefaults(readLayoutConfig(setting.value, 'invoice.layoutConfig'));
   }, { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }] });
 }
 
@@ -81,8 +81,7 @@ export async function getQuoteLayoutConfig() {
       return getDefaultInvoiceLayout();
     }
 
-    const parsed = JSON.parse(setting.value);
-    return mergeWithDefaults(parsed);
+    return mergeWithDefaults(readLayoutConfig(setting.value, 'quote.layoutConfig'));
   }, { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }] });
 }
 

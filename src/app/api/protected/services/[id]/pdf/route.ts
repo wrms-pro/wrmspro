@@ -11,6 +11,7 @@ import { getFeatures } from "@/lib/features";
 import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { formatDateForPdf } from "@/lib/format";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
+import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import { markInvoiceIssued } from "@/features/onboarding/Lib/markInvoiceIssued";
 import { apiError } from "@/lib/api-error";
 import { sumPayments } from "@/features/invoices/Lib/invoiceAmounts";
@@ -215,7 +216,7 @@ export async function GET(
       where: { organizationId_key: { organizationId: ctx.organizationId, key: "invoice.layoutConfig" } },
     });
     const layoutConfig = mergeWithDefaults(
-      layoutConfigSetting?.value ? JSON.parse(layoutConfigSetting.value) : {}
+      readLayoutConfig(layoutConfigSetting?.value, 'invoice.layoutConfig')
     );
 
     const template = {

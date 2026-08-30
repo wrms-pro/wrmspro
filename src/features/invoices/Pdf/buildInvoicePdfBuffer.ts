@@ -31,6 +31,7 @@ import { getFeatures } from '@/lib/features'
 import { getTorqvoiceLogoDataUri } from '@/lib/torqvoice-branding'
 import { formatDateForPdf } from '@/lib/format'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
+import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import { resolveCustomerLocale } from '@/i18n/locale-from-request'
 import { sumPayments } from '@/features/invoices/Lib/invoiceAmounts'
 import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
@@ -194,7 +195,7 @@ export async function buildInvoicePdfBuffer(
     where: { organizationId_key: { organizationId: orgId, key: 'invoice.layoutConfig' } },
   })
   const layoutConfig = mergeWithDefaults(
-    layoutConfigSetting?.value ? JSON.parse(layoutConfigSetting.value) : {}
+    readLayoutConfig(layoutConfigSetting?.value, 'invoice.layoutConfig')
   )
 
   const template = {

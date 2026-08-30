@@ -4,6 +4,7 @@ import { QuoteView } from './quote-view'
 import { getFeatures } from '@/lib/features'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
+import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import type { Metadata } from 'next'
 
 export const revalidate = 60
@@ -167,7 +168,7 @@ export default async function PublicQuotePage({
 
   // Parse layout config
   const layoutConfig = mergeWithDefaults(
-    settingsMap['quote.layoutConfig'] ? JSON.parse(settingsMap['quote.layoutConfig']) : {}
+    readLayoutConfig(settingsMap['quote.layoutConfig'], 'quote.layoutConfig')
   )
 
   const primaryColor =

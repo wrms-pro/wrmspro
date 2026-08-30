@@ -10,6 +10,7 @@ import { getFeatures } from "@/lib/features";
 import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { resolvePortalOrg } from "@/lib/portal-slug";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
+import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import { resolveCustomerLocale } from "@/i18n/locale-from-request";
 import { apiError } from "@/lib/api-error";
 import { loadLogoDataUri } from "@/lib/logo-data-uri";
@@ -153,7 +154,7 @@ export async function GET(
       where: { organizationId_key: { organizationId: orgId, key: "quote.layoutConfig" } },
     });
     const layoutConfig = mergeWithDefaults(
-      layoutConfigSetting?.value ? JSON.parse(layoutConfigSetting.value) : {}
+      readLayoutConfig(layoutConfigSetting?.value, 'quote.layoutConfig')
     );
 
     const template = {

@@ -10,6 +10,7 @@ import { PDFDocument } from "pdf-lib";
 import { getFeatures } from "@/lib/features";
 import { getTorqvoiceLogoDataUri } from "@/lib/torqvoice-branding";
 import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchema";
+import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import { apiError } from "@/lib/api-error";
 import { loadLogoDataUri } from "@/lib/logo-data-uri";
 import { readStoredFile } from "@/lib/storage";
@@ -143,7 +144,7 @@ export async function GET(
       where: { organizationId_key: { organizationId: ctx.organizationId, key: "quote.layoutConfig" } },
     });
     const layoutConfig = mergeWithDefaults(
-      layoutConfigSetting?.value ? JSON.parse(layoutConfigSetting.value) : {}
+      readLayoutConfig(layoutConfigSetting?.value, 'quote.layoutConfig')
     );
 
     const template = {

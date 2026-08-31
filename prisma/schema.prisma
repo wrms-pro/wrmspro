@@ -61,8 +61,8 @@ model AppSetting {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, key])
   @@index([organizationId])
@@ -171,8 +171,8 @@ model Vehicle {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
@@ -261,8 +261,8 @@ model ServiceRecord {
 
   /// Denormalized from the vehicle historically; now the canonical scope so
   /// records exist without a vehicle. Nullable to mirror Vehicle.organizationId.
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   technicianId String?
   technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: SetNull)
@@ -352,8 +352,8 @@ model Reminder {
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([vehicleId])
   @@index([customerId])
@@ -406,8 +406,8 @@ model Customer {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   vehicles          Vehicle[]
   quotes            Quote[]
@@ -592,8 +592,8 @@ model InventoryPart {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   gallery   StoredImage[]   @relation("InventoryPartImages")
   movements StockMovement[]
@@ -696,8 +696,8 @@ model Quote {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
@@ -799,8 +799,8 @@ model CustomFieldDefinition {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   values CustomFieldValue[]
 

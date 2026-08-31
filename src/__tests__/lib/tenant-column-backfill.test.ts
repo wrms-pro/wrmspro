@@ -8,10 +8,19 @@
  * organizationId to a session variable has nothing to compare against NULL.
  *
  * `prisma/manual/backfill-organization-id.sql` attributes those rows and then
- * makes the columns NOT NULL. This asserts the two agree: a model made NOT NULL
- * in the schema should drop out of the script, and a new nullable one should be
- * added to it. Otherwise the script quietly stops describing the schema, and
- * the first anyone knows is a failed ALTER in a maintenance window.
+ * makes the columns NOT NULL. Eight of the nine are now enforced, by
+ * `20260831020000_require_organization_id`.
+ *
+ * The ninth is `audit_logs`, and it stays nullable on purpose. Its organization
+ * relation is `onDelete: SetNull`, and a NOT NULL column that a foreign key
+ * sets to NULL is accepted at DDL time and fails on the DELETE -- organisations
+ * would have become undeletable. Authentication events have no organisation to
+ * attribute either: a failed login is recorded precisely because the actor is
+ * not established.
+ *
+ * So the question here has inverted. It used to be "does the script enforce
+ * exactly what is still nullable?". Now it is: does the script enforce exactly
+ * the eight the schema requires, and does it leave the one exception alone.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -38,6 +47,38 @@ function nullableTenantTables(): string[] {
   return found.sort()
 }
 
+/**
+ * The nine tables this script was written for.
+ *
+ * Fixed, and named rather than derived: forty models require organizationId
+ * today, and most of them always did. These nine are the ones that allowed NULL
+ * -- the oldest entities, each still carrying the `userId` that owned it before
+ * organisations existed. Deriving the list from the schema would silently widen
+ * it to every tenant-owned table and stop saying anything about this script.
+ */
+const LEGACY_NULLABLE_TABLES = [
+  'app_settings',
+  'audit_logs',
+  'custom_field_definitions',
+  'customers',
+  'inventory_parts',
+  'quotes',
+  'reminders',
+  'service_records',
+  'vehicles',
+]
+
+/** Of those nine, the ones the schema now requires. */
+function requiredTenantTables(): string[] {
+  const found: string[] = []
+  for (const [, model, body] of SCHEMA.matchAll(/^model (\w+) \{(.*?)^\}/gms)) {
+    if (!/^\s*organizationId\s+String(?!\?)/m.test(body)) continue
+    const table = body.match(/@@map\("([^"]+)"\)/)?.[1] ?? model
+    if (LEGACY_NULLABLE_TABLES.includes(table)) found.push(table)
+  }
+  return found.sort()
+}
+
 const enforced = [
   ...executable.matchAll(/ALTER TABLE (\w+)\s+ALTER COLUMN "organizationId" SET NOT NULL/g),
 ]
@@ -46,15 +87,32 @@ const enforced = [
 
 describe('tenant column backfill', () => {
   const nullable = nullableTenantTables()
+  const required = requiredTenantTables()
 
-  it('found the nullable columns', () => {
-    // Vacuity guard. If this hits zero the migration is done, and this test
-    // should be deleted along with the script rather than left passing.
-    expect(nullable.length).toBeGreaterThan(0)
+  it('found both sets of columns', () => {
+    // Vacuity guard: a schema move would otherwise empty these and every
+    // comparison below would pass against nothing.
+    expect(LEGACY_NULLABLE_TABLES.length, 'the historical list was edited').toBe(9)
+    expect(required.length, 'no required tenant columns found').toBe(8)
+    expect(nullable.length, 'no nullable tenant columns found').toBeGreaterThan(0)
   })
 
-  it('enforces exactly the columns that are still nullable', () => {
-    expect(enforced).toEqual(nullable)
+  it('enforces exactly the columns the schema requires', () => {
+    expect(
+      enforced,
+      'The script and the schema disagree about which tenant columns are ' +
+        'required. A column made NOT NULL in one and not the other is how a ' +
+        'maintenance window ends in a failed ALTER.'
+    ).toEqual(required)
+  })
+
+  it('leaves audit_logs out of the enforcement', () => {
+    // Not a stylistic exemption. `ALTER TABLE audit_logs ALTER COLUMN
+    // "organizationId" SET NOT NULL` succeeds, and then every DELETE of an
+    // organisation fails with a not-null violation naming a table nobody
+    // touched. Proven against Postgres before this line was written.
+    expect(enforced, 'audit_logs must not be enforced').not.toContain('audit_logs')
+    expect(nullable, 'audit_logs must stay nullable').toContain('audit_logs')
   })
 
   it('backfills before it enforces', () => {

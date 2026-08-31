@@ -142,7 +142,9 @@
     "whatsapp_send": "WhatsApp-bericht verzonden",
     "work_bay_create": "Werkplek aangemaakt",
     "work_bay_update": "Werkplek bijgewerkt",
-    "work_bay_delete": "Werkplek verwijderd"
+    "work_bay_delete": "Werkplek verwijderd",
+    "timeEntry_clockIn": "Ingeklokt",
+    "timeEntry_clockOut": "Uitgeklokt"
   },
   "summary": {
     "customField_create": "Aangepast veld \"{name}\" aangemaakt",

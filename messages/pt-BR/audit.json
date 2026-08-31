@@ -142,7 +142,9 @@
     "whatsapp_send": "Mensagem de WhatsApp enviada",
     "work_bay_create": "Baia criada",
     "work_bay_update": "Baia atualizada",
-    "work_bay_delete": "Baia excluída"
+    "work_bay_delete": "Baia excluída",
+    "timeEntry_clockIn": "Ponto de entrada",
+    "timeEntry_clockOut": "Ponto de saída"
   },
   "summary": {
     "customField_create": "Campo personalizado \"{name}\" criado",

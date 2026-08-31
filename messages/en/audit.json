@@ -142,7 +142,9 @@
     "whatsapp_send": "Sent WhatsApp Message",
     "work_bay_create": "Created Work Bay",
     "work_bay_update": "Updated Work Bay",
-    "work_bay_delete": "Deleted Work Bay"
+    "work_bay_delete": "Deleted Work Bay",
+    "timeEntry_clockIn": "Clocked on",
+    "timeEntry_clockOut": "Clocked off"
   },
   "summary": {
     "customField_create": "Created custom field \"{name}\"",

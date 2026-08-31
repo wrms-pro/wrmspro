@@ -9,6 +9,7 @@ import { TotalsSection } from '../service-edit/TotalsSection'
 import { ServiceAttachments } from '../service-detail/ServiceAttachments'
 import { CustomFieldsForm } from '@/features/custom-fields/Components/CustomFieldsForm'
 import { WarrantySection } from './WarrantySection'
+import { TimeClockPanel } from './TimeClockPanel'
 import { revokePublicLink } from '@/features/vehicles/Actions/serviceActions'
 import type { useServiceFormState } from './useServiceFormState'
 import type { useServiceActions } from './useServiceActions'
@@ -60,6 +61,10 @@ export function DetailsRightColumn({
 
   return (
     <div className="space-y-3">
+      {/* Above the invoice details on purpose: the person most likely to open
+          this page on a phone is the mechanic standing at the car, and what
+          they need is one button. */}
+      <TimeClockPanel serviceRecordId={record.id} jobStatus={record.status} />
       {record.publicToken && (
         <SharedLinkCard
           publicToken={record.publicToken}

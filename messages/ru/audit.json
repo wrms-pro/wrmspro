@@ -142,7 +142,9 @@
     "whatsapp_send": "Отправлено сообщение WhatsApp",
     "work_bay_create": "Создан пост",
     "work_bay_update": "Обновлён пост",
-    "work_bay_delete": "Удалён пост"
+    "work_bay_delete": "Удалён пост",
+    "timeEntry_clockIn": "Начало работы",
+    "timeEntry_clockOut": "Окончание работы"
   },
   "summary": {
     "customField_create": "Создано настраиваемое поле «{name}»",

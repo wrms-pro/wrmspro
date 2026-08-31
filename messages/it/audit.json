@@ -142,7 +142,9 @@
     "whatsapp_send": "Messaggio WhatsApp inviato",
     "work_bay_create": "Postazione creata",
     "work_bay_update": "Postazione aggiornata",
-    "work_bay_delete": "Postazione eliminata"
+    "work_bay_delete": "Postazione eliminata",
+    "timeEntry_clockIn": "Timbratura di entrata",
+    "timeEntry_clockOut": "Timbratura di uscita"
   },
   "summary": {
     "customField_create": "Campo personalizzato «{name}» creato",

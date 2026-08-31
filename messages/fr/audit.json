@@ -142,7 +142,9 @@
     "whatsapp_send": "Message WhatsApp envoyé",
     "work_bay_create": "Poste de travail créé",
     "work_bay_update": "Poste de travail mis à jour",
-    "work_bay_delete": "Poste de travail supprimé"
+    "work_bay_delete": "Poste de travail supprimé",
+    "timeEntry_clockIn": "Pointage entrée",
+    "timeEntry_clockOut": "Pointage sortie"
   },
   "summary": {
     "customField_create": "Champ personnalisé « {name} » créé",

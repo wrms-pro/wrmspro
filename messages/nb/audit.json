@@ -142,7 +142,9 @@
     "whatsapp_send": "WhatsApp-melding sendt",
     "work_bay_create": "Opprettet arbeidsplass",
     "work_bay_update": "Oppdaterte arbeidsplass",
-    "work_bay_delete": "Slettet arbeidsplass"
+    "work_bay_delete": "Slettet arbeidsplass",
+    "timeEntry_clockIn": "Stemplet inn",
+    "timeEntry_clockOut": "Stemplet ut"
   },
   "summary": {
     "customField_create": "Opprettet egendefinert felt «{name}»",

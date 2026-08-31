@@ -142,7 +142,9 @@
     "whatsapp_send": "Wysłano wiadomość WhatsApp",
     "work_bay_create": "Utworzono stanowisko",
     "work_bay_update": "Zaktualizowano stanowisko",
-    "work_bay_delete": "Usunięto stanowisko"
+    "work_bay_delete": "Usunięto stanowisko",
+    "timeEntry_clockIn": "Rozpoczęto pracę",
+    "timeEntry_clockOut": "Zakończono pracę"
   },
   "summary": {
     "customField_create": "Utworzono pole niestandardowe „{name}”",

@@ -142,7 +142,9 @@
     "whatsapp_send": "Išsiųsta „WhatsApp“ žinutė",
     "work_bay_create": "Sukurta darbo vieta",
     "work_bay_update": "Atnaujinta darbo vieta",
-    "work_bay_delete": "Ištrinta darbo vieta"
+    "work_bay_delete": "Ištrinta darbo vieta",
+    "timeEntry_clockIn": "Darbo pradžia",
+    "timeEntry_clockOut": "Darbo pabaiga"
   },
   "summary": {
     "customField_create": "Sukurtas pasirinktinis laukas „{name}“",

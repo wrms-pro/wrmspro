@@ -142,7 +142,9 @@
     "whatsapp_send": "WhatsApp-Nachricht gesendet",
     "work_bay_create": "Arbeitsplatz erstellt",
     "work_bay_update": "Arbeitsplatz aktualisiert",
-    "work_bay_delete": "Arbeitsplatz gelöscht"
+    "work_bay_delete": "Arbeitsplatz gelöscht",
+    "timeEntry_clockIn": "Eingestempelt",
+    "timeEntry_clockOut": "Ausgestempelt"
   },
   "summary": {
     "customField_create": "Benutzerdefiniertes Feld „{name}“ erstellt",

@@ -142,7 +142,9 @@
     "whatsapp_send": "Mensaje de WhatsApp enviado",
     "work_bay_create": "Puesto de trabajo creado",
     "work_bay_update": "Puesto de trabajo actualizado",
-    "work_bay_delete": "Puesto de trabajo eliminado"
+    "work_bay_delete": "Puesto de trabajo eliminado",
+    "timeEntry_clockIn": "Fichaje de entrada",
+    "timeEntry_clockOut": "Fichaje de salida"
   },
   "summary": {
     "customField_create": "Campo personalizado «{name}» creado",

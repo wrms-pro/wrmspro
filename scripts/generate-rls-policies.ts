@@ -82,7 +82,7 @@ function sql(tables: Table[]): string {
     '--   * the table owner, unless the table also has FORCE ROW LEVEL SECURITY;',
     '--   * any superuser, and FORCE does not change that.',
     '--',
-    '-- The application currently connects as `WRMS Pro`, which is POSTGRES_USER',
+    '-- The application currently connects as `wrms`, which is POSTGRES_USER',
     '-- in docker-compose. That role owns every table Prisma created and is a',
     '-- superuser. So on today\'s deployment these policies would exist, show up',
     '-- in \\d+, and be bypassed by every query the application makes.',

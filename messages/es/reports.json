@@ -137,7 +137,9 @@
       "revenue": "Ingresos",
       "avgRevenue": "Ingreso Prom.",
       "totalHours": "Horas Totales",
-      "avgHours": "Horas Prom."
+      "avgHours": "Horas Prom.",
+      "workedHours": "Trabajado",
+      "blockedHours": "En espera"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Tipo",
       "count": "Cantidad",
       "avgValue": "Valor Prom.",
-      "avgHours": "Horas Prom."
+      "avgHours": "Horas Prom.",
+      "avgWorkedHours": "Avg Trabajado",
+      "avgBlockedHours": "Avg En espera"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Tipo",
     "status": "Estado",
     "partsUsed": "Piezas",
-    "laborHours": "Horas de Mano de Obra"
+    "laborHours": "Horas de Mano de Obra",
+    "workedHours": "Trabajado",
+    "blockedHours": "En espera",
+    "avgWorkedHours": "Avg Trabajado",
+    "avgBlockedHours": "Avg En espera"
   },
   "pdf": {
     "reportTitle": "Business Report",

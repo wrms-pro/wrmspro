@@ -137,7 +137,9 @@
       "revenue": "Доход",
       "avgRevenue": "Средний доход",
       "totalHours": "Всего часов",
-      "avgHours": "Среднее часов"
+      "avgHours": "Среднее часов",
+      "workedHours": "Отработано",
+      "blockedHours": "Ожидание"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Тип",
       "count": "Количество",
       "avgValue": "Средняя стоимость",
-      "avgHours": "Среднее часов"
+      "avgHours": "Среднее часов",
+      "avgWorkedHours": "Avg Отработано",
+      "avgBlockedHours": "Avg Ожидание"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Тип",
     "status": "Статус",
     "partsUsed": "Запчасти",
-    "laborHours": "Часы работы"
+    "laborHours": "Часы работы",
+    "workedHours": "Отработано",
+    "blockedHours": "Ожидание",
+    "avgWorkedHours": "Avg Отработано",
+    "avgBlockedHours": "Avg Ожидание"
   },
   "pdf": {
     "reportTitle": "Бизнес-отчёт",

@@ -137,7 +137,9 @@
       "revenue": "Pajamos",
       "avgRevenue": "Vid. pajamos",
       "totalHours": "Iš viso valandų",
-      "avgHours": "Vid. valandos"
+      "avgHours": "Vid. valandos",
+      "workedHours": "Dirbta",
+      "blockedHours": "Laukta"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Tipas",
       "count": "Kiekis",
       "avgValue": "Vid. vertė",
-      "avgHours": "Vid. valandos"
+      "avgHours": "Vid. valandos",
+      "avgWorkedHours": "Avg Dirbta",
+      "avgBlockedHours": "Avg Laukta"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Tipas",
     "status": "Būsena",
     "partsUsed": "Dalys",
-    "laborHours": "Darbo valandos"
+    "laborHours": "Darbo valandos",
+    "workedHours": "Dirbta",
+    "blockedHours": "Laukta",
+    "avgWorkedHours": "Avg Dirbta",
+    "avgBlockedHours": "Avg Laukta"
   },
   "pdf": {
     "reportTitle": "Verslo ataskaita",

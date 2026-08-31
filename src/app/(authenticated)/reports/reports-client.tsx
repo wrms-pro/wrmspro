@@ -436,6 +436,8 @@ export default function ReportsClient({
               h('avgRevenue'),
               h('totalHours'),
               h('avgHours'),
+              h('workedHours'),
+              h('blockedHours'),
             ])
           break
         case 'parts':
@@ -457,6 +459,8 @@ export default function ReportsClient({
               h('count'),
               h('avgValue'),
               h('avgHours'),
+              h('avgWorkedHours'),
+              h('avgBlockedHours'),
             ])
           break
         case 'retention':
@@ -558,6 +562,8 @@ export default function ReportsClient({
         avgRevenue: t('pdf.avgRevenue'),
         totalHours: t('pdf.totalHours'),
         avgHours: t('pdf.avgHours'),
+        avgWorkedHours: t('jobAnalytics.tableHeaders.avgWorkedHours'),
+        avgBlockedHours: t('jobAnalytics.tableHeaders.avgBlockedHours'),
         totalJobs: t('pdf.totalJobs'),
         partName: t('pdf.partName'),
         partNumber: t('pdf.partNumber'),
@@ -1782,6 +1788,15 @@ export default function ReportsClient({
                       <TableHead className="text-right">
                         {t('technicians.tableHeaders.avgHours')}
                       </TableHead>
+                      {/* What the clock says, beside what was charged. The two
+                          are often deliberately different; the gap between them
+                          is the question this report exists to raise. */}
+                      <TableHead className="text-right">
+                        {t('technicians.tableHeaders.workedHours')}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t('technicians.tableHeaders.blockedHours')}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1800,6 +1815,32 @@ export default function ReportsClient({
                         </TableCell>
                         <TableCell className="text-right text-sm">
                           {row.avgHours.toFixed(1)}
+                        </TableCell>
+                        {/* An em dash, not 0.0: nothing was clocked, which is
+                            not the same as the job taking no time. */}
+                        <TableCell className="text-right text-sm">
+                          {row.workedHours === null ? (
+                            <span aria-label="not measured">&mdash;</span>
+                          ) : (
+                            <>
+                              {row.workedHours.toFixed(1)}
+                              {row.hasRunningClock && (
+                                <span
+                                  className="ml-1 text-primary"
+                                  title="A clock is still running, so this figure is still moving"
+                                >
+                                  +
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right text-sm">
+                          {row.blockedHours === null ? (
+                            <span aria-label="not measured">&mdash;</span>
+                          ) : (
+                            row.blockedHours.toFixed(1)
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -1989,6 +2030,12 @@ export default function ReportsClient({
                       <TableHead className="text-right">
                         {t('jobAnalytics.tableHeaders.avgHours')}
                       </TableHead>
+                      <TableHead className="text-right">
+                        {t('jobAnalytics.tableHeaders.avgWorkedHours')}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t('jobAnalytics.tableHeaders.avgBlockedHours')}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -2001,6 +2048,30 @@ export default function ReportsClient({
                         </TableCell>
                         <TableCell className="text-right text-sm">
                           {row.avgHours.toFixed(1)}
+                        </TableCell>
+                        <TableCell className="text-right text-sm">
+                          {row.avgWorkedHours === null ? (
+                            <span aria-label="not measured">&mdash;</span>
+                          ) : (
+                            <>
+                              {row.avgWorkedHours.toFixed(1)}
+                              {row.hasRunningClock && (
+                                <span
+                                  className="ml-1 text-primary"
+                                  title="A clock is still running, so this figure is still moving"
+                                >
+                                  +
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right text-sm">
+                          {row.avgBlockedHours === null ? (
+                            <span aria-label="not measured">&mdash;</span>
+                          ) : (
+                            row.avgBlockedHours.toFixed(1)
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}

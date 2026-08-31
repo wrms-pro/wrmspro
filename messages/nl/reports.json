@@ -137,7 +137,9 @@
       "revenue": "Omzet",
       "avgRevenue": "Gem. Omzet",
       "totalHours": "Totale Uren",
-      "avgHours": "Gem. Uren"
+      "avgHours": "Gem. Uren",
+      "workedHours": "Gewerkt",
+      "blockedHours": "Wachttijd"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Type",
       "count": "Aantal",
       "avgValue": "Gem. Waarde",
-      "avgHours": "Gem. Uren"
+      "avgHours": "Gem. Uren",
+      "avgWorkedHours": "Avg Gewerkt",
+      "avgBlockedHours": "Avg Wachttijd"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Type",
     "status": "Status",
     "partsUsed": "Onderdelen",
-    "laborHours": "Arbeidsuren"
+    "laborHours": "Arbeidsuren",
+    "workedHours": "Gewerkt",
+    "blockedHours": "Wachttijd",
+    "avgWorkedHours": "Avg Gewerkt",
+    "avgBlockedHours": "Avg Wachttijd"
   },
   "pdf": {
     "reportTitle": "Business Report",

@@ -137,7 +137,9 @@
       "revenue": "Gelir",
       "avgRevenue": "Ort. Gelir",
       "totalHours": "Toplam Saat",
-      "avgHours": "Ort. Saat"
+      "avgHours": "Ort. Saat",
+      "workedHours": "Çalışılan",
+      "blockedHours": "Beklenen"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Tür",
       "count": "Adet",
       "avgValue": "Ort. Değer",
-      "avgHours": "Ort. Saat"
+      "avgHours": "Ort. Saat",
+      "avgWorkedHours": "Avg Çalışılan",
+      "avgBlockedHours": "Avg Beklenen"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Tür",
     "status": "Durum",
     "partsUsed": "Parçalar",
-    "laborHours": "İşçilik Saatleri"
+    "laborHours": "İşçilik Saatleri",
+    "workedHours": "Çalışılan",
+    "blockedHours": "Beklenen",
+    "avgWorkedHours": "Avg Çalışılan",
+    "avgBlockedHours": "Avg Beklenen"
   },
   "pdf": {
     "reportTitle": "Business Report",

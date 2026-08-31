@@ -137,7 +137,9 @@
       "revenue": "Inntekter",
       "avgRevenue": "Gj.sn. Inntekt",
       "totalHours": "Totale Timer",
-      "avgHours": "Gj.sn. Timer"
+      "avgHours": "Gj.sn. Timer",
+      "workedHours": "Arbeidet",
+      "blockedHours": "Ventetid"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Type",
       "count": "Antall",
       "avgValue": "Gj.sn. Verdi",
-      "avgHours": "Gj.sn. Timer"
+      "avgHours": "Gj.sn. Timer",
+      "avgWorkedHours": "Avg Arbeidet",
+      "avgBlockedHours": "Avg Ventetid"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Type",
     "status": "Status",
     "partsUsed": "Deler",
-    "laborHours": "Arbeidstimer"
+    "laborHours": "Arbeidstimer",
+    "workedHours": "Arbeidet",
+    "blockedHours": "Ventetid",
+    "avgWorkedHours": "Avg Arbeidet",
+    "avgBlockedHours": "Avg Ventetid"
   },
   "pdf": {
     "reportTitle": "Business Report",

@@ -92,12 +92,25 @@ export interface TechnicianMetrics {
   avgRevenue: number
   totalLaborHours: number
   avgHours: number
+  /**
+   * Hours the clock recorded, against `totalLaborHours` which is what was
+   * charged. Null means no clock was used -- not that the job took no time.
+   * Rendering "we did not measure" as 0.0 is how a report starts lying.
+   */
+  workedHours: number | null
+  /** Of the worked hours, time spent waiting on parts or on approval. */
+  blockedHours: number | null
+  /** A clock is still running, so the figure above is still moving. */
+  hasRunningClock: boolean
 }
 
 export interface TechnicianReport {
   technicians: TechnicianMetrics[]
   totalJobs: number
   totalRevenue: number
+  /** Null when no clock was used in the window, for the reason above. */
+  totalWorkedHours: number | null
+  totalBlockedHours: number | null
 }
 
 export interface PartUsage {
@@ -134,6 +147,9 @@ export interface ServiceTypeAnalytics {
   count: number
   avgValue: number
   avgHours: number
+  avgWorkedHours: number | null
+  avgBlockedHours: number | null
+  hasRunningClock: boolean
 }
 
 export interface JobAnalyticsReport {

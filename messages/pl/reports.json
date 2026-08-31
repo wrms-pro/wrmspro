@@ -137,7 +137,9 @@
       "revenue": "Przychody",
       "avgRevenue": "Śr. Przychód",
       "totalHours": "Łączne Godziny",
-      "avgHours": "Śr. Godziny"
+      "avgHours": "Śr. Godziny",
+      "workedHours": "Przepracowane",
+      "blockedHours": "Oczekiwanie"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Typ",
       "count": "Ilość",
       "avgValue": "Śr. Wartość",
-      "avgHours": "Śr. Godziny"
+      "avgHours": "Śr. Godziny",
+      "avgWorkedHours": "Avg Przepracowane",
+      "avgBlockedHours": "Avg Oczekiwanie"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Typ",
     "status": "Status",
     "partsUsed": "Części",
-    "laborHours": "Godziny Robocizny"
+    "laborHours": "Godziny Robocizny",
+    "workedHours": "Przepracowane",
+    "blockedHours": "Oczekiwanie",
+    "avgWorkedHours": "Avg Przepracowane",
+    "avgBlockedHours": "Avg Oczekiwanie"
   },
   "pdf": {
     "reportTitle": "Business Report",

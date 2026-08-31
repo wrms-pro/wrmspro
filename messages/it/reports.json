@@ -137,7 +137,9 @@
       "revenue": "Ricavi",
       "avgRevenue": "Ricavo Medio",
       "totalHours": "Ore Totali",
-      "avgHours": "Ore Medie"
+      "avgHours": "Ore Medie",
+      "workedHours": "Lavorato",
+      "blockedHours": "In attesa"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Tipo",
       "count": "Conteggio",
       "avgValue": "Valore Medio",
-      "avgHours": "Ore Medie"
+      "avgHours": "Ore Medie",
+      "avgWorkedHours": "Avg Lavorato",
+      "avgBlockedHours": "Avg In attesa"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Tipo",
     "status": "Stato",
     "partsUsed": "Ricambi",
-    "laborHours": "Ore di Manodopera"
+    "laborHours": "Ore di Manodopera",
+    "workedHours": "Lavorato",
+    "blockedHours": "In attesa",
+    "avgWorkedHours": "Avg Lavorato",
+    "avgBlockedHours": "Avg In attesa"
   },
   "pdf": {
     "reportTitle": "Business Report",

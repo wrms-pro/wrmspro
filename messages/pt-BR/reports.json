@@ -137,7 +137,9 @@
       "revenue": "Receita",
       "avgRevenue": "Receita Méd.",
       "totalHours": "Horas Totais",
-      "avgHours": "Horas Méd."
+      "avgHours": "Horas Méd.",
+      "workedHours": "Trabalhado",
+      "blockedHours": "Em espera"
     }
   },
   "parts": {
@@ -168,7 +170,9 @@
       "type": "Tipo",
       "count": "Quantidade",
       "avgValue": "Valor Méd.",
-      "avgHours": "Horas Méd."
+      "avgHours": "Horas Méd.",
+      "avgWorkedHours": "Avg Trabalhado",
+      "avgBlockedHours": "Avg Em espera"
     }
   },
   "retention": {
@@ -307,7 +311,11 @@
     "type": "Tipo",
     "status": "Status",
     "partsUsed": "Peças",
-    "laborHours": "Horas de Mão de Obra"
+    "laborHours": "Horas de Mão de Obra",
+    "workedHours": "Trabalhado",
+    "blockedHours": "Em espera",
+    "avgWorkedHours": "Avg Trabalhado",
+    "avgBlockedHours": "Avg Em espera"
   },
   "pdf": {
     "reportTitle": "Business Report",

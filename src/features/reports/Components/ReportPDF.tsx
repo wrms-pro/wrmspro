@@ -731,13 +731,17 @@ export function ReportPDF({
                   l.count || 'Count',
                   l.avgValue || 'Avg Value',
                   l.avgHours || 'Avg Hours',
+                  l.avgWorkedHours || 'Avg Worked',
+                  l.avgBlockedHours || 'Avg Blocked',
                 ]}
-                widths={[35, 20, 25, 20]}
+                widths={[25, 15, 15, 15, 15, 15]}
                 rows={jobAnalyticsData.topServiceTypes.map((t) => [
                   t.type,
                   String(t.count),
                   fmt(t.avgValue),
                   t.avgHours.toFixed(1),
+                  t.avgWorkedHours != null ? t.avgWorkedHours.toFixed(1) : '-',
+                  t.avgBlockedHours != null ? t.avgBlockedHours.toFixed(1) : '-',
                 ])}
               />
             </View>

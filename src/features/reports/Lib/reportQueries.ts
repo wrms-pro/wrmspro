@@ -26,6 +26,7 @@ import { type DecimalLike, factorFromColumn, moneyFromColumn } from '@/lib/money
 import { effectiveTotal } from '@/features/invoices/Lib/invoiceAmounts'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { netLineTotal, netLineTotalExact } from '@/lib/tax'
+import { type LabourSummary, summariseLabour } from '@/lib/labour-time'
 
 /** Sum a list of stored money values exactly, at storage precision. */
 export function sumMoney(values: Array<DecimalLike | number>): number {
@@ -236,6 +237,46 @@ export async function queryCustomerReport(organizationId: string, start: Date, e
   }
 }
 
+/**
+ * What each technician's clock says, for the same window as the job figures.
+ *
+ * Read separately from the jobs rather than through them: a technician can be
+ * clocked on to a job that started outside the window, and time on a job
+ * someone else is credited with is still their time. Keyed the same way as the
+ * job side so the two merge.
+ *
+ * Entries are filtered on `startedAt`, matching how the rest of this report
+ * treats `startDateTime`. An entry straddling the boundary counts in the window
+ * it began in, which is one of the two defensible answers and the one already
+ * in use here.
+ */
+async function labourByTechnician(organizationId: string, start: Date, end: Date, now: Date) {
+  const entries = await db.timeEntry.findMany({
+    where: { organizationId, startedAt: { gte: start, lte: end } },
+    select: {
+      technicianId: true,
+      technicianName: true,
+      startedAt: true,
+      endedAt: true,
+      endReason: true,
+      billableMinutes: true,
+    },
+  })
+
+  const byTech = new Map<string, LabourSummary>()
+  const grouped = new Map<string, typeof entries>()
+  for (const entry of entries) {
+    const key = entry.technicianId || `name:${entry.technicianName}`
+    const list = grouped.get(key) ?? []
+    list.push(entry)
+    grouped.set(key, list)
+  }
+  // One `now` across every technician, so a running clock cannot make two rows
+  // of the same report disagree about what time it is.
+  for (const [key, list] of grouped) byTech.set(key, summariseLabour(list, now))
+  return byTech
+}
+
 export async function queryTechnicianReport(organizationId: string, start: Date, end: Date) {
   const records = await db.serviceRecord.findMany({
     where: {
@@ -276,16 +317,44 @@ export async function queryTechnicianReport(organizationId: string, start: Date,
     bucket.totalLaborHours += r.laborItems.reduce((s, l) => s + Number(l.hours), 0)
   }
 
-  const technicians = Object.values(byTech)
-    .map((d) => {
+  const now = new Date()
+  const labour = await labourByTechnician(organizationId, start, end, now)
+
+  // A technician can have clocked time in the window without owning a job in
+  // it -- helping on someone else's car is the ordinary case. Dropping them
+  // would hide exactly the hours the clock exists to surface.
+  for (const [key, summary] of labour) {
+    if (byTech[key]) continue
+    byTech[key] = {
+      techName: key.startsWith('name:') ? key.slice(5) : 'Unassigned',
+      jobCount: 0,
+      totalRevenue: Money.zero(),
+      totalLaborHours: 0,
+    }
+    void summary
+  }
+
+  const technicians = Object.entries(byTech)
+    .map(([key, d]) => {
       const totalRevenue = d.totalRevenue.round(2).toNumber()
+      const clocked = labour.get(key)
       return {
         techName: d.techName,
         jobCount: d.jobCount,
         totalRevenue,
         avgRevenue: d.jobCount > 0 ? totalRevenue / d.jobCount : 0,
+        /** What went on the invoices: ServiceLabor.hours. */
         totalLaborHours: d.totalLaborHours,
         avgHours: d.jobCount > 0 ? d.totalLaborHours / d.jobCount : 0,
+        /**
+         * What the clock recorded. Null, not zero, when nothing was clocked --
+         * "we did not measure" and "it took no time" are different answers, and
+         * showing 0.0 for the first is how a report starts lying.
+         */
+        workedHours: clocked ? round2(clocked.workedMinutes / 60) : null,
+        /** Of that, time waiting on parts or on the customer's approval. */
+        blockedHours: clocked ? round2(clocked.blockedMinutes / 60) : null,
+        hasRunningClock: clocked?.isRunning ?? false,
       }
     })
     .sort((a, b) => b.totalRevenue - a.totalRevenue)
@@ -294,7 +363,19 @@ export async function queryTechnicianReport(organizationId: string, start: Date,
     technicians,
     totalJobs: records.length,
     totalRevenue: sumMoney(technicians.map((t) => t.totalRevenue)),
+    /** Null when no clock was used in the window, for the same reason as above. */
+    totalWorkedHours: labour.size > 0
+      ? round2([...labour.values()].reduce((sum, l) => sum + l.workedMinutes, 0) / 60)
+      : null,
+    totalBlockedHours: labour.size > 0
+      ? round2([...labour.values()].reduce((sum, l) => sum + l.blockedMinutes, 0) / 60)
+      : null,
   }
+}
+
+/** Hours to 2 dp. Minutes are integers; the division is what needs rounding. */
+function round2(value: number): number {
+  return Math.round(value * 100) / 100
 }
 
 export async function queryPartsUsageReport(organizationId: string, start: Date, end: Date) {
@@ -381,6 +462,7 @@ export async function queryJobAnalyticsReport(organizationId: string, start: Dat
   const records = await db.serviceRecord.findMany({
     where: { organizationId, startDateTime: { gte: start, lte: end } },
     select: {
+      id: true,
       type: true,
       totalAmount: true,
       cost: true,
@@ -390,12 +472,18 @@ export async function queryJobAnalyticsReport(organizationId: string, start: Dat
     },
   })
 
-  const byType: Record<string, { count: number; totalValue: Money; totalHours: number }> = {}
+  const byType: Record<
+    string,
+    { count: number; totalValue: Money; totalHours: number; entries: any[] }
+  > = {}
   const dayCount = [0, 0, 0, 0, 0, 0, 0]
   const monthly: Record<string, { count: number; revenue: Money }> = {}
   let totalValue = Money.zero()
 
+  const recordTypes = new Map<string, string>()
+
   for (const r of records) {
+    recordTypes.set(r.id, r.type)
     const value = effectiveTotal(r)
     totalValue = totalValue.add(value)
 
@@ -403,6 +491,7 @@ export async function queryJobAnalyticsReport(organizationId: string, start: Dat
       count: 0,
       totalValue: Money.zero(),
       totalHours: 0,
+      entries: [],
     })
     typeBucket.count += 1
     typeBucket.totalValue = typeBucket.totalValue.add(value)
@@ -416,18 +505,46 @@ export async function queryJobAnalyticsReport(organizationId: string, start: Dat
     monthBucket.revenue = monthBucket.revenue.add(value)
   }
 
+  const timeEntries = records.length > 0
+    ? await db.timeEntry.findMany({
+        where: { serviceRecordId: { in: records.map((r) => r.id) } },
+        select: {
+          serviceRecordId: true,
+          startedAt: true,
+          endedAt: true,
+          endReason: true,
+          billableMinutes: true,
+        },
+      })
+    : []
+
+  for (const entry of timeEntries) {
+    const type = recordTypes.get(entry.serviceRecordId)
+    if (type && byType[type]) {
+      byType[type].entries.push(entry)
+    }
+  }
+
+  const now = new Date()
+
   return {
     // An average is a statistic rather than a money value, and is rounded
     // where it is rendered.
     avgJobValue: records.length > 0 ? totalValue.toNumber() / records.length : 0,
     totalJobs: records.length,
     topServiceTypes: Object.entries(byType)
-      .map(([type, d]) => ({
-        type,
-        count: d.count,
-        avgValue: d.count > 0 ? d.totalValue.toNumber() / d.count : 0,
-        avgHours: d.count > 0 ? d.totalHours / d.count : 0,
-      }))
+      .map(([type, d]) => {
+        const summary = d.entries.length > 0 ? summariseLabour(d.entries, now) : null
+        return {
+          type,
+          count: d.count,
+          avgValue: d.count > 0 ? d.totalValue.toNumber() / d.count : 0,
+          avgHours: d.count > 0 ? d.totalHours / d.count : 0,
+          avgWorkedHours: summary && d.count > 0 ? round2(summary.workedMinutes / 60 / d.count) : null,
+          avgBlockedHours: summary && d.count > 0 ? round2(summary.blockedMinutes / 60 / d.count) : null,
+          hasRunningClock: summary?.isRunning ?? false,
+        }
+      })
       .sort((a, b) => b.count - a.count)
       .slice(0, 10),
     dayOfWeek: DAY_NAMES.map((day, i) => ({ day, count: dayCount[i] })),

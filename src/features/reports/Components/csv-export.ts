@@ -138,13 +138,15 @@ export function exportInventoryCsv(
 export function exportTechniciansCsv(
   data: TechnicianReport,
   currencyCode: string,
-  headers: [string, string, string, string, string, string] = [
+  headers: [string, string, string, string, string, string, string, string] = [
     'Technician',
     'Jobs',
     'Total Revenue',
     'Avg Revenue',
     'Total Hours',
     'Avg Hours',
+    'Worked Hours',
+    'Blocked Hours',
   ]
 ) {
   const fmt = (n: number) => formatCurrency(n, currencyCode)
@@ -155,6 +157,8 @@ export function exportTechniciansCsv(
     avgRevenue: fmt(t.avgRevenue),
     totalHours: t.totalLaborHours.toFixed(1),
     avgHours: t.avgHours.toFixed(1),
+    workedHours: t.workedHours != null ? t.workedHours.toFixed(1) : '',
+    blockedHours: t.blockedHours != null ? t.blockedHours.toFixed(1) : '',
   }))
   downloadCsv('technicians-report.csv', headers, rows, [
     'techName',
@@ -163,6 +167,8 @@ export function exportTechniciansCsv(
     'avgRevenue',
     'totalHours',
     'avgHours',
+    'workedHours',
+    'blockedHours',
   ])
 }
 
@@ -203,7 +209,14 @@ export function exportPartsCsv(
 export function exportJobAnalyticsCsv(
   data: JobAnalyticsReport,
   currencyCode: string,
-  headers: [string, string, string, string] = ['Service Type', 'Count', 'Avg Value', 'Avg Hours']
+  headers: [string, string, string, string, string, string] = [
+    'Service Type',
+    'Count',
+    'Avg Value',
+    'Avg Hours',
+    'Avg Worked Hours',
+    'Avg Blocked Hours',
+  ]
 ) {
   const fmt = (n: number) => formatCurrency(n, currencyCode)
   const rows = data.topServiceTypes.map((t) => ({
@@ -211,8 +224,17 @@ export function exportJobAnalyticsCsv(
     count: t.count,
     avgValue: fmt(t.avgValue),
     avgHours: t.avgHours.toFixed(1),
+    avgWorkedHours: t.avgWorkedHours != null ? t.avgWorkedHours.toFixed(1) : '',
+    avgBlockedHours: t.avgBlockedHours != null ? t.avgBlockedHours.toFixed(1) : '',
   }))
-  downloadCsv('job-analytics-report.csv', headers, rows, ['type', 'count', 'avgValue', 'avgHours'])
+  downloadCsv('job-analytics-report.csv', headers, rows, [
+    'type',
+    'count',
+    'avgValue',
+    'avgHours',
+    'avgWorkedHours',
+    'avgBlockedHours',
+  ])
 }
 
 export function exportRetentionCsv(

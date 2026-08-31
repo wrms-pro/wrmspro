@@ -68,6 +68,22 @@ describe('the manual SQL', () => {
    * because each can fail against real data and wants its detection query run
    * first. The database job exists to prove they apply to a fresh schema.
    */
+  /**
+   * Files applied by a script CI runs rather than by an inline `psql -f`.
+   *
+   * Keyed to the npm script, and the script is asserted to appear in the
+   * workflow below -- otherwise this degrades into a list of excuses that
+   * outlives the steps it describes.
+   *
+   * An earlier version of this test searched every script CI invokes for the
+   * filename. That passed while nothing applied the file: CI runs
+   * `npm run rls:policies`, and the generator's header mentions the file it
+   * writes. Naming a file is not applying it.
+   */
+  const appliedByScript: Record<string, string> = {
+    'row-level-security.sql': 'verify:rls',
+  }
+
   it('is all exercised by the database job, or says why not', () => {
     const { readdirSync } = require('node:fs') as typeof import('node:fs')
     const files = readdirSync(join(ROOT, 'prisma/manual')).filter((f) => f.endsWith('.sql'))
@@ -78,11 +94,21 @@ describe('the manual SQL', () => {
         'blocked on a product decision about what a booking means; the file is a proposal, not a migration',
     }
 
-    const unexercised = files.filter((f) => !ci.includes(f) && !(f in notInCi))
+    const unexercised = files.filter(
+      (f) => !ci.includes(f) && !(f in notInCi) && !(f in appliedByScript)
+    )
     expect(
       unexercised,
       'a manual SQL file nothing in CI applies. Add it to the database job, or ' +
         'record why it is not exercised.'
     ).toEqual([])
+  })
+
+  it('runs every script the mapping above credits', () => {
+    const missing = Object.entries(appliedByScript)
+      .filter(([, script]) => !ci.includes(`npm run ${script}`))
+      .map(([file, script]) => `${file} is credited to \`npm run ${script}\`, which CI does not run`)
+
+    expect(missing, missing.join('\n')).toEqual([])
   })
 })

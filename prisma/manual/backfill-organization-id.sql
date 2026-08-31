@@ -1,4 +1,7 @@
--- Backfill the nine nullable organizationId columns, then make them NOT NULL.
+-- Backfill the nine nullable organizationId columns, then make eight of them
+-- NOT NULL. audit_logs is backfilled where it can be and stays nullable -- the
+-- reasons are at the end of stage 3, and the first of them is fatal rather than
+-- stylistic.
 --
 -- NOT IN prisma/migrations, and deliberately in three separate stages. Stage 3
 -- fails if stage 1 left anything behind, and a failing deploy is a bad way to
@@ -203,9 +206,50 @@ ALTER TABLE reminders                ALTER COLUMN "organizationId" SET NOT NULL;
 ALTER TABLE inventory_parts          ALTER COLUMN "organizationId" SET NOT NULL;
 ALTER TABLE app_settings             ALTER COLUMN "organizationId" SET NOT NULL;
 ALTER TABLE custom_field_definitions ALTER COLUMN "organizationId" SET NOT NULL;
-ALTER TABLE audit_logs               ALTER COLUMN "organizationId" SET NOT NULL;
+
+-- audit_logs is NOT in this list, and must not be added to it. See below.
 
 COMMIT;
+
+
+-- ============================================================================
+-- WHY audit_logs STAYS NULLABLE -- eight columns here, not nine
+-- ============================================================================
+--
+-- 1. IT WOULD MAKE ORGANISATIONS UNDELETABLE.
+--
+--    `AuditLog.organization` is declared `onDelete: SetNull`. A NOT NULL column
+--    that a foreign key sets to NULL is a contradiction Postgres accepts at DDL
+--    time and enforces at DELETE time:
+--
+--      CREATE TABLE logs (
+--        "organizationId" text NOT NULL REFERENCES orgs(id) ON DELETE SET NULL
+--      );
+--      DELETE FROM orgs WHERE id = 'org-1';
+--      ERROR:  null value in column "organizationId" violates not-null constraint
+--      CONTEXT: UPDATE ONLY "logs" SET "organizationId" = NULL WHERE ...
+--
+--    Nothing would fail on deploy. It would fail the first time somebody
+--    removed a workshop, months later, with an error naming a table they were
+--    not touching.
+--
+-- 2. AUTHENTICATION EVENTS HAVE NO ORGANISATION.
+--
+--    `logAudit` stores `ctx.organizationId || null` (lib/audit.ts), and the auth
+--    paths pass `membership?.organizationId ?? ''`. A failed login is the clear
+--    case: the point of recording it is that the actor is not established, so
+--    there is no membership to read a workshop from. On the seeded database
+--    these are 10 of the 16 NULL rows -- all `auth.loginFailed`.
+--
+--    Attributing them would mean guessing, and a wrong guess writes another
+--    workshop's name against a failed login attempt.
+--
+-- The consequence for row-level security: audit_logs cannot be protected by the
+-- same policy shape as the other eight. Reading it has to stay a super-admin
+-- and owner-scoped query in the application, which is what it already is.
+--
+-- `src/__tests__/lib/set-null-columns-are-nullable.test.ts` fails if this
+-- column -- or any other cleared by a SetNull relation -- is made required.
 
 -- With these NOT NULL, row-level security becomes expressible: a policy can
 -- compare organizationId against a session variable and be certain there is

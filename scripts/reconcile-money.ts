@@ -36,6 +36,7 @@
 // so the script cannot drift from the app's pool and adapter settings.
 import { db } from '../src/lib/db'
 import { Money } from '../src/lib/money'
+import { moneyFromColumn } from '../src/lib/money-prisma'
 import {
   calculateDiscountAmount,
   calculateDiscountAmountExact,
@@ -97,11 +98,11 @@ function recomputeExact(args: {
 }) {
   // Summed as Money rather than as a float, so the subtotal is the exact sum
   // of its lines rather than whatever the accumulated float happened to be.
-  const subtotal = Money.sum(args.lineTotals.map((t) => Money.fromNumber(t)))
+  const subtotal = Money.sum(args.lineTotals.map((t) => moneyFromColumn(t)))
   const discountAmount = calculateDiscountAmountExact({
     subtotal,
     discountType: args.discountType,
-    discountValue: Money.fromNumber(args.discountValue),
+    discountValue: moneyFromColumn(args.discountValue),
   })
   const { taxAmount, totalAmount } = calculateTotalsExact({
     subtotal,

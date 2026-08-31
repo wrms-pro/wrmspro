@@ -5,6 +5,7 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { netLineTotal } from '@/lib/tax'
 import { Money } from '@/lib/money'
+import { moneyFromColumn } from '@/lib/money-prisma'
 import {
   queryCustomerReport,
   queryCustomerRetentionReport,
@@ -227,10 +228,10 @@ export async function getVehicleReport(params: {
 
       for (const r of records) {
         const total = r.totalAmount > 0 ? r.totalAmount : r.cost
-        totalCost = Money.fromNumber(totalCost).add(Money.fromNumber(total)).toNumber()
+        totalCost = moneyFromColumn(totalCost).add(moneyFromColumn(total)).toNumber()
 
         const partsCost = Money.sum(
-          r.partItems.map((p) => Money.fromNumber(p.unitCost).multiply(p.quantity))
+          r.partItems.map((p) => moneyFromColumn(p.unitCost).multiply(p.quantity))
         )
           .round(2)
           .toNumber()
@@ -238,7 +239,7 @@ export async function getVehicleReport(params: {
         // Net (pre-tax) so monthly breakdowns are consistent across modes.
         const laborCost = Money.sum(
           r.laborItems.map((l) =>
-            Money.fromNumber(netLineTotal(l.total, r.taxRate, r.taxInclusive))
+            moneyFromColumn(netLineTotal(l.total, r.taxRate, r.taxInclusive))
           )
         )
           .round(2)
@@ -249,8 +250,8 @@ export async function getVehicleReport(params: {
 
         if (!typeCounts[r.type]) typeCounts[r.type] = { count: 0, totalCost: 0 }
         typeCounts[r.type].count += 1
-        typeCounts[r.type].totalCost = Money.fromNumber(typeCounts[r.type].totalCost)
-          .add(Money.fromNumber(total))
+        typeCounts[r.type].totalCost = moneyFromColumn(typeCounts[r.type].totalCost)
+          .add(moneyFromColumn(total))
           .toNumber()
 
         const _d = r.startDateTime ?? r.serviceDate
@@ -258,14 +259,14 @@ export async function getVehicleReport(params: {
         if (!monthly[month]) monthly[month] = { partsCost: 0, laborCost: 0, totalCost: 0, count: 0 }
         // Exact, like the totalCost beside them. A vehicle's cost history sums
         // every job it has ever had.
-        monthly[month].partsCost = Money.fromNumber(monthly[month].partsCost)
-          .add(Money.fromNumber(partsCost))
+        monthly[month].partsCost = moneyFromColumn(monthly[month].partsCost)
+          .add(moneyFromColumn(partsCost))
           .toNumber()
-        monthly[month].laborCost = Money.fromNumber(monthly[month].laborCost)
-          .add(Money.fromNumber(laborCost))
+        monthly[month].laborCost = moneyFromColumn(monthly[month].laborCost)
+          .add(moneyFromColumn(laborCost))
           .toNumber()
-        monthly[month].totalCost = Money.fromNumber(monthly[month].totalCost)
-          .add(Money.fromNumber(total))
+        monthly[month].totalCost = moneyFromColumn(monthly[month].totalCost)
+          .add(moneyFromColumn(total))
           .toNumber()
         monthly[month].count += 1
 
@@ -279,8 +280,8 @@ export async function getVehicleReport(params: {
               totalCost: 0,
             }
           partUsage[key].quantity += p.quantity
-          partUsage[key].totalCost = Money.fromNumber(partUsage[key].totalCost)
-            .add(Money.fromNumber(lineTotal(p.quantity, p.unitCost)))
+          partUsage[key].totalCost = moneyFromColumn(partUsage[key].totalCost)
+            .add(moneyFromColumn(lineTotal(p.quantity, p.unitCost)))
             .round(2)
             .toNumber()
           if (p.partNumber && !partUsage[key].partNumber) partUsage[key].partNumber = p.partNumber

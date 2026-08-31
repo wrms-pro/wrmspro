@@ -9,6 +9,7 @@ import { withAuth, type ActionResult } from '@/lib/with-auth'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { Money } from '@/lib/money'
+import { moneyFromColumn } from '@/lib/money-prisma'
 import { logger } from "@/lib/logger";
 
 const log = logger.child({ component: "portal" });
@@ -135,8 +136,8 @@ export async function getPortalDashboard() {
     const openInvoiceCount = completedInvoices.filter((inv) => {
       if (inv.manuallyPaid) return false
       // Exact, so an invoice settled in instalments stops counting as open.
-      const paid = Money.sum(inv.payments.map((p) => Money.fromNumber(p.amount)))
-      return paid.lessThan(Money.fromNumber(inv.totalAmount))
+      const paid = Money.sum(inv.payments.map((p) => moneyFromColumn(p.amount)))
+      return paid.lessThan(moneyFromColumn(inv.totalAmount))
     }).length
 
     const pendingQuoteCount = await db.quote.count({

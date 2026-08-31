@@ -8,6 +8,7 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { calculateStoredTotalsExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
+import { moneyFromColumn } from '@/lib/money-prisma'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
 import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 import { OPEN_SERVICE_STATUSES } from '@/lib/service-record'
@@ -203,7 +204,7 @@ async function storageLine(
   set: { size: string | null; quantity: number },
   data: { storageAmount?: number; storageFrom?: Date; storageTo?: Date }
 ) {
-  const amount = Money.fromNumber(data.storageAmount ?? 0).round(2).toNumber()
+  const amount = moneyFromColumn(data.storageAmount ?? 0).round(2).toNumber()
   const words = await invoiceLineWords()
 
   // An open-ended period is the normal case: the shop knows when the tires
@@ -439,7 +440,7 @@ export async function createQuoteFromTireSet(input: unknown) {
       const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
       const lineQuantity = data.quantity ?? set.quantity
       const lineTotal = data.includeTires
-        ? Money.fromNumber(unitPrice).multiply(lineQuantity).round(2).toNumber()
+        ? moneyFromColumn(unitPrice).multiply(lineQuantity).round(2).toNumber()
         : 0
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(set, data))
@@ -447,8 +448,8 @@ export async function createQuoteFromTireSet(input: unknown) {
       // lines created alongside it, not a float that merely rounds to it.
       const stored = calculateStoredTotalsExact({
         subtotal: Money.sum([
-          Money.fromNumber(lineTotal),
-          ...labor.map((line) => Money.fromNumber(line.total)),
+          moneyFromColumn(lineTotal),
+          ...labor.map((line) => moneyFromColumn(line.total)),
         ]),
         discountAmount: Money.zero(),
         taxRate,

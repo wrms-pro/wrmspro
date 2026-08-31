@@ -1,6 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
+import { moneyFromColumn } from '@/lib/money-prisma'
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
 
 /**
@@ -46,11 +47,11 @@ export async function retotalServiceRecord(
     tx.serviceLabor.findMany({ where: { serviceRecordId }, select: { total: true } }),
   ])
 
-  const subtotal = Money.sum([...parts, ...labor].map((line) => Money.fromNumber(line.total)))
+  const subtotal = Money.sum([...parts, ...labor].map((line) => moneyFromColumn(line.total)))
   const discountAmount = calculateDiscountAmountExact({
     subtotal,
     discountType: record.discountType,
-    discountValue: Money.fromNumber(record.discountValue ?? 0),
+    discountValue: moneyFromColumn(record.discountValue ?? 0),
   })
 
   const stored = calculateStoredTotalsExact({

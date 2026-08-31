@@ -4,10 +4,10 @@ import { db } from "@/lib/db";
 import { getPaymentProvider, getEnabledProviders } from "@/lib/payment-providers";
 import { rateLimit } from "@/lib/rate-limit";
 import { resolvePortalOrg } from "@/lib/portal-slug";
-import { Money } from "@/lib/money";
 import { calculateInvoiceAmounts } from "@/features/invoices/Lib/invoiceAmounts";
 import { apiError } from "@/lib/api-error";
 import { showableStripeError } from "@/lib/stripe-errors";
+import { moneyFromColumn } from '@/lib/money-prisma'
 
 const checkoutSchema = z.object({
   provider: z.enum(["stripe", "vipps", "paypal"]),
@@ -71,8 +71,8 @@ export async function POST(
 
     // The extra cent has always been tolerated here. Keep it: an overpayment
     // that used to go through still should.
-    const maxAmount = balanceDue.add(Money.fromNumber(0.01));
-    if (amount < 0.01 || Money.fromNumber(amount).greaterThan(maxAmount)) {
+    const maxAmount = balanceDue.add(moneyFromColumn(0.01));
+    if (amount < 0.01 || moneyFromColumn(amount).greaterThan(maxAmount)) {
       return NextResponse.json(
         { error: `Amount must be between 0.01 and ${balanceDue.toString(2)}` },
         { status: 400 },

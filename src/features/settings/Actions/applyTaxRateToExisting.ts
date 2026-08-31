@@ -10,6 +10,7 @@ import { Money } from "@/lib/money";
 import { retotalServiceRecord } from "@/features/vehicles/Lib/retotalServiceRecord";
 import { retotalQuote } from "@/features/quotes/Lib/retotalQuote";
 import { logger } from "@/lib/logger";
+import { moneyFromColumn } from '@/lib/money-prisma'
 
 /**
  * Bulk tax conversions touch every matching record for the organisation and
@@ -28,8 +29,8 @@ const BULK_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 120_000 };
  * stored, customer-visible line prices.
  */
 function grossUp(value: number, taxRate: number): number {
-  const multiplier = Money.fromString("100").add(Money.fromNumber(taxRate));
-  return Money.fromNumber(value)
+  const multiplier = Money.fromString("100").add(moneyFromColumn(taxRate));
+  return moneyFromColumn(value)
     .multiply(multiplier.toString())
     .divide("100")
     .round(2)
@@ -38,8 +39,8 @@ function grossUp(value: number, taxRate: number): number {
 
 /** Gross -> net: the inverse of {@link grossUp}. */
 function netDown(value: number, taxRate: number): number {
-  const divisor = Money.fromString("100").add(Money.fromNumber(taxRate));
-  return Money.fromNumber(value)
+  const divisor = Money.fromString("100").add(moneyFromColumn(taxRate));
+  return moneyFromColumn(value)
     .multiply("100")
     .divide(divisor.toString())
     .round(2)
@@ -132,8 +133,8 @@ export async function applyTaxRateToExisting() {
       await db.$transaction(async (tx) => {
         for (const r of serviceRecords) {
           const { taxAmount, totalAmount } = calculateStoredTotalsExact({
-            subtotal: Money.fromNumber(r.subtotal),
-            discountAmount: Money.fromNumber(r.discountAmount),
+            subtotal: moneyFromColumn(r.subtotal),
+            discountAmount: moneyFromColumn(r.discountAmount),
             taxRate: defaultTaxRate,
             taxInclusive: r.taxInclusive,
           });
@@ -150,8 +151,8 @@ export async function applyTaxRateToExisting() {
 
         for (const q of quotes) {
           const { taxAmount, totalAmount } = calculateStoredTotalsExact({
-            subtotal: Money.fromNumber(q.subtotal),
-            discountAmount: Money.fromNumber(q.discountAmount),
+            subtotal: moneyFromColumn(q.subtotal),
+            discountAmount: moneyFromColumn(q.discountAmount),
             taxRate: defaultTaxRate,
             taxInclusive: q.taxInclusive,
           });

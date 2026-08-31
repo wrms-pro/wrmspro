@@ -1,6 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
+import { moneyFromColumn } from '@/lib/money-prisma'
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
 
 /**
@@ -50,12 +51,12 @@ export async function retotalQuote(
   const subtotal = Money.sum(
     [...parts, ...labor]
       .filter((line) => !line.excluded)
-      .map((line) => Money.fromNumber(line.total))
+      .map((line) => moneyFromColumn(line.total))
   )
   const discountAmount = calculateDiscountAmountExact({
     subtotal,
     discountType: quote.discountType,
-    discountValue: Money.fromNumber(quote.discountValue ?? 0),
+    discountValue: moneyFromColumn(quote.discountValue ?? 0),
   })
 
   const stored = calculateStoredTotalsExact({

@@ -40,6 +40,7 @@ import {
 import { useFormatDate } from '@/lib/use-format-date'
 import { SettingsLink } from './SettingsLink'
 import { Money } from '@/lib/money'
+import { moneyFromColumn } from '@/lib/money-prisma'
 
 type Matches = NonNullable<Awaited<ReturnType<typeof getJobDraftForSet>>['data']>
 type OpenJobs = NonNullable<Awaited<ReturnType<typeof getOpenWorkOrdersForSet>>['data']>
@@ -238,7 +239,7 @@ export function NewTireJobDialog({
 
   const quantity = Math.max(1, Math.min(99, Math.round(Number(qty) || 0)))
   const unit = Number(price) || 0
-  const total = Money.fromNumber(unit).multiply(quantity).round(2).toNumber()
+  const total = moneyFromColumn(unit).multiply(quantity).round(2).toNumber()
 
   const prep = data?.prep ?? []
   // Money.sum, not reduce(+): the result feeds Money.sum two lines below, and
@@ -246,13 +247,13 @@ export function NewTireJobDialog({
   const prepTotal = Money.sum(
     prep
       .filter((line) => includePrep.includes(line.type))
-      .map((line) => Money.fromNumber(line.price))
+      .map((line) => moneyFromColumn(line.price))
   ).toNumber()
   const storage = includeStorage ? Math.max(0, Number(storageAmount) || 0) : 0
   const jobTotal = Money.sum([
-    Money.fromNumber(includeTires ? total : 0),
-    Money.fromNumber(prepTotal),
-    Money.fromNumber(storage),
+    moneyFromColumn(includeTires ? total : 0),
+    moneyFromColumn(prepTotal),
+    moneyFromColumn(storage),
   ])
     .round(2)
     .toNumber()

@@ -14,7 +14,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { normalizeBarcode, withBarcodeConflictMessage } from '../Lib/barcode'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { recordAbsoluteStockChange } from '../Lib/reconcileStock'
-import { Money } from '@/lib/money'
+import { moneyFromColumn } from '@/lib/money-prisma'
 import { deleteStoredFile } from '@/lib/storage'
 
 export async function getInventoryPartsPaginated(params: {
@@ -402,8 +402,8 @@ export async function adjustInventoryStock(input: unknown) {
         })
         if (!part) throw new Error('Part not found')
 
-        const newQuantity = Money.fromNumber(part.quantity)
-          .add(Money.fromNumber(adjustment))
+        const newQuantity = moneyFromColumn(part.quantity)
+          .add(moneyFromColumn(adjustment))
           .toNumber()
         if (newQuantity < 0) throw new Error('Insufficient stock')
 

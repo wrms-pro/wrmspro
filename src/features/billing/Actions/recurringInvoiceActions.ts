@@ -16,6 +16,7 @@ import { Money } from "@/lib/money";
 import { lineTotal } from "@/features/inventory/Lib/partPricing";
 import { issueInvoiceNumber } from "@/lib/document-numbers";
 import { nextRunSkippingMissed } from "@/lib/recurrence";
+import { moneyFromColumn } from '@/lib/money-prisma'
 
 export async function getRecurringInvoices() {
   return withAuth(async ({ organizationId }) => {
@@ -250,9 +251,9 @@ export async function processRecurringInvoices() {
 
       // Calculate totals, exactly -- this writes a billable invoice.
       const subtotalMoney = Money.sum([
-        Money.fromNumber(ri.cost),
-        ...ri.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity)),
-        ...ri.templateLabor.map((l) => Money.fromNumber(l.rate).multiply(l.hours)),
+        moneyFromColumn(ri.cost),
+        ...ri.templateParts.map((p) => moneyFromColumn(p.unitPrice).multiply(p.quantity)),
+        ...ri.templateLabor.map((l) => moneyFromColumn(l.rate).multiply(l.hours)),
       ]);
       const recurringTotals = calculateStoredTotalsExact({
         subtotal: subtotalMoney,

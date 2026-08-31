@@ -1,4 +1,5 @@
 import { Money } from './money'
+import { type DecimalLike, moneyFromColumn } from './money-prisma'
 
 /**
  * Tax calculation for service records and quotes.
@@ -143,8 +144,12 @@ export function calculateDiscountAmountExact({
  * difference is that the arithmetic is exact, so `totalAmount - taxAmount`
  * returns the taxable base to the cent rather than to within an epsilon.
  *
- * `taxRate` stays a plain number: it is a rate rather than an amount, and is
- * still a Float column. It is converted to exact form before use.
+ * `taxRate` arrives as it is stored -- a `DECIMAL(19,4)` column, so a Prisma
+ * `Decimal`. A plain number is still accepted, for form input that has already
+ * been through `Number()`. Taking `Number(rate)` at the call site instead would
+ * put the rate back through a double, which is the loss this column was
+ * converted to remove: 7.1% has no exact binary form, and the error enters at
+ * the multiply rather than in the rate itself.
  */
 export function calculateTotalsExact({
   subtotal,
@@ -154,23 +159,24 @@ export function calculateTotalsExact({
 }: {
   subtotal: Money
   discountAmount: Money
-  taxRate: number
+  taxRate: DecimalLike | number
   taxInclusive: boolean
 }): { taxAmount: Money; totalAmount: Money } {
   const base = Money.max(Money.zero(), subtotal.subtract(discountAmount))
+  const rate = moneyFromColumn(taxRate)
 
   if (taxInclusive) {
-    if (taxRate <= 0) {
+    if (!rate.isPositive()) {
       return { taxAmount: Money.zero(), totalAmount: base }
     }
     // net = base / (1 + rate/100), rewritten as base * 100 / (100 + rate) so
     // there is a single division rather than a division inside an addition.
-    const divisor = Money.fromString('100').add(Money.fromNumber(taxRate))
+    const divisor = Money.fromString('100').add(rate)
     const net = base.multiply('100').divide(divisor.toString())
     return { taxAmount: base.subtract(net), totalAmount: base }
   }
 
-  const taxAmount = base.multiply(Money.fromNumber(taxRate).toString()).divide('100')
+  const taxAmount = base.multiply(rate.toString()).divide('100')
   return { taxAmount, totalAmount: base.add(taxAmount) }
 }
 
@@ -205,7 +211,7 @@ export function calculateStoredTotalsExact({
 }: {
   subtotal: Money
   discountAmount: Money
-  taxRate: number
+  taxRate: DecimalLike | number
   taxInclusive: boolean
 }): {
   subtotal: Money
@@ -213,6 +219,7 @@ export function calculateStoredTotalsExact({
   taxAmount: Money
   totalAmount: Money
 } {
+  const rate = moneyFromColumn(taxRate)
   const storedSubtotal = subtotal.round(2)
   // Cap after rounding as well, so a fixed discount can never exceed a
   // subtotal that rounding just moved down.
@@ -220,7 +227,7 @@ export function calculateStoredTotalsExact({
   const base = Money.max(Money.zero(), storedSubtotal.subtract(storedDiscount))
 
   if (taxInclusive) {
-    if (taxRate <= 0) {
+    if (!rate.isPositive()) {
       return {
         subtotal: storedSubtotal,
         discountAmount: storedDiscount,
@@ -228,7 +235,7 @@ export function calculateStoredTotalsExact({
         totalAmount: base,
       }
     }
-    const divisor = Money.fromString('100').add(Money.fromNumber(taxRate))
+    const divisor = Money.fromString('100').add(rate)
     const net = base.multiply('100').divide(divisor.toString()).round(2)
     return {
       subtotal: storedSubtotal,
@@ -240,7 +247,7 @@ export function calculateStoredTotalsExact({
     }
   }
 
-  const taxAmount = base.multiply(Money.fromNumber(taxRate).toString()).divide('100').round(2)
+  const taxAmount = base.multiply(rate.toString()).divide('100').round(2)
   return {
     subtotal: storedSubtotal,
     discountAmount: storedDiscount,
@@ -250,8 +257,13 @@ export function calculateStoredTotalsExact({
 }
 
 /** Exact counterpart of {@link netLineTotal}. */
-export function netLineTotalExact(lineTotal: Money, taxRate: number, taxInclusive: boolean): Money {
-  if (!taxInclusive || taxRate <= 0) return lineTotal
-  const divisor = Money.fromString('100').add(Money.fromNumber(taxRate))
+export function netLineTotalExact(
+  lineTotal: Money,
+  taxRate: DecimalLike | number,
+  taxInclusive: boolean
+): Money {
+  const rate = moneyFromColumn(taxRate)
+  if (!taxInclusive || !rate.isPositive()) return lineTotal
+  const divisor = Money.fromString('100').add(rate)
   return lineTotal.multiply('100').divide(divisor.toString())
 }

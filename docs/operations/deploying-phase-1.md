@@ -628,6 +628,43 @@ sites listed and the reason each is safe.
 > is correct against both column types -- `Number()` is the identity on a double -- so it can ship
 > early and independently, which removes it from the maintenance window.
 
+#### The schema flip, measured
+
+`schema.prisma` still says `Float`. Flipping the 52 columns to `Decimal @db.Decimal(19, 4)` was
+attempted end to end and then reverted, so the number below is measured rather than estimated:
+
+**193 type errors across roughly 40 files.** Far smaller than the ~3,270 references the earlier
+estimate feared, because most references pass a value through or format it rather than doing
+arithmetic on it.
+
+Two passes have already been landed against that total, and both are behaviour-preserving while
+the columns are still `Float`, so they are in `main` rather than waiting for the window:
+
+| pass | effect |
+|---|---|
+| `moneyFromColumn` at 69 sites, 13 files | 193 → 157 |
+| `taxRate: DecimalLike \| number` in the four exact tax functions | included above |
+
+That leaves **157**, and they are not all mechanical. The residue splits roughly into:
+
+- **~35 comparisons** (`decimal > 0`) — each needs deciding whether it is a money question
+  (`moneyFromColumn(x).isPositive()`) or a display one (`Number(x) > 0`).
+- **~100 assignments and arguments** where a `Decimal` reaches a field or parameter typed
+  `number`. Most are DTOs on their way to the UI, where `Number()` is right; the danger is
+  applying it by reflex to one that is on its way into arithmetic.
+- **20 in `scripts/reconcile-money.ts`, which needs a decision rather than a fix.** The script
+  computes each total both ways and reports DIVERGENCE — float versus exact. After the migration
+  there is no float path to compare against, so that mode becomes meaningless while DRIFT
+  (stored versus recomputed from lines) stays useful. It is a pre-migration instrument, and the
+  flip should either retire the divergence check or re-point it at a pre-migration snapshot.
+
+The flip is one focused change, not a background task: it must land in a single commit with the
+migration, because a `Decimal` schema against `Float` columns and the reverse are both wrong.
+
+> **Do not leave the local database converted while `schema.prisma` says `Float`.** `prisma
+> migrate dev` reads that as drift and offers to reset the database. The rehearsal above restored
+> from the pre-migration dump for exactly this reason.
+
 ---
 
 ### 3.4 Back-dated recurring schedules skip their missed periods

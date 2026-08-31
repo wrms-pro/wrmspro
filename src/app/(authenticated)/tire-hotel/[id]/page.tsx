@@ -11,6 +11,7 @@ import { getSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { PageHeader } from '@/components/page-header'
 import { TireSetClient } from './tire-set-client'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function TireSetPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getCachedSession()
@@ -76,7 +77,7 @@ export default async function TireSetPage({ params }: { params: Promise<{ id: st
           set={setResult.data}
           locations={locations}
           vehicles={vehicles}
-          jobs={jobs}
+          jobs={serialiseDecimals(jobs)}
           attachments={attachments}
           billing={billing}
           imperial={imperial}

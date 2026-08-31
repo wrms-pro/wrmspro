@@ -43,6 +43,7 @@ import { adjustInventoryStock, getInventoryPart } from '@/features/inventory/Act
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 const primaryItems = [
   { href: '/vehicles', icon: Car, labelKey: 'vehicles' },
@@ -112,7 +113,7 @@ export function MobileBottomNav({
     setScannedBarcode(barcode)
     setAddQty(1)
     if (result.success && result.data) {
-      setScannedPart(result.data)
+      setScannedPart(serialiseDecimals(result.data))
     } else {
       setScannedPart(null)
     }
@@ -352,7 +353,7 @@ export function MobileBottomNav({
                   onClick={async () => {
                     const result = await getInventoryPart(scannedPart.id)
                     if (result.success && result.data) {
-                      setEditPartData(result.data)
+                      setEditPartData(serialiseDecimals(result.data))
                     }
                     setShowScanActions(false)
                     setShowPartForm(true)

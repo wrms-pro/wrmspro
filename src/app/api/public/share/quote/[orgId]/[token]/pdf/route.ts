@@ -16,6 +16,7 @@ import { apiError } from "@/lib/api-error";
 import { loadLogoDataUri } from "@/lib/logo-data-uri";
 import { readStoredFile } from "@/lib/storage";
 import { rateLimit } from '@/lib/rate-limit'
+import { serialiseDecimals } from "@/lib/serialise-decimals";
 
 export async function GET(
   request: Request,
@@ -175,7 +176,7 @@ export async function GET(
       : undefined;
 
     const element = React.createElement(QuotePDF, {
-      data: quote,
+      data: serialiseDecimals(quote),
       workshop: {
         name: org?.name || "",
         address: settingsMap["workshop.address"] || "",

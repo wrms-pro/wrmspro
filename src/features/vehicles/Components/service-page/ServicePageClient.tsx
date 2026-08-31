@@ -184,7 +184,7 @@ export function ServicePageClient({
             unit: part.unit ?? null,
             unitPrice,
             total: lineTotal(1, unitPrice),
-            unitCost: part.unitCost,
+            unitCost: Number(part.unitCost),
             markupPercent,
             inventoryPartId: part.id,
           },

@@ -1,3 +1,4 @@
+import type { DecimalLike } from '@/lib/money-prisma'
 /**
  * Finding the stocked tire that matches a stored one.
  *
@@ -58,9 +59,9 @@ export type StockCandidate = {
   partNumber: string | null
   description: string | null
   category: string | null
-  quantity: number
-  unitCost: number
-  sellPrice: number
+  quantity: DecimalLike | number
+  unitCost: DecimalLike | number
+  sellPrice: DecimalLike | number
 }
 
 export type TireMatch = StockCandidate & {
@@ -92,9 +93,11 @@ export function matchStock(
         sizesMatch(parseTireSize(part.partNumber), target) ||
         sizesMatch(parseTireSize(part.description), target)
     )
-    .map((part) => ({ ...part, inStock: part.quantity >= quantity }))
+    .map((part) => ({ ...part, inStock: Number(part.quantity) >= quantity }))
     .sort((a, b) => {
       if (a.inStock !== b.inStock) return a.inStock ? -1 : 1
-      return a.sellPrice - b.sellPrice
+      // Only the sign is used, so reading the prices as doubles is safe here
+      // in a way it would not be if the difference were kept.
+      return Number(a.sellPrice) - Number(b.sellPrice)
     })
 }

@@ -86,3 +86,28 @@ export function columnFromMoney(amount: Money): string {
 export function nullableColumnFromMoney(amount: Money | null | undefined): string | null {
   return amount === null || amount === undefined ? null : columnFromMoney(amount)
 }
+
+/**
+ * A quantity, rate or markup from a column, as an exact decimal string.
+ *
+ * `Money.multiply` and `Money.divide` take their factor as `number | string`
+ * so that the caller decides how it is read. A Prisma `Decimal` passed through
+ * `Number()` would be read as a double, which for a factor is exactly where
+ * the error the migration removes would creep back in: it is the multiply, not
+ * the rate, that loses the precision.
+ */
+/**
+ * What may be written to a monetary column.
+ *
+ * Prisma accepts a `Decimal`, a number or a decimal string for a
+ * `DECIMAL(19,4)` field, but `DecimalLike` is not one of them: it is
+ * structural, and Prisma's own `DecimalJsLike` wants the internal `d`/`e`/`s`
+ * fields as well. Rather than widen it, a write takes the string -- which is
+ * the form to prefer regardless, see {@link columnFromMoney}. Read a column
+ * with `moneyFromColumn` and write it back with `columnFromMoney`.
+ */
+export type MoneyColumnInput = number | string
+
+export function factorFromColumn(value: DecimalLike | number | string): string {
+  return columnFromMoney(moneyFromColumn(value))
+}

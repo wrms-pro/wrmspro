@@ -16,6 +16,7 @@ import { db } from '@/lib/db'
 import { getTireSetsForVehicle } from '@/features/tire-hotel/Actions/tireJobActions'
 import { VehicleDetailClient } from './vehicle-detail-client'
 import { PageHeader } from '@/components/page-header'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function VehicleDetailPage({
   params,
@@ -181,9 +182,9 @@ export default async function VehicleDetailPage({
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <VehicleDetailClient
-          vehicle={result.data}
+          vehicle={serialiseDecimals(result.data)}
           customers={customersResult.data ?? []}
-          paginatedServices={paginatedServices}
+          paginatedServices={serialiseDecimals(paginatedServices)}
           paginatedNotes={paginatedNotes}
           serviceSearch={search}
           serviceRecordType={type}
@@ -196,7 +197,7 @@ export default async function VehicleDetailPage({
           inspectionTemplates={
             templatesResult.success && templatesResult.data ? templatesResult.data : []
           }
-          quotes={quotesResult.success && quotesResult.data ? quotesResult.data : []}
+          quotes={quotesResult.success && quotesResult.data ? serialiseDecimals(quotesResult.data) : []}
           aiEnabled={aiEnabled}
           paginatedFindings={paginatedFindings}
           tireSets={tireSetsResult.success && tireSetsResult.data ? tireSetsResult.data : []}

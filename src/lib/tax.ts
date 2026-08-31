@@ -58,9 +58,20 @@ export function calculateTotals({
  * - Inclusive mode with rate > 0: line totals are gross, divide by (1 + rate/100).
  * - Tax rate of 0: no tax to back out, return as-is.
  */
-export function netLineTotal(lineTotal: number, taxRate: number, taxInclusive: boolean): number {
-  if (!taxInclusive || taxRate <= 0) return lineTotal
-  return lineTotal / (1 + taxRate / 100)
+export function netLineTotal(
+  lineTotal: DecimalLike | number,
+  taxRate: DecimalLike | number,
+  taxInclusive: boolean
+): number {
+  // Deliberately double arithmetic, and deliberately reading the columns
+  // through `Number()`. This is the float implementation kept beside the exact
+  // one so the differential test can keep proving what the two disagree about;
+  // reproducing the old behaviour requires the old precision. Anything that
+  // needs the right answer calls netLineTotalExact.
+  const total = Number(lineTotal)
+  const rate = Number(taxRate)
+  if (!taxInclusive || rate <= 0) return total
+  return total / (1 + rate / 100)
 }
 
 /**

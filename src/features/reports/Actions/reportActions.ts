@@ -5,7 +5,8 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { netLineTotal } from '@/lib/tax'
 import { Money } from '@/lib/money'
-import { moneyFromColumn } from '@/lib/money-prisma'
+import { factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'
+import { effectiveTotal } from '@/features/invoices/Lib/invoiceAmounts'
 import {
   queryCustomerReport,
   queryCustomerRetentionReport,
@@ -227,11 +228,11 @@ export async function getVehicleReport(params: {
       const partNames: Record<string, string> = {}
 
       for (const r of records) {
-        const total = r.totalAmount > 0 ? r.totalAmount : r.cost
-        totalCost = moneyFromColumn(totalCost).add(moneyFromColumn(total)).toNumber()
+        const total = effectiveTotal(r)
+        totalCost = moneyFromColumn(totalCost).add(total).toNumber()
 
         const partsCost = Money.sum(
-          r.partItems.map((p) => moneyFromColumn(p.unitCost).multiply(p.quantity))
+          r.partItems.map((p) => moneyFromColumn(p.unitCost).multiply(factorFromColumn(p.quantity)))
         )
           .round(2)
           .toNumber()
@@ -244,14 +245,14 @@ export async function getVehicleReport(params: {
         )
           .round(2)
           .toNumber()
-        const laborHrs = r.laborItems.reduce((s, l) => s + l.hours, 0)
-        totalPartsUsed += r.partItems.reduce((s, p) => s + p.quantity, 0)
+        const laborHrs = r.laborItems.reduce((s, l) => s + Number(l.hours), 0)
+        totalPartsUsed += r.partItems.reduce((s, p) => s + Number(p.quantity), 0)
         totalLaborHours += laborHrs
 
         if (!typeCounts[r.type]) typeCounts[r.type] = { count: 0, totalCost: 0 }
         typeCounts[r.type].count += 1
         typeCounts[r.type].totalCost = moneyFromColumn(typeCounts[r.type].totalCost)
-          .add(moneyFromColumn(total))
+          .add(total)
           .toNumber()
 
         const _d = r.startDateTime ?? r.serviceDate
@@ -266,7 +267,7 @@ export async function getVehicleReport(params: {
           .add(moneyFromColumn(laborCost))
           .toNumber()
         monthly[month].totalCost = moneyFromColumn(monthly[month].totalCost)
-          .add(moneyFromColumn(total))
+          .add(total)
           .toNumber()
         monthly[month].count += 1
 
@@ -279,7 +280,7 @@ export async function getVehicleReport(params: {
               unit: p.unit ?? null,
               totalCost: 0,
             }
-          partUsage[key].quantity += p.quantity
+          partUsage[key].quantity += Number(p.quantity)
           partUsage[key].totalCost = moneyFromColumn(partUsage[key].totalCost)
             .add(moneyFromColumn(lineTotal(p.quantity, p.unitCost)))
             .round(2)
@@ -327,9 +328,9 @@ export async function getVehicleReport(params: {
           type: r.type,
           status: r.status,
           date: (r.startDateTime ?? r.serviceDate).toISOString().split('T')[0],
-          totalAmount: r.totalAmount > 0 ? r.totalAmount : r.cost,
-          partsCount: r.partItems.reduce((s, p) => s + p.quantity, 0),
-          laborHours: r.laborItems.reduce((s, l) => s + l.hours, 0),
+          totalAmount: effectiveTotal(r).toNumber(),
+          partsCount: r.partItems.reduce((s, p) => s + Number(p.quantity), 0),
+          laborHours: r.laborItems.reduce((s, l) => s + Number(l.hours), 0),
           techName: r.technician?.name ?? r.techName ?? null,
         })),
       }

@@ -145,7 +145,12 @@ describe('createServiceRecord part costs', () => {
     await create(threeParts)
 
     const written = createMany.mock.calls[0][0].data
-    expect(written.map((p: { name: string; unitCost: number }) => [p.name, p.unitCost])).toEqual([
+    // Costs resolved from inventory are written as exact digits rather than
+    // doubles -- see columnFromMoney. Compared numerically so this asserts
+    // the value, not the rendering.
+    expect(
+      written.map((p: { name: string; unitCost: string | number }) => [p.name, Number(p.unitCost)])
+    ).toEqual([
       ['Filter', 10],
       ['Oil', 20],
       ['Rag', 0],

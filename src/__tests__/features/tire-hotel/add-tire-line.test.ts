@@ -54,13 +54,18 @@ describe('putting tires on a job', () => {
     await addTireLineToRecord(tx as never, ORG, USER, LINE)
 
     expect(create).toHaveBeenCalledTimes(1)
+    // The total is written as digits, not as a double. 1800 x 4 is exact
+    // either way; what the string buys is that it stays exact for the values
+    // that are not -- and Prisma takes a decimal string for a DECIMAL column,
+    // so nothing is lost on the way in.
     expect(create.mock.calls[0][0].data).toMatchObject({
       serviceRecordId: 'svc-1',
       quantity: 4,
       unitPrice: 1800,
-      total: 7200,
+      total: '7200.0000',
       inventoryPartId: 'part-1',
     })
+    expect(Number(create.mock.calls[0][0].data.total), 'same value either way').toBe(7200)
   })
 
   it('takes the tires off the shelf as it writes the line', async () => {

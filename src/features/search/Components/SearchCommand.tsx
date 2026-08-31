@@ -24,6 +24,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { globalSearch, getRecentCustomers } from '@/features/search/Actions/searchActions'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 interface SearchResult {
   vehicles: {
@@ -276,7 +277,7 @@ export function SearchCommand() {
     globalSearch(debouncedQuery).then((res) => {
       if (cancelled) return
       if (res.success && res.data) {
-        setResults(res.data)
+        setResults(serialiseDecimals(res.data))
       }
       setLoading(false)
     })

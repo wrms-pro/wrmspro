@@ -2,7 +2,7 @@ import { CronJob } from 'cron'
 import { db } from '@/lib/db'
 import { calculateStoredTotalsExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
-import { moneyFromColumn } from '@/lib/money-prisma'
+import { factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
@@ -87,8 +87,8 @@ export function processRecurringInvoices() {
             // Exact: this runs unattended and the invoice it writes is billed.
             const subtotalMoney = Money.sum([
               moneyFromColumn(ri.cost),
-              ...ri.templateParts.map((p) => moneyFromColumn(p.unitPrice).multiply(p.quantity)),
-              ...ri.templateLabor.map((l) => moneyFromColumn(l.rate).multiply(l.hours)),
+              ...ri.templateParts.map((p) => moneyFromColumn(p.unitPrice).multiply(factorFromColumn(p.quantity))),
+              ...ri.templateLabor.map((l) => moneyFromColumn(l.rate).multiply(factorFromColumn(l.hours))),
             ])
             const recurringTotals = calculateStoredTotalsExact({
               subtotal: subtotalMoney,

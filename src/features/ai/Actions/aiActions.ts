@@ -35,10 +35,10 @@ export async function aiGenerateServiceNotes(serviceRecordId: string) {
         licensePlate: sr.vehicle?.licensePlate ?? null,
         serviceType: sr.type,
         serviceTitle: sr.title,
-        parts: sr.partItems.map((p) => ({ name: p.name, quantity: p.quantity })),
+        parts: sr.partItems.map((p) => ({ name: p.name, quantity: Number(p.quantity) })),
         labor: sr.laborItems.map((l) => ({
           description: l.description,
-          hours: l.hours,
+          hours: Number(l.hours),
         })),
       }, locale);
     },

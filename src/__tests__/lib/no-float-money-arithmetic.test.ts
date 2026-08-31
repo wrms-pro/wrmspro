@@ -65,8 +65,10 @@ const ALLOWED: Record<string, string> = {
   'unit_amount: Math.round(req.amount * 100),': 'conversion to integer minor units',
   'value: Math.round(req.amount * 100),': 'conversion to integer minor units',
 
-  // Sort comparators. Only the sign is read, and a cent cannot change it.
-  'return a.sellPrice - b.sellPrice': 'sort comparator',
+  // The tire sort comparators used to be exempted here. They are not any
+  // more: now that sellPrice is a Decimal column they read it through
+  // `Number()` explicitly, which the patterns above do not flag. An exemption
+  // that excuses nothing is worse than none -- it reads as a known weak spot.
   '.sort((a, b) => b.totalRevenue - a.totalRevenue)': 'sort comparator',
 
   // Averages and percentages for display. Dividing money by a count is not a

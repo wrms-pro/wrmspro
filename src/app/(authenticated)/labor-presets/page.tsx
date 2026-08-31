@@ -4,6 +4,7 @@ import { getSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { LaborPresetsClient } from './labor-presets-client'
 import { PageHeader } from '@/components/page-header'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function LaborPresetsPage({
   searchParams,
@@ -63,13 +64,13 @@ export default async function LaborPresetsPage({
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <LaborPresetsClient
-          data={result.data}
+          data={serialiseDecimals(result.data)}
           search={params.search || ''}
           sortBy={params.sortBy || 'updatedAt'}
           sortOrder={(params.sortOrder as 'asc' | 'desc') || 'desc'}
           currencyCode={currencyCode}
           defaultLaborRate={defaultLaborRate}
-          inventoryParts={inventoryParts}
+          inventoryParts={serialiseDecimals(inventoryParts)}
         />
       </div>
     </>

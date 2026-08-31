@@ -3,6 +3,8 @@
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
+import { moneyFromColumn } from "@/lib/money-prisma";
+import { effectiveTotal } from "@/features/invoices/Lib/invoiceAmounts";
 
 export type CalendarEvent = {
   id: string;
@@ -152,7 +154,7 @@ export async function getCalendarEvents(params: {
         vehicleLabel: s.vehicle ? `${s.vehicle.year} ${s.vehicle.make} ${s.vehicle.model}` : "",
         customerName: (s.customer ?? s.vehicle?.customer)?.name ?? null,
         invoiceNumber: s.invoiceNumber,
-        amount: s.totalAmount > 0 ? s.totalAmount : s.cost > 0 ? s.cost : null,
+        amount: effectiveTotal(s).isPositive() ? effectiveTotal(s).toNumber() : null,
       })),
       ...reminders
         .filter((r) => r.dueDate !== null)
@@ -182,7 +184,9 @@ export async function getCalendarEvents(params: {
           vehicleLabel: q.vehicle ? `${q.vehicle.year} ${q.vehicle.make} ${q.vehicle.model}` : "",
           customerName: q.customer?.name ?? q.vehicle?.customer?.name ?? null,
           invoiceNumber: q.quoteNumber,
-          amount: q.totalAmount > 0 ? q.totalAmount : null,
+          amount: moneyFromColumn(q.totalAmount).isPositive()
+          ? moneyFromColumn(q.totalAmount).toNumber()
+          : null,
         })),
       ...scheduledMessages.map((m) => ({
         id: m.id,

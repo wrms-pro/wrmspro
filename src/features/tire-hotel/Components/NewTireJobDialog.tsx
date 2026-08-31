@@ -211,14 +211,14 @@ export function NewTireJobDialog({
   // Stock is judged against the quantity being sold, which the operator can
   // change, so it is worked out here rather than taken from the server.
   const stockMeta = (row: StockRow) => {
-    const covered = row.quantity >= quantity
+    const covered = Number(row.quantity) >= quantity
     return (
       <span className="block truncate text-[11px] text-muted-foreground">
         {row.partNumber ? `${row.partNumber} · ` : ''}
         <span className={cn(!covered && 'text-amber-600')}>
           {covered
-            ? t('job.inStock', { count: row.quantity })
-            : t('job.shortStock', { count: row.quantity })}
+            ? t('job.inStock', { count: Number(row.quantity) })
+            : t('job.shortStock', { count: Number(row.quantity) })}
         </span>
         {/* Selling a size other than the one on the shelf is allowed, it just
             should not happen by accident. Said in the meta line rather than
@@ -426,7 +426,7 @@ export function NewTireJobDialog({
                                       {stockMeta(match)}
                                     </span>
                                     <span className="shrink-0 text-sm tabular-nums">
-                                      {formatCurrency(match.sellPrice, currencyCode)}
+                                      {formatCurrency(Number(match.sellPrice), currencyCode)}
                                     </span>
                                     {/* The slot is always there, so highlighting
                                       a row does not shift the prices sideways. */}
@@ -627,7 +627,7 @@ export function NewTireJobDialog({
                         subtitle={`${job.title} · ${formatDate(new Date(job.serviceDate))}`}
                         trailing={
                           <span className="text-xs tabular-nums text-muted-foreground">
-                            {formatCurrency(job.totalAmount, currencyCode)}
+                            {formatCurrency(Number(job.totalAmount), currencyCode)}
                           </span>
                         }
                       />

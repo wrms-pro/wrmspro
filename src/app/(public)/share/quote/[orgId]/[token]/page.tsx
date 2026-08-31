@@ -6,6 +6,7 @@ import { resolvePortalOrg } from '@/lib/portal-slug'
 import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
 import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import type { Metadata } from 'next'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export const revalidate = 60
 
@@ -185,7 +186,7 @@ export default async function PublicQuotePage({
 
   return (
     <QuoteView
-      quote={quote}
+      quote={serialiseDecimals(quote)}
       workshop={workshop}
       currencyCode={currencyCode}
       currencyFormat={currencyFormat}

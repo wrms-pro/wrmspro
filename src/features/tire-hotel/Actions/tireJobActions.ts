@@ -8,7 +8,7 @@ import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { calculateStoredTotalsExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
-import { moneyFromColumn } from '@/lib/money-prisma'
+import { columnFromMoney, moneyFromColumn } from '@/lib/money-prisma'
 import { createDraftRecord } from '@/features/vehicles/Lib/createDraftRecord'
 import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
 import { OPEN_SERVICE_STATUSES } from '@/lib/service-record'
@@ -155,7 +155,7 @@ export async function searchTireStock(input: unknown) {
       return parts
         .map((part) => ({
           ...part,
-          inStock: part.quantity >= set.quantity,
+          inStock: Number(part.quantity) >= set.quantity,
           // Whether it is the size on the shelf. Not a filter: selling the
           // customer something else is allowed, it just should not happen by
           // accident, so a mismatch is labelled rather than hidden. A set with
@@ -170,7 +170,7 @@ export async function searchTireStock(input: unknown) {
         .sort((a, b) => {
           if (a.fits !== b.fits) return a.fits ? -1 : 1
           if (a.inStock !== b.inStock) return a.inStock ? -1 : 1
-          return a.sellPrice - b.sellPrice
+          return Number(a.sellPrice) - Number(b.sellPrice)
         })
         .slice(0, 20)
     },
@@ -363,7 +363,7 @@ export async function getJobDraftForSet(tireSetId: string) {
         parsedSize: target ? formatTireSize(target) : null,
         quantity: set.quantity,
         description: describeSet(set, seasons),
-        matches: matchStock(candidates, set.size, set.quantity),
+        matches: matchStock(candidates, set.size, Number(set.quantity)),
         // What the prep would add, so the dialog can list it and let the
         // operator drop any of it before it lands on the job.
         prep: await billablePrep(organizationId, set.treatments),
@@ -437,7 +437,7 @@ export async function createQuoteFromTireSet(input: unknown) {
       const validUntil = new Date()
       validUntil.setDate(validUntil.getDate() + validDays)
 
-      const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
+      const unitPrice = columnFromMoney(moneyFromColumn(data.unitPrice ?? part?.sellPrice ?? 0))
       const lineQuantity = data.quantity ?? set.quantity
       const lineTotal = data.includeTires
         ? moneyFromColumn(unitPrice).multiply(lineQuantity).round(2).toNumber()
@@ -484,7 +484,7 @@ export async function createQuoteFromTireSet(input: unknown) {
                       partNumber: part?.partNumber ?? null,
                       quantity: lineQuantity,
                       unit: part?.unit ?? null,
-                      unitCost: part?.unitCost ?? 0,
+                      unitCost: columnFromMoney(moneyFromColumn(part?.unitCost ?? 0)),
                       unitPrice,
                       total: lineTotal,
                       inventoryPartId: part?.id ?? null,
@@ -564,7 +564,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
           })
         : null
 
-      const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
+      const unitPrice = columnFromMoney(moneyFromColumn(data.unitPrice ?? part?.sellPrice ?? 0))
       const lineQuantity = data.quantity ?? set.quantity
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(set, data))
@@ -581,7 +581,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
             quantity: lineQuantity,
             unit: part?.unit ?? null,
             unitPrice,
-            unitCost: part?.unitCost ?? 0,
+            unitCost: columnFromMoney(moneyFromColumn(part?.unitCost ?? 0)),
             inventoryPartId: part?.id ?? null,
             recordLabel: record.invoiceNumber || describeSet(set, seasons),
           })
@@ -732,7 +732,7 @@ export async function addTireSetToWorkOrder(input: unknown) {
           })
         : null
 
-      const unitPrice = data.unitPrice ?? part?.sellPrice ?? 0
+      const unitPrice = columnFromMoney(moneyFromColumn(data.unitPrice ?? part?.sellPrice ?? 0))
       const lineQuantity = data.quantity ?? set.quantity
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(set, data))
@@ -746,7 +746,7 @@ export async function addTireSetToWorkOrder(input: unknown) {
             quantity: lineQuantity,
             unit: part?.unit ?? null,
             unitPrice,
-            unitCost: part?.unitCost ?? 0,
+            unitCost: columnFromMoney(moneyFromColumn(part?.unitCost ?? 0)),
             inventoryPartId: part?.id ?? null,
             recordLabel: record.invoiceNumber || describeSet(set, seasons),
           })

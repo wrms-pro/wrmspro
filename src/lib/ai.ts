@@ -5,6 +5,7 @@ import { localeNames, type Locale } from '@/i18n/config'
 import OpenAI from 'openai'
 import { describeAiError } from '@/lib/ai-error'
 import { logger } from './logger'
+import type { DecimalLike } from '@/lib/money-prisma'
 
 const log = logger.child({ component: 'ai' })
 
@@ -178,7 +179,8 @@ export interface ServiceHistoryRecord {
   serviceDate: Date | null
   startDateTime?: Date | null
   type: string
-  cost: number
+  /** Read to describe the work, never to compute with, so a column is fine. */
+  cost: DecimalLike | number
   mileage: number | null
 }
 

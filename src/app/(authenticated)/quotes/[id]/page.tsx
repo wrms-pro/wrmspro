@@ -7,6 +7,7 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getFeatures } from '@/lib/features'
 import { PageHeader } from '@/components/page-header'
 import { QuotePageClient } from '@/features/quotes/Components/QuotePageClient'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function QuoteDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -59,7 +60,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
     <div className="flex h-svh flex-col overflow-hidden">
       <PageHeader />
       <QuotePageClient
-        quote={result.data}
+        quote={serialiseDecimals(result.data)}
         organizationId={organizationId}
         imageAttachments={imageAttachments}
         documentAttachments={documentAttachments}
@@ -69,8 +70,8 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
         defaultTaxRate={defaultTaxRate}
         taxEnabled={taxEnabled}
         defaultLaborRate={defaultLaborRate}
-        laborPresets={laborPresets}
-        inventoryParts={inventoryParts}
+        laborPresets={serialiseDecimals(laborPresets)}
+        inventoryParts={serialiseDecimals(inventoryParts)}
         smsEnabled={features?.sms ?? false}
         emailEnabled={features?.smtp ?? false}
       />

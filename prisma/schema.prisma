@@ -158,7 +158,7 @@ model Vehicle {
   engineSize             String?
   engineCode             String?
   purchaseDate           DateTime?
-  purchasePrice          Float?
+  purchasePrice        Decimal? @db.Decimal(19, 4)
   imageUrl               String?
   isArchived             Boolean              @default(false)
   archiveReason          String?
@@ -199,7 +199,7 @@ model ServiceRecord {
   description     String?
   type            String    @default("maintenance")
   status          String    @default("completed")
-  cost            Float     @default(0)
+  cost          Decimal @default(0) @db.Decimal(19, 4)
   mileage         Int?
   serviceDate     DateTime  @default(now())
   startDateTime   DateTime?
@@ -207,20 +207,20 @@ model ServiceRecord {
   shopName        String?
   techName        String?
   parts           String?
-  laborHours      Float?
+  laborHours    Decimal? @db.Decimal(19, 4)
   diagnosticNotes String?
   invoiceNotes    String?
-  subtotal        Float     @default(0)
-  taxRate         Float     @default(0)
-  taxAmount       Float     @default(0)
+  subtotal      Decimal @default(0) @db.Decimal(19, 4)
+  taxRate       Decimal @default(0) @db.Decimal(19, 4)
+  taxAmount     Decimal @default(0) @db.Decimal(19, 4)
   taxInclusive    Boolean   @default(false)
-  totalAmount     Float     @default(0)
+  totalAmount   Decimal @default(0) @db.Decimal(19, 4)
   invoiceNumber   String?
   invoiceDate     DateTime?
   invoiceDueDate  DateTime?
   discountType    String?
-  discountValue   Float     @default(0)
-  discountAmount  Float     @default(0)
+  discountValue   Decimal @default(0) @db.Decimal(19, 4)
+  discountAmount  Decimal @default(0) @db.Decimal(19, 4)
   manuallyPaid    Boolean   @default(false)
 
   // Warranty tracking
@@ -313,9 +313,9 @@ model FuelLog {
   id             String   @id @default(cuid())
   date           DateTime @default(now())
   mileage        Int
-  gallons        Float
-  pricePerGallon Float
-  totalCost      Float
+  gallons      Decimal @db.Decimal(19, 4)
+  pricePerGallon Decimal @db.Decimal(19, 4)
+  totalCost    Decimal @db.Decimal(19, 4)
   isFillUp       Boolean  @default(true)
   station        String?
   notes          String?
@@ -429,7 +429,7 @@ model Customer {
 
 model Payment {
   id         String   @id @default(cuid())
-  amount     Float
+  amount   Decimal @db.Decimal(19, 4)
   date       DateTime @default(now())
   method     String   @default("other")
   note       String?
@@ -476,14 +476,14 @@ model ServicePart {
   id              String  @id @default(cuid())
   partNumber      String?
   name            String
-  quantity        Float   @default(1)
+  quantity      Decimal @default(1) @db.Decimal(19, 4)
   /// Unit of measure snapshotted from InventoryPart at pick time; null for
   /// free-text lines and legacy rows.
   unit            String?
-  unitPrice       Float   @default(0)
-  total           Float   @default(0)
-  unitCost        Float   @default(0)
-  markupPercent   Float   @default(0)
+  unitPrice     Decimal @default(0) @db.Decimal(19, 4)
+  total         Decimal @default(0) @db.Decimal(19, 4)
+  unitCost      Decimal @default(0) @db.Decimal(19, 4)
+  markupPercent   Decimal @default(0) @db.Decimal(19, 4)
   inventoryPartId String?
 
   serviceRecordId String
@@ -496,9 +496,9 @@ model ServicePart {
 model ServiceLabor {
   id          String @id @default(cuid())
   description String
-  hours       Float  @default(0)
-  rate        Float  @default(0)
-  total       Float  @default(0)
+  hours     Decimal @default(0) @db.Decimal(19, 4)
+  rate      Decimal @default(0) @db.Decimal(19, 4)
+  total     Decimal @default(0) @db.Decimal(19, 4)
   pricingType String @default("hourly")
 
   serviceRecordId String
@@ -528,8 +528,8 @@ model LaborPreset {
 model LaborPresetItem {
   id          String      @id @default(cuid())
   description String
-  hours       Float       @default(0)
-  rate        Float       @default(0)
+  hours     Decimal @default(0) @db.Decimal(19, 4)
+  rate      Decimal @default(0) @db.Decimal(19, 4)
   pricingType String      @default("hourly")
   sortOrder   Int         @default(0)
   presetId    String
@@ -543,10 +543,10 @@ model LaborPresetPart {
   id              String  @id @default(cuid())
   name            String
   partNumber      String?
-  quantity        Float   @default(1)
+  quantity      Decimal @default(1) @db.Decimal(19, 4)
   /// Unit of measure snapshotted from InventoryPart at pick time.
   unit            String?
-  unitPrice       Float   @default(0)
+  unitPrice     Decimal @default(0) @db.Decimal(19, 4)
   inventoryPartId String?
   sortOrder       Int     @default(0)
 
@@ -564,14 +564,14 @@ model InventoryPart {
   name          String
   description   String?
   category      String?
-  quantity      Float   @default(0)
-  minQuantity   Float   @default(0)
+  quantity    Decimal @default(0) @db.Decimal(19, 4)
+  minQuantity   Decimal @default(0) @db.Decimal(19, 4)
   /// Unit of measure for `quantity` (e.g. "pcs", "l", "kg"). Free text,
   /// snapshotted onto part lines at pick time so invoices keep the unit the
   /// part had when it was billed.
   unit          String?
-  unitCost      Float   @default(0)
-  sellPrice     Float   @default(0)
+  unitCost    Decimal @default(0) @db.Decimal(19, 4)
+  sellPrice   Decimal @default(0) @db.Decimal(19, 4)
   supplier      String?
   supplierPhone String?
   supplierEmail String?
@@ -614,9 +614,9 @@ model StockMovement {
 
   /// Signed change in stock units (fractional allowed, e.g. 0.5 l).
   /// Negative = consumed, positive = restocked.
-  delta         Float
+  delta       Decimal @db.Decimal(19, 4)
   /// Part balance immediately after this movement was applied.
-  quantityAfter Float
+  quantityAfter Decimal @db.Decimal(19, 4)
   /// Why the stock moved — see StockMovementReason in src/features/inventory/Lib/stockMovement.ts
   reason        String
   note          String?
@@ -675,14 +675,14 @@ model Quote {
   description     String?
   status          String    @default("draft")
   validUntil      DateTime?
-  subtotal        Float     @default(0)
-  taxRate         Float     @default(0)
-  taxAmount       Float     @default(0)
+  subtotal      Decimal @default(0) @db.Decimal(19, 4)
+  taxRate       Decimal @default(0) @db.Decimal(19, 4)
+  taxAmount     Decimal @default(0) @db.Decimal(19, 4)
   taxInclusive    Boolean   @default(false)
   discountType    String?
-  discountValue   Float     @default(0)
-  discountAmount  Float     @default(0)
-  totalAmount     Float     @default(0)
+  discountValue   Decimal @default(0) @db.Decimal(19, 4)
+  discountAmount  Decimal @default(0) @db.Decimal(19, 4)
+  totalAmount   Decimal @default(0) @db.Decimal(19, 4)
   notes           String?
   publicToken     String?
   sharedAt        DateTime?
@@ -744,16 +744,16 @@ model QuotePart {
   id            String  @id @default(cuid())
   partNumber    String?
   name          String
-  quantity      Float   @default(1)
+  quantity    Decimal @default(1) @db.Decimal(19, 4)
   /// Unit of measure snapshotted from InventoryPart at pick time; null for
   /// free-text lines and legacy rows.
   unit          String?
   /// Internal purchase cost — never shown to customers (quote PDF/share
   /// render unitPrice only)
-  unitCost      Float   @default(0)
-  markupPercent Float   @default(0)
-  unitPrice     Float   @default(0)
-  total         Float   @default(0)
+  unitCost    Decimal @default(0) @db.Decimal(19, 4)
+  markupPercent Decimal @default(0) @db.Decimal(19, 4)
+  unitPrice   Decimal @default(0) @db.Decimal(19, 4)
+  total       Decimal @default(0) @db.Decimal(19, 4)
   excluded      Boolean @default(false)
 
   /// Optional link to the stocked part this line was picked from. Carried into
@@ -770,9 +770,9 @@ model QuotePart {
 model QuoteLabor {
   id          String  @id @default(cuid())
   description String
-  hours       Float   @default(0)
-  rate        Float   @default(0)
-  total       Float   @default(0)
+  hours     Decimal @default(0) @db.Decimal(19, 4)
+  rate      Decimal @default(0) @db.Decimal(19, 4)
+  total     Decimal @default(0) @db.Decimal(19, 4)
   pricingType String  @default("hourly")
   excluded    Boolean @default(false)
 
@@ -964,7 +964,7 @@ model SubscriptionPlan {
   id            String   @id @default(cuid())
   name          String
   stripePriceId String?  @unique
-  price         Float    @default(0)
+  price       Decimal @default(0) @db.Decimal(19, 4)
   interval      String   @default("month") // "month" | "year"
   maxMembers    Int      @default(1)
   features      String? // JSON feature flags
@@ -1010,8 +1010,8 @@ model RecurringInvoice {
 
   // Template fields (copied to ServiceRecord on generation)
   type         String  @default("maintenance")
-  cost         Float   @default(0)
-  taxRate      Float   @default(0)
+  cost       Decimal @default(0) @db.Decimal(19, 4)
+  taxRate    Decimal @default(0) @db.Decimal(19, 4)
   taxInclusive Boolean @default(false)
   invoiceNotes String?
 
@@ -1033,8 +1033,8 @@ model RecurringPart {
   id         String  @id @default(cuid())
   name       String
   partNumber String?
-  quantity   Float   @default(1)
-  unitPrice  Float   @default(0)
+  quantity   Decimal @default(1) @db.Decimal(19, 4)
+  unitPrice  Decimal @default(0) @db.Decimal(19, 4)
 
   recurringInvoiceId String
   recurringInvoice   RecurringInvoice @relation(fields: [recurringInvoiceId], references: [id], onDelete: Cascade)
@@ -1045,8 +1045,8 @@ model RecurringPart {
 model RecurringLabor {
   id          String @id @default(cuid())
   description String
-  hours       Float  @default(0)
-  rate        Float  @default(0)
+  hours     Decimal @default(0) @db.Decimal(19, 4)
+  rate      Decimal @default(0) @db.Decimal(19, 4)
   pricingType String @default("hourly")
 
   recurringInvoiceId String

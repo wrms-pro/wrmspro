@@ -16,6 +16,7 @@ import { logger } from '@/lib/logger'
 import { retotalServiceRecord } from '../Lib/retotalServiceRecord'
 import { deleteStoredFile } from '@/lib/storage'
 import { issueInvoiceNumber } from '@/lib/document-numbers'
+import { columnFromMoney, type MoneyColumnInput, moneyFromColumn } from '@/lib/money-prisma'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -424,14 +425,14 @@ export async function createServiceRecord(input: unknown) {
 
           const enrichedParts = []
           for (const p of partItems) {
-            let resolvedUnitCost = p.unitCost ?? 0
+            let resolvedUnitCost: MoneyColumnInput = p.unitCost ?? 0
             if (p.inventoryPartId) {
               // Absent means the id did not belong to this workshop, or the
               // part is gone. Either way the caller's own cost stands, which is
               // what the per-row lookup did.
               const known = costByPartId.get(p.inventoryPartId)
               if (known !== undefined && known !== null) {
-                resolvedUnitCost = known
+                resolvedUnitCost = columnFromMoney(moneyFromColumn(known))
               }
             }
             enrichedParts.push({

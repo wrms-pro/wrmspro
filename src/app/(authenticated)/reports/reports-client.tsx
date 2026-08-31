@@ -111,6 +111,7 @@ import {
 } from '@/features/reports/Components/csv-export'
 import { ReportPDF } from '@/features/reports/Components/ReportPDF'
 import { pdf } from '@react-pdf/renderer'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 type ReportTab =
   | 'financial'
@@ -255,7 +256,7 @@ export default function ReportsClient({
           }
           case 'inventory': {
             const result = await getInventoryReport()
-            if (result.success && result.data) setInventoryData(result.data)
+            if (result.success && result.data) setInventoryData(serialiseDecimals(result.data))
             break
           }
           case 'technicians': {

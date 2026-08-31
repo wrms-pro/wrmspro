@@ -31,12 +31,24 @@
  * Exit code is 0 when the only findings are expected one-cent divergences, and
  * 1 when there is drift or any divergence larger than a cent -- either of which
  * means do not migrate yet.
+ *
+ * ## Reading the columns twice, on purpose
+ *
+ * Every stored figure is read two ways here. The float path takes it through
+ * `Number()` because it exists to reproduce what the old double arithmetic
+ * produced, and reproducing that requires the same precision. The exact path
+ * reads the same column through `moneyFromColumn`. Anywhere else in the
+ * codebase a `Number(column)` is a defect; here it is half the measurement.
+ *
+ * DIVERGENCE is a pre-migration instrument. Once the columns are DECIMAL and
+ * the float implementations in `lib/tax.ts` are deleted, there is no second
+ * set of rules to compare against and only DRIFT still answers a question.
  */
 // Reuses the application's configured client rather than opening a second one,
 // so the script cannot drift from the app's pool and adapter settings.
 import { db } from '../src/lib/db'
 import { Money } from '../src/lib/money'
-import { moneyFromColumn } from '../src/lib/money-prisma'
+import { type DecimalLike, moneyFromColumn } from '../src/lib/money-prisma'
 import {
   calculateDiscountAmount,
   calculateDiscountAmountExact,
@@ -90,10 +102,10 @@ function recomputeFloat(args: {
 }
 
 function recomputeExact(args: {
-  lineTotals: number[]
+  lineTotals: Array<DecimalLike | number>
   discountType: string | null
-  discountValue: number
-  taxRate: number
+  discountValue: DecimalLike | number
+  taxRate: DecimalLike | number
   taxInclusive: boolean
 }) {
   // Summed as Money rather than as a float, so the subtotal is the exact sum
@@ -140,13 +152,13 @@ async function auditServiceRecords(findings: Finding[]) {
 
   for (const r of records) {
     const lineTotals = [...r.partItems.map((p) => p.total), ...r.laborItems.map((l) => l.total)]
-    const floatLineSum = lineTotals.reduce((a, b) => a + b, 0)
+    const floatLineSum = lineTotals.reduce((a, b) => a + Number(b), 0)
 
     const f = recomputeFloat({
       lineTotal: floatLineSum,
       discountType: r.discountType,
-      discountValue: r.discountValue,
-      taxRate: r.taxRate,
+      discountValue: Number(r.discountValue),
+      taxRate: Number(r.taxRate),
       taxInclusive: r.taxInclusive,
     })
     const e = recomputeExact({
@@ -162,10 +174,10 @@ async function auditServiceRecords(findings: Finding[]) {
 
     // 1. Stored vs recomputed-float: pre-existing damage.
     const storedChecks: Array<[string, number, number]> = [
-      ['subtotal', r.subtotal, f.subtotal],
-      ['discountAmount', r.discountAmount, f.discountAmount],
-      ['taxAmount', r.taxAmount, f.taxAmount],
-      ['totalAmount', r.totalAmount, f.totalAmount],
+      ['subtotal', Number(r.subtotal), f.subtotal],
+      ['discountAmount', Number(r.discountAmount), f.discountAmount],
+      ['taxAmount', Number(r.taxAmount), f.taxAmount],
+      ['totalAmount', Number(r.totalAmount), f.totalAmount],
     ]
     for (const [field, stored, recomputed] of storedChecks) {
       if (Math.abs(stored - recomputed) > FLOAT_EPSILON) {
@@ -202,15 +214,15 @@ async function auditServiceRecords(findings: Finding[]) {
     //    `cost` -- so the same invoice can carry two different figures. Not a
     //    migration hazard, which is why it does not gate the exit code, but
     //    somebody is being shown the wrong number today.
-    if (r.totalAmount <= 0 && lineTotals.length > 0) {
-      const onThePdf = r.cost
+    if (Number(r.totalAmount) <= 0 && lineTotals.length > 0) {
+      const onThePdf = Number(r.cost)
       const onThePage = e.totalAmount.toNumber()
       if (Math.abs(onThePdf - onThePage) > FLOAT_EPSILON) {
         findings.push({
           ...base,
           kind: 'unstored-total',
           field: 'totalAmount',
-          stored: r.totalAmount.toFixed(2),
+          stored: Number(r.totalAmount).toFixed(2),
           float: onThePdf.toFixed(2),
           exact: e.totalAmount.toString(2),
           deltaCents: Math.round(Math.abs(onThePdf - onThePage) * 100),
@@ -248,13 +260,13 @@ async function auditQuotes(findings: Finding[]) {
       ...q.partItems.filter((p) => !p.excluded).map((p) => p.total),
       ...q.laborItems.filter((l) => !l.excluded).map((l) => l.total),
     ]
-    const floatLineSum = lineTotals.reduce((a, b) => a + b, 0)
+    const floatLineSum = lineTotals.reduce((a, b) => a + Number(b), 0)
 
     const f = recomputeFloat({
       lineTotal: floatLineSum,
       discountType: q.discountType,
-      discountValue: q.discountValue,
-      taxRate: q.taxRate,
+      discountValue: Number(q.discountValue),
+      taxRate: Number(q.taxRate),
       taxInclusive: q.taxInclusive,
     })
     const e = recomputeExact({
@@ -269,9 +281,9 @@ async function auditQuotes(findings: Finding[]) {
     const base = { entity: 'Quote' as const, id: q.id, organizationId: q.organizationId, reference }
 
     for (const [field, stored, recomputed] of [
-      ['subtotal', q.subtotal, f.subtotal],
-      ['taxAmount', q.taxAmount, f.taxAmount],
-      ['totalAmount', q.totalAmount, f.totalAmount],
+      ['subtotal', Number(q.subtotal), f.subtotal],
+      ['taxAmount', Number(q.taxAmount), f.taxAmount],
+      ['totalAmount', Number(q.totalAmount), f.totalAmount],
     ] as Array<[string, number, number]>) {
       if (Math.abs(stored - recomputed) > FLOAT_EPSILON) {
         findings.push({

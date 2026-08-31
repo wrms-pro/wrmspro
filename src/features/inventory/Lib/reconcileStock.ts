@@ -1,4 +1,5 @@
 import type { Prisma } from '@/generated/prisma/client'
+import { type DecimalLike } from '@/lib/money-prisma'
 
 /**
  * A part line that may be linked to an inventory item. Only lines with a
@@ -6,7 +7,7 @@ import type { Prisma } from '@/generated/prisma/client'
  */
 export interface StockPartLine {
   inventoryPartId?: string | null
-  quantity: number
+  quantity: DecimalLike | number
 }
 
 /**
@@ -48,9 +49,14 @@ export interface StockMovementContext {
  * Rounding is applied identically to the previous and next sets, so any delta
  * stays internally consistent across create / edit / delete.
  */
-function stockUnits(quantity: number): number {
-  if (!Number.isFinite(quantity) || quantity <= 0) return 0
-  return Math.round(quantity * 1000) / 1000
+function stockUnits(quantity: DecimalLike | number): number {
+  // Converted first, and not only to satisfy the type. `Number.isFinite` is
+  // false for a Decimal object, so a quantity arriving straight from a column
+  // would fall through this guard and return 0 -- the stock movement would be
+  // skipped with no error anywhere.
+  const units = Number(quantity)
+  if (!Number.isFinite(units) || units <= 0) return 0
+  return Math.round(units * 1000) / 1000
 }
 
 /**

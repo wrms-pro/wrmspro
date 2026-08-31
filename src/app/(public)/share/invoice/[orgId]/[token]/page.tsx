@@ -7,6 +7,7 @@ import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchem
 import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import type { Metadata } from 'next'
 import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 /** Rewrites /api/protected/files/[orgId]/[category]/[filename] to /api/public/files/[token]/[category]/[filename] */
 function toPublicFileUrl(fileUrl: string, token: string): string {
@@ -227,7 +228,7 @@ export default async function PublicInvoicePage({
 
   return (
     <InvoiceView
-      record={publicRecord}
+      record={serialiseDecimals(publicRecord)}
       workshop={workshop}
       currencyCode={currencyCode}
       currencyFormat={currencyFormat}

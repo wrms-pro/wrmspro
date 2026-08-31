@@ -8,6 +8,7 @@ import { getAuthContext } from "@/lib/get-auth-context";
 import { getFeatures } from "@/lib/features";
 import { WorkOrdersClient } from "./work-orders-client";
 import { PageHeader } from "@/components/page-header";
+import { serialiseDecimals } from "@/lib/serialise-decimals";
 
 export default async function WorkOrdersPage({
   searchParams,
@@ -73,7 +74,7 @@ export default async function WorkOrdersPage({
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <WorkOrdersClient
-          data={result.data}
+          data={serialiseDecimals(result.data)}
           vehicles={vehicles}
           customers={customers}
           currencyCode={currencyCode}

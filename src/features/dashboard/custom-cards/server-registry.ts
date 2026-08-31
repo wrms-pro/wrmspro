@@ -4,6 +4,7 @@ import { PermissionSubject } from '@/lib/permissions'
 import { serviceRecordHref } from '@/lib/service-record'
 import type { CardEntity, CardFilter, CustomCardConfig } from './registry'
 import { getField } from './registry'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 /**
  * Server-side execution for custom cards. Every query is built exclusively
@@ -235,7 +236,7 @@ export async function runEntityQuery(
         orderBy: { createdAt: 'desc' },
         take: limit,
       })
-      return rows.map((r) => ({
+      return serialiseDecimals(rows).map((r) => ({
         id: r.id,
         href: serviceRecordHref(r),
         cells: {
@@ -268,7 +269,7 @@ export async function runEntityQuery(
         orderBy: { createdAt: 'desc' },
         take: limit,
       })
-      return rows.map((r) => ({
+      return serialiseDecimals(rows).map((r) => ({
         id: r.id,
         href: `/quotes/${r.id}`,
         cells: {
@@ -301,7 +302,7 @@ export async function runEntityQuery(
         orderBy: { updatedAt: 'desc' },
         take: limit,
       })
-      return rows.map((r) => ({
+      return serialiseDecimals(rows).map((r) => ({
         id: r.id,
         href: `/inventory/${r.id}`,
         cells: {

@@ -20,10 +20,11 @@
  */
 
 import { Money } from '@/lib/money'
+import { type DecimalLike } from '@/lib/money-prisma'
 
 export interface PricedPart {
-  unitCost: number
-  sellPrice: number
+  unitCost: DecimalLike | number
+  sellPrice: DecimalLike | number
 }
 
 export interface PricingSettings {

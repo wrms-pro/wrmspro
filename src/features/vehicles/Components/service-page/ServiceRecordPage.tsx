@@ -19,6 +19,7 @@ import { ServicePageClient } from '@/features/vehicles/Components/service-page/S
 import { PageHeader } from '@/components/page-header'
 import { getTranslations } from 'next-intl/server'
 import { addDays } from '@/lib/recurrence'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 /**
  * Shared server component behind both service-record routes:
@@ -253,7 +254,7 @@ export async function ServiceRecordPage({
     <div className="flex h-svh flex-col overflow-hidden">
       <PageHeader />
       <ServicePageClient
-        record={result.data}
+        record={serialiseDecimals(result.data)}
         vehicleId={vehicleId}
         organizationId={organizationId}
         initialTab={initialTab}
@@ -262,9 +263,9 @@ export async function ServiceRecordPage({
         defaultTaxRate={defaultTaxRate}
         taxEnabled={taxEnabled}
         defaultLaborRate={defaultLaborRate}
-        initialData={initialData}
-        inventoryParts={inventoryParts}
-        laborPresets={laborPresets}
+        initialData={serialiseDecimals(initialData)}
+        inventoryParts={serialiseDecimals(inventoryParts)}
+        laborPresets={serialiseDecimals(laborPresets)}
         initialVehicle={initialVehicle}
         boardTechnicians={boardTechnicians}
         workBays={workBays}

@@ -13,6 +13,7 @@ import { Download, FileText } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { Money } from '@/lib/money'
+import { moneyFromColumn } from '@/lib/money-prisma'
 
 export default async function PortalInvoicesPage({
   params,
@@ -37,8 +38,8 @@ export default async function PortalInvoicesPage({
     if (inv.manuallyPaid) return 'paid' as const
     // Exact: summed as floats, instalments that settle an invoice can land
     // fractionally under the total, so a fully paid invoice reads as partial.
-    const paid = Money.sum(inv.payments.map((p) => Money.fromNumber(p.amount)))
-    if (paid.greaterThanOrEqual(Money.fromNumber(inv.totalAmount))) return 'paid' as const
+    const paid = Money.sum(inv.payments.map((p) => moneyFromColumn(p.amount)))
+    if (paid.greaterThanOrEqual(moneyFromColumn(inv.totalAmount))) return 'paid' as const
     if (paid.isPositive()) return 'partial' as const
     return 'unpaid' as const
   }

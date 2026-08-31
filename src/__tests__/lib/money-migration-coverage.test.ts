@@ -12,10 +12,15 @@
  * and fourteen are quantities and durations, where `2.3 hours * 95.00` is money
  * the moment it is multiplied.
  *
- * This test exists so a new Float column cannot be added without that decision
- * being made. The generator refuses to emit SQL until every column is
- * classified, and refuses to keep an entry for a column that is no longer
- * Float.
+ * The migration has now landed: the 52 are `Decimal @db.Decimal(19, 4)` and
+ * the seven measurements are still `Float`. So the question this asks has
+ * inverted. It used to be "is every Float column classified?"; that is answered,
+ * and asking it again would report all 52 as stale. What still earns its keep
+ * is the other direction -- does the schema declare exactly what the
+ * classification said it would, and did the measurements stay out of it.
+ *
+ * It also still catches a *new* Float column appearing with no decision behind
+ * it, which was the original point.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -25,17 +30,31 @@ const SCHEMA = join(process.cwd(), 'prisma', 'schema.prisma')
 const GENERATED = join(process.cwd(), 'prisma', 'manual', 'float-to-decimal.sql')
 const GENERATOR = join(process.cwd(), 'scripts', 'generate-money-migration.ts')
 
-/** Float columns as the schema declares them, `Model.field`. */
-function schemaFloats(): string[] {
+/** Columns of one Prisma type, as the schema declares them, `Model.field`. */
+function schemaColumns(type: 'Float' | 'Decimal'): string[] {
   const schema = readFileSync(SCHEMA, 'utf8')
   const found: string[] = []
   for (const [, model, body] of schema.matchAll(/^model (\w+) \{(.*?)^\}/gms)) {
     for (const line of body.split('\n')) {
-      const match = line.match(/^\s*(\w+)\s+Float\??(\s|$)/)
+      const match = line.match(new RegExp(`^\\s*(\\w+)\\s+${type}\\??(\\s|$)`))
       if (match) found.push(`${model}.${match[1]}`)
     }
   }
   return found.sort()
+}
+
+/** CLASSIFICATION split by whether the column was converted. */
+function classifiedByKind(): { converted: string[]; measurements: string[] } {
+  const block = generatorSource.slice(
+    generatorSource.indexOf('const CLASSIFICATION'),
+    generatorSource.indexOf('type Column =')
+  )
+  const converted: string[] = []
+  const measurements: string[] = []
+  for (const [, column, kind] of block.matchAll(/'([A-Z]\w+\.\w+)':\s*'(\w+)'/g)) {
+    ;(kind === 'MEASUREMENT' ? measurements : converted).push(column)
+  }
+  return { converted: converted.sort(), measurements: measurements.sort() }
 }
 
 const generatorSource = readFileSync(GENERATOR, 'utf8')
@@ -50,26 +69,55 @@ function classified(): string[] {
 }
 
 describe('money migration coverage', () => {
-  const floats = schemaFloats()
+  const floats = schemaColumns('Float')
+  const decimals = schemaColumns('Decimal')
+  const { converted, measurements } = classifiedByKind()
 
-  it('found the Float columns', () => {
-    // Vacuity guard: a schema move would otherwise empty this and pass.
-    expect(floats.length).toBeGreaterThan(50)
+  it('found both sets of columns', () => {
+    // Vacuity guard: a schema move, or a rename of CLASSIFICATION, would
+    // otherwise empty these and every comparison below would pass.
+    expect(decimals.length, 'no Decimal columns found in the schema').toBeGreaterThan(45)
+    expect(converted.length, 'no converted columns in CLASSIFICATION').toBeGreaterThan(45)
+    expect(measurements.length, 'no measurement columns in CLASSIFICATION').toBe(7)
   })
 
-  it('classifies every Float column in the schema', () => {
-    const missing = floats.filter((f) => !classified().includes(f))
+  it('declares every converted column as Decimal', () => {
+    const notConverted = converted.filter((c) => !decimals.includes(c))
     expect(
-      missing,
+      notConverted,
+      'CLASSIFICATION says these hold money, but the schema still declares ' +
+        `them Float. The migration did not reach them:\n${notConverted.join('\n')}`
+    ).toEqual([])
+  })
+
+  it('leaves the physical measurements as floats', () => {
+    // Tread depth and tyre pressure are readings, not prices. Converting them
+    // would be churn with no correctness argument behind it.
+    const wronglyConverted = measurements.filter((m) => decimals.includes(m))
+    expect(wronglyConverted, 'a measurement was converted').toEqual([])
+    const missing = measurements.filter((m) => !floats.includes(m))
+    expect(missing, 'a measurement is no longer a Float column').toEqual([])
+  })
+
+  it('classifies every Float column that remains', () => {
+    // The original point, and still the one that matters going forward: a new
+    // Float column cannot appear without someone deciding what it is.
+    const unclassified = floats.filter((f) => !classified().includes(f))
+    expect(
+      unclassified,
       'A Float column has no entry in CLASSIFICATION. Decide what it is: an ' +
         'amount, a rate, a quantity that multiplies into one, or a physical ' +
         'measurement. Only the last stays a float.'
     ).toEqual([])
   })
 
-  it('does not classify columns that are no longer Float', () => {
-    const stale = classified().filter((c) => !floats.includes(c))
-    expect(stale, 'CLASSIFICATION names a column the schema no longer declares').toEqual([])
+  it('classifies every Decimal column too', () => {
+    const unclassified = decimals.filter((d) => !classified().includes(d))
+    expect(
+      unclassified,
+      'A Decimal column with no entry in CLASSIFICATION. Money columns are ' +
+        `listed there so the migration SQL and the schema cannot drift:\n${unclassified.join('\n')}`
+    ).toEqual([])
   })
 })
 

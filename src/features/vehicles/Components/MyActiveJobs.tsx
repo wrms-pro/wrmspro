@@ -43,6 +43,7 @@ import { InventoryPartForm } from '@/features/inventory/Components/InventoryPart
 import { CreateStatusReportDialog } from '@/features/status-reports/Components/CreateStatusReportDialog'
 import { SendStatusReportDialog } from '@/features/status-reports/Components/SendStatusReportDialog'
 import type { MyActiveJob } from '@/features/vehicles/Actions/getMyActiveJobs'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 interface MyActiveJobsProps {
   jobs: MyActiveJob[]
@@ -160,7 +161,7 @@ export function MyActiveJobs({
       const result = await lookupPartByBarcode(barcode)
       setPendingBarcode(barcode)
       if (result.success && result.data) {
-        setScannedPart(result.data)
+        setScannedPart(serialiseDecimals(result.data))
         setAddQty(1)
         setShowAddDialog(true)
       } else {
@@ -179,7 +180,7 @@ export function MyActiveJobs({
         // After creating a part, look it up and add to job
         const result = await lookupPartByBarcode(pendingBarcode)
         if (result.success && result.data) {
-          setScannedPart(result.data)
+          setScannedPart(serialiseDecimals(result.data))
           setAddQty(1)
           setShowAddDialog(true)
         }

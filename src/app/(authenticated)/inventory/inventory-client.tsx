@@ -89,6 +89,7 @@ import { useFormatCurrency } from '@/components/currency-settings-context'
 import { toast } from 'sonner'
 import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 interface InventoryPart {
   id: string
@@ -209,7 +210,7 @@ export function InventoryClient({
     const result = await lookupPartByBarcode(barcode)
     setScannedBarcode(barcode)
     if (result.success && result.data) {
-      setScannedPart(result.data)
+      setScannedPart(serialiseDecimals(result.data))
     } else {
       setScannedPart(null)
     }

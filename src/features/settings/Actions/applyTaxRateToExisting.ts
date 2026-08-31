@@ -10,7 +10,7 @@ import { Money } from "@/lib/money";
 import { retotalServiceRecord } from "@/features/vehicles/Lib/retotalServiceRecord";
 import { retotalQuote } from "@/features/quotes/Lib/retotalQuote";
 import { logger } from "@/lib/logger";
-import { moneyFromColumn } from '@/lib/money-prisma'
+import { columnFromMoney, type DecimalLike, moneyFromColumn } from '@/lib/money-prisma'
 
 /**
  * Bulk tax conversions touch every matching record for the organisation and
@@ -28,23 +28,19 @@ const BULK_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 120_000 };
  * a division nested inside an addition, and rounded to 2 dp because these are
  * stored, customer-visible line prices.
  */
-function grossUp(value: number, taxRate: number): number {
+function grossUp(value: DecimalLike | number, taxRate: DecimalLike | number): string {
   const multiplier = Money.fromString("100").add(moneyFromColumn(taxRate));
-  return moneyFromColumn(value)
-    .multiply(multiplier.toString())
-    .divide("100")
-    .round(2)
-    .toNumber();
+  return columnFromMoney(
+    moneyFromColumn(value).multiply(multiplier.toString()).divide("100").round(2)
+  );
 }
 
 /** Gross -> net: the inverse of {@link grossUp}. */
-function netDown(value: number, taxRate: number): number {
+function netDown(value: DecimalLike | number, taxRate: DecimalLike | number): string {
   const divisor = Money.fromString("100").add(moneyFromColumn(taxRate));
-  return moneyFromColumn(value)
-    .multiply("100")
-    .divide(divisor.toString())
-    .round(2)
-    .toNumber();
+  return columnFromMoney(
+    moneyFromColumn(value).multiply("100").divide(divisor.toString()).round(2)
+  );
 }
 
 /**
@@ -361,7 +357,7 @@ export async function convertRecordsToInclusive() {
           const newDiscountValue =
             r.discountType === "fixed" ? grossUp(r.discountValue, r.taxRate) : r.discountValue;
 
-          if (r.taxRate > 0) {
+          if (moneyFromColumn(r.taxRate).isPositive()) {
             for (const p of r.partItems) {
               await tx.servicePart.update({
                 where: { id: p.id },
@@ -395,7 +391,7 @@ export async function convertRecordsToInclusive() {
           const newDiscountValue =
             q.discountType === "fixed" ? grossUp(q.discountValue, q.taxRate) : q.discountValue;
 
-          if (q.taxRate > 0) {
+          if (moneyFromColumn(q.taxRate).isPositive()) {
             for (const p of q.partItems) {
               await tx.quotePart.update({
                 where: { id: p.id },
@@ -531,7 +527,7 @@ export async function convertRecordsToExclusive() {
           const newDiscountValue =
             r.discountType === "fixed" ? netDown(r.discountValue, r.taxRate) : r.discountValue;
 
-          if (r.taxRate > 0) {
+          if (moneyFromColumn(r.taxRate).isPositive()) {
             for (const p of r.partItems) {
               await tx.servicePart.update({
                 where: { id: p.id },
@@ -561,7 +557,7 @@ export async function convertRecordsToExclusive() {
           const newDiscountValue =
             q.discountType === "fixed" ? netDown(q.discountValue, q.taxRate) : q.discountValue;
 
-          if (q.taxRate > 0) {
+          if (moneyFromColumn(q.taxRate).isPositive()) {
             for (const p of q.partItems) {
               await tx.quotePart.update({
                 where: { id: p.id },

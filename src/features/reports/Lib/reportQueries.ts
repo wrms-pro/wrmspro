@@ -22,12 +22,13 @@
  */
 import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
-import { moneyFromColumn } from '@/lib/money-prisma'
+import { type DecimalLike, factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'
+import { effectiveTotal } from '@/features/invoices/Lib/invoiceAmounts'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { netLineTotal, netLineTotalExact } from '@/lib/tax'
 
 /** Sum a list of stored money values exactly, at storage precision. */
-export function sumMoney(values: number[]): number {
+export function sumMoney(values: Array<DecimalLike | number>): number {
   return Money.sum(values.map((v) => moneyFromColumn(v)))
     .round(2)
     .toNumber()
@@ -35,8 +36,8 @@ export function sumMoney(values: number[]): number {
 
 /** Sum line totals, netted of tax where the record is tax-inclusive. */
 export function sumNetLines(
-  lines: { total: number }[],
-  taxRate: number,
+  lines: { total: DecimalLike | number }[],
+  taxRate: DecimalLike | number,
   taxInclusive: boolean
 ): number {
   return Money.sum(
@@ -99,12 +100,12 @@ export async function queryRevenueReport(organizationId: string, start: Date, en
   let totalLaborRevenue = Money.zero()
 
   for (const r of records) {
-    const total = moneyFromColumn(r.totalAmount > 0 ? r.totalAmount : r.cost)
+    const total = effectiveTotal(r)
     const paid = r.manuallyPaid
       ? total
       : Money.sum(r.payments.map((p) => moneyFromColumn(p.amount))).round(2)
     const partsCost = Money.sum(
-      r.partItems.map((p) => moneyFromColumn(p.unitCost).multiply(p.quantity))
+      r.partItems.map((p) => moneyFromColumn(p.unitCost).multiply(factorFromColumn(p.quantity)))
     ).round(2)
     const partsRevenue = moneyFromColumn(sumNetLines(r.partItems, r.taxRate, r.taxInclusive))
     const laborRevenue = moneyFromColumn(sumNetLines(r.laborItems, r.taxRate, r.taxInclusive))
@@ -212,7 +213,7 @@ export async function queryCustomerReport(organizationId: string, start: Date, e
       for (const v of c.vehicles) {
         for (const sr of v.serviceRecords) {
           totalSpent = totalSpent.add(
-            moneyFromColumn(sr.totalAmount > 0 ? sr.totalAmount : sr.cost)
+            effectiveTotal(sr)
           )
           serviceCount++
         }
@@ -269,10 +270,10 @@ export async function queryTechnicianReport(organizationId: string, start: Date,
     })
     bucket.jobCount += 1
     bucket.totalRevenue = bucket.totalRevenue.add(
-      moneyFromColumn(r.totalAmount > 0 ? r.totalAmount : r.cost)
+      effectiveTotal(r)
     )
     // Hours are not money.
-    bucket.totalLaborHours += r.laborItems.reduce((s, l) => s + l.hours, 0)
+    bucket.totalLaborHours += r.laborItems.reduce((s, l) => s + Number(l.hours), 0)
   }
 
   const technicians = Object.values(byTech)
@@ -340,7 +341,7 @@ export async function queryPartsUsageReport(organizationId: string, start: Date,
       totalCost: Money.zero(),
     })
     bucket.usageCount += 1
-    bucket.totalQuantity += p.quantity
+    bucket.totalQuantity += Number(p.quantity)
     bucket.totalRevenue = bucket.totalRevenue.add(moneyFromColumn(p.netTotal))
     bucket.totalCost = bucket.totalCost.add(moneyFromColumn(p.cost))
     if (p.partNumber && !bucket.partNumber) bucket.partNumber = p.partNumber
@@ -370,7 +371,7 @@ export async function queryPartsUsageReport(organizationId: string, start: Date,
     totalPartsRevenue: totalPartsRevenue.round(2).toNumber(),
     totalPartsCost: totalPartsCost.round(2).toNumber(),
     totalPartsNetProfit: totalPartsRevenue.subtract(totalPartsCost).round(2).toNumber(),
-    totalPartsUsed: parts.reduce((s, p) => s + p.quantity, 0),
+    totalPartsUsed: parts.reduce((s, p) => s + Number(p.quantity), 0),
   }
 }
 
@@ -395,7 +396,7 @@ export async function queryJobAnalyticsReport(organizationId: string, start: Dat
   let totalValue = Money.zero()
 
   for (const r of records) {
-    const value = moneyFromColumn(r.totalAmount > 0 ? r.totalAmount : r.cost)
+    const value = effectiveTotal(r)
     totalValue = totalValue.add(value)
 
     const typeBucket = (byType[r.type] ??= {
@@ -405,7 +406,7 @@ export async function queryJobAnalyticsReport(organizationId: string, start: Dat
     })
     typeBucket.count += 1
     typeBucket.totalValue = typeBucket.totalValue.add(value)
-    typeBucket.totalHours += r.laborItems.reduce((s, l) => s + l.hours, 0)
+    typeBucket.totalHours += r.laborItems.reduce((s, l) => s + Number(l.hours), 0)
 
     const date = r.startDateTime ?? r.serviceDate
     dayCount[date.getDay()] += 1
@@ -479,7 +480,7 @@ export async function queryCustomerRetentionReport(
       for (const sr of v.serviceRecords) {
         visits.push({
           date: sr.startDateTime ?? sr.serviceDate,
-          amount: sr.totalAmount > 0 ? sr.totalAmount : sr.cost,
+          amount: effectiveTotal(sr).toNumber(),
         })
       }
     }
@@ -553,9 +554,9 @@ export async function queryInventoryReport(organizationId: string) {
     // value is the sum of its own rows.
     totalValue = totalValue.add(moneyFromColumn(lineTotal(p.quantity, p.unitCost || 0)))
     totalSellValue = totalSellValue.add(
-      moneyFromColumn(lineTotal(p.quantity, p.sellPrice > 0 ? p.sellPrice : p.unitCost || 0))
+      moneyFromColumn(lineTotal(p.quantity, Number(p.sellPrice) > 0 ? p.sellPrice : p.unitCost || 0))
     )
-    totalItems += p.quantity
+    totalItems += Number(p.quantity)
     if (p.minQuantity && p.quantity <= p.minQuantity) lowStock.push(p)
   }
 
@@ -611,7 +612,7 @@ export async function queryPastDueInvoicesReport(organizationId: string, now = n
   let over90 = 0
 
   for (const r of records) {
-    const total = moneyFromColumn(r.totalAmount > 0 ? r.totalAmount : r.cost)
+    const total = effectiveTotal(r)
     const paid = r.manuallyPaid
       ? total
       : Money.sum(r.payments.map((p) => moneyFromColumn(p.amount))).round(2)
@@ -684,7 +685,7 @@ export async function queryTaxReport(organizationId: string, start: Date, end: D
   let totalInvoices = 0
 
   for (const r of records) {
-    if (r.taxAmount <= 0) continue
+    if (!moneyFromColumn(r.taxAmount).isPositive()) continue
 
     const date = r.startDateTime ?? r.serviceDate
     const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
@@ -701,7 +702,7 @@ export async function queryTaxReport(organizationId: string, start: Date, end: D
     monthBucket.taxableAmount = monthBucket.taxableAmount.add(taxableBase)
     monthBucket.invoiceCount += 1
 
-    const rateBucket = (byRate[r.taxRate] ??= { taxCollected: Money.zero(), invoiceCount: 0 })
+    const rateBucket = (byRate[Number(r.taxRate)] ??= { taxCollected: Money.zero(), invoiceCount: 0 })
     rateBucket.taxCollected = rateBucket.taxCollected.add(tax)
     rateBucket.invoiceCount += 1
 

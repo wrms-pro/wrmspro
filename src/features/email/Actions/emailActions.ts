@@ -15,6 +15,7 @@ import { getWrmsLogoDataUri } from "@/lib/wrms-branding";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { requireFeature } from "@/lib/features";
 import { demoGuard } from "@/lib/demo";
+import { serialiseDecimals } from "@/lib/serialise-decimals";
 
 async function getWorkshopSettings(organizationId: string) {
   const [settings, org] = await Promise.all([
@@ -93,7 +94,7 @@ export async function sendQuoteEmail(input: {
 
     // Generate PDF
     const element = React.createElement(QuotePDF, {
-      data: quote,
+      data: serialiseDecimals(quote),
       workshop: {
         name: settings["workshop.name"] || "",
         address: settings["workshop.address"] || "",
@@ -236,7 +237,7 @@ export async function sendInvoiceEmail(input: {
 
     // Generate PDF
     const element = React.createElement(InvoicePDF, {
-      data: record,
+      data: serialiseDecimals(record),
       workshop: {
         name: settings["workshop.name"] || "",
         address: settings["workshop.address"] || "",

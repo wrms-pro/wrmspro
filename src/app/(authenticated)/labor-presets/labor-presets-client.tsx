@@ -38,6 +38,7 @@ import {
   deleteLaborPreset,
   getLaborPreset,
 } from '@/features/labor-presets/Actions/laborPresetActions'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 import {
   ArrowDown,
   ArrowUp,
@@ -162,7 +163,7 @@ export function LaborPresetsClient({
   const handleEdit = async (id: string) => {
     const result = await getLaborPreset(id)
     if (result.success && result.data) {
-      setEditPreset(result.data)
+      setEditPreset(serialiseDecimals(result.data))
       setShowForm(true)
     } else {
       modal.open('error', t('errors.error'), result.error || t('errors.loadFailed'))

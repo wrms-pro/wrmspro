@@ -10,6 +10,7 @@ import { getFeatures } from '@/lib/features'
 import { getWrmsLogoDataUri } from '@/lib/wrms-branding'
 import { apiError } from '@/lib/api-error'
 import { loadLogoDataUri } from '@/lib/logo-data-uri'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -147,7 +148,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
     const element = React.createElement(ServiceHistoryPDF, {
       vehicle,
-      records,
+      records: serialiseDecimals(records),
       workshop: {
         name: org?.name || '',
         address: settingsMap['workshop.address'] || '',

@@ -1,6 +1,11 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
-import { Money } from '@/lib/money'
+import {
+  columnFromMoney,
+  factorFromColumn,
+  type MoneyColumnInput,
+  moneyFromColumn,
+} from '@/lib/money-prisma'
 
 export type TireLineInput = {
   serviceRecordId: string
@@ -10,8 +15,13 @@ export type TireLineInput = {
   quantity: number
   /** Unit of measure snapshotted from the stocked part; null for a set. */
   unit: string | null
-  unitPrice: number
-  unitCost: number
+  /**
+   * Written straight to a `DECIMAL(19,4)` column. Prisma takes a Decimal, a
+   * number or a decimal string, and a string is what keeps every digit --
+   * `toNumber()` here would round at the last step before storage.
+   */
+  unitPrice: MoneyColumnInput
+  unitCost: MoneyColumnInput
   /** Null for a set that is not a catalogue item, which moves no stock. */
   inventoryPartId: string | null
   /**
@@ -51,7 +61,11 @@ export async function addTireLineToRecord(
       unit: line.unit,
       unitPrice: line.unitPrice,
       unitCost: line.unitCost,
-      total: Money.fromNumber(line.unitPrice).multiply(line.quantity).round(2).toNumber(),
+      // Exact from the two inputs, and written as digits rather than a
+      // double -- the line total is what the customer is charged.
+      total: columnFromMoney(
+        moneyFromColumn(line.unitPrice).multiply(factorFromColumn(line.quantity)).round(2)
+      ),
       inventoryPartId: line.inventoryPartId,
     },
   })

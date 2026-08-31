@@ -45,7 +45,7 @@ export default async function SubscriptionPage() {
       cancelAtPeriodEnd={subscription?.cancelAtPeriodEnd ?? false}
       currentPeriodEnd={subscription?.currentPeriodEnd?.toISOString() ?? null}
       currentPeriodStart={subscription?.currentPeriodStart?.toISOString() ?? null}
-      planPrice={subscription?.plan.price ?? 0}
+      planPrice={Number(subscription?.plan.price ?? 0)}
       planInterval={subscription?.plan.interval ?? "year"}
       hasStripeCustomer={!!subscription?.stripeCustomerId}
       usage={{ customers: customerCount, members: memberCount }}

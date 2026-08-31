@@ -27,6 +27,7 @@ import { sanitizeConfig, type CustomWidget } from '@/features/dashboard/custom-c
 import { MyActiveJobs } from '@/features/vehicles/Components/MyActiveJobs'
 import { PageHeader } from '@/components/page-header'
 import { getTireHotelSummary } from '@/features/tire-hotel/Actions/getTireHotelSummary'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function DashboardPage() {
   const auth = await getAuthContext()
@@ -147,7 +148,7 @@ export default async function DashboardPage() {
           telegramEnabled={features?.telegram ?? false}
         />
         <DashboardClient
-          stats={result.data}
+          stats={serialiseDecimals(result.data)}
           currencyCode={currencyCode}
           upcomingReminders={
             remindersResult.success && remindersResult.data ? remindersResult.data : []
@@ -173,7 +174,7 @@ export default async function DashboardPage() {
           }
           quoteResponses={
             quoteResponsesResult.success && quoteResponsesResult.data
-              ? quoteResponsesResult.data
+              ? serialiseDecimals(quoteResponsesResult.data)
               : []
           }
           smsThreads={smsThreads}

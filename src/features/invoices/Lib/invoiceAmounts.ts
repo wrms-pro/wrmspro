@@ -14,18 +14,19 @@
  */
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
+import { type DecimalLike, moneyFromColumn } from '@/lib/money-prisma'
 
 /** The parts of a service record this calculation reads. */
 export interface InvoiceAmountsInput {
-  partItems: Array<{ total: number }>
-  laborItems: Array<{ total: number }>
-  payments: Array<{ amount: number }>
+  partItems: Array<{ total: DecimalLike | number }>
+  laborItems: Array<{ total: DecimalLike | number }>
+  payments: Array<{ amount: DecimalLike | number }>
   discountType: string | null | undefined
-  discountValue: number
-  taxRate: number
+  discountValue: DecimalLike | number
+  taxRate: DecimalLike | number
   taxInclusive?: boolean | null
-  totalAmount: number
-  cost: number
+  totalAmount: DecimalLike | number
+  cost: DecimalLike | number
   manuallyPaid?: boolean | null
 }
 
@@ -57,19 +58,39 @@ export interface InvoiceAmounts {
  * 1997.87 comes to 1999.9899999999998 -- so a settled invoice prints a balance
  * of 0.00 that is not zero, and never reads as paid in full.
  */
-export function sumPayments(payments: Array<{ amount: number }>): Money {
-  return Money.sum(payments.map((p) => Money.fromNumber(p.amount))).round(2)
+export function sumPayments(payments: Array<{ amount: DecimalLike | number }>): Money {
+  return Money.sum(payments.map((p) => moneyFromColumn(p.amount))).round(2)
+}
+
+/**
+ * What a record actually bills for, from its two total fields alone.
+ *
+ * A record carries `totalAmount` -- the invoice total, set once the job is
+ * priced -- and `cost`, the older single-figure field it grew out of. A job
+ * that was never priced has a zero total and its figure lives in `cost`.
+ *
+ * {@link calculateInvoiceAmounts} applies the fuller rule, which also falls
+ * back to the total recomputed from the line items. Use this where only the
+ * record's own two fields have been loaded: reports, the calendar, and the
+ * PDF builders, all of which used to spell it out inline.
+ */
+export function effectiveTotal(record: {
+  totalAmount: DecimalLike | number
+  cost: DecimalLike | number
+}): Money {
+  const total = moneyFromColumn(record.totalAmount)
+  return total.isPositive() ? total : moneyFromColumn(record.cost)
 }
 
 export function calculateInvoiceAmounts(record: InvoiceAmountsInput): InvoiceAmounts {
-  const partsSubtotal = Money.sum(record.partItems.map((p) => Money.fromNumber(p.total)))
-  const laborSubtotal = Money.sum(record.laborItems.map((l) => Money.fromNumber(l.total)))
+  const partsSubtotal = Money.sum(record.partItems.map((p) => moneyFromColumn(p.total)))
+  const laborSubtotal = Money.sum(record.laborItems.map((l) => moneyFromColumn(l.total)))
   const subtotal = partsSubtotal.add(laborSubtotal)
 
   const discountAmount = calculateDiscountAmountExact({
     subtotal,
     discountType: record.discountType,
-    discountValue: Money.fromNumber(record.discountValue),
+    discountValue: moneyFromColumn(record.discountValue),
   })
 
   const stored = calculateStoredTotalsExact({
@@ -82,12 +103,12 @@ export function calculateInvoiceAmounts(record: InvoiceAmountsInput): InvoiceAmo
   // Prefer what was stored. Fall back to the recomputed total for records
   // written before totals were persisted, and to `cost` for records that
   // never had line items at all.
-  const displayTotal =
-    record.totalAmount > 0
-      ? Money.fromNumber(record.totalAmount)
-      : stored.totalAmount.isPositive()
-        ? stored.totalAmount
-        : Money.fromNumber(record.cost)
+  const storedTotal = moneyFromColumn(record.totalAmount)
+  const displayTotal = storedTotal.isPositive()
+    ? storedTotal
+    : stored.totalAmount.isPositive()
+      ? stored.totalAmount
+      : moneyFromColumn(record.cost)
 
   const paidFromPayments = sumPayments(record.payments)
 

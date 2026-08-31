@@ -7,6 +7,7 @@ import { getSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { InventoryClient } from './inventory-client'
 import { PageHeader } from '@/components/page-header'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function InventoryPage({
   searchParams,
@@ -64,7 +65,7 @@ export default async function InventoryPage({
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <InventoryClient
-          data={result.data}
+          data={serialiseDecimals(result.data)}
           search={params.search || ''}
           category={params.category || ''}
           categories={categories}

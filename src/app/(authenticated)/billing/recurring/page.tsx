@@ -6,6 +6,7 @@ import RecurringInvoicesClient from "@/features/billing/Components/RecurringInvo
 import { db } from "@/lib/db";
 import { getCachedSession, getCachedMembership } from "@/lib/cached-session";
 import { redirect } from "next/navigation";
+import { serialiseDecimals } from "@/lib/serialise-decimals";
 
 export default async function RecurringInvoicesPage() {
   const session = await getCachedSession();
@@ -39,7 +40,7 @@ export default async function RecurringInvoicesPage() {
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <RecurringInvoicesClient
-          invoices={invoices}
+          invoices={serialiseDecimals(invoices)}
           vehicles={vehicles}
           currencyCode={currencyCode}
         />

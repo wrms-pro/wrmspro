@@ -3,6 +3,7 @@ import { getSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { QuotesClient } from './quotes-client'
 import { PageHeader } from '@/components/page-header'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function QuotesPage({
   searchParams,
@@ -48,7 +49,7 @@ export default async function QuotesPage({
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <QuotesClient
-          data={result.data}
+          data={serialiseDecimals(result.data)}
           currencyCode={currencyCode}
           search={params.search || ''}
           statusFilter={params.status || 'all'}

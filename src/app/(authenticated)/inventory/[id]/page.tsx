@@ -9,6 +9,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { PageHeader } from '@/components/page-header'
 import { formatDateTime } from '@/lib/format'
 import { PartDetailClient } from './part-detail-client'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 const PAGE_SIZE = 50
 
@@ -79,7 +80,7 @@ export default async function InventoryPartDetailPage({
       <PageHeader />
       <PartDetailClient
         part={partResult.data}
-        movements={movementsWithLabels}
+        movements={serialiseDecimals(movementsWithLabels)}
         total={movements.total}
         page={movements.page}
         pageSize={movements.pageSize}

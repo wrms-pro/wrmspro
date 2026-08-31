@@ -22,6 +22,7 @@ import { logger } from "@/lib/logger";
 import { withJobLease } from "./job-lease";
 import { nextRunAfter } from "@/lib/recurrence";
 import { addMonths } from "@/lib/recurrence";
+import { serialiseDecimals } from "@/lib/serialise-decimals";
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: "report-schedules" });
@@ -154,7 +155,7 @@ export async function processOneSchedule(schedule: {
     partsData,
     jobAnalyticsData,
     retentionData,
-    inventoryData,
+    inventoryData: serialiseDecimals(inventoryData),
   });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

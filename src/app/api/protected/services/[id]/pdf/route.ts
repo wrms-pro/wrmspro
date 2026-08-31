@@ -14,10 +14,12 @@ import { mergeWithDefaults } from "@/features/settings/Schema/invoiceLayoutSchem
 import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import { markInvoiceIssued } from "@/features/onboarding/Lib/markInvoiceIssued";
 import { apiError } from "@/lib/api-error";
-import { sumPayments } from "@/features/invoices/Lib/invoiceAmounts";
+import { sumPayments, effectiveTotal } from "@/features/invoices/Lib/invoiceAmounts";
 import { readInvoiceSettings } from "@/features/invoices/Lib/invoiceSettings";
 import { loadLogoDataUri } from "@/lib/logo-data-uri";
 import { readStoredFile } from "@/lib/storage";
+import { type DecimalLike } from "@/lib/money-prisma";
+import { serialiseDecimals } from "@/lib/serialise-decimals";
 
 export async function GET(
   _request: Request,
@@ -197,14 +199,15 @@ export async function GET(
     const pdfTimezone = settingsMap["workshop.timezone"] || undefined;
 
     const paidFromPayments = sumPayments(record.payments ?? []).toNumber();
-    const effectiveTotal = record.totalAmount > 0 ? record.totalAmount : record.cost;
-    const totalPaidForPdf = record.manuallyPaid ? effectiveTotal : paidFromPayments;
+    const billedTotal = effectiveTotal(record).toNumber();
+    const totalPaidForPdf = record.manuallyPaid ? billedTotal : paidFromPayments;
 
     const paymentSummary = (record.payments && record.payments.length > 0) || record.manuallyPaid
       ? {
           totalPaid: totalPaidForPdf,
-          payments: (record.payments || []).map((p: { amount: number; date: Date; method: string }) => ({
-            amount: p.amount,
+          payments: (record.payments || []).map(
+            (p: { amount: DecimalLike | number; date: Date; method: string }) => ({
+            amount: Number(p.amount),
             date: formatDateForPdf(p.date, pdfDateFormat, pdfTimezone),
             method: p.method,
           })),
@@ -256,7 +259,9 @@ export async function GET(
     }
 
     const element = React.createElement(InvoicePDF, {
-      data: { ...record, customFields, findings },
+      // The PDF renders these figures; a Decimal reaching a currency
+      // formatter that expects a number prints as [object Object].
+      data: serialiseDecimals({ ...record, customFields, findings }),
       workshop: {
         name: org?.name || "",
         address: settingsMap["workshop.address"] || "",

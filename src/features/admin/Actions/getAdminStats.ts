@@ -17,7 +17,7 @@ export async function getAdminStats() {
       ]);
 
     const totalRevenue = activeSubscriptions.reduce(
-      (sum, sub) => sum + sub.plan.price,
+      (sum, sub) => sum + Number(sub.plan.price),
       0
     );
 

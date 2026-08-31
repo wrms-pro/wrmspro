@@ -73,6 +73,7 @@ import { locales, localeNames } from '@/i18n/config'
 import { createNewOrganization } from '@/features/team/Actions/createNewOrganization'
 import type { PlanFeatures } from '@/lib/features'
 import { useTheme } from '@/components/theme-provider'
+import { RunningClockIndicator } from '@/components/running-clock-indicator'
 import { THEMES, type ThemePreference } from '@/lib/themes'
 import { useServiceType } from '@/components/service-type-context'
 import {
@@ -444,6 +445,10 @@ export function AppSidebar({
         <FullscreenToggle />
       </SidebarContent>
       <SidebarFooter>
+        {/* Above the account menu: a running clock is state the mechanic needs
+            to see without opening anything, and the footer is the one part of
+            the chrome that is on screen on every page. */}
+        <RunningClockIndicator />
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>

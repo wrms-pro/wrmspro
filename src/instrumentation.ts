@@ -1,5 +1,14 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
+    // Says so, once, if row-level security policies exist on a connection that
+    // bypasses them. Nothing about a running application looks different in
+    // that state -- the queries return the rows they always did -- so without
+    // a line in the log the first sign is a breach. Advisory: the application
+    // connects as exactly such a role today, and refusing to start would take
+    // the product down over a control that is not yet switched on.
+    const { warnIfConnectionBypassesRls } = await import('./lib/tenant-db')
+    void warnIfConnectionBypassesRls()
+
     const {
       checkLicenses,
       checkSubscriptions,

@@ -207,7 +207,54 @@ async function main() {
 
   await app.end()
 
-  // 7. The superuser bypass, asserted rather than assumed.
+  // 7. The application's own primitive, not a hand-written copy of it.
+  //
+  // Everything above proves the policies work when the right SQL is sent. This
+  // proves `withTenant` sends it -- through Prisma, through the driver adapter,
+  // as the unprivileged role. A check that only ever exercises psql would pass
+  // just as happily while the code path the product uses was broken.
+  //
+  // The client reads DATABASE_URL when its module is first imported, so the
+  // import has to come after the variable is changed.
+  const realUrl = process.env.DATABASE_URL
+  process.env.DATABASE_URL = appUrl.toString()
+  try {
+    const { withTenant, currentTenant } = await import('../src/lib/tenant-db')
+
+    const seenByPrisma = await withTenant(ORG_A, async (tx) => {
+      const tenant = await currentTenant(tx)
+      const own = await tx.customer.count({ where: { id: { startsWith: 'rls-verify-' } } })
+      const other = await tx.customer.count({ where: { organizationId: ORG_B } })
+      return { tenant, own, other }
+    })
+
+    record(
+      'withTenant declares the organisation to Postgres',
+      seenByPrisma.tenant === ORG_A,
+      `Postgres reported '${seenByPrisma.tenant}', expected '${ORG_A}'`
+    )
+    record(
+      'withTenant sees only its own tenant through Prisma',
+      seenByPrisma.own === 2 && seenByPrisma.other === 0,
+      `own ${seenByPrisma.own} (expected 2), other ${seenByPrisma.other} (expected 0)`
+    )
+
+    // The setting must not survive the transaction that set it. If it does, a
+    // pooled connection carries one tenant's value into the next request.
+    const { db: appDb } = await import('../src/lib/db')
+    const leaked = await appDb.$queryRaw<Array<{ tenant: string }>>`
+      SELECT current_setting('app.current_organization', true) AS tenant`
+    record(
+      'the tenant does not outlive its transaction',
+      !leaked[0]?.tenant,
+      `after the transaction the connection reported '${leaked[0]?.tenant ?? ''}', expected empty`
+    )
+    await appDb.$disconnect()
+  } finally {
+    process.env.DATABASE_URL = realUrl
+  }
+
+  // 8. The superuser bypass, asserted rather than assumed.
   const { rows: asSuper } = await admin.query<{ n: string }>(
     `SELECT count(*)::text AS n FROM customers WHERE id LIKE 'rls-verify-%'`
   )

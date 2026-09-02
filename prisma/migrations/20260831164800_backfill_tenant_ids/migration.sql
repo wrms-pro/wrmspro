@@ -1,0 +1,30 @@
+-- Intentionally does nothing.
+--
+-- This migration was generated as:
+--
+--     ALTER TABLE "audit_logs" ALTER COLUMN "organizationId" SET NOT NULL;
+--
+-- and the very next migration, 20260831170200_revert_audit_log_tenant_id,
+-- drops that constraint again. The pair is self-cancelling, so removing the
+-- statement changes nothing about the schema anyone ends up with.
+--
+-- What it does change is whether `migrate deploy` completes. On a fresh
+-- database the table is empty and the ALTER succeeds. On any database that has
+-- been used, it fails: `logAudit` stores `ctx.organizationId || null`, and the
+-- authentication paths pass `membership?.organizationId ?? ''` because there is
+-- no membership to read a workshop from. A failed login is the clearest case --
+-- it is recorded precisely because the actor is not established. Those rows are
+-- NULL, so SET NOT NULL refuses and the deploy stops here.
+--
+-- audit_logs must stay nullable for a second, independent reason: its
+-- organization relation is `onDelete: SetNull`, and a NOT NULL column that a
+-- foreign key sets to NULL is accepted at DDL time and fails on the DELETE.
+-- Applying it would have made organisations undeletable, months later, with an
+-- error naming a table nobody touched. See
+-- prisma/manual/backfill-organization-id.sql, and the gate in
+-- src/__tests__/lib/set-null-columns-are-nullable.test.ts.
+--
+-- The file is kept rather than deleted so that databases which already recorded
+-- it in _prisma_migrations stay consistent.
+
+SELECT 1;

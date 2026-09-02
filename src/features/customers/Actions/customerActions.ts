@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { z } from 'zod'
 import { createCustomerSchema, updateCustomerSchema } from '../Schema/customerSchema'
 import { revalidatePath } from 'next/cache'
@@ -17,7 +17,8 @@ const log = logger.child({ component: 'customers' })
 export async function getCustomer(customerId: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
-      const customer = await db.customer.findFirst({
+      const customer = await withTenant(organizationId, (tx) =>
+        tx.customer.findFirst({
         where: { id: customerId, organizationId },
         include: {
           vehicles: {
@@ -34,7 +35,8 @@ export async function getCustomer(customerId: string) {
             orderBy: { createdAt: 'desc' },
           },
         },
-      })
+        })
+      )
 
       // Missing or foreign-org customer yields null rather than an error: the
       // page renders its not-found state, and this also runs during the
@@ -53,7 +55,10 @@ export async function createCustomer(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
       const features = await getFeatures(organizationId)
-      const count = await db.customer.count({ where: { organizationId } })
+      const data = createCustomerSchema.parse(input)
+
+      const customer = await withTenant(organizationId, async (tx) => {
+      const count = await tx.customer.count({ where: { organizationId } })
       if (count >= features.maxCustomers) {
         throw new FeatureGatedError(
           'maxCustomers',
@@ -61,17 +66,15 @@ export async function createCustomer(input: unknown) {
         )
       }
 
-      const data = createCustomerSchema.parse(input)
-
       // Auto-assign the next sequential number when none was provided; the
       // per-org unique index guards against races and manual duplicates.
       let customerNumber = data.customerNumber?.trim() || null
       if (!customerNumber) {
-        customerNumber = await nextCustomerNumber(organizationId)
+        customerNumber = await nextCustomerNumber(organizationId, tx)
       }
 
       try {
-        const customer = await db.customer.create({
+        const created = await tx.customer.create({
           data: {
             ...data,
             customerNumber,
@@ -80,18 +83,22 @@ export async function createCustomer(input: unknown) {
             organizationId,
           },
         })
-        // Someone added from an unknown WhatsApp number keeps the thread that
-        // prompted it.
-        await claimWhatsappMessagesForCustomer(organizationId, customer.id, customer.phone)
-
-        revalidatePath('/customers')
-        return customer
+        return created
       } catch (err: unknown) {
         if (err && typeof err === 'object' && (err as { code?: string }).code === 'P2002') {
           throw new Error('Customer number is already in use')
         }
         throw err
       }
+      })
+
+      // Outside the transaction on purpose: claiming the WhatsApp thread is a
+      // convenience, and a failure there must not roll back the customer the
+      // operator just created.
+      await claimWhatsappMessagesForCustomer(organizationId, customer.id, customer.phone)
+
+      revalidatePath('/customers')
+      return customer
     },
     {
       requiredPermissions: [
@@ -114,7 +121,8 @@ export async function updateCustomer(input: unknown) {
       const { id, ...data } = updateCustomerSchema.parse(input)
       let result
       try {
-        result = await db.customer.updateMany({
+        result = await withTenant(organizationId, (tx) =>
+          tx.customer.updateMany({
           where: { id, organizationId },
           data: {
             ...data,
@@ -125,7 +133,8 @@ export async function updateCustomer(input: unknown) {
             phone: data.phone || null,
             address: data.address || null,
           },
-        })
+          })
+        )
       } catch (err: unknown) {
         if (err && typeof err === 'object' && (err as { code?: string }).code === 'P2002') {
           throw new Error('Customer number is already in use')
@@ -156,7 +165,9 @@ export async function updateCustomer(input: unknown) {
 export async function deleteCustomer(customerId: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
-      const result = await db.customer.deleteMany({ where: { id: customerId, organizationId } })
+      const result = await withTenant(organizationId, (tx) =>
+        tx.customer.deleteMany({ where: { id: customerId, organizationId } })
+      )
       if (result.count === 0) throw new Error('Customer not found')
       revalidatePath('/customers')
       return { customerId }
@@ -180,9 +191,11 @@ export async function deleteCustomers(customerIds: string[]) {
   return withAuth(
     async ({ userId, organizationId }) => {
       if (customerIds.length === 0) throw new Error('No customers selected')
-      const result = await db.customer.deleteMany({
-        where: { id: { in: customerIds }, organizationId },
-      })
+      const result = await withTenant(organizationId, (tx) =>
+        tx.customer.deleteMany({
+          where: { id: { in: customerIds }, organizationId },
+        })
+      )
       revalidatePath('/customers')
       return { deleted: result.count, customerIds }
     },
@@ -209,24 +222,38 @@ export async function deleteCustomers(customerIds: string[]) {
 export async function backfillCustomerNumbers() {
   return withAuth(
     async ({ organizationId }) => {
-      const [firstNumber, unnumbered] = await Promise.all([
-        nextCustomerNumber(organizationId),
-        db.customer.findMany({
-          where: { organizationId, customerNumber: null },
-          select: { id: true },
-          orderBy: { createdAt: 'asc' },
-        }),
-      ])
+      // One transaction for the whole backfill, where it was two before: the
+      // highest existing number was read outside the writes that consume it,
+      // so a create landing in between could take a number this run then
+      // assigned to somebody else. The per-org unique index caught that, as a
+      // failed request rather than a duplicate -- now it cannot arise.
+      const unnumbered = await withTenant(
+        organizationId,
+        async (tx) => {
+          const [firstNumber, pending] = [
+            await nextCustomerNumber(organizationId, tx),
+            await tx.customer.findMany({
+              where: { organizationId, customerNumber: null },
+              select: { id: true },
+              orderBy: { createdAt: 'asc' },
+            }),
+          ]
 
-      let next = Number(firstNumber)
-
-      await db.$transaction(
-        unnumbered.map((c) =>
-          db.customer.update({
-            where: { id: c.id },
-            data: { customerNumber: String(next++) },
-          })
-        )
+          let next = Number(firstNumber)
+          // Sequential rather than a batch: inside an interactive transaction
+          // the statements share one connection, so there is nothing to gain
+          // from issuing them together and Prisma warns against it.
+          for (const customer of pending) {
+            await tx.customer.update({
+              where: { id: customer.id },
+              data: { customerNumber: String(next++) },
+            })
+          }
+          return pending
+        },
+        // A workshop with thousands of unnumbered customers is doing this once,
+        // and it is one statement per customer.
+        { timeout: 120_000 }
       )
 
       revalidatePath('/customers')
@@ -286,8 +313,8 @@ export async function getCustomersPaginated(params: {
         }
       }
 
-      const [customers, total] = await Promise.all([
-        db.customer.findMany({
+      const [customers, total] = await withTenant(organizationId, async (tx) => [
+        await tx.customer.findMany({
           where,
           include: {
             _count: { select: { vehicles: true } },
@@ -315,7 +342,9 @@ export async function getCustomersPaginated(params: {
           skip,
           take: pageSize,
         }),
-        db.customer.count({ where }),
+        // In the same transaction as the page above: read separately, the count
+        // can describe a different set of rows from the one being shown.
+        await tx.customer.count({ where }),
       ])
 
       return {
@@ -345,7 +374,8 @@ export async function getCustomersPaginated(params: {
 export async function getPendingServiceRequests(limit = 5) {
   return withAuth(
     async ({ organizationId }) => {
-      return db.serviceRequest.findMany({
+      return withTenant(organizationId, (tx) =>
+        tx.serviceRequest.findMany({
         where: { organizationId, status: 'pending' },
         select: {
           id: true,
@@ -359,7 +389,8 @@ export async function getPendingServiceRequests(limit = 5) {
         },
         orderBy: { createdAt: 'desc' },
         take: limit,
-      })
+        })
+      )
     },
     {
       requiredPermissions: [
@@ -375,10 +406,12 @@ export async function updateServiceRequest(
 ) {
   return withAuth(
     async ({ userId, organizationId }) => {
-      const result = await db.serviceRequest.updateMany({
-        where: { id: requestId, organizationId },
-        data,
-      })
+      const result = await withTenant(organizationId, (tx) =>
+        tx.serviceRequest.updateMany({
+          where: { id: requestId, organizationId },
+          data,
+        })
+      )
       if (result.count === 0) throw new Error('Service request not found')
       revalidatePath('/customers')
       return { id: requestId }
@@ -394,10 +427,12 @@ export async function updateServiceRequest(
 export async function createWorkOrderFromRequest(requestId: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
-      const request = await db.serviceRequest.findFirst({
-        where: { id: requestId, organizationId },
-        include: { vehicle: { select: { id: true } } },
-      })
+      const request = await withTenant(organizationId, (tx) =>
+        tx.serviceRequest.findFirst({
+          where: { id: requestId, organizationId },
+          include: { vehicle: { select: { id: true } } },
+        })
+      )
       if (!request) throw new Error('Service request not found')
 
       // Claim the request before building anything from it. Testing the status
@@ -408,11 +443,16 @@ export async function createWorkOrderFromRequest(requestId: string) {
       //
       // Deliberately not a transaction around the whole thing: creating the
       // draft retries on a duplicate invoice number, and a constraint violation
-      // inside a transaction aborts it, so the retry could not work there.
-      const claimed = await db.serviceRequest.updateMany({
-        where: { id: requestId, organizationId, status: { not: 'converted' } },
-        data: { status: 'converted' },
-      })
+      // inside a transaction aborts it, so the retry could not work there. Each
+      // query below therefore declares the tenant for itself rather than
+      // sharing one enclosing withTenant -- which would put the retry back
+      // inside a transaction without anyone noticing.
+      const claimed = await withTenant(organizationId, (tx) =>
+        tx.serviceRequest.updateMany({
+          where: { id: requestId, organizationId, status: { not: 'converted' } },
+          data: { status: 'converted' },
+        })
+      )
       if (claimed.count === 0) {
         throw new Error('Work order already created for this request')
       }
@@ -432,11 +472,12 @@ export async function createWorkOrderFromRequest(requestId: string) {
         // marked converted with nothing to show for it. Best effort: if this
         // fails too the request needs a human, which is still better than two
         // work orders and two invoices.
-        await db.serviceRequest
-          .updateMany({
+        await withTenant(organizationId, (tx) =>
+          tx.serviceRequest.updateMany({
             where: { id: requestId, organizationId },
             data: { status: request.status },
           })
+        )
           .catch((revertError) => {
             log.error('Could not release a service request after a failed conversion', {
               requestId,
@@ -452,21 +493,25 @@ export async function createWorkOrderFromRequest(requestId: string) {
           ? request.description.slice(0, 57) + '...'
           : request.description
 
-      await db.serviceRecord.update({
-        where: { id: record.id },
-        data: {
-          title: truncatedTitle,
-          description: request.description,
-        },
-      })
+      await withTenant(organizationId, (tx) =>
+        tx.serviceRecord.update({
+          where: { id: record.id },
+          data: {
+            title: truncatedTitle,
+            description: request.description,
+          },
+        })
+      )
 
       // The status is already set by the claim above; this records which
       // work order the request became.
       const existingNotes = request.adminNotes ? `${request.adminNotes}\n` : ''
-      await db.serviceRequest.update({
-        where: { id: requestId },
-        data: { adminNotes: `${existingNotes}Work Order: ${record.id}` },
-      })
+      await withTenant(organizationId, (tx) =>
+        tx.serviceRequest.update({
+          where: { id: requestId },
+          data: { adminNotes: `${existingNotes}Work Order: ${record.id}` },
+        })
+      )
 
       revalidatePath('/customers')
       return { vehicleId, serviceRecordId: record.id }
@@ -492,10 +537,12 @@ export async function checkDuplicateCustomers(
 ) {
   return withAuth(
     async ({ organizationId }) => {
-      const existing = await db.customer.findMany({
-        where: { organizationId },
-        select: { id: true, name: true, email: true, phone: true, company: true, address: true },
-      })
+      const existing = await withTenant(organizationId, (tx) =>
+        tx.customer.findMany({
+          where: { organizationId },
+          select: { id: true, name: true, email: true, phone: true, company: true, address: true },
+        })
+      )
 
       const duplicates: Record<
         number,
@@ -553,7 +600,9 @@ export async function importCustomers(
   return withAuth(
     async ({ userId, organizationId }) => {
       const features = await getFeatures(organizationId)
-      const currentCount = await db.customer.count({ where: { organizationId } })
+      const currentCount = await withTenant(organizationId, (tx) =>
+        tx.customer.count({ where: { organizationId } })
+      )
 
       type ValidRow = {
         name: string
@@ -600,26 +649,37 @@ export async function importCustomers(
         )
       }
 
-      if (toCreate.length > 0) {
-        await db.customer.createMany({
-          data: toCreate.map((c) => ({ ...c, userId, organizationId })),
-        })
-      }
+      // Inserts and merges together: a partial import that created half the
+      // rows and then failed would leave the operator to work out which half.
+      const merged = await withTenant(
+        organizationId,
+        async (tx) => {
+          if (toCreate.length > 0) {
+            await tx.customer.createMany({
+              data: toCreate.map((c) => ({ ...c, userId, organizationId })),
+            })
+          }
 
-      let merged = 0
-      for (const { id, data } of toMerge) {
-        const res = await db.customer.updateMany({
-          where: { id, organizationId },
-          data: {
-            name: data.name,
-            email: data.email,
-            phone: data.phone,
-            company: data.company,
-            address: data.address,
-          },
-        })
-        if (res.count > 0) merged++
-      }
+          let count = 0
+          for (const { id, data } of toMerge) {
+            const res = await tx.customer.updateMany({
+              where: { id, organizationId },
+              data: {
+                name: data.name,
+                email: data.email,
+                phone: data.phone,
+                company: data.company,
+                address: data.address,
+              },
+            })
+            if (res.count > 0) count++
+          }
+          return count
+        },
+        // A spreadsheet import is one statement per merged row and a person
+        // waiting on it.
+        { timeout: 120_000 }
+      )
 
       revalidatePath('/customers')
       return { imported: toCreate.length, merged, skipped, errors }
@@ -635,11 +695,13 @@ export async function importCustomers(
 export async function getCustomersList() {
   return withAuth(
     async ({ userId, organizationId }) => {
-      return db.customer.findMany({
-        where: { organizationId },
-        select: { id: true, name: true, company: true },
-        orderBy: { name: 'asc' },
-      })
+      return withTenant(organizationId, (tx) =>
+        tx.customer.findMany({
+          where: { organizationId },
+          select: { id: true, name: true, company: true },
+          orderBy: { name: 'asc' },
+        })
+      )
     },
     {
       requiredPermissions: [
@@ -676,13 +738,15 @@ export async function searchCustomers(search?: string, limit = 20, offset = 0) {
           ]
         }
       }
-      return db.customer.findMany({
-        where,
-        select: { id: true, name: true, company: true },
-        orderBy: { name: 'asc' },
-        skip: offset,
-        take: limit,
-      })
+      return withTenant(organizationId, (tx) =>
+        tx.customer.findMany({
+          where,
+          select: { id: true, name: true, company: true },
+          orderBy: { name: 'asc' },
+          skip: offset,
+          take: limit,
+        })
+      )
     },
     {
       requiredPermissions: [

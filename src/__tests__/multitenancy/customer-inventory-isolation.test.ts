@@ -61,6 +61,11 @@ vi.mock('@/lib/db', () => {
       createMany: vi.fn().mockResolvedValue({ count: 0 }),
     },
   }
+  // withTenant declares the organisation to Postgres before the work runs, so
+  // the stand-in transaction client needs to accept that statement. The
+  // assertions below are about which organisation the queries scope to, and
+  // that does not change because a SET LOCAL now precedes them.
+  db.$executeRaw = vi.fn().mockResolvedValue(1)
   db.$transaction = vi.fn(async (fn: (client: unknown) => unknown) => fn(db))
   return { db }
 })

@@ -25,13 +25,22 @@ vi.mock('@/lib/audit', () => ({
 vi.mock('@/features/vehicles/Actions/createDraftServiceRecord', () => ({
   createDraftServiceRecord: vi.fn(),
 }))
-vi.mock('@/lib/db', () => ({
-  db: {
+vi.mock('@/lib/db', () => {
+  // Each query in this action now declares the tenant for itself, rather than
+  // sharing one enclosing transaction -- the draft creation retries on a
+  // duplicate invoice number, and a constraint violation inside a transaction
+  // would abort it. `$transaction` hands back the same object, so `tx.x` and
+  // `db.x` remain the one set of spies and every assertion below still reads
+  // the calls it did before.
+  const db: Record<string, unknown> = {
     user: { findUnique: vi.fn() },
     serviceRequest: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     serviceRecord: { update: vi.fn() },
-  },
-}))
+    $executeRaw: vi.fn().mockResolvedValue(1),
+  }
+  db.$transaction = vi.fn(async (fn: (client: unknown) => unknown) => fn(db))
+  return { db }
+})
 
 import { createWorkOrderFromRequest } from '@/features/customers/Actions/customerActions'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'

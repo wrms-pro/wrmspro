@@ -2,6 +2,7 @@
 
 import { toSafeDate } from "@/lib/invoice-utils";
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getCustomerSession, type CustomerSessionData } from '@/lib/customer-session'
 import { notify } from '@/lib/notify'
 import { sendServiceRequestAlert } from '@/features/portal/Lib/sendServiceRequestAlert'
@@ -42,20 +43,21 @@ async function withPortalAuth<T>(
 // ─── Dashboard ────────────────────────────────────────────────────────────
 
 export async function getPortalDashboard() {
-  return withPortalAuth(async ({ customerId, organizationId }) => {
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
     const [customer, vehicles, recentInvoices, activeJobs, recentQuotes, pendingRequests] =
       await Promise.all([
-        db.customer.findUnique({
+        tx.customer.findUnique({
           where: { id: customerId },
           select: { name: true, email: true },
         }),
-        db.vehicle.findMany({
+        tx.vehicle.findMany({
           where: { customerId, organizationId },
           select: { id: true },
         }),
         // Recent INVOICES: only completed records — anything before that
         // is still a work-order in progress and not really an invoice yet.
-        db.serviceRecord.findMany({
+        tx.serviceRecord.findMany({
           where: {
             organizationId,
             OR: [{ vehicle: { customerId } }, { customerId }],
@@ -76,7 +78,7 @@ export async function getPortalDashboard() {
           take: 5,
         }),
         // Active jobs: work currently being done on the customer's vehicles.
-        db.serviceRecord.findMany({
+        tx.serviceRecord.findMany({
           where: {
             organizationId,
             OR: [{ vehicle: { customerId } }, { customerId }],
@@ -93,7 +95,7 @@ export async function getPortalDashboard() {
           orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
           take: 5,
         }),
-        db.quote.findMany({
+        tx.quote.findMany({
           where: { customerId, organizationId },
           select: {
             id: true,
@@ -108,7 +110,7 @@ export async function getPortalDashboard() {
           orderBy: { createdAt: 'desc' },
           take: 5,
         }),
-        db.serviceRequest.findMany({
+        tx.serviceRequest.findMany({
           where: { customerId, organizationId, status: 'pending' },
           select: {
             id: true,
@@ -124,7 +126,7 @@ export async function getPortalDashboard() {
 
     // Open invoices: completed records that the customer still owes money on.
     // Pre-completion records are not counted — they're not yet invoices.
-    const completedInvoices = await db.serviceRecord.findMany({
+    const completedInvoices = await tx.serviceRecord.findMany({
       where: { organizationId, OR: [{ vehicle: { customerId } }, { customerId }], status: 'completed' },
       select: {
         totalAmount: true,
@@ -140,7 +142,7 @@ export async function getPortalDashboard() {
       return paid.lessThan(moneyFromColumn(inv.totalAmount))
     }).length
 
-    const pendingQuoteCount = await db.quote.count({
+    const pendingQuoteCount = await tx.quote.count({
       where: { customerId, organizationId, status: 'sent' },
     })
 
@@ -154,14 +156,16 @@ export async function getPortalDashboard() {
       recentQuotes,
       pendingRequests,
     }
-  })
+    })
+  )
 }
 
 // ─── Vehicles ─────────────────────────────────────────────────────────────
 
 export async function getPortalVehicles() {
-  return withPortalAuth(async ({ customerId, organizationId }) => {
-    const vehicles = await db.vehicle.findMany({
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+    const vehicles = await tx.vehicle.findMany({
       where: { customerId, organizationId, isArchived: false },
       select: {
         id: true,
@@ -181,12 +185,14 @@ export async function getPortalVehicles() {
       orderBy: { createdAt: 'desc' },
     })
     return vehicles
-  })
+    })
+  )
 }
 
 export async function getPortalVehicleDetail(vehicleId: string) {
-  return withPortalAuth(async ({ customerId, organizationId }) => {
-    const vehicle = await db.vehicle.findFirst({
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+    const vehicle = await tx.vehicle.findFirst({
       where: { id: vehicleId, customerId, organizationId },
       select: {
         id: true,
@@ -237,18 +243,20 @@ export async function getPortalVehicleDetail(vehicleId: string) {
     }
 
     return vehicle
-  })
+    })
+  )
 }
 
 // ─── Invoices ─────────────────────────────────────────────────────────────
 
 export async function getPortalInvoices() {
-  return withPortalAuth(async ({ customerId, organizationId }) => {
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
     // Only completed records are surfaced as "invoices" to customers.
     // In-progress / pending / waiting-parts records are work orders, not
     // invoices, and showing them here causes confusion (prices may still
     // change, customer can't act on them).
-    const invoices = await db.serviceRecord.findMany({
+    const invoices = await tx.serviceRecord.findMany({
       where: {
         organizationId,
         OR: [{ vehicle: { customerId } }, { customerId }],
@@ -270,14 +278,16 @@ export async function getPortalInvoices() {
       orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
     })
     return invoices
-  })
+    })
+  )
 }
 
 // ─── Quotes ───────────────────────────────────────────────────────────────
 
 export async function getPortalQuotes() {
-  return withPortalAuth(async ({ customerId, organizationId }) => {
-    const quotes = await db.quote.findMany({
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+    const quotes = await tx.quote.findMany({
       where: { customerId, organizationId },
       select: {
         id: true,
@@ -292,14 +302,16 @@ export async function getPortalQuotes() {
       orderBy: { createdAt: 'desc' },
     })
     return quotes
-  })
+    })
+  )
 }
 
 // ─── Inspections ──────────────────────────────────────────────────────────
 
 export async function getPortalInspections() {
-  return withPortalAuth(async ({ customerId, organizationId }) => {
-    const inspections = await db.inspection.findMany({
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+    const inspections = await tx.inspection.findMany({
       where: {
         vehicle: { customerId, organizationId },
       },
@@ -316,7 +328,8 @@ export async function getPortalInspections() {
       orderBy: { createdAt: 'desc' },
     })
     return inspections
-  })
+    })
+  )
 }
 
 // ─── Service Requests ─────────────────────────────────────────────────────
@@ -337,13 +350,14 @@ export async function createServiceRequest(input: {
   description: string
   preferredDate?: string
 }) {
-  return withPortalAuth(async ({ customerId, organizationId }) => {
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
     let vehicle: { id: string; make: string; model: string; licensePlate: string | null } | null =
       null
 
     if (input.vehicleId) {
       // Validate vehicle belongs to customer
-      vehicle = await db.vehicle.findFirst({
+      vehicle = await tx.vehicle.findFirst({
         where: { id: input.vehicleId, customerId, organizationId },
         select: { id: true, make: true, model: true, licensePlate: true },
       })
@@ -363,20 +377,20 @@ export async function createServiceRequest(input: {
       }
       // Vehicles carry an owning app user; portal customers are not users, so
       // the record is filed under the organization's owner.
-      const ownerMember = await db.organizationMember.findFirst({
+      const ownerMember = await tx.organizationMember.findFirst({
         where: { organizationId, role: 'owner' },
         select: { userId: true },
       })
       const anyMember =
         ownerMember ??
-        (await db.organizationMember.findFirst({
+        (await tx.organizationMember.findFirst({
           where: { organizationId },
           select: { userId: true },
         }))
       if (!anyMember) {
         throw new Error('Organization has no members')
       }
-      vehicle = await db.vehicle.create({
+      vehicle = await tx.vehicle.create({
         data: {
           make,
           model,
@@ -394,12 +408,12 @@ export async function createServiceRequest(input: {
       throw new Error('Vehicle not found')
     }
 
-    const customer = await db.customer.findUnique({
+    const customer = await tx.customer.findUnique({
       where: { id: customerId },
       select: { name: true, email: true, phone: true },
     })
 
-    const serviceRequest = await db.serviceRequest.create({
+    const serviceRequest = await tx.serviceRequest.create({
       data: {
         description: input.description,
         preferredDate: toSafeDate(input.preferredDate) ?? null,
@@ -449,12 +463,14 @@ export async function createServiceRequest(input: {
     }
 
     return serviceRequest
-  })
+    })
+  )
 }
 
 export async function getPortalServiceRequests() {
-  return withPortalAuth(async ({ customerId, organizationId }) => {
-    const requests = await db.serviceRequest.findMany({
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+    const requests = await tx.serviceRequest.findMany({
       where: { customerId, organizationId },
       select: {
         id: true,
@@ -468,7 +484,8 @@ export async function getPortalServiceRequests() {
       orderBy: { createdAt: 'desc' },
     })
     return requests
-  })
+    })
+  )
 }
 
 // ─── Admin: Portal Slug ──────────────────────────────────────────────────
@@ -485,6 +502,15 @@ const RESERVED_SLUGS = [
   'portal',
 ]
 
+/**
+ * Not tenant-scoped, on purpose.
+ *
+ * `organizations` carries no row-level security policy and must not: a
+ * workshop has to be able to read its own row, and the uniqueness check below
+ * deliberately looks across every organisation -- a portal slug is global, so
+ * a policy would hide exactly the collision it exists to find. These stay on
+ * the module-level client.
+ */
 export async function updatePortalSlug(slug: string | null): Promise<ActionResult> {
   return withAuth(
     async ({ organizationId }) => {

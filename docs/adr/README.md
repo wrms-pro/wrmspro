@@ -17,6 +17,7 @@ and argued but *not built*. Nothing here describes work that does not exist.
 | [010](ADR-010-monetary-representation.md) | Monetary representation | Accepted — arithmetic shipped; schema migration pending a database |
 | [011](ADR-011-concurrent-writes.md) | Deciding a write once, under concurrency | Accepted — pattern applied; one supporting index pending a database |
 | [012](ADR-012-recurring-catch-up.md) | A missed recurring period is skipped, not back-billed | Accepted — applied to all three schedulers |
+| [013](ADR-013-tenant-scoping-at-call-sites.md) | The tenant is declared at call sites, not by a client extension | Accepted — conversion under way, inert until the policies are enabled |
 
 ## Numbers not yet used
 

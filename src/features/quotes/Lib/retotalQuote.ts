@@ -1,7 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
-import { moneyFromColumn } from '@/lib/money-prisma'
+import { columnFromMoney, moneyFromColumn } from '@/lib/money-prisma'
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
 
 /**
@@ -69,10 +69,10 @@ export async function retotalQuote(
   return tx.quote.update({
     where: { id: quoteId },
     data: {
-      subtotal: stored.subtotal.toNumber(),
-      discountAmount: stored.discountAmount.toNumber(),
-      taxAmount: stored.taxAmount.toNumber(),
-      totalAmount: stored.totalAmount.toNumber(),
+      subtotal: columnFromMoney(stored.subtotal),
+      discountAmount: columnFromMoney(stored.discountAmount),
+      taxAmount: columnFromMoney(stored.taxAmount),
+      totalAmount: columnFromMoney(stored.totalAmount),
     },
   })
 }

@@ -53,7 +53,15 @@ function makeTx(quote: QuoteFields, parts: Line[], labor: Line[]) {
 async function totalsFor(quote: QuoteFields, parts: Line[], labor: Line[] = []) {
   const { update, tx } = makeTx(quote, parts, labor)
   await retotalQuote('q-1', ORG, tx)
-  return update.mock.calls[0][0].data as Record<string, number>
+  const written = update.mock.calls[0][0].data as Record<string, string | number>
+
+  // Money reaches a DECIMAL column as an exact decimal string -- '200.0000',
+  // not 200 -- because rendering it through a double would put the rounding
+  // back at the last step before storage. Read numerically here so the
+  // assertions below are about the value rather than its rendering.
+  return Object.fromEntries(
+    Object.entries(written).map(([field, value]) => [field, Number(value)])
+  ) as Record<string, number>
 }
 
 describe('retotalQuote', () => {

@@ -71,6 +71,7 @@ function transactionWithLines(recordId: string) {
     serviceAttachment: { createMany: vi.fn() },
     inventoryPart: { findMany: vi.fn().mockResolvedValue([]) },
     stockMovement: { createMany: vi.fn() },
+    invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn() },
   }
   return { tx, update }
 }
@@ -119,9 +120,11 @@ describe('createServiceRecord', () => {
     expect(result.success).toBe(true)
     expect(update, 'the record was never re-totalled').toHaveBeenCalled()
 
+    // Money reaches a DECIMAL column as an exact decimal string, so read it
+    // numerically -- the assertion is about the value, not its rendering.
     const written = update.mock.calls[0][0].data
-    expect(written.subtotal).toBe(250)
-    expect(written.totalAmount).toBe(250)
+    expect(Number(written.subtotal)).toBe(250)
+    expect(Number(written.totalAmount)).toBe(250)
   })
 
   it('reads the lines back from the database, not from the payload', async () => {
@@ -142,7 +145,7 @@ describe('createServiceRecord', () => {
 
     expect(tx.servicePart.findMany).toHaveBeenCalled()
     expect(tx.serviceLabor.findMany).toHaveBeenCalled()
-    expect(update.mock.calls[0][0].data.totalAmount).toBe(250)
+    expect(Number(update.mock.calls[0][0].data.totalAmount)).toBe(250)
   })
 
   it('re-totals inside the transaction', async () => {

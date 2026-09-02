@@ -138,8 +138,8 @@ export async function applyTaxRateToExisting() {
             where: { id: r.id },
             data: {
               taxRate: defaultTaxRate,
-              taxAmount: taxAmount.toNumber(),
-              totalAmount: totalAmount.toNumber(),
+              taxAmount: columnFromMoney(taxAmount),
+              totalAmount: columnFromMoney(totalAmount),
             },
           });
           serviceRecordsUpdated++;
@@ -156,8 +156,8 @@ export async function applyTaxRateToExisting() {
             where: { id: q.id },
             data: {
               taxRate: defaultTaxRate,
-              taxAmount: taxAmount.toNumber(),
-              totalAmount: totalAmount.toNumber(),
+              taxAmount: columnFromMoney(taxAmount),
+              totalAmount: columnFromMoney(totalAmount),
             },
           });
           quotesUpdated++;

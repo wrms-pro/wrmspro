@@ -24,6 +24,10 @@ vi.mock('@/lib/db', () => {
     servicePart: { create: vi.fn(), findMany: vi.fn() },
     serviceLabor: { findMany: vi.fn() },
     inventoryPart: { update: vi.fn(), updateMany: vi.fn() },
+    // retotalServiceRecord syncs the totals to the Invoice as well now, so the
+    // model has to exist here. findUnique answering null means "no invoice for
+    // this record", which is the state these tests are in.
+    invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn() },
   }
   // Run the transaction callback against the same mock db (tx === db).
   db.$transaction = vi.fn(async (cb: any) => cb(db))
@@ -104,10 +108,13 @@ describe('addPartToServiceRecord — totals recalculation', () => {
     // Exclusive: subtotal=200, tax=200*0.25=50, total=250
     expect(vi.mocked(db.serviceRecord.update)).toHaveBeenCalledWith(
       expect.objectContaining({
+        // Exact decimal strings, not doubles: money goes into a DECIMAL column
+        // as digits so the rounding never lands at the last step before
+        // storage. Same values.
         data: expect.objectContaining({
-          subtotal: 200,
-          taxAmount: 50,
-          totalAmount: 250,
+          subtotal: '200.0000',
+          taxAmount: '50.0000',
+          totalAmount: '250.0000',
         }),
       })
     )
@@ -139,9 +146,9 @@ describe('addPartToServiceRecord — totals recalculation', () => {
 
     // Inclusive: gross subtotal=250, net=200, tax=50, total=250 (gross)
     const updateCall = vi.mocked(db.serviceRecord.update).mock.calls[0][0] as any
-    expect(updateCall.data.subtotal).toBe(250)
-    expect(updateCall.data.taxAmount).toBeCloseTo(50)
-    expect(updateCall.data.totalAmount).toBeCloseTo(250)
+    expect(Number(updateCall.data.subtotal)).toBe(250)
+    expect(Number(updateCall.data.taxAmount)).toBeCloseTo(50)
+    expect(Number(updateCall.data.totalAmount)).toBeCloseTo(250)
   })
 
   it('respects a fixed discount when recalculating in inclusive mode', async () => {
@@ -170,9 +177,9 @@ describe('addPartToServiceRecord — totals recalculation', () => {
 
     // Inclusive 10%, subtotal=110, discount=22, base=88, net=80, tax=8, total=88
     const updateCall = vi.mocked(db.serviceRecord.update).mock.calls[0][0] as any
-    expect(updateCall.data.subtotal).toBe(110)
-    expect(updateCall.data.taxAmount).toBeCloseTo(8)
-    expect(updateCall.data.totalAmount).toBeCloseTo(88)
+    expect(Number(updateCall.data.subtotal)).toBe(110)
+    expect(Number(updateCall.data.taxAmount)).toBeCloseTo(8)
+    expect(Number(updateCall.data.totalAmount)).toBeCloseTo(88)
   })
 
   it('snapshots the unit of measure onto the created line', async () => {

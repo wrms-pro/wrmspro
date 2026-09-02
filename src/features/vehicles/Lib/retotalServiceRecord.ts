@@ -1,7 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
-import { moneyFromColumn } from '@/lib/money-prisma'
+import { columnFromMoney, moneyFromColumn } from '@/lib/money-prisma'
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
 
 /**
@@ -61,17 +61,34 @@ export async function retotalServiceRecord(
     taxInclusive: record.taxInclusive,
   })
 
+  const data = {
+    subtotal: columnFromMoney(stored.subtotal),
+    discountAmount: columnFromMoney(stored.discountAmount),
+    taxAmount: columnFromMoney(stored.taxAmount),
+    totalAmount: columnFromMoney(stored.totalAmount),
+  }
+
   await tx.serviceRecord.update({
     where: { id: serviceRecordId },
-    data: {
-      subtotal: stored.subtotal.toNumber(),
-      // Previously omitted, which left a percentage discount's stored amount
-      // pinned to whatever the subtotal was when it was last set, while
-      // subtotal/tax/total moved on without it. The stored discount then
-      // disagreed with the totals derived from it.
-      discountAmount: stored.discountAmount.toNumber(),
-      taxAmount: stored.taxAmount.toNumber(),
-      totalAmount: stored.totalAmount.toNumber(),
-    },
+    data,
   })
+
+  // Phase 3: Also sync the totals to the Invoice, if one exists
+  const invoice = await tx.invoice.findUnique({
+    where: { serviceRecordId },
+    select: { id: true },
+  })
+
+  if (invoice) {
+    await tx.invoice.update({
+      where: { id: invoice.id },
+      data: {
+        ...data,
+        taxRate: record.taxRate,
+        taxInclusive: record.taxInclusive,
+        discountType: record.discountType,
+        discountValue: record.discountValue,
+      },
+    })
+  }
 }

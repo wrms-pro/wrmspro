@@ -74,6 +74,14 @@ is no version of Route B that is correct for all 43 of these sites.
   is also the only way to switch this on without a flag day: `withTenant` is
   inert until the policies are enabled, so converted and unconverted code can
   coexist for as long as the migration takes.
+- **`withTenant` is reentrant**, which is what stops the conversion being viral.
+  A nested call reuses the enclosing transaction, so a function can declare the
+  tenant it needs without knowing whether its caller already did. Without this,
+  converting `createCustomer` would mean threading a client parameter through
+  `nextCustomerNumber`, `claimWhatsappMessagesForCustomer` and `getFeatures`,
+  and then through whatever those call. A nested call for a *different*
+  organisation throws, because under the policy it would otherwise return
+  nothing.
 - Two gates hold the line while it is partial.
   `src/__tests__/lib/with-tenant-uses-the-transaction.test.ts` fails if a
   converted block reaches for the module-level `db`, which is the mistake the

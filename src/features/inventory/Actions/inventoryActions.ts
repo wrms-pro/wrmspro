@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import {
   createInventoryPartSchema,
   updateInventoryPartSchema,
@@ -60,15 +60,18 @@ export async function getInventoryPartsPaginated(params: {
         // stays cheap and pagination/sorting below is unaffected.
         // Same rule as isLow() in Lib/lowStockAlerts and the dashboard count:
         // the part's own reorder point wins, else the org-wide default.
-        const thresholdRow = await db.appSetting.findFirst({
-          where: { organizationId, key: SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD },
-          select: { value: true },
-        })
+        const thresholdRow = await withTenant(organizationId, (tx) =>
+          tx.appSetting.findFirst({
+            where: { organizationId, key: SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD },
+            select: { value: true },
+          })
+        )
         const parsedDefault = Number(thresholdRow?.value)
         const lowStockDefault =
           Number.isFinite(parsedDefault) && parsedDefault > 0 ? parsedDefault : 0
 
-        const lowRows = await db.$queryRaw<{ id: string }[]>`
+        const lowRows = await withTenant(organizationId, (tx) =>
+          tx.$queryRaw<{ id: string }[]>`
         SELECT "id"
         FROM "inventory_parts"
         WHERE "organizationId" = ${organizationId}
@@ -76,6 +79,7 @@ export async function getInventoryPartsPaginated(params: {
           AND COALESCE(NULLIF("minQuantity", 0), ${lowStockDefault}) > 0
           AND "quantity" <= COALESCE(NULLIF("minQuantity", 0), ${lowStockDefault})
       `
+        )
         where.id = { in: lowRows.map((r) => r.id) }
       }
 
@@ -94,15 +98,17 @@ export async function getInventoryPartsPaginated(params: {
       const sortColumn =
         params.sortBy && sortableColumns.includes(params.sortBy) ? params.sortBy : 'updatedAt'
 
-      const [parts, total] = await Promise.all([
-        db.inventoryPart.findMany({
+      // Page and count together: read apart, the total can describe a
+      // different set of rows from the one on screen.
+      const [parts, total] = await withTenant(organizationId, async (tx) => [
+        await tx.inventoryPart.findMany({
           where,
           orderBy: { [sortColumn]: dir },
           skip,
           take: pageSize,
           include: { gallery: { orderBy: { sortOrder: 'asc' } } },
         }),
-        db.inventoryPart.count({ where }),
+        await tx.inventoryPart.count({ where }),
       ])
 
       return {
@@ -124,10 +130,12 @@ export async function getInventoryPartsPaginated(params: {
 export async function getInventoryPart(partId: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
-      const part = await db.inventoryPart.findFirst({
-        where: { id: partId, organizationId },
-        include: { gallery: { orderBy: { sortOrder: 'asc' } } },
-      })
+      const part = await withTenant(organizationId, (tx) =>
+        tx.inventoryPart.findFirst({
+          where: { id: partId, organizationId },
+          include: { gallery: { orderBy: { sortOrder: 'asc' } } },
+        })
+      )
       if (!part) throw new Error('Part not found')
       return part
     },
@@ -145,8 +153,9 @@ export async function createInventoryPart(input: unknown) {
       const data = createInventoryPartSchema.parse(input)
       const { gallery, ...rest } = data
       const barcode = normalizeBarcode(rest.barcode)
-      const part = await withBarcodeConflictMessage(organizationId, barcode, () =>
-        db.inventoryPart.create({
+      const part = await withTenant(organizationId, async (tx) => {
+        const created = await withBarcodeConflictMessage(organizationId, barcode, () =>
+          tx.inventoryPart.create({
           data: {
             ...rest,
             partNumber: rest.partNumber || undefined,
@@ -163,20 +172,24 @@ export async function createInventoryPart(input: unknown) {
             userId,
             organizationId,
           },
-        })
-      )
+          })
+        )
 
-      if (gallery && gallery.length > 0) {
-        await db.storedImage.createMany({
-          data: gallery.map((img, i) => ({
-            url: img.url,
-            fileName: img.fileName || null,
-            description: img.description || null,
-            sortOrder: i,
-            inventoryPartId: part.id,
-          })),
-        })
-      }
+        // Same transaction as the part itself: a part created without the
+        // images the operator attached is a partial write they cannot see.
+        if (gallery && gallery.length > 0) {
+          await tx.storedImage.createMany({
+            data: gallery.map((img, i) => ({
+              url: img.url,
+              fileName: img.fileName || null,
+              description: img.description || null,
+              sortOrder: i,
+              inventoryPartId: created.id,
+            })),
+          })
+        }
+        return created
+      })
 
       await onInventoryChanged(organizationId)
       return part
@@ -205,8 +218,14 @@ export async function updateInventoryPart(input: unknown) {
       // Handle gallery updates
       if (galleryData !== undefined) {
         // Clean up old files that are no longer in the gallery
-        const existingImages = await db.storedImage.findMany({ where: { inventoryPartId: id } })
+        const existingImages = await withTenant(organizationId, (tx) =>
+          tx.storedImage.findMany({ where: { inventoryPartId: id } })
+        )
         const newUrls = new Set(galleryData.map((g) => g.url))
+
+        // Unlinking happens before the write and outside any transaction.
+        // Deleting a file cannot be rolled back, and holding a transaction open
+        // across disk or network work is how a pool of ten runs out.
         for (const old of existingImages) {
           if (!newUrls.has(old.url)) {
             try {
@@ -216,30 +235,36 @@ export async function updateInventoryPart(input: unknown) {
             }
           }
         }
-        // Replace all gallery records
-        await db.storedImage.deleteMany({ where: { inventoryPartId: id } })
-        if (galleryData.length > 0) {
-          await db.storedImage.createMany({
-            data: galleryData.map((img, i) => ({
-              url: img.url,
-              fileName: img.fileName || null,
-              description: img.description || null,
-              sortOrder: i,
-              inventoryPartId: id,
-            })),
+
+        // The replacement is one write. Before, a failure between the delete
+        // and the create left the part with no gallery at all -- the rows gone
+        // and the files already unlinked above.
+        await withTenant(organizationId, async (tx) => {
+          await tx.storedImage.deleteMany({ where: { inventoryPartId: id } })
+          if (galleryData.length > 0) {
+            await tx.storedImage.createMany({
+              data: galleryData.map((img, i) => ({
+                url: img.url,
+                fileName: img.fileName || null,
+                description: img.description || null,
+                sortOrder: i,
+                inventoryPartId: id,
+              })),
+            })
+          }
+          // Update imageUrl for backward compat
+          await tx.inventoryPart.updateMany({
+            where: { id, organizationId },
+            data: { imageUrl: galleryData[0]?.url || null },
           })
-        }
-        // Update imageUrl for backward compat
-        await db.inventoryPart.updateMany({
-          where: { id, organizationId },
-          data: { imageUrl: galleryData[0]?.url || null },
         })
       }
 
       const nextBarcode =
         updateData.barcode !== undefined ? normalizeBarcode(updateData.barcode) : undefined
       const result = await withBarcodeConflictMessage(organizationId, nextBarcode ?? null, () =>
-        db.inventoryPart.updateMany({
+        withTenant(organizationId, (tx) =>
+          tx.inventoryPart.updateMany({
           where: { id, organizationId },
           data: {
             ...updateData,
@@ -258,8 +283,9 @@ export async function updateInventoryPart(input: unknown) {
             supplierUrl:
               updateData.supplierUrl !== undefined ? updateData.supplierUrl || null : undefined,
             location: updateData.location !== undefined ? updateData.location || null : undefined,
-          },
-        })
+            },
+          })
+        )
       )
       if (result.count === 0) throw new Error('Part not found')
       await onInventoryChanged(organizationId)
@@ -283,14 +309,18 @@ export async function updateInventoryPart(input: unknown) {
 export async function deleteInventoryPart(partId: string) {
   return withAuth(
     async ({ userId, organizationId }) => {
-      const part = await db.inventoryPart.findFirst({
-        where: { id: partId, organizationId },
-        select: { imageUrl: true, gallery: { select: { url: true } } },
-      })
-
-      const result = await db.inventoryPart.deleteMany({
-        where: { id: partId, organizationId },
-      })
+      const [part, result] = await withTenant(organizationId, async (tx) => [
+        await tx.inventoryPart.findFirst({
+          where: { id: partId, organizationId },
+          select: { imageUrl: true, gallery: { select: { url: true } } },
+        }),
+        // In the same transaction as the read above: the files to unlink are
+        // taken from the row being deleted, and reading them separately leaves
+        // a window where the row goes first and the uploads are orphaned.
+        await tx.inventoryPart.deleteMany({
+          where: { id: partId, organizationId },
+        }),
+      ])
       if (result.count === 0) throw new Error('Part not found')
 
       if (part) {
@@ -332,14 +362,18 @@ export async function deleteInventoryParts(partIds: string[]) {
       if (partIds.length === 0) throw new Error('No parts selected')
 
       // Gather image URLs before deleting
-      const parts = await db.inventoryPart.findMany({
-        where: { id: { in: partIds }, organizationId },
-        select: { imageUrl: true, gallery: { select: { url: true } } },
-      })
-
-      const result = await db.inventoryPart.deleteMany({
-        where: { id: { in: partIds }, organizationId },
-      })
+      const [parts, result] = await withTenant(organizationId, async (tx) => [
+        await tx.inventoryPart.findMany({
+          where: { id: { in: partIds }, organizationId },
+          select: { imageUrl: true, gallery: { select: { url: true } } },
+        }),
+        // In the same transaction as the read: the files to unlink come from
+        // the rows being deleted, and reading them separately leaves a window
+        // where the rows go first and the uploads are orphaned.
+        await tx.inventoryPart.deleteMany({
+          where: { id: { in: partIds }, organizationId },
+        }),
+      ])
 
       // Clean up associated image files
       const allUrls = parts
@@ -395,7 +429,7 @@ export async function adjustInventoryStock(input: unknown) {
       // recordAbsoluteStockChange does the update and the ledger row in one
       // statement pair, deriving the delta in SQL. It was written for exactly
       // this ("a manual edit on the inventory screen") and had no callers.
-      const quantity = await db.$transaction(async (tx) => {
+      const quantity = await withTenant(organizationId, async (tx) => {
         const part = await tx.inventoryPart.findFirst({
           where: { id, organizationId },
           select: { quantity: true },
@@ -430,12 +464,14 @@ export async function adjustInventoryStock(input: unknown) {
 export async function getInventoryCategories() {
   return withAuth(
     async ({ userId, organizationId }) => {
-      const results = await db.inventoryPart.findMany({
-        where: { organizationId, category: { not: null }, isArchived: false },
-        select: { category: true },
-        distinct: ['category'],
-        orderBy: { category: 'asc' },
-      })
+      const results = await withTenant(organizationId, (tx) =>
+        tx.inventoryPart.findMany({
+          where: { organizationId, category: { not: null }, isArchived: false },
+          select: { category: true },
+          distinct: ['category'],
+          orderBy: { category: 'asc' },
+        })
+      )
       return results.map((r) => r.category).filter(Boolean) as string[]
     },
     {
@@ -452,7 +488,8 @@ export async function getInventoryPartsList() {
       // Include out-of-stock and backordered (negative) parts too — the picker
       // shows their stock state so a part can still be added to a work order
       // when depleted (which then correctly drives stock negative / backorder).
-      return db.inventoryPart.findMany({
+      return withTenant(organizationId, (tx) =>
+        tx.inventoryPart.findMany({
         where: { organizationId, isArchived: false },
         select: {
           id: true,
@@ -471,7 +508,8 @@ export async function getInventoryPartsList() {
           },
         },
         orderBy: { name: 'asc' },
-      })
+        })
+      )
     },
     {
       requiredPermissions: [
@@ -492,13 +530,15 @@ export async function applyMarkupToAll(input: unknown) {
       const { multiplier, overrideExisting } = applyMarkupSchema.parse(input)
 
       // Use raw SQL to avoid Prisma's @updatedAt auto-update which changes sort order
-      const result = await db.$executeRaw`
+      const result = await withTenant(organizationId, (tx) =>
+        tx.$executeRaw`
       UPDATE "inventory_parts"
       SET "sellPrice" = ROUND(("unitCost" * ${multiplier})::numeric, 2)
       WHERE "organizationId" = ${organizationId}
         AND "isArchived" = false
         ${overrideExisting ? Prisma.sql`` : Prisma.sql`AND ("sellPrice" = 0 OR "sellPrice" IS NULL)`}
     `
+      )
 
       await onInventoryChanged(organizationId)
       return { updated: result }
@@ -537,15 +577,19 @@ export async function deleteOrphanedUploads(fileUrls: string[]) {
 export async function hasAnyReorderPoint() {
   return withAuth(
     async ({ organizationId }) => {
-      const setting = await db.appSetting.findFirst({
-        where: { organizationId, key: SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD },
-        select: { value: true },
-      })
+      const setting = await withTenant(organizationId, (tx) =>
+        tx.appSetting.findFirst({
+          where: { organizationId, key: SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD },
+          select: { value: true },
+        })
+      )
       if ((Number(setting?.value) || 0) > 0) return true
 
-      const configured = await db.inventoryPart.count({
-        where: { organizationId, isArchived: false, minQuantity: { gt: 0 } },
-      })
+      const configured = await withTenant(organizationId, (tx) =>
+        tx.inventoryPart.count({
+          where: { organizationId, isArchived: false, minQuantity: { gt: 0 } },
+        })
+      )
       return configured > 0
     },
     {

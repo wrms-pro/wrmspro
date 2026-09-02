@@ -59,6 +59,11 @@ function transactionOn(startingQuantity: number) {
     },
     stockMovement: { create: movement },
     $queryRaw: queryRaw,
+    // The adjustment now runs through withTenant, which declares the
+    // organisation to Postgres before the work. The assertions below are about
+    // the ledger entry and about read and write sharing one transaction, and
+    // neither changes because a SET LOCAL precedes them.
+    $executeRaw: vi.fn().mockResolvedValue(1),
   }
   queryRaw.mockImplementation(async (_strings: unknown, newQuantity: number) => [
     { quantity: newQuantity, delta: newQuantity - startingQuantity },

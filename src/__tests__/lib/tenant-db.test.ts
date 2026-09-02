@@ -132,3 +132,60 @@ describe('currentTenant', () => {
     expect(statements[0].strings.join('?')).toContain('current_setting')
   })
 })
+
+describe('withTenant, nested', () => {
+  it('reuses the enclosing transaction rather than opening a second', async () => {
+    // The property the whole adoption plan rests on. Without it, converting an
+    // action means threading `tx` through every helper it calls, and every
+    // helper those call.
+    const { tx, statements } = fakeTx()
+    runTransactionWith(tx)
+
+    let innerTx: unknown
+    await withTenant('org-1', async () => {
+      await withTenant('org-1', async (inner) => {
+        innerTx = inner
+        return null
+      })
+      return null
+    })
+
+    expect(db.$transaction, 'a nested call opened a second transaction').toHaveBeenCalledOnce()
+    expect(innerTx, 'the inner block got a different client').toBe(tx)
+    // And the tenant is declared once, not once per level.
+    expect(statements).toHaveLength(1)
+  })
+
+  it('refuses a nested call for a different organisation', async () => {
+    // A request trying to read two workshops in one transaction. Under the
+    // policy the second would silently return nothing, so this is louder than
+    // the failure it replaces.
+    const { tx } = fakeTx()
+    runTransactionWith(tx)
+
+    await expect(
+      withTenant('org-1', async () => {
+        return withTenant('org-2', async () => null)
+      })
+    ).rejects.toThrow(/cannot also serve org-2/)
+  })
+
+  it('does not leak the tenant to work that follows it', async () => {
+    // AsyncLocalStorage, not a module variable: two requests for different
+    // workshops run concurrently in one process, and a shared variable would
+    // be the very leak this exists to prevent.
+    const { tx } = fakeTx()
+    runTransactionWith(tx)
+
+    await withTenant('org-1', async () => null)
+
+    let openedAgain = false
+    vi.mocked(db.$transaction).mockImplementation(((fn: (t: unknown) => Promise<unknown>) => {
+      openedAgain = true
+      return fn(tx)
+    }) as never)
+
+    await withTenant('org-2', async () => null)
+    expect(openedAgain, 'the second call reused a context that should have ended').toBe(true)
+  })
+})

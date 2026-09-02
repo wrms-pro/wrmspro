@@ -36,6 +36,7 @@
  * the point: the plumbing can land, and be adopted, before the switch is
  * thrown.
  */
+import { AsyncLocalStorage } from 'node:async_hooks'
 import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { logger } from '@/lib/logger'
@@ -44,6 +45,19 @@ const log = logger.child({ component: 'tenant-db' })
 
 /** The Postgres setting the policies read. Must match the policy file. */
 export const TENANT_SETTING = 'app.current_organization'
+
+/**
+ * The transaction currently declared for a tenant, if any.
+ *
+ * `AsyncLocalStorage` rather than a module variable: server actions run
+ * concurrently on one process, and a module variable would be shared between
+ * two requests serving different workshops. That is the same cross-tenant leak
+ * this whole mechanism exists to prevent, arrived at from the other direction.
+ */
+const current = new AsyncLocalStorage<{
+  organizationId: string
+  tx: Prisma.TransactionClient
+}>()
 
 /**
  * A transaction with the tenant declared, for the duration of that transaction.
@@ -59,6 +73,23 @@ export const TENANT_SETTING = 'app.current_organization'
  * what makes a query correct, and the policy is what makes a missing filter
  * harmless rather than a breach.
  *
+ * ## Reentrant, and why that matters
+ *
+ * Calling this inside an enclosing `withTenant` reuses that transaction rather
+ * than opening a second one. Without that, adopting it would be viral: an
+ * action wraps itself, then every helper it calls needs a `tx` parameter, and
+ * so does every helper *they* call. `createCustomer` alone reaches
+ * `nextCustomerNumber`, `claimWhatsappMessagesForCustomer` and `getFeatures`.
+ *
+ * Reentrancy lets each function declare the tenant it needs without knowing
+ * whether a caller already did. Nesting is free, so the conversion can proceed
+ * one function at a time in any order.
+ *
+ * A nested call naming a *different* organisation is a bug, and a serious one:
+ * it means a request is trying to read two workshops in one transaction, which
+ * the policy would silently make return nothing. It throws rather than
+ * guessing which tenant was meant.
+ *
  * @throws if `organizationId` is empty — an unscoped transaction under RLS
  *   sees nothing, which surfaces as an empty page rather than an error, and
  *   that is a bad way to find out.
@@ -72,12 +103,26 @@ export async function withTenant<T>(
     throw new Error('withTenant requires an organizationId; an empty tenant sees no rows')
   }
 
+  const enclosing = current.getStore()
+  if (enclosing) {
+    if (enclosing.organizationId !== organizationId) {
+      throw new Error(
+        `withTenant is already inside a transaction for ${enclosing.organizationId}; ` +
+          `it cannot also serve ${organizationId}. One request, one workshop.`
+      )
+    }
+    // Same tenant, already declared to Postgres. Reuse the transaction: opening
+    // a second one here would put this query on another connection, outside the
+    // caller's atomicity and without the setting.
+    return work(enclosing.tx)
+  }
+
   return db.$transaction(
     async (tx) => {
       // Parameterised on purpose -- see the note above. `true` is the is_local
       // flag: this is SET LOCAL, gone when the transaction ends.
       await tx.$executeRaw`SELECT set_config(${TENANT_SETTING}, ${organizationId}, true)`
-      return work(tx)
+      return current.run({ organizationId, tx }, () => work(tx))
     },
     { timeout: options?.timeout ?? 15_000, maxWait: options?.maxWait ?? 5_000 }
   )

@@ -6,7 +6,15 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - DATABASE_URL=postgresql://wrms:wrms@db:5432/wrms
+      # The runtime role: not a superuser, not the table owner, no DDL. That is
+      # what lets row-level security apply at all — an owner bypasses every
+      # policy unless FORCE is set, and a superuser bypasses them even then.
+      - DATABASE_URL=postgresql://wrms_app:${WRMS_APP_PASSWORD:-change-me}@db:5432/wrms
+      # init-db.sh only, for migrations and for creating the role above.
+      # `wrms_app` can do neither: it has no CREATE on the schema, and on a
+      # first boot it does not exist yet.
+      - ADMIN_DATABASE_URL=postgresql://wrms:wrms@db:5432/wrms
+      - WRMS_APP_PASSWORD=${WRMS_APP_PASSWORD:-change-me}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
       - RESEND_API_KEY=${RESEND_API_KEY:-}

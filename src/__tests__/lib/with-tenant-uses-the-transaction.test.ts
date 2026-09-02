@@ -14,6 +14,12 @@
  * This is the mistake the pattern invites, because `db` is already imported in
  * every one of these files and `tx` is the newcomer.
  *
+ * Only models the policies actually cover are flagged. `users` is global -- one
+ * account can belong to several workshops -- so it has no organizationId, no
+ * policy, and nothing for a transaction-scoped setting to do. Reading it on the
+ * module-level client inside a tenant block is correct, and an earlier version
+ * of this gate called it a defect.
+ *
  * ## The indirect version, which is worse
  *
  * A helper can reach for `db` on the caller's behalf. `nextCustomerNumber` takes
@@ -72,8 +78,40 @@ function tenantBlocks(source: string): string[] {
   return blocks
 }
 
-/** `db.model.op(` — the module-level client, not the transaction one. */
-const BARE_DB = /\bdb\s*\.\s*[a-z]\w*\s*\.\s*\w+\s*\(/
+/**
+ * Prisma model accessors whose table carries a row-level security policy.
+ *
+ * `db.user` inside a tenant block is fine; `db.customer` is not. The
+ * difference is whether a policy exists for the table, so the list is read
+ * from the policy file and the schema's `@@map` rather than written down.
+ */
+function policiedAccessors(): Set<string> {
+  const policies = readFileSync(
+    join(process.cwd(), 'prisma', 'manual', 'row-level-security.sql'),
+    'utf8'
+  )
+  const covered = new Set(
+    Array.from(policies.matchAll(/ALTER TABLE "(\w+)" ENABLE ROW LEVEL SECURITY/g), (m) => m[1])
+  )
+
+  const schema = readFileSync(join(process.cwd(), 'prisma', 'schema.prisma'), 'utf8')
+  const accessors = new Set<string>()
+  for (const [, model, body] of schema.matchAll(/^model (\w+) \{(.*?)^\}/gms)) {
+    const table = body.match(/@@map\("([^"]+)"\)/)?.[1] ?? model
+    if (covered.has(table)) accessors.add(model[0].toLowerCase() + model.slice(1))
+  }
+  return accessors
+}
+
+const POLICIED = policiedAccessors()
+
+/** `db.model.op(` where the model is one the policies cover. */
+function bareDbOnPoliciedModel(block: string): boolean {
+  for (const [, accessor] of block.matchAll(/\bdb\s*\.\s*([a-z]\w*)\s*\.\s*\w+\s*\(/g)) {
+    if (POLICIED.has(accessor)) return true
+  }
+  return false
+}
 
 /**
  * Helpers that fall back to the module-level `db` when no client is passed.
@@ -105,7 +143,7 @@ for (const { rel, source } of sources(ROOT)) {
   if (!source.includes('withTenant')) continue
   for (const block of tenantBlocks(source)) {
     blockCount++
-    if (BARE_DB.test(block)) offenders.push(rel)
+    if (bareDbOnPoliciedModel(block)) offenders.push(rel)
 
     for (const helper of DEFAULTS_TO_DB) {
       // Called, and the argument list has no `tx` in it. Deliberately crude:
@@ -120,6 +158,14 @@ for (const { rel, source } of sources(ROOT)) {
 }
 
 describe('withTenant blocks', () => {
+  it('knows which models the policies cover', () => {
+    // Vacuity guard: an empty set would make the check below pass against
+    // every file, including one reading customers on the wrong client.
+    expect(POLICIED.size, 'no policied models resolved').toBeGreaterThan(30)
+    expect(POLICIED.has('customer'), 'customers are policied').toBe(true)
+    expect(POLICIED.has('user'), 'users are global and must not be').toBe(false)
+  })
+
   it('found some to check', () => {
     // Vacuity guard. Adoption is partial, so this is a floor rather than a
     // count: if it ever reads zero, the scan has stopped finding blocks and

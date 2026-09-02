@@ -27,8 +27,9 @@ vi.mock('@/lib/db', () => ({
     vehicle: { findFirst: vi.fn() },
     inspectionTemplate: { findFirst: vi.fn() },
     technician: { findFirst: vi.fn() },
-    inspection: { findFirst: vi.fn() },
+    inspection: { findFirst: vi.fn(), create: vi.fn() },
     inspectionItem: { createMany: vi.fn() },
+    $executeRaw: vi.fn().mockResolvedValue(1),
     $transaction: vi.fn(),
   },
 }))
@@ -79,6 +80,13 @@ const TEMPLATE_WITH_ITEMS = {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // createInspection validates the vehicle, template and technician inside the
+  // transaction now, so those reads only happen if the callback runs. Without
+  // a default the rejection cases silently succeeded: nothing was read, so
+  // nothing was found to reject.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (client: unknown) => unknown) =>
+    fn(db)) as never)
 })
 
 // ---------------------------------------------------------------------------
@@ -98,7 +106,7 @@ describe('createInspection — technician lookup', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -127,7 +135,7 @@ describe('createInspection — technician lookup', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -153,7 +161,7 @@ describe('createInspection — technician lookup', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -181,7 +189,11 @@ describe('createInspection — ownership verification', () => {
 
     expect(result.success).toBe(false)
     expect(result.error).toBe('Vehicle not found')
-    expect(vi.mocked(db.$transaction)).not.toHaveBeenCalled()
+    // The property is that nothing was created, not that no transaction was
+    // opened. Validation happens inside the transaction now -- so a rejected
+    // create does open one and roll it back -- while the thing that matters,
+    // that no inspection exists afterwards, is unchanged.
+    expect(vi.mocked(db.inspection.create)).not.toHaveBeenCalled()
   })
 
   it('rejects when template does not belong to the org', async () => {
@@ -196,7 +208,11 @@ describe('createInspection — ownership verification', () => {
 
     expect(result.success).toBe(false)
     expect(result.error).toBe('Template not found')
-    expect(vi.mocked(db.$transaction)).not.toHaveBeenCalled()
+    // The property is that nothing was created, not that no transaction was
+    // opened. Validation happens inside the transaction now -- so a rejected
+    // create does open one and roll it back -- while the thing that matters,
+    // that no inspection exists afterwards, is unchanged.
+    expect(vi.mocked(db.inspection.create)).not.toHaveBeenCalled()
   })
 
   it("scopes vehicle lookup to the caller's organizationId", async () => {
@@ -247,7 +263,7 @@ describe('createInspection — template item copying', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -284,7 +300,7 @@ describe('createInspection — template item copying', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -336,7 +352,7 @@ describe('createInspection — input validation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID, mileage: 50000 })

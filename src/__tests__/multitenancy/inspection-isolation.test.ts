@@ -17,8 +17,13 @@ vi.mock('@/lib/notification-bus', () => ({
   notificationBus: { emit: vi.fn() },
 }))
 
-vi.mock('@/lib/db', () => ({
-  db: {
+vi.mock('@/lib/db', () => {
+  // The reads now run inside withTenant. `$transaction` hands back the same
+  // object, so `tx.inspection` and `db.inspection` remain one set of spies and
+  // every assertion below still reads the calls it did before -- which are
+  // about *which organisation* the query scopes to, and that does not change
+  // because a SET LOCAL precedes it.
+  const db: Record<string, unknown> = {
     user: { findUnique: vi.fn() },
     inspection: {
       findFirst: vi.fn(),
@@ -29,8 +34,11 @@ vi.mock('@/lib/db', () => ({
       findFirst: vi.fn(),
       update: vi.fn(),
     },
-  },
-}))
+    $executeRaw: vi.fn().mockResolvedValue(1),
+  }
+  db.$transaction = vi.fn(async (fn: (client: unknown) => unknown) => fn(db))
+  return { db }
+})
 
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'

@@ -45,6 +45,11 @@ vi.mock('@/lib/db', () => ({
       findFirst: vi.fn(),
       update: vi.fn(),
     },
+    // The inspection reads run inside withTenant now, which declares the
+    // organisation to Postgres first. The stand-in has to accept that
+    // statement; the assertions below are about which organisation the query
+    // scopes to, which a SET LOCAL does not change.
+    $executeRaw: vi.fn().mockResolvedValue(1),
     $transaction: vi.fn(),
   },
 }))
@@ -111,6 +116,13 @@ const ORG_A_INSPECTION = {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // Default: the transaction hands back the same mock, so `tx.x` and `db.x`
+  // are one set of spies. Tests that care about what happens inside a
+  // transaction override this; the inspection reads, which now run through
+  // withTenant, only need it to pass the client along.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (client: unknown) => unknown) =>
+    fn(db)) as never)
 })
 
 // ---------------------------------------------------------------------------

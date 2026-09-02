@@ -95,7 +95,10 @@ describe('SignInForm — Passkey', () => {
     await waitFor(() => {
       expect(mockSignInPasskey).toHaveBeenCalled()
     })
-    expect(mockPush).toHaveBeenCalledWith('/')
+    // `/dashboard`, not `/`: the root is the public landing page now, so
+    // sending someone there after they sign in would show them the
+    // marketing copy instead of their jobs.
+    expect(mockPush).toHaveBeenCalledWith('/dashboard')
     expect(mockRefresh).toHaveBeenCalled()
   })
 
@@ -149,6 +152,9 @@ describe('SignInForm — Passkey', () => {
         password: 'password123',
       })
     })
-    expect(mockPush).toHaveBeenCalledWith('/')
+    // `/dashboard`, not `/`: the root is the public landing page now, so
+    // sending someone there after they sign in would show them the
+    // marketing copy instead of their jobs.
+    expect(mockPush).toHaveBeenCalledWith('/dashboard')
   })
 })

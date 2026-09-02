@@ -52,22 +52,29 @@ vi.mock('@/lib/db', () => {
     count: vi.fn().mockResolvedValue(0),
   })
   const models = new Map<string, ReturnType<typeof model>>()
-  return {
-    db: new Proxy(
-      {},
-      {
-        get(_target, property: string) {
-          if (property === '$transaction') {
-            return vi.fn(async (arg: unknown) =>
-              Array.isArray(arg) ? Promise.all(arg) : (arg as (tx: unknown) => unknown)(this)
-            )
-          }
-          if (!models.has(property)) models.set(property, model())
-          return models.get(property)
-        },
-      }
-    ),
-  }
+  // Named, so `$transaction` can hand the callback the proxy itself. It used to
+  // pass `this` -- the handler object -- which worked only while the code under
+  // test reached for `db` directly and ignored the client it was given. Now
+  // that deleteContent runs inside withTenant and uses `tx`, passing anything
+  // but the proxy hands it a client with no models on it.
+  const proxy: unknown = new Proxy(
+    {},
+    {
+      get(_target, property: string) {
+        if (property === '$transaction') {
+          return vi.fn(async (arg: unknown) =>
+            Array.isArray(arg) ? Promise.all(arg) : (arg as (tx: unknown) => unknown)(proxy)
+          )
+        }
+        // withTenant declares the organisation before the work; the stand-in
+        // has to accept that statement.
+        if (property === '$executeRaw') return vi.fn().mockResolvedValue(1)
+        if (!models.has(property)) models.set(property, model())
+        return models.get(property)
+      },
+    }
+  )
+  return { db: proxy }
 })
 
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'

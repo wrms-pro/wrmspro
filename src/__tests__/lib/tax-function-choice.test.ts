@@ -15,10 +15,16 @@
  * total from rounded components is also what makes
  * `subtotal - discount + tax == total` hold exactly on a printed invoice.
  *
- * The float versions are still exported on purpose: `reconcile-money.ts`
- * computes both and reports where they disagree, which is the whole point of
- * the pre-migration audit. They are also the obvious names to reach for, which
- * is why this exists.
+ * The float versions are still exported on purpose. `reconcile-money.ts` used
+ * to compute both and report where they disagreed, which was the point of the
+ * pre-migration audit; now that the columns are DECIMAL it no longer does, and
+ * should not. What keeps them is `tax-exactness.test.ts`, the differential
+ * test that records what the migration actually changed.
+ *
+ * They are also the obvious names to reach for, which is why this exists. This
+ * file was deleted during the landing-page work and is restored here: no
+ * production code had started using the float versions, so nothing had broken
+ * yet, but nothing was stopping it either.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, sep } from 'node:path'
@@ -84,12 +90,22 @@ describe('totalling function choice', () => {
     expect(callers, 'store calculateStoredTotalsExact, not calculateTotalsExact').toEqual([])
   })
 
-  it('the float versions are still there for the audit script', () => {
-    // If these ever go, reconcile-money cannot answer "would the exact rules
-    // print a different number?", which gates the migration.
-    const script = readFileSync(join(process.cwd(), 'scripts', 'reconcile-money.ts'), 'utf8')
-    expect(script).toMatch(/\bcalculateTotals\b/)
-    expect(script).toMatch(/\bcalculateTotalsExact\b/)
+  it('the float versions are still there for the differential test', () => {
+    // This guard used to point at reconcile-money, which computed both sets of
+    // rules and reported where they disagreed. It no longer does, and that is
+    // right: the columns are DECIMAL now, so there is no second set of rules in
+    // play and only DRIFT still answers a question.
+    //
+    // What keeps the float implementations alive is tax-exactness, where the
+    // case for the migration is actually written down -- 38 of 3600 values
+    // moving by exactly one cent, always upward. Delete the float versions and
+    // that evidence goes with them.
+    const differential = readFileSync(
+      join(SRC, '__tests__', 'lib', 'tax-exactness.test.ts'),
+      'utf8'
+    )
+    expect(differential).toMatch(/\bcalculateTotals\b/)
+    expect(differential).toMatch(/\bcalculateTotalsExact\b/)
     const tax = readFileSync(join(SRC, 'lib', 'tax.ts'), 'utf8')
     expect(tax).toMatch(/export function calculateTotals\b/)
     expect(tax).toMatch(/export function calculateTotalsExact\b/)

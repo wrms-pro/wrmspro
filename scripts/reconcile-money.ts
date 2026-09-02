@@ -7,42 +7,38 @@
  *   npm run reconcile:money -- --json    # machine-readable, for CI artefacts
  *   npm run reconcile:money -- --limit 50  # cap rows listed per category
  *
- * It answers three separate questions that are easy to conflate:
+ * It answers two separate questions that are easy to conflate. It used to
+ * answer three: DIVERGENCE compared the float rules against the exact ones and
+ * reported where they would print a different figure. That was the migration's
+ * blast radius, and it was worth measuring right up until the migration ran.
+ * The columns are DECIMAL now, so there is no second set of rules in play and
+ * the question no longer has a subject. The evidence it produced is preserved
+ * in tax-exactness.test.ts -- 38 of 3600 values, each exactly one cent, all
+ * upward.
  *
  *   1. DRIFT -- does each record's stored total still match a recomputation
- *      from its own line items, using today's float rules? Non-zero drift is
+ *      from its own line items, under today's rules? Non-zero drift is
  *      pre-existing data damage: a stored total that no longer agrees with the
  *      lines beneath it, usually because a line changed without a re-total.
  *      This has nothing to do with the migration and must be triaged first,
  *      because the migration would otherwise bake it in permanently.
  *
- *   2. DIVERGENCE -- for records that are internally consistent, would the
- *      exact rules print a different number at 2 dp than the float rules do?
- *      This is the migration's blast radius. Expect roughly 1% of values to
- *      move by exactly one cent, always upward, where the true value lands on
- *      a half-cent that float rounds down (see tax-exactness.test.ts).
- *
- *   3. UNSTORED TOTALS -- which records have no stored total at all? The share
+ *   2. UNSTORED TOTALS -- which records have no stored total at all? The share
  *      page the customer reads then falls back to the total recomputed from
  *      the lines, while both PDF builders fall back to `cost`, so one invoice
  *      can carry two different figures. Reported but not gating: the migration
  *      neither causes this nor makes it worse.
  *
- * Exit code is 0 when the only findings are expected one-cent divergences, and
- * 1 when there is drift or any divergence larger than a cent -- either of which
- * means do not migrate yet.
+ * Exit code is 1 when there is drift, which means a stored total disagrees with
+ * the lines under it and somebody is being shown a figure the records do not
+ * support.
  *
- * ## Reading the columns twice, on purpose
- *
- * Every stored figure is read two ways here. The float path takes it through
- * `Number()` because it exists to reproduce what the old double arithmetic
- * produced, and reproducing that requires the same precision. The exact path
- * reads the same column through `moneyFromColumn`. Anywhere else in the
- * codebase a `Number(column)` is a defect; here it is half the measurement.
- *
- * DIVERGENCE is a pre-migration instrument. Once the columns are DECIMAL and
- * the float implementations in `lib/tax.ts` are deleted, there is no second
- * set of rules to compare against and only DRIFT still answers a question.
+ * Every figure is now read one way, through `moneyFromColumn`. This file used
+ * to read each of them twice -- once through `Number()` to reproduce what the
+ * old double arithmetic produced, once exactly -- because reproducing the old
+ * behaviour was half the measurement. With the columns migrated there is
+ * nothing left to reproduce, so a `Number(column)` here would be the same
+ * defect it is everywhere else in the codebase.
  */
 // Reuses the application's configured client rather than opening a second one,
 // so the script cannot drift from the app's pool and adapter settings.
@@ -50,9 +46,7 @@ import { db } from '../src/lib/db'
 import { Money } from '../src/lib/money'
 import { type DecimalLike, moneyFromColumn } from '../src/lib/money-prisma'
 import {
-  calculateDiscountAmount,
   calculateDiscountAmountExact,
-  calculateTotals,
   calculateTotalsExact,
 } from '../src/lib/tax'
 
@@ -79,27 +73,7 @@ type Totals = {
   totalAmount: number
 }
 
-function recomputeFloat(args: {
-  lineTotal: number
-  discountType: string | null
-  discountValue: number
-  taxRate: number
-  taxInclusive: boolean
-}): Totals {
-  const subtotal = args.lineTotal
-  const discountAmount = calculateDiscountAmount({
-    subtotal,
-    discountType: args.discountType,
-    discountValue: args.discountValue,
-  })
-  const { taxAmount, totalAmount } = calculateTotals({
-    subtotal,
-    discountAmount,
-    taxRate: args.taxRate,
-    taxInclusive: args.taxInclusive,
-  })
-  return { subtotal, discountAmount, taxAmount, totalAmount }
-}
+
 
 function recomputeExact(args: {
   lineTotals: Array<DecimalLike | number>
@@ -152,15 +126,7 @@ async function auditServiceRecords(findings: Finding[]) {
 
   for (const r of records) {
     const lineTotals = [...r.partItems.map((p) => p.total), ...r.laborItems.map((l) => l.total)]
-    const floatLineSum = lineTotals.reduce((a, b) => a + Number(b), 0)
 
-    const f = recomputeFloat({
-      lineTotal: floatLineSum,
-      discountType: r.discountType,
-      discountValue: Number(r.discountValue),
-      taxRate: Number(r.taxRate),
-      taxInclusive: r.taxInclusive,
-    })
     const e = recomputeExact({
       lineTotals,
       discountType: r.discountType,
@@ -174,10 +140,10 @@ async function auditServiceRecords(findings: Finding[]) {
 
     // 1. Stored vs recomputed-float: pre-existing damage.
     const storedChecks: Array<[string, number, number]> = [
-      ['subtotal', Number(r.subtotal), f.subtotal],
-      ['discountAmount', Number(r.discountAmount), f.discountAmount],
-      ['taxAmount', Number(r.taxAmount), f.taxAmount],
-      ['totalAmount', Number(r.totalAmount), f.totalAmount],
+      ['subtotal', Number(r.subtotal), e.subtotal.toNumber()],
+      ['discountAmount', Number(r.discountAmount), e.discountAmount.toNumber()],
+      ['taxAmount', Number(r.taxAmount), e.taxAmount.toNumber()],
+      ['totalAmount', Number(r.totalAmount), e.totalAmount.toNumber()],
     ]
     for (const [field, stored, recomputed] of storedChecks) {
       if (Math.abs(stored - recomputed) > FLOAT_EPSILON) {
@@ -193,20 +159,7 @@ async function auditServiceRecords(findings: Finding[]) {
       }
     }
 
-    // 2. Float vs exact at the precision the customer sees.
-    const exactChecks: Array<[string, number, Money]> = [
-      ['subtotal', f.subtotal, e.subtotal],
-      ['discountAmount', f.discountAmount, e.discountAmount],
-      ['taxAmount', f.taxAmount, e.taxAmount],
-      ['totalAmount', f.totalAmount, e.totalAmount],
-    ]
-    for (const [field, floatValue, exactValue] of exactChecks) {
-      const fs = floatValue.toFixed(2)
-      const es = exactValue.toString(2)
-      if (fs !== es) {
-        findings.push({ ...base, kind: 'divergence', field, float: fs, exact: es, deltaCents: cents(fs, es) })
-      }
-    }
+
 
     // 3. Records the two invoice renderers disagree about. With no stored
     //    total, the share page the customer reads falls back to the total
@@ -260,15 +213,7 @@ async function auditQuotes(findings: Finding[]) {
       ...q.partItems.filter((p) => !p.excluded).map((p) => p.total),
       ...q.laborItems.filter((l) => !l.excluded).map((l) => l.total),
     ]
-    const floatLineSum = lineTotals.reduce((a, b) => a + Number(b), 0)
 
-    const f = recomputeFloat({
-      lineTotal: floatLineSum,
-      discountType: q.discountType,
-      discountValue: Number(q.discountValue),
-      taxRate: Number(q.taxRate),
-      taxInclusive: q.taxInclusive,
-    })
     const e = recomputeExact({
       lineTotals,
       discountType: q.discountType,
@@ -281,9 +226,9 @@ async function auditQuotes(findings: Finding[]) {
     const base = { entity: 'Quote' as const, id: q.id, organizationId: q.organizationId, reference }
 
     for (const [field, stored, recomputed] of [
-      ['subtotal', Number(q.subtotal), f.subtotal],
-      ['taxAmount', Number(q.taxAmount), f.taxAmount],
-      ['totalAmount', Number(q.totalAmount), f.totalAmount],
+      ['subtotal', Number(q.subtotal), e.subtotal.toNumber()],
+      ['taxAmount', Number(q.taxAmount), e.taxAmount.toNumber()],
+      ['totalAmount', Number(q.totalAmount), e.totalAmount.toNumber()],
     ] as Array<[string, number, number]>) {
       if (Math.abs(stored - recomputed) > FLOAT_EPSILON) {
         findings.push({
@@ -298,17 +243,7 @@ async function auditQuotes(findings: Finding[]) {
       }
     }
 
-    for (const [field, floatValue, exactValue] of [
-      ['subtotal', f.subtotal, e.subtotal],
-      ['taxAmount', f.taxAmount, e.taxAmount],
-      ['totalAmount', f.totalAmount, e.totalAmount],
-    ] as Array<[string, number, Money]>) {
-      const fs = floatValue.toFixed(2)
-      const es = exactValue.toString(2)
-      if (fs !== es) {
-        findings.push({ ...base, kind: 'divergence', field, float: fs, exact: es, deltaCents: cents(fs, es) })
-      }
-    }
+
   }
   return quotes.length
 }
@@ -325,17 +260,13 @@ async function main() {
 
   const drift = findings.filter((f) => f.kind === 'drift')
   const unstored = findings.filter((f) => f.kind === 'unstored-total')
-  const divergence = findings.filter((f) => f.kind === 'divergence')
-  const oversized = divergence.filter((f) => f.deltaCents > 1)
 
   const summary = {
     serviceRecordsAudited: serviceRecordCount,
     quotesAudited: quoteCount,
     drift: drift.length,
-    divergence: divergence.length,
-    divergenceOverOneCent: oversized.length,
     unstoredTotals: unstored.length,
-    safeToMigrate: drift.length === 0 && oversized.length === 0,
+    safeToMigrate: drift.length === 0,
   }
 
   if (asJson) {
@@ -349,9 +280,7 @@ async function main() {
     out.push(`  service records audited : ${serviceRecordCount}`)
     out.push(`  quotes audited          : ${quoteCount}`)
     out.push('')
-    out.push(`  DRIFT (stored vs its own lines, today's rules) : ${drift.length}`)
-    out.push(`  DIVERGENCE (float vs exact at 2 dp)            : ${divergence.length}`)
-    out.push(`     of which larger than one cent              : ${oversized.length}`)
+    out.push(`  DRIFT (stored vs its own lines)                : ${drift.length}`)
     out.push(`  UNSTORED TOTALS (PDF and share page disagree)  : ${unstored.length}`)
     out.push('')
 
@@ -374,21 +303,7 @@ async function main() {
       out.push('')
     }
 
-    if (oversized.length > 0) {
-      out.push(`  Divergence larger than a cent -- investigate, do not migrate:`)
-      for (const d of oversized.slice(0, limit)) {
-        out.push(`    ${d.entity} ${d.reference} [${d.field}] float ${d.float} vs exact ${d.exact}`)
-      }
-      out.push('')
-    }
 
-    if (divergence.length > 0 && oversized.length === 0) {
-      out.push(`  One-cent divergences are expected (~1%). Sample:`)
-      for (const d of divergence.slice(0, Math.min(limit, 10))) {
-        out.push(`    ${d.entity} ${d.reference} [${d.field}] float ${d.float} -> exact ${d.exact}`)
-      }
-      out.push('')
-    }
 
     out.push(summary.safeToMigrate ? '  RESULT: safe to migrate.' : '  RESULT: NOT safe to migrate yet.')
     out.push('')

@@ -1,7 +1,6 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -306,10 +305,16 @@ export async function deleteScheduledMessage(id: string) {
 /** Sends now, ahead of schedule. A repeating message keeps its next slot. */
 export async function sendScheduledMessageNow(id: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        demoGuard()
-        const message = await tx.scheduledMessage.findFirst({
+    async ({ organizationId }) => {
+      demoGuard()
+
+      // Three phases. The send is a network call, and the two status writes
+      // around it must survive it failing: inside one transaction the catch
+      // records the error and then rethrows, the rethrow rolls the transaction
+      // back, and the error record goes with it -- leaving a message that looks
+      // untouched after a failed send.
+      const message = await withTenant(organizationId, (tx) =>
+        tx.scheduledMessage.findFirst({
           where: { id, organizationId },
           select: {
             id: true,
@@ -326,23 +331,27 @@ export async function sendScheduledMessageNow(id: string) {
             runCount: true,
           },
         })
-        if (!message) throw new Error('Scheduled message not found')
+      )
+      if (!message) throw new Error('Scheduled message not found')
 
-        const now = new Date()
-        const following = nextSendAt(message.sendAt, message.frequency, message.endDate, now)
+      const now = new Date()
+      const following = nextSendAt(message.sendAt, message.frequency, message.endDate, now)
 
-        try {
-          await dispatchScheduledMessage(message)
-        } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-          await tx.scheduledMessage.update({
+      try {
+        await dispatchScheduledMessage(message)
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        await withTenant(organizationId, (tx) =>
+          tx.scheduledMessage.update({
             where: { id },
             data: { lastRunAt: now, errorMessage },
           })
-          throw error
-        }
+        )
+        throw error
+      }
 
-        const updated = await tx.scheduledMessage.update({
+      const updated = await withTenant(organizationId, (tx) =>
+        tx.scheduledMessage.update({
           where: { id },
           data: {
             status: following ? 'scheduled' : 'sent',
@@ -353,11 +362,12 @@ export async function sendScheduledMessageNow(id: string) {
             errorMessage: null,
           },
         })
+      )
 
-        revalidatePath('/messages')
-        revalidatePath('/calendar')
-        return updated
-      }),
+      revalidatePath('/messages')
+      revalidatePath('/calendar')
+      return updated
+    },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.CUSTOMERS },

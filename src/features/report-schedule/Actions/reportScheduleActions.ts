@@ -1,7 +1,6 @@
 'use server'
 
 import { toSafeDate } from '@/lib/invoice-utils'
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -190,25 +189,27 @@ export async function deleteReportSchedule(id: string) {
 
 export async function sendReportNow(id: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        // Renders the report and emails it to the schedule's recipients, so it
-        // is exactly what demo mode blocks. The coverage sweep missed it because
-        // it reaches email through processOneSchedule rather than a named helper.
-        demoGuard()
+    async ({ organizationId }) => {
+      // Renders the report and emails it to the schedule's recipients, so it
+      // is exactly what demo mode blocks. The coverage sweep missed it because
+      // it reaches email through processOneSchedule rather than a named helper.
+      demoGuard()
 
-        const schedule = await tx.reportSchedule.findFirst({
-          where: { id, organizationId },
-        })
-        if (!schedule) throw new Error('Schedule not found')
+      // The transaction covers the ownership check and ends there. Rendering a
+      // report and emailing it takes as long as it takes, and a transaction
+      // held open across that is a connection nobody else can use.
+      const schedule = await withTenant(organizationId, (tx) =>
+        tx.reportSchedule.findFirst({ where: { id, organizationId } })
+      )
+      if (!schedule) throw new Error('Schedule not found')
 
-        // Dynamically import and run the cron's processing logic for this single schedule
-        const { processOneSchedule } = await import('@/lib/cron/report-schedules')
-        await processOneSchedule(schedule)
+      // Dynamically import and run the cron's processing logic for this single schedule
+      const { processOneSchedule } = await import('@/lib/cron/report-schedules')
+      await processOneSchedule(schedule)
 
-        revalidatePath('/settings/report-schedule')
-        return { sent: true }
-      }),
+      revalidatePath('/settings/report-schedule')
+      return { sent: true }
+    },
     {
       requiredPermissions: [
         {

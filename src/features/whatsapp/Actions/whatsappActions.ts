@@ -126,49 +126,54 @@ export interface SendWhatsappToCustomerInput {
 
 export async function sendWhatsappToCustomer(input: SendWhatsappToCustomerInput) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        demoGuard()
-        await requireFeature(organizationId, 'whatsapp')
+    async ({ organizationId }) => {
+      demoGuard()
+      await requireFeature(organizationId, 'whatsapp')
 
-        if (!input.body && !input.mediaUrl) {
-          throw new Error('Write a message or attach a photo.')
-        }
+      if (!input.body && !input.mediaUrl) {
+        throw new Error('Write a message or attach a photo.')
+      }
 
-        const customer = await tx.customer.findFirst({
+      // The transaction covers the lookup and stops there. The send below is an
+      // HTTP call to Meta, and holding a Postgres connection open across it
+      // would let their latency decide how long we hold ours -- with a pool of
+      // ten per instance, a slow provider becomes an outage.
+      const customer = await withTenant(organizationId, (tx) =>
+        tx.customer.findFirst({
           where: { id: input.customerId, organizationId },
           select: { id: true, name: true, phone: true },
         })
-        if (!customer) throw new Error('Customer not found')
-        if (!customer.phone) {
-          throw new Error(`${customer.name} has no phone number to reach on WhatsApp.`)
-        }
+      )
+      if (!customer) throw new Error('Customer not found')
+      if (!customer.phone) {
+        throw new Error(`${customer.name} has no phone number to reach on WhatsApp.`)
+      }
 
-        try {
-          const result = await sendOrgWhatsapp(organizationId, {
-            to: customer.phone,
-            body: input.body,
-            mediaUrl: input.mediaUrl,
-            mediaType: input.mediaType,
-            mediaFilename: input.mediaFilename,
-            customerId: customer.id,
-            relatedEntityType: input.relatedEntityType,
-            relatedEntityId: input.relatedEntityId,
-          })
+      try {
+        const result = await sendOrgWhatsapp(organizationId, {
+          to: customer.phone,
+          body: input.body,
+          mediaUrl: input.mediaUrl,
+          mediaType: input.mediaType,
+          mediaFilename: input.mediaFilename,
+          customerId: customer.id,
+          relatedEntityType: input.relatedEntityType,
+          relatedEntityId: input.relatedEntityId,
+        })
 
-          return {
-            id: result.messageId,
-            usedTemplate: result.usedTemplate,
-            customerName: customer.name,
-          }
-        } catch (error) {
-          // The window rule is a WhatsApp policy, not a fault of the workshop,
-          // so it keeps its own wording rather than becoming a send failure.
-          if (error instanceof WhatsappWindowClosedError) throw error
-          const message = error instanceof Error ? error.message : 'Unknown error'
-          throw new Error(`Could not send WhatsApp message: ${message}`)
+        return {
+          id: result.messageId,
+          usedTemplate: result.usedTemplate,
+          customerName: customer.name,
         }
-      }),
+      } catch (error) {
+        // The window rule is a WhatsApp policy, not a fault of the workshop,
+        // so it keeps its own wording rather than becoming a send failure.
+        if (error instanceof WhatsappWindowClosedError) throw error
+        const message = error instanceof Error ? error.message : 'Unknown error'
+        throw new Error(`Could not send WhatsApp message: ${message}`)
+      }
+    },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.CUSTOMERS },

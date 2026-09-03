@@ -14,11 +14,16 @@ export async function sendTelegramToCustomer(input: {
   relatedEntityId?: string
 }) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        demoGuard()
-        await requireFeature(organizationId, 'telegram')
+    async ({ organizationId }) => {
+      demoGuard()
+      await requireFeature(organizationId, 'telegram')
 
+      // Three phases, the same shape as the SMS action and for the same two
+      // reasons: the queued row exists so a failed send leaves a trace, and one
+      // transaction around everything would roll that row back on the way out
+      // through the catch. The send is also a network call to Telegram, which
+      // no transaction should be held open across.
+      const { customer, chatId, message } = await withTenant(organizationId, async (tx) => {
         const customer = await tx.customer.findFirst({
           where: { id: input.customerId, organizationId },
           select: { id: true, telegramChatId: true, name: true },
@@ -29,7 +34,6 @@ export async function sendTelegramToCustomer(input: {
           throw new Error('Customer has no Telegram chat linked')
         }
 
-        // Create the message record first
         const message = await tx.telegramMessage.create({
           data: {
             direction: 'outbound',
@@ -43,36 +47,46 @@ export async function sendTelegramToCustomer(input: {
           },
         })
 
-        try {
-          const result = await sendTelegramMessage(organizationId, {
-            chatId: customer.telegramChatId,
-            text: input.body,
-          })
+        // chatId travels separately because the narrowing from the guard above
+        // does not survive the return type: telegramChatId is `string | null` on
+        // the row, and the check that made it a string is inside this closure.
+        return { customer, chatId: customer.telegramChatId, message }
+      })
 
-          await tx.telegramMessage.update({
+      try {
+        const result = await sendTelegramMessage(organizationId, {
+          chatId,
+          text: input.body,
+        })
+
+        await withTenant(organizationId, (tx) =>
+          tx.telegramMessage.update({
             where: { id: message.id },
             data: {
               status: 'sent',
               telegramMessageId: String(result.messageId),
             },
           })
+        )
 
-          return {
-            id: message.id,
-            status: 'sent' as const,
-            customerName: customer.name,
-          }
-        } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        return {
+          id: message.id,
+          status: 'sent' as const,
+          customerName: customer.name,
+        }
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
 
-          await tx.telegramMessage.update({
+        await withTenant(organizationId, (tx) =>
+          tx.telegramMessage.update({
             where: { id: message.id },
             data: { status: 'failed', errorMessage },
           })
+        )
 
-          throw new Error(`Failed to send Telegram message: ${errorMessage}`)
-        }
-      }),
+        throw new Error(`Failed to send Telegram message: ${errorMessage}`)
+      }
+    },
     {
       requiredPermissions: [
         {

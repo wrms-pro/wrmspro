@@ -400,19 +400,21 @@ export async function disconnectWhatsapp() {
  */
 export async function sendWhatsappTestMessage(to: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        demoGuard()
-        await requireFeature(organizationId, 'whatsapp')
+    async ({ organizationId }) => {
+      demoGuard()
+      await requireFeature(organizationId, 'whatsapp')
 
-        await sendOrgWhatsapp(organizationId, {
-          to,
-          body: 'Test message from your workshop. WhatsApp is connected.',
-          relatedEntityType: 'settings',
-          relatedEntityId: 'whatsapp-test',
-        })
-        return { sent: true }
-      }),
+      // No withTenant: this action has no database work of its own. Wrapping it
+      // opened a transaction that issued one SET LOCAL and then held a
+      // connection open for the length of an HTTP call to Meta.
+      await sendOrgWhatsapp(organizationId, {
+        to,
+        body: 'Test message from your workshop. WhatsApp is connected.',
+        relatedEntityType: 'settings',
+        relatedEntityId: 'whatsapp-test',
+      })
+      return { sent: true }
+    },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },

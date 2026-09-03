@@ -17,12 +17,23 @@ export async function sendSmsToCustomer(input: {
   relatedEntityId?: string
 }) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        demoGuard()
-        await requireFeature(organizationId, 'sms')
-        await requireFeature(organizationId, 'sms')
+    async ({ organizationId }) => {
+      demoGuard()
+      await requireFeature(organizationId, 'sms')
+      await requireFeature(organizationId, 'sms')
 
+      // Three phases, and the split is load-bearing rather than tidiness.
+      //
+      // The queued row is written first so a failed send still leaves a trace.
+      // One transaction around the whole action would defeat exactly that: the
+      // catch marks the row failed and then throws, the throw rolls the
+      // transaction back, and the row it was marking goes with it. The record
+      // this design exists to keep would be the one thing guaranteed missing.
+      //
+      // The send is also an HTTP call to a provider. Holding a Postgres
+      // connection open across it lets their latency decide how long we hold
+      // ours, and the pool is ten per instance.
+      const { customer, message, normalizedTo } = await withTenant(organizationId, async (tx) => {
         const customer = await tx.customer.findFirst({
           where: { id: input.customerId, organizationId },
           select: { id: true, phone: true, name: true },
@@ -31,7 +42,7 @@ export async function sendSmsToCustomer(input: {
         if (!customer) throw new Error('Customer not found')
         if (!customer.phone) throw new Error('Customer has no phone number')
 
-        const fromNumber = await getOrgSmsPhoneNumber(organizationId)
+        const fromNumber = await getOrgSmsPhoneNumber(organizationId, tx)
         if (!fromNumber) throw new Error('SMS phone number is not configured')
 
         // Normalize the destination phone using the workshop's default
@@ -39,7 +50,7 @@ export async function sendSmsToCustomer(input: {
         // the provider will receive. sendOrgSms re-normalizes internally as
         // defense in depth, so this stays correct even if either side
         // changes later.
-        const normalizedTo = await normalizeOrgPhone(organizationId, customer.phone)
+        const normalizedTo = await normalizeOrgPhone(organizationId, customer.phone, tx)
         if (!normalizedTo) {
           throw new Error(
             'Customer phone is not in a format we can dial. ' +
@@ -47,7 +58,6 @@ export async function sendSmsToCustomer(input: {
           )
         }
 
-        // Create the message record first
         const message = await tx.smsMessage.create({
           data: {
             direction: 'outbound',
@@ -62,37 +72,44 @@ export async function sendSmsToCustomer(input: {
           },
         })
 
-        try {
-          const result = await sendOrgSms(organizationId, {
-            to: normalizedTo,
-            body: input.body,
-          })
+        return { customer, message, normalizedTo }
+      })
 
-          await tx.smsMessage.update({
+      try {
+        const result = await sendOrgSms(organizationId, {
+          to: normalizedTo,
+          body: input.body,
+        })
+
+        await withTenant(organizationId, (tx) =>
+          tx.smsMessage.update({
             where: { id: message.id },
             data: {
               status: 'sent',
               providerMsgId: result.providerMsgId,
             },
           })
+        )
 
-          return {
-            id: message.id,
-            status: 'sent' as const,
-            customerPhone: result.to,
-            customerName: customer.name,
-          }
-        } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        return {
+          id: message.id,
+          status: 'sent' as const,
+          customerPhone: result.to,
+          customerName: customer.name,
+        }
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
 
-          await tx.smsMessage.update({
+        await withTenant(organizationId, (tx) =>
+          tx.smsMessage.update({
             where: { id: message.id },
             data: { status: 'failed', errorMessage },
           })
+        )
 
-          throw new Error(`Failed to send SMS: ${errorMessage}`)
-        }
-      }),
+        throw new Error(`Failed to send SMS: ${errorMessage}`)
+      }
+    },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.CUSTOMERS },

@@ -1,6 +1,6 @@
 'use server'
 
-import { toSafeDate } from "@/lib/invoice-utils";
+import { toSafeDate } from '@/lib/invoice-utils'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { getCustomerSession, type CustomerSessionData } from '@/lib/customer-session'
@@ -11,9 +11,9 @@ import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { Money } from '@/lib/money'
 import { moneyFromColumn } from '@/lib/money-prisma'
-import { logger } from "@/lib/logger";
+import { logger } from '@/lib/logger'
 
-const log = logger.child({ component: "portal" });
+const log = logger.child({ component: 'portal' })
 
 type PortalResult<T = unknown> = {
   success: boolean
@@ -45,117 +45,121 @@ async function withPortalAuth<T>(
 export async function getPortalDashboard() {
   return withPortalAuth(async ({ customerId, organizationId }) =>
     withTenant(organizationId, async (tx) => {
-    const [customer, vehicles, recentInvoices, activeJobs, recentQuotes, pendingRequests] =
-      await Promise.all([
-        tx.customer.findUnique({
-          where: { id: customerId },
-          select: { name: true, email: true },
-        }),
-        tx.vehicle.findMany({
-          where: { customerId, organizationId },
-          select: { id: true },
-        }),
-        // Recent INVOICES: only completed records — anything before that
-        // is still a work-order in progress and not really an invoice yet.
-        tx.serviceRecord.findMany({
-          where: {
-            organizationId,
-            OR: [{ vehicle: { customerId } }, { customerId }],
-            status: 'completed',
-          },
-          select: {
-            id: true,
-            title: true,
-            invoiceNumber: true,
-            status: true,
-            totalAmount: true,
-            serviceDate: true,
-            startDateTime: true,
-            publicToken: true,
-            vehicle: { select: { make: true, model: true } },
-          },
-          orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-          take: 5,
-        }),
-        // Active jobs: work currently being done on the customer's vehicles.
-        tx.serviceRecord.findMany({
-          where: {
-            organizationId,
-            OR: [{ vehicle: { customerId } }, { customerId }],
-            status: { in: ['pending', 'in-progress', 'waiting-parts'] },
-          },
-          select: {
-            id: true,
-            title: true,
-            status: true,
-            startDateTime: true,
-            serviceDate: true,
-            vehicle: { select: { make: true, model: true } },
-          },
-          orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-          take: 5,
-        }),
-        tx.quote.findMany({
-          where: { customerId, organizationId },
-          select: {
-            id: true,
-            title: true,
-            quoteNumber: true,
-            status: true,
-            totalAmount: true,
-            validUntil: true,
-            publicToken: true,
-            vehicle: { select: { make: true, model: true } },
-          },
-          orderBy: { createdAt: 'desc' },
-          take: 5,
-        }),
-        tx.serviceRequest.findMany({
-          where: { customerId, organizationId, status: 'pending' },
-          select: {
-            id: true,
-            description: true,
-            preferredDate: true,
-            status: true,
-            createdAt: true,
-            vehicle: { select: { make: true, model: true } },
-          },
-          orderBy: { createdAt: 'desc' },
-        }),
-      ])
+      const [customer, vehicles, recentInvoices, activeJobs, recentQuotes, pendingRequests] =
+        await Promise.all([
+          tx.customer.findUnique({
+            where: { id: customerId },
+            select: { name: true, email: true },
+          }),
+          tx.vehicle.findMany({
+            where: { customerId, organizationId },
+            select: { id: true },
+          }),
+          // Recent INVOICES: only completed records — anything before that
+          // is still a work-order in progress and not really an invoice yet.
+          tx.serviceRecord.findMany({
+            where: {
+              organizationId,
+              OR: [{ vehicle: { customerId } }, { customerId }],
+              status: 'completed',
+            },
+            select: {
+              id: true,
+              title: true,
+              invoiceNumber: true,
+              status: true,
+              totalAmount: true,
+              serviceDate: true,
+              startDateTime: true,
+              publicToken: true,
+              vehicle: { select: { make: true, model: true } },
+            },
+            orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
+            take: 5,
+          }),
+          // Active jobs: work currently being done on the customer's vehicles.
+          tx.serviceRecord.findMany({
+            where: {
+              organizationId,
+              OR: [{ vehicle: { customerId } }, { customerId }],
+              status: { in: ['pending', 'in-progress', 'waiting-parts'] },
+            },
+            select: {
+              id: true,
+              title: true,
+              status: true,
+              startDateTime: true,
+              serviceDate: true,
+              vehicle: { select: { make: true, model: true } },
+            },
+            orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
+            take: 5,
+          }),
+          tx.quote.findMany({
+            where: { customerId, organizationId },
+            select: {
+              id: true,
+              title: true,
+              quoteNumber: true,
+              status: true,
+              totalAmount: true,
+              validUntil: true,
+              publicToken: true,
+              vehicle: { select: { make: true, model: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 5,
+          }),
+          tx.serviceRequest.findMany({
+            where: { customerId, organizationId, status: 'pending' },
+            select: {
+              id: true,
+              description: true,
+              preferredDate: true,
+              status: true,
+              createdAt: true,
+              vehicle: { select: { make: true, model: true } },
+            },
+            orderBy: { createdAt: 'desc' },
+          }),
+        ])
 
-    // Open invoices: completed records that the customer still owes money on.
-    // Pre-completion records are not counted — they're not yet invoices.
-    const completedInvoices = await tx.serviceRecord.findMany({
-      where: { organizationId, OR: [{ vehicle: { customerId } }, { customerId }], status: 'completed' },
-      select: {
-        totalAmount: true,
-        manuallyPaid: true,
-        payments: { select: { amount: true } },
-      },
-    })
+      // Open invoices: completed records that the customer still owes money on.
+      // Pre-completion records are not counted — they're not yet invoices.
+      const completedInvoices = await tx.serviceRecord.findMany({
+        where: {
+          organizationId,
+          OR: [{ vehicle: { customerId } }, { customerId }],
+          status: 'completed',
+        },
+        select: {
+          totalAmount: true,
+          manuallyPaid: true,
+          payments: { select: { amount: true } },
+        },
+      })
 
-    const openInvoiceCount = completedInvoices.filter((inv) => {
-      if (inv.manuallyPaid) return false
-      // Exact, so an invoice settled in instalments stops counting as open.
-      const paid = Money.sum(inv.payments.map((p) => moneyFromColumn(p.amount)))
-      return paid.lessThan(moneyFromColumn(inv.totalAmount))
-    }).length
+      const openInvoiceCount = completedInvoices.filter((inv) => {
+        if (inv.manuallyPaid) return false
+        // Exact, so an invoice settled in instalments stops counting as open.
+        const paid = Money.sum(inv.payments.map((p) => moneyFromColumn(p.amount)))
+        return paid.lessThan(moneyFromColumn(inv.totalAmount))
+      }).length
 
-    const pendingQuoteCount = await tx.quote.count({
-      where: { customerId, organizationId, status: 'sent' },
-    })
+      const pendingQuoteCount = await tx.quote.count({
+        where: { customerId, organizationId, status: 'sent' },
+      })
 
-    return {
-      customer,
-      vehicleCount: vehicles.length,
-      openInvoiceCount,
-      pendingQuoteCount,
-      recentInvoices,
-      activeJobs,
-      recentQuotes,
-      pendingRequests,
-    }
+      return {
+        customer,
+        vehicleCount: vehicles.length,
+        openInvoiceCount,
+        pendingQuoteCount,
+        recentInvoices,
+        activeJobs,
+        recentQuotes,
+        pendingRequests,
+      }
     })
   )
 }
@@ -165,26 +169,26 @@ export async function getPortalDashboard() {
 export async function getPortalVehicles() {
   return withPortalAuth(async ({ customerId, organizationId }) =>
     withTenant(organizationId, async (tx) => {
-    const vehicles = await tx.vehicle.findMany({
-      where: { customerId, organizationId, isArchived: false },
-      select: {
-        id: true,
-        make: true,
-        model: true,
-        year: true,
-        licensePlate: true,
-        color: true,
-        // The workshop's vehicle photo is internal — never sent to customers.
-        _count: {
-          select: {
-            serviceRecords: true,
-            inspections: true,
+      const vehicles = await tx.vehicle.findMany({
+        where: { customerId, organizationId, isArchived: false },
+        select: {
+          id: true,
+          make: true,
+          model: true,
+          year: true,
+          licensePlate: true,
+          color: true,
+          // The workshop's vehicle photo is internal — never sent to customers.
+          _count: {
+            select: {
+              serviceRecords: true,
+              inspections: true,
+            },
           },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    })
-    return vehicles
+        orderBy: { createdAt: 'desc' },
+      })
+      return vehicles
     })
   )
 }
@@ -192,57 +196,57 @@ export async function getPortalVehicles() {
 export async function getPortalVehicleDetail(vehicleId: string) {
   return withPortalAuth(async ({ customerId, organizationId }) =>
     withTenant(organizationId, async (tx) => {
-    const vehicle = await tx.vehicle.findFirst({
-      where: { id: vehicleId, customerId, organizationId },
-      select: {
-        id: true,
-        make: true,
-        model: true,
-        year: true,
-        vin: true,
-        licensePlate: true,
-        color: true,
-        mileage: true,
-        fuelType: true,
-        transmission: true,
-        serviceRecords: {
-          select: {
-            id: true,
-            title: true,
-            invoiceNumber: true,
-            status: true,
-            totalAmount: true,
-            serviceDate: true,
-            startDateTime: true,
-            publicToken: true,
-            mileage: true,
-            warrantyMonths: true,
-            warrantyMileage: true,
-            warrantyExpiresAt: true,
-            warrantyNotes: true,
+      const vehicle = await tx.vehicle.findFirst({
+        where: { id: vehicleId, customerId, organizationId },
+        select: {
+          id: true,
+          make: true,
+          model: true,
+          year: true,
+          vin: true,
+          licensePlate: true,
+          color: true,
+          mileage: true,
+          fuelType: true,
+          transmission: true,
+          serviceRecords: {
+            select: {
+              id: true,
+              title: true,
+              invoiceNumber: true,
+              status: true,
+              totalAmount: true,
+              serviceDate: true,
+              startDateTime: true,
+              publicToken: true,
+              mileage: true,
+              warrantyMonths: true,
+              warrantyMileage: true,
+              warrantyExpiresAt: true,
+              warrantyNotes: true,
+            },
+            orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
           },
-          orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-        },
-        inspections: {
-          select: {
-            id: true,
-            status: true,
-            completedAt: true,
-            publicToken: true,
-            createdAt: true,
-            template: { select: { name: true } },
-            items: { select: { condition: true } },
+          inspections: {
+            select: {
+              id: true,
+              status: true,
+              completedAt: true,
+              publicToken: true,
+              createdAt: true,
+              template: { select: { name: true } },
+              items: { select: { condition: true } },
+            },
+            orderBy: { createdAt: 'desc' },
           },
-          orderBy: { createdAt: 'desc' },
         },
-      },
-    })
+      })
 
-    if (!vehicle) {
-      throw new Error('Vehicle not found')
-    }
+      if (!vehicle) {
+        throw new Error('Vehicle not found')
+      }
 
-    return vehicle
+      return vehicle
     })
   )
 }
@@ -252,32 +256,32 @@ export async function getPortalVehicleDetail(vehicleId: string) {
 export async function getPortalInvoices() {
   return withPortalAuth(async ({ customerId, organizationId }) =>
     withTenant(organizationId, async (tx) => {
-    // Only completed records are surfaced as "invoices" to customers.
-    // In-progress / pending / waiting-parts records are work orders, not
-    // invoices, and showing them here causes confusion (prices may still
-    // change, customer can't act on them).
-    const invoices = await tx.serviceRecord.findMany({
-      where: {
-        organizationId,
-        OR: [{ vehicle: { customerId } }, { customerId }],
-        status: 'completed',
-      },
-      select: {
-        id: true,
-        title: true,
-        invoiceNumber: true,
-        status: true,
-        totalAmount: true,
-        serviceDate: true,
-        startDateTime: true,
-        publicToken: true,
-        manuallyPaid: true,
-        vehicle: { select: { make: true, model: true } },
-        payments: { select: { amount: true } },
-      },
-      orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-    })
-    return invoices
+      // Only completed records are surfaced as "invoices" to customers.
+      // In-progress / pending / waiting-parts records are work orders, not
+      // invoices, and showing them here causes confusion (prices may still
+      // change, customer can't act on them).
+      const invoices = await tx.serviceRecord.findMany({
+        where: {
+          organizationId,
+          OR: [{ vehicle: { customerId } }, { customerId }],
+          status: 'completed',
+        },
+        select: {
+          id: true,
+          title: true,
+          invoiceNumber: true,
+          status: true,
+          totalAmount: true,
+          serviceDate: true,
+          startDateTime: true,
+          publicToken: true,
+          manuallyPaid: true,
+          vehicle: { select: { make: true, model: true } },
+          payments: { select: { amount: true } },
+        },
+        orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
+      })
+      return invoices
     })
   )
 }
@@ -287,21 +291,21 @@ export async function getPortalInvoices() {
 export async function getPortalQuotes() {
   return withPortalAuth(async ({ customerId, organizationId }) =>
     withTenant(organizationId, async (tx) => {
-    const quotes = await tx.quote.findMany({
-      where: { customerId, organizationId },
-      select: {
-        id: true,
-        title: true,
-        quoteNumber: true,
-        status: true,
-        totalAmount: true,
-        validUntil: true,
-        publicToken: true,
-        vehicle: { select: { make: true, model: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    })
-    return quotes
+      const quotes = await tx.quote.findMany({
+        where: { customerId, organizationId },
+        select: {
+          id: true,
+          title: true,
+          quoteNumber: true,
+          status: true,
+          totalAmount: true,
+          validUntil: true,
+          publicToken: true,
+          vehicle: { select: { make: true, model: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+      return quotes
     })
   )
 }
@@ -311,23 +315,23 @@ export async function getPortalQuotes() {
 export async function getPortalInspections() {
   return withPortalAuth(async ({ customerId, organizationId }) =>
     withTenant(organizationId, async (tx) => {
-    const inspections = await tx.inspection.findMany({
-      where: {
-        vehicle: { customerId, organizationId },
-      },
-      select: {
-        id: true,
-        status: true,
-        completedAt: true,
-        publicToken: true,
-        createdAt: true,
-        vehicle: { select: { make: true, model: true, licensePlate: true } },
-        template: { select: { name: true } },
-        items: { select: { condition: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    })
-    return inspections
+      const inspections = await tx.inspection.findMany({
+        where: {
+          vehicle: { customerId, organizationId },
+        },
+        select: {
+          id: true,
+          status: true,
+          completedAt: true,
+          publicToken: true,
+          createdAt: true,
+          vehicle: { select: { make: true, model: true, licensePlate: true } },
+          template: { select: { name: true } },
+          items: { select: { condition: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+      return inspections
     })
   )
 }
@@ -350,78 +354,89 @@ export async function createServiceRequest(input: {
   description: string
   preferredDate?: string
 }) {
-  return withPortalAuth(async ({ customerId, organizationId }) =>
-    withTenant(organizationId, async (tx) => {
-    let vehicle: { id: string; make: string; model: string; licensePlate: string | null } | null =
-      null
+  return withPortalAuth(async ({ customerId, organizationId }) => {
+    const { serviceRequest, vehicle, customer } = await withTenant(organizationId, async (tx) => {
+      let vehicle: { id: string; make: string; model: string; licensePlate: string | null } | null =
+        null
 
-    if (input.vehicleId) {
-      // Validate vehicle belongs to customer
-      vehicle = await tx.vehicle.findFirst({
-        where: { id: input.vehicleId, customerId, organizationId },
-        select: { id: true, make: true, model: true, licensePlate: true },
-      })
-    } else if (input.newVehicle) {
-      const make = input.newVehicle.make?.trim().slice(0, 60)
-      const model = input.newVehicle.model?.trim().slice(0, 60)
-      const licensePlate = input.newVehicle.licensePlate?.trim().slice(0, 20) || null
-      const currentYear = new Date().getFullYear()
-      const year =
-        Number.isInteger(input.newVehicle.year) &&
-        (input.newVehicle.year as number) >= 1900 &&
-        (input.newVehicle.year as number) <= currentYear + 1
-          ? (input.newVehicle.year as number)
-          : currentYear
-      if (!make || !model) {
-        throw new Error('Vehicle make and model are required')
-      }
-      // Vehicles carry an owning app user; portal customers are not users, so
-      // the record is filed under the organization's owner.
-      const ownerMember = await tx.organizationMember.findFirst({
-        where: { organizationId, role: 'owner' },
-        select: { userId: true },
-      })
-      const anyMember =
-        ownerMember ??
-        (await tx.organizationMember.findFirst({
-          where: { organizationId },
+      if (input.vehicleId) {
+        // Validate vehicle belongs to customer
+        vehicle = await tx.vehicle.findFirst({
+          where: { id: input.vehicleId, customerId, organizationId },
+          select: { id: true, make: true, model: true, licensePlate: true },
+        })
+      } else if (input.newVehicle) {
+        const make = input.newVehicle.make?.trim().slice(0, 60)
+        const model = input.newVehicle.model?.trim().slice(0, 60)
+        const licensePlate = input.newVehicle.licensePlate?.trim().slice(0, 20) || null
+        const currentYear = new Date().getFullYear()
+        const year =
+          Number.isInteger(input.newVehicle.year) &&
+          (input.newVehicle.year as number) >= 1900 &&
+          (input.newVehicle.year as number) <= currentYear + 1
+            ? (input.newVehicle.year as number)
+            : currentYear
+        if (!make || !model) {
+          throw new Error('Vehicle make and model are required')
+        }
+        // Vehicles carry an owning app user; portal customers are not users, so
+        // the record is filed under the organization's owner.
+        const ownerMember = await tx.organizationMember.findFirst({
+          where: { organizationId, role: 'owner' },
           select: { userId: true },
-        }))
-      if (!anyMember) {
-        throw new Error('Organization has no members')
+        })
+        const anyMember =
+          ownerMember ??
+          (await tx.organizationMember.findFirst({
+            where: { organizationId },
+            select: { userId: true },
+          }))
+        if (!anyMember) {
+          throw new Error('Organization has no members')
+        }
+        vehicle = await tx.vehicle.create({
+          data: {
+            make,
+            model,
+            year,
+            licensePlate,
+            userId: anyMember.userId,
+            organizationId,
+            customerId,
+          },
+          select: { id: true, make: true, model: true, licensePlate: true },
+        })
       }
-      vehicle = await tx.vehicle.create({
-        data: {
-          make,
-          model,
-          year,
-          licensePlate,
-          userId: anyMember.userId,
-          organizationId,
-          customerId,
-        },
-        select: { id: true, make: true, model: true, licensePlate: true },
+
+      if (!vehicle) {
+        throw new Error('Vehicle not found')
+      }
+
+      const customer = await tx.customer.findUnique({
+        where: { id: customerId },
+        select: { name: true, email: true, phone: true },
       })
-    }
 
-    if (!vehicle) {
-      throw new Error('Vehicle not found')
-    }
+      const serviceRequest = await tx.serviceRequest.create({
+        data: {
+          description: input.description,
+          preferredDate: toSafeDate(input.preferredDate) ?? null,
+          customerId,
+          vehicleId: vehicle.id,
+          organizationId,
+        },
+      })
 
-    const customer = await tx.customer.findUnique({
-      where: { id: customerId },
-      select: { name: true, email: true, phone: true },
+      return { serviceRequest, vehicle, customer }
     })
 
-    const serviceRequest = await tx.serviceRequest.create({
-      data: {
-        description: input.description,
-        preferredDate: toSafeDate(input.preferredDate) ?? null,
-        customerId,
-        vehicleId: vehicle.id,
-        organizationId,
-      },
-    })
+    // Everything below happens after the commit, which is what the comment on
+    // the email already assumed: "the request is committed and the bell has
+    // already rung". Wrapping the whole action in one transaction quietly made
+    // that false -- the email would go out before the commit, and a rollback
+    // afterwards would leave the workshop notified about a request that does
+    // not exist. Both of these also reach the network, and a transaction must
+    // not be held open across that.
 
     // Notify staff
     const vehicleName = `${vehicle.make} ${vehicle.model}`
@@ -463,27 +478,26 @@ export async function createServiceRequest(input: {
     }
 
     return serviceRequest
-    })
-  )
+  })
 }
 
 export async function getPortalServiceRequests() {
   return withPortalAuth(async ({ customerId, organizationId }) =>
     withTenant(organizationId, async (tx) => {
-    const requests = await tx.serviceRequest.findMany({
-      where: { customerId, organizationId },
-      select: {
-        id: true,
-        description: true,
-        preferredDate: true,
-        status: true,
-        adminNotes: true,
-        createdAt: true,
-        vehicle: { select: { make: true, model: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    })
-    return requests
+      const requests = await tx.serviceRequest.findMany({
+        where: { customerId, organizationId },
+        select: {
+          id: true,
+          description: true,
+          preferredDate: true,
+          status: true,
+          adminNotes: true,
+          createdAt: true,
+          vehicle: { select: { make: true, model: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+      return requests
     })
   )
 }

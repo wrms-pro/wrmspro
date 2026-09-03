@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
@@ -68,8 +69,10 @@ export interface WhatsappConfig {
  * Everything the adapter needs is resolved here, so no caller has to know
  * which provider is in play or where its credentials are stored.
  */
-export async function getWhatsappConfig(organizationId: string): Promise<WhatsappConfig | null> {
-  const rows = await db.appSetting.findMany({
+export async function getWhatsappConfig(organizationId: string,
+  client: Prisma.TransactionClient | typeof db = db
+): Promise<WhatsappConfig | null> {
+  const rows = await client.appSetting.findMany({
     where: { organizationId },
     select: { key: true, value: true },
   })
@@ -249,8 +252,10 @@ async function defaultCountryCode(organizationId: string): Promise<string | null
  * When the customer last wrote, which is what opens the free-text window.
  * Null means they never have.
  */
-export async function lastInboundAt(organizationId: string, phone: string): Promise<Date | null> {
-  const message = await db.whatsappMessage.findFirst({
+export async function lastInboundAt(organizationId: string, phone: string,
+  client: Prisma.TransactionClient | typeof db = db
+): Promise<Date | null> {
+  const message = await client.whatsappMessage.findFirst({
     where: { organizationId, direction: 'inbound', fromNumber: phone },
     orderBy: { createdAt: 'desc' },
     select: { createdAt: true },

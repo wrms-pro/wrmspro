@@ -1,3 +1,4 @@
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from './db'
 import { ORG_SMS_KEYS } from '@/features/sms/Schema/smsSettingsSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -36,8 +37,10 @@ export async function getOrgSmsProvider(organizationId: string): Promise<SmsProv
   return null
 }
 
-export async function getOrgSmsPhoneNumber(organizationId: string): Promise<string | null> {
-  const setting = await db.appSetting.findUnique({
+export async function getOrgSmsPhoneNumber(organizationId: string,
+  client: Prisma.TransactionClient | typeof db = db
+): Promise<string | null> {
+  const setting = await client.appSetting.findUnique({
     where: {
       organizationId_key: {
         organizationId,
@@ -211,9 +214,10 @@ export function isValidE164(phone: string): boolean {
  */
 export async function normalizeOrgPhone(
   organizationId: string,
-  phone: string
+  phone: string,
+  client: Prisma.TransactionClient | typeof db = db
 ): Promise<string | null> {
-  const setting = await db.appSetting.findUnique({
+  const setting = await client.appSetting.findUnique({
     where: {
       organizationId_key: {
         organizationId,

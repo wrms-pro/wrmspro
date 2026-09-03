@@ -31,6 +31,12 @@
  * calls, so it is said here: `organizationId` is a bound parameter in the WHERE
  * clause and is never interpolated.
  *
+ * Every function here takes an optional client, the way
+ * `highestTireSetReference` always did. A caller inside a `withTenant` block
+ * must pass its `tx`: without it the counter is read on a different connection,
+ * outside the transaction, and cannot see the caller's own uncommitted writes.
+ * That is how a retry loop reads the same maximum it just lost a race to.
+ *
  * Tire-set references arrived here later with the same defect and a comment
  * that already claimed the fix: it said the reference was "derived from the
  * highest existing number ... which keeps it correct after imports and
@@ -61,8 +67,11 @@ function toCount(value: bigint | string | null | undefined): number {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
-export async function highestInvoiceNumber(organizationId: string): Promise<number> {
-  const rows = await db.$queryRaw<{ max: bigint | string | null }[]>`
+export async function highestInvoiceNumber(
+  organizationId: string,
+  client: Prisma.TransactionClient | typeof db = db
+): Promise<number> {
+  const rows = await client.$queryRaw<{ max: bigint | string | null }[]>`
     SELECT MAX(substring("invoiceNumber" from '([0-9]{1,18})$')::bigint) AS max
     FROM "service_records"
     WHERE "organizationId" = ${organizationId}
@@ -71,8 +80,11 @@ export async function highestInvoiceNumber(organizationId: string): Promise<numb
   return toCount(rows[0]?.max)
 }
 
-export async function highestQuoteNumber(organizationId: string): Promise<number> {
-  const rows = await db.$queryRaw<{ max: bigint | string | null }[]>`
+export async function highestQuoteNumber(
+  organizationId: string,
+  client: Prisma.TransactionClient | typeof db = db
+): Promise<number> {
+  const rows = await client.$queryRaw<{ max: bigint | string | null }[]>`
     SELECT MAX(substring("quoteNumber" from '([0-9]{1,18})$')::bigint) AS max
     FROM "quotes"
     WHERE "organizationId" = ${organizationId}
@@ -113,8 +125,11 @@ export function nextNumberAfter(highest: number, startNumber: number): number {
 }
 
 /** Loads the settings a caller has not already read. */
-async function numberingSettings(organizationId: string): Promise<Record<string, string>> {
-  const rows = await db.appSetting.findMany({
+async function numberingSettings(
+  organizationId: string,
+  client: Prisma.TransactionClient | typeof db = db
+): Promise<Record<string, string>> {
+  const rows = await client.appSetting.findMany({
     where: {
       organizationId,
       key: { in: ['workshop.invoicePrefix', 'workshop.quotePrefix', 'workshop.invoiceStartNumber'] },
@@ -128,12 +143,13 @@ async function numberingSettings(organizationId: string): Promise<Record<string,
 /** The next invoice number, prefix and all. */
 export async function issueInvoiceNumber(
   organizationId: string,
-  settings?: Record<string, string>
+  settings?: Record<string, string>,
+  client: Prisma.TransactionClient | typeof db = db
 ): Promise<string> {
-  const settingsMap = settings ?? (await numberingSettings(organizationId))
+  const settingsMap = settings ?? (await numberingSettings(organizationId, client))
   const prefix = resolveInvoicePrefix(settingsMap['workshop.invoicePrefix'] ?? '{year}-')
   const startNumber = Number.parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
-  return `${prefix}${nextNumberAfter(await highestInvoiceNumber(organizationId), startNumber)}`
+  return `${prefix}${nextNumberAfter(await highestInvoiceNumber(organizationId, client), startNumber)}`
 }
 
 /**
@@ -145,9 +161,10 @@ export async function issueInvoiceNumber(
  */
 export async function issueQuoteNumber(
   organizationId: string,
-  settings?: Record<string, string>
+  settings?: Record<string, string>,
+  client: Prisma.TransactionClient | typeof db = db
 ): Promise<string> {
-  const settingsMap = settings ?? (await numberingSettings(organizationId))
+  const settingsMap = settings ?? (await numberingSettings(organizationId, client))
   const prefix = resolveInvoicePrefix(settingsMap['workshop.quotePrefix'] ?? 'QT-')
-  return `${prefix}${nextNumberAfter(await highestQuoteNumber(organizationId), 0)}`
+  return `${prefix}${nextNumberAfter(await highestQuoteNumber(organizationId, client), 0)}`
 }

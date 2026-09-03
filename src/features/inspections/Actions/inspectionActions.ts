@@ -708,7 +708,7 @@ export async function createWorkOrderFromInspection(id: string) {
         // workshop.invoiceStartNumber, with its own copy of the prefix
         // substitution. resolveInvoicePrefix now handles {month} for everyone.
         const now = new Date()
-        const invoiceNumber = await issueInvoiceNumber(organizationId, settingsMap)
+        const invoiceNumber = await issueInvoiceNumber(organizationId, settingsMap, tx)
 
         const taxEnabled = settingsMap['workshop.taxEnabled'] !== 'false'
         const laborRate = Number(settingsMap['workshop.defaultLaborRate']) || 0

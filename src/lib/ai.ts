@@ -1,4 +1,5 @@
 import 'server-only'
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { AI_KEYS } from '@/features/ai/Schema/aiSettingsSchema'
 import { localeNames, type Locale } from '@/i18n/config'
@@ -15,8 +16,10 @@ interface AiConfig {
   model: string
 }
 
-export async function getAiConfig(organizationId: string): Promise<AiConfig> {
-  const settings = await db.appSetting.findMany({
+export async function getAiConfig(organizationId: string,
+  client: Prisma.TransactionClient | typeof db = db
+): Promise<AiConfig> {
+  const settings = await client.appSetting.findMany({
     where: {
       organizationId,
       key: {

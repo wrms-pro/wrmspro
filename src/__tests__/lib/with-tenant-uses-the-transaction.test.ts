@@ -135,8 +135,93 @@ function helpersDefaultingToDb(): string[] {
 
 const DEFAULTS_TO_DB = helpersDefaultingToDb()
 
+/** The parameter list starting at the `(` at `open`, and where it ends. */
+function parameterList(source: string, open: number): { text: string; end: number } {
+  let depth = 0
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === '(') depth++
+    else if (source[i] === ')') {
+      depth--
+      if (depth === 0) return { text: source.slice(open + 1, i), end: i }
+    }
+  }
+  return { text: '', end: open }
+}
+
+/**
+ * Does this function take its client as a parameter?
+ *
+ * `armFeatureHints(db: Db, …)` names its parameter `db`, so every `db.` in its
+ * body is the argument it was handed and not the module import at all. Without
+ * this the detector reads the shadowed name and reports a helper that is
+ * already doing the right thing — which it did, on the first run.
+ */
+function takesAClient(params: string): boolean {
+  return /\b(?:db|tx|client|prisma)\s*[:,)]/.test(params) || /TransactionClient/.test(params)
+}
+
+/**
+ * The body of the function whose parameter list opens at `open`.
+ *
+ * Skips the parameter list and any return-type annotation, then matches braces
+ * from the `{` that follows.
+ */
+function functionBody(source: string, open: number): string {
+  const { end } = parameterList(source, open)
+  const brace = source.indexOf('{', end)
+  if (brace === -1) return ''
+  let depth = 0
+  for (let i = brace; i < source.length; i++) {
+    if (source[i] === '{') depth++
+    else if (source[i] === '}') {
+      depth--
+      if (depth === 0) return source.slice(brace, i + 1)
+    }
+  }
+  return ''
+}
+
+/**
+ * Helpers that query on `db` and give the caller no way to say otherwise.
+ *
+ * The check above only sees helpers with a `client = db` parameter — the shape
+ * that *can* be called correctly, and is simply being called wrongly. A helper
+ * with no client parameter at all is worse: inside a withTenant block it runs
+ * outside the transaction and the call site cannot fix it without changing the
+ * helper.
+ *
+ * `issueInvoiceNumber` was exactly this. It read the highest invoice number
+ * with a raw query on `db`, and a converted action called it from inside a
+ * tenant block — code that looks right at the call site while reading the
+ * counter on another connection. Nothing flagged it, because a helper with no
+ * client parameter was invisible to the detector above. It was found by reading
+ * the file, which is not a method.
+ *
+ * Raw queries count. Half of `document-numbers.ts` is `$queryRaw`, and a
+ * detector that only understood model accessors would have missed it twice.
+ */
+function helpersReachingForDb(): string[] {
+  const names: string[] = []
+  for (const { source } of sources(ROOT)) {
+    for (const match of source.matchAll(/export\s+(?:async\s+)?function\s+(\w+)\s*\(/g)) {
+      const name = match[1]
+      if (DEFAULTS_TO_DB.includes(name)) continue
+      const open = match.index + match[0].length - 1
+      if (takesAClient(parameterList(source, open).text)) continue
+      const body = functionBody(source, open)
+      if (!body) continue
+      const raw = /\bdb\s*\.\s*\$(?:queryRaw|executeRaw)/.test(body)
+      if (raw || bareDbOnPoliciedModel(body)) names.push(name)
+    }
+  }
+  return [...new Set(names)]
+}
+
+const REACHES_FOR_DB = helpersReachingForDb()
+
 const offenders: string[] = []
 const indirect: string[] = []
+const clientless: string[] = []
 let blockCount = 0
 
 for (const { rel, source } of sources(ROOT)) {
@@ -152,6 +237,14 @@ for (const { rel, source } of sources(ROOT)) {
       const call = new RegExp(`\\b${helper}\\s*\\(([^)]*)\\)`, 'g')
       for (const [, args] of block.matchAll(call)) {
         if (!/\btx\b/.test(args)) indirect.push(`${rel} — ${helper}(…) without tx`)
+      }
+    }
+
+    for (const helper of REACHES_FOR_DB) {
+      // No client parameter to pass, so any call from inside a tenant block is
+      // a finding. The fix is on the helper, not here.
+      if (new RegExp(`\\b${helper}\\s*\\(`).test(block)) {
+        clientless.push(`${rel} — ${helper}() queries on db and takes no client`)
       }
     }
   }
@@ -182,6 +275,28 @@ describe('withTenant blocks', () => {
         'detector has probably stopped matching rather than the codebase ' +
         'having stopped doing it'
     ).toBeGreaterThan(0)
+  })
+
+  it('found the helpers that reach for db with no client parameter', () => {
+    // Vacuity guard, same reasoning as the one above: an empty list would make
+    // the assertion below pass without looking at anything.
+    expect(
+      REACHES_FOR_DB.length,
+      'no db-reaching helpers found at all; the detector has probably stopped ' +
+        'matching rather than the codebase having stopped writing them'
+    ).toBeGreaterThan(0)
+  })
+
+  it('never call a helper that queries on db and cannot be told otherwise', () => {
+    const unique = [...new Set(clientless)]
+    expect(
+      unique,
+      'These helpers run their queries on the module-level client and offer no\n' +
+        'parameter to override it, so calling them inside a withTenant block\n' +
+        'reads outside the transaction. Give the helper an optional client the\n' +
+        'way document-numbers.ts does, then pass tx:\n\n' +
+        unique.map((f) => `  - ${f}`).join('\n')
+    ).toEqual([])
   })
 
   it('never call a db-defaulting helper without passing the transaction', () => {

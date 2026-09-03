@@ -264,6 +264,54 @@ async function main() {
     `saw ${asSuper[0].n} of 3 -- this is why the application must not connect as one`
   )
 
+  // 9. A constraint violation aborts the rest of its transaction.
+  //
+  // Not an RLS property, but the premise the whole withTenant conversion rests
+  // on. Once every action runs inside a transaction, any action that catches a
+  // unique violation to produce a friendlier message -- clockIn asks "which
+  // job are they already on?" -- must ask in a NEW transaction. Inside the
+  // failed one Postgres refuses every further statement, and the helpful
+  // message is replaced by a raw infrastructure error.
+  //
+  // Asserted here because it cannot be asserted anywhere else: a mocked Prisma
+  // client answers the follow-up query happily, so the unit tests pass either
+  // way and would not notice the difference.
+  await admin.query('BEGIN')
+  try {
+    await admin.query(
+      `INSERT INTO customers (id, name, "userId", "organizationId", "createdAt", "updatedAt")
+       VALUES ('rls-verify-a1', 'Duplicate', $1, $2, NOW(), NOW())`,
+      [userId, ORG_A]
+    )
+  } catch {
+    // Expected: rls-verify-a1 already exists. The point is what happens next.
+  }
+  let followUpCode = ''
+  try {
+    await admin.query('SELECT 1')
+  } catch (error) {
+    followUpCode = (error as { code?: string }).code ?? 'unknown'
+  }
+  await admin.query('ROLLBACK')
+  record(
+    'a constraint violation aborts the rest of its transaction',
+    followUpCode === '25P02',
+    followUpCode === '25P02'
+      ? 'a follow-up query raised 25P02 in_failed_sql_transaction, so a catch block must open a new transaction to ask its question'
+      : `expected SQLSTATE 25P02, saw ${followUpCode || 'no error at all -- the follow-up succeeded'}`
+  )
+
+  // A fresh transaction on the same connection is unaffected, which is what
+  // makes the second withTenant in a catch block work.
+  const { rows: afterRollback } = await admin.query<{ n: string }>(
+    `SELECT count(*)::text AS n FROM customers WHERE id = 'rls-verify-a1'`
+  )
+  record(
+    'a new transaction on the same connection recovers',
+    afterRollback[0].n === '1',
+    `saw ${afterRollback[0].n} row(s); the duplicate rolled back and the original survived`
+  )
+
   // --- teardown ------------------------------------------------------------
   await admin.query(`DELETE FROM customers WHERE id LIKE 'rls-verify-%'`)
   await admin.query(`DELETE FROM organizations WHERE id IN ($1, $2)`, [ORG_A, ORG_B])

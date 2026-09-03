@@ -31,6 +31,8 @@ vi.mock('@/lib/db', () => ({
     technician: { findFirst: vi.fn() },
     serviceRecord: { findFirst: vi.fn() },
     timeEntry: { create: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), update: vi.fn() },
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -47,6 +49,13 @@ const TECH = { id: 'tech-1', name: 'Erik Haugen' }
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // withTenant opens a transaction and tells Postgres which workshop it is for
+  // before running the work. The stand-in hands the callback this same object,
+  // so `tx.timeEntry` and `db.timeEntry` stay one set of spies and every
+  // assertion below reads the calls it read before.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(getCachedSession).mockResolvedValue({
     user: { id: 'user-1', email: 'erik@example.com' },
   } as never)

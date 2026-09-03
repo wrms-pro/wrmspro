@@ -1,11 +1,11 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { db } from '@/lib/db'
 import { AppError } from '@/lib/errors'
 import { assertClosable, summariseLabour, workedMinutes } from '@/lib/labour-time'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { clockInSchema, clockOutSchema } from '../Schema/timeEntrySchema'
 
 /**
@@ -33,7 +33,11 @@ import { clockInSchema, clockOutSchema } from '../Schema/timeEntrySchema'
 const UNIQUE_VIOLATION = 'P2002'
 
 function isUniqueViolation(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && (error as { code?: string }).code === UNIQUE_VIOLATION
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { code?: string }).code === UNIQUE_VIOLATION
+  )
 }
 
 /**
@@ -50,26 +54,32 @@ async function resolveTechnician(
   userId: string,
   explicitId?: string
 ): Promise<{ id: string; name: string }> {
-  if (explicitId) {
-    const named = await db.technician.findFirst({
-      where: { id: explicitId, organizationId },
+  // Declares the tenant itself rather than trusting the caller to have done
+  // it. withTenant is reentrant, so inside a caller's block this joins that
+  // transaction instead of opening a second one -- which makes the helper
+  // correct either way at no cost.
+  return withTenant(organizationId, async (tx) => {
+    if (explicitId) {
+      const named = await tx.technician.findFirst({
+        where: { id: explicitId, organizationId },
+        select: { id: true, name: true },
+      })
+      if (!named) throw new AppError('NOT_FOUND', 'That technician is not in this workshop.')
+      return named
+    }
+
+    const own = await tx.technician.findFirst({
+      where: { userId, organizationId },
       select: { id: true, name: true },
     })
-    if (!named) throw new AppError('NOT_FOUND', 'That technician is not in this workshop.')
-    return named
-  }
-
-  const own = await db.technician.findFirst({
-    where: { userId, organizationId },
-    select: { id: true, name: true },
+    if (!own) {
+      throw new AppError(
+        'VALIDATION_ERROR',
+        'Your account is not linked to a technician, so it has no clock. Pick a technician, or ask an administrator to link your account.'
+      )
+    }
+    return own
   })
-  if (!own) {
-    throw new AppError(
-      'VALIDATION_ERROR',
-      'Your account is not linked to a technician, so it has no clock. Pick a technician, or ask an administrator to link your account.'
-    )
-  }
-  return own
 }
 
 /** Start the clock on a job. */
@@ -78,40 +88,61 @@ export async function clockIn(input: unknown) {
     async ({ organizationId, userId }) => {
       const data = clockInSchema.parse(input)
 
-      const record = await db.serviceRecord.findFirst({
-        where: { id: data.serviceRecordId, organizationId },
-        select: { id: true, status: true, vehicleId: true },
-      })
-      if (!record) throw new AppError('NOT_FOUND', 'That job was not found.')
-      if (record.status === 'completed' || record.status === 'cancelled') {
-        throw new AppError('CONFLICT', `This job is ${record.status}. Reopen it before clocking on.`)
-      }
-
-      const technician = await resolveTechnician(organizationId, userId, data.technicianId)
+      // The technician is resolved inside the transaction but held out here,
+      // because the catch below needs the name after the transaction is gone.
+      // Rollback undoes database work, not local variables.
+      let technician: { id: string; name: string } | undefined
 
       try {
-        const entry = await db.timeEntry.create({
-          data: {
-            serviceRecordId: record.id,
-            technicianId: technician.id,
-            technicianName: technician.name,
-            organizationId,
-            startedAt: new Date(),
-          },
-          select: { id: true, startedAt: true, technicianId: true, technicianName: true },
+        const { entry, vehicleId } = await withTenant(organizationId, async (tx) => {
+          const record = await tx.serviceRecord.findFirst({
+            where: { id: data.serviceRecordId, organizationId },
+            select: { id: true, status: true, vehicleId: true },
+          })
+          if (!record) throw new AppError('NOT_FOUND', 'That job was not found.')
+          if (record.status === 'completed' || record.status === 'cancelled') {
+            throw new AppError(
+              'CONFLICT',
+              `This job is ${record.status}. Reopen it before clocking on.`
+            )
+          }
+
+          technician = await resolveTechnician(organizationId, userId, data.technicianId)
+
+          const created = await tx.timeEntry.create({
+            data: {
+              serviceRecordId: record.id,
+              technicianId: technician.id,
+              technicianName: technician.name,
+              organizationId,
+              startedAt: new Date(),
+            },
+            select: { id: true, startedAt: true, technicianId: true, technicianName: true },
+          })
+          return { entry: created, vehicleId: record.vehicleId }
         })
-        if (record.vehicleId) revalidatePath(`/vehicles/${record.vehicleId}`)
+
+        // After commit. Revalidating from inside would advertise a write that
+        // a later statement could still roll back.
+        if (vehicleId) revalidatePath(`/vehicles/${vehicleId}`)
         revalidatePath('/work-orders')
         return entry
       } catch (error) {
         // The partial unique index, not a race we can retry: this technician
         // already has a clock running, here or on another job. Two tablets or
         // one double-tapped button would otherwise bill the day twice.
-        if (isUniqueViolation(error)) {
-          const open = await db.timeEntry.findFirst({
-            where: { technicianId: technician.id, endedAt: null },
-            select: { serviceRecord: { select: { title: true, invoiceNumber: true } } },
-          })
+        if (isUniqueViolation(error) && technician) {
+          // Deliberately a second transaction. A unique violation aborts the
+          // one it happened in -- Postgres refuses every further statement on
+          // that connection until it ends -- so asking "which job, then?"
+          // inside the catch above would replace this helpful message with a
+          // raw "current transaction is aborted".
+          const open = await withTenant(organizationId, (tx) =>
+            tx.timeEntry.findFirst({
+              where: { technicianId: technician!.id, endedAt: null, organizationId },
+              select: { serviceRecord: { select: { title: true, invoiceNumber: true } } },
+            })
+          )
           const job = open?.serviceRecord?.invoiceNumber || open?.serviceRecord?.title
           throw new AppError(
             'CONFLICT',
@@ -140,43 +171,51 @@ export async function clockIn(input: unknown) {
 /** Stop a running clock, and say why. */
 export async function clockOut(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
-      const data = clockOutSchema.parse(input)
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const data = clockOutSchema.parse(input)
 
-      const entry = await db.timeEntry.findFirst({
-        where: { id: data.timeEntryId, organizationId },
-        select: {
-          id: true,
-          startedAt: true,
-          endedAt: true,
-          billableMinutes: true,
-          technicianName: true,
-          serviceRecord: { select: { id: true, vehicleId: true } },
-        },
-      })
-      if (!entry) throw new AppError('NOT_FOUND', 'That time entry was not found.')
+        const entry = await tx.timeEntry.findFirst({
+          where: { id: data.timeEntryId, organizationId },
+          select: {
+            id: true,
+            startedAt: true,
+            endedAt: true,
+            billableMinutes: true,
+            technicianName: true,
+            serviceRecord: { select: { id: true, vehicleId: true } },
+          },
+        })
+        if (!entry) throw new AppError('NOT_FOUND', 'That time entry was not found.')
 
-      const endedAt = new Date()
-      // Throws on an already-stopped entry, an unknown reason, or an end before
-      // the start. The rules live in lib/labour-time so they can be tested
-      // without a database.
-      assertClosable(entry, endedAt, data.reason)
+        const endedAt = new Date()
+        // Throws on an already-stopped entry, an unknown reason, or an end before
+        // the start. The rules live in lib/labour-time so they can be tested
+        // without a database.
+        assertClosable(entry, endedAt, data.reason)
 
-      const updated = await db.timeEntry.update({
-        where: { id: entry.id },
-        data: {
-          endedAt,
-          endReason: data.reason,
-          billableMinutes: data.billableMinutes ?? null,
-          note: data.note ?? null,
-        },
-        select: { id: true, startedAt: true, endedAt: true, billableMinutes: true, endReason: true },
-      })
+        const updated = await tx.timeEntry.update({
+          where: { id: entry.id },
+          data: {
+            endedAt,
+            endReason: data.reason,
+            billableMinutes: data.billableMinutes ?? null,
+            note: data.note ?? null,
+          },
+          select: {
+            id: true,
+            startedAt: true,
+            endedAt: true,
+            billableMinutes: true,
+            endReason: true,
+          },
+        })
 
-      if (entry.serviceRecord?.vehicleId) revalidatePath(`/vehicles/${entry.serviceRecord.vehicleId}`)
-      revalidatePath('/work-orders')
-      return { ...updated, workedMinutes: workedMinutes(updated, endedAt) }
-    },
+        if (entry.serviceRecord?.vehicleId)
+          revalidatePath(`/vehicles/${entry.serviceRecord.vehicleId}`)
+        revalidatePath('/work-orders')
+        return { ...updated, workedMinutes: workedMinutes(updated, endedAt) }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
@@ -199,26 +238,25 @@ export async function clockOut(input: unknown) {
  */
 export async function getMyOpenTimeEntry() {
   return withAuth(
-    async ({ organizationId, userId }) => {
-      const technician = await db.technician.findFirst({
-        where: { userId, organizationId },
-        select: { id: true },
-      })
-      if (!technician) return null
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
+        const technician = await tx.technician.findFirst({
+          where: { userId, organizationId },
+          select: { id: true },
+        })
+        if (!technician) return null
 
-      return db.timeEntry.findFirst({
-        where: { technicianId: technician.id, endedAt: null, organizationId },
-        select: {
-          id: true,
-          startedAt: true,
-          serviceRecord: { select: { id: true, title: true, invoiceNumber: true } },
-        },
-      })
-    },
+        return tx.timeEntry.findFirst({
+          where: { technicianId: technician.id, endedAt: null, organizationId },
+          select: {
+            id: true,
+            startedAt: true,
+            serviceRecord: { select: { id: true, title: true, invoiceNumber: true } },
+          },
+        })
+      }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.SERVICES },
-      ],
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
 }
@@ -226,35 +264,34 @@ export async function getMyOpenTimeEntry() {
 /** Every entry on one job, with the totals the labour line is derived from. */
 export async function getTimeEntriesForRecord(serviceRecordId: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
-      if (typeof serviceRecordId !== 'string' || !serviceRecordId) {
-        throw new AppError('VALIDATION_ERROR', 'A job id is required.')
-      }
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        if (typeof serviceRecordId !== 'string' || !serviceRecordId) {
+          throw new AppError('VALIDATION_ERROR', 'A job id is required.')
+        }
 
-      const entries = await db.timeEntry.findMany({
-        where: { serviceRecordId, organizationId },
-        orderBy: { startedAt: 'desc' },
-        select: {
-          id: true,
-          startedAt: true,
-          endedAt: true,
-          endReason: true,
-          billableMinutes: true,
-          note: true,
-          technicianId: true,
-          technicianName: true,
-        },
-      })
+        const entries = await tx.timeEntry.findMany({
+          where: { serviceRecordId, organizationId },
+          orderBy: { startedAt: 'desc' },
+          select: {
+            id: true,
+            startedAt: true,
+            endedAt: true,
+            endReason: true,
+            billableMinutes: true,
+            note: true,
+            technicianId: true,
+            technicianName: true,
+          },
+        })
 
-      // One `now` for the whole summary. Reading the clock per row would let a
-      // running entry disagree with the total it is part of.
-      const now = new Date()
-      return { entries, summary: summariseLabour(entries, now) }
-    },
+        // One `now` for the whole summary. Reading the clock per row would let a
+        // running entry disagree with the total it is part of.
+        const now = new Date()
+        return { entries, summary: summariseLabour(entries, now) }
+      }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.SERVICES },
-      ],
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
 }

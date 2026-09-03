@@ -25,19 +25,29 @@ import { withoutComments } from '../helpers/strip-comments'
 /**
  * Each entry: the action file, the foreign key it writes from input, and the
  * model a scoped lookup must name before the write.
+ *
+ * The client prefix is deliberately absent: `customer.findFirst` matches
+ * whether the file writes `db.` or `tx.`. What matters is that the lookup
+ * happens and is scoped, not which client issues it -- and a file being
+ * converted to `withTenant` swaps one for the other, which an earlier version
+ * of this gate reported as a missing ownership check.
  */
 const GUARDED = [
-  ['features/vehicles/Actions/vehicleActions.ts', 'customerId', 'db.customer.findFirst'],
-  ['features/team/Actions/teamActions.ts', 'roleId', 'db.role.findFirst'],
-  ['features/team/Actions/assignRole.ts', 'roleId', 'db.role.findFirst'],
-  ['features/team/Actions/sendInvitation.ts', 'roleId', 'db.role.findFirst'],
-  ['features/workboard/Actions/technicianActions.ts', 'userId', 'db.organizationMember.findFirst'],
+  ['features/vehicles/Actions/vehicleActions.ts', 'customerId', 'customer.findFirst'],
+  ['features/team/Actions/teamActions.ts', 'roleId', 'role.findFirst'],
+  ['features/team/Actions/assignRole.ts', 'roleId', 'role.findFirst'],
+  ['features/team/Actions/sendInvitation.ts', 'roleId', 'role.findFirst'],
+  ['features/workboard/Actions/technicianActions.ts', 'userId', 'organizationMember.findFirst'],
   [
     'features/scheduled-messages/Actions/scheduledMessageActions.ts',
     'customerId',
-    'db.customer.findFirst',
+    'customer.findFirst',
   ],
-  ['features/vehicles/Actions/findingActions.ts', 'resolvedServiceRecordId', 'db.serviceRecord.findFirst'],
+  [
+    'features/vehicles/Actions/findingActions.ts',
+    'resolvedServiceRecordId',
+    'serviceRecord.findFirst',
+  ],
 ] as const
 
 const read = (file: string) =>

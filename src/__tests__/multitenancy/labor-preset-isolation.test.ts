@@ -20,11 +20,17 @@ vi.mock('@/lib/db', () => ({
       findFirst: vi.fn(),
       findMany: vi.fn(),
       count: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
       deleteMany: vi.fn(),
     },
     laborPresetItem: {
       deleteMany: vi.fn(),
     },
+    laborPresetPart: {
+      deleteMany: vi.fn(),
+    },
+    $executeRaw: vi.fn(),
     $transaction: vi.fn(),
   },
 }))
@@ -57,6 +63,14 @@ function setupOrgAOwner() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // withTenant opens a transaction and declares the organisation to Postgres
+  // before the work. The stand-in hands the callback this same object, so
+  // `tx.laborPreset` and `db.laborPreset` remain one set of spies -- which
+  // matters here, because every assertion in this file is about which
+  // organisation a query is scoped to, and that is unchanged.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
 })
 
 describe('getLaborPreset — cross-org isolation', () => {
@@ -115,11 +129,9 @@ describe('updateLaborPreset — cross-org isolation', () => {
   it('update includes organizationId check via findFirst ownership lookup', async () => {
     setupOrgAOwner()
     vi.mocked(db.laborPreset.findFirst).mockResolvedValue({ id: 'preset-a' } as any)
-    const mockTx = {
-      laborPresetItem: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
-      laborPreset: { update: vi.fn().mockResolvedValue({ id: 'preset-a', items: [] }) },
-    }
-    vi.mocked(db.$transaction).mockImplementation(async (fn: any) => fn(mockTx))
+    vi.mocked(db.laborPresetItem.deleteMany).mockResolvedValue({ count: 0 } as never)
+    vi.mocked(db.laborPresetPart.deleteMany).mockResolvedValue({ count: 0 } as never)
+    vi.mocked(db.laborPreset.update).mockResolvedValue({ id: 'preset-a', items: [] } as never)
 
     await updateLaborPreset({
       id: 'preset-a',
@@ -137,18 +149,13 @@ describe('updateLaborPreset — cross-org isolation', () => {
   it("successfully updates the caller's own preset", async () => {
     setupOrgAOwner()
     vi.mocked(db.laborPreset.findFirst).mockResolvedValue({ id: 'preset-a' } as any)
-    const mockTx = {
-      laborPresetItem: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
-      laborPresetPart: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
-      laborPreset: {
-        update: vi.fn().mockResolvedValue({
-          id: 'preset-a',
-          name: 'Updated Labor',
-          items: [{ description: 'Oil change', hours: 1, rate: 75 }],
-        }),
-      },
-    }
-    vi.mocked(db.$transaction).mockImplementation(async (fn: any) => fn(mockTx))
+    vi.mocked(db.laborPresetItem.deleteMany).mockResolvedValue({ count: 1 } as never)
+    vi.mocked(db.laborPresetPart.deleteMany).mockResolvedValue({ count: 0 } as never)
+    vi.mocked(db.laborPreset.update).mockResolvedValue({
+      id: 'preset-a',
+      name: 'Updated Labor',
+      items: [{ description: 'Oil change', hours: 1, rate: 75 }],
+    } as never)
 
     const result = await updateLaborPreset({
       id: 'preset-a',

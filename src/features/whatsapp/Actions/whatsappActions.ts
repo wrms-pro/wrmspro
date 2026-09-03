@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { getFeatures, requireFeature } from '@/lib/features'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { demoGuard } from '@/lib/demo'
@@ -25,38 +25,39 @@ import {
  */
 export async function getWhatsappWindowState(customerId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const customer = await db.customer.findFirst({
-        where: { id: customerId, organizationId },
-        select: { phone: true },
-      })
-      if (!customer?.phone) {
-        return {
-          configured: false,
-          open: false,
-          hasTemplate: false,
-          hasMediaTemplate: false,
-          lastInboundAt: null,
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const customer = await tx.customer.findFirst({
+          where: { id: customerId, organizationId },
+          select: { phone: true },
+        })
+        if (!customer?.phone) {
+          return {
+            configured: false,
+            open: false,
+            hasTemplate: false,
+            hasMediaTemplate: false,
+            lastInboundAt: null,
+          }
         }
-      }
 
-      const [config, open, last] = await Promise.all([
-        getWhatsappConfig(organizationId),
-        isWithinServiceWindow(organizationId, customer.phone),
-        lastInboundAt(organizationId, customer.phone),
-      ])
+        const [config, open, last] = await Promise.all([
+          getWhatsappConfig(organizationId),
+          isWithinServiceWindow(organizationId, customer.phone),
+          lastInboundAt(organizationId, customer.phone),
+        ])
 
-      // Whether a template exists decides what the compose box may promise: a
-      // closed window with no template means nothing can be sent at all, and
-      // saying so before someone types is the whole point of asking.
-      return {
-        configured: config !== null,
-        open,
-        hasTemplate: config?.template != null,
-        hasMediaTemplate: config?.mediaTemplate != null,
-        lastInboundAt: last,
-      }
-    },
+        // Whether a template exists decides what the compose box may promise: a
+        // closed window with no template means nothing can be sent at all, and
+        // saying so before someone types is the whole point of asking.
+        return {
+          configured: config !== null,
+          open,
+          hasTemplate: config?.template != null,
+          hasMediaTemplate: config?.mediaTemplate != null,
+          lastInboundAt: last,
+        }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
@@ -73,11 +74,12 @@ export async function getWhatsappWindowState(customerId: string) {
  */
 export async function isWhatsappReady() {
   return withAuth(
-    async ({ organizationId }) => {
-      const features = await getFeatures(organizationId)
-      if (!features.whatsapp) return false
-      return isWhatsappConfigured(organizationId)
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const features = await getFeatures(organizationId)
+        if (!features.whatsapp) return false
+        return isWhatsappConfigured(organizationId)
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
@@ -95,13 +97,14 @@ export async function isWhatsappReady() {
  */
 export async function getWhatsappTemplateState() {
   return withAuth(
-    async ({ organizationId }) => {
-      const config = await getWhatsappConfig(organizationId)
-      return {
-        hasTextTemplate: config?.template != null,
-        hasMediaTemplate: config?.mediaTemplate != null,
-      }
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const config = await getWhatsappConfig(organizationId)
+        return {
+          hasTextTemplate: config?.template != null,
+          hasMediaTemplate: config?.mediaTemplate != null,
+        }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
@@ -123,48 +126,49 @@ export interface SendWhatsappToCustomerInput {
 
 export async function sendWhatsappToCustomer(input: SendWhatsappToCustomerInput) {
   return withAuth(
-    async ({ organizationId }) => {
-      demoGuard()
-      await requireFeature(organizationId, 'whatsapp')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        demoGuard()
+        await requireFeature(organizationId, 'whatsapp')
 
-      if (!input.body && !input.mediaUrl) {
-        throw new Error('Write a message or attach a photo.')
-      }
-
-      const customer = await db.customer.findFirst({
-        where: { id: input.customerId, organizationId },
-        select: { id: true, name: true, phone: true },
-      })
-      if (!customer) throw new Error('Customer not found')
-      if (!customer.phone) {
-        throw new Error(`${customer.name} has no phone number to reach on WhatsApp.`)
-      }
-
-      try {
-        const result = await sendOrgWhatsapp(organizationId, {
-          to: customer.phone,
-          body: input.body,
-          mediaUrl: input.mediaUrl,
-          mediaType: input.mediaType,
-          mediaFilename: input.mediaFilename,
-          customerId: customer.id,
-          relatedEntityType: input.relatedEntityType,
-          relatedEntityId: input.relatedEntityId,
-        })
-
-        return {
-          id: result.messageId,
-          usedTemplate: result.usedTemplate,
-          customerName: customer.name,
+        if (!input.body && !input.mediaUrl) {
+          throw new Error('Write a message or attach a photo.')
         }
-      } catch (error) {
-        // The window rule is a WhatsApp policy, not a fault of the workshop,
-        // so it keeps its own wording rather than becoming a send failure.
-        if (error instanceof WhatsappWindowClosedError) throw error
-        const message = error instanceof Error ? error.message : 'Unknown error'
-        throw new Error(`Could not send WhatsApp message: ${message}`)
-      }
-    },
+
+        const customer = await tx.customer.findFirst({
+          where: { id: input.customerId, organizationId },
+          select: { id: true, name: true, phone: true },
+        })
+        if (!customer) throw new Error('Customer not found')
+        if (!customer.phone) {
+          throw new Error(`${customer.name} has no phone number to reach on WhatsApp.`)
+        }
+
+        try {
+          const result = await sendOrgWhatsapp(organizationId, {
+            to: customer.phone,
+            body: input.body,
+            mediaUrl: input.mediaUrl,
+            mediaType: input.mediaType,
+            mediaFilename: input.mediaFilename,
+            customerId: customer.id,
+            relatedEntityType: input.relatedEntityType,
+            relatedEntityId: input.relatedEntityId,
+          })
+
+          return {
+            id: result.messageId,
+            usedTemplate: result.usedTemplate,
+            customerName: customer.name,
+          }
+        } catch (error) {
+          // The window rule is a WhatsApp policy, not a fault of the workshop,
+          // so it keeps its own wording rather than becoming a send failure.
+          if (error instanceof WhatsappWindowClosedError) throw error
+          const message = error instanceof Error ? error.message : 'Unknown error'
+          throw new Error(`Could not send WhatsApp message: ${message}`)
+        }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.CUSTOMERS },
@@ -189,27 +193,28 @@ export async function sendWhatsappToCustomer(input: SendWhatsappToCustomerInput)
  */
 export async function searchWhatsappRecipients(search?: string, limit = 30) {
   return withAuth(
-    async ({ organizationId }) => {
-      const term = search?.trim()
-      return db.customer.findMany({
-        where: {
-          organizationId,
-          phone: { not: null },
-          ...(term
-            ? {
-                OR: [
-                  { name: { contains: term, mode: 'insensitive' as const } },
-                  { phone: { contains: term, mode: 'insensitive' as const } },
-                  { company: { contains: term, mode: 'insensitive' as const } },
-                ],
-              }
-            : {}),
-        },
-        select: { id: true, name: true, company: true, phone: true },
-        orderBy: { name: 'asc' },
-        take: limit,
-      })
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const term = search?.trim()
+        return tx.customer.findMany({
+          where: {
+            organizationId,
+            phone: { not: null },
+            ...(term
+              ? {
+                  OR: [
+                    { name: { contains: term, mode: 'insensitive' as const } },
+                    { phone: { contains: term, mode: 'insensitive' as const } },
+                    { company: { contains: term, mode: 'insensitive' as const } },
+                  ],
+                }
+              : {}),
+          },
+          select: { id: true, name: true, company: true, phone: true },
+          orderBy: { name: 'asc' },
+          take: limit,
+        })
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
@@ -220,25 +225,26 @@ export async function searchWhatsappRecipients(search?: string, limit = 30) {
 
 export async function getWhatsappConversation(customerId: string, limit = 100) {
   return withAuth(
-    async ({ organizationId }) => {
-      return db.whatsappMessage.findMany({
-        where: { organizationId, customerId },
-        orderBy: { createdAt: 'asc' },
-        take: limit,
-        select: {
-          id: true,
-          direction: true,
-          body: true,
-          mediaType: true,
-          mediaFilename: true,
-          mediaUrl: true,
-          templateName: true,
-          status: true,
-          errorMessage: true,
-          createdAt: true,
-        },
-      })
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        return tx.whatsappMessage.findMany({
+          where: { organizationId, customerId },
+          orderBy: { createdAt: 'asc' },
+          take: limit,
+          select: {
+            id: true,
+            direction: true,
+            body: true,
+            mediaType: true,
+            mediaFilename: true,
+            mediaUrl: true,
+            templateName: true,
+            status: true,
+            errorMessage: true,
+            createdAt: true,
+          },
+        })
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
@@ -257,29 +263,30 @@ export async function getWhatsappConversation(customerId: string, limit = 100) {
  */
 export async function getWhatsappConversationByPhone(phone: string, limit = 100) {
   return withAuth(
-    async ({ organizationId }) => {
-      return db.whatsappMessage.findMany({
-        where: {
-          organizationId,
-          customerId: null,
-          OR: [{ fromNumber: phone }, { toNumber: phone }],
-        },
-        orderBy: { createdAt: 'asc' },
-        take: limit,
-        select: {
-          id: true,
-          direction: true,
-          body: true,
-          mediaType: true,
-          mediaFilename: true,
-          mediaUrl: true,
-          templateName: true,
-          status: true,
-          errorMessage: true,
-          createdAt: true,
-        },
-      })
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        return tx.whatsappMessage.findMany({
+          where: {
+            organizationId,
+            customerId: null,
+            OR: [{ fromNumber: phone }, { toNumber: phone }],
+          },
+          orderBy: { createdAt: 'asc' },
+          take: limit,
+          select: {
+            id: true,
+            direction: true,
+            body: true,
+            mediaType: true,
+            mediaFilename: true,
+            mediaUrl: true,
+            templateName: true,
+            status: true,
+            errorMessage: true,
+            createdAt: true,
+          },
+        })
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
@@ -296,58 +303,59 @@ export async function getWhatsappConversationByPhone(phone: string, limit = 100)
  */
 export async function getRecentWhatsappThreads(limit = 30) {
   return withAuth(
-    async ({ organizationId }) => {
-      const messages = await db.whatsappMessage.findMany({
-        where: { organizationId },
-        orderBy: { createdAt: 'desc' },
-        take: 500,
-        select: {
-          id: true,
-          direction: true,
-          body: true,
-          mediaType: true,
-          status: true,
-          createdAt: true,
-          fromNumber: true,
-          toNumber: true,
-          customerId: true,
-          customer: { select: { id: true, name: true } },
-        },
-      })
-
-      const threads = new Map<
-        string,
-        {
-          key: string
-          customerId: string | null
-          name: string
-          phone: string
-          lastMessage: string
-          lastDirection: string
-          lastAt: Date
-          unread: boolean
-        }
-      >()
-
-      for (const message of messages) {
-        const phone = message.direction === 'inbound' ? message.fromNumber : message.toNumber
-        const key = message.customerId ?? phone
-        if (threads.has(key)) continue
-
-        threads.set(key, {
-          key,
-          customerId: message.customerId,
-          name: message.customer?.name ?? phone,
-          phone,
-          lastMessage: message.body ?? (message.mediaType ? `[${message.mediaType}]` : ''),
-          lastDirection: message.direction,
-          lastAt: message.createdAt,
-          unread: message.direction === 'inbound',
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const messages = await tx.whatsappMessage.findMany({
+          where: { organizationId },
+          orderBy: { createdAt: 'desc' },
+          take: 500,
+          select: {
+            id: true,
+            direction: true,
+            body: true,
+            mediaType: true,
+            status: true,
+            createdAt: true,
+            fromNumber: true,
+            toNumber: true,
+            customerId: true,
+            customer: { select: { id: true, name: true } },
+          },
         })
-      }
 
-      return Array.from(threads.values()).slice(0, limit)
-    },
+        const threads = new Map<
+          string,
+          {
+            key: string
+            customerId: string | null
+            name: string
+            phone: string
+            lastMessage: string
+            lastDirection: string
+            lastAt: Date
+            unread: boolean
+          }
+        >()
+
+        for (const message of messages) {
+          const phone = message.direction === 'inbound' ? message.fromNumber : message.toNumber
+          const key = message.customerId ?? phone
+          if (threads.has(key)) continue
+
+          threads.set(key, {
+            key,
+            customerId: message.customerId,
+            name: message.customer?.name ?? phone,
+            phone,
+            lastMessage: message.body ?? (message.mediaType ? `[${message.mediaType}]` : ''),
+            lastDirection: message.direction,
+            lastAt: message.createdAt,
+            unread: message.direction === 'inbound',
+          })
+        }
+
+        return Array.from(threads.values()).slice(0, limit)
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.CUSTOMERS },
@@ -359,13 +367,14 @@ export async function getRecentWhatsappThreads(limit = 30) {
 /** Clears our copy of a whole conversation; the customer keeps theirs. */
 export async function deleteWhatsappConversation(customerId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      demoGuard()
-      const { count } = await db.whatsappMessage.deleteMany({
-        where: { organizationId, customerId },
-      })
-      return { deleted: count }
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        demoGuard()
+        const { count } = await tx.whatsappMessage.deleteMany({
+          where: { organizationId, customerId },
+        })
+        return { deleted: count }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.CUSTOMERS },
@@ -382,17 +391,18 @@ export async function deleteWhatsappConversation(customerId: string) {
  */
 export async function deleteWhatsappConversationByPhone(phone: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      demoGuard()
-      const { count } = await db.whatsappMessage.deleteMany({
-        where: {
-          organizationId,
-          customerId: null,
-          OR: [{ fromNumber: phone }, { toNumber: phone }],
-        },
-      })
-      return { deleted: count }
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        demoGuard()
+        const { count } = await tx.whatsappMessage.deleteMany({
+          where: {
+            organizationId,
+            customerId: null,
+            OR: [{ fromNumber: phone }, { toNumber: phone }],
+          },
+        })
+        return { deleted: count }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.CUSTOMERS },
@@ -403,19 +413,20 @@ export async function deleteWhatsappConversationByPhone(phone: string) {
 
 export async function deleteWhatsappMessage(messageId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      demoGuard()
-      const message = await db.whatsappMessage.findFirst({
-        where: { id: messageId, organizationId },
-        select: { id: true },
-      })
-      if (!message) throw new Error('Message not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        demoGuard()
+        const message = await tx.whatsappMessage.findFirst({
+          where: { id: messageId, organizationId },
+          select: { id: true },
+        })
+        if (!message) throw new Error('Message not found')
 
-      // Deleting here only clears our copy: WhatsApp itself keeps what was
-      // already delivered to the customer's phone.
-      await db.whatsappMessage.delete({ where: { id: message.id } })
-      return { deleted: true }
-    },
+        // Deleting here only clears our copy: WhatsApp itself keeps what was
+        // already delivered to the customer's phone.
+        await tx.whatsappMessage.delete({ where: { id: message.id } })
+        return { deleted: true }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.CUSTOMERS },

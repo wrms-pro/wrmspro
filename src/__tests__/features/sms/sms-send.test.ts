@@ -24,6 +24,12 @@ vi.mock('@/lib/features', () => ({
 
 vi.mock('@/lib/db', () => ({
   db: {
+    // withTenant declares the organisation to Postgres before the work, so
+    // the stand-in needs both halves: the statement, and a transaction that
+    // hands the callback a client. It hands back this same object, so
+    // `tx.x` and `db.x` stay one set of spies.
+    $executeRaw: vi.fn().mockResolvedValue(1),
+    $transaction: vi.fn(),
     user: { findUnique: vi.fn() },
     customer: { findFirst: vi.fn() },
     smsMessage: {
@@ -155,6 +161,9 @@ function mockTelnyxFailure() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
 })
 
 // ═════════════════════════════════════════════════════════════════════════════

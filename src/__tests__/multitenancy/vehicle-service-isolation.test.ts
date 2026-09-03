@@ -40,6 +40,7 @@ vi.mock('@/lib/db', () => ({
     },
     servicePart: { findMany: vi.fn() },
     inventoryPart: { updateMany: vi.fn() },
+    $executeRaw: vi.fn().mockResolvedValue(1),
     $transaction: vi.fn(),
   },
 }))

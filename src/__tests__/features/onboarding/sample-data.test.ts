@@ -30,6 +30,7 @@ vi.mock('@/lib/db', () => ({
     serviceRecord: { count: vi.fn(), deleteMany: vi.fn() },
     quote: { deleteMany: vi.fn() },
     inspection: { deleteMany: vi.fn() },
+    $executeRaw: vi.fn().mockResolvedValue(1),
     $transaction: vi.fn(),
   },
 }))
@@ -74,6 +75,13 @@ function setupAuth() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // withTenant opens a transaction around every action and declares the
+  // organisation to Postgres before the work. The stand-in hands back this same
+  // object, so `tx.customer` and `db.customer` stay one set of spies and the
+  // assertions below still read the calls they always did.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   setupAuth()
 })
 
@@ -101,7 +109,6 @@ describe('removeSampleData', () => {
       id: 'setting-1',
       value: JSON.stringify(SAMPLE_IDS),
     } as never)
-    vi.mocked(db.$transaction).mockResolvedValue([] as never)
 
     const result = await removeSampleData()
     expect(result.success).toBe(true)
@@ -125,8 +132,11 @@ describe('removeSampleData', () => {
     expect(db.appSetting.delete).toHaveBeenCalledWith({
       where: { id: 'setting-1' },
     })
-    // Everything runs inside one transaction.
+    // Everything runs inside one transaction, and that transaction told
+    // Postgres which workshop it belongs to -- so the row-level policies apply
+    // to these deletes even though the where clauses also name the org.
     expect(db.$transaction).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(db.$executeRaw).mock.calls[0]).toContain(ORG)
   })
 
   it('is a no-op when nothing was recorded', async () => {
@@ -135,7 +145,11 @@ describe('removeSampleData', () => {
     const result = await removeSampleData()
     expect(result.success).toBe(true)
     expect(result.data).toEqual({ removed: false })
-    expect(db.$transaction).not.toHaveBeenCalled()
+    // The transaction opens before the marker is read, so its absence no longer
+    // signals a no-op. What signals one is that nothing was deleted.
+    expect(db.serviceRecord.deleteMany).not.toHaveBeenCalled()
+    expect(db.customer.deleteMany).not.toHaveBeenCalled()
+    expect(db.appSetting.delete).not.toHaveBeenCalled()
   })
 })
 

@@ -3,6 +3,7 @@
 import { toSafeDate } from '@/lib/invoice-utils'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { createReminderSchema, updateReminderSchema } from '../Schema/reminderSchema'
 import { revalidatePath } from 'next/cache'
@@ -15,27 +16,28 @@ function revalidateReminderPaths(vehicleId: string | null) {
 
 export async function getAllReminders() {
   return withAuth(
-    async ({ organizationId }) => {
-      return db.reminder.findMany({
-        where: { organizationId },
-        include: {
-          vehicle: {
-            select: {
-              id: true,
-              make: true,
-              model: true,
-              year: true,
-              licensePlate: true,
-              mileage: true,
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        return tx.reminder.findMany({
+          where: { organizationId },
+          include: {
+            vehicle: {
+              select: {
+                id: true,
+                make: true,
+                model: true,
+                year: true,
+                licensePlate: true,
+                mileage: true,
+              },
+            },
+            customer: {
+              select: { id: true, name: true },
             },
           },
-          customer: {
-            select: { id: true, name: true },
-          },
-        },
-        orderBy: [{ isCompleted: 'asc' }, { dueDate: 'asc' }],
-      })
-    },
+          orderBy: [{ isCompleted: 'asc' }, { dueDate: 'asc' }],
+        })
+      }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
@@ -44,40 +46,41 @@ export async function getAllReminders() {
 
 export async function createReminder(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
-      const data = createReminderSchema.parse(input)
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const data = createReminderSchema.parse(input)
 
-      // A reminder relates to a vehicle, a customer, or just the workshop.
-      // Whatever it relates to must belong to this organization.
-      let customerId = data.customerId ?? null
-      if (data.vehicleId) {
-        const vehicle = await db.vehicle.findFirst({
-          where: { id: data.vehicleId, organizationId },
-          select: { id: true, customerId: true },
-        })
-        if (!vehicle) throw new Error('Vehicle not found')
-        // The vehicle wins: keep its customer link consistent with the vehicle
-        customerId = vehicle.customerId
-      } else if (customerId) {
-        const customer = await db.customer.findFirst({
-          where: { id: customerId, organizationId },
-          select: { id: true },
-        })
-        if (!customer) throw new Error('Customer not found')
-      }
+        // A reminder relates to a vehicle, a customer, or just the workshop.
+        // Whatever it relates to must belong to this organization.
+        let customerId = data.customerId ?? null
+        if (data.vehicleId) {
+          const vehicle = await tx.vehicle.findFirst({
+            where: { id: data.vehicleId, organizationId },
+            select: { id: true, customerId: true },
+          })
+          if (!vehicle) throw new Error('Vehicle not found')
+          // The vehicle wins: keep its customer link consistent with the vehicle
+          customerId = vehicle.customerId
+        } else if (customerId) {
+          const customer = await tx.customer.findFirst({
+            where: { id: customerId, organizationId },
+            select: { id: true },
+          })
+          if (!customer) throw new Error('Customer not found')
+        }
 
-      const reminder = await db.reminder.create({
-        data: {
-          ...data,
-          organizationId,
-          vehicleId: data.vehicleId ?? null,
-          customerId,
-          dueDate: toSafeDate(data.dueDate) ?? null,
-        },
-      })
-      revalidateReminderPaths(data.vehicleId ?? null)
-      return reminder
-    },
+        const reminder = await tx.reminder.create({
+          data: {
+            ...data,
+            organizationId,
+            vehicleId: data.vehicleId ?? null,
+            customerId,
+            dueDate: toSafeDate(data.dueDate) ?? null,
+          },
+        })
+        revalidateReminderPaths(data.vehicleId ?? null)
+        return reminder
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.VEHICLES },
@@ -95,50 +98,52 @@ export async function createReminder(input: unknown) {
 
 export async function updateReminder(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
-      const { id, ...data } = updateReminderSchema.parse(input)
-      const reminder = await db.reminder.findFirst({
-        where: { id, organizationId },
-      })
-      if (!reminder) throw new Error('Reminder not found')
-
-      // Ownership checks when the target changes
-      let customerId = data.customerId
-      if (data.vehicleId) {
-        const vehicle = await db.vehicle.findFirst({
-          where: { id: data.vehicleId, organizationId },
-          select: { id: true, customerId: true },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const { id, ...data } = updateReminderSchema.parse(input)
+        const reminder = await tx.reminder.findFirst({
+          where: { id, organizationId },
         })
-        if (!vehicle) throw new Error('Vehicle not found')
-        customerId = vehicle.customerId
-      } else if (data.customerId) {
-        const customer = await db.customer.findFirst({
-          where: { id: data.customerId, organizationId },
-          select: { id: true },
-        })
-        if (!customer) throw new Error('Customer not found')
-      }
+        if (!reminder) throw new Error('Reminder not found')
 
-      const newDueDate = data.dueDate !== undefined ? (toSafeDate(data.dueDate) ?? null) : undefined
-      const updated = await db.reminder.update({
-        where: { id },
-        data: {
-          ...data,
-          vehicleId: data.vehicleId !== undefined ? (data.vehicleId ?? null) : undefined,
-          customerId: customerId !== undefined ? (customerId ?? null) : undefined,
-          description: data.description !== undefined ? data.description || null : undefined,
-          dueDate: newDueDate,
-          dueMileage: data.dueMileage !== undefined ? (data.dueMileage ?? null) : undefined,
-          // A rescheduled reminder should notify again when the new date comes due
-          notifiedAt:
-            newDueDate !== undefined && newDueDate?.getTime() !== reminder.dueDate?.getTime()
-              ? null
-              : undefined,
-        },
-      })
-      revalidateReminderPaths(reminder.vehicleId)
-      return updated
-    },
+        // Ownership checks when the target changes
+        let customerId = data.customerId
+        if (data.vehicleId) {
+          const vehicle = await tx.vehicle.findFirst({
+            where: { id: data.vehicleId, organizationId },
+            select: { id: true, customerId: true },
+          })
+          if (!vehicle) throw new Error('Vehicle not found')
+          customerId = vehicle.customerId
+        } else if (data.customerId) {
+          const customer = await tx.customer.findFirst({
+            where: { id: data.customerId, organizationId },
+            select: { id: true },
+          })
+          if (!customer) throw new Error('Customer not found')
+        }
+
+        const newDueDate =
+          data.dueDate !== undefined ? (toSafeDate(data.dueDate) ?? null) : undefined
+        const updated = await tx.reminder.update({
+          where: { id },
+          data: {
+            ...data,
+            vehicleId: data.vehicleId !== undefined ? (data.vehicleId ?? null) : undefined,
+            customerId: customerId !== undefined ? (customerId ?? null) : undefined,
+            description: data.description !== undefined ? data.description || null : undefined,
+            dueDate: newDueDate,
+            dueMileage: data.dueMileage !== undefined ? (data.dueMileage ?? null) : undefined,
+            // A rescheduled reminder should notify again when the new date comes due
+            notifiedAt:
+              newDueDate !== undefined && newDueDate?.getTime() !== reminder.dueDate?.getTime()
+                ? null
+                : undefined,
+          },
+        })
+        revalidateReminderPaths(reminder.vehicleId)
+        return updated
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.VEHICLES },
@@ -149,18 +154,19 @@ export async function updateReminder(input: unknown) {
 
 export async function toggleReminder(reminderId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const reminder = await db.reminder.findFirst({
-        where: { id: reminderId, organizationId },
-      })
-      if (!reminder) throw new Error('Reminder not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const reminder = await tx.reminder.findFirst({
+          where: { id: reminderId, organizationId },
+        })
+        if (!reminder) throw new Error('Reminder not found')
 
-      await db.reminder.update({
-        where: { id: reminderId },
-        data: { isCompleted: !reminder.isCompleted },
-      })
-      revalidateReminderPaths(reminder.vehicleId)
-    },
+        await tx.reminder.update({
+          where: { id: reminderId },
+          data: { isCompleted: !reminder.isCompleted },
+        })
+        revalidateReminderPaths(reminder.vehicleId)
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.VEHICLES },
@@ -171,16 +177,17 @@ export async function toggleReminder(reminderId: string) {
 
 export async function deleteReminder(reminderId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const reminder = await db.reminder.findFirst({
-        where: { id: reminderId, organizationId },
-      })
-      if (!reminder) throw new Error('Reminder not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const reminder = await tx.reminder.findFirst({
+          where: { id: reminderId, organizationId },
+        })
+        if (!reminder) throw new Error('Reminder not found')
 
-      await db.reminder.delete({ where: { id: reminderId } })
-      revalidateReminderPaths(reminder.vehicleId)
-      return { reminderId }
-    },
+        await tx.reminder.delete({ where: { id: reminderId } })
+        revalidateReminderPaths(reminder.vehicleId)
+        return { reminderId }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.VEHICLES },

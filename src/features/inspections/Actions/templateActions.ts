@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { createTemplateSchema, updateTemplateSchema } from "../Schema/templateSchema";
 import { revalidatePath } from "next/cache";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
@@ -83,7 +84,7 @@ export async function createTemplate(input: unknown) {
   return withAuth(async ({ organizationId }) => {
     const data = createTemplateSchema.parse(input);
 
-    const template = await db.$transaction(async (tx) => {
+    const template = await withTenant(organizationId, async (tx) => {
       // If setting as default, unset other defaults
       if (data.isDefault) {
         await tx.inspectionTemplate.updateMany({
@@ -134,7 +135,7 @@ export async function updateTemplate(input: unknown) {
     });
     if (!existing) throw new Error("Template not found");
 
-    const template = await db.$transaction(async (tx) => {
+    const template = await withTenant(organizationId, async (tx) => {
       // If setting as default, unset other defaults
       if (data.isDefault) {
         await tx.inspectionTemplate.updateMany({
@@ -195,7 +196,9 @@ export async function deleteTemplate(id: string) {
       );
     }
 
-    await db.inspectionTemplate.delete({ where: { id } });
+    await withTenant(organizationId, async (tx) => {
+      await tx.inspectionTemplate.delete({ where: { id } });
+    });
 
     revalidatePath("/settings/templates");
     return { templateId: id, templateName: template.name };
@@ -225,9 +228,11 @@ export async function createTemplateFromPreset(presetId: string) {
 
     const isFirst = (await db.inspectionTemplate.count({ where: { organizationId } })) === 0;
 
-    const template = await db.inspectionTemplate.create({
-      data: presetToTemplateCreate(preset, organizationId, isFirst),
-      include: { sections: { include: { items: true } } },
+    const template = await withTenant(organizationId, async (tx) => {
+      return tx.inspectionTemplate.create({
+        data: presetToTemplateCreate(preset, organizationId, isFirst),
+        include: { sections: { include: { items: true } } },
+      });
     });
 
     revalidatePath("/settings/templates");
@@ -261,42 +266,44 @@ export async function duplicateTemplate(id: string) {
     });
     if (!source) throw new Error("Template not found");
 
-    const template = await db.inspectionTemplate.create({
-      data: {
-        name: `${source.name} (copy)`,
-        description: source.description,
-        isDefault: false,
-        country: source.country,
-        standard: source.standard,
-        severityScale: source.severityScale,
-        organizationId,
-        sections: {
-          create: source.sections.map((section, sIdx) => ({
-            name: section.name,
-            description: section.description,
-            code: section.code,
-            sortOrder: sIdx,
-            items: {
-              create: section.items.map((item, iIdx) => ({
-                name: item.name,
-                description: item.description,
-                code: item.code,
-                sortOrder: iIdx,
-                inputType: item.inputType,
-                unit: item.unit,
-                minValue: item.minValue,
-                maxValue: item.maxValue,
-                choices: item.choices,
-                required: item.required,
-                photoRequired: item.photoRequired,
-                defaultSeverity: item.defaultSeverity,
-                defectSuggestions: item.defectSuggestions,
-              })),
-            },
-          })),
+    const template = await withTenant(organizationId, async (tx) => {
+      return tx.inspectionTemplate.create({
+        data: {
+          name: `${source.name} (copy)`,
+          description: source.description,
+          isDefault: false,
+          country: source.country,
+          standard: source.standard,
+          severityScale: source.severityScale,
+          organizationId,
+          sections: {
+            create: source.sections.map((section, sIdx) => ({
+              name: section.name,
+              description: section.description,
+              code: section.code,
+              sortOrder: sIdx,
+              items: {
+                create: section.items.map((item, iIdx) => ({
+                  name: item.name,
+                  description: item.description,
+                  code: item.code,
+                  sortOrder: iIdx,
+                  inputType: item.inputType,
+                  unit: item.unit,
+                  minValue: item.minValue,
+                  maxValue: item.maxValue,
+                  choices: item.choices,
+                  required: item.required,
+                  photoRequired: item.photoRequired,
+                  defaultSeverity: item.defaultSeverity,
+                  defectSuggestions: item.defectSuggestions,
+                })),
+              },
+            })),
+          },
         },
-      },
-      include: { sections: { include: { items: true } } },
+        include: { sections: { include: { items: true } } },
+      });
     });
 
     revalidatePath("/settings/templates");
@@ -372,29 +379,42 @@ async function syncPresetLibrary(organizationId: string, userId: string) {
     // A shop opening the app for the first time should land on the general
     // checklist, not on a national statutory test it may not be approved to run.
     const hasDefault = existing.some((t) => t.isDefault);
-    await db.$transaction(
-      toCreate.map((preset) =>
-        db.inspectionTemplate.create({
-          data: presetToTemplateCreate(
-            preset,
-            organizationId,
-            !hasDefault && preset.id === "standard-multipoint"
-          ),
-        })
-      )
-    );
+    await withTenant(organizationId, async (tx) => {
+      await Promise.all(
+        toCreate.map((preset) =>
+          tx.inspectionTemplate.create({
+            data: presetToTemplateCreate(
+              preset,
+              organizationId,
+              !hasDefault && preset.id === "standard-multipoint"
+            ),
+          })
+        )
+      );
+    });
   }
 
   const next = new Set([...handled, ...pending.map((p) => p.id)]);
-  await db.appSetting.upsert({
-    where: { organizationId_key: { organizationId, key: PRESETS_INSTALLED_KEY } },
-    create: {
-      organizationId,
-      key: PRESETS_INSTALLED_KEY,
-      value: JSON.stringify([...next]),
-      userId,
-    },
-    update: { value: JSON.stringify([...next]) },
+  await withTenant(organizationId, async (tx) => {
+    const existing = await tx.appSetting.findFirst({
+      where: { organizationId, key: PRESETS_INSTALLED_KEY },
+    });
+    const nextValue = JSON.stringify([...next]);
+    if (existing) {
+      await tx.appSetting.update({
+        where: { id: existing.id },
+        data: { value: nextValue },
+      });
+    } else {
+      await tx.appSetting.create({
+        data: {
+          organizationId,
+          key: PRESETS_INSTALLED_KEY,
+          value: nextValue,
+          userId,
+        },
+      });
+    }
   });
 
   return toCreate.length;
@@ -420,29 +440,42 @@ export async function restoreMissingPresets() {
     if (missing.length === 0) return { added: 0 };
 
     const hasDefault = existing.some((t) => t.isDefault);
-    await db.$transaction(
-      missing.map((preset) =>
-        db.inspectionTemplate.create({
-          data: presetToTemplateCreate(
-            preset,
-            organizationId,
-            !hasDefault && preset.id === "standard-multipoint"
-          ),
-        })
-      )
-    );
+    await withTenant(organizationId, async (tx) => {
+      await Promise.all(
+        missing.map((preset) =>
+          tx.inspectionTemplate.create({
+            data: presetToTemplateCreate(
+              preset,
+              organizationId,
+              !hasDefault && preset.id === "standard-multipoint"
+            ),
+          })
+        )
+      );
+    });
 
     const handled = await readHandledPresets(organizationId);
     const next = new Set([...handled, ...LIBRARY_PRESETS.map((p) => p.id)]);
-    await db.appSetting.upsert({
-      where: { organizationId_key: { organizationId, key: PRESETS_INSTALLED_KEY } },
-      create: {
-        organizationId,
-        key: PRESETS_INSTALLED_KEY,
-        value: JSON.stringify([...next]),
-        userId,
-      },
-      update: { value: JSON.stringify([...next]) },
+    await withTenant(organizationId, async (tx) => {
+      const existing = await tx.appSetting.findFirst({
+        where: { organizationId, key: PRESETS_INSTALLED_KEY },
+      });
+      const nextValue = JSON.stringify([...next]);
+      if (existing) {
+        await tx.appSetting.update({
+          where: { id: existing.id },
+          data: { value: nextValue },
+        });
+      } else {
+        await tx.appSetting.create({
+          data: {
+            organizationId,
+            key: PRESETS_INSTALLED_KEY,
+            value: nextValue,
+            userId,
+          },
+        });
+      }
     });
 
     revalidatePath("/settings/templates");

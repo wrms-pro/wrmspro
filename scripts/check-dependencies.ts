@@ -40,7 +40,125 @@ const ACKNOWLEDGED: Array<{ url: string; reason: string; reviewed: string }> = [
       'prisma.config.ts, a developer-authored file read at CLI time. Anyone able to control it ' +
       'already has code execution. Revisit when Prisma ships a 7.x with deepmerge-ts >=8.',
   },
+  {
+    url: 'https://github.com/advisories/GHSA-3f6p-5ww8-9rcr',
+    reviewed: '2026-09-03',
+    reason: MYSQL2_NOTE('an auth-plugin downgrade that leaks the password in plaintext'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-rgwj-5xj2-c3m3',
+    reviewed: '2026-09-03',
+    reason: MYSQL2_NOTE('a decompression bomb in the compressed-protocol handler'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-c83g-rgw3-j3cx',
+    reviewed: '2026-09-03',
+    reason: BROWSERSLIST_NOTE('unbounded cache growth across distinct queries'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-73wf-gq98-2v4g',
+    reviewed: '2026-09-03',
+    reason: BROWSERSLIST_NOTE('a crash or prototype write from a hostile browserslist-stats.json'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-5jgf-p345-68v8',
+    reviewed: '2026-09-03',
+    reason: FAST_URI_NOTE('host confusion via skipped IDN canonicalisation'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-f65p-4m7j-42xc',
+    reviewed: '2026-09-03',
+    reason: FAST_URI_NOTE('SSRF via malformed IPv6 normalisation'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-fph4-wmhf-6fwf',
+    reviewed: '2026-09-03',
+    reason: FAST_URI_NOTE('SSRF via repeated hostname percent-decoding'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-jqff-g426-hqxp',
+    reviewed: '2026-09-03',
+    reason: FAST_URI_NOTE('host confusion via percent-encoded scheme normalisation'),
+  },
 ]
+
+/**
+ * browserslist is reached only by tooling, never by a request.
+ *
+ * The path is next-ws -> jscodeshift -> @babel/core ->
+ * @babel/helper-compilation-targets -> browserslist. jscodeshift is the codemod
+ * runner next-ws ships for `next-ws patch`, run by a developer against this
+ * repository. Both advisories need attacker-influenced input -- a stream of
+ * distinct queries, or a hostile browserslist-stats.json in the project -- and
+ * neither is something an HTTP request can supply.
+ *
+ * Anyone who can put a browserslist-stats.json in the repo or choose the
+ * queries already has code execution here, which is the same argument the
+ * deepmerge-ts entry above rests on.
+ */
+function BROWSERSLIST_NOTE(what: string): string {
+  return (
+    `browserslist ${what}, reached via next-ws -> jscodeshift -> @babel/core. ` +
+    'That is a codemod path a developer runs against this repository, not code ' +
+    'the server executes, and both advisories require input an HTTP request ' +
+    'cannot reach. Revisit if browserslist ever ends up on a request path.'
+  )
+}
+
+/**
+ * fast-uri is inside Prisma's dev server, which production never loads.
+ *
+ * The path is prisma -> @prisma/dev -> @prisma/streams-local -> ajv ->
+ * fast-uri. `@prisma/dev` backs `prisma dev`, the local database server added
+ * in Prisma 7. This deployment connects to a real Postgres through
+ * `@prisma/adapter-pg`; the runtime client is `@prisma/client`, and nothing
+ * imports `@prisma/dev`.
+ *
+ * The four advisories are all URI-parsing confusions that matter when a
+ * parsed URI decides where a request goes. Nothing on this path parses a
+ * user-supplied URI.
+ *
+ * The `prisma` CLI itself stays in dependencies deliberately: the deploy runs
+ * `migrate deploy`. npm offers one remediation, prisma@6.19.3 -- a major
+ * downgrade off the 7.x line this schema requires, the same wall the
+ * deepmerge-ts entry hit.
+ */
+function FAST_URI_NOTE(what: string): string {
+  return (
+    `fast-uri ${what}, reached via prisma -> @prisma/dev -> ajv. @prisma/dev is ` +
+    'the local dev-server tooling behind `prisma dev`; production talks to a ' +
+    'real Postgres through @prisma/adapter-pg and never loads it. No ' +
+    'user-supplied URI reaches this parser. The only npm remediation is ' +
+    'prisma@6, a major downgrade the schema cannot take.'
+  )
+}
+
+/**
+ * Both mysql2 advisories are in code this deployment cannot execute.
+ *
+ * mysql2 arrives transitively, from better-auth and prisma, because each
+ * bundles a driver for every database it can talk to. This application talks to
+ * one: `schema.prisma` declares `provider = "postgresql"` and `lib/db.ts`
+ * constructs a `PrismaPg` adapter over a `pg` pool. Nothing in `src/` mentions
+ * MySQL.
+ *
+ * Both vulnerabilities live in the MySQL wire protocol -- reachable only by a
+ * client that has opened a MySQL connection. Removing the package is not
+ * available: it is a dependency of two packages this project requires, and npm
+ * offers no remediation that keeps them.
+ *
+ * This acknowledgement rests on the provider staying postgresql. A move to
+ * MySQL makes both advisories live, and this entry wrong.
+ */
+function MYSQL2_NOTE(what: string): string {
+  return (
+    `mysql2 ${what}, reached via better-auth and prisma, both of which bundle ` +
+    'drivers for databases they support. This deployment is postgresql only -- ' +
+    'schema.prisma declares the provider, lib/db.ts builds a PrismaPg adapter ' +
+    'over a pg pool, and no source file references MySQL -- so the vulnerable ' +
+    'protocol code is never executed. Revisit if the provider ever changes.'
+  )
+}
 
 /** Fail on this severity and above. */
 const FAIL_AT = ['high', 'critical']

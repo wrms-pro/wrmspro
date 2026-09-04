@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { z } from 'zod'
@@ -14,10 +14,11 @@ const updateAttachmentSchema = z.object({
 
 export async function updateServiceAttachment(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       const data = updateAttachmentSchema.parse(input)
 
-      const attachment = await db.serviceAttachment.findFirst({
+      const attachment = await tx.serviceAttachment.findFirst({
         where: {
           id: data.id,
           serviceRecord: { organizationId },
@@ -28,7 +29,7 @@ export async function updateServiceAttachment(input: unknown) {
       })
       if (!attachment) throw new Error('Attachment not found')
 
-      const updated = await db.serviceAttachment.update({
+      const updated = await tx.serviceAttachment.update({
         where: { id: data.id },
         data: {
           ...(data.description !== undefined && {
@@ -44,7 +45,7 @@ export async function updateServiceAttachment(input: unknown) {
       revalidatePath(`/vehicles/${vehicleId}/service/${serviceId}`)
 
       return updated
-    },
+    }),
     {
       requiredPermissions: [
         {

@@ -1,14 +1,15 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 
 export async function archiveVehicle(vehicleId: string, reason?: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const result = await db.vehicle.updateMany({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const result = await tx.vehicle.updateMany({
         where: { id: vehicleId, organizationId },
         data: { isArchived: true, archiveReason: reason || null },
       })
@@ -19,7 +20,7 @@ export async function archiveVehicle(vehicleId: string, reason?: string) {
       revalidatePath(`/vehicles/${vehicleId}`)
 
       return { success: true as const, vehicleId }
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.VEHICLES },

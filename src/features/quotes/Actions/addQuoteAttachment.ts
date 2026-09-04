@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { quoteAttachmentSchema } from '../Schema/quoteSchema'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -20,10 +20,11 @@ const CATEGORY_LIMIT_MAP: Record<string, keyof PlanFeatures | undefined> = {
 
 export async function addQuoteAttachment(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       const data = addAttachmentSchema.parse(input)
 
-      const quote = await db.quote.findFirst({
+      const quote = await tx.quote.findFirst({
         where: {
           id: data.quoteId,
           organizationId,
@@ -36,7 +37,7 @@ export async function addQuoteAttachment(input: unknown) {
       if (limitKey) {
         const features = await getFeatures(organizationId)
         const maxAllowed = features[limitKey] as number
-        const currentCount = await db.quoteAttachment.count({
+        const currentCount = await tx.quoteAttachment.count({
           where: {
             quoteId: quote.id,
             category: data.attachment.category,
@@ -51,7 +52,7 @@ export async function addQuoteAttachment(input: unknown) {
         }
       }
 
-      const attachment = await db.quoteAttachment.create({
+      const attachment = await tx.quoteAttachment.create({
         data: {
           ...data.attachment,
           quoteId: quote.id,
@@ -61,7 +62,7 @@ export async function addQuoteAttachment(input: unknown) {
       revalidatePath(`/quotes/${quote.id}`)
 
       return attachment
-    },
+    }),
     {
       requiredPermissions: [
         {

@@ -1,7 +1,7 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 
 export async function getRecentTelegramThreads(
@@ -9,8 +9,9 @@ export async function getRecentTelegramThreads(
   limit: number = 50,
 ) {
   return withAuth(
-    async ({ organizationId }) => {
-      const customers = await db.customer.findMany({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const customers = await tx.customer.findMany({
         where: {
           organizationId,
           telegramMessages: { some: {} },
@@ -58,7 +59,7 @@ export async function getRecentTelegramThreads(
         );
 
       return { threads, hasMore };
-    },
+    }),
     {
       requiredPermissions: [
         {

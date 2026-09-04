@@ -1,8 +1,8 @@
 'use server'
 
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { db } from '@/lib/db'
 import { AI_KEYS } from '@/features/ai/Schema/aiSettingsSchema'
 import { visionCompletion } from '@/lib/ai'
 import { getLocale } from 'next-intl/server'
@@ -41,8 +41,9 @@ export interface VehicleDocumentScan {
  */
 export async function isVehicleScanAvailable() {
   return withAuth(
-    async ({ organizationId }) => {
-      const settings = await db.appSetting.findMany({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const settings = await tx.appSetting.findMany({
         where: {
           organizationId,
           key: { in: [AI_KEYS.AI_ENABLED, AI_KEYS.AI_API_KEY, AI_KEYS.AI_MODEL] },
@@ -54,7 +55,7 @@ export async function isVehicleScanAvailable() {
         Boolean(map.get(AI_KEYS.AI_API_KEY)) &&
         Boolean(map.get(AI_KEYS.AI_MODEL))
       )
-    },
+    }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
@@ -65,7 +66,8 @@ const FUEL_TYPES = ['gasoline', 'diesel', 'electric', 'hybrid', 'two-stroke', 'o
 
 export async function aiAnalyzeVehicleDocument(imageDataUris: string | string[]) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       const locale = (await getLocale()) as Locale
       const langName = localeNames[locale] || 'English'
 
@@ -154,7 +156,7 @@ Leave "make", "model", "vin", "licensePlate" and the owner details in their orig
         owner,
       }
       return result
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.VEHICLES },

@@ -2,6 +2,7 @@
 
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { requireTireHotel } from '../Lib/tireHotelSettings'
 
@@ -29,11 +30,12 @@ export type LabelPreview = {
  */
 export async function getLabelPreview(tireSetId: string) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
 
       const [set, org] = await Promise.all([
-        db.tireSet.findFirst({
+        tx.tireSet.findFirst({
           where: { id: tireSetId, organizationId },
           select: {
             reference: true,
@@ -65,7 +67,7 @@ export async function getLabelPreview(tireSetId: string) {
         studded: set.studded,
         shopName: org?.name ?? '',
       } satisfies LabelPreview
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.TIRE_HOTEL },

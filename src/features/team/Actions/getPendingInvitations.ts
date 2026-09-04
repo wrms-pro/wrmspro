@@ -1,12 +1,14 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 
 export async function getPendingInvitations() {
-  return withAuth(async ({ organizationId }) => {
-    const invitations = await db.teamInvitation.findMany({
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+    const invitations = await tx.teamInvitation.findMany({
       where: {
         organizationId,
         status: "pending",
@@ -28,5 +30,5 @@ export async function getPendingInvitations() {
     });
 
     return invitations;
-  }, { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }] });
+  }), { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }] });
 }

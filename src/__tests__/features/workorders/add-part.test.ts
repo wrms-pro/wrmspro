@@ -29,6 +29,9 @@ vi.mock('@/lib/db', () => {
     // this record", which is the state these tests are in.
     invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn() },
   }
+  // withTenant declares the organisation to Postgres before the work, so the
+  // stand-in has to accept that statement as well as run the callback.
+  db.$executeRaw = vi.fn(async () => 1)
   // Run the transaction callback against the same mock db (tx === db).
   db.$transaction = vi.fn(async (cb: any) => cb(db))
   return { db }
@@ -74,6 +77,10 @@ function setupAuth() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // resetAllMocks clears what the factory set, so both go back.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   // resetAllMocks clears implementations, so restore the transaction runner
   // (invoke the callback with the mock db as the transaction client).
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

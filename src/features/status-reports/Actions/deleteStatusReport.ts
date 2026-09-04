@@ -1,14 +1,15 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { deleteStoredFile } from "@/lib/storage";
 
 export async function deleteStatusReport(statusReportId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const report = await db.statusReport.findFirst({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const report = await tx.statusReport.findFirst({
         where: { id: statusReportId, organizationId },
         select: { id: true, videoUrl: true, organizationId: true },
       });
@@ -27,10 +28,10 @@ export async function deleteStatusReport(statusReportId: string) {
         }
       }
 
-      await db.statusReport.delete({ where: { id: report.id } });
+      await tx.statusReport.delete({ where: { id: report.id } });
 
       return { deleted: true, statusReportId };
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.SERVICES },

@@ -25,6 +25,9 @@ vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
     quoteAttachment: { findFirst: vi.fn(), delete: vi.fn() },
+    // Every action here runs inside a tenant transaction now.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -42,6 +45,9 @@ let storage: LocalStorageDriver
 
 beforeEach(async () => {
   vi.clearAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   root = await mkdtemp(path.join(tmpdir(), 'WRMS Pro-quote-attachment-'))
   storage = new LocalStorageDriver(root)
   setStorage(storage)

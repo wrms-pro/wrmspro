@@ -1,20 +1,22 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { createRoleSchema } from "../Schema/teamSchema";
 import { revalidatePath } from "next/cache";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 
 export async function createRole(input: unknown) {
-  return withAuth(async ({ organizationId, role, isSuperAdmin }) => {
+  return withAuth(
+    async ({ organizationId, role, isSuperAdmin }) =>
+      withTenant(organizationId, async (tx) => {
     if (!isSuperAdmin && role !== "owner" && role !== "admin") {
       throw new Error("Only owners and admins can create roles");
     }
 
     const data = createRoleSchema.parse(input);
 
-    const created = await db.role.create({
+    const created = await tx.role.create({
       data: {
         name: data.name,
         isAdmin: data.isAdmin,
@@ -31,7 +33,7 @@ export async function createRole(input: unknown) {
 
     revalidatePath("/settings/team");
     return created;
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS }],
     audit: ({ result }) => ({
       action: "role.create",

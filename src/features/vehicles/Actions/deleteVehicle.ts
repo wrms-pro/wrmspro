@@ -1,14 +1,15 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 
 export async function deleteVehicle(vehicleId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const result = await db.vehicle.deleteMany({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const result = await tx.vehicle.deleteMany({
         where: { id: vehicleId, organizationId },
       })
       if (result.count === 0) throw new Error('Vehicle not found')
@@ -17,7 +18,7 @@ export async function deleteVehicle(vehicleId: string) {
       revalidatePath('/vehicles')
 
       return { success: true as const, vehicleId }
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.VEHICLES },

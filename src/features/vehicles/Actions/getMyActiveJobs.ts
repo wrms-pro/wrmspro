@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
 export interface MyActiveJob {
@@ -29,9 +29,10 @@ export interface MyActiveJob {
 
 export async function getMyActiveJobs() {
   return withAuth(
-    async ({ userId, organizationId }) => {
+    async ({ userId, organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       // Find technician records linked to this user
-      const myTechnicians = await db.technician.findMany({
+      const myTechnicians = await tx.technician.findMany({
         where: { organizationId, userId, isActive: true },
         select: { id: true },
       })
@@ -40,7 +41,7 @@ export async function getMyActiveJobs() {
 
       const techIds = myTechnicians.map((t) => t.id)
 
-      const records = await db.serviceRecord.findMany({
+      const records = await tx.serviceRecord.findMany({
         where: {
           organizationId,
           status: { in: ['in-progress', 'pending', 'waiting-parts'] },
@@ -108,7 +109,7 @@ export async function getMyActiveJobs() {
         videoCount: r.attachments.filter((a) => a.category === 'video').length,
         partCount: r._count.partItems,
       }))
-    },
+    }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }

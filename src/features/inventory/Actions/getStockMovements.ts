@@ -1,7 +1,7 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { STOCK_MOVEMENT_REASONS } from "../Lib/stockMovementReasons";
 
@@ -26,7 +26,8 @@ export async function getStockMovementsPaginated(params: {
   reason?: string;
 }) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       const page = Math.max(1, params.page ?? 1);
       const pageSize = Math.min(
         Math.max(params.pageSize ?? DEFAULT_PAGE_SIZE, 1),
@@ -44,7 +45,7 @@ export async function getStockMovementsPaginated(params: {
       };
 
       const [rows, total] = await Promise.all([
-        db.stockMovement.findMany({
+        tx.stockMovement.findMany({
           where,
           orderBy: { createdAt: "desc" },
           skip: (page - 1) * pageSize,
@@ -71,7 +72,7 @@ export async function getStockMovementsPaginated(params: {
             },
           },
         }),
-        db.stockMovement.count({ where }),
+        tx.stockMovement.count({ where }),
       ]);
 
       return {
@@ -108,7 +109,7 @@ export async function getStockMovementsPaginated(params: {
         pageSize,
         totalPages: Math.max(1, Math.ceil(total / pageSize)),
       };
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.INVENTORY },
@@ -124,8 +125,9 @@ export async function getStockMovementsPaginated(params: {
  */
 export async function getInventoryPart(id: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      return db.inventoryPart.findFirst({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      return tx.inventoryPart.findFirst({
         where: { id, organizationId },
         select: {
           id: true,
@@ -154,7 +156,7 @@ export async function getInventoryPart(id: string) {
           },
         },
       });
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.INVENTORY },

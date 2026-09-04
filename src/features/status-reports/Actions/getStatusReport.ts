@@ -1,13 +1,14 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 
 export async function getStatusReport(statusReportId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const report = await db.statusReport.findFirst({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const report = await tx.statusReport.findFirst({
         where: { id: statusReportId, organizationId },
         include: {
           serviceRecord: {
@@ -39,7 +40,7 @@ export async function getStatusReport(statusReportId: string) {
       if (!report) throw new Error("Status report not found");
 
       return report;
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.SERVICES },

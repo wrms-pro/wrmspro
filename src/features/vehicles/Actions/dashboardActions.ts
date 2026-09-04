@@ -1,17 +1,18 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
 export async function getDashboardStats() {
   return withAuth(
-    async ({ organizationId, role }) => {
+    async ({ organizationId, role }) =>
+      withTenant(organizationId, async (tx) => {
       const isAdmin = role === 'owner' || role === 'admin' || role === 'super_admin'
 
       // Org-wide fallback reorder point; 0 disables it.
-      const thresholdRow = await db.appSetting.findFirst({
+      const thresholdRow = await tx.appSetting.findFirst({
         where: { organizationId, key: SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD },
         select: { value: true },
       })
@@ -28,20 +29,20 @@ export async function getDashboardStats() {
         todaysServices,
         recentServices,
       ] = await Promise.all([
-        db.serviceRecord.count({
+        tx.serviceRecord.count({
           where: { organizationId, status: { not: 'completed' } },
         }),
-        db.serviceRecord.count({
+        tx.serviceRecord.count({
           where: { organizationId, status: 'pending' },
         }),
-        db.inventoryPart.count({
+        tx.inventoryPart.count({
           where: { organizationId, isArchived: false },
         }),
         // Parts at or below their reorder point. Needs raw SQL because Prisma
         // cannot compare two columns of the same row in a `where` clause.
         // Mirrors isLow() in features/inventory/Lib/lowStockAlerts: a part's own
         // minQuantity wins, falling back to the org-wide default when unset.
-        db.$queryRaw<{ count: bigint }[]>`
+        tx.$queryRaw<{ count: bigint }[]>`
         SELECT COUNT(*) AS count
         FROM "inventory_parts" p
         WHERE p."organizationId" = ${organizationId}
@@ -49,8 +50,8 @@ export async function getDashboardStats() {
           AND COALESCE(NULLIF(p."minQuantity", 0), ${lowStockDefault}) > 0
           AND p."quantity" <= COALESCE(NULLIF(p."minQuantity", 0), ${lowStockDefault})
       `,
-        db.customer.count({ where: { organizationId } }),
-        db.serviceRecord.findMany({
+        tx.customer.count({ where: { organizationId } }),
+        tx.serviceRecord.findMany({
           where: {
             organizationId,
             status: { in: ['pending', 'in-progress', 'waiting-parts'] },
@@ -72,7 +73,7 @@ export async function getDashboardStats() {
           orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
           take: 50,
         }),
-        db.serviceRecord.findMany({
+        tx.serviceRecord.findMany({
           where: {
             organizationId,
             status: 'completed',
@@ -106,7 +107,7 @@ export async function getDashboardStats() {
         todaysServices: todaysServices.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r),
         recentServices: recentServices.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r),
       }
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.DASHBOARD },
@@ -117,8 +118,9 @@ export async function getDashboardStats() {
 
 export async function getUpcomingReminders() {
   return withAuth(
-    async ({ organizationId }) => {
-      return db.reminder.findMany({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      return tx.reminder.findMany({
         where: {
           isCompleted: false,
           organizationId,
@@ -138,7 +140,7 @@ export async function getUpcomingReminders() {
         orderBy: { dueDate: 'asc' },
         take: 10,
       })
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.DASHBOARD },

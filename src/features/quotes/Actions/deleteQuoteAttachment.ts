@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { logger } from '@/lib/logger'
@@ -11,8 +11,9 @@ const log = logger.child({ component: 'quotes' })
 
 export async function deleteQuoteAttachment(attachmentId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const attachment = await db.quoteAttachment.findFirst({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const attachment = await tx.quoteAttachment.findFirst({
         where: {
           id: attachmentId,
           quote: { organizationId },
@@ -29,11 +30,11 @@ export async function deleteQuoteAttachment(attachmentId: string) {
         log.warn('Could not delete quote attachment file', { file: attachment.fileUrl, err })
       }
 
-      await db.quoteAttachment.delete({ where: { id: attachmentId } })
+      await tx.quoteAttachment.delete({ where: { id: attachmentId } })
 
       revalidatePath(`/quotes/${attachment.quote.id}`)
       return { deleted: true }
-    },
+    }),
     {
       requiredPermissions: [
         {

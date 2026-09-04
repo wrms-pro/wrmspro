@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -12,7 +13,9 @@ const renameOrgSchema = z.object({
 });
 
 export async function renameOrganization(input: unknown) {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
     demoGuard();
     const data = renameOrgSchema.parse(input);
 
@@ -24,5 +27,5 @@ export async function renameOrganization(input: unknown) {
     revalidatePath("/settings");
     revalidatePath("/");
     return true;
-  }, { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }] });
+  }), { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }] });
 }

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { demoGuard } from "@/lib/demo";
 import { deleteOrganizationWithData } from "@/lib/delete-user-data";
 
@@ -18,12 +19,14 @@ const deleteWorkshopSchema = z.object({ confirmName: z.string() });
  * for an organization that no longer exists violates the foreign key.
  */
 export async function deleteWorkshop(input: unknown) {
-  return withAuth(async ({ userId, organizationId }) => {
+  return withAuth(
+    async ({ userId, organizationId }) =>
+      withTenant(organizationId, async (tx) => {
     // The shared demo user owns the demo org, so without this guard any
     // visitor could delete the demo.
     demoGuard();
 
-    const membership = await db.organizationMember.findFirst({
+    const membership = await tx.organizationMember.findFirst({
       where: { userId, organizationId },
       select: { role: true },
     });
@@ -49,5 +52,5 @@ export async function deleteWorkshop(input: unknown) {
     (await cookies()).delete("active-org-id");
 
     return { deleted: true, name: org.name };
-  });
+  }));
 }

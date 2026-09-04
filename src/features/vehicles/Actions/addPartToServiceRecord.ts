@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
@@ -20,8 +20,9 @@ export async function addPartToServiceRecord(input: {
   inventoryPartId?: string
 }) {
   return withAuth(
-    async ({ userId, organizationId }) => {
-      const record = await db.serviceRecord.findFirst({
+    async ({ userId, organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const record = await tx.serviceRecord.findFirst({
         where: { id: input.serviceRecordId, organizationId },
         select: {
           id: true,
@@ -39,7 +40,7 @@ export async function addPartToServiceRecord(input: {
 
       // Create the part, recalculate totals and deduct inventory stock in one
       // transaction so the line and its stock movement commit together.
-      const part = await db.$transaction(async (tx) => {
+      const part = await withTenant(organizationId, async (tx) => {
         const created = await tx.servicePart.create({
           data: {
             partNumber: input.partNumber || null,
@@ -84,7 +85,7 @@ export async function addPartToServiceRecord(input: {
       if (input.inventoryPartId) await onInventoryChanged(organizationId)
 
       return part
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },

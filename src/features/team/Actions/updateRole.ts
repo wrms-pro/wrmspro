@@ -1,25 +1,27 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { updateRoleSchema } from "../Schema/teamSchema";
 import { revalidatePath } from "next/cache";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 
 export async function updateRole(input: unknown) {
-  return withAuth(async ({ organizationId, role, isSuperAdmin }) => {
+  return withAuth(
+    async ({ organizationId, role, isSuperAdmin }) =>
+      withTenant(organizationId, async (tx) => {
     if (!isSuperAdmin && role !== "owner" && role !== "admin") {
       throw new Error("Only owners and admins can update roles");
     }
 
     const data = updateRoleSchema.parse(input);
 
-    const existing = await db.role.findFirst({
+    const existing = await tx.role.findFirst({
       where: { id: data.roleId, organizationId },
     });
     if (!existing) throw new Error("Role not found");
 
-    const updated = await db.$transaction(async (tx) => {
+    const updated = await withTenant(organizationId, async (tx) => {
       if (data.permissions) {
         await tx.permission.deleteMany({ where: { roleId: data.roleId } });
         await tx.permission.createMany({
@@ -43,7 +45,7 @@ export async function updateRole(input: unknown) {
 
     revalidatePath("/settings/team");
     return updated;
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS }],
     audit: ({ result }) => ({
       action: "role.update",

@@ -1,13 +1,14 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 
 export async function getServiceRecordTechnician(serviceRecordId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const sr = await db.serviceRecord.findFirst({
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+      const sr = await tx.serviceRecord.findFirst({
         where: { id: serviceRecordId, organizationId },
         select: {
           technicianId: true,
@@ -16,7 +17,7 @@ export async function getServiceRecordTechnician(serviceRecordId: string) {
       });
       if (!sr || !sr.technician) return null;
       return { technician: sr.technician };
-    },
+    }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.WORK_BOARD },

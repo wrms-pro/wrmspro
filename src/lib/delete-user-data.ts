@@ -128,32 +128,20 @@ async function reassignOrgData(organizationId: string, userId: string) {
   if (otherMember) {
     const newOwnerId = otherMember.userId
 
-    await db.$transaction([
-      db.vehicle.updateMany({
-        where: { userId, organizationId },
-        data: { userId: newOwnerId },
-      }),
-      db.customer.updateMany({
-        where: { userId, organizationId },
-        data: { userId: newOwnerId },
-      }),
-      db.quote.updateMany({
-        where: { userId, organizationId },
-        data: { userId: newOwnerId },
-      }),
-      db.inventoryPart.updateMany({
-        where: { userId, organizationId },
-        data: { userId: newOwnerId },
-      }),
-      db.customFieldDefinition.updateMany({
-        where: { userId, organizationId },
-        data: { userId: newOwnerId },
-      }),
-      db.appSetting.updateMany({
-        where: { userId, organizationId },
-        data: { userId: newOwnerId },
-      }),
-    ])
+    // Sequential inside one tenant transaction. The atomicity the batch gave
+    // is the point -- a half-reassigned workshop leaves rows owned by a user
+    // who is about to stop existing -- and a transaction client has no
+    // $transaction to nest. Six statements differing only in the model, so
+    // they go through one call.
+    await withTenant(organizationId, async (tx) => {
+      const reassign = { where: { userId, organizationId }, data: { userId: newOwnerId } }
+      await tx.vehicle.updateMany(reassign)
+      await tx.customer.updateMany(reassign)
+      await tx.quote.updateMany(reassign)
+      await tx.inventoryPart.updateMany(reassign)
+      await tx.customFieldDefinition.updateMany(reassign)
+      await tx.appSetting.updateMany(reassign)
+    })
   }
 
   await db.organizationMember.deleteMany({

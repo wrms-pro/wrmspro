@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { rateLimit } from '@/lib/rate-limit'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -42,27 +42,31 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     const orgId = org.id
 
     // Check portal is enabled
-    const portalSetting = await db.appSetting.findUnique({
-      where: {
-        organizationId_key: {
-          organizationId: orgId,
-          key: SETTING_KEYS.PORTAL_ENABLED,
+    const portalSetting = await withTenant(orgId, (tx) =>
+      tx.appSetting.findUnique({
+        where: {
+          organizationId_key: {
+            organizationId: orgId,
+            key: SETTING_KEYS.PORTAL_ENABLED,
+          },
         },
-      },
-    })
+      })
+    )
 
     if (portalSetting?.value !== 'true') {
       return NextResponse.json({ success: true })
     }
 
     // Look up customer
-    const customer = await db.customer.findFirst({
-      where: {
-        email,
-        organizationId: orgId,
-      },
-      select: { id: true, name: true },
-    })
+    const customer = await withTenant(orgId, (tx) =>
+      tx.customer.findFirst({
+        where: {
+          email,
+          organizationId: orgId,
+        },
+        select: { id: true, name: true },
+      })
+    )
 
     if (!customer) {
       // Don't leak customer existence
@@ -71,14 +75,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
 
     // Create magic link
     const token = randomBytes(32).toString('hex')
-    await db.customerMagicLink.create({
-      data: {
-        token,
-        email,
-        organizationId: orgId,
-        expiresAt: new Date(Date.now() + MAGIC_LINK_DURATION),
-      },
-    })
+    await withTenant(orgId, (tx) =>
+      tx.customerMagicLink.create({
+        data: {
+          token,
+          email,
+          organizationId: orgId,
+          expiresAt: new Date(Date.now() + MAGIC_LINK_DURATION),
+        },
+      })
+    )
 
     // Send email - use the URL param (slug) so the verify link matches the user's URL
     const appUrl =

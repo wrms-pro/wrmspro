@@ -3,6 +3,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import "@/features/vehicles/Components/invoice-pdf/fonts";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { QuotePDF } from "@/features/quotes/Components/QuotePDF";
 import React from "react";
 import { PDFDocument } from "pdf-lib";
@@ -48,32 +49,49 @@ export async function GET(
       ...pdfMessages.common,
     };
 
-    const quote = await db.quote.findFirst({
-      where: { publicToken: token, organizationId: orgId },
-      include: {
-        partItems: true,
-        laborItems: true,
-        attachments: true,
-        customer: {
-          select: { name: true, email: true, phone: true, address: true, company: true, taxId: true },
+    // Each read declares the tenant where it stands rather than the handler
+    // being enclosed: this route returns early on a missing quote and ends by
+    // laying out a PDF and reading attachments off disk, none of which is
+    // worth holding a connection open across.
+    const quote = await withTenant(orgId, (tx) =>
+      tx.quote.findFirst({
+        where: { publicToken: token, organizationId: orgId },
+        include: {
+          partItems: true,
+          laborItems: true,
+          attachments: true,
+          customer: {
+            select: {
+              name: true,
+              email: true,
+              phone: true,
+              address: true,
+              company: true,
+              taxId: true,
+            },
+          },
+          vehicle: {
+            select: { make: true, model: true, year: true, vin: true, licensePlate: true },
+          },
         },
-        vehicle: {
-          select: { make: true, model: true, year: true, vin: true, licensePlate: true },
-        },
-      },
-    });
+      }),
+    );
 
     if (!quote) {
       return NextResponse.json({ error: "Quote not found" }, { status: 404 });
     }
 
-    const [settings, org] = await Promise.all([
-      db.appSetting.findMany({ where: { organizationId: orgId } }),
-      db.organization.findUnique({
-        where: { id: orgId },
-        select: { name: true, portalSlug: true },
-      }),
-    ]);
+    // The organisation is the tenant root -- no organizationId of its own, no
+    // policy -- so it stays on the module client and keeps its head start.
+    const orgPromise = db.organization.findUnique({
+      where: { id: orgId },
+      select: { name: true, portalSlug: true },
+    });
+
+    const settings = await withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({ where: { organizationId: orgId } }),
+    );
+    const org = await orgPromise;
 
     const settingsMap: Record<string, string> = {};
     for (const s of settings) settingsMap[s.key] = s.value;
@@ -134,11 +152,15 @@ export async function GET(
     }
 
     // Fetch custom field values for the quote
-    const customFieldValues = await db.customFieldValue.findMany({
-      where: { entityId: quote.id, entityType: "quote" },
-      include: { field: { select: { label: true, fieldType: true, isActive: true, sortOrder: true } } },
-      orderBy: { field: { sortOrder: "asc" } },
-    });
+    const customFieldValues = await withTenant(orgId, (tx) =>
+      tx.customFieldValue.findMany({
+        where: { entityId: quote.id, entityType: "quote" },
+        include: {
+          field: { select: { label: true, fieldType: true, isActive: true, sortOrder: true } },
+        },
+        orderBy: { field: { sortOrder: "asc" } },
+      }),
+    );
 
     const customFields = customFieldValues
       .filter((v) => v.field.isActive && v.value)
@@ -150,12 +172,12 @@ export async function GET(
       wrmsLogoDataUri = await getWrmsLogoDataUri();
     }
 
-    // Fetch layout config for quotes
-    const layoutConfigSetting = await db.appSetting.findUnique({
-      where: { organizationId_key: { organizationId: orgId, key: "quote.layoutConfig" } },
-    });
+    // Layout config comes out of the settings already read: app_settings is
+    // unique on (organizationId, key) and the findMany above filters on the
+    // organisation alone, so this row was already in hand. It used to be a
+    // second round trip for it.
     const layoutConfig = mergeWithDefaults(
-      readLayoutConfig(layoutConfigSetting?.value, 'quote.layoutConfig')
+      readLayoutConfig(settingsMap["quote.layoutConfig"], 'quote.layoutConfig')
     );
 
     const template = {

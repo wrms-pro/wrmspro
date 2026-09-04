@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
+import { Money } from "@/lib/money";
+import { columnFromMoney } from "@/lib/money-prisma";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { requestLogger } from "@/lib/request-context";
 
@@ -38,33 +40,40 @@ export async function POST(request: Request) {
       );
     }
 
-    const [webhookSecretSetting, secretKeySetting] = await Promise.all([
-      db.appSetting.findUnique({
+    // The organisation comes from the unverified payload, and is used only to
+    // decide whose credentials to load -- the same thing it did before. What
+    // it now also does is scope the read, so a forged org id reads that org's
+    // settings or nothing, never across.
+    //
+    // One query rather than two: these were awaited together, but inside a
+    // transaction that buys nothing -- one connection runs one statement at a
+    // time -- and app_settings is unique on (organizationId, key).
+    const credentials = await withTenant(routingOrgId, (tx) =>
+      tx.appSetting.findMany({
         where: {
-          organizationId_key: {
-            organizationId: routingOrgId,
-            key: SETTING_KEYS.PAYMENT_STRIPE_WEBHOOK_SECRET,
+          organizationId: routingOrgId,
+          key: {
+            in: [
+              SETTING_KEYS.PAYMENT_STRIPE_WEBHOOK_SECRET,
+              SETTING_KEYS.PAYMENT_STRIPE_SECRET_KEY,
+            ],
           },
         },
+        select: { key: true, value: true },
       }),
-      db.appSetting.findUnique({
-        where: {
-          organizationId_key: {
-            organizationId: routingOrgId,
-            key: SETTING_KEYS.PAYMENT_STRIPE_SECRET_KEY,
-          },
-        },
-      }),
-    ]);
+    );
+    const settingValue = (key: string) => credentials.find((c) => c.key === key)?.value;
+    const webhookSecret = settingValue(SETTING_KEYS.PAYMENT_STRIPE_WEBHOOK_SECRET);
+    const secretKey = settingValue(SETTING_KEYS.PAYMENT_STRIPE_SECRET_KEY);
 
-    if (!secretKeySetting?.value) {
+    if (!secretKey) {
       return NextResponse.json(
         { error: "Stripe not configured for this org" },
         { status: 400 },
       );
     }
 
-    const stripe = new Stripe(secretKeySetting.value);
+    const stripe = new Stripe(secretKey);
 
     // Establish an AUTHENTIC session object. Two trust paths, never the body:
     //  - webhook secret configured → verify the signature over the raw body;
@@ -74,7 +83,7 @@ export async function POST(request: Request) {
     //    way while real payments keep recording.
     let session: Stripe.Checkout.Session;
 
-    if (webhookSecretSetting?.value) {
+    if (webhookSecret) {
       if (!signature) {
         return NextResponse.json(
           { error: "Missing stripe-signature header" },
@@ -86,7 +95,7 @@ export async function POST(request: Request) {
         event = stripe.webhooks.constructEvent(
           body,
           signature,
-          webhookSecretSetting.value,
+          webhookSecret,
         );
       } catch {
         return NextResponse.json(
@@ -125,30 +134,40 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true });
     }
 
-    // Idempotent: check if payment already recorded
-    const existing = await db.payment.findFirst({
-      where: { externalId: session.id },
-    });
-
-    if (!existing) {
-      // Verify service record exists and belongs to this org
-      const record = await db.serviceRecord.findUnique({
-        where: { id: serviceRecordId },
-        select: { id: true, organizationId: true },
+    // One transaction for the check and the write. It does not close the race
+    // on its own -- that needs the unique index in
+    // prisma/manual/payment-external-id-unique.sql, and the Payment model says
+    // why it is not in the schema -- but it does stop the two halves being
+    // separated by a network round trip's worth of time.
+    //
+    // The record is fetched scoped rather than by id and compared afterwards:
+    // `orgId` here comes from the authenticated session's metadata.
+    await withTenant(orgId, async (tx) => {
+      const existing = await tx.payment.findFirst({
+        where: { externalId: session.id },
       });
+      if (existing) return
 
-      if (record && record.organizationId === orgId) {
-        await db.payment.create({
-          data: {
-            amount: (session.amount_total ?? 0) / 100,
-            method: "stripe",
-            provider: "stripe",
-            externalId: session.id,
-            serviceRecordId,
-          },
-        });
-      }
-    }
+      const record = await tx.serviceRecord.findFirst({
+        where: { id: serviceRecordId, organizationId: orgId },
+        select: { id: true },
+      });
+      if (!record) return
+
+      await tx.payment.create({
+        data: {
+          // Stripe amounts are integer minor units. `/ 100` turns an exact
+          // integer into a double that is a hair off the value it names --
+          // 1234 / 100 is not exactly 12.34 -- and this column is money.
+          // Rescale the integer instead: Stripe's scale is 2, Money's is 4.
+          amount: columnFromMoney(Money.fromScaledInt(BigInt(session.amount_total ?? 0) * 100n)),
+          method: "stripe",
+          provider: "stripe",
+          externalId: session.id,
+          serviceRecordId,
+        },
+      });
+    });
 
     return NextResponse.json({ received: true });
   } catch (error) {

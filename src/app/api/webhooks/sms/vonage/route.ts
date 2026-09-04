@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { ORG_SMS_KEYS } from "@/features/sms/Schema/smsSettingsSchema";
 import { notify } from "@/lib/notify";
 import { requestLogger } from "@/lib/request-context";
@@ -44,22 +45,35 @@ export async function POST(request: Request) {
       return NextResponse.json({ received: true });
     }
 
-    const customer = await db.customer.findFirst({
-      where: { organizationId, phone: from },
-      select: { id: true, name: true },
-    });
+    // The secret lookup above is the tenant-discovering query -- it is how this
+    // request learns which workshop it belongs to, so it cannot itself be
+    // scoped (see ADR-014). Everything after it can be, and the match and the
+    // record it produces belong in one transaction: the message stores the
+    // customer it matched.
+    //
+    // `notify` stays outside. It sends a bell and an email, and a transaction
+    // held open across someone else's mail server is a connection nobody else
+    // can use.
+    const { customer, message } = await withTenant(organizationId, async (tx) => {
+      const customer = await tx.customer.findFirst({
+        where: { organizationId, phone: from },
+        select: { id: true, name: true },
+      });
 
-    const message = await db.smsMessage.create({
-      data: {
-        direction: "inbound",
-        fromNumber: from,
-        toNumber: to,
-        body,
-        status: "received",
-        providerMsgId: messageId || undefined,
-        organizationId,
-        customerId: customer?.id,
-      },
+      const message = await tx.smsMessage.create({
+        data: {
+          direction: "inbound",
+          fromNumber: from,
+          toNumber: to,
+          body,
+          status: "received",
+          providerMsgId: messageId || undefined,
+          organizationId,
+          customerId: customer?.id,
+        },
+      });
+
+      return { customer, message };
     });
 
     await notify({

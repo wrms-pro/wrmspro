@@ -1,6 +1,6 @@
 # ADR-014: Queries that have no tenant to declare
 
-**Status:** partially accepted — capability tokens resolved; four provider webhooks and twenty
+**Status:** partially accepted — capability tokens fully resolved; four provider webhooks and twenty
 platform sweeps are documented exceptions awaiting a decision from Origo One before
 `DATABASE_URL` can point at an unprivileged role. Fixing the classifier that hid them is shipped.
 **Date:** 4 September 2026
@@ -31,7 +31,7 @@ symptom for an operator.
 A share link, a portal magic link, a public inspection view. Possession of an unguessable token is
 the authorisation; there is no session and therefore no membership to read a tenant from.
 
-**Twenty-seven queries. Resolved bar one route, and the resolution was mostly sitting there
+**Twenty-seven queries, all resolved. The resolution was mostly sitting there
 already.** Nearly every share route carries the workshop in its own URL —
 `share/quote/[orgId]/[token]`,
 `share/inspection/[orgId]/[token]`, `portal/[orgId]/auth/verify`. The organisation was known and
@@ -54,7 +54,7 @@ Both are the same circularity that already exempts `organization_members`. Both 
 credentials that are the authorisation, and `check:tenancy` enforces that every *other* query on
 them filters by `organizationId`.
 
-**One route still needs a change, and it is the one that serves customer-facing files.**
+**One route needed a change, and it was the one that serves customer-facing files. Done.**
 `api/public/files/[token]/[...path]` resolves a token against four policied tables in turn --
 service records, quotes, inspections, status reports -- because the token could belong to any of
 them. Discovering the organisation is the entire purpose of those four queries, and unlike every
@@ -64,15 +64,14 @@ four match nothing, and every image and attachment on every share page returns 4
 Excluding those tables is not available: they are the core business tables, and the whole scheme
 rests on them being policied.
 
-The fix is a route change — `api/public/files/[orgId]/[token]/[...path]` — and it is safe to make.
-These URLs are built server-side at render time by `toPublicFileUrl`, a local helper in each share
-page, and every one of those pages already has `orgId` in its own route. Nothing durable points at
-the current shape: the links exist only for the life of a rendered page, so no email or PDF already
-in a customer's inbox breaks.
+The route is now `api/public/files/[orgId]/[token]/[...path]`, and the four lookups run inside one
+tenant transaction that checks the token *within* the named workshop rather than across all of them.
 
-Not done here only because the share pages that build these URLs are being edited concurrently for
-the `Invoice` split, and a route move across them would collide. It is a contained change: one
-directory rename, five call sites, and their tests.
+Safe to make because these URLs are built server-side at render time by `toPublicFileUrl`, a local
+helper in each share page, and every one of those pages already had `orgId` in its own route.
+Nothing durable pointed at the old shape: the links live only for the life of a rendered page, so
+no email or PDF already in a customer's inbox breaks. One directory rename, eight call sites across
+four share pages, and the rate-limit allowlist key that names the route.
 
 **Counted correctly, class 1 is 27 queries rather than the 17 first reported** — the original sweep
 skipped anything mentioning `organizationId` anywhere in its arguments, which is exactly what a

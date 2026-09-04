@@ -5,9 +5,9 @@ import { resolvePortalOrg } from '@/lib/portal-slug'
 import { getFeatures } from '@/lib/features'
 import type { Metadata } from 'next'
 
-function toPublicFileUrl(fileUrl: string, token: string): string {
+function toPublicFileUrl(fileUrl: string, orgId: string, token: string): string {
   const match = fileUrl.match(/^\/api\/protected\/files\/[^/]+\/(.+)$/)
-  if (match) return `/api/public/files/${token}/${match[1]}`
+  if (match) return `/api/public/files/${orgId}/${token}/${match[1]}`
   return fileUrl
 }
 
@@ -114,7 +114,7 @@ export default async function PublicStatusReportPage({
   for (const s of settings) settingsMap[s.key] = s.value
 
   // Rewrite video URL if needed
-  const videoUrl = report.videoUrl ? toPublicFileUrl(report.videoUrl, token) : null
+  const videoUrl = report.videoUrl ? toPublicFileUrl(report.videoUrl, orgId, token) : null
 
   return (
     <StatusReportView

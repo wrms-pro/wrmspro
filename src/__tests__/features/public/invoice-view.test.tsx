@@ -367,7 +367,7 @@ describe('InvoiceView', () => {
     const IMAGE_ATTACHMENT = {
       id: 'att-1',
       fileName: 'service-photo.jpg',
-      fileUrl: '/api/public/files/tok-xyz/services/service-photo.jpg',
+      fileUrl: '/api/public/files/org-1/tok-xyz/services/service-photo.jpg',
       fileType: 'image/jpeg',
       fileSize: 50000,
       category: 'services',
@@ -426,7 +426,7 @@ describe('InvoiceView', () => {
       const pdfAttachment = {
         id: 'att-pdf',
         fileName: 'diagnostic.pdf',
-        fileUrl: '/api/public/files/tok-xyz/services/diagnostic.pdf',
+        fileUrl: '/api/public/files/org-1/tok-xyz/services/diagnostic.pdf',
         fileType: 'application/pdf',
         fileSize: 20000,
         category: 'services',

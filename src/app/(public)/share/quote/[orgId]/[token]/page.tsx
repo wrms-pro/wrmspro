@@ -143,7 +143,7 @@ export default async function PublicQuotePage({
   let logoUrl = ''
   if (rawLogoUrl) {
     const match = rawLogoUrl.match(/^\/api\/files\/[^/]+\/(.+)$/)
-    if (match) logoUrl = `/api/public/files/${token}/${match[1]}`
+    if (match) logoUrl = `/api/public/files/${orgId}/${token}/${match[1]}`
     else logoUrl = rawLogoUrl
   }
 
@@ -154,7 +154,7 @@ export default async function PublicQuotePage({
       ...a,
       fileUrl: a.fileUrl.replace(
         /^\/api\/protected\/files\/[^/]+\//,
-        `/api/public/files/${token}/`
+        `/api/public/files/${orgId}/${token}/`
       ),
     }))
   const documentAttachments = (quote.attachments || [])
@@ -163,7 +163,7 @@ export default async function PublicQuotePage({
       ...a,
       fileUrl: a.fileUrl.replace(
         /^\/api\/protected\/files\/[^/]+\//,
-        `/api/public/files/${token}/`
+        `/api/public/files/${orgId}/${token}/`
       ),
     }))
 

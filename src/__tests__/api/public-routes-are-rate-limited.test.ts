@@ -25,7 +25,7 @@ const UNLIMITED: Record<string, string> = {
   'api/public/logo/route.ts': 'static branding image, fetched on every page render',
   'api/public/logo/[orgId]/route.ts': 'static branding image, fetched on every page render',
   'api/public/portal-bg/[orgId]/route.ts': 'static branding image, fetched on every page render',
-  'api/public/files/[token]/[...path]/route.ts':
+  'api/public/files/[orgId]/[token]/[...path]/route.ts':
     'a share page loads every attachment at once; a per-caller ceiling would break a document with many files',
   'api/public/whatsapp-media/[token]/route.ts':
     'single short-lived signed link, and the media is loaded by the recipient once',

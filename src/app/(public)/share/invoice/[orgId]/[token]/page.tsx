@@ -9,10 +9,10 @@ import type { Metadata } from 'next'
 import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
 
-/** Rewrites /api/protected/files/[orgId]/[category]/[filename] to /api/public/files/[token]/[category]/[filename] */
-function toPublicFileUrl(fileUrl: string, token: string): string {
+/** Rewrites /api/protected/files/[orgId]/[category]/[filename] to /api/public/files/[orgId]/[token]/[category]/[filename] */
+function toPublicFileUrl(fileUrl: string, orgId: string, token: string): string {
   const match = fileUrl.match(/^\/api\/protected\/files\/[^/]+\/(.+)$/)
-  if (match) return `/api/public/files/${token}/${match[1]}`
+  if (match) return `/api/public/files/${orgId}/${token}/${match[1]}`
   // Legacy URLs pass through as-is
   return fileUrl
 }
@@ -196,7 +196,7 @@ export default async function PublicInvoicePage({
   const showLogo = settingsMap['invoice.showLogo'] !== 'false'
   const showCompanyName = settingsMap['invoice.showCompanyName'] !== 'false'
   const rawLogoUrl = settingsMap['workshop.logo'] || ''
-  const logoUrl = rawLogoUrl ? toPublicFileUrl(rawLogoUrl, token) : ''
+  const logoUrl = rawLogoUrl ? toPublicFileUrl(rawLogoUrl, orgId, token) : ''
 
   // Determine which online payment providers are enabled for this org
   const enabledProvidersRaw = settingsMap['payment.providersEnabled'] || ''
@@ -213,7 +213,7 @@ export default async function PublicInvoicePage({
       .filter((att) => att.includeInInvoice !== false)
       .map((att) => ({
         ...att,
-        fileUrl: toPublicFileUrl(att.fileUrl, token),
+        fileUrl: toPublicFileUrl(att.fileUrl, orgId, token),
       })),
   }
 

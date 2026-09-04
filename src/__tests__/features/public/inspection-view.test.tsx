@@ -413,7 +413,7 @@ describe('InspectionView', () => {
     const IMG_ITEM = {
       ...PASS_ITEM,
       name: 'Oil Level',
-      imageUrls: ['/api/public/files/tok/services/photo1.jpg'],
+      imageUrls: ['/api/public/files/org-1/tok/services/photo1.jpg'],
     }
 
     it('renders inspection image thumbnails', () => {

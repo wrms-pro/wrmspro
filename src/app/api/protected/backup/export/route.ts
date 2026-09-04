@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import JSZip from 'jszip'
 import { isDemoMode } from '@/lib/demo'
 import { UPLOAD_CATEGORIES } from '@/lib/backup/manifest'
@@ -72,317 +72,341 @@ export async function POST(request: NextRequest) {
 
   const data: Record<string, unknown> = {}
 
-  const queries: Promise<void>[] = []
+  // One transaction for the whole export. Declaring the tenant is the
+  // reason, but the snapshot is the better half: twenty-seven independent
+  // reads interleave with live writes, so a backup could hold a service
+  // record whose customer was deleted between the two queries that fetched
+  // them. This reads one consistent moment.
+  //
+  // The timeout is generous on purpose. A large workshop's history does not
+  // read inside Prisma's five-second default, and the option belongs on this
+  // call because it is the one that opens the transaction -- an inner
+  // withTenant joins rather than opening, and never reads its options.
+  await withTenant(
+    ctx.organizationId,
+    async (tx) => {
+      const queries: Promise<void>[] = []
 
-  if (options.settings) {
-    queries.push(
-      db.appSetting.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
-        data.settings = result
-      })
-    )
-  }
+      if (options.settings) {
+        queries.push(
+          tx.appSetting
+            .findMany({ where: { organizationId: ctx.organizationId } })
+            .then((result) => {
+              data.settings = result
+            })
+        )
+      }
 
-  if (options.customers) {
-    queries.push(
-      db.customer.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
-        data.customers = result
-      })
-    )
-  }
+      if (options.customers) {
+        queries.push(
+          tx.customer.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
+            data.customers = result
+          })
+        )
+      }
 
-  if (options.customFields) {
-    queries.push(
-      db.customFieldDefinition
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: { values: true },
-        })
-        .then((result) => {
-          data.customFieldDefinitions = result
-        })
-    )
-  }
+      if (options.customFields) {
+        queries.push(
+          tx.customFieldDefinition
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: { values: true },
+            })
+            .then((result) => {
+              data.customFieldDefinitions = result
+            })
+        )
+      }
 
-  if (options.inventory) {
-    queries.push(
-      db.inventoryPart
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: { movements: true, gallery: true },
-        })
-        .then((result) => {
-          data.inventoryParts = result
-        })
-    )
-    queries.push(
-      db.supplier
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-        })
-        .then((result) => {
-          data.suppliers = result
-        })
-    )
-    // Lines travel inside their order, the way movements travel inside a part:
-    // purchase_order_lines carries no organizationId and is only reachable
-    // through its parent.
-    queries.push(
-      db.purchaseOrder
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: { lines: true },
-        })
-        .then((result) => {
-          data.purchaseOrders = result
-        })
-    )
-  }
+      if (options.inventory) {
+        queries.push(
+          tx.inventoryPart
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: { movements: true, gallery: true },
+            })
+            .then((result) => {
+              data.inventoryParts = result
+            })
+        )
+        queries.push(
+          tx.supplier
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+            })
+            .then((result) => {
+              data.suppliers = result
+            })
+        )
+        // Lines travel inside their order, the way movements travel inside a part:
+        // purchase_order_lines carries no organizationId and is only reachable
+        // through its parent.
+        queries.push(
+          tx.purchaseOrder
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: { lines: true },
+            })
+            .then((result) => {
+              data.purchaseOrders = result
+            })
+        )
+      }
 
-  if (options.vehicles) {
-    queries.push(
-      db.vehicle
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: {
-            notes: true,
-            fuelLogs: true,
-            reminders: true,
-            serviceRequests: true,
-            serviceRecords: {
+      if (options.vehicles) {
+        queries.push(
+          tx.vehicle
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: {
+                notes: true,
+                fuelLogs: true,
+                reminders: true,
+                serviceRequests: true,
+                serviceRecords: {
+                  include: {
+                    partItems: true,
+                    laborItems: true,
+                    attachments: true,
+                    payments: true,
+                    statusReports: true,
+                  },
+                },
+              },
+            })
+            .then((result) => {
+              data.vehicles = result
+            })
+        )
+      }
+
+      if (options.vehicles) {
+        // Customer/workshop reminders have no vehicle to nest under.
+        queries.push(
+          tx.reminder
+            .findMany({ where: { organizationId: ctx.organizationId, vehicleId: null } })
+            .then((result) => {
+              data.orgReminders = result
+            })
+        )
+      }
+
+      if (options.vehicles) {
+        // Counter sales: service records without a vehicle, linked directly to a
+        // customer. They are not nested under any vehicle, so export them
+        // separately or they would be lost from backups.
+        queries.push(
+          tx.serviceRecord
+            .findMany({
+              where: { organizationId: ctx.organizationId, vehicleId: null },
               include: {
                 partItems: true,
                 laborItems: true,
                 attachments: true,
                 payments: true,
-                statusReports: true,
               },
-            },
-          },
-        })
-        .then((result) => {
-          data.vehicles = result
-        })
-    )
-  }
+            })
+            .then((result) => {
+              data.counterSales = result
+            })
+        )
+        queries.push(
+          tx.invoice
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+            })
+            .then((result) => {
+              data.invoices = result
+            })
+        )
+      }
 
-  if (options.vehicles) {
-    // Customer/workshop reminders have no vehicle to nest under.
-    queries.push(
-      db.reminder
-        .findMany({ where: { organizationId: ctx.organizationId, vehicleId: null } })
-        .then((result) => {
-          data.orgReminders = result
-        })
-    )
-  }
+      if (options.quotes) {
+        queries.push(
+          tx.quote
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: {
+                partItems: true,
+                laborItems: true,
+                attachments: true,
+              },
+            })
+            .then((result) => {
+              data.quotes = result
+            })
+        )
+      }
 
-  if (options.vehicles) {
-    // Counter sales: service records without a vehicle, linked directly to a
-    // customer. They are not nested under any vehicle, so export them
-    // separately or they would be lost from backups.
-    queries.push(
-      db.serviceRecord
-        .findMany({
-          where: { organizationId: ctx.organizationId, vehicleId: null },
-          include: {
-            partItems: true,
-            laborItems: true,
-            attachments: true,
-            payments: true,
-          },
-        })
-        .then((result) => {
-          data.counterSales = result
-        })
-    )
-    queries.push(
-      db.invoice
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-        })
-        .then((result) => {
-          data.invoices = result
-        })
-    )
-  }
+      if (options.technicians) {
+        queries.push(
+          tx.technician
+            .findMany({ where: { organizationId: ctx.organizationId } })
+            .then((result) => {
+              data.technicians = result
+            })
+        )
+        queries.push(
+          tx.workBay.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
+            data.workBays = result
+          })
+        )
+      }
 
-  if (options.quotes) {
-    queries.push(
-      db.quote
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: {
-            partItems: true,
-            laborItems: true,
-            attachments: true,
-          },
-        })
-        .then((result) => {
-          data.quotes = result
-        })
-    )
-  }
+      if (options.inspections) {
+        queries.push(
+          tx.inspectionTemplate
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: {
+                sections: {
+                  include: { items: true },
+                },
+              },
+            })
+            .then((result) => {
+              data.inspectionTemplates = result
+            })
+        )
+        queries.push(
+          tx.inspection
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: {
+                items: true,
+                quoteRequests: true,
+              },
+            })
+            .then((result) => {
+              data.inspections = result
+            })
+        )
+      }
 
-  if (options.technicians) {
-    queries.push(
-      db.technician.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
-        data.technicians = result
-      })
-    )
-    queries.push(
-      db.workBay.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
-        data.workBays = result
-      })
-    )
-  }
+      if (options.tireHotel) {
+        // Shelves first, then what sits on them. The sets reference locations by
+        // id, so an export missing the warehouses would restore tires with
+        // nowhere to put them.
+        queries.push(
+          tx.tireWarehouse
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: { locations: true },
+            })
+            .then((result) => {
+              data.tireWarehouses = result
+            })
+        )
+        queries.push(
+          tx.tireSet
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: {
+                measurements: true,
+                movements: true,
+                treatments: true,
+                attachments: true,
+              },
+            })
+            .then((result) => {
+              data.tireSets = result
+            })
+        )
+      }
 
-  if (options.inspections) {
-    queries.push(
-      db.inspectionTemplate
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: {
-            sections: {
-              include: { items: true },
-            },
-          },
-        })
-        .then((result) => {
-          data.inspectionTemplates = result
-        })
-    )
-    queries.push(
-      db.inspection
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: {
-            items: true,
-            quoteRequests: true,
-          },
-        })
-        .then((result) => {
-          data.inspections = result
-        })
-    )
-  }
+      if (options.workshopConfig) {
+        // Everything a workshop configures that is not a key/value setting: none
+        // of it was in a backup before, so a restore rebuilt an empty shop.
+        queries.push(
+          tx.laborPreset
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: { items: true, parts: true },
+            })
+            .then((result) => {
+              data.laborPresets = result
+            })
+        )
+        queries.push(
+          tx.webhook.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
+            data.webhooks = result
+          })
+        )
+        queries.push(
+          tx.reportSchedule
+            .findMany({ where: { organizationId: ctx.organizationId } })
+            .then((result) => {
+              data.reportSchedules = result
+            })
+        )
+        queries.push(
+          tx.role
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: { permissions: true },
+            })
+            .then((result) => {
+              data.roles = result
+            })
+        )
+      }
 
-  if (options.tireHotel) {
-    // Shelves first, then what sits on them. The sets reference locations by
-    // id, so an export missing the warehouses would restore tires with
-    // nowhere to put them.
-    queries.push(
-      db.tireWarehouse
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: { locations: true },
-        })
-        .then((result) => {
-          data.tireWarehouses = result
-        })
-    )
-    queries.push(
-      db.tireSet
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: {
-            measurements: true,
-            movements: true,
-            treatments: true,
-            attachments: true,
-          },
-        })
-        .then((result) => {
-          data.tireSets = result
-        })
-    )
-  }
+      if (options.auditLogs) {
+        queries.push(
+          tx.auditLog.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
+            data.auditLogs = result
+          })
+        )
+      }
 
-  if (options.workshopConfig) {
-    // Everything a workshop configures that is not a key/value setting: none
-    // of it was in a backup before, so a restore rebuilt an empty shop.
-    queries.push(
-      db.laborPreset
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: { items: true, parts: true },
-        })
-        .then((result) => {
-          data.laborPresets = result
-        })
-    )
-    queries.push(
-      db.webhook.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
-        data.webhooks = result
-      })
-    )
-    queries.push(
-      db.reportSchedule
-        .findMany({ where: { organizationId: ctx.organizationId } })
-        .then((result) => {
-          data.reportSchedules = result
-        })
-    )
-    queries.push(
-      db.role
-        .findMany({
-          where: { organizationId: ctx.organizationId },
-          include: { permissions: true },
-        })
-        .then((result) => {
-          data.roles = result
-        })
-    )
-  }
+      if (options.smsMessages) {
+        queries.push(
+          tx.smsMessage
+            .findMany({ where: { organizationId: ctx.organizationId } })
+            .then((result) => {
+              data.smsMessages = result
+            })
+        )
+        queries.push(
+          tx.whatsappMessage
+            .findMany({ where: { organizationId: ctx.organizationId } })
+            .then((result) => {
+              data.whatsappMessages = result
+            })
+        )
+        queries.push(
+          tx.telegramMessage
+            .findMany({ where: { organizationId: ctx.organizationId } })
+            .then((result) => {
+              data.telegramMessages = result
+            })
+        )
+      }
 
-  if (options.auditLogs) {
-    queries.push(
-      db.auditLog.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
-        data.auditLogs = result
-      })
-    )
-  }
+      if (options.scheduledMessages) {
+        queries.push(
+          tx.scheduledMessage
+            .findMany({ where: { organizationId: ctx.organizationId } })
+            .then((result) => {
+              data.scheduledMessages = result
+            })
+        )
+      }
 
-  if (options.smsMessages) {
-    queries.push(
-      db.smsMessage.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
-        data.smsMessages = result
-      })
-    )
-    queries.push(
-      db.whatsappMessage
-        .findMany({ where: { organizationId: ctx.organizationId } })
-        .then((result) => {
-          data.whatsappMessages = result
-        })
-    )
-    queries.push(
-      db.telegramMessage
-        .findMany({ where: { organizationId: ctx.organizationId } })
-        .then((result) => {
-          data.telegramMessages = result
-        })
-    )
-  }
+      if (options.notifications) {
+        queries.push(
+          tx.notification
+            .findMany({ where: { organizationId: ctx.organizationId } })
+            .then((result) => {
+              data.notifications = result
+            })
+        )
+      }
 
-  if (options.scheduledMessages) {
-    queries.push(
-      db.scheduledMessage
-        .findMany({ where: { organizationId: ctx.organizationId } })
-        .then((result) => {
-          data.scheduledMessages = result
-        })
-    )
-  }
-
-  if (options.notifications) {
-    queries.push(
-      db.notification.findMany({ where: { organizationId: ctx.organizationId } }).then((result) => {
-        data.notifications = result
-      })
-    )
-  }
-
-  await Promise.all(queries)
+      await Promise.all(queries)
+    },
+    { maxWait: 10_000, timeout: 120_000 }
+  )
 
   const backup = {
     version: 2,

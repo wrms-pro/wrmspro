@@ -51,8 +51,14 @@ describe('export', () => {
 
   it('reads the two root models', () => {
     // Everything else hangs off a warehouse or a set.
-    expect(exportSource).toContain('db.tireWarehouse')
-    expect(exportSource).toContain('db.tireSet')
+    //
+    // Either client: what matters is that the model is exported, not which
+    // handle reads it. Anchoring on `db.` made this fail the day the export
+    // moved into a transaction — reporting a missing model where the model was
+    // fine. The same brittleness had three other checks in this repository
+    // quietly under-reporting, in the direction that looks healthy.
+    expect(exportSource).toMatch(/\b(?:db|tx)\.tireWarehouse/)
+    expect(exportSource).toMatch(/\b(?:db|tx)\.tireSet/)
   })
 
   it('pulls the shelves with their warehouse', () => {
@@ -62,7 +68,7 @@ describe('export', () => {
   })
 
   it.each(['measurements', 'movements', 'treatments'])('pulls %s with the set', (relation) => {
-    expect(exportSource).toMatch(new RegExp(`db\\.tireSet[\\s\\S]{0,400}${relation}`))
+    expect(exportSource).toMatch(new RegExp(`(?:db|tx)\\.tireSet[\\s\\S]{0,400}${relation}`))
   })
 })
 

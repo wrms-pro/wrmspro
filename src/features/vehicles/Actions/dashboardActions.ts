@@ -67,6 +67,7 @@ export async function getDashboardStats() {
                 customer: { select: { id: true, name: true } },
               },
             },
+            invoice: true,
           },
           orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
           take: 50,
@@ -88,6 +89,7 @@ export async function getDashboardStats() {
                 customer: { select: { id: true, name: true } },
               },
             },
+            invoice: true,
           },
           orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
           take: 10,
@@ -101,8 +103,8 @@ export async function getDashboardStats() {
         totalParts,
         lowStockParts: Number(lowStockRows[0]?.count ?? 0),
         totalCustomers,
-        todaysServices,
-        recentServices,
+        todaysServices: todaysServices.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r),
+        recentServices: recentServices.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r),
       }
     },
     {

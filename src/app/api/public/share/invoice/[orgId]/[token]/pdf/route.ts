@@ -20,23 +20,26 @@ export async function GET(
     const resolvedOrg = await resolvePortalOrg(orgParam)
     const orgId = resolvedOrg?.id ?? orgParam
 
-    // Look up the record by public share token and verify it belongs to the
-    // org in the URL. The token lookup must stay in the route because the
-    // shared helper takes a service-record id.
-    const record = await db.serviceRecord.findUnique({
-      where: { publicToken: token },
+    // Look up the invoice by public share token (either new Invoice token or legacy ServiceRecord token)
+    const invoice = await db.invoice.findFirst({
+      where: {
+        OR: [
+          { publicToken: token },
+          { serviceRecord: { publicToken: token } }
+        ]
+      },
       select: {
-        id: true,
+        serviceRecordId: true,
         organizationId: true,
       },
     })
 
-    if (!record || record.organizationId !== orgId) {
+    if (!invoice || invoice.organizationId !== orgId) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
     const headerStore = await headers()
-    const result = await buildInvoicePdfBuffer(record.id, headerStore.get('accept-language'))
+    const result = await buildInvoicePdfBuffer(invoice.serviceRecordId, headerStore.get('accept-language'))
 
     if (!result) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })

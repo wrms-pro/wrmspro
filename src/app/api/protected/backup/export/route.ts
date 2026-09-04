@@ -114,6 +114,28 @@ export async function POST(request: NextRequest) {
           data.inventoryParts = result
         })
     )
+    queries.push(
+      db.supplier
+        .findMany({
+          where: { organizationId: ctx.organizationId },
+        })
+        .then((result) => {
+          data.suppliers = result
+        })
+    )
+    // Lines travel inside their order, the way movements travel inside a part:
+    // purchase_order_lines carries no organizationId and is only reachable
+    // through its parent.
+    queries.push(
+      db.purchaseOrder
+        .findMany({
+          where: { organizationId: ctx.organizationId },
+          include: { lines: true },
+        })
+        .then((result) => {
+          data.purchaseOrders = result
+        })
+    )
   }
 
   if (options.vehicles) {
@@ -171,6 +193,15 @@ export async function POST(request: NextRequest) {
         })
         .then((result) => {
           data.counterSales = result
+        })
+    )
+    queries.push(
+      db.invoice
+        .findMany({
+          where: { organizationId: ctx.organizationId },
+        })
+        .then((result) => {
+          data.invoices = result
         })
     )
   }

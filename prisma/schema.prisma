@@ -279,6 +279,7 @@ model ServiceRecord {
   timeEntries    TimeEntry[]
   attachments    ServiceAttachment[]
   payments       Payment[]
+  invoice        Invoice?
   statusReports  StatusReport[]
   stockMovements StockMovement[]
 
@@ -421,6 +422,7 @@ model Customer {
   serviceRecords ServiceRecord[]
   reminders      Reminder[]
   tireSets       TireSet[]
+  invoices       Invoice[]
 
   @@unique([organizationId, customerNumber])
   @@index([organizationId])
@@ -441,7 +443,11 @@ model Payment {
   serviceRecordId String
   serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
 
+  invoiceId       String?
+  invoice         Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
   @@index([serviceRecordId])
+  @@index([invoiceId])
   // Every payment-recording path checks `externalId` before inserting, to avoid
   // recording a provider's payment twice. Without an index that check scans the
   // whole table on every webhook delivery and every return-from-checkout.
@@ -572,10 +578,6 @@ model InventoryPart {
   unit          String?
   unitCost    Decimal @default(0) @db.Decimal(19, 4)
   sellPrice   Decimal @default(0) @db.Decimal(19, 4)
-  supplier      String?
-  supplierPhone String?
-  supplierEmail String?
-  supplierUrl   String?
   imageUrl      String?
   location      String?
   isArchived    Boolean @default(false)
@@ -595,11 +597,19 @@ model InventoryPart {
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  gallery   StoredImage[]   @relation("InventoryPartImages")
-  movements StockMovement[]
+  /// Optional FK to a structured Supplier record. Replaces the previous four
+  /// free-text fields (supplier, supplierPhone, supplierEmail, supplierUrl).
+  /// Null = no supplier recorded, or legacy data not yet linked.
+  supplierId String?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+
+  gallery            StoredImage[]       @relation("InventoryPartImages")
+  movements          StockMovement[]
+  purchaseOrderLines PurchaseOrderLine[]
 
   @@unique([organizationId, barcode])
   @@index([organizationId])
+  @@index([supplierId])
   @@map("inventory_parts")
 }
 
@@ -879,6 +889,9 @@ model Organization {
   tireMovements          TireMovement[]
   tireTreatments         TireTreatment[]
   timeEntries            TimeEntry[]
+  invoices               Invoice[]
+  suppliers              Supplier[]
+  purchaseOrders         PurchaseOrder[]
 
   @@map("organizations")
 }
@@ -2111,4 +2124,149 @@ model RateLimitCounter {
 
   @@index([expiresAt])
   @@map("rate_limit_counters")
+}
+
+
+model Invoice {
+  id              String    @id @default(cuid())
+  invoiceNumber   String?
+  status          String    @default("draft")
+
+  subtotal        Decimal   @default(0) @db.Decimal(19, 4)
+  taxRate         Decimal   @default(0) @db.Decimal(19, 4)
+  taxAmount       Decimal   @default(0) @db.Decimal(19, 4)
+  taxInclusive    Boolean   @default(false)
+  totalAmount     Decimal   @default(0) @db.Decimal(19, 4)
+
+  invoiceDate     DateTime?
+  invoiceDueDate  DateTime?
+
+  discountType    String?
+  discountValue   Decimal   @default(0) @db.Decimal(19, 4)
+  discountAmount  Decimal   @default(0) @db.Decimal(19, 4)
+  manuallyPaid    Boolean   @default(false)
+
+  publicToken     String?   @unique
+  viewCount       Int       @default(0)
+  lastViewedAt    DateTime?
+
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  serviceRecordId String    @unique
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+
+  customerId      String?
+  customer        Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  payments        Payment[]
+
+  @@index([organizationId])
+  @@index([serviceRecordId])
+  @@index([customerId])
+  // Enforce unique invoice numbers within an organization
+  @@unique([organizationId, invoiceNumber])
+  @@map("invoices")
+}
+
+/// ─── Supplier Management ──────────────────────────────────────────────────────
+///
+/// Replaces the four free-text fields on InventoryPart (supplier,
+/// supplierPhone, supplierEmail, supplierUrl). The accompanying migration
+/// backfills existing text into Supplier rows and links existing parts so no
+/// data is lost.
+///
+model Supplier {
+  id          String   @id @default(cuid())
+  name        String
+  contactName String?
+  phone       String?
+  email       String?
+  website     String?
+  address     String?
+  notes       String?
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  inventoryParts InventoryPart[]
+  purchaseOrders PurchaseOrder[]
+
+  @@index([organizationId])
+  @@unique([organizationId, name])
+  @@map("suppliers")
+}
+
+/// A purchase order raised against a single supplier.
+///
+/// Status flow: draft → sent → partial → received | cancelled
+///   draft      Created but not yet sent to the supplier.
+///   sent       Emailed / called to the supplier; awaiting delivery.
+///   partial    Some lines received, others still outstanding.
+///   received   All lines fully received (receivedQty == quantity on every line).
+///   cancelled  Abandoned before fulfilment.
+model PurchaseOrder {
+  id       String  @id @default(cuid())
+  poNumber String?
+
+  /// draft | sent | partial | received | cancelled
+  status String @default("draft")
+
+  notes String?
+
+  subtotal    Decimal @default(0) @db.Decimal(19, 4)
+  taxAmount   Decimal @default(0) @db.Decimal(19, 4)
+  totalAmount Decimal @default(0) @db.Decimal(19, 4)
+
+  orderedAt  DateTime?
+  expectedAt DateTime?
+  receivedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  lines PurchaseOrderLine[]
+
+  @@index([organizationId])
+  @@index([supplierId])
+  @@map("purchase_orders")
+}
+
+/// A single line on a purchase order.
+///
+/// `receivedQty` tracks goods receipt incrementally — a partial delivery
+/// updates this field and marks the PO `partial`; when it reaches `quantity`
+/// the PO moves to `received`. Both quantities are Decimal so bulk goods
+/// (e.g. litres of oil) work naturally.
+model PurchaseOrderLine {
+  id          String  @id @default(cuid())
+  description String
+
+  quantity    Decimal @db.Decimal(19, 4)
+  unitCost    Decimal @db.Decimal(19, 4)
+  lineTotal   Decimal @db.Decimal(19, 4)
+  receivedQty Decimal @default(0) @db.Decimal(19, 4)
+
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  /// When set, goods receipt automatically increments InventoryPart.quantity.
+  inventoryPartId String?
+  inventoryPart   InventoryPart? @relation(fields: [inventoryPartId], references: [id], onDelete: SetNull)
+
+  @@index([purchaseOrderId])
+  @@index([inventoryPartId])
+  @@map("purchase_order_lines")
 }

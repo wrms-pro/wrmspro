@@ -28,13 +28,16 @@ export async function getServiceRecords(vehicleId: string) {
       })
       if (!vehicle) throw new Error('Vehicle not found')
 
-      return db.serviceRecord.findMany({
+      const records = await db.serviceRecord.findMany({
         where: { vehicleId },
         include: {
           _count: { select: { partItems: true, laborItems: true } },
+          invoice: true,
         },
         orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
       })
+
+      return records.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r)
     },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
@@ -89,6 +92,7 @@ export async function getServiceRecordsPaginated(
           include: {
             _count: { select: { partItems: true, laborItems: true, attachments: true } },
             laborItems: { take: 1, select: { description: true } },
+            invoice: true,
           },
           orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
           skip,
@@ -98,7 +102,7 @@ export async function getServiceRecordsPaginated(
       ])
 
       return {
-        records,
+        records: records.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r),
         total,
         page,
         pageSize,
@@ -114,15 +118,18 @@ export async function getServiceRecordsPaginated(
 export async function getAllServiceRecords() {
   return withAuth(
     async ({ organizationId }) => {
-      return db.serviceRecord.findMany({
+      const records = await db.serviceRecord.findMany({
         where: { organizationId },
         include: {
           vehicle: { select: { make: true, model: true, year: true } },
           _count: { select: { partItems: true, laborItems: true } },
+          invoice: true,
         },
         orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
         take: 50,
       })
+      
+      return records.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r)
     },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
@@ -179,6 +186,7 @@ export async function getAllServiceRecordsPaginated(params: {
                 customer: { select: { id: true, name: true } },
               },
             },
+            invoice: true,
           },
           orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
           skip,
@@ -188,7 +196,7 @@ export async function getAllServiceRecordsPaginated(params: {
       ])
 
       return {
-        records,
+        records: records.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r),
         total,
         page,
         pageSize,
@@ -270,8 +278,20 @@ export async function getServiceRecord(recordId: string) {
               },
             },
           },
+          invoice: true,
         },
       })
+
+      if (!record) return null
+
+      // If there's an invoice, merge its billing totals into the record so the UI
+      // doesn't have to change all of its property lookups immediately. We omit
+      // `status` and `id` to ensure the ServiceRecord status ("pending", etc.) 
+      // remains correct for the job workflow.
+      if (record.invoice) {
+        const { id, status, createdAt, updatedAt, serviceRecordId, ...invoiceBillingFields } = record.invoice
+        return { ...record, ...invoiceBillingFields }
+      }
 
       return record
     },
@@ -646,6 +666,21 @@ export async function updateServiceRecord(input: unknown) {
                   : null
                 : undefined,
           },
+        })
+
+        // Also sync billing settings into the Invoice row if it exists
+        // (the fields still live on ServiceRecord for legacy UI compatibility for now)
+        await tx.invoice.updateMany({
+          where: { serviceRecordId: id },
+          data: {
+            taxRate: recordData.taxRate !== undefined ? recordData.taxRate : undefined,
+            taxInclusive: recordData.taxInclusive !== undefined ? recordData.taxInclusive : undefined,
+            discountType: recordData.discountType !== undefined ? recordData.discountType : undefined,
+            discountValue: recordData.discountValue !== undefined ? recordData.discountValue : undefined,
+            invoiceNumber: recordData.invoiceNumber !== undefined ? (recordData.invoiceNumber || null) : undefined,
+            invoiceDate: toSafeDate(data.invoiceDate),
+            invoiceDueDate: toSafeDate(data.invoiceDueDate),
+          }
         })
 
         // Replace parts if provided

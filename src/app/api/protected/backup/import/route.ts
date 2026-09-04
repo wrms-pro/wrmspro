@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { randomUUID } from 'node:crypto'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
 import { isDemoMode } from '@/lib/demo'
@@ -366,6 +367,12 @@ export async function POST(request: NextRequest) {
         CustomFieldDefinition: () =>
           tx.customFieldDefinition.deleteMany({ where: { organizationId } }),
         InventoryPart: () => tx.inventoryPart.deleteMany({ where: { organizationId } }),
+        PurchaseOrder: () => tx.purchaseOrder.deleteMany({ where: { organizationId } }),
+        // After purchase orders: purchase_orders.supplierId is ON DELETE
+        // RESTRICT, so clearing suppliers while an order still points at one is
+        // refused by the database rather than silently wrong. The manifest's
+        // clearOrder encodes the same thing.
+        Supplier: () => tx.supplier.deleteMany({ where: { organizationId } }),
         Technician: () => tx.technician.deleteMany({ where: { organizationId } }),
         WorkBay: () => tx.workBay.deleteMany({ where: { organizationId } }),
         Customer: () => tx.customer.deleteMany({ where: { organizationId } }),
@@ -373,6 +380,7 @@ export async function POST(request: NextRequest) {
         Webhook: () => tx.webhook.deleteMany({ where: { organizationId } }),
         ReportSchedule: () => tx.reportSchedule.deleteMany({ where: { organizationId } }),
         AppSetting: () => tx.appSetting.deleteMany({ where: { organizationId } }),
+        Invoice: () => tx.invoice.deleteMany({ where: { organizationId } }),
       }
 
       for (const model of clearPlanFor(Object.keys(data))) {
@@ -494,7 +502,60 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // 5. Insert inventory parts
+      // 5. Insert suppliers, before the parts and orders that reference them.
+      //
+      // Two shapes of backup arrive here. A current one carries a `suppliers`
+      // array and parts carrying `supplierId`. One taken before the supplier
+      // migration carries neither, and its parts carry a free-text `supplier`
+      // name instead -- so those names are turned into Supplier rows here, the
+      // same grouping the migration itself used, and an old backup stays
+      // restorable.
+      const supplierIdByName = new Map<string, string>()
+      const normaliseSupplier = (name: string) => name.trim().toLowerCase()
+
+      if (data.suppliers?.length) {
+        // columnsOf copies the fields off the row itself, so a column added to
+        // Supplier later needs no change here -- and a name typed by hand
+        // cannot be wrong, which is how `orderNumber` for `poNumber` got as far
+        // as a passing typecheck below: `as never` silences the field check.
+        await restoreRows(
+          'suppliers',
+          (rows) => tx.supplier.createMany({ data: rows as never }),
+          data.suppliers,
+          { organizationId: ctx.organizationId }
+        )
+        for (const sup of data.suppliers as Record<string, unknown>[]) {
+          supplierIdByName.set(normaliseSupplier(sup.name as string), sup.id as string)
+        }
+      }
+
+      // Legacy names, for a backup that predates the suppliers table.
+      const legacyNames = new Set<string>()
+      for (const part of (data.inventoryParts ?? []) as Record<string, unknown>[]) {
+        const name = typeof part.supplier === 'string' ? part.supplier.trim() : ''
+        if (name && !supplierIdByName.has(normaliseSupplier(name))) legacyNames.add(name)
+      }
+      if (legacyNames.size > 0) {
+        const created = [...legacyNames].map((name) => ({
+          id: randomUUID(),
+          name,
+          organizationId: ctx.organizationId,
+        }))
+        await restoreRows(
+          'legacy suppliers',
+          (rows) => tx.supplier.createMany({ data: rows as never }),
+          created
+        )
+        for (const row of created) supplierIdByName.set(normaliseSupplier(row.name), row.id)
+      }
+
+      function supplierIdFor(part: Record<string, unknown>): string | null {
+        if (typeof part.supplierId === 'string' && part.supplierId) return part.supplierId
+        const name = typeof part.supplier === 'string' ? part.supplier.trim() : ''
+        return name ? (supplierIdByName.get(normaliseSupplier(name)) ?? null) : null
+      }
+
+      // 5b. Insert inventory parts
       if (data.inventoryParts?.length) {
         await tx.inventoryPart.createMany({
           data: (data.inventoryParts as Record<string, unknown>[]).map(
@@ -509,10 +570,13 @@ export async function POST(request: NextRequest) {
               unit: (p.unit as string) || null,
               unitCost: (p.unitCost as number) || 0,
               sellPrice: (p.sellPrice as number) || 0,
-              supplier: (p.supplier as string) || null,
-              supplierPhone: (p.supplierPhone as string) || null,
-              supplierEmail: (p.supplierEmail as string) || null,
-              supplierUrl: (p.supplierUrl as string) || null,
+              // The four free-text supplier columns are gone. A backup taken
+              // before that migration still carries them, so the name is
+              // resolved to a Supplier row above and only the id is written
+              // here -- writing the old columns would fail against the current
+              // schema, which is what a restore of an old backup would have
+              // done until this was noticed.
+              supplierId: supplierIdFor(p),
               imageUrl: rewriteFileUrl(p.imageUrl as string, ctx.organizationId),
               location: (p.location as string) || null,
               isArchived: (p.isArchived as boolean) || false,
@@ -538,6 +602,28 @@ export async function POST(request: NextRequest) {
         (s) => s.key === 'workboard.workDayStart'
       )
       const workDayStartTime = (workDayStartSetting?.value as string) || '07:00'
+
+      // 5c. Purchase orders, after the parts their lines point at.
+      //
+      // Lines carry no organizationId and are only reachable through their
+      // order, so they travel nested and are inserted per order -- the same
+      // shape as stock movements under a part.
+      if (data.purchaseOrders?.length) {
+        await restoreRows(
+          'purchase orders',
+          (rows) => tx.purchaseOrder.createMany({ data: rows as never }),
+          data.purchaseOrders,
+          { organizationId: ctx.organizationId }
+        )
+
+        for (const po of data.purchaseOrders as Record<string, unknown>[]) {
+          await restoreRows(
+            'purchase order lines',
+            (rows) => tx.purchaseOrderLine.createMany({ data: rows as never }),
+            po.lines
+          )
+        }
+      }
 
       // 6. Insert vehicles with nested data
       if (data.vehicles?.length) {
@@ -708,6 +794,38 @@ export async function POST(request: NextRequest) {
             vehicleId: null,
             customerId: (sr.customerId as string) || null,
             workDayStartTime,
+          })
+        }
+      }
+
+      // 6c-2. Invoices
+      if (data.invoices?.length) {
+        for (const inv of data.invoices as Record<string, unknown>[]) {
+          await tx.invoice.create({
+            data: {
+              id: inv.id as string,
+              invoiceNumber: inv.invoiceNumber as string,
+              status: inv.status as string,
+              subtotal: (inv.subtotal as number) || 0,
+              taxRate: (inv.taxRate as number) || 0,
+              taxAmount: (inv.taxAmount as number) || 0,
+              taxInclusive: (inv.taxInclusive as boolean) ?? false,
+              discountType: (inv.discountType as string) || null,
+              discountValue: (inv.discountValue as number) || 0,
+              discountAmount: (inv.discountAmount as number) || 0,
+              totalAmount: (inv.totalAmount as number) || 0,
+              invoiceDate: toSafeDate(inv.invoiceDate as string),
+              invoiceDueDate: toSafeDate(inv.invoiceDueDate as string),
+              manuallyPaid: (inv.manuallyPaid as boolean) || false,
+              publicToken: (inv.publicToken as string) || undefined,
+              viewCount: (inv.viewCount as number) || 0,
+              lastViewedAt: toSafeDate(inv.lastViewedAt as string),
+              createdAt: toSafeDate(inv.createdAt as string),
+              updatedAt: toSafeDate(inv.updatedAt as string),
+              organizationId: ctx.organizationId,
+              customerId: (inv.customerId as string) || null,
+              serviceRecordId: (inv.serviceRecordId as string) || '',
+            },
           })
         }
       }

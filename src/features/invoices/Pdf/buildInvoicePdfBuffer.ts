@@ -103,6 +103,12 @@ export async function buildInvoicePdfBuffer(
   const orgId = record.organizationId
   if (!orgId) return null
 
+  // Phase 3: Fetch the new Invoice model row
+  const invoice = await db.invoice.findUnique({
+    where: { serviceRecordId: record.id },
+  })
+
+
   // Resolve locale + load PDF translations
   const locale = await resolveCustomerLocale(orgId, acceptLanguageHeader)
   const pdfMessages = await loadPdfMessages(locale)
@@ -239,7 +245,7 @@ export async function buildInvoicePdfBuffer(
   const element = React.createElement(InvoicePDF, {
     // The PDF renders these figures; a Decimal reaching a currency
     // formatter that expects a number prints as [object Object].
-    data: serialiseDecimals({ ...record, customFields, findings }),
+    data: serialiseDecimals({ ...record, ...invoice, id: record.id, customFields, findings }),
     workshop: {
       name: org?.name || '',
       address: settingsMap['workshop.address'] || '',
@@ -259,10 +265,10 @@ export async function buildInvoicePdfBuffer(
   }) as any
   const buffer = await renderToBuffer(element)
 
-  const invoiceNum = record.invoiceNumber || `INV-${record.id.slice(-8).toUpperCase()}`
+  const finalInvoiceNum = invoice?.invoiceNumber || record.invoiceNumber || `INV-${(invoice?.id || record.id).slice(-8).toUpperCase()}`
 
   return {
     buffer,
-    filename: `${invoiceNum}.pdf`,
+    filename: `${finalInvoiceNum}.pdf`,
   }
 }

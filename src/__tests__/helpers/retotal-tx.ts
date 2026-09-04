@@ -23,6 +23,7 @@ export function withRetotalStubs<T extends PartialTx>(tx: T): T & PartialTx {
   return {
     servicePart: { findMany: vi.fn().mockResolvedValue([]) },
     serviceLabor: { findMany: vi.fn().mockResolvedValue([]) },
+    invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn(), updateMany: vi.fn() },
     ...tx,
     serviceRecord: {
       // Null means "not found in this organisation", and retotalServiceRecord

@@ -26,15 +26,24 @@ export async function POST(
     const resolvedOrg = await resolvePortalOrg(orgParam);
     const orgId = resolvedOrg?.id ?? orgParam;
 
-    const record = await db.serviceRecord.findUnique({
-      where: { publicToken: token },
+    const invoice = await db.invoice.findFirst({
+      where: {
+        OR: [
+          { publicToken: token },
+          { serviceRecord: { publicToken: token } }
+        ]
+      },
       include: {
         customer: { select: { name: true } },
-        vehicle: { select: { id: true, customer: { select: { name: true } } } },
+        serviceRecord: {
+          include: {
+             vehicle: { select: { id: true, customer: { select: { name: true } } } }
+          }
+        }
       },
     });
 
-    if (!record || record.organizationId !== orgId) {
+    if (!invoice || invoice.organizationId !== orgId) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
@@ -83,7 +92,8 @@ export async function POST(
           method: provider,
           provider,
           externalId,
-          serviceRecordId: record.id,
+          serviceRecordId: invoice.serviceRecordId,
+          invoiceId: invoice.id,
         },
       });
 
@@ -91,12 +101,12 @@ export async function POST(
         organizationId: orgId,
         type: "invoice_payment",
         title: "Invoice Payment Received",
-        message: `${(record.customer ?? record.vehicle?.customer)?.name || "A customer"} paid ${result.amount.toFixed(2)} for invoice ${record.invoiceNumber || record.title}`,
+        message: `${(invoice.customer ?? invoice.serviceRecord.vehicle?.customer)?.name || "A customer"} paid ${result.amount.toFixed(2)} for invoice ${invoice.invoiceNumber || invoice.serviceRecord.title}`,
         entityType: "invoice",
-        entityId: record.id,
-        entityUrl: record.vehicle
-          ? `/vehicles/${record.vehicle.id}?tab=service&record=${record.id}`
-          : `/sales/${record.id}`,
+        entityId: invoice.id,
+        entityUrl: invoice.serviceRecord.vehicle
+          ? `/vehicles/${invoice.serviceRecord.vehicle.id}?tab=service&record=${invoice.serviceRecordId}`
+          : `/sales/${invoice.serviceRecordId}`,
       });
     }
 

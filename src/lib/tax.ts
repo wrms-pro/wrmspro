@@ -36,17 +36,16 @@ export function calculateTotals({
   taxRate: number
   taxInclusive: boolean
 }): { taxAmount: number; totalAmount: number } {
-  const base = Math.max(0, subtotal - discountAmount)
-  if (taxInclusive) {
-    if (taxRate <= 0) {
-      return { taxAmount: 0, totalAmount: base }
-    }
-    const net = base / (1 + taxRate / 100)
-    const taxAmount = base - net
-    return { taxAmount, totalAmount: base }
+  const result = calculateTotalsExact({
+    subtotal: Money.fromNumber(subtotal),
+    discountAmount: Money.fromNumber(discountAmount),
+    taxRate,
+    taxInclusive,
+  })
+  return {
+    taxAmount: result.taxAmount.toNumber(),
+    totalAmount: result.totalAmount.toNumber(),
   }
-  const taxAmount = base * (taxRate / 100)
-  return { taxAmount, totalAmount: base + taxAmount }
 }
 
 /**
@@ -63,15 +62,11 @@ export function netLineTotal(
   taxRate: DecimalLike | number,
   taxInclusive: boolean
 ): number {
-  // Deliberately double arithmetic, and deliberately reading the columns
-  // through `Number()`. This is the float implementation kept beside the exact
-  // one so the differential test can keep proving what the two disagree about;
-  // reproducing the old behaviour requires the old precision. Anything that
-  // needs the right answer calls netLineTotalExact.
-  const total = Number(lineTotal)
-  const rate = Number(taxRate)
-  if (!taxInclusive || rate <= 0) return total
-  return total / (1 + rate / 100)
+  return netLineTotalExact(
+    Money.fromNumber(Number(lineTotal)),
+    taxRate,
+    taxInclusive
+  ).toNumber()
 }
 
 /**
@@ -84,8 +79,8 @@ export function netLineTotal(
  * own copy of it. Retires alongside the other float functions once the exact
  * version is in use everywhere.
  *
- * - `percentage`: a proportion of the subtotal.
- * - `fixed`: a flat amount, capped at the subtotal.
+ * - percentage: a proportion of the subtotal.
+ * - fixed: a flat amount, capped at the subtotal.
  * - anything else, including null: no discount.
  */
 export function calculateDiscountAmount({
@@ -97,9 +92,11 @@ export function calculateDiscountAmount({
   discountType: string | null | undefined
   discountValue: number
 }): number {
-  if (discountType === 'percentage') return subtotal * (discountValue / 100)
-  if (discountType === 'fixed') return Math.min(discountValue, subtotal)
-  return 0
+  return calculateDiscountAmountExact({
+    subtotal: Money.fromNumber(subtotal),
+    discountType,
+    discountValue: Money.fromNumber(discountValue),
+  }).toNumber()
 }
 
 // ---------------------------------------------------------------------------

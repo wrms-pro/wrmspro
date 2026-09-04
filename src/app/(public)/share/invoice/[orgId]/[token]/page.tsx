@@ -34,45 +34,29 @@ export default async function PublicInvoicePage({
   const resolvedOrg = await resolvePortalOrg(orgParam)
   const orgId = resolvedOrg?.id ?? orgParam
 
-  const record = await db.serviceRecord.findUnique({
-    where: { publicToken: token },
+  const invoice = await db.invoice.findFirst({
+    where: {
+      OR: [
+        { publicToken: token },
+        { serviceRecord: { publicToken: token } }
+      ]
+    },
     include: {
-      // Explicit select: internal unitCost/markupPercent must never reach
-      // the public customer-facing payload
-      partItems: {
-        select: {
-          id: true,
-          partNumber: true,
-          name: true,
-          quantity: true,
-          unit: true,
-          unitPrice: true,
-          total: true,
-        },
-      },
-      laborItems: true,
-      attachments: true,
-      payments: { orderBy: { date: 'desc' } },
-      customer: {
-        select: {
-          name: true,
-          email: true,
-          phone: true,
-          address: true,
-          company: true,
-          taxId: true,
-        },
-      },
-      vehicle: {
-        select: {
-          make: true,
-          model: true,
-          year: true,
-          vin: true,
-          licensePlate: true,
-          mileage: true,
-          userId: true,
-          organizationId: true,
+      serviceRecord: {
+        include: {
+          partItems: {
+            select: {
+              id: true,
+              partNumber: true,
+              name: true,
+              quantity: true,
+              unit: true,
+              unitPrice: true,
+              total: true,
+            },
+          },
+          laborItems: true,
+          attachments: true,
           customer: {
             select: {
               name: true,
@@ -83,14 +67,40 @@ export default async function PublicInvoicePage({
               taxId: true,
             },
           },
+          vehicle: {
+            select: {
+              make: true,
+              model: true,
+              year: true,
+              vin: true,
+              licensePlate: true,
+              mileage: true,
+              userId: true,
+              organizationId: true,
+              customer: {
+                select: {
+                  name: true,
+                  email: true,
+                  phone: true,
+                  address: true,
+                  company: true,
+                  taxId: true,
+                },
+              },
+            },
+          },
         },
       },
-    },
+      payments: { orderBy: { date: 'desc' } },
+    }
   })
 
-  if (!record || record.organizationId !== orgId) {
+  if (!invoice || invoice.organizationId !== orgId) {
     notFound()
   }
+
+  // Merge the invoice billing fields and its related service record
+  const record = { ...invoice.serviceRecord, ...invoice, id: invoice.serviceRecord.id }
 
   // Fetch workshop settings and features
   const [settings, org, features] = await Promise.all([

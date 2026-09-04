@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { rm } from 'fs/promises'
 import path from 'path'
 import { getStripeClient } from '@/lib/stripe-config'
@@ -19,35 +20,49 @@ export async function deleteOrganizationWithData(organizationId: string, userId?
   // Collect file paths to clean up from disk
   const fileUrls: string[] = []
 
-  const attachments = await db.serviceAttachment.findMany({
-    where: { serviceRecord: { organizationId } },
-    select: { fileUrl: true },
-  })
+  // Three phases, because a delete is the worst place to get this wrong.
+  //
+  // Reads first, in one transaction. Then Stripe, outside any transaction --
+  // cancelling a subscription is an HTTP call to them, and holding a Postgres
+  // connection across it lets their latency decide how long we hold ours.
+  // Then the deletes, in their own transaction.
+  const attachments = await withTenant(organizationId, (tx) =>
+    tx.serviceAttachment.findMany({
+      where: { serviceRecord: { organizationId } },
+      select: { fileUrl: true },
+    })
+  )
   for (const att of attachments) {
     fileUrls.push(att.fileUrl)
   }
 
-  const inventoryParts = await db.inventoryPart.findMany({
-    where: { organizationId },
-    select: { imageUrl: true },
-  })
+  const inventoryParts = await withTenant(organizationId, (tx) =>
+    tx.inventoryPart.findMany({
+      where: { organizationId },
+      select: { imageUrl: true },
+    })
+  )
   for (const part of inventoryParts) {
     if (part.imageUrl) fileUrls.push(part.imageUrl)
   }
 
-  const vehicles = await db.vehicle.findMany({
-    where: { organizationId },
-    select: { imageUrl: true },
-  })
+  const vehicles = await withTenant(organizationId, (tx) =>
+    tx.vehicle.findMany({
+      where: { organizationId },
+      select: { imageUrl: true },
+    })
+  )
   for (const v of vehicles) {
     if (v.imageUrl) fileUrls.push(v.imageUrl)
   }
 
   // Cancel Stripe subscription before deleting org data
-  const subscription = await db.subscription.findUnique({
-    where: { organizationId },
-    select: { stripeSubscriptionId: true },
-  })
+  const subscription = await withTenant(organizationId, (tx) =>
+    tx.subscription.findUnique({
+      where: { organizationId },
+      select: { stripeSubscriptionId: true },
+    })
+  )
 
   if (subscription?.stripeSubscriptionId) {
     try {
@@ -60,9 +75,11 @@ export async function deleteOrganizationWithData(organizationId: string, userId?
 
   // Delete the caller's membership first (not auto-cascaded from user deletion)
   if (userId) {
-    await db.organizationMember.deleteMany({
-      where: { userId, organizationId },
-    })
+    await withTenant(organizationId, (tx) =>
+      tx.organizationMember.deleteMany({
+        where: { userId, organizationId },
+      })
+    )
   }
 
   // Delete the organization — cascades all org data (vehicles, customers,
@@ -70,10 +87,13 @@ export async function deleteOrganizationWithData(organizationId: string, userId?
   // subscription). Inspections must go first: their templateId FK is
   // ON DELETE RESTRICT, which blocks the cascade from resolving templates
   // and inspections in one statement.
-  await db.$transaction([
-    db.inspection.deleteMany({ where: { organizationId } }),
-    db.organization.delete({ where: { id: organizationId } }),
-  ])
+  // Sequential rather than a batch: a transaction client has no $transaction,
+  // and the order is the point -- the comment above is the reason there are two
+  // statements at all.
+  await withTenant(organizationId, async (tx) => {
+    await tx.inspection.deleteMany({ where: { organizationId } })
+    await tx.organization.delete({ where: { id: organizationId } })
+  })
 
   // Through the driver. A direct unlink keeps reporting success under an S3
   // driver while deleting nothing, and this is the erasure path -- the one

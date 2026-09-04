@@ -28,21 +28,32 @@ export async function POST(
     const resolvedOrg = await resolvePortalOrg(orgParam);
     const orgId = resolvedOrg?.id ?? orgParam;
 
-    const record = await db.serviceRecord.findUnique({
-      where: { publicToken: token },
+    const invoice = await db.invoice.findFirst({
+      where: {
+        OR: [
+          { publicToken: token },
+          { serviceRecord: { publicToken: token } }
+        ]
+      },
       include: {
         payments: true,
-        partItems: true,
-        laborItems: true,
-        vehicle: {
-          select: { organizationId: true },
-        },
+        serviceRecord: {
+          include: {
+            partItems: true,
+            laborItems: true,
+            vehicle: {
+              select: { organizationId: true },
+            },
+          }
+        }
       },
     });
 
-    if (!record || record.organizationId !== orgId) {
+    if (!invoice || invoice.organizationId !== orgId) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
+
+    const record = { ...invoice.serviceRecord, ...invoice, id: invoice.serviceRecordId };
 
     const body = await request.json();
     const parsed = checkoutSchema.safeParse(body);

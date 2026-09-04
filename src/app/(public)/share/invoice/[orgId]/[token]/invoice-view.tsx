@@ -289,11 +289,11 @@ export function InvoiceView({
     fetch('/api/public/track-view', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'invoice', token }),
+      body: JSON.stringify({ type: 'invoice', token, organizationId: orgId }),
     }).catch(() => {
       /* fire-and-forget */
     })
-  }, [token])
+  }, [token, orgId])
 
   const vehicleName = record.vehicle
     ? `${record.vehicle.year} ${record.vehicle.make} ${record.vehicle.model}`

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { getCachedMembership } from "@/lib/cached-session";
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { isDemoMode } from "@/lib/demo";
 import { apiError } from "@/lib/api-error";
@@ -18,10 +20,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const membership = await db.organizationMember.findFirst({
-      where: { userId: session.user.id },
-      select: { organizationId: true },
-    });
+    // The organisation the user is acting in: the `active-org-id` cookie
+    // first, then a deterministic fallback. This was `findFirst` by userId
+    // alone with no orderBy, so a user who belongs to more than one workshop
+    // got whichever membership the planner happened to yield -- on these
+    // routes, a card charged against the wrong workshop's subscription.
+    const membership = await getCachedMembership(session.user.id);
 
     if (!membership?.organizationId) {
       return NextResponse.json(
@@ -41,10 +45,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const subscription = await db.subscription.findUnique({
-      where: { organizationId: membership.organizationId },
-      include: { plan: true },
-    });
+    const subscription = await withTenant(membership.organizationId, (tx) =>
+      tx.subscription.findUnique({
+        where: { organizationId: membership.organizationId },
+        include: { plan: true },
+      }),
+    );
 
     if (!subscription?.stripeSubscriptionId) {
       return NextResponse.json(
@@ -122,36 +128,43 @@ export async function POST(request: Request) {
 
     const updatedItem = updated.items.data[0];
 
-    await db.subscription.update({
-      where: { organizationId: membership.organizationId },
-      data: {
-        planId: subscriptionPlan.id,
-        status: "active",
-        currentPeriodStart: updatedItem?.current_period_start
-          ? new Date(updatedItem.current_period_start * 1000)
-          : undefined,
-        currentPeriodEnd: updatedItem?.current_period_end
-          ? new Date(updatedItem.current_period_end * 1000)
-          : undefined,
-        cancelAtPeriodEnd: false,
-      },
-    });
+    // Both writes together. Stripe has already charged by this point, so the
+    // record of what was bought and the licence plan that unlocks it must land
+    // as one thing -- a subscription row saying "enterprise" beside a
+    // `license.plan` setting still saying "pro" is a customer who has paid for
+    // features the app will not give them.
+    await withTenant(membership.organizationId, async (tx) => {
+      await tx.subscription.update({
+        where: { organizationId: membership.organizationId },
+        data: {
+          planId: subscriptionPlan.id,
+          status: "active",
+          currentPeriodStart: updatedItem?.current_period_start
+            ? new Date(updatedItem.current_period_start * 1000)
+            : undefined,
+          currentPeriodEnd: updatedItem?.current_period_end
+            ? new Date(updatedItem.current_period_end * 1000)
+            : undefined,
+          cancelAtPeriodEnd: false,
+        },
+      });
 
-    // Update the license plan
-    await db.appSetting.upsert({
-      where: {
-        organizationId_key: {
+      // Update the license plan
+      await tx.appSetting.upsert({
+        where: {
+          organizationId_key: {
+            organizationId: membership.organizationId,
+            key: "license.plan",
+          },
+        },
+        create: {
           organizationId: membership.organizationId,
           key: "license.plan",
+          value: plan,
+          userId: session.user.id,
         },
-      },
-      create: {
-        organizationId: membership.organizationId,
-        key: "license.plan",
-        value: plan,
-        userId: session.user.id,
-      },
-      update: { value: plan },
+        update: { value: plan },
+      });
     });
 
     return NextResponse.json({ success: true });

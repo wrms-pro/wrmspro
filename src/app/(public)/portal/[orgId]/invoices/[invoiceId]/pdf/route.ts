@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { getCustomerSession } from '@/lib/customer-session'
@@ -36,26 +36,31 @@ export async function GET(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const record = await db.serviceRecord.findUnique({
-      where: { id: invoiceId },
-      select: {
-        id: true,
-        status: true,
-        customerId: true,
-        organizationId: true,
-        vehicle: { select: { customerId: true } },
-      },
-    })
+    // Scoped to the session's organisation, which the check above has already
+    // matched against the org in the URL. The record was fetched by id alone
+    // and its organisation compared afterwards; asking inside the tenant makes
+    // the id of a record in another workshop a 404 rather than a comparison
+    // that has to be remembered.
+    const record = await withTenant(session.organizationId, (tx) =>
+      tx.serviceRecord.findFirst({
+        where: { id: invoiceId, organizationId: session.organizationId },
+        select: {
+          id: true,
+          status: true,
+          customerId: true,
+          vehicle: { select: { customerId: true } },
+        },
+      })
+    )
 
     if (!record) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
+    // Which customer the record belongs to is still the caller's to check: the
+    // tenant is the workshop, not the customer within it.
     const recordCustomerId = record.customerId ?? record.vehicle?.customerId ?? null
-    if (
-      recordCustomerId !== session.customerId ||
-      record.organizationId !== session.organizationId
-    ) {
+    if (recordCustomerId !== session.customerId) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
@@ -66,7 +71,11 @@ export async function GET(
     }
 
     const headerStore = await headers()
-    const result = await buildInvoicePdfBuffer(record.id, headerStore.get('accept-language'))
+    const result = await buildInvoicePdfBuffer(
+      session.organizationId,
+      record.id,
+      headerStore.get('accept-language')
+    )
 
     if (!result) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })

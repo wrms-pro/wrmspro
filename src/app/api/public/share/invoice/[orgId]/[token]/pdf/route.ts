@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { buildInvoicePdfBuffer } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
@@ -20,26 +20,31 @@ export async function GET(
     const resolvedOrg = await resolvePortalOrg(orgParam)
     const orgId = resolvedOrg?.id ?? orgParam
 
-    // Look up the invoice by public share token (either new Invoice token or legacy ServiceRecord token)
-    const invoice = await db.invoice.findFirst({
-      where: {
-        OR: [
-          { publicToken: token },
-          { serviceRecord: { publicToken: token } }
-        ]
-      },
-      select: {
-        serviceRecordId: true,
-        organizationId: true,
-      },
-    })
+    // Look up the invoice by public share token (either new Invoice token or
+    // legacy ServiceRecord token), within the organisation the URL names. The
+    // token used to be the whole of the lookup, with the organisation checked
+    // afterwards; asking inside the tenant means a token belonging to another
+    // workshop is simply not found.
+    const invoice = await withTenant(orgId, (tx) =>
+      tx.invoice.findFirst({
+        where: {
+          organizationId: orgId,
+          OR: [{ publicToken: token }, { serviceRecord: { publicToken: token } }],
+        },
+        select: { serviceRecordId: true },
+      })
+    )
 
-    if (!invoice || invoice.organizationId !== orgId) {
+    if (!invoice) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
     const headerStore = await headers()
-    const result = await buildInvoicePdfBuffer(invoice.serviceRecordId, headerStore.get('accept-language'))
+    const result = await buildInvoicePdfBuffer(
+      orgId,
+      invoice.serviceRecordId,
+      headerStore.get('accept-language')
+    )
 
     if (!result) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 })

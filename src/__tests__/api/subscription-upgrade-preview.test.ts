@@ -13,10 +13,16 @@ vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue(new Headers()),
 }));
 
+vi.mock("@/lib/cached-session", () => ({
+  getCachedSession: vi.fn(),
+  getCachedMembership: vi.fn(),
+}));
+
 vi.mock("@/lib/db", () => ({
   db: {
-    organizationMember: { findFirst: vi.fn() },
     subscription: { findUnique: vi.fn() },
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }));
 
@@ -27,11 +33,12 @@ vi.mock("@/lib/stripe-config", () => ({
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getCachedMembership } from "@/lib/cached-session";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { POST } from "@/app/api/protected/subscription/upgrade-preview/route";
 
 const mockGetSession = vi.mocked(auth.api.getSession);
-const mockFindMember = vi.mocked(db.organizationMember.findFirst);
+const mockFindMember = vi.mocked(getCachedMembership);
 const mockFindSubscription = vi.mocked(db.subscription.findUnique);
 const mockGetStripeConfig = vi.mocked(getStripeConfig);
 const mockGetStripeClient = vi.mocked(getStripeClient);
@@ -58,6 +65,12 @@ function setupStripe() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+
+  // withTenant opens a transaction and declares the tenant inside it. The
+  // implementations go after resetAllMocks, not before: reset clears them.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never);
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never);
 });
 
 describe("POST /api/protected/subscription/upgrade-preview", () => {

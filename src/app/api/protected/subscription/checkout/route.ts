@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { db } from "@/lib/db";
+import { getCachedMembership } from "@/lib/cached-session";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { isDemoMode } from "@/lib/demo";
 import { apiError } from "@/lib/api-error";
@@ -18,10 +18,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const membership = await db.organizationMember.findFirst({
-      where: { userId: session.user.id },
-      select: { organizationId: true },
-    });
+    // The organisation the user is acting in: the `active-org-id` cookie
+    // first, then a deterministic fallback. This was `findFirst` by userId
+    // alone with no orderBy, so a user who belongs to more than one workshop
+    // got whichever membership the planner happened to yield -- on these
+    // routes, a card charged against the wrong workshop's subscription.
+    const membership = await getCachedMembership(session.user.id);
 
     if (!membership?.organizationId) {
       return NextResponse.json(

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { randomInt } from 'crypto'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { rateLimit } from '@/lib/rate-limit'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { resolvePortalOrg } from '@/lib/portal-slug'
@@ -33,15 +33,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     const orgId = org.id
 
     // Fetch the relevant org settings in one query.
-    const settings = await db.appSetting.findMany({
-      where: {
-        organizationId: orgId,
-        key: {
-          in: [SETTING_KEYS.PORTAL_ENABLED, SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE],
+    // Each read declares the tenant where it stands rather than the handler
+    // being enclosed: this route returns early four times and ends by handing
+    // the code to an SMS provider over the network, which is not something to
+    // hold a transaction open across.
+    const settings = await withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: orgId,
+          key: {
+            in: [SETTING_KEYS.PORTAL_ENABLED, SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE],
+          },
         },
-      },
-      select: { key: true, value: true },
-    })
+        select: { key: true, value: true },
+      })
+    )
     const settingMap = new Map(settings.map((s) => [s.key, s.value]))
 
     if (settingMap.get(SETTING_KEYS.PORTAL_ENABLED) !== 'true') {
@@ -66,13 +72,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // Look up customer trying multiple variants of the phone — covers
     // legacy records stored without a country code or with a trunk prefix.
     const phoneVariants = getPhoneLookupVariants(e164, defaultCountryCode)
-    const customer = await db.customer.findFirst({
-      where: {
-        organizationId: orgId,
-        phone: { in: phoneVariants },
-      },
-      select: { id: true, name: true },
-    })
+    const customer = await withTenant(orgId, (tx) =>
+      tx.customer.findFirst({
+        where: {
+          organizationId: orgId,
+          phone: { in: phoneVariants },
+        },
+        select: { id: true, name: true },
+      })
+    )
 
     if (!customer) {
       // Don't leak customer existence
@@ -82,14 +90,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // Generate a 6-digit code
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
 
-    await db.customerSmsCode.create({
-      data: {
-        code,
-        phone: e164,
-        organizationId: orgId,
-        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
-      },
-    })
+    // Committed before the SMS goes out. A code the customer has received but
+    // the database never stored is a sign-in that cannot succeed.
+    await withTenant(orgId, (tx) =>
+      tx.customerSmsCode.create({
+        data: {
+          code,
+          phone: e164,
+          organizationId: orgId,
+          expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+        },
+      })
+    )
 
     // Send the SMS. If it fails, log but still return generic success so we
     // don't leak provider errors to the caller.

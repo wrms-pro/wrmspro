@@ -32,7 +32,7 @@ export default function VerifyEmailPage() {
       if (data?.user?.emailVerified) {
         redirectingRef.current = true
         if (pollRef.current) clearInterval(pollRef.current)
-        router.push('/')
+        router.push('/dashboard')
         router.refresh()
       }
     } catch {

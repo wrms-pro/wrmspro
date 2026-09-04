@@ -28,7 +28,7 @@ export default async function ReportsPage() {
         action: PermissionAction.READ,
         subject: PermissionSubject.REPORTS,
       });
-      if (!canReadReports) redirect("/");
+      if (!canReadReports) redirect("/dashboard");
     }
   }
 

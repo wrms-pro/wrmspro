@@ -19,7 +19,7 @@ export default async function AdminLayout({
     select: { isSuperAdmin: true },
   });
 
-  if (!user?.isSuperAdmin) redirect("/");
+  if (!user?.isSuperAdmin) redirect("/dashboard");
 
   const t = await getTranslations("admin");
 

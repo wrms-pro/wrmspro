@@ -36,7 +36,7 @@ export default async function SettingsLayout({
         action: PermissionAction.UPDATE,
         subject: PermissionSubject.SETTINGS,
       });
-      if (!canReadSettings) redirect("/");
+      if (!canReadSettings) redirect("/dashboard");
     }
     // Members without a custom role keep full access (defaults to true)
   }

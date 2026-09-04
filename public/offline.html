@@ -21,10 +21,11 @@
       max-width: 24rem;
     }
     .icon {
-      width: 72px;
-      height: 72px;
+      height: 44px;
+      width: auto;
       margin: 0 auto 1.5rem;
-      border-radius: 1rem;
+      filter: invert(1) grayscale(1) brightness(2) contrast(2);
+      mix-blend-mode: screen;
     }
     h1 {
       font-size: 1.25rem;
@@ -52,7 +53,7 @@
 </head>
 <body>
   <div class="container">
-    <img src="/icons/icon-192.png" alt="WRMS Pro" class="icon" />
+    <img src="/wrms_logo_new.jpg" alt="WRMS Pro" class="icon" />
     <h1>You are offline</h1>
     <p>WRMS Pro needs an internet connection to work. Please check your connection and try again.</p>
     <button onclick="window.location.reload()">Retry</button>

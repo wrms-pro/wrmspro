@@ -304,7 +304,7 @@ export function AppSidebar({
     router.push('/auth/sign-in')
   }
 
-  const dashboardActive = pathname === '/'
+  const dashboardActive = pathname === '/dashboard'
 
   return (
     <Sidebar variant="floating" collapsible="icon" {...props}>
@@ -376,7 +376,7 @@ export function AppSidebar({
             <SidebarMenu className="gap-2">
               <SidebarMenuItem>
                 <SidebarMenuButton asChild isActive={dashboardActive}>
-                  <Link href="/" className="font-medium" onClick={closeMobileSidebar}>
+                  <Link href="/dashboard" className="font-medium" onClick={closeMobileSidebar}>
                     <LayoutDashboard className="size-4" />
                     {t('sidebar.dashboard')}
                   </Link>

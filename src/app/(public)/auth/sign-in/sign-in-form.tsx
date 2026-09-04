@@ -44,7 +44,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         setPassword('')
         passwordRef.current?.focus()
       } else {
-        const redirect = searchParams.get('redirect') || '/'
+        const redirect = searchParams.get('redirect') || '/dashboard'
         router.push(redirect)
         router.refresh()
       }
@@ -64,7 +64,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         setError(result.error.message || tc('errors.unexpected'))
         setLoading(false)
       } else {
-        router.push('/')
+        router.push('/dashboard')
         router.refresh()
       }
     } catch {
@@ -94,7 +94,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         const msg = typeof result.error.message === 'string' ? result.error.message : ''
         setError(msg || t('errors.passkeyFailed'))
       } else {
-        const redirect = searchParams.get('redirect') || '/'
+        const redirect = searchParams.get('redirect') || '/dashboard'
         router.push(redirect)
         router.refresh()
       }

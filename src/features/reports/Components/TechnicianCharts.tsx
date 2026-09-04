@@ -8,13 +8,14 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  Legend,
 } from "recharts";
 import type { TechnicianMetrics } from "../Schema/reportTypes";
 
 interface TechnicianBarChartProps {
   data: TechnicianMetrics[];
   formatCurrency: (value: number) => string;
-  labels?: { revenue: string };
+  labels?: { revenue: string; workedHours?: string; billedHours?: string };
 }
 
 export function TechnicianBarChart({ data, formatCurrency, labels }: TechnicianBarChartProps) {
@@ -22,11 +23,12 @@ export function TechnicianBarChart({ data, formatCurrency, labels }: TechnicianB
 
   const chartData = data.slice(0, 10).map((t) => ({
     name: t.techName.length > 20 ? t.techName.slice(0, 18) + "\u2026" : t.techName,
-    totalRevenue: t.totalRevenue,
+    billedHours: t.totalLaborHours,
+    workedHours: t.workedHours || 0,
   }));
 
   return (
-    <ResponsiveContainer width="100%" height={Math.max(200, chartData.length * 40)}>
+    <ResponsiveContainer width="100%" height={Math.max(250, chartData.length * 50)}>
       <BarChart
         data={chartData}
         layout="vertical"
@@ -37,7 +39,6 @@ export function TechnicianBarChart({ data, formatCurrency, labels }: TechnicianB
           type="number"
           className="text-xs fill-muted-foreground"
           tick={{ fontSize: 12 }}
-          tickFormatter={(v) => formatCurrency(v)}
         />
         <YAxis
           type="category"
@@ -47,7 +48,10 @@ export function TechnicianBarChart({ data, formatCurrency, labels }: TechnicianB
           width={140}
         />
         <Tooltip
-          formatter={(value) => formatCurrency(Number(value))}
+          formatter={(value: any) => {
+            if (typeof value === "number") return [value.toFixed(1) + "h"];
+            return [value];
+          }}
           wrapperStyle={{ outline: "none" }}
           contentStyle={{
             backgroundColor: "var(--popover)",
@@ -56,7 +60,9 @@ export function TechnicianBarChart({ data, formatCurrency, labels }: TechnicianB
             color: "var(--popover-foreground)",
           }}
         />
-        <Bar dataKey="totalRevenue" name={labels?.revenue ?? "Revenue"} fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+        <Legend />
+        <Bar dataKey="billedHours" name={labels?.billedHours ?? "Billed Hours"} fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+        <Bar dataKey="workedHours" name={labels?.workedHours ?? "Clocked Hours"} fill="#ec4899" radius={[0, 4, 4, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

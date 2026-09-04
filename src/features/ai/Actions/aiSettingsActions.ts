@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { withAuth } from "@/lib/with-auth";
 import { revalidatePath } from "next/cache";
 import { ALL_AI_KEYS, AI_KEYS, type AiProvider, type AiModel, getModelCost, formatModelLabel } from "../Schema/aiSettingsSchema";
@@ -12,9 +12,11 @@ const API_KEY_MASK = "••••••••••••••••";
 export async function getAiSettings() {
   return withAuth(
     async ({ organizationId }) => {
-      const settings = await db.appSetting.findMany({
-        where: { organizationId, key: { in: ALL_AI_KEYS } },
-      });
+      const settings = await withTenant(organizationId, (tx) =>
+        tx.appSetting.findMany({
+          where: { organizationId, key: { in: ALL_AI_KEYS } },
+        }),
+      );
       const map: Record<string, string> = {};
       for (const s of settings) {
         // Never send the actual API key to the client
@@ -42,15 +44,19 @@ export async function setAiSettings(entries: Record<string, string>) {
       const filtered = Object.entries(entries).filter(
         ([key, value]) => !(key === AI_KEYS.AI_API_KEY && value === API_KEY_MASK),
       );
-      await db.$transaction(
-        filtered.map(([key, value]) =>
-          db.appSetting.upsert({
+      // Sequential, not a batch array: withTenant already opens the
+      // transaction, and Prisma does not nest. The awaits run on one
+      // connection either way -- the array form never bought concurrency, only
+      // the appearance of it.
+      await withTenant(organizationId, async (tx) => {
+        for (const [key, value] of filtered) {
+          await tx.appSetting.upsert({
             where: { organizationId_key: { organizationId, key } },
             update: { value },
             create: { userId, organizationId, key, value },
-          }),
-        ),
-      );
+          });
+        }
+      });
       revalidatePath("/settings/ai");
       return true;
     },
@@ -121,11 +127,17 @@ export async function fetchAiModels(provider: AiProvider) {
   return withAuth(
     async ({ organizationId }) => {
       demoGuard();
-      // Read API key from DB — never accept it from the client
-      const setting = await db.appSetting.findUnique({
-        where: { organizationId_key: { organizationId, key: AI_KEYS.AI_API_KEY } },
-        select: { value: true },
-      });
+      // Read API key from DB — never accept it from the client.
+      //
+      // Only the read is in the transaction. What follows is a paginated fetch
+      // against OpenAI or Anthropic, and a Postgres connection held open for
+      // the length of someone else's API is a connection nobody else can use.
+      const setting = await withTenant(organizationId, (tx) =>
+        tx.appSetting.findUnique({
+          where: { organizationId_key: { organizationId, key: AI_KEYS.AI_API_KEY } },
+          select: { value: true },
+        }),
+      );
       const apiKey = setting?.value;
       if (!apiKey) throw new Error("API key is not configured");
 

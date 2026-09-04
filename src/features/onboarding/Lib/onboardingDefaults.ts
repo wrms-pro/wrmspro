@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import {
   getPreset,
   presetToTemplateCreate,
@@ -48,25 +48,31 @@ export async function installDefaultInspectionTemplates(
   const generic = getPreset(DEFAULT_TEMPLATE_PRESET_ID);
   if (!generic) throw new Error("Default template preset not found");
 
-  const template = await db.inspectionTemplate.create({
-    data: presetToTemplateCreate(generic, organizationId, true),
-    include: {
-      sections: {
-        include: { items: { orderBy: { sortOrder: "asc" } } },
-        orderBy: { sortOrder: "asc" },
-      },
-    },
-  });
-
   const countryPresetId = pickCountryPresetId(locale);
   const countryPreset = countryPresetId ? getPreset(countryPresetId) : null;
-  if (countryPreset) {
-    await db.inspectionTemplate.create({
-      data: presetToTemplateCreate(countryPreset, organizationId, false),
-    });
-  }
 
-  return template;
+  // Both templates in one transaction. A workshop that ends up with the
+  // generic template and not its country's inspection has a gap nobody will
+  // notice until someone needs the statutory one.
+  return withTenant(organizationId, async (tx) => {
+    const template = await tx.inspectionTemplate.create({
+      data: presetToTemplateCreate(generic, organizationId, true),
+      include: {
+        sections: {
+          include: { items: { orderBy: { sortOrder: "asc" } } },
+          orderBy: { sortOrder: "asc" },
+        },
+      },
+    });
+
+    if (countryPreset) {
+      await tx.inspectionTemplate.create({
+        data: presetToTemplateCreate(countryPreset, organizationId, false),
+      });
+    }
+
+    return template;
+  });
 }
 
 /** Common jobs every workshop quotes daily. Hours only; rates stay at zero so
@@ -85,9 +91,12 @@ export async function installDefaultLaborPresets(
   userId: string,
   t: Translator
 ) {
-  await db.$transaction(
-    DEFAULT_LABOR_PRESETS.map(({ key, hours }) =>
-      db.laborPreset.create({
+  // Sequential rather than a batch array: withTenant opens the transaction,
+  // and Prisma does not nest. One connection runs one statement at a time
+  // regardless, so the array form was never concurrent.
+  await withTenant(organizationId, async (tx) => {
+    for (const { key, hours } of DEFAULT_LABOR_PRESETS) {
+      await tx.laborPreset.create({
         data: {
           name: t(`presets.${key}.name`),
           description: t(`presets.${key}.description`),
@@ -105,7 +114,7 @@ export async function installDefaultLaborPresets(
             ],
           },
         },
-      })
-    )
-  );
+      });
+    }
+  });
 }

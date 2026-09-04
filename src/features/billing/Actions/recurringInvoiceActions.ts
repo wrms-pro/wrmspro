@@ -1,7 +1,7 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
+import { withTenant } from "@/lib/tenant-db";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { revalidatePath } from "next/cache";
 import {
@@ -19,8 +19,10 @@ import { nextRunSkippingMissed } from "@/lib/recurrence";
 import { factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'
 
 export async function getRecurringInvoices() {
-  return withAuth(async ({ organizationId }) => {
-    const invoices = await db.recurringInvoice.findMany({
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+    const invoices = await tx.recurringInvoice.findMany({
       where: { vehicle: { organizationId } },
       include: {
         vehicle: {
@@ -39,15 +41,17 @@ export async function getRecurringInvoices() {
     });
 
     return invoices;
-  }, { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BILLING }] });
+  }), { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BILLING }] });
 }
 
 export async function createRecurringInvoice(input: CreateRecurringInvoiceInput) {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
     const parsed = createRecurringInvoiceSchema.parse(input);
 
     // Verify vehicle belongs to org
-    const vehicle = await db.vehicle.findFirst({
+    const vehicle = await tx.vehicle.findFirst({
       where: { id: parsed.vehicleId, organizationId },
     });
     if (!vehicle) throw new Error("Vehicle not found");
@@ -56,14 +60,14 @@ export async function createRecurringInvoice(input: CreateRecurringInvoiceInput)
     // current default so new templates match the org's tax mode setting.
     let taxInclusive = parsed.taxInclusive;
     if (input && typeof input === "object" && !("taxInclusive" in input)) {
-      const setting = await db.appSetting.findUnique({
+      const setting = await tx.appSetting.findUnique({
         where: { organizationId_key: { organizationId, key: "workshop.taxInclusive" } },
         select: { value: true },
       });
       taxInclusive = setting?.value === "true";
     }
 
-    const invoice = await db.recurringInvoice.create({
+    const invoice = await tx.recurringInvoice.create({
       data: {
         title: parsed.title,
         description: parsed.description,
@@ -96,7 +100,7 @@ export async function createRecurringInvoice(input: CreateRecurringInvoiceInput)
 
     revalidatePath("/billing/recurring");
     return invoice;
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.BILLING }],
     audit: ({ result }) => ({
       action: "recurringInvoice.create",
@@ -109,23 +113,30 @@ export async function createRecurringInvoice(input: CreateRecurringInvoiceInput)
 }
 
 export async function updateRecurringInvoice(input: UpdateRecurringInvoiceInput) {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
     const parsed = updateRecurringInvoiceSchema.parse(input);
 
-    const existing = await db.recurringInvoice.findFirst({
+    const existing = await tx.recurringInvoice.findFirst({
       where: { id: parsed.id, vehicle: { organizationId } },
     });
     if (!existing) throw new Error("Recurring invoice not found");
 
     if (parsed.vehicleId) {
-      const vehicle = await db.vehicle.findFirst({
+      const vehicle = await tx.vehicle.findFirst({
         where: { id: parsed.vehicleId, organizationId },
       });
       if (!vehicle) throw new Error("Vehicle not found");
     }
 
-    // Update main record
-    const updated = await db.$transaction(async (tx) => {
+    // Update main record.
+    //
+    // This was `db.$transaction`, which inside the enclosing tenant
+    // transaction would have opened a second one on another connection --
+    // outside the tenant setting and outside the caller's atomicity.
+    // `withTenant` is reentrant: it joins the transaction already open.
+    const updated = await withTenant(organizationId, async (tx) => {
       // Delete existing template items if new ones provided
       if (parsed.templateParts) {
         await tx.recurringPart.deleteMany({ where: { recurringInvoiceId: parsed.id } });
@@ -173,7 +184,7 @@ export async function updateRecurringInvoice(input: UpdateRecurringInvoiceInput)
 
     revalidatePath("/billing/recurring");
     return updated;
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.BILLING }],
     audit: ({ result }) => ({
       action: "recurringInvoice.update",
@@ -186,17 +197,19 @@ export async function updateRecurringInvoice(input: UpdateRecurringInvoiceInput)
 }
 
 export async function deleteRecurringInvoice(id: string) {
-  return withAuth(async ({ organizationId }) => {
-    const existing = await db.recurringInvoice.findFirst({
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+    const existing = await tx.recurringInvoice.findFirst({
       where: { id, vehicle: { organizationId } },
     });
     if (!existing) throw new Error("Recurring invoice not found");
 
-    await db.recurringInvoice.delete({ where: { id } });
+    await tx.recurringInvoice.delete({ where: { id } });
 
     revalidatePath("/billing/recurring");
     return { deleted: true, recurringInvoiceId: id };
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.DELETE, subject: PermissionSubject.BILLING }],
     audit: ({ result }) => ({
       action: "recurringInvoice.delete",
@@ -209,29 +222,33 @@ export async function deleteRecurringInvoice(id: string) {
 }
 
 export async function toggleRecurringInvoice(id: string) {
-  return withAuth(async ({ organizationId }) => {
-    const existing = await db.recurringInvoice.findFirst({
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+    const existing = await tx.recurringInvoice.findFirst({
       where: { id, vehicle: { organizationId } },
     });
     if (!existing) throw new Error("Recurring invoice not found");
 
-    const updated = await db.recurringInvoice.update({
+    const updated = await tx.recurringInvoice.update({
       where: { id },
       data: { isActive: !existing.isActive },
     });
 
     revalidatePath("/billing/recurring");
     return updated;
-  }, { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.BILLING }] });
+  }), { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.BILLING }] });
 }
 
 
 
 export async function processRecurringInvoices() {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
     const now = new Date();
 
-    const dueInvoices = await db.recurringInvoice.findMany({
+    const dueInvoices = await tx.recurringInvoice.findMany({
       where: {
         isActive: true,
         nextRunDate: { lte: now },
@@ -265,7 +282,7 @@ export async function processRecurringInvoices() {
       const taxAmount = recurringTotals.taxAmount.toNumber();
       const totalAmount = recurringTotals.totalAmount.toNumber();
 
-      const serviceRecord = await db.$transaction(async (tx) => {
+      const serviceRecord = await withTenant(organizationId, async (tx) => {
         const sr = await tx.serviceRecord.create({
           data: {
             organizationId,
@@ -335,5 +352,5 @@ export async function processRecurringInvoices() {
     revalidatePath("/billing/recurring");
 
     return { processed: results.length, results };
-  }, { requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.BILLING }] });
+  }), { requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.BILLING }] });
 }

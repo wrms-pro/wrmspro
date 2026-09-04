@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getCustomerSession } from '@/lib/customer-session'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { resolvePortalOrg } from '@/lib/portal-slug'
@@ -31,15 +31,22 @@ export async function PortalShell({
 
   const orgId = org.id
 
-  // Check portal is enabled
-  const portalSetting = await db.appSetting.findUnique({
-    where: {
-      organizationId_key: {
-        organizationId: orgId,
-        key: SETTING_KEYS.PORTAL_ENABLED,
+  // Check portal is enabled.
+  //
+  // Each read declares the tenant where it stands rather than the component
+  // being enclosed: two of the three are followed by a `redirect()`, which
+  // works by throwing, and a transaction is not a thing to unwind a redirect
+  // through.
+  const portalSetting = await withTenant(orgId, (tx) =>
+    tx.appSetting.findUnique({
+      where: {
+        organizationId_key: {
+          organizationId: orgId,
+          key: SETTING_KEYS.PORTAL_ENABLED,
+        },
       },
-    },
-  })
+    })
+  )
 
   if (portalSetting?.value !== 'true') {
     return (
@@ -59,25 +66,30 @@ export async function PortalShell({
     redirect(`/portal/${orgParam}/auth/login`)
   }
 
-  // Get customer info
-  const customer = await db.customer.findUnique({
-    where: { id: session.customerId },
-    select: { name: true },
-  })
+  // Get customer info. Scoped: the session's organisation was matched against
+  // the one in the URL above, but the customer lookup itself was by id alone.
+  const customer = await withTenant(orgId, (tx) =>
+    tx.customer.findFirst({
+      where: { id: session.customerId, organizationId: orgId },
+      select: { name: true },
+    })
+  )
 
   if (!customer) {
     redirect(`/portal/${orgParam}/auth/login`)
   }
 
   // Get org branding
-  const logoSetting = await db.appSetting.findUnique({
-    where: {
-      organizationId_key: {
-        organizationId: orgId,
-        key: SETTING_KEYS.COMPANY_LOGO,
+  const logoSetting = await withTenant(orgId, (tx) =>
+    tx.appSetting.findUnique({
+      where: {
+        organizationId_key: {
+          organizationId: orgId,
+          key: SETTING_KEYS.COMPANY_LOGO,
+        },
       },
-    },
-  })
+    })
+  )
 
   return (
     <div className="min-h-svh bg-muted/20">

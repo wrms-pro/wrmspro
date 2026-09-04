@@ -35,6 +35,20 @@ const EXCLUDED: Record<string, string> = {
   organization_members:
     'circular -- membership is what establishes the current organisation, so a ' +
     'policy keyed on that setting would make it unreadable',
+
+  // The same circularity, arrived at from the two token-authenticated
+  // directions. Both rows are read in order to LEARN which organisation the
+  // caller is acting in, so there is no setting to compare against yet.
+  team_invitations:
+    'circular -- accepting an invitation is how someone joins an organisation, ' +
+    'so the row is read before any membership or setting exists. The token is ' +
+    '32 bytes and single-use, and every other query on this table filters by ' +
+    'organizationId, which check:tenancy enforces',
+  customer_sessions:
+    'circular -- the portal session row is what says which organisation the ' +
+    'cookie belongs to, so it is read before the setting can be made. Its ' +
+    'token is the credential; every other query on this table filters by ' +
+    'organizationId',
 }
 
 type Table = { model: string; table: string; nullable: boolean }

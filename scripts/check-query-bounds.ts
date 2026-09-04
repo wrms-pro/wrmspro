@@ -81,6 +81,60 @@ const ALLOWLIST: Array<{ file: string; reason: string; debt?: boolean }> = [
     file: 'app/api/protected/backup/export/route.ts',
     reason: 'A backup that paginated would not be a backup. Bulk by design.',
   },
+
+  // --- Surfaced when this check stopped reading a `select` as a bound -------
+  //
+  // isBounded tested the whole argument string, so an `include` containing
+  // `id:` made an unbounded query look bounded. These were all present and
+  // uncounted; none is new.
+  {
+    file: 'features/settings/Actions/applyTaxRateToExisting.ts',
+    reason:
+      'A bulk retotal has to find every record it is retotalling, the same as the bulk delete ' +
+      'above. It already runs under an extended transaction timeout for that reason.',
+  },
+  {
+    file: 'features/vehicles/Actions/vehicleActions.ts',
+    debt: true,
+    reason:
+      'The vehicles list loads every vehicle in the workshop, with a customer join and two ' +
+      'counts per row. Fine at 50 vehicles, not at 5,000. Needs pagination in the action and ' +
+      'the page together.',
+  },
+  {
+    file: 'features/customers/Actions/customerActions.ts',
+    debt: true,
+    reason: 'Three customer lists, none paginated. Same shape and same fix as the vehicles list.',
+  },
+  {
+    file: 'features/vehicles/Actions/reminderActions.ts',
+    debt: true,
+    reason: 'Loads every reminder for the workshop, with vehicle and customer joins.',
+  },
+  {
+    file: 'features/vehicles/Actions/predictedMaintenanceActions.ts',
+    debt: true,
+    reason:
+      'Reads every vehicle twice to predict service intervals. Grows with the fleet and runs on ' +
+      'a page load.',
+  },
+  {
+    file: 'features/reports/Lib/reportQueries.ts',
+    debt: true,
+    reason:
+      'Two customer reports read every customer to aggregate in JS. The rest of this file is ' +
+      'date-bounded; these two are not, and the aggregate belongs in SQL.',
+  },
+  {
+    file: 'features/inventory/Actions/purchaseOrderActions.ts',
+    debt: true,
+    reason: 'The purchase-order list is unpaginated. New in Phase 4, so it starts with the debt.',
+  },
+  {
+    file: 'app/(authenticated)/billing/recurring/page.tsx',
+    debt: true,
+    reason: 'Loads every vehicle to populate a picker. A search endpoint would serve it better.',
+  },
   {
     file: 'features/settings/Actions/deleteContent.ts',
     reason: 'Bulk delete has to find every row it is deleting.',
@@ -132,14 +186,57 @@ function callArguments(source: string, openParen: number): string {
 }
 
 /**
+ * The named clause's object, brace-matched.
+ *
+ * A scan rather than a regex, for the reason recorded in check-tenant-scoping:
+ * one lost backslash turns a word-boundary pattern into something that matches
+ * nothing, and here that would report every query as unbounded rather than
+ * failing loudly.
+ */
+function clause(args: string, name: string): string {
+  const WORD = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$'
+  let at = -1
+  for (let i = args.indexOf(name); i !== -1; i = args.indexOf(name, i + 1)) {
+    const before = i === 0 ? '' : args[i - 1]
+    if (before && WORD.includes(before)) continue
+    let after = i + name.length
+    while (after < args.length && (args[after] === ' ' || args[after] === '\n')) after++
+    if (args[after] !== ':') continue
+    at = i
+    break
+  }
+  if (at === -1) return ''
+  const open = args.indexOf('{', at)
+  if (open === -1) return ''
+  let depth = 0
+  for (let i = open; i < args.length; i++) {
+    if (args[i] === '{') depth++
+    else if (args[i] === '}') {
+      depth--
+      if (depth === 0) return args.slice(open, i + 1)
+    }
+  }
+  return args.slice(open)
+}
+
+/**
  * Whether the query limits how many rows it can return.
  *
  * The character classes accept property shorthand: `{ vehicleId }` bounds a
  * query exactly as `{ vehicleId: x }` does, and matching only the latter is how
  * a checker like this reports a pile of false positives on its first run.
  */
-function isBounded(args: string): boolean {
-  if (/\btake\s*:/.test(args)) return true
+function isBounded(allArgs: string): boolean {
+  // `take` is a sibling of `where`, so it counts wherever it appears.
+  if (/\btake\s*:/.test(allArgs)) return true
+
+  // Everything below has to be in the filter. A `select`, `include` or
+  // `orderBy` routinely contains `id:` and `vehicleId:` without narrowing
+  // anything: `findMany({ where: { organizationId }, include: { customer: {
+  // select: { id: true } } } })` returns every row the workshop has, and used
+  // to read as bounded because of that `id:`. Thirty-six calls were credited
+  // that way — the same mention-read-as-filter mistake as check:tenancy's.
+  const args = clause(allArgs, 'where')
   // A specific record, or a parent's. organizationId and userId do not narrow:
   // they are the tenant and the actor, not a bound on the result.
   if (/\b(?!organizationId\b|userId\b)\w+Id\s*[,:}\n]/.test(args)) return true
@@ -152,14 +249,21 @@ function isBounded(args: string): boolean {
 function main(): void {
   const listAll = process.argv.includes('--list')
   const growthModels = schemaModels().filter((m) => !CONFIGURATION_MODELS.has(m))
-  const pattern = new RegExp(`\\bdb\\.(${growthModels.join('|')})\\.findMany\\s*\\(`, 'g')
+  // Both clients. A pattern anchored on `db` alone stops seeing queries
+  // one file at a time as the tenancy conversion moves them to `tx`, and
+  // the vacuity guard below only fires at zero -- so the check would have
+  // reported healthy all the way down to nothing.
+  const pattern = new RegExp(`\\b(?:db|tx)\\.(${growthModels.join('|')})\\.findMany\\s*\\(`, 'g')
 
   const violations: Finding[] = []
   const allowed: Finding[] = []
   let checked = 0
 
   for (const file of sourceFiles(SRC)) {
-    const source = readFileSync(file, 'utf8')
+    // Block comments stripped first: `withTenant`'s own documentation shows a
+    // `tx.serviceRecord.findMany` in an example, and a scanner that reads
+    // documentation as code reports the example rather than any real query.
+    const source = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
     const rel = relative(SRC, file).split(sep).join('/')
 
     for (const match of source.matchAll(pattern)) {
@@ -224,7 +328,7 @@ function main(): void {
     report('product is used:')
     report()
     for (const v of violations) {
-      report(`  ${v.file}:${v.line}  db.${v.model}.findMany`)
+      report(`  ${v.file}:${v.line}  ${v.model}.findMany`)
     }
     report()
     report('Add `take` (with `skip` for pagination), narrow to a parent record,')

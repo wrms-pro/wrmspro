@@ -52,6 +52,72 @@ const SCOPED_OPERATIONS = [
  * invalidate it, and so the entry has to name what it is excusing.
  */
 const ALLOWLIST: Array<{ file: string; reason: string }> = [
+  // --- Provider webhooks: the tenant is what the query is looking up ------
+  //
+  // ADR-014 class 2. A provider calls us with its own identifier and no
+  // organisation, so finding the workshop IS the query. Stripe was solved by
+  // reading subscription metadata; these four have nothing equivalent -- the
+  // webhook secret is itself the organisation's credential.
+  //
+  // These were invisible until the classifier was fixed to read the `where`
+  // clause: each selects organizationId, and selecting it used to count as
+  // filtering on it.
+  {
+    file: 'app/api/webhooks/sms/twilio/route.ts',
+    reason:
+      'Finds the organisation by its own inbound webhook secret. The secret is the ' +
+      'credential and the lookup is what identifies the tenant. ADR-014 class 2.',
+  },
+  {
+    file: 'app/api/webhooks/sms/telnyx/route.ts',
+    reason: 'Same as the Twilio route: the webhook secret identifies the tenant. ADR-014 class 2.',
+  },
+  {
+    file: 'app/api/webhooks/sms/vonage/route.ts',
+    reason: 'Same as the Twilio route: the webhook secret identifies the tenant. ADR-014 class 2.',
+  },
+  {
+    file: 'app/api/webhooks/vipps/route.ts',
+    reason:
+      'Vipps returns a payment reference carrying a service-record id; the record is read to ' +
+      'learn which organisation the payment belongs to. ADR-014 class 2.',
+  },
+
+  // --- Platform sweeps ----------------------------------------------------
+  //
+  // ADR-014 class 3, and the open decision. Each reads across every
+  // organisation because that is the job.
+  {
+    file: 'lib/cron/check-licenses.ts',
+    reason: 'Revalidates the licence key of every organisation against wrms-pro.com. ADR-014 class 3.',
+  },
+  {
+    file: 'lib/cron/low-stock-alerts.ts',
+    reason: 'Finds the organisations that opted into low-stock digests. ADR-014 class 3.',
+  },
+  {
+    file: 'lib/cron/reminder-alerts.ts',
+    reason: 'Finds reminders due across all tenants, then notifies each. ADR-014 class 3.',
+  },
+  {
+    file: 'lib/cron/scheduled-messages.ts',
+    reason: 'Finds messages due across all tenants, then dispatches each. ADR-014 class 3.',
+  },
+  {
+    file: 'features/status-reports/Actions/cleanupExpiredReports.ts',
+    reason: 'Expiry sweep across all tenants; scoping it would leave other tenants uncleaned.',
+  },
+
+  // --- A real cross-tenant read, kept visible ------------------------------
+  {
+    file: 'app/api/public/logo/route.ts',
+    reason:
+      'Serves a workshop logo before anyone is authenticated, so no tenant is known. It takes ' +
+      'the FIRST organisation that has one -- on a multi-tenant deployment that means every ' +
+      'workshop shows the same logo. The same caveat is recorded for auth/layout.tsx: worth ' +
+      'revisiting when the public surface becomes tenant-aware by domain or slug.',
+  },
+
   {
     file: 'lib/cron/cleanup-audit-logs.ts',
     reason: 'Retention sweep is deliberately platform-wide; it deletes by age across all tenants.',
@@ -165,8 +231,58 @@ type Scope =
   | 'super-admin'
   | null
 
+/**
+ * The named clause's object, brace-matched.
+ *
+ * `args.includes('organizationId')` is true of a `select`, an `orderBy` and a
+ * `data` block as well as a `where`, and only the last of those decides which
+ * rows a query touches. Reading the column is not filtering on it.
+ */
+const WORD_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$'
+
+function clause(args: string, name: string): string {
+  // Found by scanning rather than by a regex, because the obvious
+  // `new RegExp(\`\\b${name}\\s*:\`)` is one backslash away from compiling to
+  // /wheres*:/ — which matches nothing, returns '' for every call, and quietly
+  // reclassifies the entire codebase. It did exactly that once.
+  let at = -1
+  for (let i = args.indexOf(name); i !== -1; i = args.indexOf(name, i + 1)) {
+    const before = i === 0 ? '' : args[i - 1]
+    if (before && WORD_CHARS.includes(before)) continue
+
+    let after = i + name.length
+    while (after < args.length && (args[after] === ' ' || args[after] === '\n')) after++
+    if (args[after] !== ':') continue
+
+    at = i
+    break
+  }
+  if (at === -1) return ''
+  const open = args.indexOf('{', at)
+  if (open === -1) return ''
+  let depth = 0
+  for (let i = open; i < args.length; i++) {
+    if (args[i] === '{') depth++
+    else if (args[i] === '}') {
+      depth--
+      if (depth === 0) return args.slice(open, i + 1)
+    }
+  }
+  return args.slice(open)
+}
+
 function classifyScope(source: string, callStart: number, args: string): Scope {
-  if (args.includes('organizationId')) return 'organizationId'
+  // The filter, not a mention. This used to ask whether `organizationId`
+  // appeared anywhere in the arguments, which credited 163 calls that only
+  // selected, ordered by or wrote the column. Most were safe by some other
+  // means -- a userId filter, a capability token -- but filed under the one
+  // category nobody re-examines, which is exactly what this gate exists to
+  // prevent: it reports *which* kind of safety is being relied on.
+  if (clause(args, 'where').includes('organizationId')) return 'organizationId'
+
+  // A create places the row in a tenant explicitly. There is no `where` to
+  // filter, and the row cannot land anywhere else.
+  if (clause(args, 'data').includes('organizationId')) return 'organizationId'
 
   // Share links and magic links are scoped by an unguessable token: possession
   // of the token IS the authorisation, so there is no tenant to check against.

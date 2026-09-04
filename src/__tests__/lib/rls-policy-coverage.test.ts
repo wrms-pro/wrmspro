@@ -43,8 +43,24 @@ function tenantTables(): string[] {
 
 const policed = [...SQL.matchAll(/CREATE POLICY "(\w+)_tenant_isolation"/g)].map((m) => m[1]).sort()
 
-/** Deliberately unpoliced, and why. */
-const EXCLUDED = ['organization_members']
+/**
+ * The tables deliberately left unpoliced, read from the generator rather than
+ * repeated here.
+ *
+ * A second copy of this list is a second thing to keep in step, and the failure
+ * is silent in the worse direction: a table excluded in the generator but not
+ * here reads as a missing policy, while one excluded here but not there reads
+ * as nothing at all. Reading the generator's own list means the two cannot
+ * disagree, and every entry carries the reason it was excluded.
+ */
+function excludedTables(): string[] {
+  const generator = readFileSync(join(process.cwd(), 'scripts', 'generate-rls-policies.ts'), 'utf8')
+  const block = generator.match(/const EXCLUDED: Record<string, string> = \{(.*?)\n\}/s)
+  if (!block) throw new Error('EXCLUDED not found in generate-rls-policies.ts')
+  return Array.from(block[1].matchAll(/^ {2}(\w+):/gm), (m) => m[1])
+}
+
+const EXCLUDED = excludedTables()
 
 describe('RLS policy coverage', () => {
   const tables = tenantTables()

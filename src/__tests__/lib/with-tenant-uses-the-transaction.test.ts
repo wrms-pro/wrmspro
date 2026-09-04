@@ -42,7 +42,10 @@ function sources(dir: string, out: Array<{ rel: string; source: string }> = []) 
       sources(full, out)
     } else if (/\.tsx?$/.test(name)) {
       out.push({
-        rel: full.slice(ROOT.length + 1).split('\\').join('/'),
+        rel: full
+          .slice(ROOT.length + 1)
+          .split('\\')
+          .join('/'),
         source: readFileSync(full, 'utf8'),
       })
     }
@@ -219,7 +222,47 @@ function helpersReachingForDb(): string[] {
 
 const REACHES_FOR_DB = helpersReachingForDb()
 
+/**
+ * A nested `withTenant` that passes options, which are then never read.
+ *
+ * withTenant is reentrant on purpose: called inside an existing tenant block it
+ * joins that transaction and returns, so a helper is correct whether or not its
+ * caller remembered. The cost is that the inner call's third argument -- its
+ * timeout and maxWait -- is silently dropped, because no transaction is being
+ * opened for it to configure.
+ *
+ * That matters where it is easiest to miss. `applyTaxRateToExisting` runs bulk
+ * retotals under `{ maxWait: 10_000, timeout: 120_000 }`, chosen because a few
+ * hundred records do not finish inside Prisma's 5s default. Wrapping the action
+ * body put those calls inside an outer transaction on the 15s default, and the
+ * 120 seconds stopped applying -- with no error, and no symptom until a large
+ * workshop's bulk update times out halfway through.
+ *
+ * The fix is to put the options on the outermost call, which is the one that
+ * actually opens the transaction.
+ */
+function nestedCallPassesOptions(block: string): boolean {
+  // Skip this block's own `withTenant(`; look only at the calls inside it.
+  const inner = block.slice(block.indexOf('(') + 1)
+  for (const match of inner.matchAll(/\bwithTenant\s*\(/g)) {
+    let depth = 0
+    let commas = 0
+    for (let i = match.index + match[0].length - 1; i < inner.length; i++) {
+      const char = inner[i]
+      if (char === '(' || char === '{' || char === '[') depth++
+      else if (char === ')' || char === '}' || char === ']') {
+        depth--
+        if (depth === 0) break
+      } else if (char === ',' && depth === 1) commas++
+    }
+    // organizationId, work — two arguments, one comma. A third means options.
+    if (commas >= 2) return true
+  }
+  return false
+}
+
 const offenders: string[] = []
+const ignoredOptions: string[] = []
 const indirect: string[] = []
 const clientless: string[] = []
 let blockCount = 0
@@ -229,6 +272,7 @@ for (const { rel, source } of sources(ROOT)) {
   for (const block of tenantBlocks(source)) {
     blockCount++
     if (bareDbOnPoliciedModel(block)) offenders.push(rel)
+    if (nestedCallPassesOptions(block)) ignoredOptions.push(rel)
 
     for (const helper of DEFAULTS_TO_DB) {
       // Called, and the argument list has no `tx` in it. Deliberately crude:
@@ -275,6 +319,29 @@ describe('withTenant blocks', () => {
         'detector has probably stopped matching rather than the codebase ' +
         'having stopped doing it'
     ).toBeGreaterThan(0)
+  })
+
+  it('recognises a nested call that passes options', () => {
+    // Proving the arg counter, since a miscount here silently disables the
+    // check below rather than failing it.
+    const outer = (inner: string) => `withTenant(orgId, async (tx) => { ${inner} })`
+    expect(nestedCallPassesOptions(outer('await withTenant(orgId, work, OPTS)'))).toBe(true)
+    expect(nestedCallPassesOptions(outer('await withTenant(orgId, work)'))).toBe(false)
+    // A comma inside the work argument is not a third argument.
+    expect(nestedCallPassesOptions(outer('await withTenant(orgId, async (tx) => f(a, b))'))).toBe(
+      false
+    )
+  })
+
+  it('never passes options to a withTenant that will not open a transaction', () => {
+    const unique = [...new Set(ignoredOptions)]
+    expect(
+      unique,
+      'withTenant is reentrant: inside an existing tenant block it joins that\n' +
+        'transaction and never reads these options, so a longer timeout set here\n' +
+        'is silently the enclosing one instead. Move them to the outermost call:\n\n' +
+        unique.map((f) => `  - ${f}`).join('\n')
+    ).toEqual([])
   })
 
   it('found the helpers that reach for db with no client parameter', () => {

@@ -46,7 +46,10 @@ describe('scheduled jobs', () => {
     // never run while the per-minute delivery processor held the lease. Both
     // ticks in webhook-deliveries.ts had the same name when this was written.
     const names = files.flatMap(({ source }) =>
-      [...source.matchAll(/withJobLease\('([a-z-]+)'/g)].map((m) => m[1])
+      // Whitespace-tolerant: the formatter breaks a long call across lines,
+      // and a pattern requiring the quote immediately after the paren stops
+      // seeing that job -- reporting a missing lease where the lease is fine.
+      [...source.matchAll(/withJobLease\(\s*'([a-z-]+)'/g)].map((m) => m[1])
     )
     expect(names.length).toBeGreaterThanOrEqual(12)
     expect(new Set(names).size, `duplicate lease names: ${names.join(', ')}`).toBe(names.length)

@@ -125,6 +125,38 @@ describe('float money arithmetic', () => {
     expect(sourceFiles(SRC).length).toBeGreaterThan(500)
   })
 
+  it('fires on float money arithmetic and not on Money', () => {
+    // The vacuity guard above only catches the detector finding *nothing*. It
+    // says nothing about a detector that still finds plenty while having
+    // stopped matching the shape it exists for -- which is how three other
+    // gates in this repository under-reported: check:tenancy read a `select`
+    // as a filter, check:queries read a joined `id` as a bound, and the
+    // cron-lease gate stopped seeing a call the formatter had wrapped. Each
+    // returned a plausible number and each was wrong.
+    //
+    // So: prove it fires, prove it does not fire on the fix, and prove the
+    // Money escape hatch is what makes the difference.
+    const fires = (line: string) =>
+      !/Money\.|\.add\(|\.subtract\(|\.multiply\(|\.divide\(/.test(line) &&
+      PATTERNS.some((pattern) => pattern.test(line))
+
+    expect(fires('const total = line.unitPrice * qty'), 'multiply').toBe(true)
+    expect(fires('sum += item.totalAmount'), 'compound add').toBe(true)
+    expect(fires('const net = subtotal - record.discountAmount'), 'subtract').toBe(true)
+    expect(fires('const each = parts[0].unitCost / 2'), 'indexed access').toBe(true)
+
+    expect(fires('const total = Money.fromNumber(line.unitPrice).multiply(qty)'), 'Money').toBe(
+      false
+    )
+    expect(fires('const label = `${record.totalAmount} due`'), 'interpolation only').toBe(false)
+    // `.total` IS a money field name here -- ServicePart.total is a column --
+    // so `counts.total` fires, and the allowlist above carries an entry saying
+    // so. The pattern deliberately errs towards catching; the exemption is
+    // where the judgement lives. A field genuinely outside the list does not
+    // fire:
+    expect(fires('const n = counts.items - counts.done'), 'not a money field').toBe(false)
+  })
+
   it('every site is either converted or documented', () => {
     const undocumented = found.filter((expression) => !(expression in ALLOWED))
     expect(

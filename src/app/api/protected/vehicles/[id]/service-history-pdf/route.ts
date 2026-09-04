@@ -4,6 +4,7 @@ import '@/features/vehicles/Components/invoice-pdf/fonts'
 import { cookies } from 'next/headers'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { ServiceHistoryPDF } from '@/features/vehicles/Components/service-history-pdf/ServiceHistoryPDF'
 import React from 'react'
 import { getFeatures } from '@/lib/features'
@@ -37,8 +38,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
     const { id } = await params
 
-    const [vehicle, settings, org] = await Promise.all([
-      db.vehicle.findFirst({
+    // The organisation is the tenant root -- no organizationId, no policy --
+    // so it stays on the module client and keeps its head start.
+    const orgPromise = db.organization.findUnique({
+      where: { id: ctx.organizationId },
+      select: { name: true },
+    })
+
+    // Sequential inside the transaction, not Promise.all: a transaction is
+    // one connection running one statement at a time, so the parallelism was
+    // already notional once these two shared it.
+    const [vehicle, settings] = await withTenant(ctx.organizationId, async (tx) => {
+      const vehicle = await tx.vehicle.findFirst({
         where: { id, organizationId: ctx.organizationId },
         select: {
           id: true,
@@ -57,15 +68,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             },
           },
         },
-      }),
-      db.appSetting.findMany({
+      })
+      const settings = await tx.appSetting.findMany({
         where: { organizationId: ctx.organizationId },
-      }),
-      db.organization.findUnique({
-        where: { id: ctx.organizationId },
-        select: { name: true },
-      }),
-    ])
+      })
+      return [vehicle, settings] as const
+    })
+    const org = await orgPromise
 
     if (!vehicle) {
       return NextResponse.json({ error: 'Vehicle not found' }, { status: 404 })

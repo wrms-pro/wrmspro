@@ -144,7 +144,16 @@
     "work_bay_update": "Baia atualizada",
     "work_bay_delete": "Baia excluída",
     "timeEntry_clockIn": "Ponto de entrada",
-    "timeEntry_clockOut": "Ponto de saída"
+    "timeEntry_clockOut": "Ponto de saída",
+    "purchaseOrder_create": "Pedido de compra criado",
+    "purchaseOrder_send": "Pedido de compra enviado",
+    "purchaseOrder_receiveGoods": "Mercadorias recebidas",
+    "purchaseOrder_cancel": "Pedido de compra cancelado",
+    "supplier_create": "Fornecedor criado",
+    "supplier_update": "Fornecedor atualizado",
+    "supplier_archive": "Fornecedor arquivado",
+    "supplier_delete": "Fornecedor excluído",
+    "purchaseOrder_update": "Pedido de compra atualizado"
   },
   "summary": {
     "customField_create": "Campo personalizado \"{name}\" criado",
@@ -267,6 +276,15 @@
     "whatsapp_send": "Enviou uma mensagem de WhatsApp para {name}",
     "work_bay_create": "Baia \"{name}\" criada",
     "work_bay_update": "Baia \"{name}\" atualizada",
-    "work_bay_delete": "Baia {id} excluída"
+    "work_bay_delete": "Baia {id} excluída",
+    "po_create": "Pedido de compra {id} criado",
+    "po_send": "Pedido de compra {id} enviado ao fornecedor",
+    "po_receive": "Mercadorias recebidas do pedido de compra {id}",
+    "po_cancel": "Pedido de compra {id} cancelado",
+    "supplier_create": "Fornecedor {name} adicionado",
+    "supplier_update": "Fornecedor {id} atualizado",
+    "supplier_archive": "Fornecedor {name} arquivado",
+    "supplier_delete": "Fornecedor {name} excluído",
+    "po_update": "Pedido de compra {id} atualizado"
   }
 }

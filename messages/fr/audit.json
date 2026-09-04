@@ -144,7 +144,16 @@
     "work_bay_update": "Poste de travail mis à jour",
     "work_bay_delete": "Poste de travail supprimé",
     "timeEntry_clockIn": "Pointage entrée",
-    "timeEntry_clockOut": "Pointage sortie"
+    "timeEntry_clockOut": "Pointage sortie",
+    "purchaseOrder_create": "Bon de commande créé",
+    "purchaseOrder_send": "Bon de commande envoyé",
+    "purchaseOrder_receiveGoods": "Marchandises reçues",
+    "purchaseOrder_cancel": "Bon de commande annulé",
+    "supplier_create": "Fournisseur créé",
+    "supplier_update": "Fournisseur mis à jour",
+    "supplier_archive": "Fournisseur archivé",
+    "supplier_delete": "Fournisseur supprimé",
+    "purchaseOrder_update": "Bon de commande mis à jour"
   },
   "summary": {
     "customField_create": "Champ personnalisé « {name} » créé",
@@ -267,6 +276,15 @@
     "whatsapp_send": "Message WhatsApp envoyé à {name}",
     "work_bay_create": "Poste de travail « {name} » créé",
     "work_bay_update": "Poste de travail « {name} » mis à jour",
-    "work_bay_delete": "Poste de travail {id} supprimé"
+    "work_bay_delete": "Poste de travail {id} supprimé",
+    "po_create": "Bon de commande {id} créé",
+    "po_send": "Bon de commande {id} envoyé au fournisseur",
+    "po_receive": "Marchandises reçues pour le bon de commande {id}",
+    "po_cancel": "Bon de commande {id} annulé",
+    "supplier_create": "Fournisseur {name} ajouté",
+    "supplier_update": "Fournisseur {id} mis à jour",
+    "supplier_archive": "Fournisseur {name} archivé",
+    "supplier_delete": "Fournisseur {name} supprimé",
+    "po_update": "Bon de commande {id} mis à jour"
   }
 }

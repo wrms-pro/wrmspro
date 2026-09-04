@@ -29,7 +29,6 @@ import {
   Camera,
   Check,
   ChevronsUpDown,
-  ExternalLink,
   History,
   ImageIcon,
   Loader2,
@@ -75,10 +74,7 @@ interface InventoryPartFormProps {
     unit: string | null
     unitCost: number
     sellPrice: number
-    supplier: string | null
-    supplierPhone: string | null
-    supplierEmail: string | null
-    supplierUrl: string | null
+    supplierId: string | null
     imageUrl: string | null
     gallery: {
       id?: string
@@ -109,7 +105,6 @@ export function InventoryPartForm({
   const [fetching, setFetching] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
-  const [supplierUrl, setSupplierUrl] = useState(part?.supplierUrl ?? '')
   const [category, setCategory] = useState(part?.category ?? '')
   const [unit, setUnit] = useState(part ? (part.unit ?? '') : (defaultUnit ?? ''))
   const [categoryOpen, setCategoryOpen] = useState(false)
@@ -137,7 +132,6 @@ export function InventoryPartForm({
   useEffect(() => {
     if (open) {
       uploadedUrlsRef.current = []
-      setSupplierUrl(part?.supplierUrl ?? '')
       setCategory(part?.category ?? '')
       setUnit(part ? (part.unit ?? '') : (defaultUnit ?? ''))
       setCategorySearch('')
@@ -214,7 +208,7 @@ export function InventoryPartForm({
 
   const handleFetchMetadata = useCallback(
     async (url?: string) => {
-      const targetUrl = url ?? supplierUrl
+      const targetUrl = url
       if (!targetUrl) return
 
       try {
@@ -256,7 +250,6 @@ export function InventoryPartForm({
         setIfEmpty('description', metadata.description)
         setIfEmpty('partNumber', metadata.partNumber)
         setIfEmpty('barcode', metadata.barcode)
-        setIfEmpty('supplier', metadata.supplier)
         if (metadata.category && !category) setCategory(metadata.category)
         if (metadata.unitCost !== undefined) {
           const unitCostInput = form.elements.namedItem('unitCost') as HTMLInputElement | null
@@ -273,7 +266,7 @@ export function InventoryPartForm({
         setFetching(false)
       }
     },
-    [supplierUrl, gallery, modal]
+    [gallery, modal]
   )
 
   const handleAiAnalyze = useCallback(async () => {
@@ -334,7 +327,6 @@ export function InventoryPartForm({
       setIfEmpty('barcode', data.barcode)
       if (data.category && !category) setCategory(data.category)
       setIfEmpty('description', data.description)
-      setIfEmpty('supplier', data.supplier)
       if (data.unit && !unit) setUnit(data.unit)
       toast.success(t('form.aiAnalyzeSuccess'), { id: toastId })
     } catch {
@@ -360,10 +352,6 @@ export function InventoryPartForm({
       unit: unit.trim(),
       unitCost: Number(formData.get('unitCost')) || 0,
       sellPrice: Number(formData.get('sellPrice')) || 0,
-      supplier: (formData.get('supplier') as string) || undefined,
-      supplierPhone: (formData.get('supplierPhone') as string) || undefined,
-      supplierEmail: (formData.get('supplierEmail') as string) || undefined,
-      supplierUrl: supplierUrl || undefined,
       gallery: gallery.map((g, i) => ({
         id: g.id,
         url: g.url,
@@ -425,49 +413,6 @@ export function InventoryPartForm({
         </DialogHeader>
 
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
-          {/* Supplier Link */}
-          <div className="space-y-2">
-            <Label htmlFor="supplierUrl">{t('form.supplierLink')}</Label>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Input
-                  id="supplierUrl"
-                  placeholder={t('form.supplierLinkPlaceholder')}
-                  value={supplierUrl}
-                  onChange={(e) => setSupplierUrl(e.target.value)}
-                />
-                {supplierUrl &&
-                  (() => {
-                    try {
-                      new URL(supplierUrl)
-                      return true
-                    } catch {
-                      return false
-                    }
-                  })() && (
-                    <a
-                      href={supplierUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                  )}
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={fetching || !supplierUrl}
-                onClick={() => handleFetchMetadata()}
-              >
-                {fetching ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : null}
-                {t('form.fetch')}
-              </Button>
-            </div>
-          </div>
-
           {/* Image + fields: stacked on mobile, side-by-side on sm+ */}
           <div className="flex flex-col gap-4 sm:flex-row sm:gap-5">
             {/* Image area */}
@@ -807,37 +752,6 @@ export function InventoryPartForm({
                   />
                 </div>
               </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="supplier">{t('form.supplier')}</Label>
-              <Input
-                id="supplier"
-                name="supplier"
-                placeholder={t('form.supplierPlaceholder')}
-                defaultValue={part?.supplier ?? ''}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="supplierPhone">{t('form.supplierPhone')}</Label>
-              <Input
-                id="supplierPhone"
-                name="supplierPhone"
-                placeholder={t('form.supplierPhonePlaceholder')}
-                defaultValue={part?.supplierPhone ?? ''}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="supplierEmail">{t('form.supplierEmail')}</Label>
-              <Input
-                id="supplierEmail"
-                name="supplierEmail"
-                type="email"
-                placeholder={t('form.supplierEmailPlaceholder')}
-                defaultValue={part?.supplierEmail ?? ''}
-              />
             </div>
           </div>
 

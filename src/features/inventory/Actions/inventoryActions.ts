@@ -44,8 +44,9 @@ export async function getInventoryPartsPaginated(params: {
           { partNumber: { contains: q, mode } },
           { barcode: { contains: q, mode } },
           { description: { contains: q, mode } },
-          { supplier: { contains: q, mode } },
           { location: { contains: q, mode } },
+          // Search by supplier name through the relation
+          { supplier: { name: { contains: q, mode } } },
         ]
       }
 
@@ -100,13 +101,20 @@ export async function getInventoryPartsPaginated(params: {
 
       // Page and count together: read apart, the total can describe a
       // different set of rows from the one on screen.
+      const orderBy = sortColumn === 'supplier' 
+        ? { supplier: { name: dir as 'asc' | 'desc' } }
+        : { [sortColumn]: dir as 'asc' | 'desc' }
+
       const [parts, total] = await withTenant(organizationId, async (tx) => [
         await tx.inventoryPart.findMany({
           where,
-          orderBy: { [sortColumn]: dir },
+          orderBy,
           skip,
           take: pageSize,
-          include: { gallery: { orderBy: { sortOrder: 'asc' } } },
+          include: { 
+            gallery: { orderBy: { sortOrder: 'asc' } },
+            supplier: { select: { id: true, name: true } }
+          },
         }),
         await tx.inventoryPart.count({ where }),
       ])
@@ -163,10 +171,7 @@ export async function createInventoryPart(input: unknown) {
             barcode: barcode ?? undefined,
             description: rest.description || undefined,
             category: rest.category || undefined,
-            supplier: rest.supplier || undefined,
-            supplierPhone: rest.supplierPhone || undefined,
-            supplierEmail: rest.supplierEmail || undefined,
-            supplierUrl: rest.supplierUrl || undefined,
+            supplierId: rest.supplierId ?? undefined,
             imageUrl: gallery?.[0]?.url || undefined,
             location: rest.location || undefined,
             userId,
@@ -275,13 +280,8 @@ export async function updateInventoryPart(input: unknown) {
             description:
               updateData.description !== undefined ? updateData.description || null : undefined,
             category: updateData.category !== undefined ? updateData.category || null : undefined,
-            supplier: updateData.supplier !== undefined ? updateData.supplier || null : undefined,
-            supplierPhone:
-              updateData.supplierPhone !== undefined ? updateData.supplierPhone || null : undefined,
-            supplierEmail:
-              updateData.supplierEmail !== undefined ? updateData.supplierEmail || null : undefined,
-            supplierUrl:
-              updateData.supplierUrl !== undefined ? updateData.supplierUrl || null : undefined,
+            supplierId:
+              updateData.supplierId !== undefined ? updateData.supplierId || null : undefined,
             location: updateData.location !== undefined ? updateData.location || null : undefined,
             },
           })

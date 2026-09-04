@@ -4,6 +4,10 @@ export enum PermissionAction {
   UPDATE = 'update',
   DELETE = 'delete',
   MANAGE = 'manage',
+  /** Approve a quote, purchase order, etc. */
+  APPROVE = 'approve',
+  /** Void a finalised invoice or purchase order. */
+  VOID = 'void',
 }
 
 export enum PermissionSubject {
@@ -14,6 +18,7 @@ export enum PermissionSubject {
   QUOTES = 'quotes',
   SERVICES = 'services',
   BILLING = 'billing',
+  INVOICES = 'invoices',
   INVENTORY = 'inventory',
   LABOR_PRESETS = 'labor_presets',
   INSPECTIONS = 'inspections',
@@ -22,6 +27,10 @@ export enum PermissionSubject {
   SETTINGS = 'settings',
   WORK_BOARD = 'work_board',
   AI_ASSISTANT = 'ai_assistant',
+  /** Supplier management. */
+  SUPPLIERS = 'suppliers',
+  /** Purchase orders and goods receipt. */
+  PURCHASING = 'purchasing',
 }
 
 export type PermissionInput = {
@@ -181,6 +190,40 @@ export const permissionGroups: PermissionGroup[] = [
     permissions: [
       { action: PermissionAction.READ, label: 'View' },
       { action: PermissionAction.UPDATE, label: 'Edit' },
+    ],
+  },
+  {
+    name: 'Invoices',
+    subject: PermissionSubject.INVOICES,
+    permissions: [
+      { action: PermissionAction.CREATE, label: 'Create' },
+      { action: PermissionAction.READ, label: 'View' },
+      { action: PermissionAction.UPDATE, label: 'Edit' },
+      { action: PermissionAction.DELETE, label: 'Delete' },
+      { action: PermissionAction.APPROVE, label: 'Approve / finalise' },
+      { action: PermissionAction.VOID, label: 'Void' },
+    ],
+  },
+  {
+    name: 'Suppliers',
+    subject: PermissionSubject.SUPPLIERS,
+    permissions: [
+      { action: PermissionAction.CREATE, label: 'Create' },
+      { action: PermissionAction.READ, label: 'View' },
+      { action: PermissionAction.UPDATE, label: 'Edit' },
+      { action: PermissionAction.DELETE, label: 'Delete' },
+    ],
+  },
+  {
+    name: 'Purchasing',
+    subject: PermissionSubject.PURCHASING,
+    permissions: [
+      { action: PermissionAction.CREATE, label: 'Create purchase orders' },
+      { action: PermissionAction.READ, label: 'View purchase orders' },
+      { action: PermissionAction.UPDATE, label: 'Edit purchase orders' },
+      { action: PermissionAction.DELETE, label: 'Delete purchase orders' },
+      { action: PermissionAction.APPROVE, label: 'Send / approve POs' },
+      { action: PermissionAction.MANAGE, label: 'Receive goods' },
     ],
   },
 ]

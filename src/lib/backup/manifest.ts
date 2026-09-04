@@ -68,6 +68,30 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
     clearOrder: 62,
   },
   { model: 'StockMovement', option: 'inventory', nestedUnder: 'InventoryPart', restore: 'replace' },
+  {
+    model: 'Supplier',
+    key: 'suppliers',
+    option: 'inventory',
+    restore: 'replace',
+    // After purchase orders, which reference suppliers with ON DELETE RESTRICT:
+    // clearing suppliers first would be refused by the database, not silently
+    // wrong. Parts also point at suppliers, but with SET NULL, so they impose
+    // no order of their own.
+    clearOrder: 65,
+  },
+  {
+    model: 'PurchaseOrder',
+    key: 'purchaseOrders',
+    option: 'inventory',
+    restore: 'replace',
+    clearOrder: 63,
+  },
+  {
+    model: 'PurchaseOrderLine',
+    option: 'inventory',
+    nestedUnder: 'PurchaseOrder',
+    restore: 'replace',
+  },
   { model: 'Vehicle', key: 'vehicles', option: 'vehicles', restore: 'replace', clearOrder: 50 },
   { model: 'ServiceRequest', option: 'vehicles', nestedUnder: 'Vehicle', restore: 'replace' },
   {
@@ -90,6 +114,13 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
     clearOrder: 52,
   },
   { model: 'Quote', key: 'quotes', option: 'quotes', restore: 'replace', clearOrder: 40 },
+  {
+    model: 'Invoice',
+    key: 'invoices',
+    option: 'vehicles',
+    restore: 'replace',
+    clearOrder: 47,
+  },
   {
     model: 'Technician',
     key: 'technicians',

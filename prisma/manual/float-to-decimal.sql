@@ -20,7 +20,7 @@
 -- Scale 4, not 2: unit prices are genuinely sub-cent (oil priced per
 -- millilitre) and four supported currencies are 3 dp (BHD, JOD, KWD, OMR).
 --
--- 52 columns across 17 tables.
+-- 65 columns across 20 tables.
 
 BEGIN;
 
@@ -37,6 +37,15 @@ ALTER TABLE "inventory_parts"
     ALTER COLUMN "unitCost" TYPE DECIMAL(19,4) USING "unitCost"::numeric(19,4),
     ALTER COLUMN "sellPrice" TYPE DECIMAL(19,4) USING "sellPrice"::numeric(19,4);
 
+-- invoices
+ALTER TABLE "invoices"
+    ALTER COLUMN "subtotal" TYPE DECIMAL(19,4) USING "subtotal"::numeric(19,4),
+    ALTER COLUMN "taxRate" TYPE DECIMAL(19,4) USING "taxRate"::numeric(19,4),
+    ALTER COLUMN "taxAmount" TYPE DECIMAL(19,4) USING "taxAmount"::numeric(19,4),
+    ALTER COLUMN "totalAmount" TYPE DECIMAL(19,4) USING "totalAmount"::numeric(19,4),
+    ALTER COLUMN "discountValue" TYPE DECIMAL(19,4) USING "discountValue"::numeric(19,4),
+    ALTER COLUMN "discountAmount" TYPE DECIMAL(19,4) USING "discountAmount"::numeric(19,4);
+
 -- labor_preset_items
 ALTER TABLE "labor_preset_items"
     ALTER COLUMN "hours" TYPE DECIMAL(19,4) USING "hours"::numeric(19,4),
@@ -50,6 +59,19 @@ ALTER TABLE "labor_preset_parts"
 -- payments
 ALTER TABLE "payments"
     ALTER COLUMN "amount" TYPE DECIMAL(19,4) USING "amount"::numeric(19,4);
+
+-- purchase_order_lines
+ALTER TABLE "purchase_order_lines"
+    ALTER COLUMN "quantity" TYPE DECIMAL(19,4) USING "quantity"::numeric(19,4),
+    ALTER COLUMN "unitCost" TYPE DECIMAL(19,4) USING "unitCost"::numeric(19,4),
+    ALTER COLUMN "lineTotal" TYPE DECIMAL(19,4) USING "lineTotal"::numeric(19,4),
+    ALTER COLUMN "receivedQty" TYPE DECIMAL(19,4) USING "receivedQty"::numeric(19,4);
+
+-- purchase_orders
+ALTER TABLE "purchase_orders"
+    ALTER COLUMN "subtotal" TYPE DECIMAL(19,4) USING "subtotal"::numeric(19,4),
+    ALTER COLUMN "taxAmount" TYPE DECIMAL(19,4) USING "taxAmount"::numeric(19,4),
+    ALTER COLUMN "totalAmount" TYPE DECIMAL(19,4) USING "totalAmount"::numeric(19,4);
 
 -- quote_labor
 ALTER TABLE "quote_labor"

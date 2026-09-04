@@ -144,7 +144,16 @@
     "work_bay_update": "Обновлён пост",
     "work_bay_delete": "Удалён пост",
     "timeEntry_clockIn": "Начало работы",
-    "timeEntry_clockOut": "Окончание работы"
+    "timeEntry_clockOut": "Окончание работы",
+    "purchaseOrder_create": "Заказ на закупку создан",
+    "purchaseOrder_send": "Заказ на закупку отправлен",
+    "purchaseOrder_receiveGoods": "Товар принят",
+    "purchaseOrder_cancel": "Заказ на закупку отменён",
+    "supplier_create": "Поставщик создан",
+    "supplier_update": "Поставщик обновлён",
+    "supplier_archive": "Поставщик архивирован",
+    "supplier_delete": "Поставщик удалён",
+    "purchaseOrder_update": "Заказ на закупку обновлён"
   },
   "summary": {
     "customField_create": "Создано настраиваемое поле «{name}»",
@@ -267,6 +276,15 @@
     "whatsapp_send": "Отправлено сообщение WhatsApp клиенту {name}",
     "work_bay_create": "Создан пост «{name}»",
     "work_bay_update": "Обновлён пост «{name}»",
-    "work_bay_delete": "Удалён пост {id}"
+    "work_bay_delete": "Удалён пост {id}",
+    "po_create": "Создан заказ на закупку {id}",
+    "po_send": "Заказ на закупку {id} отправлен поставщику",
+    "po_receive": "Принят товар по заказу на закупку {id}",
+    "po_cancel": "Заказ на закупку {id} отменён",
+    "supplier_create": "Добавлен поставщик {name}",
+    "supplier_update": "Обновлён поставщик {id}",
+    "supplier_archive": "Архивирован поставщик {name}",
+    "supplier_delete": "Удалён поставщик {name}",
+    "po_update": "Обновлён заказ на закупку {id}"
   }
 }

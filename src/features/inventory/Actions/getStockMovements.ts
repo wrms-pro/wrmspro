@@ -138,10 +138,8 @@ export async function getInventoryPart(id: string) {
           minQuantity: true,
           unitCost: true,
           sellPrice: true,
-          supplier: true,
-          supplierPhone: true,
-          supplierEmail: true,
-          supplierUrl: true,
+          supplierId: true,
+          supplier: { select: { id: true, name: true } },
           imageUrl: true,
           location: true,
           gallery: {

@@ -103,10 +103,8 @@ interface InventoryPart {
   unit: string | null
   unitCost: number
   sellPrice: number
-  supplier: string | null
-  supplierPhone: string | null
-  supplierEmail: string | null
-  supplierUrl: string | null
+  supplierId: string | null
+  supplier: { id: string; name: string } | null
   imageUrl: string | null
   gallery: {
     id: string
@@ -545,7 +543,7 @@ export function InventoryClient({
                       </span>
                       {part.category && <span className="truncate">{part.category}</span>}
                       {part.location && <span className="truncate">{part.location}</span>}
-                      {part.supplier && <span className="truncate">{part.supplier}</span>}
+                      {part.supplier?.name && <span className="truncate">{part.supplier.name}</span>}
                     </div>
                   </div>
                 </button>
@@ -797,18 +795,7 @@ export function InventoryClient({
                         </TableCell>
                         <TableCell className="hidden md:table-cell text-muted-foreground">
                           <span className="inline-flex items-center gap-1">
-                            {part.supplier || '-'}
-                            {part.supplierUrl && (
-                              <a
-                                href={part.supplierUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
-                                className="text-muted-foreground hover:text-foreground"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                              </a>
-                            )}
+                            {part.supplier?.name || '-'}
                           </span>
                         </TableCell>
                         <TableCell className="hidden lg:table-cell text-muted-foreground">

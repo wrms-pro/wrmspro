@@ -144,7 +144,16 @@
     "work_bay_update": "Atnaujinta darbo vieta",
     "work_bay_delete": "Ištrinta darbo vieta",
     "timeEntry_clockIn": "Darbo pradžia",
-    "timeEntry_clockOut": "Darbo pabaiga"
+    "timeEntry_clockOut": "Darbo pabaiga",
+    "purchaseOrder_create": "Sukurtas pirkimo užsakymas",
+    "purchaseOrder_send": "Išsiųstas pirkimo užsakymas",
+    "purchaseOrder_receiveGoods": "Priimtos prekės",
+    "purchaseOrder_cancel": "Atšauktas pirkimo užsakymas",
+    "supplier_create": "Sukurtas tiekėjas",
+    "supplier_update": "Atnaujintas tiekėjas",
+    "supplier_archive": "Suarchyvuotas tiekėjas",
+    "supplier_delete": "Ištrintas tiekėjas",
+    "purchaseOrder_update": "Atnaujintas pirkimo užsakymas"
   },
   "summary": {
     "customField_create": "Sukurtas pasirinktinis laukas „{name}“",
@@ -267,6 +276,15 @@
     "whatsapp_send": "Klientui {name} išsiųsta „WhatsApp“ žinutė",
     "work_bay_create": "Sukurta darbo vieta „{name}“",
     "work_bay_update": "Atnaujinta darbo vieta „{name}“",
-    "work_bay_delete": "Ištrinta darbo vieta {id}"
+    "work_bay_delete": "Ištrinta darbo vieta {id}",
+    "po_create": "Sukurtas pirkimo užsakymas {id}",
+    "po_send": "Pirkimo užsakymas {id} išsiųstas tiekėjui",
+    "po_receive": "Priimtos prekės pagal pirkimo užsakymą {id}",
+    "po_cancel": "Pirkimo užsakymas {id} atšauktas",
+    "supplier_create": "Pridėtas tiekėjas {name}",
+    "supplier_update": "Atnaujintas tiekėjas {id}",
+    "supplier_archive": "Suarchyvuotas tiekėjas {name}",
+    "supplier_delete": "Ištrintas tiekėjas {name}",
+    "po_update": "Pirkimo užsakymas {id} atnaujintas"
   }
 }

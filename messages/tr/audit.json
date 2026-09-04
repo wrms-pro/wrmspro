@@ -144,7 +144,16 @@
     "work_bay_update": "Çalışma alanı güncellendi",
     "work_bay_delete": "Çalışma alanı silindi",
     "timeEntry_clockIn": "Mesai başlatıldı",
-    "timeEntry_clockOut": "Mesai bitirildi"
+    "timeEntry_clockOut": "Mesai bitirildi",
+    "purchaseOrder_create": "Satınalma siparişi oluşturuldu",
+    "purchaseOrder_send": "Satınalma siparişi gönderildi",
+    "purchaseOrder_receiveGoods": "Mal kabul edildi",
+    "purchaseOrder_cancel": "Satınalma siparişi iptal edildi",
+    "supplier_create": "Tedarikçi oluşturuldu",
+    "supplier_update": "Tedarikçi güncellendi",
+    "supplier_archive": "Tedarikçi arşivlendi",
+    "supplier_delete": "Tedarikçi silindi",
+    "purchaseOrder_update": "Satınalma siparişi güncellendi"
   },
   "summary": {
     "customField_create": "\"{name}\" özel alanı oluşturuldu",
@@ -267,6 +276,15 @@
     "whatsapp_send": "{name} kişisine WhatsApp mesajı gönderildi",
     "work_bay_create": "\"{name}\" çalışma alanı oluşturuldu",
     "work_bay_update": "\"{name}\" çalışma alanı güncellendi",
-    "work_bay_delete": "{id} çalışma alanı silindi"
+    "work_bay_delete": "{id} çalışma alanı silindi",
+    "po_create": "{id} numaralı satınalma siparişi oluşturuldu",
+    "po_send": "{id} numaralı satınalma siparişi tedarikçiye gönderildi",
+    "po_receive": "{id} numaralı satınalma siparişi için mal kabul edildi",
+    "po_cancel": "{id} numaralı satınalma siparişi iptal edildi",
+    "supplier_create": "{name} tedarikçisi eklendi",
+    "supplier_update": "{id} tedarikçisi güncellendi",
+    "supplier_archive": "{name} tedarikçisi arşivlendi",
+    "supplier_delete": "{name} tedarikçisi silindi",
+    "po_update": "{id} numaralı satınalma siparişi güncellendi"
   }
 }

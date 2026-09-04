@@ -144,7 +144,16 @@
     "work_bay_update": "Werkplek bijgewerkt",
     "work_bay_delete": "Werkplek verwijderd",
     "timeEntry_clockIn": "Ingeklokt",
-    "timeEntry_clockOut": "Uitgeklokt"
+    "timeEntry_clockOut": "Uitgeklokt",
+    "purchaseOrder_create": "Inkooporder aangemaakt",
+    "purchaseOrder_send": "Inkooporder verzonden",
+    "purchaseOrder_receiveGoods": "Goederen ontvangen",
+    "purchaseOrder_cancel": "Inkooporder geannuleerd",
+    "supplier_create": "Leverancier aangemaakt",
+    "supplier_update": "Leverancier bijgewerkt",
+    "supplier_archive": "Leverancier gearchiveerd",
+    "supplier_delete": "Leverancier verwijderd",
+    "purchaseOrder_update": "Inkooporder bijgewerkt"
   },
   "summary": {
     "customField_create": "Aangepast veld \"{name}\" aangemaakt",
@@ -267,6 +276,15 @@
     "whatsapp_send": "WhatsApp-bericht verzonden naar {name}",
     "work_bay_create": "Werkplek \"{name}\" aangemaakt",
     "work_bay_update": "Werkplek \"{name}\" bijgewerkt",
-    "work_bay_delete": "Werkplek {id} verwijderd"
+    "work_bay_delete": "Werkplek {id} verwijderd",
+    "po_create": "Inkooporder {id} aangemaakt",
+    "po_send": "Inkooporder {id} naar de leverancier verzonden",
+    "po_receive": "Goederen ontvangen voor inkooporder {id}",
+    "po_cancel": "Inkooporder {id} geannuleerd",
+    "supplier_create": "Leverancier {name} toegevoegd",
+    "supplier_update": "Leverancier {id} bijgewerkt",
+    "supplier_archive": "Leverancier {name} gearchiveerd",
+    "supplier_delete": "Leverancier {name} verwijderd",
+    "po_update": "Inkooporder {id} bijgewerkt"
   }
 }

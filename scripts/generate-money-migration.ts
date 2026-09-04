@@ -89,6 +89,21 @@ const CLASSIFICATION: Record<string, Kind> = {
   // --- percentage or amount, depending on discountType ---
   'ServiceRecord.discountValue': 'DUAL',
   'Quote.discountValue': 'DUAL',
+  'Invoice.discountValue': 'DUAL',
+
+  // --- Invoice money columns (already Decimal; listed so the registry stays complete) ---
+  'Invoice.subtotal': 'CURRENCY',
+  'Invoice.taxAmount': 'CURRENCY',
+  'Invoice.totalAmount': 'CURRENCY',
+  'Invoice.discountAmount': 'CURRENCY',
+  'Invoice.taxRate': 'RATE',
+
+  // --- Purchase order money columns (already Decimal; listed so the registry stays complete) ---
+  'PurchaseOrder.subtotal': 'CURRENCY',
+  'PurchaseOrder.taxAmount': 'CURRENCY',
+  'PurchaseOrder.totalAmount': 'CURRENCY',
+  'PurchaseOrderLine.unitCost': 'CURRENCY',
+  'PurchaseOrderLine.lineTotal': 'CURRENCY',
 
   // --- counts and durations that multiply into a price ---
   'ServiceRecord.laborHours': 'QUANTITY',
@@ -100,6 +115,10 @@ const CLASSIFICATION: Record<string, Kind> = {
   'QuoteLabor.hours': 'QUANTITY',
   'RecurringPart.quantity': 'QUANTITY',
   'RecurringLabor.hours': 'QUANTITY',
+  'PurchaseOrderLine.quantity': 'QUANTITY',
+  // How much of the line has arrived. Not money, but it multiplies into stock
+  // value on receipt and is fractional for anything sold by weight or volume.
+  'PurchaseOrderLine.receivedQty': 'QUANTITY',
   'InventoryPart.quantity': 'QUANTITY',
   'InventoryPart.minQuantity': 'QUANTITY',
   'StockMovement.delta': 'QUANTITY',
@@ -144,7 +163,7 @@ function floatColumns(): Column[] {
   for (const [, model, body] of schema.matchAll(/^model (\w+) \{(.*?)^\}/gms)) {
     const table = body.match(/@@map\("([^"]+)"\)/)?.[1] ?? model
     for (const line of body.split('\n')) {
-      const match = line.match(/^\s*(\w+)\s+Float(\?)?\s*(.*)$/)
+      const match = line.match(/^\s*(\w+)\s+(?:Float|Decimal)(\?)?\s*(.*)$/)
       if (!match) continue
       const [, field, optional, rest] = match
       found.push({

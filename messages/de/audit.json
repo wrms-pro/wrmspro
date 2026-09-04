@@ -144,7 +144,16 @@
     "work_bay_update": "Arbeitsplatz aktualisiert",
     "work_bay_delete": "Arbeitsplatz gelöscht",
     "timeEntry_clockIn": "Eingestempelt",
-    "timeEntry_clockOut": "Ausgestempelt"
+    "timeEntry_clockOut": "Ausgestempelt",
+    "purchaseOrder_create": "Bestellung erstellt",
+    "purchaseOrder_send": "Bestellung gesendet",
+    "purchaseOrder_receiveGoods": "Wareneingang erfasst",
+    "purchaseOrder_cancel": "Bestellung storniert",
+    "supplier_create": "Lieferant erstellt",
+    "supplier_update": "Lieferant aktualisiert",
+    "supplier_archive": "Lieferant archiviert",
+    "supplier_delete": "Lieferant gelöscht",
+    "purchaseOrder_update": "Bestellung aktualisiert"
   },
   "summary": {
     "customField_create": "Benutzerdefiniertes Feld „{name}“ erstellt",
@@ -267,6 +276,15 @@
     "whatsapp_send": "WhatsApp-Nachricht an {name} gesendet",
     "work_bay_create": "Arbeitsplatz „{name}“ angelegt",
     "work_bay_update": "Arbeitsplatz „{name}“ aktualisiert",
-    "work_bay_delete": "Arbeitsplatz {id} gelöscht"
+    "work_bay_delete": "Arbeitsplatz {id} gelöscht",
+    "po_create": "Bestellung {id} erstellt",
+    "po_send": "Bestellung {id} an den Lieferanten gesendet",
+    "po_receive": "Wareneingang zu Bestellung {id} erfasst",
+    "po_cancel": "Bestellung {id} storniert",
+    "supplier_create": "Lieferant {name} angelegt",
+    "supplier_update": "Lieferant {id} aktualisiert",
+    "supplier_archive": "Lieferant {name} archiviert",
+    "supplier_delete": "Lieferant {name} gelöscht",
+    "po_update": "Bestellung {id} aktualisiert"
   }
 }

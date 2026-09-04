@@ -144,7 +144,16 @@
     "work_bay_update": "Zaktualizowano stanowisko",
     "work_bay_delete": "Usunięto stanowisko",
     "timeEntry_clockIn": "Rozpoczęto pracę",
-    "timeEntry_clockOut": "Zakończono pracę"
+    "timeEntry_clockOut": "Zakończono pracę",
+    "purchaseOrder_create": "Utworzono zamówienie zakupu",
+    "purchaseOrder_send": "Wysłano zamówienie zakupu",
+    "purchaseOrder_receiveGoods": "Przyjęto towar",
+    "purchaseOrder_cancel": "Anulowano zamówienie zakupu",
+    "supplier_create": "Utworzono dostawcę",
+    "supplier_update": "Zaktualizowano dostawcę",
+    "supplier_archive": "Zarchiwizowano dostawcę",
+    "supplier_delete": "Usunięto dostawcę",
+    "purchaseOrder_update": "Zaktualizowano zamówienie zakupu"
   },
   "summary": {
     "customField_create": "Utworzono pole niestandardowe „{name}”",
@@ -267,6 +276,15 @@
     "whatsapp_send": "Wysłano wiadomość WhatsApp do {name}",
     "work_bay_create": "Utworzono stanowisko „{name}”",
     "work_bay_update": "Zaktualizowano stanowisko „{name}”",
-    "work_bay_delete": "Usunięto stanowisko {id}"
+    "work_bay_delete": "Usunięto stanowisko {id}",
+    "po_create": "Utworzono zamówienie zakupu {id}",
+    "po_send": "Wysłano zamówienie zakupu {id} do dostawcy",
+    "po_receive": "Przyjęto towar do zamówienia zakupu {id}",
+    "po_cancel": "Anulowano zamówienie zakupu {id}",
+    "supplier_create": "Dodano dostawcę {name}",
+    "supplier_update": "Zaktualizowano dostawcę {id}",
+    "supplier_archive": "Zarchiwizowano dostawcę {name}",
+    "supplier_delete": "Usunięto dostawcę {name}",
+    "po_update": "Zaktualizowano zamówienie zakupu {id}"
   }
 }

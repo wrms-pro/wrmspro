@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { cookies } from 'next/headers'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { rateLimit } from '@/lib/rate-limit'
 import { CUSTOMER_SESSION_COOKIE, CUSTOMER_SESSION_DURATION } from '@/lib/customer-session'
 import { resolvePortalOrg } from '@/lib/portal-slug'
@@ -38,15 +38,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
 
     // Normalize the phone with the workshop's default country code so the
     // lookup matches what sms-request stored (always E.164).
-    const countrySetting = await db.appSetting.findUnique({
-      where: {
-        organizationId_key: {
-          organizationId: orgId,
-          key: SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
+    const countrySetting = await withTenant(orgId, (tx) =>
+      tx.appSetting.findUnique({
+        where: {
+          organizationId_key: {
+            organizationId: orgId,
+            key: SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
+          },
         },
-      },
-      select: { value: true },
-    })
+        select: { value: true },
+      })
+    )
     const defaultCountryCode = countrySetting?.value ?? null
     const e164 = normalizePortalPhone(phone, defaultCountryCode)
     if (!e164) {
@@ -56,16 +58,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
       )
     }
 
-    const codeRow = await db.customerSmsCode.findFirst({
-      where: {
-        phone: e164,
-        code,
-        organizationId: orgId,
-        usedAt: null,
-        expiresAt: { gt: new Date() },
-      },
-      orderBy: { createdAt: 'desc' },
-    })
+    const codeRow = await withTenant(orgId, (tx) =>
+      tx.customerSmsCode.findFirst({
+        where: {
+          phone: e164,
+          code,
+          organizationId: orgId,
+          usedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+    )
 
     if (!codeRow) {
       return NextResponse.json(
@@ -79,10 +83,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // requests carrying the same code both match it and both proceed to
     // update, so a single-use code was usable more than once. Putting
     // `usedAt: null` in the WHERE clause lets Postgres pick one winner.
-    const consumed = await db.customerSmsCode.updateMany({
-      where: { id: codeRow.id, usedAt: null },
-      data: { usedAt: new Date() },
-    })
+    const consumed = await withTenant(orgId, (tx) =>
+      tx.customerSmsCode.updateMany({
+        where: { id: codeRow.id, usedAt: null },
+        data: { usedAt: new Date() },
+      })
+    )
 
     if (consumed.count === 0) {
       // Another request got there first. Same answer as an invalid code: a
@@ -96,13 +102,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // Find the customer — try the same variants as sms-request so legacy
     // records without country codes still resolve.
     const phoneVariants = getPhoneLookupVariants(e164, defaultCountryCode)
-    const customer = await db.customer.findFirst({
-      where: {
-        organizationId: orgId,
-        phone: { in: phoneVariants },
-      },
-      select: { id: true },
-    })
+    const customer = await withTenant(orgId, (tx) =>
+      tx.customer.findFirst({
+        where: {
+          organizationId: orgId,
+          phone: { in: phoneVariants },
+        },
+        select: { id: true },
+      })
+    )
 
     if (!customer) {
       return NextResponse.json(
@@ -114,14 +122,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // Create session
     const sessionToken = randomBytes(32).toString('hex')
     const expires = new Date(Date.now() + CUSTOMER_SESSION_DURATION)
-    await db.customerSession.create({
-      data: {
-        token: sessionToken,
-        customerId: customer.id,
-        organizationId: orgId,
-        expiresAt: expires,
-      },
-    })
+    await withTenant(orgId, (tx) =>
+      tx.customerSession.create({
+        data: {
+          token: sessionToken,
+          customerId: customer.id,
+          organizationId: orgId,
+          expiresAt: expires,
+        },
+      })
+    )
 
     const cookieStore = await cookies()
     cookieStore.set(CUSTOMER_SESSION_COOKIE, sessionToken, {

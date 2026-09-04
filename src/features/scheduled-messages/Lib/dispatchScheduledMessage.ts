@@ -1,4 +1,4 @@
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { notify } from '@/lib/notify'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { sendOrgSms, getOrgSmsPhoneNumber, normalizeOrgPhone } from '@/lib/sms'
@@ -36,11 +36,18 @@ function toHtml(body: string): string {
 export async function dispatchScheduledMessage(message: DispatchableMessage): Promise<void> {
   const { organizationId } = message
 
+  // Each database operation below declares the tenant for itself, and none of
+  // them wraps a send. The queued rows exist so a provider failure leaves a
+  // trace, and one transaction around a branch would roll that row back on the
+  // way out through its catch -- losing the record in exactly the case it was
+  // written for.
   const customer = message.customerId
-    ? await db.customer.findFirst({
-        where: { id: message.customerId, organizationId },
-        select: { id: true, name: true, email: true, phone: true, telegramChatId: true },
-      })
+    ? await withTenant(organizationId, (tx) =>
+        tx.customer.findFirst({
+          where: { id: message.customerId as string, organizationId },
+          select: { id: true, name: true, email: true, phone: true, telegramChatId: true },
+        })
+      )
     : null
 
   switch (message.channel) {
@@ -69,32 +76,38 @@ export async function dispatchScheduledMessage(message: DispatchableMessage): Pr
 
       // Logged before the send, so a provider failure still leaves a trace in
       // the customer's thread rather than vanishing
-      const logged = await db.smsMessage.create({
-        data: {
-          direction: 'outbound',
-          fromNumber,
-          toNumber: to,
-          body: message.body,
-          status: 'queued',
-          organizationId,
-          customerId: customer?.id ?? null,
-          relatedEntityType: 'ScheduledMessage',
-          relatedEntityId: message.id,
-        },
-      })
+      const logged = await withTenant(organizationId, (tx) =>
+        tx.smsMessage.create({
+          data: {
+            direction: 'outbound',
+            fromNumber,
+            toNumber: to,
+            body: message.body,
+            status: 'queued',
+            organizationId,
+            customerId: customer?.id ?? null,
+            relatedEntityType: 'ScheduledMessage',
+            relatedEntityId: message.id,
+          },
+        })
+      )
 
       try {
         const result = await sendOrgSms(organizationId, { to, body: message.body })
-        await db.smsMessage.update({
-          where: { id: logged.id },
-          data: { status: 'sent', providerMsgId: result?.providerMsgId ?? null },
-        })
+        await withTenant(organizationId, (tx) =>
+          tx.smsMessage.update({
+            where: { id: logged.id },
+            data: { status: 'sent', providerMsgId: result?.providerMsgId ?? null },
+          })
+        )
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        await db.smsMessage.update({
-          where: { id: logged.id },
-          data: { status: 'failed', errorMessage },
-        })
+        await withTenant(organizationId, (tx) =>
+          tx.smsMessage.update({
+            where: { id: logged.id },
+            data: { status: 'failed', errorMessage },
+          })
+        )
         throw error
       }
       return
@@ -121,34 +134,40 @@ export async function dispatchScheduledMessage(message: DispatchableMessage): Pr
       const chatId = message.recipient?.trim() || customer?.telegramChatId
       if (!chatId) throw new Error('No Telegram chat linked for this message')
 
-      const logged = await db.telegramMessage.create({
-        data: {
-          direction: 'outbound',
-          chatId,
-          body: message.body,
-          status: 'queued',
-          organizationId,
-          customerId: customer?.id ?? null,
-          relatedEntityType: 'ScheduledMessage',
-          relatedEntityId: message.id,
-        },
-      })
+      const logged = await withTenant(organizationId, (tx) =>
+        tx.telegramMessage.create({
+          data: {
+            direction: 'outbound',
+            chatId,
+            body: message.body,
+            status: 'queued',
+            organizationId,
+            customerId: customer?.id ?? null,
+            relatedEntityType: 'ScheduledMessage',
+            relatedEntityId: message.id,
+          },
+        })
+      )
 
       try {
         const result = await sendTelegramMessage(organizationId, {
           chatId,
           text: message.body,
         })
-        await db.telegramMessage.update({
-          where: { id: logged.id },
-          data: { status: 'sent', telegramMessageId: String(result.messageId) },
-        })
+        await withTenant(organizationId, (tx) =>
+          tx.telegramMessage.update({
+            where: { id: logged.id },
+            data: { status: 'sent', telegramMessageId: String(result.messageId) },
+          })
+        )
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        await db.telegramMessage.update({
-          where: { id: logged.id },
-          data: { status: 'failed', errorMessage },
-        })
+        await withTenant(organizationId, (tx) =>
+          tx.telegramMessage.update({
+            where: { id: logged.id },
+            data: { status: 'failed', errorMessage },
+          })
+        )
         throw error
       }
       return

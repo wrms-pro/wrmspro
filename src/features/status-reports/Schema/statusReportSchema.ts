@@ -20,6 +20,8 @@ export const sendStatusReportSchema = z.object({
 });
 
 export const submitFeedbackSchema = z.object({
+  /** The workshop whose share link this is, so the token is checked inside it. */
+  organizationId: z.string().min(1),
   token: z.string(),
   feedback: z.string().min(1).max(2000),
 });

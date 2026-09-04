@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { secretsMatch } from '@/lib/constant-time'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { ORG_TELEGRAM_KEYS } from '@/features/telegram/Schema/telegramSettingsSchema'
 import { sendTelegramMessage } from '@/lib/telegram'
 import { notify } from '@/lib/notify'
@@ -30,14 +30,16 @@ export async function POST(
       return NextResponse.json({ ok: true })
     }
 
-    const secretSetting = await db.appSetting.findUnique({
-      where: {
-        organizationId_key: {
-          organizationId,
-          key: ORG_TELEGRAM_KEYS.TELEGRAM_WEBHOOK_SECRET,
+    const secretSetting = await withTenant(organizationId, (tx) =>
+      tx.appSetting.findUnique({
+        where: {
+          organizationId_key: {
+            organizationId,
+            key: ORG_TELEGRAM_KEYS.TELEGRAM_WEBHOOK_SECRET,
+          },
         },
-      },
-    })
+      })
+    )
 
     // Constant time. A plain !== leaks the secret through response timing to
     // anyone allowed to guess repeatedly, and this endpoint is public by
@@ -68,22 +70,26 @@ export async function POST(
     }
 
     // Regular message: find customer by telegramChatId
-    const customer = await db.customer.findFirst({
-      where: { organizationId, telegramChatId: chatId },
-      select: { id: true, name: true },
-    })
+    // One transaction: the message row records who it came from, so the
+    // customer lookup and the write that uses it belong together.
+    const { customer, message } = await withTenant(organizationId, async (tx) => {
+      const customer = await tx.customer.findFirst({
+        where: { organizationId, telegramChatId: chatId },
+        select: { id: true, name: true },
+      })
 
-    // Create inbound message record
-    const message = await db.telegramMessage.create({
-      data: {
-        direction: 'inbound',
-        chatId,
-        body: text,
-        status: 'received',
-        telegramMessageId,
-        organizationId,
-        customerId: customer?.id,
-      },
+      const message = await tx.telegramMessage.create({
+        data: {
+          direction: 'inbound',
+          chatId,
+          body: text,
+          status: 'received',
+          telegramMessageId,
+          organizationId,
+          customerId: customer?.id,
+        },
+      })
+      return { customer, message }
     })
 
     // Send in-app notification
@@ -120,21 +126,26 @@ async function handleStartCommand(
   customerId: string,
   firstName?: string
 ) {
-  // Verify customer belongs to this organization
-  const customer = await db.customer.findFirst({
-    where: { id: customerId, organizationId },
-    select: { id: true, name: true },
+  // Verify the customer belongs to this organisation and link the chat in one
+  // transaction. The confirmation message below is a call to Telegram and stays
+  // outside it.
+  const customer = await withTenant(organizationId, async (tx) => {
+    const found = await tx.customer.findFirst({
+      where: { id: customerId, organizationId },
+      select: { id: true, name: true },
+    })
+    if (!found) return null
+
+    await tx.customer.update({
+      where: { id: found.id },
+      data: { telegramChatId: chatId },
+    })
+    return found
   })
 
   if (!customer) {
     return
   }
-
-  // Link the Telegram chat ID to the customer
-  await db.customer.update({
-    where: { id: customer.id },
-    data: { telegramChatId: chatId },
-  })
 
   // Send confirmation message back
   try {

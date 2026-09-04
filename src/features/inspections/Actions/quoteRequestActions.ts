@@ -1,6 +1,5 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -8,6 +7,7 @@ import { notify } from '@/lib/notify'
 import { z } from 'zod'
 
 const createQuoteRequestSchema = z.object({
+  organizationId: z.string().min(1),
   inspectionId: z.string().min(1),
   publicToken: z.string().min(1),
   selectedItemIds: z.array(z.string()).min(1, 'Select at least one item'),
@@ -21,31 +21,45 @@ const createQuoteRequestSchema = z.object({
 export async function createQuoteRequest(input: unknown) {
   const data = createQuoteRequestSchema.parse(input)
 
-  // Verify the inspection exists and the token matches
-  const inspection = await db.inspection.findFirst({
-    where: { id: data.inspectionId, publicToken: data.publicToken },
-    include: { vehicle: { select: { customer: { select: { name: true } } } } },
+  // The workshop comes from the share link's own URL, and the token is then
+  // checked inside it rather than across every workshop at once. That is what
+  // lets this run under a tenant declaration at all: a token lookup with no
+  // organisation set has nothing for the row-level policies to compare
+  // against, and would match nothing once they are enforced.
+  const inspection = await withTenant(data.organizationId, async (tx) => {
+    const found = await tx.inspection.findFirst({
+      where: {
+        id: data.inspectionId,
+        publicToken: data.publicToken,
+        organizationId: data.organizationId,
+      },
+      include: { vehicle: { select: { customer: { select: { name: true } } } } },
+    })
+    if (!found) return null
+
+    // Check for existing pending request
+    const existing = await tx.inspectionQuoteRequest.findFirst({
+      where: { inspectionId: data.inspectionId, status: 'pending' },
+    })
+    if (existing) return 'pending' as const
+
+    await tx.inspectionQuoteRequest.create({
+      data: {
+        inspectionId: data.inspectionId,
+        selectedItemIds: data.selectedItemIds,
+        message: data.message,
+        organizationId: found.organizationId,
+      },
+    })
+    return found
   })
-  if (!inspection) {
+
+  if (inspection === null) {
     return { success: false, error: 'Inspection not found' }
   }
-
-  // Check for existing pending request
-  const existing = await db.inspectionQuoteRequest.findFirst({
-    where: { inspectionId: data.inspectionId, status: 'pending' },
-  })
-  if (existing) {
+  if (inspection === 'pending') {
     return { success: false, error: 'A quote request is already pending for this inspection' }
   }
-
-  await db.inspectionQuoteRequest.create({
-    data: {
-      inspectionId: data.inspectionId,
-      selectedItemIds: data.selectedItemIds,
-      message: data.message,
-      organizationId: inspection.organizationId,
-    },
-  })
 
   const customerName = inspection.vehicle?.customer?.name || 'A customer'
   notify({
@@ -65,28 +79,36 @@ export async function createQuoteRequest(input: unknown) {
  * Public action — no auth required.
  * Customer cancels a pending quote request from the shared inspection page.
  */
-export async function cancelQuoteRequest(input: { inspectionId: string; publicToken: string }) {
-  const { inspectionId, publicToken } = input
+export async function cancelQuoteRequest(input: {
+  organizationId: string
+  inspectionId: string
+  publicToken: string
+}) {
+  const { organizationId, inspectionId, publicToken } = input
 
-  // Verify the inspection exists and the token matches
-  const inspection = await db.inspection.findFirst({
-    where: { id: inspectionId, publicToken },
+  // Same shape as createQuoteRequest: the workshop comes from the share link's
+  // URL, and the token is checked inside it. One transaction, so the request
+  // cannot be cancelled twice by two clicks arriving together.
+  return withTenant(organizationId, async (tx) => {
+    const inspection = await tx.inspection.findFirst({
+      where: { id: inspectionId, publicToken, organizationId },
+      select: { id: true },
+    })
+    if (!inspection) {
+      return { success: false, error: 'Inspection not found' }
+    }
+
+    const existing = await tx.inspectionQuoteRequest.findFirst({
+      where: { inspectionId, status: 'pending' },
+    })
+    if (!existing) {
+      return { success: false, error: 'No pending quote request found' }
+    }
+
+    await tx.inspectionQuoteRequest.delete({ where: { id: existing.id } })
+
+    return { success: true }
   })
-  if (!inspection) {
-    return { success: false, error: 'Inspection not found' }
-  }
-
-  // Find the pending request
-  const existing = await db.inspectionQuoteRequest.findFirst({
-    where: { inspectionId, status: 'pending' },
-  })
-  if (!existing) {
-    return { success: false, error: 'No pending quote request found' }
-  }
-
-  await db.inspectionQuoteRequest.delete({ where: { id: existing.id } })
-
-  return { success: true }
 }
 
 /**

@@ -45,11 +45,13 @@ function buildSectionCreates(sections: TemplateSectionInput[]) {
 }
 
 export async function getTemplates() {
-  return withAuth(async ({ organizationId, userId }) => {
+  return withAuth(
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
     // Runs before the query, so anything new is in the list this request.
     await syncPresetLibrary(organizationId, userId);
 
-    const templates = await db.inspectionTemplate.findMany({
+    const templates = await tx.inspectionTemplate.findMany({
       where: { organizationId },
       include: {
         sections: {
@@ -61,12 +63,14 @@ export async function getTemplates() {
     });
 
     return templates;
-  }, { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.INSPECTIONS }] });
+  }), { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.INSPECTIONS }] });
 }
 
 export async function getTemplate(id: string) {
-  return withAuth(async ({ organizationId }) => {
-    const template = await db.inspectionTemplate.findFirst({
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+    const template = await tx.inspectionTemplate.findFirst({
       where: { id, organizationId },
       include: {
         sections: {
@@ -77,11 +81,13 @@ export async function getTemplate(id: string) {
     });
     if (!template) throw new Error("Template not found");
     return template;
-  }, { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.INSPECTIONS }] });
+  }), { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.INSPECTIONS }] });
 }
 
 export async function createTemplate(input: unknown) {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
     const data = createTemplateSchema.parse(input);
 
     const template = await withTenant(organizationId, async (tx) => {
@@ -114,7 +120,7 @@ export async function createTemplate(input: unknown) {
 
     revalidatePath("/settings/inspections");
     return template;
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.INSPECTIONS }],
     audit: ({ result }) => ({
       action: "inspectionTemplate.create",
@@ -127,10 +133,12 @@ export async function createTemplate(input: unknown) {
 }
 
 export async function updateTemplate(input: unknown) {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
     const data = updateTemplateSchema.parse(input);
 
-    const existing = await db.inspectionTemplate.findFirst({
+    const existing = await tx.inspectionTemplate.findFirst({
       where: { id: data.id, organizationId },
     });
     if (!existing) throw new Error("Template not found");
@@ -170,7 +178,7 @@ export async function updateTemplate(input: unknown) {
 
     revalidatePath("/settings/inspections");
     return template;
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.INSPECTIONS }],
     audit: ({ result }) => ({
       action: "inspectionTemplate.update",
@@ -183,13 +191,15 @@ export async function updateTemplate(input: unknown) {
 }
 
 export async function deleteTemplate(id: string) {
-  return withAuth(async ({ organizationId }) => {
-    const template = await db.inspectionTemplate.findFirst({
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+    const template = await tx.inspectionTemplate.findFirst({
       where: { id, organizationId },
     });
     if (!template) throw new Error("Template not found");
 
-    const inspectionCount = await db.inspection.count({ where: { templateId: id } });
+    const inspectionCount = await tx.inspection.count({ where: { templateId: id } });
     if (inspectionCount > 0) {
       throw new Error(
         `This template has ${inspectionCount} inspection${inspectionCount === 1 ? "" : "s"}. Delete the inspections first before removing the template.`
@@ -202,7 +212,7 @@ export async function deleteTemplate(id: string) {
 
     revalidatePath("/settings/templates");
     return { templateId: id, templateName: template.name };
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.DELETE, subject: PermissionSubject.INSPECTIONS }],
     audit: ({ result }) => ({
       action: "inspectionTemplate.delete",
@@ -222,11 +232,13 @@ export async function deleteTemplate(id: string) {
  * and change every threshold to match its own country and equipment.
  */
 export async function createTemplateFromPreset(presetId: string) {
-  return withAuth(async ({ organizationId }) => {
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
     const preset = TEMPLATE_PRESETS.find((p) => p.id === presetId);
     if (!preset) throw new Error("Preset not found");
 
-    const isFirst = (await db.inspectionTemplate.count({ where: { organizationId } })) === 0;
+    const isFirst = (await tx.inspectionTemplate.count({ where: { organizationId } })) === 0;
 
     const template = await withTenant(organizationId, async (tx) => {
       return tx.inspectionTemplate.create({
@@ -237,7 +249,7 @@ export async function createTemplateFromPreset(presetId: string) {
 
     revalidatePath("/settings/templates");
     return template;
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.INSPECTIONS }],
     audit: ({ result }) => ({
       action: "inspectionTemplate.create",
@@ -254,8 +266,10 @@ export async function createTemplateFromPreset(presetId: string) {
  * or per vehicle category without rebuilding it from scratch.
  */
 export async function duplicateTemplate(id: string) {
-  return withAuth(async ({ organizationId }) => {
-    const source = await db.inspectionTemplate.findFirst({
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+    const source = await tx.inspectionTemplate.findFirst({
       where: { id, organizationId },
       include: {
         sections: {
@@ -308,7 +322,7 @@ export async function duplicateTemplate(id: string) {
 
     revalidatePath("/settings/templates");
     return template;
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.INSPECTIONS }],
     audit: ({ result }) => ({
       action: "inspectionTemplate.create",
@@ -426,8 +440,10 @@ async function syncPresetLibrary(organizationId: string, userId: string) {
  * path, which is why it is a button rather than something that happens on load.
  */
 export async function restoreMissingPresets() {
-  return withAuth(async ({ organizationId, userId }) => {
-    const existing = await db.inspectionTemplate.findMany({
+  return withAuth(
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
+    const existing = await tx.inspectionTemplate.findMany({
       where: { organizationId },
       select: { name: true, isDefault: true, packageId: true },
     });
@@ -480,15 +496,17 @@ export async function restoreMissingPresets() {
 
     revalidatePath("/settings/templates");
     return { added: missing.length };
-  }, {
+  }), {
     requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.INSPECTIONS }],
   });
 }
 
 export async function seedDefaultTemplate() {
-  return withAuth(async ({ organizationId, userId }) => {
+  return withAuth(
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
     const added = await syncPresetLibrary(organizationId, userId);
     revalidatePath("/settings/templates");
     return { added };
-  }, { requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.INSPECTIONS }] });
+  }), { requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.INSPECTIONS }] });
 }

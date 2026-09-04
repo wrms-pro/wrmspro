@@ -1,8 +1,8 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { Prisma } from '@/generated/prisma/client'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { sanitizeConfig, type CustomWidget } from '../custom-cards/registry'
@@ -21,52 +21,58 @@ function cleanName(name: unknown): string {
 }
 
 export async function createDashboardWidget(name: unknown, config: unknown) {
-  return withAuth(async ({ userId, organizationId }) => {
-    const clean = sanitizeConfig(config)
-    if (!clean) throw new Error('Invalid card configuration')
-    const title = cleanName(name)
+  return withAuth(async ({ userId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+      const clean = sanitizeConfig(config)
+      if (!clean) throw new Error('Invalid card configuration')
+      const title = cleanName(name)
 
-    const count = await db.dashboardWidget.count({ where: { userId, organizationId } })
-    if (count >= MAX_WIDGETS) throw new Error('Card limit reached')
+      const count = await tx.dashboardWidget.count({ where: { userId, organizationId } })
+      if (count >= MAX_WIDGETS) throw new Error('Card limit reached')
 
-    const widget = await db.dashboardWidget.create({
-      data: {
-        name: title,
-        config: clean as unknown as Prisma.InputJsonValue,
-        userId,
-        organizationId,
-      },
+      const widget = await tx.dashboardWidget.create({
+        data: {
+          name: title,
+          config: clean as unknown as Prisma.InputJsonValue,
+          userId,
+          organizationId,
+        },
+      })
+      revalidatePath('/')
+      return { id: widget.id, name: widget.name, config: clean } satisfies CustomWidget
     })
-    revalidatePath('/')
-    return { id: widget.id, name: widget.name, config: clean } satisfies CustomWidget
-  })
+  )
 }
 
 export async function updateDashboardWidget(id: string, name: unknown, config: unknown) {
-  return withAuth(async ({ userId, organizationId }) => {
-    const clean = sanitizeConfig(config)
-    if (!clean) throw new Error('Invalid card configuration')
-    const title = cleanName(name)
+  return withAuth(async ({ userId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+      const clean = sanitizeConfig(config)
+      if (!clean) throw new Error('Invalid card configuration')
+      const title = cleanName(name)
 
-    const result = await db.dashboardWidget.updateMany({
-      where: { id, userId, organizationId },
-      data: { name: title, config: clean as unknown as Prisma.InputJsonValue },
+      const result = await tx.dashboardWidget.updateMany({
+        where: { id, userId, organizationId },
+        data: { name: title, config: clean as unknown as Prisma.InputJsonValue },
+      })
+      if (result.count === 0) throw new Error('Card not found')
+      revalidatePath('/')
+      return { id, name: title, config: clean } satisfies CustomWidget
     })
-    if (result.count === 0) throw new Error('Card not found')
-    revalidatePath('/')
-    return { id, name: title, config: clean } satisfies CustomWidget
-  })
+  )
 }
 
 export async function deleteDashboardWidget(id: string) {
-  return withAuth(async ({ userId, organizationId }) => {
-    const result = await db.dashboardWidget.deleteMany({
-      where: { id, userId, organizationId },
+  return withAuth(async ({ userId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+      const result = await tx.dashboardWidget.deleteMany({
+        where: { id, userId, organizationId },
+      })
+      if (result.count === 0) throw new Error('Card not found')
+      revalidatePath('/')
+      return { id }
     })
-    if (result.count === 0) throw new Error('Card not found')
-    revalidatePath('/')
-    return { id }
-  })
+  )
 }
 
 /**
@@ -76,30 +82,33 @@ export async function deleteDashboardWidget(id: string) {
  * inventory gets an error rather than data.
  */
 export async function runDashboardWidget(id: string) {
-  return withAuth(async ({ userId, organizationId }) => {
-    const widget = await db.dashboardWidget.findFirst({
-      where: { id, userId, organizationId },
-      select: { config: true },
-    })
-    if (!widget) throw new Error('Card not found')
+  return withAuth(async ({ userId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+      const widget = await tx.dashboardWidget.findFirst({
+        where: { id, userId, organizationId },
+        select: { config: true },
+      })
+      if (!widget) throw new Error('Card not found')
 
-    const config = sanitizeConfig(widget.config)
-    if (!config) throw new Error('Invalid card configuration')
+      const config = sanitizeConfig(widget.config)
+      if (!config) throw new Error('Invalid card configuration')
 
-    const result = await withAuth(
-      async ({ organizationId: orgId }) => runEntityQuery(config, orgId),
-      {
-        requiredPermissions: [
-          {
-            action: PermissionAction.READ,
-            subject: ENTITY_PERMISSION_SUBJECT[config.entity],
-          },
-        ],
+      const result = await withAuth(
+        async ({ organizationId: orgId }) =>
+          withTenant(orgId, (tx) => runEntityQuery(config, orgId, tx)),
+        {
+          requiredPermissions: [
+            {
+              action: PermissionAction.READ,
+              subject: ENTITY_PERMISSION_SUBJECT[config.entity],
+            },
+          ],
+        }
+      )
+      if (!result.success || !result.data) {
+        throw new Error(result.error || 'Failed to run card')
       }
-    )
-    if (!result.success || !result.data) {
-      throw new Error(result.error || 'Failed to run card')
-    }
-    return result.data satisfies CardRow[]
-  })
+      return result.data satisfies CardRow[]
+    })
+  )
 }

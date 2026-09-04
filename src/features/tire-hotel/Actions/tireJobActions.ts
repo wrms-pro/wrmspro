@@ -2,9 +2,9 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { db } from '@/lib/db'
 import type { Prisma } from '@/generated/prisma/client'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { calculateStoredTotalsExact } from '@/lib/tax'
 import { Money } from '@/lib/money'
@@ -64,39 +64,41 @@ const fromSetSchema = z.object({
 })
 
 async function loadSet(organizationId: string, tireSetId: string) {
-  const set = await db.tireSet.findFirst({
-    where: { id: tireSetId, organizationId },
-    select: {
-      id: true,
-      reference: true,
-      season: true,
-      size: true,
-      quantity: true,
-      withRims: true,
-      hasTpms: true,
-      brand: true,
-      customerId: true,
-      vehicleId: true,
-      location: { select: { code: true, warehouse: { select: { name: true } } } },
-      customer: { select: { id: true, taxExempt: true } },
-      treatments: { select: { type: true, status: true } },
-      // Copied onto the job when the set is billed, so the invoice carries the
-      // photos the technician took.
-      attachments: {
-        where: { includeInInvoice: true },
-        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-        select: {
-          fileName: true,
-          fileUrl: true,
-          fileType: true,
-          fileSize: true,
-          description: true,
+  return withTenant(organizationId, async (tx) => {
+    const set = await tx.tireSet.findFirst({
+      where: { id: tireSetId, organizationId },
+      select: {
+        id: true,
+        reference: true,
+        season: true,
+        size: true,
+        quantity: true,
+        withRims: true,
+        hasTpms: true,
+        brand: true,
+        customerId: true,
+        vehicleId: true,
+        location: { select: { code: true, warehouse: { select: { name: true } } } },
+        customer: { select: { id: true, taxExempt: true } },
+        treatments: { select: { type: true, status: true } },
+        // Copied onto the job when the set is billed, so the invoice carries the
+        // photos the technician took.
+        attachments: {
+          where: { includeInInvoice: true },
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+          select: {
+            fileName: true,
+            fileUrl: true,
+            fileType: true,
+            fileSize: true,
+            description: true,
+          },
         },
       },
-    },
+    })
+    if (!set) throw new Error('Tire set not found')
+    return set
   })
-  if (!set) throw new Error('Tire set not found')
-  return set
 }
 
 const searchSchema = z.object({
@@ -117,63 +119,64 @@ const searchSchema = z.object({
  */
 export async function searchTireStock(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
-      await requireTireHotel(organizationId)
-      const data = searchSchema.parse(input)
-      // One character matches most of the catalogue, which is not a search.
-      if (data.query.length < 2) return []
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        await requireTireHotel(organizationId)
+        const data = searchSchema.parse(input)
+        // One character matches most of the catalogue, which is not a search.
+        if (data.query.length < 2) return []
 
-      const set = await loadSet(organizationId, data.tireSetId)
-      const terms = data.query.split(/\s+/).filter(Boolean).slice(0, 5)
+        const set = await loadSet(organizationId, data.tireSetId)
+        const terms = data.query.split(/\s+/).filter(Boolean).slice(0, 5)
 
-      const parts = await db.inventoryPart.findMany({
-        where: {
-          organizationId,
-          isArchived: false,
-          AND: terms.map((term) => ({
-            OR: [
-              { name: { contains: term, mode: 'insensitive' as const } },
-              { partNumber: { contains: term, mode: 'insensitive' as const } },
-              { description: { contains: term, mode: 'insensitive' as const } },
-            ],
-          })),
-        },
-        select: {
-          id: true,
-          name: true,
-          partNumber: true,
-          description: true,
-          category: true,
-          quantity: true,
-          unitCost: true,
-          sellPrice: true,
-        },
-        take: 40,
-      })
-
-      const target = parseTireSize(set.size)
-      return parts
-        .map((part) => ({
-          ...part,
-          inStock: Number(part.quantity) >= set.quantity,
-          // Whether it is the size on the shelf. Not a filter: selling the
-          // customer something else is allowed, it just should not happen by
-          // accident, so a mismatch is labelled rather than hidden. A set with
-          // no size recorded has nothing to disagree with, so nothing is
-          // flagged rather than everything.
-          fits:
-            !target ||
-            sizesMatch(parseTireSize(part.name), target) ||
-            sizesMatch(parseTireSize(part.partNumber), target) ||
-            sizesMatch(parseTireSize(part.description), target),
-        }))
-        .sort((a, b) => {
-          if (a.fits !== b.fits) return a.fits ? -1 : 1
-          if (a.inStock !== b.inStock) return a.inStock ? -1 : 1
-          return Number(a.sellPrice) - Number(b.sellPrice)
+        const parts = await tx.inventoryPart.findMany({
+          where: {
+            organizationId,
+            isArchived: false,
+            AND: terms.map((term) => ({
+              OR: [
+                { name: { contains: term, mode: 'insensitive' as const } },
+                { partNumber: { contains: term, mode: 'insensitive' as const } },
+                { description: { contains: term, mode: 'insensitive' as const } },
+              ],
+            })),
+          },
+          select: {
+            id: true,
+            name: true,
+            partNumber: true,
+            description: true,
+            category: true,
+            quantity: true,
+            unitCost: true,
+            sellPrice: true,
+          },
+          take: 40,
         })
-        .slice(0, 20)
-    },
+
+        const target = parseTireSize(set.size)
+        return parts
+          .map((part) => ({
+            ...part,
+            inStock: Number(part.quantity) >= set.quantity,
+            // Whether it is the size on the shelf. Not a filter: selling the
+            // customer something else is allowed, it just should not happen by
+            // accident, so a mismatch is labelled rather than hidden. A set with
+            // no size recorded has nothing to disagree with, so nothing is
+            // flagged rather than everything.
+            fits:
+              !target ||
+              sizesMatch(parseTireSize(part.name), target) ||
+              sizesMatch(parseTireSize(part.partNumber), target) ||
+              sizesMatch(parseTireSize(part.description), target),
+          }))
+          .sort((a, b) => {
+            if (a.fits !== b.fits) return a.fits ? -1 : 1
+            if (a.inStock !== b.inStock) return a.inStock ? -1 : 1
+            return Number(a.sellPrice) - Number(b.sellPrice)
+          })
+          .slice(0, 20)
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -204,7 +207,9 @@ async function storageLine(
   set: { size: string | null; quantity: number },
   data: { storageAmount?: number; storageFrom?: Date; storageTo?: Date }
 ) {
-  const amount = moneyFromColumn(data.storageAmount ?? 0).round(2).toNumber()
+  const amount = moneyFromColumn(data.storageAmount ?? 0)
+    .round(2)
+    .toNumber()
   const words = await invoiceLineWords()
 
   // An open-ended period is the normal case: the shop knows when the tires
@@ -264,12 +269,14 @@ async function billablePrep(
   organizationId: string,
   treatments: { type: string; status: string }[]
 ) {
-  const setting = await db.appSetting.findUnique({
-    where: {
-      organizationId_key: { organizationId, key: SETTING_KEYS.TIRE_HOTEL_TREATMENT_PRICES },
-    },
-    select: { value: true },
-  })
+  const setting = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findUnique({
+      where: {
+        organizationId_key: { organizationId, key: SETTING_KEYS.TIRE_HOTEL_TREATMENT_PRICES },
+      },
+      select: { value: true },
+    })
+  )
   return billableTreatments(treatments, parseTreatmentPrices(setting?.value))
 }
 
@@ -325,53 +332,54 @@ function describeSet(
  */
 export async function getJobDraftForSet(tireSetId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      await requireTireHotel(organizationId)
-      const set = await loadSet(organizationId, tireSetId)
-      const seasons = await seasonNames()
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        await requireTireHotel(organizationId)
+        const set = await loadSet(organizationId, tireSetId)
+        const seasons = await seasonNames()
 
-      // Narrow on the rim diameter before matching properly, so a large
-      // catalogue is not pulled into memory whole.
-      const target = parseTireSize(set.size)
-      const candidates = target
-        ? await db.inventoryPart.findMany({
-            where: {
-              organizationId,
-              isArchived: false,
-              OR: [
-                { name: { contains: String(target.rim) } },
-                { partNumber: { contains: String(target.rim) } },
-                { description: { contains: String(target.rim) } },
-              ],
-            },
-            select: {
-              id: true,
-              name: true,
-              partNumber: true,
-              description: true,
-              category: true,
-              quantity: true,
-              unitCost: true,
-              sellPrice: true,
-            },
-            take: 500,
-          })
-        : []
+        // Narrow on the rim diameter before matching properly, so a large
+        // catalogue is not pulled into memory whole.
+        const target = parseTireSize(set.size)
+        const candidates = target
+          ? await tx.inventoryPart.findMany({
+              where: {
+                organizationId,
+                isArchived: false,
+                OR: [
+                  { name: { contains: String(target.rim) } },
+                  { partNumber: { contains: String(target.rim) } },
+                  { description: { contains: String(target.rim) } },
+                ],
+              },
+              select: {
+                id: true,
+                name: true,
+                partNumber: true,
+                description: true,
+                category: true,
+                quantity: true,
+                unitCost: true,
+                sellPrice: true,
+              },
+              take: 500,
+            })
+          : []
 
-      return {
-        size: set.size,
-        parsedSize: target ? formatTireSize(target) : null,
-        quantity: set.quantity,
-        description: describeSet(set, seasons),
-        matches: matchStock(candidates, set.size, Number(set.quantity)),
-        // What the prep would add, so the dialog can list it and let the
-        // operator drop any of it before it lands on the job.
-        prep: await billablePrep(organizationId, set.treatments),
-        // What would travel onto the document, so the dialog can say so and
-        // let it be left off.
-        attachments: set.attachments.length,
-      }
-    },
+        return {
+          size: set.size,
+          parsedSize: target ? formatTireSize(target) : null,
+          quantity: set.quantity,
+          description: describeSet(set, seasons),
+          matches: matchStock(candidates, set.size, Number(set.quantity)),
+          // What the prep would add, so the dialog can list it and let the
+          // operator drop any of it before it lands on the job.
+          prep: await billablePrep(organizationId, set.treatments),
+          // What would travel onto the document, so the dialog can say so and
+          // let it be left off.
+          attachments: set.attachments.length,
+        }
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -386,121 +394,126 @@ export async function getJobDraftForSet(tireSetId: string) {
  */
 export async function createQuoteFromTireSet(input: unknown) {
   return withAuth(
-    async ({ organizationId, userId }) => {
-      await requireTireHotel(organizationId)
-      const data = fromSetSchema.parse(input)
-      const set = await loadSet(organizationId, data.tireSetId)
-      const seasons = await seasonNames()
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
+        await requireTireHotel(organizationId)
+        const data = fromSetSchema.parse(input)
+        const set = await loadSet(organizationId, data.tireSetId)
+        const seasons = await seasonNames()
 
-      const part = data.inventoryPartId
-        ? await db.inventoryPart.findFirst({
-            where: { id: data.inventoryPartId, organizationId, isArchived: false },
-            select: {
-              id: true,
-              name: true,
-              partNumber: true,
-              unit: true,
-              unitCost: true,
-              sellPrice: true,
+        const part = data.inventoryPartId
+          ? await tx.inventoryPart.findFirst({
+              where: { id: data.inventoryPartId, organizationId, isArchived: false },
+              select: {
+                id: true,
+                name: true,
+                partNumber: true,
+                unit: true,
+                unitCost: true,
+                sellPrice: true,
+              },
+            })
+          : null
+
+        const settings = await tx.appSetting.findMany({
+          where: {
+            organizationId,
+            key: {
+              in: [
+                'workshop.quotePrefix',
+                'workshop.quoteValidDays',
+                'workshop.defaultTaxRate',
+                'workshop.taxEnabled',
+                'workshop.taxInclusive',
+              ],
             },
-          })
-        : null
-
-      const settings = await db.appSetting.findMany({
-        where: {
-          organizationId,
-          key: {
-            in: [
-              'workshop.quotePrefix',
-              'workshop.quoteValidDays',
-              'workshop.defaultTaxRate',
-              'workshop.taxEnabled',
-              'workshop.taxInclusive',
-            ],
           },
-        },
-      })
-      const map = new Map(settings.map((s) => [s.key, s.value]))
+        })
+        const map = new Map(settings.map((s) => [s.key, s.value]))
 
-      const taxEnabled = map.get('workshop.taxEnabled') !== 'false'
-      const taxInclusive = map.get('workshop.taxInclusive') === 'true'
-      const taxRate =
-        taxEnabled && !set.customer?.taxExempt ? Number(map.get('workshop.defaultTaxRate')) || 0 : 0
+        const taxEnabled = map.get('workshop.taxEnabled') !== 'false'
+        const taxInclusive = map.get('workshop.taxInclusive') === 'true'
+        const taxRate =
+          taxEnabled && !set.customer?.taxExempt
+            ? Number(map.get('workshop.defaultTaxRate')) || 0
+            : 0
 
-      // Was its own counter off the newest quote, like the one in
-      // quoteActions. `map` is a Map here rather than a plain object.
-      const quoteNumber = await issueQuoteNumber(organizationId, {
-        'workshop.quotePrefix': map.get('workshop.quotePrefix') ?? 'QT-',
-      })
-
-      const validDays = Number(map.get('workshop.quoteValidDays')) || 30
-      const validUntil = new Date()
-      validUntil.setDate(validUntil.getDate() + validDays)
-
-      const unitPrice = columnFromMoney(moneyFromColumn(data.unitPrice ?? part?.sellPrice ?? 0))
-      const lineQuantity = data.quantity ?? set.quantity
-      const lineTotal = data.includeTires
-        ? moneyFromColumn(unitPrice).multiply(lineQuantity).round(2).toNumber()
-        : 0
-      const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
-      if (data.includeStorage) labor.push(await storageLine(set, data))
-      // Summed as Money so the quote's subtotal is exactly the sum of the
-      // lines created alongside it, not a float that merely rounds to it.
-      const stored = calculateStoredTotalsExact({
-        subtotal: Money.sum([
-          moneyFromColumn(lineTotal),
-          ...labor.map((line) => moneyFromColumn(line.total)),
-        ]),
-        discountAmount: Money.zero(),
-        taxRate,
-        taxInclusive,
-      })
-      const subtotal = stored.subtotal.toNumber()
-      const taxAmount = stored.taxAmount.toNumber()
-      const totalAmount = stored.totalAmount.toNumber()
-
-      const quote = await db.quote.create({
-        data: {
-          quoteNumber,
-          title: describeSet(set, seasons),
-          status: 'draft',
-          validUntil,
-          subtotal,
-          taxRate,
-          taxAmount,
-          taxInclusive,
-          totalAmount,
-          customerId: set.customerId,
-          vehicleId: set.vehicleId,
-          tireSetId: set.id,
+        // Was its own counter off the newest quote, like the one in
+        // quoteActions. `map` is a Map here rather than a plain object.
+        const quoteNumber = await issueQuoteNumber(
           organizationId,
-          userId,
-          ...(data.includeTires
-            ? {
-                partItems: {
-                  create: [
-                    {
-                      name: part?.name ?? describeSet(set, seasons),
-                      partNumber: part?.partNumber ?? null,
-                      quantity: lineQuantity,
-                      unit: part?.unit ?? null,
-                      unitCost: columnFromMoney(moneyFromColumn(part?.unitCost ?? 0)),
-                      unitPrice,
-                      total: lineTotal,
-                      inventoryPartId: part?.id ?? null,
-                    },
-                  ],
-                },
-              }
-            : {}),
-          ...(labor.length > 0 ? { laborItems: { create: labor } } : {}),
-        },
-      })
+          { 'workshop.quotePrefix': map.get('workshop.quotePrefix') ?? 'QT-' },
+          tx
+        )
 
-      revalidatePath('/quotes')
-      revalidatePath(`/tire-hotel/${set.id}`)
-      return { id: quote.id, quoteNumber: quote.quoteNumber, tireSetId: set.id }
-    },
+        const validDays = Number(map.get('workshop.quoteValidDays')) || 30
+        const validUntil = new Date()
+        validUntil.setDate(validUntil.getDate() + validDays)
+
+        const unitPrice = columnFromMoney(moneyFromColumn(data.unitPrice ?? part?.sellPrice ?? 0))
+        const lineQuantity = data.quantity ?? set.quantity
+        const lineTotal = data.includeTires
+          ? moneyFromColumn(unitPrice).multiply(lineQuantity).round(2).toNumber()
+          : 0
+        const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
+        if (data.includeStorage) labor.push(await storageLine(set, data))
+        // Summed as Money so the quote's subtotal is exactly the sum of the
+        // lines created alongside it, not a float that merely rounds to it.
+        const stored = calculateStoredTotalsExact({
+          subtotal: Money.sum([
+            moneyFromColumn(lineTotal),
+            ...labor.map((line) => moneyFromColumn(line.total)),
+          ]),
+          discountAmount: Money.zero(),
+          taxRate,
+          taxInclusive,
+        })
+        const subtotal = stored.subtotal.toNumber()
+        const taxAmount = stored.taxAmount.toNumber()
+        const totalAmount = stored.totalAmount.toNumber()
+
+        const quote = await tx.quote.create({
+          data: {
+            quoteNumber,
+            title: describeSet(set, seasons),
+            status: 'draft',
+            validUntil,
+            subtotal,
+            taxRate,
+            taxAmount,
+            taxInclusive,
+            totalAmount,
+            customerId: set.customerId,
+            vehicleId: set.vehicleId,
+            tireSetId: set.id,
+            organizationId,
+            userId,
+            ...(data.includeTires
+              ? {
+                  partItems: {
+                    create: [
+                      {
+                        name: part?.name ?? describeSet(set, seasons),
+                        partNumber: part?.partNumber ?? null,
+                        quantity: lineQuantity,
+                        unit: part?.unit ?? null,
+                        unitCost: columnFromMoney(moneyFromColumn(part?.unitCost ?? 0)),
+                        unitPrice,
+                        total: lineTotal,
+                        inventoryPartId: part?.id ?? null,
+                      },
+                    ],
+                  },
+                }
+              : {}),
+            ...(labor.length > 0 ? { laborItems: { create: labor } } : {}),
+          },
+        })
+
+        revalidatePath('/quotes')
+        revalidatePath(`/tire-hotel/${set.id}`)
+        return { id: quote.id, quoteNumber: quote.quoteNumber, tireSetId: set.id }
+      }),
     {
       requiredPermissions: QUOTE,
       audit: ({ result }) => ({
@@ -550,18 +563,28 @@ export async function createWorkOrderFromTireSet(input: unknown) {
         }
       )
 
-      const part = data.inventoryPartId
-        ? await db.inventoryPart.findFirst({
-            where: { id: data.inventoryPartId, organizationId, isArchived: false },
-            select: {
-              id: true,
-              name: true,
-              partNumber: true,
-              unit: true,
-              unitCost: true,
-              sellPrice: true,
-            },
-          })
+      // createDraftRecord above runs its own transaction and retries it on
+      // a duplicate invoice number, so it cannot sit inside one -- a unique
+      // violation aborts the enclosing transaction and every retry after it
+      // runs on a dead connection. That is why this action is not wrapped as
+      // a whole, and why this read declares the tenant for itself.
+      // Captured first: the narrowing from the ternary does not survive into
+      // the callback, where TypeScript sees the field as possibly null again.
+      const partId = data.inventoryPartId
+      const part = partId
+        ? await withTenant(organizationId, (tx) =>
+            tx.inventoryPart.findFirst({
+              where: { id: partId, organizationId, isArchived: false },
+              select: {
+                id: true,
+                name: true,
+                partNumber: true,
+                unit: true,
+                unitCost: true,
+                sellPrice: true,
+              },
+            })
+          )
         : null
 
       const unitPrice = columnFromMoney(moneyFromColumn(data.unitPrice ?? part?.sellPrice ?? 0))
@@ -569,7 +592,7 @@ export async function createWorkOrderFromTireSet(input: unknown) {
       const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
       if (data.includeStorage) labor.push(await storageLine(set, data))
 
-      await db.$transaction(async (tx) => {
+      await withTenant(organizationId, async (tx) => {
         // The tires themselves, which a quote and an add-to-existing already
         // put on the job. Without this the operator picks a tire and a price
         // and gets a work order with nothing but the prep on it.
@@ -611,25 +634,29 @@ export async function createWorkOrderFromTireSet(input: unknown) {
         ? `${set.location.code} (${set.location.warehouse.name})`
         : (notes.notOnShelf ?? 'not on a shelf')
 
-      await db.serviceRecord.update({
-        where: { id: record.id },
-        data: {
-          tireSetId: set.id,
-          // Repeated in the notes as well as the relation: the printed job
-          // sheet and the PDF do not render the relation, and the shelf is
-          // the one fact the technician needs before touching anything.
-          diagnosticNotes: [
-            (notes.set ?? 'Tire set {reference}')
-              .replace('{reference}', set.reference ?? '')
-              .trim(),
-            (notes.shelf ?? 'Shelf: {shelf}').replace('{shelf}', shelf),
-            set.withRims ? (notes.onRims ?? 'On rims') : (notes.tiresOnly ?? 'Tires only'),
-            set.hasTpms ? (notes.tpms ?? 'Has TPMS sensors') : null,
-          ]
-            .filter(Boolean)
-            .join('\n'),
-        },
-      })
+      // Its own transaction: createDraftRecord has already committed the record
+      // this updates, and there is no enclosing one left to join.
+      await withTenant(organizationId, (tx) =>
+        tx.serviceRecord.update({
+          where: { id: record.id },
+          data: {
+            tireSetId: set.id,
+            // Repeated in the notes as well as the relation: the printed job
+            // sheet and the PDF do not render the relation, and the shelf is
+            // the one fact the technician needs before touching anything.
+            diagnosticNotes: [
+              (notes.set ?? 'Tire set {reference}')
+                .replace('{reference}', set.reference ?? '')
+                .trim(),
+              (notes.shelf ?? 'Shelf: {shelf}').replace('{shelf}', shelf),
+              set.withRims ? (notes.onRims ?? 'On rims') : (notes.tiresOnly ?? 'Tires only'),
+              set.hasTpms ? (notes.tpms ?? 'Has TPMS sensors') : null,
+            ]
+              .filter(Boolean)
+              .join('\n'),
+          },
+        })
+      )
 
       if (set.vehicleId) revalidatePath(`/vehicles/${set.vehicleId}`)
       revalidatePath('/billing')
@@ -666,30 +693,31 @@ export async function createWorkOrderFromTireSet(input: unknown) {
  */
 export async function getOpenWorkOrdersForSet(tireSetId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      await requireTireHotel(organizationId)
-      const set = await loadSet(organizationId, tireSetId)
-      if (!set.vehicleId) return []
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        await requireTireHotel(organizationId)
+        const set = await loadSet(organizationId, tireSetId)
+        if (!set.vehicleId) return []
 
-      return db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          vehicleId: set.vehicleId,
-          status: { in: [...OPEN_SERVICE_STATUSES] },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 20,
-        select: {
-          id: true,
-          title: true,
-          invoiceNumber: true,
-          status: true,
-          totalAmount: true,
-          serviceDate: true,
-          tireSetId: true,
-        },
-      })
-    },
+        return tx.serviceRecord.findMany({
+          where: {
+            organizationId,
+            vehicleId: set.vehicleId,
+            status: { in: [...OPEN_SERVICE_STATUSES] },
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 20,
+          select: {
+            id: true,
+            title: true,
+            invoiceNumber: true,
+            status: true,
+            totalAmount: true,
+            serviceDate: true,
+            tireSetId: true,
+          },
+        })
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -703,90 +731,91 @@ export async function getOpenWorkOrdersForSet(tireSetId: string) {
  */
 export async function addTireSetToWorkOrder(input: unknown) {
   return withAuth(
-    async ({ organizationId, userId }) => {
-      await requireTireHotel(organizationId)
-      const data = fromSetSchema.extend({ serviceRecordId: z.string().min(1) }).parse(input)
-      const set = await loadSet(organizationId, data.tireSetId)
-      const seasons = await seasonNames()
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
+        await requireTireHotel(organizationId)
+        const data = fromSetSchema.extend({ serviceRecordId: z.string().min(1) }).parse(input)
+        const set = await loadSet(organizationId, data.tireSetId)
+        const seasons = await seasonNames()
 
-      const record = await db.serviceRecord.findFirst({
-        where: { id: data.serviceRecordId, organizationId },
-        select: { id: true, invoiceNumber: true, vehicleId: true, tireSetId: true },
-      })
-      if (!record) throw new Error('That job no longer exists')
-      if (set.vehicleId && record.vehicleId && record.vehicleId !== set.vehicleId) {
-        throw new Error('That job is for a different vehicle')
-      }
-
-      const part = data.inventoryPartId
-        ? await db.inventoryPart.findFirst({
-            where: { id: data.inventoryPartId, organizationId, isArchived: false },
-            select: {
-              id: true,
-              name: true,
-              partNumber: true,
-              unit: true,
-              unitCost: true,
-              sellPrice: true,
-            },
-          })
-        : null
-
-      const unitPrice = columnFromMoney(moneyFromColumn(data.unitPrice ?? part?.sellPrice ?? 0))
-      const lineQuantity = data.quantity ?? set.quantity
-      const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
-      if (data.includeStorage) labor.push(await storageLine(set, data))
-
-      await db.$transaction(async (tx) => {
-        if (data.includeTires) {
-          await addTireLineToRecord(tx, organizationId, userId, {
-            serviceRecordId: record.id,
-            name: part?.name ?? describeSet(set, seasons),
-            partNumber: part?.partNumber ?? null,
-            quantity: lineQuantity,
-            unit: part?.unit ?? null,
-            unitPrice,
-            unitCost: columnFromMoney(moneyFromColumn(part?.unitCost ?? 0)),
-            inventoryPartId: part?.id ?? null,
-            recordLabel: record.invoiceNumber || describeSet(set, seasons),
-          })
-        }
-        // Independent of the lines: a job can carry the photos without
-        // carrying a charge, which is what an inspection amounts to.
-        if (data.includeAttachments) {
-          await copyAttachments(tx, record.id, set.attachments)
+        const record = await tx.serviceRecord.findFirst({
+          where: { id: data.serviceRecordId, organizationId },
+          select: { id: true, invoiceNumber: true, vehicleId: true, tireSetId: true },
+        })
+        if (!record) throw new Error('That job no longer exists')
+        if (set.vehicleId && record.vehicleId && record.vehicleId !== set.vehicleId) {
+          throw new Error('That job is for a different vehicle')
         }
 
-        if (labor.length > 0) {
-          await tx.serviceLabor.createMany({
-            data: labor.map((line) => ({ ...line, serviceRecordId: record.id })),
-          })
+        const part = data.inventoryPartId
+          ? await tx.inventoryPart.findFirst({
+              where: { id: data.inventoryPartId, organizationId, isArchived: false },
+              select: {
+                id: true,
+                name: true,
+                partNumber: true,
+                unit: true,
+                unitCost: true,
+                sellPrice: true,
+              },
+            })
+          : null
+
+        const unitPrice = columnFromMoney(moneyFromColumn(data.unitPrice ?? part?.sellPrice ?? 0))
+        const lineQuantity = data.quantity ?? set.quantity
+        const labor = await treatmentLines(organizationId, set.treatments, data.includeTreatments)
+        if (data.includeStorage) labor.push(await storageLine(set, data))
+
+        await withTenant(organizationId, async (tx) => {
+          if (data.includeTires) {
+            await addTireLineToRecord(tx, organizationId, userId, {
+              serviceRecordId: record.id,
+              name: part?.name ?? describeSet(set, seasons),
+              partNumber: part?.partNumber ?? null,
+              quantity: lineQuantity,
+              unit: part?.unit ?? null,
+              unitPrice,
+              unitCost: columnFromMoney(moneyFromColumn(part?.unitCost ?? 0)),
+              inventoryPartId: part?.id ?? null,
+              recordLabel: record.invoiceNumber || describeSet(set, seasons),
+            })
+          }
+          // Independent of the lines: a job can carry the photos without
+          // carrying a charge, which is what an inspection amounts to.
+          if (data.includeAttachments) {
+            await copyAttachments(tx, record.id, set.attachments)
+          }
+
+          if (labor.length > 0) {
+            await tx.serviceLabor.createMany({
+              data: labor.map((line) => ({ ...line, serviceRecordId: record.id })),
+            })
+          }
+
+          // Only claim the job if it is not already about another set, so
+          // adding a second set never quietly rewrites the first one's link.
+          if (!record.tireSetId) {
+            await tx.serviceRecord.update({
+              where: { id: record.id },
+              data: { tireSetId: set.id },
+            })
+          }
+
+          await retotalServiceRecord(record.id, organizationId, tx)
+        })
+
+        if (data.includeTires && part) await onInventoryChanged(organizationId)
+
+        revalidatePath(`/tire-hotel/${set.id}`)
+        if (record.vehicleId) revalidatePath(`/vehicles/${record.vehicleId}`)
+        return {
+          id: record.id,
+          invoiceNumber: record.invoiceNumber,
+          vehicleId: record.vehicleId,
+          tireSetId: set.id,
+          reference: set.reference,
         }
-
-        // Only claim the job if it is not already about another set, so
-        // adding a second set never quietly rewrites the first one's link.
-        if (!record.tireSetId) {
-          await tx.serviceRecord.update({
-            where: { id: record.id },
-            data: { tireSetId: set.id },
-          })
-        }
-
-        await retotalServiceRecord(record.id, organizationId, tx)
-      })
-
-      if (data.includeTires && part) await onInventoryChanged(organizationId)
-
-      revalidatePath(`/tire-hotel/${set.id}`)
-      if (record.vehicleId) revalidatePath(`/vehicles/${record.vehicleId}`)
-      return {
-        id: record.id,
-        invoiceNumber: record.invoiceNumber,
-        vehicleId: record.vehicleId,
-        tireSetId: set.id,
-        reference: set.reference,
-      }
-    },
+      }),
     {
       requiredPermissions: JOB,
       audit: ({ result }) => ({
@@ -819,35 +848,36 @@ export async function addTireSetToWorkOrder(input: unknown) {
  */
 export async function unlinkTireSetFromWorkOrder(serviceRecordId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const record = await db.serviceRecord.findFirst({
-        where: { id: serviceRecordId, organizationId },
-        select: {
-          id: true,
-          invoiceNumber: true,
-          vehicleId: true,
-          tireSet: { select: { id: true, reference: true } },
-        },
-      })
-      if (!record) throw new Error('Work order not found')
-      if (!record.tireSet) throw new Error('This job is not linked to a tire set')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const record = await tx.serviceRecord.findFirst({
+          where: { id: serviceRecordId, organizationId },
+          select: {
+            id: true,
+            invoiceNumber: true,
+            vehicleId: true,
+            tireSet: { select: { id: true, reference: true } },
+          },
+        })
+        if (!record) throw new Error('Work order not found')
+        if (!record.tireSet) throw new Error('This job is not linked to a tire set')
 
-      await db.serviceRecord.update({
-        where: { id: record.id },
-        data: { tireSetId: null },
-      })
+        await tx.serviceRecord.update({
+          where: { id: record.id },
+          data: { tireSetId: null },
+        })
 
-      revalidatePath(`/tire-hotel/${record.tireSet.id}`)
-      if (record.vehicleId) {
-        revalidatePath(`/vehicles/${record.vehicleId}/service/${record.id}`)
-      }
-      return {
-        id: record.id,
-        invoiceNumber: record.invoiceNumber,
-        tireSetId: record.tireSet.id,
-        reference: record.tireSet.reference,
-      }
-    },
+        revalidatePath(`/tire-hotel/${record.tireSet.id}`)
+        if (record.vehicleId) {
+          revalidatePath(`/vehicles/${record.vehicleId}/service/${record.id}`)
+        }
+        return {
+          id: record.id,
+          invoiceNumber: record.invoiceNumber,
+          tireSetId: record.tireSet.id,
+          reference: record.tireSet.reference,
+        }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
@@ -878,32 +908,33 @@ export async function unlinkTireSetFromWorkOrder(serviceRecordId: string) {
  */
 export async function getTireSetsForVehicle(vehicleId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      if (!(await isTireHotelEnabled(organizationId))) return []
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        if (!(await isTireHotelEnabled(organizationId))) return []
 
-      return db.tireSet.findMany({
-        where: { vehicleId, organizationId },
-        // Stored first: a released set is history, and the question on a
-        // vehicle page is almost always about tires that are still here.
-        orderBy: [{ status: 'asc' }, { updatedAt: 'desc' }],
-        take: 10,
-        select: {
-          id: true,
-          reference: true,
-          season: true,
-          size: true,
-          quantity: true,
-          status: true,
-          location: { select: { code: true } },
-          measurements: {
-            orderBy: { measuredAt: 'desc' },
-            take: 8,
-            select: { condition: true },
+        return tx.tireSet.findMany({
+          where: { vehicleId, organizationId },
+          // Stored first: a released set is history, and the question on a
+          // vehicle page is almost always about tires that are still here.
+          orderBy: [{ status: 'asc' }, { updatedAt: 'desc' }],
+          take: 10,
+          select: {
+            id: true,
+            reference: true,
+            season: true,
+            size: true,
+            quantity: true,
+            status: true,
+            location: { select: { code: true } },
+            measurements: {
+              orderBy: { measuredAt: 'desc' },
+              take: 8,
+              select: { condition: true },
+            },
+            treatments: { select: { type: true, status: true } },
           },
-          treatments: { select: { type: true, status: true } },
-        },
-      })
-    },
+        })
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -911,38 +942,39 @@ export async function getTireSetsForVehicle(vehicleId: string) {
 /** Quotes and jobs already raised for a set, for the detail page. */
 export async function getJobsForSet(tireSetId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      await requireTireHotel(organizationId)
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        await requireTireHotel(organizationId)
 
-      const [quotes, workOrders] = await Promise.all([
-        db.quote.findMany({
-          where: { tireSetId, organizationId },
-          orderBy: { createdAt: 'desc' },
-          select: {
-            id: true,
-            quoteNumber: true,
-            status: true,
-            totalAmount: true,
-            createdAt: true,
-            convertedToId: true,
-          },
-        }),
-        db.serviceRecord.findMany({
-          where: { tireSetId, organizationId },
-          orderBy: { createdAt: 'desc' },
-          select: {
-            id: true,
-            invoiceNumber: true,
-            status: true,
-            totalAmount: true,
-            serviceDate: true,
-            vehicleId: true,
-          },
-        }),
-      ])
+        const [quotes, workOrders] = await Promise.all([
+          tx.quote.findMany({
+            where: { tireSetId, organizationId },
+            orderBy: { createdAt: 'desc' },
+            select: {
+              id: true,
+              quoteNumber: true,
+              status: true,
+              totalAmount: true,
+              createdAt: true,
+              convertedToId: true,
+            },
+          }),
+          tx.serviceRecord.findMany({
+            where: { tireSetId, organizationId },
+            orderBy: { createdAt: 'desc' },
+            select: {
+              id: true,
+              invoiceNumber: true,
+              status: true,
+              totalAmount: true,
+              serviceDate: true,
+              vehicleId: true,
+            },
+          }),
+        ])
 
-      return { quotes, workOrders }
-    },
+        return { quotes, workOrders }
+      }),
     { requiredPermissions: READ }
   )
 }

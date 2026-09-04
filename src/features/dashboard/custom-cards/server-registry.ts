@@ -1,3 +1,4 @@
+import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
 import { toSafeDate } from '@/lib/invoice-utils'
 import { PermissionSubject } from '@/lib/permissions'
@@ -133,13 +134,14 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null)
 
 export async function runEntityQuery(
   config: CustomCardConfig,
-  organizationId: string
+  organizationId: string,
+  client: Prisma.TransactionClient | typeof db = db
 ): Promise<CardRow[]> {
   const limit = Math.max(1, Math.min(25, config.limit))
 
   switch (config.entity) {
     case 'vehicles': {
-      const rows = await db.vehicle.findMany({
+      const rows = await client.vehicle.findMany({
         where: buildWhere(config, { organizationId, isArchived: false }),
         select: {
           id: true,
@@ -179,7 +181,7 @@ export async function runEntityQuery(
       }))
     }
     case 'customers': {
-      const rows = await db.customer.findMany({
+      const rows = await client.customer.findMany({
         where: buildWhere(config, { organizationId }),
         select: {
           id: true,
@@ -209,7 +211,7 @@ export async function runEntityQuery(
       }))
     }
     case 'workOrders': {
-      const rows = await db.serviceRecord.findMany({
+      const rows = await client.serviceRecord.findMany({
         where: buildWhere(config, { organizationId }),
         select: {
           id: true,
@@ -253,7 +255,7 @@ export async function runEntityQuery(
       }))
     }
     case 'quotes': {
-      const rows = await db.quote.findMany({
+      const rows = await client.quote.findMany({
         where: buildWhere(config, { organizationId }),
         select: {
           id: true,
@@ -285,7 +287,7 @@ export async function runEntityQuery(
       }))
     }
     case 'inventory': {
-      const rows = await db.inventoryPart.findMany({
+      const rows = await client.inventoryPart.findMany({
         where: buildWhere(config, { organizationId }),
         select: {
           id: true,
@@ -297,7 +299,7 @@ export async function runEntityQuery(
           unit: true,
           unitCost: true,
           sellPrice: true,
-          supplier: true,
+          supplier: { select: { name: true } },
         },
         orderBy: { updatedAt: 'desc' },
         take: limit,
@@ -314,7 +316,7 @@ export async function runEntityQuery(
           unit: r.unit,
           unitCost: r.unitCost,
           sellPrice: r.sellPrice,
-          supplier: r.supplier,
+          supplier: r.supplier?.name ?? null,
         },
       }))
     }

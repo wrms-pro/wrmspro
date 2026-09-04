@@ -1,5 +1,6 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { notify } from '@/lib/notify'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -116,28 +117,34 @@ async function sendDigest(
 
   // Record the send so the minimum-interval throttle holds across runs.
   try {
-    await db.appSetting.upsert({
-      where: {
-        organizationId_key: {
+    // AppSetting requires a userId; attribute automated writes to an owner.
+    // Read outside the transaction below because organization_members carries
+    // no policy -- membership is what establishes an organisation at all.
+    const owner = await db.organizationMember.findFirst({
+      where: { organizationId, role: 'owner' },
+      select: { userId: true },
+    })
+
+    // After the emails, not around them: the sends above reach a mail provider,
+    // and a transaction held open across them is a connection nobody else can
+    // use for as long as that provider takes.
+    await withTenant(organizationId, (tx) =>
+      tx.appSetting.upsert({
+        where: {
+          organizationId_key: {
+            organizationId,
+            key: SETTING_KEYS.LOW_STOCK_ALERTS_LAST_EMAIL_AT,
+          },
+        },
+        create: {
           organizationId,
           key: SETTING_KEYS.LOW_STOCK_ALERTS_LAST_EMAIL_AT,
+          value: now.toISOString(),
+          userId: owner?.userId ?? '',
         },
-      },
-      create: {
-        organizationId,
-        key: SETTING_KEYS.LOW_STOCK_ALERTS_LAST_EMAIL_AT,
-        value: now.toISOString(),
-        // AppSetting requires a userId; attribute automated writes to an owner.
-        userId:
-          (
-            await db.organizationMember.findFirst({
-              where: { organizationId, role: 'owner' },
-              select: { userId: true },
-            })
-          )?.userId ?? '',
-      },
-      update: { value: now.toISOString() },
-    })
+        update: { value: now.toISOString() },
+      })
+    )
   } catch (error) {
     // Losing the timestamp only costs an extra digest later; never fail here.
     log.error('Could not record last-email time', { err: error })
@@ -282,35 +289,39 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
 /** Hourly low-stock scan. Organizations opt in via settings. */
 export function checkLowStock() {
   const job = new CronJob('15 * * * *', async () => {
-    await withJobLease('low-stock', async () => {
-      try {
-        // Only organizations that switched the feature on.
-        const enabled = await db.appSetting.findMany({
-          where: { key: SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED, value: 'true' },
-          select: { organizationId: true },
-        })
+    await withJobLease(
+      'low-stock',
+      async () => {
+        try {
+          // Only organizations that switched the feature on.
+          const enabled = await db.appSetting.findMany({
+            where: { key: SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED, value: 'true' },
+            select: { organizationId: true },
+          })
 
-        let alerted = 0
-        for (const row of enabled) {
-          if (!row.organizationId) continue
-          try {
-            const result = await processOrgLowStock(row.organizationId)
-            if (!result.skipped) alerted += result.alerted
-          } catch (error) {
-            log.error('Low-stock scan failed for organization', {
-              organizationId: row.organizationId,
-              err: error,
-            })
+          let alerted = 0
+          for (const row of enabled) {
+            if (!row.organizationId) continue
+            try {
+              const result = await processOrgLowStock(row.organizationId)
+              if (!result.skipped) alerted += result.alerted
+            } catch (error) {
+              log.error('Low-stock scan failed for organization', {
+                organizationId: row.organizationId,
+                err: error,
+              })
+            }
           }
-        }
 
-        if (alerted > 0) {
-          log.info('Low-stock alerts sent', { alerted })
+          if (alerted > 0) {
+            log.info('Low-stock alerts sent', { alerted })
+          }
+        } catch (error) {
+          log.error('Low-stock sweep failed', { err: error })
         }
-      } catch (error) {
-        log.error('Low-stock sweep failed', { err: error })
-      }
-    }, 900000)
+      },
+      900000
+    )
   })
 
   job.start()

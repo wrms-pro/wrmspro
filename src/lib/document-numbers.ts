@@ -71,9 +71,13 @@ export async function highestInvoiceNumber(
   organizationId: string,
   client: Prisma.TransactionClient | typeof db = db
 ): Promise<number> {
+  // Phase 3 cutover: read from the invoices table, which is now the source of
+  // truth for invoice numbers. ServiceRecord still carries invoiceNumber during
+  // the dual-write transition period, but the counter must lead the invoices
+  // table to avoid re-issuing numbers that already appear there.
   const rows = await client.$queryRaw<{ max: bigint | string | null }[]>`
     SELECT MAX(substring("invoiceNumber" from '([0-9]{1,18})$')::bigint) AS max
-    FROM "service_records"
+    FROM "invoices"
     WHERE "organizationId" = ${organizationId}
       AND "invoiceNumber" ~ '[0-9]$'
   `

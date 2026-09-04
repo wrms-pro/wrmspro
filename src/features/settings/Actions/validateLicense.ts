@@ -1,7 +1,7 @@
 'use server'
 
 import { withAuth } from '@/lib/with-auth'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '../Schema/settingsSchema'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
@@ -53,19 +53,21 @@ export async function validateLicense(licenseKey: string) {
         }
       } catch {
         // No answer from the licence server — fall back to the cached result
-        const cached = await db.appSetting.findMany({
-          where: {
-            organizationId: ctx.organizationId,
-            key: {
-              in: [
-                SETTING_KEYS.LICENSE_VALID,
-                SETTING_KEYS.LICENSE_PLAN,
-                SETTING_KEYS.LICENSE_EXPIRES_AT,
-              ],
+        const cached = await withTenant(ctx.organizationId, (tx) =>
+          tx.appSetting.findMany({
+            where: {
+              organizationId: ctx.organizationId,
+              key: {
+                in: [
+                  SETTING_KEYS.LICENSE_VALID,
+                  SETTING_KEYS.LICENSE_PLAN,
+                  SETTING_KEYS.LICENSE_EXPIRES_AT,
+                ],
+              },
             },
-          },
-          select: { key: true, value: true },
-        })
+            select: { key: true, value: true },
+          })
+        )
         for (const setting of cached) {
           if (setting.key === SETTING_KEYS.LICENSE_VALID) {
             valid = setting.value === 'true'
@@ -81,94 +83,33 @@ export async function validateLicense(licenseKey: string) {
 
       const now = new Date().toISOString()
 
-      await db.$transaction([
-        db.appSetting.upsert({
-          where: {
-            organizationId_key: {
-              organizationId: ctx.organizationId,
-              key: SETTING_KEYS.LICENSE_KEY,
-            },
-          },
-          update: { value: key },
-          create: {
-            userId: ctx.userId,
-            organizationId: ctx.organizationId,
-            key: SETTING_KEYS.LICENSE_KEY,
-            value: key,
-          },
-        }),
-        db.appSetting.upsert({
-          where: {
-            organizationId_key: {
-              organizationId: ctx.organizationId,
-              key: SETTING_KEYS.LICENSE_VALID,
-            },
-          },
-          update: { value: String(valid) },
-          create: {
-            userId: ctx.userId,
-            organizationId: ctx.organizationId,
-            key: SETTING_KEYS.LICENSE_VALID,
-            value: String(valid),
-          },
-        }),
-        db.appSetting.upsert({
-          where: {
-            organizationId_key: {
-              organizationId: ctx.organizationId,
-              key: SETTING_KEYS.LICENSE_CHECKED_AT,
-            },
-          },
-          update: { value: now },
-          create: {
-            userId: ctx.userId,
-            organizationId: ctx.organizationId,
-            key: SETTING_KEYS.LICENSE_CHECKED_AT,
-            value: now,
-          },
-        }),
-        db.appSetting.upsert({
-          where: {
-            organizationId_key: {
-              organizationId: ctx.organizationId,
-              key: SETTING_KEYS.LICENSE_PLAN,
-            },
-          },
-          update: { value: plan },
-          create: {
-            userId: ctx.userId,
-            organizationId: ctx.organizationId,
-            key: SETTING_KEYS.LICENSE_PLAN,
-            value: plan,
-          },
-        }),
-        ...(expiresAt
-          ? [
-              db.appSetting.upsert({
-                where: {
-                  organizationId_key: {
-                    organizationId: ctx.organizationId,
-                    key: SETTING_KEYS.LICENSE_EXPIRES_AT,
-                  },
-                },
-                update: { value: expiresAt },
-                create: {
-                  userId: ctx.userId,
-                  organizationId: ctx.organizationId,
-                  key: SETTING_KEYS.LICENSE_EXPIRES_AT,
-                  value: expiresAt,
-                },
-              }),
-            ]
-          : []),
+      // Sequential inside one tenant transaction. The batch form cannot
+      // survive here -- a transaction client has no $transaction -- and the
+      // enclosing transaction gives the same atomicity the batch was for.
+      //
+      // Deliberately not wrapped around the fetch above: that is a call to
+      // wrms-pro.com with a ten-second timeout, and holding a Postgres
+      // connection open across it would let their latency decide how long we
+      // hold ours.
+      await withTenant(ctx.organizationId, async (tx) => {
+        const put = (key: string, value: string) =>
+          tx.appSetting.upsert({
+            where: { organizationId_key: { organizationId: ctx.organizationId, key } },
+            update: { value },
+            create: { userId: ctx.userId, organizationId: ctx.organizationId, key, value },
+          })
+
+        await put(SETTING_KEYS.LICENSE_KEY, key)
+        await put(SETTING_KEYS.LICENSE_VALID, String(valid))
+        await put(SETTING_KEYS.LICENSE_CHECKED_AT, now)
+        await put(SETTING_KEYS.LICENSE_PLAN, plan)
+        if (expiresAt) await put(SETTING_KEYS.LICENSE_EXPIRES_AT, expiresAt)
+
         // Reset expiry dismissed flag so banner can warn again on next cycle
-        db.appSetting.deleteMany({
-          where: {
-            organizationId: ctx.organizationId,
-            key: 'license.expiryDismissed',
-          },
-        }),
-      ])
+        await tx.appSetting.deleteMany({
+          where: { organizationId: ctx.organizationId, key: 'license.expiryDismissed' },
+        })
+      })
 
       revalidatePath('/settings')
 

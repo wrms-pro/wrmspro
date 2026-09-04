@@ -190,7 +190,7 @@ export function InspectionView({
       const res = await fetch("/api/public/forms/inspection-quote-request", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ inspectionId: inspection.id, publicToken }),
+        body: JSON.stringify({ organizationId: orgId, inspectionId: inspection.id, publicToken }),
       });
       const data = await res.json();
       if (data.success) {
@@ -613,6 +613,7 @@ export function InspectionView({
           open={showQuoteDialog}
           onOpenChange={setShowQuoteDialog}
           items={inspection.items}
+          organizationId={orgId}
           inspectionId={inspection.id}
           publicToken={publicToken}
           onSuccess={() => setQuoteRequested(true)}

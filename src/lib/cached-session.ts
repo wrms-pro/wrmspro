@@ -3,9 +3,20 @@ import { cookies, headers } from 'next/headers'
 import { auth } from './auth'
 import { db } from './db'
 import { pickDefaultMembership } from './active-organization'
+import { logger } from './logger'
+
+const log = logger.child({ component: 'cached-session' })
 
 export const getCachedSession = cache(async () => {
-  return auth.api.getSession({ headers: await headers() })
+  try {
+    return await auth.api.getSession({ headers: new Headers(await headers()) })
+  } catch (error) {
+    // Rethrown: the caller still fails, this only makes the reason visible.
+    // Through the logger rather than console so the line carries fields and
+    // reaches wherever the rest of the server's output goes.
+    log.error('getSession failed', { err: error })
+    throw error
+  }
 })
 
 export const getCachedMembership = cache(async (userId: string) => {

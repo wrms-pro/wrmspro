@@ -8,6 +8,8 @@ import { Loader2, CheckCircle, User, Calendar, Wrench, CarFront } from "lucide-r
 import { submitStatusReportFeedback } from "@/features/status-reports/Actions/submitFeedback";
 
 interface StatusReportViewProps {
+  /** The workshop this share link belongs to, so feedback is written inside it. */
+  organizationId: string;
   report: {
     id: string;
     title: string | null;
@@ -30,6 +32,7 @@ interface StatusReportViewProps {
 }
 
 export function StatusReportView({
+  organizationId,
   report, vehicle, serviceTitle, technicianName,
   workshopName, workshopPhone, primaryColor, token, showBranding,
 }: StatusReportViewProps) {
@@ -46,7 +49,7 @@ export function StatusReportView({
     if (!feedback.trim() || submitting) return;
     setSubmitting(true);
     try {
-      await submitStatusReportFeedback({ token, feedback: feedback.trim() });
+      await submitStatusReportFeedback({ organizationId, token, feedback: feedback.trim() });
       setSubmitted(true);
     } catch {
       setSubmitting(false);

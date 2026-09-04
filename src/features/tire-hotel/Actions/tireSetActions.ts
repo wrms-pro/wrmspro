@@ -1,9 +1,9 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { db } from '@/lib/db'
 import { Prisma } from '@/generated/prisma/client'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import {
   checkInSchema,
@@ -111,7 +111,8 @@ export async function getTireSetsPaginated(params: {
   sortOrder?: 'asc' | 'desc'
 }) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
 
       const page = params.page || 1
@@ -172,7 +173,7 @@ export async function getTireSetsPaginated(params: {
       })()
 
       const [records, total, statusGroups, needsPrepCount] = await Promise.all([
-        db.tireSet.findMany({
+        tx.tireSet.findMany({
           where,
           orderBy,
           skip,
@@ -193,13 +194,13 @@ export async function getTireSetsPaginated(params: {
             treatments: { select: { type: true, status: true } },
           },
         }),
-        db.tireSet.count({ where }),
-        db.tireSet.groupBy({
+        tx.tireSet.count({ where }),
+        tx.tireSet.groupBy({
           by: ['status'],
           where: { organizationId },
           _count: { _all: true },
         }),
-        db.tireSet.count({
+        tx.tireSet.count({
           // Matches the filter itself: a written-off set is not outstanding
           // work, so the badge must not count it either.
           where: {
@@ -222,17 +223,18 @@ export async function getTireSetsPaginated(params: {
         totalPages: Math.ceil(total / pageSize),
         statusCounts,
       }
-    },
+    }),
     { requiredPermissions: READ }
   )
 }
 
 export async function getTireSet(id: string) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
 
-      const set = await db.tireSet.findFirst({
+      const set = await tx.tireSet.findFirst({
         where: { id, organizationId },
         include: {
           location: {
@@ -273,7 +275,7 @@ export async function getTireSet(id: string) {
       })
       if (!set) throw new Error('Tire set not found')
       return set
-    },
+    }),
     { requiredPermissions: READ }
   )
 }
@@ -286,11 +288,12 @@ export async function getTireSet(id: string) {
  */
 export async function checkInTireSet(input: unknown) {
   return withAuth(
-    async ({ organizationId, userId }) => {
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
       const data = checkInSchema.parse(input)
 
-      const created = await db.$transaction(async (tx) => {
+      const created = await withTenant(organizationId, async (tx) => {
         const location = await assertRoom(tx, data.locationId, organizationId, data.quantity)
 
         if (data.vehicleId) {
@@ -385,7 +388,7 @@ export async function checkInTireSet(input: unknown) {
       revalidateTireHotel()
       if (data.serviceRecordId) revalidatePath(`/vehicles/${created.vehicleId}`)
       return created
-    },
+    }),
     {
       requiredPermissions: CREATE,
       audit: ({ result }) => ({
@@ -408,7 +411,8 @@ export async function checkInTireSet(input: unknown) {
  */
 export async function getSetsForForecast() {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
 
       const where = { organizationId, status: { not: 'disposed' } }
@@ -420,8 +424,8 @@ export async function getSetsForForecast() {
       const LIMIT = 2000
 
       const [total, sets] = await Promise.all([
-        db.tireSet.count({ where }),
-        db.tireSet.findMany({
+        tx.tireSet.count({ where }),
+        tx.tireSet.findMany({
           where,
           orderBy: { checkedInAt: 'desc' },
           take: LIMIT,
@@ -451,7 +455,7 @@ export async function getSetsForForecast() {
       ])
 
       return { sets, total, shown: sets.length }
-    },
+    }),
     { requiredPermissions: READ }
   )
 }
@@ -473,13 +477,14 @@ export async function getReturningSets(input: {
   vehicleId?: string | null
 }) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
 
       const { customerId, vehicleId } = input
       if (!customerId && !vehicleId) return []
 
-      return db.tireSet.findMany({
+      return tx.tireSet.findMany({
         where: {
           organizationId,
           status: 'released',
@@ -515,7 +520,7 @@ export async function getReturningSets(input: {
           },
         },
       })
-    },
+    }),
     { requiredPermissions: READ }
   )
 }
@@ -530,11 +535,12 @@ export async function getReturningSets(input: {
  */
 export async function returnTireSet(input: unknown) {
   return withAuth(
-    async ({ organizationId, userId }) => {
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
       const data = returnSetSchema.parse(input)
 
-      const returned = await db.$transaction(async (tx) => {
+      const returned = await withTenant(organizationId, async (tx) => {
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           select: { id: true, reference: true, status: true, quantity: true, vehicleId: true },
@@ -620,7 +626,7 @@ export async function returnTireSet(input: unknown) {
       revalidateTireHotel()
       if (returned.vehicleId) revalidatePath(`/vehicles/${returned.vehicleId}`)
       return returned
-    },
+    }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -645,11 +651,12 @@ export async function returnTireSet(input: unknown) {
  */
 export async function disposeTireSet(input: unknown) {
   return withAuth(
-    async ({ organizationId, userId }) => {
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
       const data = disposeSetSchema.parse(input)
 
-      const disposed = await db.$transaction(async (tx) => {
+      const disposed = await withTenant(organizationId, async (tx) => {
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -688,7 +695,7 @@ export async function disposeTireSet(input: unknown) {
       revalidateTireHotel()
       if (disposed.vehicleId) revalidatePath(`/vehicles/${disposed.vehicleId}`)
       return disposed
-    },
+    }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -704,11 +711,12 @@ export async function disposeTireSet(input: unknown) {
 /** Departure. Frees the shelf and records the condition the tires left in. */
 export async function checkOutTireSet(input: unknown) {
   return withAuth(
-    async ({ organizationId, userId }) => {
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
       const data = checkOutSchema.parse(input)
 
-      const updated = await db.$transaction(async (tx) => {
+      const updated = await withTenant(organizationId, async (tx) => {
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -747,7 +755,7 @@ export async function checkOutTireSet(input: unknown) {
 
       revalidateTireHotel()
       return updated
-    },
+    }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -763,11 +771,12 @@ export async function checkOutTireSet(input: unknown) {
 /** Moving a set between shelves, e.g. when consolidating a rack. */
 export async function relocateTireSet(input: unknown) {
   return withAuth(
-    async ({ organizationId, userId }) => {
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
       const data = relocateSchema.parse(input)
 
-      const updated = await db.$transaction(async (tx) => {
+      const updated = await withTenant(organizationId, async (tx) => {
         const set = await tx.tireSet.findFirst({
           where: { id: data.id, organizationId },
           include: { location: { select: { id: true, code: true } } },
@@ -804,7 +813,7 @@ export async function relocateTireSet(input: unknown) {
 
       revalidateTireHotel()
       return updated
-    },
+    }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -828,11 +837,12 @@ export async function relocateTireSet(input: unknown) {
 
 export async function updateTireSet(input: unknown) {
   return withAuth(
-    async ({ organizationId, userId }) => {
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
       const { id, measurements, ...data } = updateTireSetSchema.parse(input)
 
-      const updated = await db.$transaction(async (tx) => {
+      const updated = await withTenant(organizationId, async (tx) => {
         const set = await tx.tireSet.findFirst({ where: { id, organizationId } })
         if (!set) throw new Error('Tire set not found')
 
@@ -911,7 +921,7 @@ export async function updateTireSet(input: unknown) {
 
       revalidateTireHotel()
       return updated
-    },
+    }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -927,10 +937,11 @@ export async function updateTireSet(input: unknown) {
 /** Adds a measurement round outside check-in or check-out. */
 export async function addMeasurements(input: { tireSetId: string; measurements: unknown }) {
   return withAuth(
-    async ({ organizationId, userId }) => {
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
 
-      const set = await db.tireSet.findFirst({
+      const set = await tx.tireSet.findFirst({
         where: { id: input.tireSetId, organizationId },
         select: { id: true, reference: true },
       })
@@ -941,13 +952,13 @@ export async function addMeasurements(input: { tireSetId: string; measurements: 
       const rows = measurementRows(parsed, userId)
       if (!rows?.length) throw new Error('Nothing to record')
 
-      await db.tireMeasurement.createMany({
+      await tx.tireMeasurement.createMany({
         data: rows.map((row) => ({ ...row, tireSetId: set.id })),
       })
 
       revalidateTireHotel()
       return { id: set.id, reference: set.reference, count: rows.length }
-    },
+    }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -962,10 +973,11 @@ export async function addMeasurements(input: { tireSetId: string; measurements: 
 
 export async function deleteTireSet(id: string) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
       await requireTireHotel(organizationId)
 
-      const set = await db.tireSet.findFirst({
+      const set = await tx.tireSet.findFirst({
         where: { id, organizationId },
         select: { id: true, reference: true, status: true },
       })
@@ -974,10 +986,10 @@ export async function deleteTireSet(id: string) {
         throw new Error('Check the set out before deleting it, so the shelf count stays right')
       }
 
-      await db.tireSet.delete({ where: { id } })
+      await tx.tireSet.delete({ where: { id } })
       revalidateTireHotel()
       return { id, reference: set.reference }
-    },
+    }),
     {
       requiredPermissions: DELETE,
       audit: ({ result }) => ({

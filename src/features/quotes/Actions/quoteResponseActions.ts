@@ -2,11 +2,13 @@
 
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { notify } from '@/lib/notify'
 import { z } from 'zod'
 
 const respondToQuoteSchema = z.object({
+  organizationId: z.string().min(1),
   quoteId: z.string().min(1),
   publicToken: z.string().min(1),
   action: z.enum(['accepted', 'changes_requested']),
@@ -20,27 +22,42 @@ const respondToQuoteSchema = z.object({
 export async function respondToQuote(input: unknown) {
   const data = respondToQuoteSchema.parse(input)
 
-  // Verify the quote exists and the token matches
-  const quote = await db.quote.findFirst({
-    where: { id: data.quoteId, publicToken: data.publicToken },
-    include: { customer: { select: { name: true } } },
-  })
-  if (!quote) {
-    return { success: false, error: 'Quote not found' }
-  }
+  // The workshop comes from the share link's own URL, so the token is checked
+  // inside it rather than across every workshop. Without an organisation there
+  // is nothing for the row-level policies to compare against, and this lookup
+  // would match nothing once they are enforced.
+  const outcome = await withTenant(data.organizationId, async (tx) => {
+    const quote = await tx.quote.findFirst({
+      where: {
+        id: data.quoteId,
+        publicToken: data.publicToken,
+        organizationId: data.organizationId,
+      },
+      include: { customer: { select: { name: true } } },
+    })
+    if (!quote) return { error: 'Quote not found' as const }
 
-  // Only allow response on quotes that are draft or sent
-  if (!['draft', 'sent'].includes(quote.status)) {
-    return { success: false, error: 'This quote can no longer be updated' }
-  }
+    // Only allow response on quotes that are draft or sent
+    if (!['draft', 'sent'].includes(quote.status)) {
+      return { error: 'This quote can no longer be updated' as const }
+    }
 
-  await db.quote.update({
-    where: { id: data.quoteId },
-    data: {
-      status: data.action,
-      customerMessage: data.message || null,
-    },
+    // Status and message written in the same transaction that read the status,
+    // so two responses arriving together cannot both pass the check above.
+    await tx.quote.update({
+      where: { id: data.quoteId },
+      data: {
+        status: data.action,
+        customerMessage: data.message || null,
+      },
+    })
+    return { quote }
   })
+
+  if ('error' in outcome) {
+    return { success: false, error: outcome.error }
+  }
+  const { quote } = outcome
 
   if (quote.organizationId) {
     const customerName = quote.customer?.name || 'A customer'

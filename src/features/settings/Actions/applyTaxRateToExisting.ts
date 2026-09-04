@@ -1,15 +1,15 @@
-"use server";
+'use server'
 
-import { db } from "@/lib/db";
-import { withAuth } from "@/lib/with-auth";
-import { PermissionAction, PermissionSubject } from "@/lib/permissions";
-import { revalidatePath } from "next/cache";
-import { SETTING_KEYS } from "../Schema/settingsSchema";
-import { calculateStoredTotalsExact } from "@/lib/tax";
-import { Money } from "@/lib/money";
-import { retotalServiceRecord } from "@/features/vehicles/Lib/retotalServiceRecord";
-import { retotalQuote } from "@/features/quotes/Lib/retotalQuote";
-import { logger } from "@/lib/logger";
+import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { revalidatePath } from 'next/cache'
+import { SETTING_KEYS } from '../Schema/settingsSchema'
+import { calculateStoredTotalsExact } from '@/lib/tax'
+import { Money } from '@/lib/money'
+import { retotalServiceRecord } from '@/features/vehicles/Lib/retotalServiceRecord'
+import { retotalQuote } from '@/features/quotes/Lib/retotalQuote'
+import { logger } from '@/lib/logger'
 import { columnFromMoney, type DecimalLike, moneyFromColumn } from '@/lib/money-prisma'
 
 /**
@@ -19,7 +19,7 @@ import { columnFromMoney, type DecimalLike, moneyFromColumn } from '@/lib/money-
  * for; beyond that these operations need a background job rather than a
  * longer timeout.
  */
-const BULK_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 120_000 };
+const BULK_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 120_000 }
 
 /**
  * Net -> gross: multiply by (1 + rate/100), exactly, at currency precision.
@@ -29,18 +29,16 @@ const BULK_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 120_000 };
  * stored, customer-visible line prices.
  */
 function grossUp(value: DecimalLike | number, taxRate: DecimalLike | number): string {
-  const multiplier = Money.fromString("100").add(moneyFromColumn(taxRate));
+  const multiplier = Money.fromString('100').add(moneyFromColumn(taxRate))
   return columnFromMoney(
-    moneyFromColumn(value).multiply(multiplier.toString()).divide("100").round(2)
-  );
+    moneyFromColumn(value).multiply(multiplier.toString()).divide('100').round(2)
+  )
 }
 
 /** Gross -> net: the inverse of {@link grossUp}. */
 function netDown(value: DecimalLike | number, taxRate: DecimalLike | number): string {
-  const divisor = Money.fromString("100").add(moneyFromColumn(taxRate));
-  return columnFromMoney(
-    moneyFromColumn(value).multiply("100").divide(divisor.toString()).round(2)
-  );
+  const divisor = Money.fromString('100').add(moneyFromColumn(taxRate))
+  return columnFromMoney(moneyFromColumn(value).multiply('100').divide(divisor.toString()).round(2))
 }
 
 /**
@@ -52,144 +50,157 @@ function netDown(value: DecimalLike | number, taxRate: DecimalLike | number): st
  * Records with an explicit taxRate > 0 are left untouched so individual
  * overrides are never clobbered.
  */
-const log = logger.child({ component: "tax-backfill" });
+const log = logger.child({ component: 'tax-backfill' })
 
 export async function applyTaxRateToExisting() {
   return withAuth(
-    async ({ organizationId }) => {
-      // Read current tax settings
-      const settings = await db.appSetting.findMany({
-        where: {
-          organizationId,
-          key: { in: [SETTING_KEYS.TAX_ENABLED, SETTING_KEYS.DEFAULT_TAX_RATE] },
-        },
-      });
-      const settingsMap: Record<string, string> = {};
-      for (const s of settings) settingsMap[s.key] = s.value;
-
-      const taxEnabled = settingsMap[SETTING_KEYS.TAX_ENABLED] !== "false";
-      const defaultTaxRate = Number(settingsMap[SETTING_KEYS.DEFAULT_TAX_RATE]) || 0;
-
-      if (!taxEnabled || defaultTaxRate <= 0) {
-        throw new Error(
-          "Tax must be enabled and the default tax rate must be greater than 0.",
-        );
-      }
-
-      // --- Service records (work orders / invoices) ---
-      const serviceRecords = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          taxRate: 0,
-        },
-        select: {
-          id: true,
-          subtotal: true,
-          discountAmount: true,
-          taxInclusive: true,
-        },
-      });
-
-      // --- Quotes ---
-      const quotes = await db.quote.findMany({
-        where: {
-          organizationId,
-          taxRate: 0,
-        },
-        select: {
-          id: true,
-          subtotal: true,
-          discountAmount: true,
-          taxInclusive: true,
-        },
-      });
-
-      let serviceRecordsUpdated = 0;
-      let quotesUpdated = 0;
-
-      // These rewrite every matching record in one transaction, and each
-      // record now costs a re-total (a read of the record, both line tables,
-      // and one write) rather than a single update. Prisma's default
-      // interactive-transaction timeout is 5s, which a few hundred records
-      // will exceed. Raised explicitly so the limit is a stated decision
-      // rather than a surprise, and so a partial rewrite can never commit.
-      // Logged before the transaction opens. Each of these rewrites every
-      // matching record at once under a 120s ceiling, and the cost per record
-      // is roughly (parts + labour + 1) statements, so the ceiling is a
-      // function of how big the organisation is. Nobody has measured where it
-      // lands. If the transaction times out it rolls back, which is the
-      // intended outcome, but without this line the operator is left with a
-      // bare timeout and no idea how much was attempted.
-      log.info("applying the default tax rate to untaxed records", {
+    async ({ organizationId }) =>
+      withTenant(
         organizationId,
-        serviceRecords: serviceRecords.length,
-        quotes: quotes.length,
-      });
-
-      await db.$transaction(async (tx) => {
-        for (const r of serviceRecords) {
-          const { taxAmount, totalAmount } = calculateStoredTotalsExact({
-            subtotal: moneyFromColumn(r.subtotal),
-            discountAmount: moneyFromColumn(r.discountAmount),
-            taxRate: defaultTaxRate,
-            taxInclusive: r.taxInclusive,
-          });
-          await tx.serviceRecord.update({
-            where: { id: r.id },
-            data: {
-              taxRate: defaultTaxRate,
-              taxAmount: columnFromMoney(taxAmount),
-              totalAmount: columnFromMoney(totalAmount),
+        async (tx) => {
+          // Read current tax settings
+          const settings = await tx.appSetting.findMany({
+            where: {
+              organizationId,
+              key: { in: [SETTING_KEYS.TAX_ENABLED, SETTING_KEYS.DEFAULT_TAX_RATE] },
             },
-          });
-          serviceRecordsUpdated++;
-        }
+          })
+          const settingsMap: Record<string, string> = {}
+          for (const s of settings) settingsMap[s.key] = s.value
 
-        for (const q of quotes) {
-          const { taxAmount, totalAmount } = calculateStoredTotalsExact({
-            subtotal: moneyFromColumn(q.subtotal),
-            discountAmount: moneyFromColumn(q.discountAmount),
-            taxRate: defaultTaxRate,
-            taxInclusive: q.taxInclusive,
-          });
-          await tx.quote.update({
-            where: { id: q.id },
-            data: {
-              taxRate: defaultTaxRate,
-              taxAmount: columnFromMoney(taxAmount),
-              totalAmount: columnFromMoney(totalAmount),
+          const taxEnabled = settingsMap[SETTING_KEYS.TAX_ENABLED] !== 'false'
+          const defaultTaxRate = Number(settingsMap[SETTING_KEYS.DEFAULT_TAX_RATE]) || 0
+
+          if (!taxEnabled || defaultTaxRate <= 0) {
+            throw new Error('Tax must be enabled and the default tax rate must be greater than 0.')
+          }
+
+          // --- Service records (work orders / invoices) ---
+          const serviceRecords = await tx.serviceRecord.findMany({
+            where: {
+              organizationId,
+              taxRate: 0,
             },
-          });
-          quotesUpdated++;
-        }
-      }, BULK_TRANSACTION_OPTIONS);
+            select: {
+              id: true,
+              subtotal: true,
+              discountAmount: true,
+              taxInclusive: true,
+            },
+          })
 
-      revalidatePath("/work-orders");
-      revalidatePath("/quotes");
-      revalidatePath("/vehicles");
+          // --- Quotes ---
+          const quotes = await tx.quote.findMany({
+            where: {
+              organizationId,
+              taxRate: 0,
+            },
+            select: {
+              id: true,
+              subtotal: true,
+              discountAmount: true,
+              taxInclusive: true,
+            },
+          })
 
-      return {
-        serviceRecordsUpdated,
-        quotesUpdated,
-        taxRate: defaultTaxRate,
-      };
-    },
+          let serviceRecordsUpdated = 0
+          let quotesUpdated = 0
+
+          // These rewrite every matching record in one transaction, and each
+          // record now costs a re-total (a read of the record, both line tables,
+          // and one write) rather than a single update. Prisma's default
+          // interactive-transaction timeout is 5s, which a few hundred records
+          // will exceed. Raised explicitly so the limit is a stated decision
+          // rather than a surprise, and so a partial rewrite can never commit.
+          // Logged before the transaction opens. Each of these rewrites every
+          // matching record at once under a 120s ceiling, and the cost per record
+          // is roughly (parts + labour + 1) statements, so the ceiling is a
+          // function of how big the organisation is. Nobody has measured where it
+          // lands. If the transaction times out it rolls back, which is the
+          // intended outcome, but without this line the operator is left with a
+          // bare timeout and no idea how much was attempted.
+          log.info('applying the default tax rate to untaxed records', {
+            organizationId,
+            serviceRecords: serviceRecords.length,
+            quotes: quotes.length,
+          })
+
+          await withTenant(organizationId, async (tx) => {
+            for (const r of serviceRecords) {
+              const { taxAmount, totalAmount } = calculateStoredTotalsExact({
+                subtotal: moneyFromColumn(r.subtotal),
+                discountAmount: moneyFromColumn(r.discountAmount),
+                taxRate: defaultTaxRate,
+                taxInclusive: r.taxInclusive,
+              })
+              await tx.serviceRecord.update({
+                where: { id: r.id },
+                data: {
+                  taxRate: defaultTaxRate,
+                  taxAmount: columnFromMoney(taxAmount),
+                  totalAmount: columnFromMoney(totalAmount),
+                },
+              })
+              serviceRecordsUpdated++
+            }
+
+            for (const q of quotes) {
+              const { taxAmount, totalAmount } = calculateStoredTotalsExact({
+                subtotal: moneyFromColumn(q.subtotal),
+                discountAmount: moneyFromColumn(q.discountAmount),
+                taxRate: defaultTaxRate,
+                taxInclusive: q.taxInclusive,
+              })
+              await tx.quote.update({
+                where: { id: q.id },
+                data: {
+                  taxRate: defaultTaxRate,
+                  taxAmount: columnFromMoney(taxAmount),
+                  totalAmount: columnFromMoney(totalAmount),
+                },
+              })
+              quotesUpdated++
+            }
+            // Options live on the enclosing withTenant: this call joins that
+            // transaction rather than opening one, so anything passed here would
+            // be ignored.
+          })
+
+          revalidatePath('/work-orders')
+          revalidatePath('/quotes')
+          revalidatePath('/vehicles')
+
+          return {
+            serviceRecordsUpdated,
+            quotesUpdated,
+            taxRate: defaultTaxRate,
+          }
+        },
+        BULK_TRANSACTION_OPTIONS
+      ),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
       ],
       audit: ({ result }) => ({
-        action: "settings.applyTaxRate",
-        entity: "Organization",
-        details: { key: "settings_applyTaxRate", params: { rate: result.taxRate, records: result.serviceRecordsUpdated, quotes: result.quotesUpdated } },
+        action: 'settings.applyTaxRate',
+        entity: 'Organization',
+        details: {
+          key: 'settings_applyTaxRate',
+          params: {
+            rate: result.taxRate,
+            records: result.serviceRecordsUpdated,
+            quotes: result.quotesUpdated,
+          },
+        },
         metadata: {
           taxRate: result.taxRate,
           serviceRecordsUpdated: result.serviceRecordsUpdated,
           quotesUpdated: result.quotesUpdated,
         },
       }),
-    },
-  );
+    }
+  )
 }
 
 /**
@@ -198,23 +209,22 @@ export async function applyTaxRateToExisting() {
  */
 export async function getTaxBackfillCounts() {
   return withAuth(
-    async ({ organizationId }) => {
-      const [serviceRecords, quotes] = await Promise.all([
-        db.serviceRecord.count({
-          where: { organizationId, taxRate: 0 },
-        }),
-        db.quote.count({
-          where: { organizationId, taxRate: 0 },
-        }),
-      ]);
-      return { serviceRecords, quotes };
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const [serviceRecords, quotes] = await Promise.all([
+          tx.serviceRecord.count({
+            where: { organizationId, taxRate: 0 },
+          }),
+          tx.quote.count({
+            where: { organizationId, taxRate: 0 },
+          }),
+        ])
+        return { serviceRecords, quotes }
+      }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.SETTINGS },
-      ],
-    },
-  );
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+    }
+  )
 }
 
 /**
@@ -222,23 +232,22 @@ export async function getTaxBackfillCounts() {
  */
 export async function getInclusiveBackfillCounts() {
   return withAuth(
-    async ({ organizationId }) => {
-      const [serviceRecords, quotes] = await Promise.all([
-        db.serviceRecord.count({
-          where: { organizationId, taxInclusive: false },
-        }),
-        db.quote.count({
-          where: { organizationId, taxInclusive: false },
-        }),
-      ]);
-      return { serviceRecords, quotes };
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const [serviceRecords, quotes] = await Promise.all([
+          tx.serviceRecord.count({
+            where: { organizationId, taxInclusive: false },
+          }),
+          tx.quote.count({
+            where: { organizationId, taxInclusive: false },
+          }),
+        ])
+        return { serviceRecords, quotes }
+      }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.SETTINGS },
-      ],
-    },
-  );
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+    }
+  )
 }
 
 /**
@@ -246,23 +255,22 @@ export async function getInclusiveBackfillCounts() {
  */
 export async function getExclusiveBackfillCounts() {
   return withAuth(
-    async ({ organizationId }) => {
-      const [serviceRecords, quotes] = await Promise.all([
-        db.serviceRecord.count({
-          where: { organizationId, taxInclusive: true },
-        }),
-        db.quote.count({
-          where: { organizationId, taxInclusive: true },
-        }),
-      ]);
-      return { serviceRecords, quotes };
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const [serviceRecords, quotes] = await Promise.all([
+          tx.serviceRecord.count({
+            where: { organizationId, taxInclusive: true },
+          }),
+          tx.quote.count({
+            where: { organizationId, taxInclusive: true },
+          }),
+        ])
+        return { serviceRecords, quotes }
+      }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.SETTINGS },
-      ],
-    },
-  );
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+    }
+  )
 }
 
 /**
@@ -292,150 +300,161 @@ export async function getExclusiveBackfillCounts() {
  */
 export async function convertRecordsToInclusive() {
   return withAuth(
-    async ({ organizationId }) => {
-      // --- Service records ---
-      const serviceRecords = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          taxInclusive: false,
-        },
-        select: {
-          id: true,
-          subtotal: true,
-          discountType: true,
-          discountValue: true,
-          discountAmount: true,
-          taxRate: true,
-          partItems: { select: { id: true, unitPrice: true, total: true } },
-          laborItems: { select: { id: true, rate: true, total: true } },
-        },
-      });
-
-      // --- Quotes ---
-      const quotes = await db.quote.findMany({
-        where: {
-          organizationId,
-          taxInclusive: false,
-        },
-        select: {
-          id: true,
-          subtotal: true,
-          discountType: true,
-          discountValue: true,
-          discountAmount: true,
-          taxRate: true,
-          partItems: { select: { id: true, unitPrice: true, total: true } },
-          laborItems: { select: { id: true, rate: true, total: true } },
-        },
-      });
-
-      let serviceRecordsUpdated = 0;
-      let quotesUpdated = 0;
-
-      // These rewrite every matching record in one transaction, and each
-      // record now costs a re-total (a read of the record, both line tables,
-      // and one write) rather than a single update. Prisma's default
-      // interactive-transaction timeout is 5s, which a few hundred records
-      // will exceed. Raised explicitly so the limit is a stated decision
-      // rather than a surprise, and so a partial rewrite can never commit.
-      // Logged before the transaction opens. Each of these rewrites every
-      // matching record at once under a 120s ceiling, and the cost per record
-      // is roughly (parts + labour + 1) statements, so the ceiling is a
-      // function of how big the organisation is. Nobody has measured where it
-      // lands. If the transaction times out it rolls back, which is the
-      // intended outcome, but without this line the operator is left with a
-      // bare timeout and no idea how much was attempted.
-      log.info("converting records to tax-inclusive prices", {
+    async ({ organizationId }) =>
+      withTenant(
         organizationId,
-        serviceRecords: serviceRecords.length,
-        quotes: quotes.length,
-      });
+        async (tx) => {
+          // --- Service records ---
+          const serviceRecords = await tx.serviceRecord.findMany({
+            where: {
+              organizationId,
+              taxInclusive: false,
+            },
+            select: {
+              id: true,
+              subtotal: true,
+              discountType: true,
+              discountValue: true,
+              discountAmount: true,
+              taxRate: true,
+              partItems: { select: { id: true, unitPrice: true, total: true } },
+              laborItems: { select: { id: true, rate: true, total: true } },
+            },
+          })
 
-      await db.$transaction(async (tx) => {
-        for (const r of serviceRecords) {
-          // Fixed discount: scale discountValue too. Percentage: leave it alone.
-          const newDiscountValue =
-            r.discountType === "fixed" ? grossUp(r.discountValue, r.taxRate) : r.discountValue;
+          // --- Quotes ---
+          const quotes = await tx.quote.findMany({
+            where: {
+              organizationId,
+              taxInclusive: false,
+            },
+            select: {
+              id: true,
+              subtotal: true,
+              discountType: true,
+              discountValue: true,
+              discountAmount: true,
+              taxRate: true,
+              partItems: { select: { id: true, unitPrice: true, total: true } },
+              laborItems: { select: { id: true, rate: true, total: true } },
+            },
+          })
 
-          if (moneyFromColumn(r.taxRate).isPositive()) {
-            for (const p of r.partItems) {
-              await tx.servicePart.update({
-                where: { id: p.id },
-                data: {
-                  unitPrice: grossUp(p.unitPrice, r.taxRate),
-                  total: grossUp(p.total, r.taxRate),
-                },
-              });
+          let serviceRecordsUpdated = 0
+          let quotesUpdated = 0
+
+          // These rewrite every matching record in one transaction, and each
+          // record now costs a re-total (a read of the record, both line tables,
+          // and one write) rather than a single update. Prisma's default
+          // interactive-transaction timeout is 5s, which a few hundred records
+          // will exceed. Raised explicitly so the limit is a stated decision
+          // rather than a surprise, and so a partial rewrite can never commit.
+          // Logged before the transaction opens. Each of these rewrites every
+          // matching record at once under a 120s ceiling, and the cost per record
+          // is roughly (parts + labour + 1) statements, so the ceiling is a
+          // function of how big the organisation is. Nobody has measured where it
+          // lands. If the transaction times out it rolls back, which is the
+          // intended outcome, but without this line the operator is left with a
+          // bare timeout and no idea how much was attempted.
+          log.info('converting records to tax-inclusive prices', {
+            organizationId,
+            serviceRecords: serviceRecords.length,
+            quotes: quotes.length,
+          })
+
+          await withTenant(organizationId, async (tx) => {
+            for (const r of serviceRecords) {
+              // Fixed discount: scale discountValue too. Percentage: leave it alone.
+              const newDiscountValue =
+                r.discountType === 'fixed' ? grossUp(r.discountValue, r.taxRate) : r.discountValue
+
+              if (moneyFromColumn(r.taxRate).isPositive()) {
+                for (const p of r.partItems) {
+                  await tx.servicePart.update({
+                    where: { id: p.id },
+                    data: {
+                      unitPrice: grossUp(p.unitPrice, r.taxRate),
+                      total: grossUp(p.total, r.taxRate),
+                    },
+                  })
+                }
+                for (const l of r.laborItems) {
+                  await tx.serviceLabor.update({
+                    where: { id: l.id },
+                    data: { rate: grossUp(l.rate, r.taxRate), total: grossUp(l.total, r.taxRate) },
+                  })
+                }
+              }
+
+              // Flip the mode and the scaled fixed discount first, then re-derive
+              // every total from the lines that were just written. Scaling the
+              // stored subtotal in parallel with the lines is what let the two
+              // drift apart; deriving one from the other cannot.
+              await tx.serviceRecord.update({
+                where: { id: r.id },
+                data: { taxInclusive: true, discountValue: newDiscountValue },
+              })
+              await retotalServiceRecord(r.id, organizationId, tx)
+              serviceRecordsUpdated++
             }
-            for (const l of r.laborItems) {
-              await tx.serviceLabor.update({
-                where: { id: l.id },
-                data: { rate: grossUp(l.rate, r.taxRate), total: grossUp(l.total, r.taxRate) },
-              });
+
+            for (const q of quotes) {
+              const newDiscountValue =
+                q.discountType === 'fixed' ? grossUp(q.discountValue, q.taxRate) : q.discountValue
+
+              if (moneyFromColumn(q.taxRate).isPositive()) {
+                for (const p of q.partItems) {
+                  await tx.quotePart.update({
+                    where: { id: p.id },
+                    data: {
+                      unitPrice: grossUp(p.unitPrice, q.taxRate),
+                      total: grossUp(p.total, q.taxRate),
+                    },
+                  })
+                }
+                for (const l of q.laborItems) {
+                  await tx.quoteLabor.update({
+                    where: { id: l.id },
+                    data: { rate: grossUp(l.rate, q.taxRate), total: grossUp(l.total, q.taxRate) },
+                  })
+                }
+              }
+
+              await tx.quote.update({
+                where: { id: q.id },
+                data: { taxInclusive: true, discountValue: newDiscountValue },
+              })
+              await retotalQuote(q.id, organizationId, tx)
+              quotesUpdated++
             }
-          }
+            // Options live on the enclosing withTenant: this call joins that
+            // transaction rather than opening one, so anything passed here would
+            // be ignored.
+          })
 
-          // Flip the mode and the scaled fixed discount first, then re-derive
-          // every total from the lines that were just written. Scaling the
-          // stored subtotal in parallel with the lines is what let the two
-          // drift apart; deriving one from the other cannot.
-          await tx.serviceRecord.update({
-            where: { id: r.id },
-            data: { taxInclusive: true, discountValue: newDiscountValue },
-          });
-          await retotalServiceRecord(r.id, organizationId, tx);
-          serviceRecordsUpdated++;
-        }
+          revalidatePath('/work-orders')
+          revalidatePath('/quotes')
+          revalidatePath('/vehicles')
 
-        for (const q of quotes) {
-          const newDiscountValue =
-            q.discountType === "fixed" ? grossUp(q.discountValue, q.taxRate) : q.discountValue;
-
-          if (moneyFromColumn(q.taxRate).isPositive()) {
-            for (const p of q.partItems) {
-              await tx.quotePart.update({
-                where: { id: p.id },
-                data: {
-                  unitPrice: grossUp(p.unitPrice, q.taxRate),
-                  total: grossUp(p.total, q.taxRate),
-                },
-              });
-            }
-            for (const l of q.laborItems) {
-              await tx.quoteLabor.update({
-                where: { id: l.id },
-                data: { rate: grossUp(l.rate, q.taxRate), total: grossUp(l.total, q.taxRate) },
-              });
-            }
-          }
-
-          await tx.quote.update({
-            where: { id: q.id },
-            data: { taxInclusive: true, discountValue: newDiscountValue },
-          });
-          await retotalQuote(q.id, organizationId, tx);
-          quotesUpdated++;
-        }
-      }, BULK_TRANSACTION_OPTIONS);
-
-      revalidatePath("/work-orders");
-      revalidatePath("/quotes");
-      revalidatePath("/vehicles");
-
-      return { serviceRecordsUpdated, quotesUpdated };
-    },
+          return { serviceRecordsUpdated, quotesUpdated }
+        },
+        BULK_TRANSACTION_OPTIONS
+      ),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
       ],
       audit: ({ result }) => ({
-        action: "settings.convertToInclusive",
-        entity: "Organization",
-        details: { key: "settings_convertToInclusive", params: { records: result.serviceRecordsUpdated, quotes: result.quotesUpdated } },
+        action: 'settings.convertToInclusive',
+        entity: 'Organization',
+        details: {
+          key: 'settings_convertToInclusive',
+          params: { records: result.serviceRecordsUpdated, quotes: result.quotesUpdated },
+        },
         metadata: result,
       }),
-    },
-  );
+    }
+  )
 }
 
 /**
@@ -465,141 +484,152 @@ export async function convertRecordsToInclusive() {
  */
 export async function convertRecordsToExclusive() {
   return withAuth(
-    async ({ organizationId }) => {
-      const serviceRecords = await db.serviceRecord.findMany({
-        where: {
-          organizationId,
-          taxInclusive: true,
-        },
-        select: {
-          id: true,
-          subtotal: true,
-          discountType: true,
-          discountValue: true,
-          discountAmount: true,
-          taxRate: true,
-          partItems: { select: { id: true, unitPrice: true, total: true } },
-          laborItems: { select: { id: true, rate: true, total: true } },
-        },
-      });
-
-      const quotes = await db.quote.findMany({
-        where: {
-          organizationId,
-          taxInclusive: true,
-        },
-        select: {
-          id: true,
-          subtotal: true,
-          discountType: true,
-          discountValue: true,
-          discountAmount: true,
-          taxRate: true,
-          partItems: { select: { id: true, unitPrice: true, total: true } },
-          laborItems: { select: { id: true, rate: true, total: true } },
-        },
-      });
-
-      let serviceRecordsUpdated = 0;
-      let quotesUpdated = 0;
-
-      // These rewrite every matching record in one transaction, and each
-      // record now costs a re-total (a read of the record, both line tables,
-      // and one write) rather than a single update. Prisma's default
-      // interactive-transaction timeout is 5s, which a few hundred records
-      // will exceed. Raised explicitly so the limit is a stated decision
-      // rather than a surprise, and so a partial rewrite can never commit.
-      // Logged before the transaction opens. Each of these rewrites every
-      // matching record at once under a 120s ceiling, and the cost per record
-      // is roughly (parts + labour + 1) statements, so the ceiling is a
-      // function of how big the organisation is. Nobody has measured where it
-      // lands. If the transaction times out it rolls back, which is the
-      // intended outcome, but without this line the operator is left with a
-      // bare timeout and no idea how much was attempted.
-      log.info("converting records to tax-exclusive prices", {
+    async ({ organizationId }) =>
+      withTenant(
         organizationId,
-        serviceRecords: serviceRecords.length,
-        quotes: quotes.length,
-      });
+        async (tx) => {
+          const serviceRecords = await tx.serviceRecord.findMany({
+            where: {
+              organizationId,
+              taxInclusive: true,
+            },
+            select: {
+              id: true,
+              subtotal: true,
+              discountType: true,
+              discountValue: true,
+              discountAmount: true,
+              taxRate: true,
+              partItems: { select: { id: true, unitPrice: true, total: true } },
+              laborItems: { select: { id: true, rate: true, total: true } },
+            },
+          })
 
-      await db.$transaction(async (tx) => {
-        for (const r of serviceRecords) {
-          const newDiscountValue =
-            r.discountType === "fixed" ? netDown(r.discountValue, r.taxRate) : r.discountValue;
+          const quotes = await tx.quote.findMany({
+            where: {
+              organizationId,
+              taxInclusive: true,
+            },
+            select: {
+              id: true,
+              subtotal: true,
+              discountType: true,
+              discountValue: true,
+              discountAmount: true,
+              taxRate: true,
+              partItems: { select: { id: true, unitPrice: true, total: true } },
+              laborItems: { select: { id: true, rate: true, total: true } },
+            },
+          })
 
-          if (moneyFromColumn(r.taxRate).isPositive()) {
-            for (const p of r.partItems) {
-              await tx.servicePart.update({
-                where: { id: p.id },
-                data: {
-                  unitPrice: netDown(p.unitPrice, r.taxRate),
-                  total: netDown(p.total, r.taxRate),
-                },
-              });
+          let serviceRecordsUpdated = 0
+          let quotesUpdated = 0
+
+          // These rewrite every matching record in one transaction, and each
+          // record now costs a re-total (a read of the record, both line tables,
+          // and one write) rather than a single update. Prisma's default
+          // interactive-transaction timeout is 5s, which a few hundred records
+          // will exceed. Raised explicitly so the limit is a stated decision
+          // rather than a surprise, and so a partial rewrite can never commit.
+          // Logged before the transaction opens. Each of these rewrites every
+          // matching record at once under a 120s ceiling, and the cost per record
+          // is roughly (parts + labour + 1) statements, so the ceiling is a
+          // function of how big the organisation is. Nobody has measured where it
+          // lands. If the transaction times out it rolls back, which is the
+          // intended outcome, but without this line the operator is left with a
+          // bare timeout and no idea how much was attempted.
+          log.info('converting records to tax-exclusive prices', {
+            organizationId,
+            serviceRecords: serviceRecords.length,
+            quotes: quotes.length,
+          })
+
+          await withTenant(organizationId, async (tx) => {
+            for (const r of serviceRecords) {
+              const newDiscountValue =
+                r.discountType === 'fixed' ? netDown(r.discountValue, r.taxRate) : r.discountValue
+
+              if (moneyFromColumn(r.taxRate).isPositive()) {
+                for (const p of r.partItems) {
+                  await tx.servicePart.update({
+                    where: { id: p.id },
+                    data: {
+                      unitPrice: netDown(p.unitPrice, r.taxRate),
+                      total: netDown(p.total, r.taxRate),
+                    },
+                  })
+                }
+                for (const l of r.laborItems) {
+                  await tx.serviceLabor.update({
+                    where: { id: l.id },
+                    data: { rate: netDown(l.rate, r.taxRate), total: netDown(l.total, r.taxRate) },
+                  })
+                }
+              }
+
+              await tx.serviceRecord.update({
+                where: { id: r.id },
+                data: { taxInclusive: false, discountValue: newDiscountValue },
+              })
+              await retotalServiceRecord(r.id, organizationId, tx)
+              serviceRecordsUpdated++
             }
-            for (const l of r.laborItems) {
-              await tx.serviceLabor.update({
-                where: { id: l.id },
-                data: { rate: netDown(l.rate, r.taxRate), total: netDown(l.total, r.taxRate) },
-              });
+
+            for (const q of quotes) {
+              const newDiscountValue =
+                q.discountType === 'fixed' ? netDown(q.discountValue, q.taxRate) : q.discountValue
+
+              if (moneyFromColumn(q.taxRate).isPositive()) {
+                for (const p of q.partItems) {
+                  await tx.quotePart.update({
+                    where: { id: p.id },
+                    data: {
+                      unitPrice: netDown(p.unitPrice, q.taxRate),
+                      total: netDown(p.total, q.taxRate),
+                    },
+                  })
+                }
+                for (const l of q.laborItems) {
+                  await tx.quoteLabor.update({
+                    where: { id: l.id },
+                    data: { rate: netDown(l.rate, q.taxRate), total: netDown(l.total, q.taxRate) },
+                  })
+                }
+              }
+
+              await tx.quote.update({
+                where: { id: q.id },
+                data: { taxInclusive: false, discountValue: newDiscountValue },
+              })
+              await retotalQuote(q.id, organizationId, tx)
+              quotesUpdated++
             }
-          }
+            // Options live on the enclosing withTenant: this call joins that
+            // transaction rather than opening one, so anything passed here would
+            // be ignored.
+          })
 
-          await tx.serviceRecord.update({
-            where: { id: r.id },
-            data: { taxInclusive: false, discountValue: newDiscountValue },
-          });
-          await retotalServiceRecord(r.id, organizationId, tx);
-          serviceRecordsUpdated++;
-        }
+          revalidatePath('/work-orders')
+          revalidatePath('/quotes')
+          revalidatePath('/vehicles')
 
-        for (const q of quotes) {
-          const newDiscountValue =
-            q.discountType === "fixed" ? netDown(q.discountValue, q.taxRate) : q.discountValue;
-
-          if (moneyFromColumn(q.taxRate).isPositive()) {
-            for (const p of q.partItems) {
-              await tx.quotePart.update({
-                where: { id: p.id },
-                data: {
-                  unitPrice: netDown(p.unitPrice, q.taxRate),
-                  total: netDown(p.total, q.taxRate),
-                },
-              });
-            }
-            for (const l of q.laborItems) {
-              await tx.quoteLabor.update({
-                where: { id: l.id },
-                data: { rate: netDown(l.rate, q.taxRate), total: netDown(l.total, q.taxRate) },
-              });
-            }
-          }
-
-          await tx.quote.update({
-            where: { id: q.id },
-            data: { taxInclusive: false, discountValue: newDiscountValue },
-          });
-          await retotalQuote(q.id, organizationId, tx);
-          quotesUpdated++;
-        }
-      }, BULK_TRANSACTION_OPTIONS);
-
-      revalidatePath("/work-orders");
-      revalidatePath("/quotes");
-      revalidatePath("/vehicles");
-
-      return { serviceRecordsUpdated, quotesUpdated };
-    },
+          return { serviceRecordsUpdated, quotesUpdated }
+        },
+        BULK_TRANSACTION_OPTIONS
+      ),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
       ],
       audit: ({ result }) => ({
-        action: "settings.convertToExclusive",
-        entity: "Organization",
-        details: { key: "settings_convertToExclusive", params: { records: result.serviceRecordsUpdated, quotes: result.quotesUpdated } },
+        action: 'settings.convertToExclusive',
+        entity: 'Organization',
+        details: {
+          key: 'settings_convertToExclusive',
+          params: { records: result.serviceRecordsUpdated, quotes: result.quotesUpdated },
+        },
         metadata: result,
       }),
-    },
-  );
+    }
+  )
 }

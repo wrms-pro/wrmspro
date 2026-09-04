@@ -1,6 +1,7 @@
 import 'server-only'
 import type { Prisma } from '@/generated/prisma/client'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
 import {
@@ -69,7 +70,8 @@ export interface WhatsappConfig {
  * Everything the adapter needs is resolved here, so no caller has to know
  * which provider is in play or where its credentials are stored.
  */
-export async function getWhatsappConfig(organizationId: string,
+export async function getWhatsappConfig(
+  organizationId: string,
   client: Prisma.TransactionClient | typeof db = db
 ): Promise<WhatsappConfig | null> {
   const rows = await client.appSetting.findMany({
@@ -205,28 +207,30 @@ export async function getWhatsappWebhookContext(
  * "did this ever work", not "when was the last message".
  */
 export async function markWhatsappWebhookSeen(organizationId: string): Promise<void> {
-  const key = ORG_WHATSAPP_KEYS.WHATSAPP_WEBHOOK_SEEN_AT
-  const existing = await db.appSetting.findUnique({
-    where: { organizationId_key: { organizationId, key } },
-    select: { value: true },
-  })
-  if (existing?.value) return
+  return withTenant(organizationId, async (tx) => {
+    const key = ORG_WHATSAPP_KEYS.WHATSAPP_WEBHOOK_SEEN_AT
+    const existing = await tx.appSetting.findUnique({
+      where: { organizationId_key: { organizationId, key } },
+      select: { value: true },
+    })
+    if (existing?.value) return
 
-  const owner = await db.appSetting.findFirst({
-    where: { organizationId, key: ORG_WHATSAPP_KEYS.WHATSAPP_PROVIDER },
-    select: { userId: true },
-  })
-  if (!owner) return
+    const owner = await tx.appSetting.findFirst({
+      where: { organizationId, key: ORG_WHATSAPP_KEYS.WHATSAPP_PROVIDER },
+      select: { userId: true },
+    })
+    if (!owner) return
 
-  await db.appSetting.upsert({
-    where: { organizationId_key: { organizationId, key } },
-    update: { value: new Date().toISOString() },
-    create: {
-      organizationId,
-      key,
-      value: new Date().toISOString(),
-      userId: owner.userId,
-    },
+    await tx.appSetting.upsert({
+      where: { organizationId_key: { organizationId, key } },
+      update: { value: new Date().toISOString() },
+      create: {
+        organizationId,
+        key,
+        value: new Date().toISOString(),
+        userId: owner.userId,
+      },
+    })
   })
 }
 
@@ -236,23 +240,27 @@ export async function isWhatsappConfigured(organizationId: string): Promise<bool
 }
 
 async function defaultCountryCode(organizationId: string): Promise<string | null> {
-  const setting = await db.appSetting.findUnique({
-    where: {
-      organizationId_key: {
-        organizationId,
-        key: SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
+  return withTenant(organizationId, async (tx) => {
+    const setting = await tx.appSetting.findUnique({
+      where: {
+        organizationId_key: {
+          organizationId,
+          key: SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
+        },
       },
-    },
-    select: { value: true },
+      select: { value: true },
+    })
+    return setting?.value ?? null
   })
-  return setting?.value ?? null
 }
 
 /**
  * When the customer last wrote, which is what opens the free-text window.
  * Null means they never have.
  */
-export async function lastInboundAt(organizationId: string, phone: string,
+export async function lastInboundAt(
+  organizationId: string,
+  phone: string,
   client: Prisma.TransactionClient | typeof db = db
 ): Promise<Date | null> {
   const message = await client.whatsappMessage.findFirst({
@@ -386,24 +394,31 @@ export async function sendOrgWhatsapp(
   // are, so one person is one conversation rather than two.
   const customerId = options.customerId ?? (await customerForNumber(organizationId, to))
 
-  const record = await db.whatsappMessage.create({
-    data: {
-      direction: 'outbound',
-      provider: config.adapter.id,
-      fromNumber: config.context.from,
-      toNumber: to,
-      body: options.body,
-      mediaUrl: options.mediaUrl,
-      mediaType: options.mediaType,
-      mediaFilename: options.mediaFilename,
-      templateName: template?.name,
-      status: 'queued',
-      organizationId,
-      customerId,
-      relatedEntityType: options.relatedEntityType,
-      relatedEntityId: options.relatedEntityId,
-    },
-  })
+  // Three phases: queue the row, send, record the outcome. Not one
+  // transaction -- the send below is an HTTP call to the provider, and the
+  // failure-path update has to survive the throw that follows it. Inside one
+  // transaction that rethrow rolls back the row recording the failure, so the
+  // one case the queued row exists for is the one leaving no trace.
+  const record = await withTenant(organizationId, (tx) =>
+    tx.whatsappMessage.create({
+      data: {
+        direction: 'outbound',
+        provider: config.adapter.id,
+        fromNumber: config.context.from,
+        toNumber: to,
+        body: options.body,
+        mediaUrl: options.mediaUrl,
+        mediaType: options.mediaType,
+        mediaFilename: options.mediaFilename,
+        templateName: template?.name,
+        status: 'queued',
+        organizationId,
+        customerId,
+        relatedEntityType: options.relatedEntityType,
+        relatedEntityId: options.relatedEntityId,
+      },
+    })
+  )
 
   try {
     const result = await config.adapter.send(config.context, {
@@ -417,10 +432,12 @@ export async function sendOrgWhatsapp(
       template,
     })
 
-    await db.whatsappMessage.update({
-      where: { id: record.id },
-      data: { status: result.status, providerMessageId: result.providerMessageId },
-    })
+    await withTenant(organizationId, (tx) =>
+      tx.whatsappMessage.update({
+        where: { id: record.id },
+        data: { status: result.status, providerMessageId: result.providerMessageId },
+      })
+    )
 
     return {
       messageId: record.id,
@@ -429,10 +446,12 @@ export async function sendOrgWhatsapp(
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error'
-    await db.whatsappMessage.update({
-      where: { id: record.id },
-      data: { status: 'failed', errorMessage: message.slice(0, 500) },
-    })
+    await withTenant(organizationId, (tx) =>
+      tx.whatsappMessage.update({
+        where: { id: record.id },
+        data: { status: 'failed', errorMessage: message.slice(0, 500) },
+      })
+    )
     throw error
   }
 }
@@ -485,16 +504,18 @@ function digitsOnly(value: string) {
  * shape the same number can take is tried.
  */
 async function customerForNumber(organizationId: string, phone: string) {
-  const countryCode = await defaultCountryCode(organizationId)
-  const normalized = normalizePortalPhone(phone, countryCode) ?? phone
-  const customer = await db.customer.findFirst({
-    where: {
-      organizationId,
-      phone: { in: getPhoneLookupVariants(normalized, countryCode) },
-    },
-    select: { id: true },
+  return withTenant(organizationId, async (tx) => {
+    const countryCode = await defaultCountryCode(organizationId)
+    const normalized = normalizePortalPhone(phone, countryCode) ?? phone
+    const customer = await tx.customer.findFirst({
+      where: {
+        organizationId,
+        phone: { in: getPhoneLookupVariants(normalized, countryCode) },
+      },
+      select: { id: true },
+    })
+    return customer?.id
   })
-  return customer?.id
 }
 
 /**
@@ -509,21 +530,23 @@ export async function claimWhatsappMessagesForCustomer(
   customerId: string,
   phone: string | null | undefined
 ) {
-  if (!phone?.trim()) return { claimed: 0 }
+  return withTenant(organizationId, async (tx) => {
+    if (!phone?.trim()) return { claimed: 0 }
 
-  const countryCode = await defaultCountryCode(organizationId)
-  const normalized = normalizePortalPhone(phone, countryCode) ?? phone
-  const variants = getPhoneLookupVariants(normalized, countryCode)
+    const countryCode = await defaultCountryCode(organizationId)
+    const normalized = normalizePortalPhone(phone, countryCode) ?? phone
+    const variants = getPhoneLookupVariants(normalized, countryCode)
 
-  const { count } = await db.whatsappMessage.updateMany({
-    where: {
-      organizationId,
-      customerId: null,
-      OR: [{ fromNumber: { in: variants } }, { toNumber: { in: variants } }],
-    },
-    data: { customerId },
+    const { count } = await tx.whatsappMessage.updateMany({
+      where: {
+        organizationId,
+        customerId: null,
+        OR: [{ fromNumber: { in: variants } }, { toNumber: { in: variants } }],
+      },
+      data: { customerId },
+    })
+    return { claimed: count }
   })
-  return { claimed: count }
 }
 
 /** Stores one received message and links it to a customer when we can. */
@@ -532,36 +555,38 @@ export async function recordInboundWhatsapp(
   provider: string,
   event: WhatsappInbound
 ) {
-  const countryCode = await defaultCountryCode(organizationId)
-  const normalized = normalizePortalPhone(event.from, countryCode) ?? event.from
+  return withTenant(organizationId, async (tx) => {
+    const countryCode = await defaultCountryCode(organizationId)
+    const normalized = normalizePortalPhone(event.from, countryCode) ?? event.from
 
-  // A workshop rarely stores numbers the way WhatsApp reports them, so match
-  // on every shape the same number can take.
-  const variants = getPhoneLookupVariants(normalized, countryCode)
-  const customer = await db.customer.findFirst({
-    where: { organizationId, phone: { in: variants } },
-    select: { id: true, name: true },
+    // A workshop rarely stores numbers the way WhatsApp reports them, so match
+    // on every shape the same number can take.
+    const variants = getPhoneLookupVariants(normalized, countryCode)
+    const customer = await tx.customer.findFirst({
+      where: { organizationId, phone: { in: variants } },
+      select: { id: true, name: true },
+    })
+
+    const message = await tx.whatsappMessage.create({
+      data: {
+        direction: 'inbound',
+        provider,
+        fromNumber: normalized,
+        toNumber: event.to,
+        body: event.body,
+        mediaUrl: event.media?.reference,
+        mediaType: event.media?.type,
+        mediaFilename: event.media?.filename,
+        status: 'received',
+        providerMessageId: event.providerMessageId,
+        organizationId,
+        customerId: customer?.id,
+        ...(event.sentAt ? { createdAt: event.sentAt } : {}),
+      },
+    })
+
+    return { message, customer }
   })
-
-  const message = await db.whatsappMessage.create({
-    data: {
-      direction: 'inbound',
-      provider,
-      fromNumber: normalized,
-      toNumber: event.to,
-      body: event.body,
-      mediaUrl: event.media?.reference,
-      mediaType: event.media?.type,
-      mediaFilename: event.media?.filename,
-      status: 'received',
-      providerMessageId: event.providerMessageId,
-      organizationId,
-      customerId: customer?.id,
-      ...(event.sentAt ? { createdAt: event.sentAt } : {}),
-    },
-  })
-
-  return { message, customer }
 }
 
 /** Applies a delivery receipt to the message it belongs to. */
@@ -569,11 +594,13 @@ export async function applyWhatsappStatus(
   organizationId: string,
   event: WhatsappStatusEvent
 ): Promise<void> {
-  await db.whatsappMessage.updateMany({
-    where: { organizationId, providerMessageId: event.providerMessageId },
-    data: {
-      status: event.status,
-      errorMessage: event.errorMessage?.slice(0, 500),
-    },
+  return withTenant(organizationId, async (tx) => {
+    await tx.whatsappMessage.updateMany({
+      where: { organizationId, providerMessageId: event.providerMessageId },
+      data: {
+        status: event.status,
+        errorMessage: event.errorMessage?.slice(0, 500),
+      },
+    })
   })
 }

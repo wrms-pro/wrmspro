@@ -1,4 +1,6 @@
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
+import type { Prisma } from '@/generated/prisma/client'
 import { highestInvoiceNumber, nextNumberAfter } from '@/lib/document-numbers'
 
 /** Enough retries to step past a burst of concurrent drafts, not a spin. */
@@ -23,91 +25,109 @@ export async function createDraftRecord(
     workBayId?: string
   }
 ) {
-  const [settings, org, currentUser] = await Promise.all([
-    db.appSetting.findMany({
-      where: {
-        organizationId,
-        key: {
-          in: [
-            'workshop.invoicePrefix',
-            'workshop.invoiceStartNumber',
-            'workshop.defaultTechnician',
-            'workshop.defaultTechnicianId',
-            'workshop.defaultTaxRate',
-            'workshop.taxEnabled',
-            'workshop.taxInclusive',
-            'workboard.workDayStart',
-          ],
-        },
-      },
-    }),
-    db.organization.findUnique({
-      where: { id: organizationId },
-      select: { name: true },
-    }),
-    db.user.findUnique({
-      where: { id: userId },
-      select: { name: true },
-    }),
-  ])
-  const settingsMap: Record<string, string> = {}
-  for (const s of settings) settingsMap[s.key] = s.value
-
-  const shopName = org?.name || undefined
-  let techName = currentUser?.name || undefined
-
-  // Resolve technician: explicit param > default setting by ID > legacy default by name
-  let resolvedTechId = opts.technicianId
-  if (!resolvedTechId) {
-    const defaultId = settingsMap['workshop.defaultTechnicianId']
-    if (defaultId) {
-      const defaultTech = await db.technician.findFirst({
-        where: { id: defaultId, organizationId, isActive: true },
-        select: { id: true, name: true },
-      })
-      if (defaultTech) {
-        resolvedTechId = defaultTech.id
-        techName = defaultTech.name
-      }
-    }
-    // Legacy fallback: look up by name
-    if (!resolvedTechId && settingsMap['workshop.defaultTechnician']) {
-      const defaultTech = await db.technician.findFirst({
-        where: { organizationId, name: settingsMap['workshop.defaultTechnician'], isActive: true },
-        select: { id: true, name: true },
-      })
-      if (defaultTech) {
-        resolvedTechId = defaultTech.id
-        techName = defaultTech.name
-      }
-    }
-  }
-
-  // If a technician is resolved (explicit or default), use their name
-  if (resolvedTechId) {
-    const tech = await db.technician.findFirst({
-      where: { id: resolvedTechId, organizationId },
-      select: { name: true },
-    })
-    if (tech) techName = tech.name
-  }
-
-  const rawPrefix = settingsMap['workshop.invoicePrefix'] ?? '{year}-'
+  // Read once, outside the transaction: the invoice prefix below and the
+  // schedule defaults further down must agree on what today is.
   const now = new Date()
-  const prefix = rawPrefix
-    .replace('{year}', now.getFullYear().toString())
-    .replace('{month}', String(now.getMonth() + 1).padStart(2, '0'))
 
-  const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
-  const highest = await highestInvoiceNumber(organizationId)
-  const nextNum = nextNumberAfter(highest, startNumber)
+  // One transaction for the preparation. The creation below cannot join it:
+  // its retry catches a duplicate invoice number, and a unique violation
+  // aborts the transaction it happened in, so every attempt after the first
+  // would run on a connection Postgres has already refused.
+  const { settingsMap, shopName, techName, resolvedTechId, prefix, nextNum } = await withTenant(
+    organizationId,
+    async (tx) => {
+      const [settings, org, currentUser] = await Promise.all([
+        tx.appSetting.findMany({
+          where: {
+            organizationId,
+            key: {
+              in: [
+                'workshop.invoicePrefix',
+                'workshop.invoiceStartNumber',
+                'workshop.defaultTechnician',
+                'workshop.defaultTechnicianId',
+                'workshop.defaultTaxRate',
+                'workshop.taxEnabled',
+                'workshop.taxInclusive',
+                'workboard.workDayStart',
+              ],
+            },
+          },
+        }),
+        db.organization.findUnique({
+          where: { id: organizationId },
+          select: { name: true },
+        }),
+        db.user.findUnique({
+          where: { id: userId },
+          select: { name: true },
+        }),
+      ])
+      const settingsMap: Record<string, string> = {}
+      for (const s of settings) settingsMap[s.key] = s.value
 
-  if (startNumber && nextNum === startNumber) {
-    await db.appSetting.updateMany({
-      where: { organizationId, key: 'workshop.invoiceStartNumber' },
-      data: { value: '' },
-    })
-  }
+      const shopName = org?.name || undefined
+      let techName = currentUser?.name || undefined
+
+      // Resolve technician: explicit param > default setting by ID > legacy default by name
+      let resolvedTechId = opts.technicianId
+      if (!resolvedTechId) {
+        const defaultId = settingsMap['workshop.defaultTechnicianId']
+        if (defaultId) {
+          const defaultTech = await tx.technician.findFirst({
+            where: { id: defaultId, organizationId, isActive: true },
+            select: { id: true, name: true },
+          })
+          if (defaultTech) {
+            resolvedTechId = defaultTech.id
+            techName = defaultTech.name
+          }
+        }
+        // Legacy fallback: look up by name
+        if (!resolvedTechId && settingsMap['workshop.defaultTechnician']) {
+          const defaultTech = await tx.technician.findFirst({
+            where: {
+              organizationId,
+              name: settingsMap['workshop.defaultTechnician'],
+              isActive: true,
+            },
+            select: { id: true, name: true },
+          })
+          if (defaultTech) {
+            resolvedTechId = defaultTech.id
+            techName = defaultTech.name
+          }
+        }
+      }
+
+      // If a technician is resolved (explicit or default), use their name
+      if (resolvedTechId) {
+        const tech = await tx.technician.findFirst({
+          where: { id: resolvedTechId, organizationId },
+          select: { name: true },
+        })
+        if (tech) techName = tech.name
+      }
+
+      const rawPrefix = settingsMap['workshop.invoicePrefix'] ?? '{year}-'
+      const prefix = rawPrefix
+        .replace('{year}', now.getFullYear().toString())
+        .replace('{month}', String(now.getMonth() + 1).padStart(2, '0'))
+
+      const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
+      const highest = await highestInvoiceNumber(organizationId, tx)
+      const nextNum = nextNumberAfter(highest, startNumber)
+
+      if (startNumber && nextNum === startNumber) {
+        await tx.appSetting.updateMany({
+          where: { organizationId, key: 'workshop.invoiceStartNumber' },
+          data: { value: '' },
+        })
+      }
+
+      return { settingsMap, shopName, techName, resolvedTechId, prefix, nextNum }
+    }
+  )
 
   // Apply default tax rate from settings (if tax is enabled).
   // Tax-exempt customers always get a 0% rate regardless of org default.
@@ -139,15 +159,18 @@ export async function createDraftRecord(
   // the retry never fires and nothing stops the duplicate.
   for (let attempt = 0; ; attempt++) {
     try {
-      return await createWithNumber(`${prefix}${nextNum + attempt}`)
+      // A fresh transaction per attempt, for the reason above.
+      return await withTenant(organizationId, (tx) =>
+        createWithNumber(tx, `${prefix}${nextNum + attempt}`)
+      )
     } catch (err: unknown) {
       const conflict = err && typeof err === 'object' && (err as { code?: string }).code === 'P2002'
       if (!conflict || attempt >= MAX_NUMBER_ATTEMPTS) throw err
     }
   }
 
-  function createWithNumber(invoiceNumber: string) {
-    return db.serviceRecord.create({
+  function createWithNumber(tx: Prisma.TransactionClient, invoiceNumber: string) {
+    return tx.serviceRecord.create({
       data: {
         organizationId,
         title: opts.title,

@@ -231,11 +231,11 @@ export function QuoteView({
     fetch('/api/public/track-view', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'quote', token }),
+      body: JSON.stringify({ type: 'quote', token, organizationId: orgId }),
     }).catch(() => {
       /* fire-and-forget */
     })
-  }, [token])
+  }, [token, orgId])
 
   const quoteNum = quote.quoteNumber || `QT-${quote.id.slice(-8).toUpperCase()}`
   const df = dateFormat || DEFAULT_DATE_FORMAT
@@ -325,7 +325,15 @@ export function QuoteView({
       const res = await fetch('/api/public/forms/quote-response', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quoteId: quote.id, publicToken: token, action, message }),
+        body: JSON.stringify({
+          // The workshop this share link belongs to, so the token is checked
+          // inside it rather than across every workshop.
+          organizationId: orgId,
+          quoteId: quote.id,
+          publicToken: token,
+          action,
+          message,
+        }),
       })
       const data = await res.json()
       if (data.success) {

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { demoGuard } from '@/lib/demo'
 import { MESSAGE_CHANNELS } from '@/features/scheduled-messages/Schema/scheduledMessageSchema'
@@ -42,69 +43,70 @@ const CUSTOMER_CHANNELS = ['email', 'sms', 'telegram'] as const
  */
 export async function getMessageContext(tireSetId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      await requireTireHotel(organizationId)
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        await requireTireHotel(organizationId)
 
-      const set = await db.tireSet.findFirst({
-        where: { id: tireSetId, organizationId },
-        select: {
-          id: true,
-          reference: true,
-          season: true,
-          size: true,
-          location: { select: { code: true } },
-          customer: {
-            select: { id: true, name: true, email: true, phone: true, telegramChatId: true },
+        const set = await tx.tireSet.findFirst({
+          where: { id: tireSetId, organizationId },
+          select: {
+            id: true,
+            reference: true,
+            season: true,
+            size: true,
+            location: { select: { code: true } },
+            customer: {
+              select: { id: true, name: true, email: true, phone: true, telegramChatId: true },
+            },
+            vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
           },
-          vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
-        },
-      })
-      if (!set) throw new Error('Tire set not found')
+        })
+        if (!set) throw new Error('Tire set not found')
 
-      const [available, org] = await Promise.all([
-        getAvailableChannels(organizationId),
-        db.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
-      ])
+        const [available, org] = await Promise.all([
+          getAvailableChannels(organizationId),
+          db.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
+        ])
 
-      const customer = set.customer
-      // Every channel that can reach a customer is listed, including the ones
-      // this workshop has not set up. Hiding SMS from a shop that never
-      // configured a provider reads as the feature not existing; showing it
-      // greyed out with a pointer to settings reads as a switch to flip.
-      //
-      // in_app notifies the workshop, not the customer, so it stays out: this
-      // composer exists to reach the person who owns the tires.
-      const channels = CUSTOMER_CHANNELS.map((channel) => ({
-        channel,
-        configured: available.includes(channel),
-        reachable:
-          channel === 'email'
-            ? !!customer?.email
-            : channel === 'sms'
-              ? !!customer?.phone
-              : !!customer?.telegramChatId,
-      }))
+        const customer = set.customer
+        // Every channel that can reach a customer is listed, including the ones
+        // this workshop has not set up. Hiding SMS from a shop that never
+        // configured a provider reads as the feature not existing; showing it
+        // greyed out with a pointer to settings reads as a switch to flip.
+        //
+        // in_app notifies the workshop, not the customer, so it stays out: this
+        // composer exists to reach the person who owns the tires.
+        const channels = CUSTOMER_CHANNELS.map((channel) => ({
+          channel,
+          configured: available.includes(channel),
+          reachable:
+            channel === 'email'
+              ? !!customer?.email
+              : channel === 'sms'
+                ? !!customer?.phone
+                : !!customer?.telegramChatId,
+        }))
 
-      return {
-        tireSetId: set.id,
-        reference: set.reference,
-        season: set.season,
-        size: set.size,
-        shelf: set.location?.code ?? null,
-        shopName: org?.name ?? '',
-        customer: customer
-          ? {
-              id: customer.id,
-              name: customer.name,
-              email: customer.email,
-              phone: customer.phone,
-              hasTelegram: !!customer.telegramChatId,
-            }
-          : null,
-        vehicle: set.vehicle,
-        channels,
-      }
-    },
+        return {
+          tireSetId: set.id,
+          reference: set.reference,
+          season: set.season,
+          size: set.size,
+          shelf: set.location?.code ?? null,
+          shopName: org?.name ?? '',
+          customer: customer
+            ? {
+                id: customer.id,
+                name: customer.name,
+                email: customer.email,
+                phone: customer.phone,
+                hasTelegram: !!customer.telegramChatId,
+              }
+            : null,
+          vehicle: set.vehicle,
+          channels,
+        }
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -125,50 +127,60 @@ export async function messageCustomerAboutTireSet(input: unknown) {
       await requireTireHotel(organizationId)
       const data = messageSchema.parse(input)
 
-      const set = await db.tireSet.findFirst({
-        where: { id: data.tireSetId, organizationId },
-        select: {
-          id: true,
-          reference: true,
-          customerId: true,
-          vehicleId: true,
-          customer: { select: { email: true, phone: true, telegramChatId: true } },
-        },
-      })
-      if (!set) throw new Error('Tire set not found')
+      // Three phases. The comment on the failure path below states the reason:
+      // the row stays as the record of an attempt. One transaction around the
+      // whole action would defeat exactly that -- the catch marks the row
+      // failed and rethrows, and the rethrow rolls back the row it just marked.
+      // The send is also a network call, which no transaction should be held
+      // open across.
+      const { set, record } = await withTenant(organizationId, async (tx) => {
+        const set = await tx.tireSet.findFirst({
+          where: { id: data.tireSetId, organizationId },
+          select: {
+            id: true,
+            reference: true,
+            customerId: true,
+            vehicleId: true,
+            customer: { select: { email: true, phone: true, telegramChatId: true } },
+          },
+        })
+        if (!set) throw new Error('Tire set not found')
 
-      // The picker greys out channels the shop has not set up, so this only
-      // catches a request that skipped it. Better to refuse than to file a
-      // message that was never going to leave the building.
-      const configured = await getAvailableChannels(organizationId)
-      if (!configured.includes(data.channel)) {
-        throw new Error('That channel is not set up for this workshop')
-      }
+        // The picker greys out channels the shop has not set up, so this only
+        // catches a request that skipped it. Better to refuse than to file a
+        // message that was never going to leave the building.
+        const configured = await getAvailableChannels(organizationId)
+        if (!configured.includes(data.channel)) {
+          throw new Error('That channel is not set up for this workshop')
+        }
 
-      const override = data.recipient?.trim()
-      const onFile =
-        data.channel === 'email'
-          ? set.customer?.email
-          : data.channel === 'sms'
-            ? set.customer?.phone
-            : set.customer?.telegramChatId
-      if (!override && !onFile) {
-        throw new Error('This customer has no address on file for that channel')
-      }
+        const override = data.recipient?.trim()
+        const onFile =
+          data.channel === 'email'
+            ? set.customer?.email
+            : data.channel === 'sms'
+              ? set.customer?.phone
+              : set.customer?.telegramChatId
+        if (!override && !onFile) {
+          throw new Error('This customer has no address on file for that channel')
+        }
 
-      const record = await db.scheduledMessage.create({
-        data: {
-          channel: data.channel,
-          subject: data.subject?.trim() || null,
-          body: data.body.trim(),
-          recipient: override || null,
-          customerId: set.customerId,
-          vehicleId: set.vehicleId,
-          sendAt: new Date(),
-          frequency: 'once',
-          organizationId,
-          createdById: userId,
-        },
+        const record = await tx.scheduledMessage.create({
+          data: {
+            channel: data.channel,
+            subject: data.subject?.trim() || null,
+            body: data.body.trim(),
+            recipient: override || null,
+            customerId: set.customerId,
+            vehicleId: set.vehicleId,
+            sendAt: new Date(),
+            frequency: 'once',
+            organizationId,
+            createdById: userId,
+          },
+        })
+
+        return { set, record }
       })
 
       const now = new Date()
@@ -177,18 +189,23 @@ export async function messageCustomerAboutTireSet(input: unknown) {
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error'
         // The row stays as the record of an attempt: a failed send the
-        // workshop cannot see is worse than none at all.
-        await db.scheduledMessage.update({
-          where: { id: record.id },
-          data: { status: 'failed', lastRunAt: now, errorMessage: message },
-        })
+        // workshop cannot see is worse than none at all. Its own transaction,
+        // so the rethrow below cannot take it with it.
+        await withTenant(organizationId, (tx) =>
+          tx.scheduledMessage.update({
+            where: { id: record.id },
+            data: { status: 'failed', lastRunAt: now, errorMessage: message },
+          })
+        )
         throw error
       }
 
-      await db.scheduledMessage.update({
-        where: { id: record.id },
-        data: { status: 'sent', sentAt: now, lastRunAt: now, runCount: 1, errorMessage: null },
-      })
+      await withTenant(organizationId, (tx) =>
+        tx.scheduledMessage.update({
+          where: { id: record.id },
+          data: { status: 'sent', sentAt: now, lastRunAt: now, runCount: 1, errorMessage: null },
+        })
+      )
 
       revalidatePath(`/tire-hotel/${set.id}`)
       revalidatePath('/messages')
@@ -206,7 +223,10 @@ export async function messageCustomerAboutTireSet(input: unknown) {
         action: 'tire_set.message_customer',
         entity: 'ScheduledMessage',
         entityId: result.id,
-        details: { key: 'tire_set_message_customer', params: { ref: result.reference ?? result.tireSetId, channel: result.channel } },
+        details: {
+          key: 'tire_set_message_customer',
+          params: { ref: result.reference ?? result.tireSetId, channel: result.channel },
+        },
         metadata: { reason: result.reason, channel: result.channel },
       }),
     }

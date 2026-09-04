@@ -1,5 +1,6 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { notify } from '@/lib/notify'
 import { logger } from '@/lib/logger'
@@ -67,35 +68,25 @@ export async function revalidateOrganizationLicense(organizationId: string, lice
 
   if (!orgMember) return
 
-  const upserts = [
-    db.appSetting.upsert({
-      where: { organizationId_key: { organizationId, key: 'license.valid' } },
-      update: { value: String(valid) },
-      create: { userId: orgMember.userId, organizationId, key: 'license.valid', value: String(valid) },
-    }),
-    db.appSetting.upsert({
-      where: { organizationId_key: { organizationId, key: 'license.checkedAt' } },
-      update: { value: now },
-      create: { userId: orgMember.userId, organizationId, key: 'license.checkedAt', value: now },
-    }),
-    db.appSetting.upsert({
-      where: { organizationId_key: { organizationId, key: 'license.plan' } },
-      update: { value: plan },
-      create: { userId: orgMember.userId, organizationId, key: 'license.plan', value: plan },
-    }),
-  ]
-
-  if (expiresAt) {
-    upserts.push(
-      db.appSetting.upsert({
-        where: { organizationId_key: { organizationId, key: 'license.expiresAt' } },
-        update: { value: expiresAt },
-        create: { userId: orgMember.userId, organizationId, key: 'license.expiresAt', value: expiresAt },
+  // One tenant transaction, sequential writes. A transaction client has no
+  // $transaction to nest, and the four upserts differ only in key and value.
+  //
+  // Deliberately after the fetch above rather than around it: that is a call to
+  // wrms-pro.com with a ten-second timeout, and a Postgres connection held
+  // across it is one nobody else can use for as long as they take to answer.
+  await withTenant(organizationId, async (tx) => {
+    const put = (key: string, value: string) =>
+      tx.appSetting.upsert({
+        where: { organizationId_key: { organizationId, key } },
+        update: { value },
+        create: { userId: orgMember.userId, organizationId, key, value },
       })
-    )
-  }
 
-  await db.$transaction(upserts)
+    await put('license.valid', String(valid))
+    await put('license.checkedAt', now)
+    await put('license.plan', plan)
+    if (expiresAt) await put('license.expiresAt', expiresAt)
+  })
 
   // Send expiry warning if within threshold
   if (valid && expiresAt) {
@@ -109,26 +100,41 @@ export async function revalidateOrganizationLicense(organizationId: string, lice
 }
 
 export async function sendExpiryWarning(organizationId: string, daysLeft: number) {
-  // Check if we already warned today
-  const lastWarning = await db.appSetting.findUnique({
-    where: { organizationId_key: { organizationId, key: 'license.lastExpiryWarning' } },
-    select: { value: true },
-  })
   const today = new Date().toISOString().slice(0, 10)
-  if (lastWarning?.value === today) return
 
-  // Record that we warned today
+  // organization_members carries no policy -- membership is what establishes
+  // the current organisation -- so this one stays on the module client.
   const orgMember = await db.organizationMember.findFirst({
     where: { organizationId },
     select: { userId: true },
   })
   if (!orgMember) return
 
-  await db.appSetting.upsert({
-    where: { organizationId_key: { organizationId, key: 'license.lastExpiryWarning' } },
-    update: { value: today },
-    create: { userId: orgMember.userId, organizationId, key: 'license.lastExpiryWarning', value: today },
+  // Reading "did we already warn today" and recording that we have belong in
+  // one transaction. The job lease should stop two ticks overlapping, but a
+  // check and a write either side of it is the shape that sends a customer the
+  // same warning twice.
+  const alreadyWarned = await withTenant(organizationId, async (tx) => {
+    const lastWarning = await tx.appSetting.findUnique({
+      where: { organizationId_key: { organizationId, key: 'license.lastExpiryWarning' } },
+      select: { value: true },
+    })
+    if (lastWarning?.value === today) return true
+
+    await tx.appSetting.upsert({
+      where: { organizationId_key: { organizationId, key: 'license.lastExpiryWarning' } },
+      update: { value: today },
+      create: {
+        userId: orgMember.userId,
+        organizationId,
+        key: 'license.lastExpiryWarning',
+        value: today,
+      },
+    })
+    return false
   })
+
+  if (alreadyWarned) return
 
   // In-app notification
   await notify({
@@ -173,6 +179,13 @@ export function checkLicenses() {
   const job = new CronJob('0 0 * * *', async () => {
     await withJobLease('check-licenses', async () => {
       try {
+        // Deliberately platform-wide: this reads every organisation's licence
+        // key so it can revalidate each in turn, which is what a daily sweep
+        // is. It therefore has no tenant to declare, and once the row-level
+        // policies are enforced it will match nothing -- the cron process
+        // needs either its own connection exempt from them, or a rewrite that
+        // lists organisations first and declares each in turn. Flagged rather
+        // than decided: it is the same question for every sweep in lib/cron.
         const licenseSettings = await db.appSetting.findMany({
           where: { key: 'license.key' },
           select: { organizationId: true, value: true },

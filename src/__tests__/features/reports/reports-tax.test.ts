@@ -31,6 +31,11 @@ vi.mock('@/lib/db', () => ({
     servicePart: { findMany: vi.fn() },
     customer: { findMany: vi.fn() },
     vehicle: { findFirst: vi.fn() },
+    // The report queries declare the tenant themselves now, so each one
+    // opens a transaction. It hands back this same object, so the model
+    // spies below are the ones the queries reach.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -62,6 +67,9 @@ function setupAuth() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
 })
 
 // ---------------------------------------------------------------------------

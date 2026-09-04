@@ -31,6 +31,8 @@ vi.mock('@/lib/db', () => ({
     appSetting: { findMany: vi.fn(), updateMany: vi.fn() },
     technician: { findFirst: vi.fn() },
     serviceRecord: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn() },
+    // withTenant declares the organisation before the work.
+    $executeRaw: vi.fn(),
     $transaction: vi.fn(),
     // The invoice counter asks Postgres for the highest number issued;
     // an empty result means this organisation has issued none.
@@ -72,6 +74,11 @@ function setupCreateEnvironment() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // createDraftRecord prepares inside a transaction now, so every path here
+  // opens one. Tests that care what happens inside override this below.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
 })
 
 describe('createServiceRecord — counter sale (no vehicle)', () => {
@@ -114,7 +121,7 @@ describe('createServiceRecord — counter sale (no vehicle)', () => {
       .fn()
       .mockResolvedValue({ id: 'sr-new', invoiceNumber: '2026-1001', vehicleId: null })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({ serviceRecord: { create: txCreate } }))
+      fn(withRetotalStubs({ ...db, serviceRecord: { create: txCreate } }))
     )
 
     const result = await createServiceRecord({
@@ -151,7 +158,7 @@ describe('createServiceRecord — counter sale (no vehicle)', () => {
       .fn()
       .mockResolvedValue({ id: 'sr-new', invoiceNumber: '2026-1001', vehicleId: 'veh-a' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({ serviceRecord: { create: txCreate } }))
+      fn(withRetotalStubs({ ...db, serviceRecord: { create: txCreate } }))
     )
 
     const result = await createServiceRecord({
@@ -196,7 +203,7 @@ describe('updateServiceRecord — counter sale semantics', () => {
     } as any)
     const txUpdate = vi.fn().mockResolvedValue({ id: 'sr-a', status: 'pending', title: 'x' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({ serviceRecord: { update: txUpdate } }))
+      fn(withRetotalStubs({ ...db, serviceRecord: { update: txUpdate } }))
     )
 
     const result = await updateServiceRecord({ id: 'sr-a', vehicleId: null, title: 'x' })
@@ -247,7 +254,7 @@ describe('updateServiceRecord — counter sale semantics', () => {
     vi.mocked(db.vehicle.findFirst).mockResolvedValue({ id: 'veh-a' } as any)
     const txUpdate = vi.fn().mockResolvedValue({ id: 'sr-a', status: 'pending', title: 'x' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({ serviceRecord: { update: txUpdate } }))
+      fn(withRetotalStubs({ ...db, serviceRecord: { update: txUpdate } }))
     )
 
     const result = await updateServiceRecord({ id: 'sr-a', vehicleId: 'veh-a' })

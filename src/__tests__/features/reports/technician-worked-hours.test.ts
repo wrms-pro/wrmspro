@@ -21,6 +21,11 @@ vi.mock('@/lib/db', () => ({
   db: {
     serviceRecord: { findMany: vi.fn() },
     timeEntry: { findMany: vi.fn() },
+    // The report queries declare the tenant themselves now, so each one
+    // opens a transaction. It hands back this same object, so the model
+    // spies below are the ones the queries reach.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -46,6 +51,9 @@ function entry(technicianId: string, minutes: number, endReason = 'completed') {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(db.serviceRecord.findMany).mockResolvedValue([] as never)
   vi.mocked(db.timeEntry.findMany).mockResolvedValue([] as never)
 })

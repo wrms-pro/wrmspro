@@ -28,6 +28,8 @@ vi.mock('@/lib/db', () => ({
     appSetting: { findMany: vi.fn() },
     quote: { findFirst: vi.fn() },
     customer: { findFirst: vi.fn() },
+    // withTenant declares the organisation to Postgres before the work.
+    $executeRaw: vi.fn().mockResolvedValue(1),
     $transaction: vi.fn(),
     // The counter asks Postgres for the highest number issued; an empty
     // result means this organisation has issued none.
@@ -82,6 +84,7 @@ function setupQuoteCreation() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
 })
 
 // ---------------------------------------------------------------------------
@@ -96,6 +99,12 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-1', quoteNumber: 'QT-1001' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -130,6 +139,12 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-2', quoteNumber: 'QT-1006' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -164,6 +179,12 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-3' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -198,6 +219,12 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-4' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -232,6 +259,12 @@ describe('createQuote — quote number generation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-5' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -265,6 +298,12 @@ describe('createQuote — from inspection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-insp' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -306,6 +345,12 @@ describe('createQuote — from inspection', () => {
     const mockLaborCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: mockLaborCreateMany },
@@ -352,6 +397,12 @@ describe('createQuote — from inspection', () => {
     const mockLaborCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: mockLaborCreateMany },
@@ -386,6 +437,12 @@ describe('createQuote — org scoping', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-org' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -427,6 +484,12 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-default-rate' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -462,6 +525,12 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-explicit-rate' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -496,6 +565,12 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-incl' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -532,6 +607,12 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-exempt' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
@@ -569,6 +650,12 @@ describe('createQuote — tax injection', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'q-normal' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first so the stand-in carries everything the action touches
+        // -- withTenant now wraps the whole body, so the settings read, the
+        // tax-exempt lookup and the document counter all run through this
+        // object. The overrides below still win, which is what the
+        // assertions in each test are about.
+        ...db,
         quote: { create: mockCreate, ...retotalReads() },
         quotePart: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
         quoteLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },

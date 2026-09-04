@@ -34,6 +34,8 @@ vi.mock('@/lib/db', () => ({
     vehicle: { findFirst: vi.fn() },
     organization: { findUnique: vi.fn() },
     serviceRecord: { findFirst: vi.fn() },
+    // withTenant declares the organisation to Postgres before the work.
+    $executeRaw: vi.fn().mockResolvedValue(1),
     $transaction: vi.fn(),
     // The invoice counter asks Postgres for the highest number issued.
     $queryRaw: vi.fn(),
@@ -91,11 +93,30 @@ function setupConversion(partItems: any[]) {
 
   const servicePartCreateMany = vi.fn().mockResolvedValue({ count: partItems.length })
   const stockMovementCreateMany = vi.fn().mockResolvedValue({ count: 1 })
-  const queryRaw = vi.fn().mockResolvedValue([{ quantity: 7 }])
+  // Two different raw queries reach the transaction client now: the document
+  // counter (MAX over the trailing digits) and the stock decrement. They are
+  // told apart by their SQL so each gets the shape it expects, and so the
+  // assertions below stay about stock rather than counting both.
+  const queryRaw = vi.fn(async (strings: TemplateStringsArray, ..._values: unknown[]) =>
+    String(strings[0]).includes('MAX(') ? [{ max: null }] : [{ quantity: 7 }]
+  )
+  const stockQueries = () =>
+    queryRaw.mock.calls.filter((call) => !String(call[0][0]).includes('MAX('))
 
   vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
     fn({
+      // Spread first so the stand-in carries everything the action touches
+      // -- withTenant now wraps the whole body, so the settings read, the
+      // tax-exempt lookup and the document counter all run through this
+      // object. The overrides below still win, which is what the
+      // assertions in each test are about.
+      ...db,
+      // Each model spreads its shared counterpart before overriding, so the
+      // reads the action makes outside these assertions -- the quote lookup,
+      // the settings -- still answer. Replacing a model wholesale used to be
+      // enough, when only the write half of the action ran in the transaction.
       serviceRecord: {
+        ...db.serviceRecord,
         create: vi.fn().mockResolvedValue({
           id: 'sr-1',
           title: 'Brake job',
@@ -103,16 +124,16 @@ function setupConversion(partItems: any[]) {
           vehicleId: VEHICLE_ID,
         }),
       },
-      servicePart: { createMany: servicePartCreateMany },
-      serviceLabor: { createMany: vi.fn() },
-      serviceAttachment: { createMany: vi.fn() },
-      quote: { update: vi.fn() },
-      stockMovement: { createMany: stockMovementCreateMany },
+      servicePart: { ...db.servicePart, createMany: servicePartCreateMany },
+      serviceLabor: { ...db.serviceLabor, createMany: vi.fn() },
+      serviceAttachment: { ...db.serviceAttachment, createMany: vi.fn() },
+      quote: { ...db.quote, update: vi.fn() },
+      stockMovement: { ...db.stockMovement, createMany: stockMovementCreateMany },
       $queryRaw: queryRaw,
     })
   )
 
-  return { servicePartCreateMany, stockMovementCreateMany, queryRaw }
+  return { servicePartCreateMany, stockMovementCreateMany, queryRaw, stockQueries }
 }
 
 describe('convertQuoteToServiceRecord — inventory', () => {
@@ -122,7 +143,7 @@ describe('convertQuoteToServiceRecord — inventory', () => {
   })
 
   it('deducts stock for quote lines linked to inventory', async () => {
-    const { queryRaw } = setupConversion([
+    const { stockQueries } = setupConversion([
       {
         name: 'Brake pad',
         partNumber: 'BP-1',
@@ -136,8 +157,8 @@ describe('convertQuoteToServiceRecord — inventory', () => {
 
     await convertQuoteToServiceRecord(QUOTE_ID, VEHICLE_ID)
 
-    expect(queryRaw).toHaveBeenCalledTimes(1)
-    const [, decrement, partId, orgId] = queryRaw.mock.calls[0]
+    expect(stockQueries()).toHaveLength(1)
+    const [, decrement, partId, orgId] = stockQueries()[0]
     expect(decrement).toBe(2)
     expect(partId).toBe('inv-1')
     expect(orgId).toBe(ORG)
@@ -192,7 +213,7 @@ describe('convertQuoteToServiceRecord — inventory', () => {
   })
 
   it('leaves stock alone for free-text lines with no inventory link', async () => {
-    const { queryRaw, stockMovementCreateMany } = setupConversion([
+    const { stockQueries, stockMovementCreateMany } = setupConversion([
       {
         name: 'Shop supplies',
         quantity: 1,
@@ -205,12 +226,12 @@ describe('convertQuoteToServiceRecord — inventory', () => {
 
     await convertQuoteToServiceRecord(QUOTE_ID, VEHICLE_ID)
 
-    expect(queryRaw).not.toHaveBeenCalled()
+    expect(stockQueries()).toHaveLength(0)
     expect(stockMovementCreateMany).not.toHaveBeenCalled()
   })
 
   it('does not consume stock for lines excluded from the quote total', async () => {
-    const { queryRaw } = setupConversion([
+    const { stockQueries } = setupConversion([
       {
         name: 'Optional wiper',
         quantity: 3,
@@ -223,6 +244,6 @@ describe('convertQuoteToServiceRecord — inventory', () => {
 
     await convertQuoteToServiceRecord(QUOTE_ID, VEHICLE_ID)
 
-    expect(queryRaw).not.toHaveBeenCalled()
+    expect(stockQueries()).toHaveLength(0)
   })
 })

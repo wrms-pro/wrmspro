@@ -4,6 +4,11 @@ vi.mock('@/lib/db', () => ({
   db: {
     serviceRecord: { findMany: vi.fn() },
     timeEntry: { findMany: vi.fn() },
+    // The report queries declare the tenant themselves now, so each one
+    // opens a transaction. It hands back this same object, so the model
+    // spies below are the ones the queries reach.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -27,6 +32,9 @@ function entry(serviceRecordId: string, minutes: number, endReason = 'completed'
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(db.serviceRecord.findMany).mockResolvedValue([] as never)
   vi.mocked(db.timeEntry.findMany).mockResolvedValue([] as never)
 })
@@ -51,15 +59,15 @@ describe('queryJobAnalyticsReport', () => {
         laborItems: [{ hours: 2 }],
       },
     ] as never)
-    
+
     // Job 1 took 120 mins (2h), Job 2 took 60 mins (1h). Average should be 1.5h
     vi.mocked(db.timeEntry.findMany).mockResolvedValue([
       entry('job-1', 120),
-      entry('job-2', 60)
+      entry('job-2', 60),
     ] as never)
 
     const report = await queryJobAnalyticsReport(ORG, START, END)
-    const brakes = report.topServiceTypes.find(t => t.type === 'Brake Pad Replacement')
+    const brakes = report.topServiceTypes.find((t) => t.type === 'Brake Pad Replacement')
 
     expect(brakes).toBeDefined()
     expect(brakes!.avgHours, 'what was invoiced').toBe(2)
@@ -104,12 +112,10 @@ describe('queryJobAnalyticsReport', () => {
         laborItems: [{ hours: 1 }],
       },
     ] as never)
-    
+
     // Job 1 took 120 mins. Job 2 has no entries.
     // Total worked is 120 mins (2h). Across 2 jobs, the average should be 1h.
-    vi.mocked(db.timeEntry.findMany).mockResolvedValue([
-      entry('job-1', 120)
-    ] as never)
+    vi.mocked(db.timeEntry.findMany).mockResolvedValue([entry('job-1', 120)] as never)
 
     const report = await queryJobAnalyticsReport(ORG, START, END)
     const diagnostic = report.topServiceTypes[0]

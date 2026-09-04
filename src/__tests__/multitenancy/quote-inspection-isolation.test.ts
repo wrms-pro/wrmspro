@@ -206,8 +206,10 @@ describe('updateQuote — cross-org isolation', () => {
 
     await updateQuote({ id: `${ORG_B}-quote-id`, title: 'Injected' })
 
-    // $transaction must never be called if ownership check fails
-    expect(vi.mocked(db.$transaction)).not.toHaveBeenCalled()
+    // withTenant opens the transaction before the ownership check, so its
+    // absence no longer means the quote was refused. What means that is that
+    // nothing was written -- which is the property this test is really about.
+    expect(vi.mocked(db.quote.update)).not.toHaveBeenCalled()
   })
 
   it("successfully updates the caller's own quote", async () => {
@@ -216,7 +218,11 @@ describe('updateQuote — cross-org isolation', () => {
     const updatedQuote = { ...ORG_A_QUOTE, title: 'Updated Title' }
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
       fn({
+        // Spread first: withTenant wraps the whole action now, so the settings
+        // read and the tenant declaration run through this object too.
+        ...db,
         quote: {
+          ...db.quote,
           update: vi.fn().mockResolvedValue(updatedQuote),
           // retotalQuote re-reads the quote, scoped by organizationId.
           findFirst: vi.fn().mockResolvedValue({

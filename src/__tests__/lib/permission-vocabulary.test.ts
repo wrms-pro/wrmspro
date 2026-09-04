@@ -41,6 +41,26 @@ const UNCHECKED_ON_PURPOSE: Record<string, string> = {
   'CREATE:WORK_ORDERS': WORK_ORDER_NOTE(),
   'UPDATE:WORK_ORDERS': WORK_ORDER_NOTE(),
   'DELETE:WORK_ORDERS': WORK_ORDER_NOTE(),
+
+  'CREATE:INVOICES': INVOICE_NOTE(),
+  'READ:INVOICES': INVOICE_NOTE(),
+  'UPDATE:INVOICES': INVOICE_NOTE(),
+  'DELETE:INVOICES': INVOICE_NOTE(),
+  'APPROVE:INVOICES': INVOICE_NOTE(),
+  'VOID:INVOICES': INVOICE_NOTE(),
+}
+
+function INVOICE_NOTE(): string {
+  return (
+    'TEMPORARY, and tied to work in flight. The Invoice model exists but the ' +
+    'split out of ServiceRecord is not finished, so no action gates on ' +
+    'INVOICES yet -- invoicing is still reached through SERVICES. These six ' +
+    'checkboxes are therefore inert today. They are kept rather than removed ' +
+    'because they are the permissions the split is being built towards, ' +
+    'including the two verbs the original brief asked for and the app did not ' +
+    'have: approve and void. Delete these entries as the invoice actions land; ' +
+    'if the split is abandoned, delete the checkboxes instead.'
+  )
 }
 
 function WORK_ORDER_NOTE(): string {

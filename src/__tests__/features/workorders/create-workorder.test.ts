@@ -41,6 +41,8 @@ vi.mock('@/lib/db', () => ({
     organization: { findUnique: vi.fn() },
     serviceRecord: { findFirst: vi.fn(), create: vi.fn() },
     technician: { findFirst: vi.fn() },
+    // withTenant declares the organisation before the work.
+    $executeRaw: vi.fn(),
     $transaction: vi.fn(),
     // The invoice counter asks Postgres for the highest number issued;
     // an empty result means this organisation has issued none.
@@ -85,6 +87,12 @@ function setupCommonMocks() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // withTenant opens a transaction for every action now, including the
+  // preparation inside createDraftRecord. Tests that care what happens in
+  // one override this below; the rest only need it to run the callback.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
 })
 
 // ---------------------------------------------------------------------------
@@ -131,13 +139,23 @@ describe('createServiceRecord — invoice number', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-1' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({ vehicleId: VEHICLE_ID, title: 'Oil Change' })
@@ -162,13 +180,23 @@ describe('createServiceRecord — invoice number', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-2' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({ vehicleId: VEHICLE_ID, title: 'Brake Service' })
@@ -191,13 +219,23 @@ describe('createServiceRecord — invoice number', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-3' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({ vehicleId: VEHICLE_ID, title: 'Test' })
@@ -220,13 +258,23 @@ describe('createServiceRecord — invoice number', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-4' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({ vehicleId: VEHICLE_ID, title: 'Test' })
@@ -253,13 +301,23 @@ describe('createServiceRecord — parts and inventory', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-parts' })
     const mockPartCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: mockPartCreateMany },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: mockPartCreateMany },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({
@@ -295,23 +353,27 @@ describe('createServiceRecord — parts and inventory', () => {
       .mockResolvedValue({ id: 'inv-1', quantity: 10, organizationId: ORG })
     // Costs are now enriched with one findMany for all linked parts rather than
     // a findFirst per line; this test is about the stock deduction either way.
-    const mockInvFindMany = vi
-      .fn()
-      .mockResolvedValue([{ id: 'inv-1', unitCost: 0 }])
+    const mockInvFindMany = vi.fn().mockResolvedValue([{ id: 'inv-1', unitCost: 0 }])
     // Stock moves via an atomic `UPDATE ... RETURNING`; params arrive as
     // (strings, decrement, inventoryPartId, organizationId).
     const mockQueryRaw = vi.fn().mockResolvedValue([{ quantity: 9 }])
     const mockMovementCreateMany = vi.fn().mockResolvedValue({ count: 1 })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: mockInvFind, findMany: mockInvFindMany },
-        stockMovement: { createMany: mockMovementCreateMany },
-        $queryRaw: mockQueryRaw,
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: { findFirst: mockInvFind, findMany: mockInvFindMany },
+          stockMovement: { createMany: mockMovementCreateMany },
+          $queryRaw: mockQueryRaw,
+        })
+      )
     )
 
     await createServiceRecord({
@@ -359,15 +421,21 @@ describe('createServiceRecord — parts and inventory', () => {
     const mockQueryRaw = vi.fn().mockResolvedValue([{ quantity: -4 }])
     const mockMovementCreateMany = vi.fn().mockResolvedValue({ count: 1 })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: mockInvFind, findMany: mockInvFindMany },
-        stockMovement: { createMany: mockMovementCreateMany },
-        $queryRaw: mockQueryRaw,
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: { findFirst: mockInvFind, findMany: mockInvFindMany },
+          stockMovement: { createMany: mockMovementCreateMany },
+          $queryRaw: mockQueryRaw,
+        })
+      )
     )
 
     await createServiceRecord({
@@ -405,13 +473,23 @@ describe('createServiceRecord — vehicle mileage', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-mile' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({
@@ -433,13 +511,23 @@ describe('createServiceRecord — vehicle mileage', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-low' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({
@@ -469,13 +557,23 @@ describe('createServiceRecord — labor items', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-labor' })
     const mockLaborCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: mockLaborCreateMany },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: mockLaborCreateMany },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({
@@ -707,13 +805,23 @@ describe('createServiceRecord — tax injection', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-incl' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     await createServiceRecord({ vehicleId: VEHICLE_ID, title: 'Test' })
@@ -738,13 +846,23 @@ describe('createServiceRecord — tax injection', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-explicit' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     // Caller explicitly passes taxInclusive: false. Should be respected.
@@ -767,13 +885,23 @@ describe('createServiceRecord — tax injection', () => {
 
     const mockCreate = vi.fn().mockResolvedValue({ id: 'sr-exempt' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({
-        serviceRecord: { create: mockCreate },
-        servicePart: { createMany: vi.fn() },
-        serviceLabor: { createMany: vi.fn() },
-        serviceAttachment: { createMany: vi.fn() },
-        inventoryPart: { findFirst: vi.fn(), findMany: vi.fn().mockResolvedValue([]), update: vi.fn() },
-      }))
+      fn(
+        withRetotalStubs({
+          // Spread first: createDraftRecord now prepares inside a transaction
+          // too, so this stand-in answers the settings, technician and
+          // counter reads as well as the writes it was built for.
+          ...db,
+          serviceRecord: { create: mockCreate },
+          servicePart: { createMany: vi.fn() },
+          serviceLabor: { createMany: vi.fn() },
+          serviceAttachment: { createMany: vi.fn() },
+          inventoryPart: {
+            findFirst: vi.fn(),
+            findMany: vi.fn().mockResolvedValue([]),
+            update: vi.fn(),
+          },
+        })
+      )
     )
 
     // Caller passes a non-zero rate; the exempt flag must override it.

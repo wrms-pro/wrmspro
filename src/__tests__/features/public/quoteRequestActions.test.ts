@@ -10,6 +10,11 @@ vi.mock('@/lib/db', () => ({
       create: vi.fn(),
       delete: vi.fn(),
     },
+    // Both actions run inside a tenant transaction now: the share link names
+    // the workshop, so the token is checked within it rather than across all
+    // of them, which is what lets the row-level policies apply at all.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -45,6 +50,11 @@ const PENDING_REQUEST = {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // The transaction hands back the same mock, so `tx.inspection` and
+  // `db.inspection` stay one set of spies and the assertions are unchanged.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   mockCreateRequest.mockResolvedValue({} as any)
   mockDeleteRequest.mockResolvedValue({} as any)
 })
@@ -56,13 +66,19 @@ describe('createQuoteRequest', () => {
 
   it('throws ZodError when selectedItemIds is empty', async () => {
     await expect(
-      createQuoteRequest({ inspectionId: 'insp-1', publicToken: 'tok-1', selectedItemIds: [] })
+      createQuoteRequest({
+        organizationId: 'org-1',
+        inspectionId: 'insp-1',
+        publicToken: 'tok-1',
+        selectedItemIds: [],
+      })
     ).rejects.toThrow()
   })
 
   it('returns error when inspection is not found', async () => {
     mockFindInspection.mockResolvedValue(null)
     const result = await createQuoteRequest({
+      organizationId: 'org-1',
       inspectionId: 'bad-id',
       publicToken: 'bad-token',
       selectedItemIds: ['item-1'],
@@ -74,6 +90,7 @@ describe('createQuoteRequest', () => {
     mockFindInspection.mockResolvedValue(INSPECTION as any)
     mockFindRequest.mockResolvedValue(PENDING_REQUEST as any)
     const result = await createQuoteRequest({
+      organizationId: 'org-1',
       inspectionId: 'insp-1',
       publicToken: 'pub-tok-1',
       selectedItemIds: ['item-1'],
@@ -88,6 +105,7 @@ describe('createQuoteRequest', () => {
     mockFindInspection.mockResolvedValue(INSPECTION as any)
     mockFindRequest.mockResolvedValue(null)
     const result = await createQuoteRequest({
+      organizationId: 'org-1',
       inspectionId: 'insp-1',
       publicToken: 'pub-tok-1',
       selectedItemIds: ['item-1', 'item-2'],
@@ -106,6 +124,7 @@ describe('createQuoteRequest', () => {
     mockFindInspection.mockResolvedValue(INSPECTION as any)
     mockFindRequest.mockResolvedValue(null)
     await createQuoteRequest({
+      organizationId: 'org-1',
       inspectionId: 'insp-1',
       publicToken: 'pub-tok-1',
       selectedItemIds: ['item-1'],
@@ -120,6 +139,7 @@ describe('createQuoteRequest', () => {
     mockFindInspection.mockResolvedValue(INSPECTION as any)
     mockFindRequest.mockResolvedValue(null)
     await createQuoteRequest({
+      organizationId: 'org-1',
       inspectionId: 'insp-1',
       publicToken: 'pub-tok-1',
       selectedItemIds: ['item-1', 'item-2'],
@@ -137,6 +157,7 @@ describe('createQuoteRequest', () => {
     mockFindInspection.mockResolvedValue(INSPECTION as any)
     mockFindRequest.mockResolvedValue(null)
     await createQuoteRequest({
+      organizationId: 'org-1',
       inspectionId: 'insp-1',
       publicToken: 'pub-tok-1',
       selectedItemIds: ['item-1', 'item-2', 'item-3'],
@@ -150,6 +171,7 @@ describe('createQuoteRequest', () => {
     mockFindInspection.mockResolvedValue(INSPECTION as any)
     mockFindRequest.mockResolvedValue(null)
     await createQuoteRequest({
+      organizationId: 'org-1',
       inspectionId: 'insp-1',
       publicToken: 'pub-tok-1',
       selectedItemIds: ['item-1'],
@@ -163,6 +185,7 @@ describe('createQuoteRequest', () => {
     mockFindInspection.mockResolvedValue({ ...INSPECTION, vehicle: { customer: null } } as any)
     mockFindRequest.mockResolvedValue(null)
     await createQuoteRequest({
+      organizationId: 'org-1',
       inspectionId: 'insp-1',
       publicToken: 'pub-tok-1',
       selectedItemIds: ['item-1'],
@@ -176,28 +199,44 @@ describe('createQuoteRequest', () => {
 describe('cancelQuoteRequest', () => {
   it('returns error when inspection is not found', async () => {
     mockFindInspection.mockResolvedValue(null)
-    const result = await cancelQuoteRequest({ inspectionId: 'bad-id', publicToken: 'bad-token' })
+    const result = await cancelQuoteRequest({
+      organizationId: 'org-1',
+      inspectionId: 'bad-id',
+      publicToken: 'bad-token',
+    })
     expect(result).toEqual({ success: false, error: 'Inspection not found' })
   })
 
   it('returns error when no pending request exists', async () => {
     mockFindInspection.mockResolvedValue(INSPECTION as any)
     mockFindRequest.mockResolvedValue(null)
-    const result = await cancelQuoteRequest({ inspectionId: 'insp-1', publicToken: 'pub-tok-1' })
+    const result = await cancelQuoteRequest({
+      organizationId: 'org-1',
+      inspectionId: 'insp-1',
+      publicToken: 'pub-tok-1',
+    })
     expect(result).toEqual({ success: false, error: 'No pending quote request found' })
   })
 
   it('deletes the pending request and returns success', async () => {
     mockFindInspection.mockResolvedValue(INSPECTION as any)
     mockFindRequest.mockResolvedValue(PENDING_REQUEST as any)
-    const result = await cancelQuoteRequest({ inspectionId: 'insp-1', publicToken: 'pub-tok-1' })
+    const result = await cancelQuoteRequest({
+      organizationId: 'org-1',
+      inspectionId: 'insp-1',
+      publicToken: 'pub-tok-1',
+    })
     expect(result).toEqual({ success: true })
     expect(mockDeleteRequest).toHaveBeenCalledWith({ where: { id: 'req-1' } })
   })
 
   it('does not delete when inspection token does not match', async () => {
     mockFindInspection.mockResolvedValue(null)
-    await cancelQuoteRequest({ inspectionId: 'insp-1', publicToken: 'wrong-token' })
+    await cancelQuoteRequest({
+      organizationId: 'org-1',
+      inspectionId: 'insp-1',
+      publicToken: 'wrong-token',
+    })
     expect(mockDeleteRequest).not.toHaveBeenCalled()
   })
 })

@@ -37,6 +37,7 @@ vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
     appSetting: { findMany: vi.fn(async () => []) },
+    $executeRaw: vi.fn(),
     $transaction: vi.fn(),
   },
 }))
@@ -50,6 +51,10 @@ const SET = 'set-1'
 
 function transactionClient(update: ReturnType<typeof vi.fn>) {
   return {
+    // Spread first: withTenant wraps the whole action now, so the settings read
+    // and the tenant declaration run through this client too, not just the
+    // writes this helper was written for.
+    ...db,
     tireSet: {
       findFirst: vi.fn(async () => ({
         id: SET,
@@ -87,9 +92,7 @@ describe('checkOutTireSet', () => {
     expect(
       update,
       'an update by id alone lets a second check-out write a second movement'
-    ).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: SET, status: 'stored' } })
-    )
+    ).toHaveBeenCalledWith(expect.objectContaining({ where: { id: SET, status: 'stored' } }))
   })
 
   it('fails the whole transaction when the set was checked out first', async () => {

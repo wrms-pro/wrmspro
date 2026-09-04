@@ -6,6 +6,10 @@ vi.mock('@/lib/db', () => ({
       findFirst: vi.fn(),
       update: vi.fn(),
     },
+    // The action runs in a tenant transaction now: the share link names
+    // the workshop, so the token is checked inside it.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -32,6 +36,9 @@ const SENT_QUOTE = {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   mockUpdate.mockResolvedValue({} as any)
 })
 
@@ -42,13 +49,14 @@ describe('respondToQuote', () => {
 
   it('throws ZodError when action is not a valid enum value', async () => {
     await expect(
-      respondToQuote({ quoteId: 'q-1', publicToken: 'tok-1', action: 'rejected' })
+      respondToQuote({ organizationId: 'org-1', quoteId: 'q-1', publicToken: 'tok-1', action: 'rejected' })
     ).rejects.toThrow()
   })
 
   it('returns error when quote is not found', async () => {
     mockFindFirst.mockResolvedValue(null)
     const result = await respondToQuote({
+      organizationId: 'org-1',
       quoteId: 'bad-id',
       publicToken: 'bad-token',
       action: 'accepted',
@@ -59,6 +67,7 @@ describe('respondToQuote', () => {
   it('returns error when quote status is already accepted', async () => {
     mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status: 'accepted' } as any)
     const result = await respondToQuote({
+      organizationId: 'org-1',
       quoteId: 'quote-1',
       publicToken: 'tok-1',
       action: 'accepted',
@@ -69,6 +78,7 @@ describe('respondToQuote', () => {
   it('returns error when quote status is rejected', async () => {
     mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status: 'rejected' } as any)
     const result = await respondToQuote({
+      organizationId: 'org-1',
       quoteId: 'quote-1',
       publicToken: 'tok-1',
       action: 'accepted',
@@ -79,6 +89,7 @@ describe('respondToQuote', () => {
   it('returns error when quote status is expired', async () => {
     mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status: 'expired' } as any)
     const result = await respondToQuote({
+      organizationId: 'org-1',
       quoteId: 'quote-1',
       publicToken: 'tok-1',
       action: 'accepted',
@@ -89,6 +100,7 @@ describe('respondToQuote', () => {
   it('returns error when quote status is converted', async () => {
     mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status: 'converted' } as any)
     const result = await respondToQuote({
+      organizationId: 'org-1',
       quoteId: 'quote-1',
       publicToken: 'tok-1',
       action: 'accepted',
@@ -99,6 +111,7 @@ describe('respondToQuote', () => {
   it('accepts a sent quote and updates status', async () => {
     mockFindFirst.mockResolvedValue(SENT_QUOTE as any)
     const result = await respondToQuote({
+      organizationId: 'org-1',
       quoteId: 'quote-1',
       publicToken: 'tok-1',
       action: 'accepted',
@@ -113,6 +126,7 @@ describe('respondToQuote', () => {
   it('accepts a draft quote', async () => {
     mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, status: 'draft' } as any)
     const result = await respondToQuote({
+      organizationId: 'org-1',
       quoteId: 'quote-1',
       publicToken: 'tok-1',
       action: 'accepted',
@@ -123,6 +137,7 @@ describe('respondToQuote', () => {
   it('submits changes_requested and stores customer message', async () => {
     mockFindFirst.mockResolvedValue(SENT_QUOTE as any)
     const result = await respondToQuote({
+      organizationId: 'org-1',
       quoteId: 'quote-1',
       publicToken: 'tok-1',
       action: 'changes_requested',
@@ -137,7 +152,7 @@ describe('respondToQuote', () => {
 
   it('stores null customerMessage when no message is provided', async () => {
     mockFindFirst.mockResolvedValue(SENT_QUOTE as any)
-    await respondToQuote({ quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
+    await respondToQuote({ organizationId: 'org-1', quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ customerMessage: null }) })
     )
@@ -145,7 +160,7 @@ describe('respondToQuote', () => {
 
   it('sends a notification after accepting', async () => {
     mockFindFirst.mockResolvedValue(SENT_QUOTE as any)
-    await respondToQuote({ quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
+    await respondToQuote({ organizationId: 'org-1', quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
     expect(mockNotify).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: 'org-1',
@@ -158,7 +173,7 @@ describe('respondToQuote', () => {
 
   it('sends a notification after changes_requested', async () => {
     mockFindFirst.mockResolvedValue(SENT_QUOTE as any)
-    await respondToQuote({ quoteId: 'quote-1', publicToken: 'tok-1', action: 'changes_requested' })
+    await respondToQuote({ organizationId: 'org-1', quoteId: 'quote-1', publicToken: 'tok-1', action: 'changes_requested' })
     expect(mockNotify).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'quote_response', title: 'Quote Changes Requested' })
     )
@@ -166,13 +181,13 @@ describe('respondToQuote', () => {
 
   it('does not send a notification when quote has no organizationId', async () => {
     mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, organizationId: null } as any)
-    await respondToQuote({ quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
+    await respondToQuote({ organizationId: 'org-1', quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
     expect(mockNotify).not.toHaveBeenCalled()
   })
 
   it('uses customer name in notification message', async () => {
     mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, customer: { name: 'Alice' } } as any)
-    await respondToQuote({ quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
+    await respondToQuote({ organizationId: 'org-1', quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
     expect(mockNotify).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('Alice') })
     )
@@ -180,7 +195,7 @@ describe('respondToQuote', () => {
 
   it("falls back to 'A customer' in notification when customer name is missing", async () => {
     mockFindFirst.mockResolvedValue({ ...SENT_QUOTE, customer: null } as any)
-    await respondToQuote({ quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
+    await respondToQuote({ organizationId: 'org-1', quoteId: 'quote-1', publicToken: 'tok-1', action: 'accepted' })
     expect(mockNotify).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('A customer') })
     )

@@ -21,15 +21,23 @@ type Upsert = {
 
 const upsert = vi.fn((args: Upsert) => args)
 const findMany = vi.fn()
-vi.mock('@/lib/db', () => ({
-  db: {
+vi.mock('@/lib/db', () => {
+  // The transaction runs its callback against this same object, so the upserts
+  // land on the spy above. It used to resolve to [] without calling anything,
+  // which was right when the writes were an array batch and wrong the moment
+  // they moved inside withTenant: nothing ran, and the assertions read
+  // undefined rather than a value.
+  const client: Record<string, unknown> = {
     appSetting: {
       upsert: (a: Upsert) => upsert(a),
       findMany: (a: unknown) => findMany(a),
+      deleteMany: vi.fn(),
     },
-    $transaction: vi.fn().mockResolvedValue([]),
-  },
-}))
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(async (fn: (c: unknown) => unknown) => fn(client)),
+  }
+  return { db: client }
+})
 
 vi.mock('@/lib/with-auth', () => ({
   withAuth: async (fn: (ctx: { organizationId: string; userId: string }) => Promise<unknown>) => {
@@ -48,7 +56,9 @@ const { validateLicense } = await import('@/features/settings/Actions/validateLi
 
 /** What the action decided to store for a key, as a string. */
 function stored(key: string): string | undefined {
-  const call = upsert.mock.calls.map((c) => c[0]).find((a) => a.where.organizationId_key.key === key)
+  const call = upsert.mock.calls
+    .map((c) => c[0])
+    .find((a) => a.where.organizationId_key.key === key)
   return call?.update.value
 }
 

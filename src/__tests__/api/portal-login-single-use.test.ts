@@ -18,11 +18,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@/lib/db', () => ({
   db: {
     organization: { findFirst: vi.fn(), findUnique: vi.fn() },
-    customerMagicLink: { findUnique: vi.fn(), updateMany: vi.fn() },
+    // findFirst, not findUnique: the lookup is scoped by organisation now, and
+    // a token-plus-org filter is not a unique key.
+    customerMagicLink: { findFirst: vi.fn(), updateMany: vi.fn() },
     customerSmsCode: { findFirst: vi.fn(), updateMany: vi.fn() },
     customer: { findFirst: vi.fn() },
     customerSession: { create: vi.fn() },
     appSetting: { findMany: vi.fn(), findUnique: vi.fn() },
+    // The portal login runs inside a tenant transaction: the URL names the
+    // workshop, so the token is checked inside it.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 vi.mock('@/lib/portal-slug', () => ({
@@ -40,6 +46,9 @@ const FUTURE = new Date(Date.now() + 60_000)
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(db.organization.findFirst).mockResolvedValue({ id: ORG } as never)
   vi.mocked(db.organization.findUnique).mockResolvedValue({ id: ORG } as never)
   vi.mocked(db.customer.findFirst).mockResolvedValue({ id: 'cust-1', email: 'a@b.test' } as never)
@@ -49,7 +58,7 @@ beforeEach(() => {
 
 describe('magic link', () => {
   beforeEach(() => {
-    vi.mocked(db.customerMagicLink.findUnique).mockResolvedValue({
+    vi.mocked(db.customerMagicLink.findFirst).mockResolvedValue({
       id: 'link-1',
       organizationId: ORG,
       email: 'a@b.test',
@@ -62,9 +71,12 @@ describe('magic link', () => {
     vi.mocked(db.customerMagicLink.updateMany).mockResolvedValue({ count: 1 } as never)
     const { GET } = await import('@/app/(public)/portal/[orgId]/auth/verify/route')
 
-    await GET(new Request('https://x.test/portal/org-1/auth/verify?token=t') as never, {
-      params: Promise.resolve({ orgId: ORG }),
-    } as never)
+    await GET(
+      new Request('https://x.test/portal/org-1/auth/verify?token=t') as never,
+      {
+        params: Promise.resolve({ orgId: ORG }),
+      } as never
+    )
 
     expect(
       vi.mocked(db.customerMagicLink.updateMany),
@@ -80,9 +92,12 @@ describe('magic link', () => {
     vi.mocked(db.customerMagicLink.updateMany).mockResolvedValue({ count: 0 } as never)
     const { GET } = await import('@/app/(public)/portal/[orgId]/auth/verify/route')
 
-    await GET(new Request('https://x.test/portal/org-1/auth/verify?token=t') as never, {
-      params: Promise.resolve({ orgId: ORG }),
-    } as never)
+    await GET(
+      new Request('https://x.test/portal/org-1/auth/verify?token=t') as never,
+      {
+        params: Promise.resolve({ orgId: ORG }),
+      } as never
+    )
 
     expect(
       vi.mocked(db.customerSession.create),
@@ -126,9 +141,12 @@ describe('sms code', () => {
     vi.mocked(db.customerSmsCode.updateMany).mockResolvedValue({ count: 0 } as never)
     const { POST } = await import('@/app/api/public/portal/[orgId]/auth/sms-verify/route')
 
-    const response = await POST(request() as never, {
-      params: Promise.resolve({ orgId: ORG }),
-    } as never)
+    const response = await POST(
+      request() as never,
+      {
+        params: Promise.resolve({ orgId: ORG }),
+      } as never
+    )
 
     expect(response.status).toBe(400)
     expect(vi.mocked(db.customerSession.create)).not.toHaveBeenCalled()

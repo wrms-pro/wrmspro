@@ -50,6 +50,8 @@ vi.mock('@/lib/db', () => ({
       findUnique: vi.fn(),
       findFirst: vi.fn(),
     },
+    // withTenant declares the organisation before the work.
+    $executeRaw: vi.fn(),
     $transaction: vi.fn(),
   },
 }))
@@ -139,6 +141,9 @@ const VALID_INVITATION = {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(cookies).mockResolvedValue({ set: vi.fn(), get: vi.fn() } as any)
 })
 

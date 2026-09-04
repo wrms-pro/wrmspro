@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '../Schema/settingsSchema'
 import { parseHintIds } from '../Lib/featureHints'
 
@@ -16,52 +16,54 @@ import { parseHintIds } from '../Lib/featureHints'
  * the same time cannot erase each other's.
  */
 export async function dismissFeatureHint(id: string) {
-  return withAuth(async ({ organizationId, userId }) => {
-    const trimmed = id.trim().slice(0, 100)
-    if (!trimmed) return { seen: [] as string[] }
+  return withAuth(async ({ organizationId, userId }) =>
+    withTenant(organizationId, async (tx) => {
+      const trimmed = id.trim().slice(0, 100)
+      if (!trimmed) return { seen: [] as string[] }
 
-    const rows = await db.appSetting.findMany({
-      where: {
-        organizationId,
-        key: { in: [SETTING_KEYS.FEATURE_HINTS_SEEN, SETTING_KEYS.FEATURE_HINTS_PENDING] },
-      },
-      select: { key: true, value: true },
-    })
-    const stored = new Map(rows.map((row) => [row.key, row.value]))
-
-    // Taken off the pending list as well as added to the seen one. Leaving it
-    // pending would cost nothing today, but a later hint bumped to .v2 would
-    // find a stale .v1 sitting in front of it in the queue forever.
-    const pending = parseHintIds(stored.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
-    if (pending.includes(trimmed)) {
-      await db.appSetting.update({
+      const rows = await tx.appSetting.findMany({
         where: {
-          organizationId_key: { organizationId, key: SETTING_KEYS.FEATURE_HINTS_PENDING },
+          organizationId,
+          key: { in: [SETTING_KEYS.FEATURE_HINTS_SEEN, SETTING_KEYS.FEATURE_HINTS_PENDING] },
         },
-        data: { value: JSON.stringify(pending.filter((id) => id !== trimmed)) },
+        select: { key: true, value: true },
       })
-    }
+      const stored = new Map(rows.map((row) => [row.key, row.value]))
 
-    const seen = parseHintIds(stored.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
-    if (seen.includes(trimmed)) return { seen }
+      // Taken off the pending list as well as added to the seen one. Leaving it
+      // pending would cost nothing today, but a later hint bumped to .v2 would
+      // find a stale .v1 sitting in front of it in the queue forever.
+      const pending = parseHintIds(stored.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
+      if (pending.includes(trimmed)) {
+        await tx.appSetting.update({
+          where: {
+            organizationId_key: { organizationId, key: SETTING_KEYS.FEATURE_HINTS_PENDING },
+          },
+          data: { value: JSON.stringify(pending.filter((id) => id !== trimmed)) },
+        })
+      }
 
-    // Capped so a long-lived workshop cannot grow this without bound. The
-    // oldest hints are the ones nobody will ever be shown again anyway.
-    const next = [...seen, trimmed].slice(-200)
+      const seen = parseHintIds(stored.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
+      if (seen.includes(trimmed)) return { seen }
 
-    await db.appSetting.upsert({
-      where: {
-        organizationId_key: { organizationId, key: SETTING_KEYS.FEATURE_HINTS_SEEN },
-      },
-      create: {
-        userId,
-        organizationId,
-        key: SETTING_KEYS.FEATURE_HINTS_SEEN,
-        value: JSON.stringify(next),
-      },
-      update: { value: JSON.stringify(next) },
+      // Capped so a long-lived workshop cannot grow this without bound. The
+      // oldest hints are the ones nobody will ever be shown again anyway.
+      const next = [...seen, trimmed].slice(-200)
+
+      await tx.appSetting.upsert({
+        where: {
+          organizationId_key: { organizationId, key: SETTING_KEYS.FEATURE_HINTS_SEEN },
+        },
+        create: {
+          userId,
+          organizationId,
+          key: SETTING_KEYS.FEATURE_HINTS_SEEN,
+          value: JSON.stringify(next),
+        },
+        update: { value: JSON.stringify(next) },
+      })
+
+      return { seen: next }
     })
-
-    return { seen: next }
-  })
+  )
 }

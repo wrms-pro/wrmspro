@@ -1,7 +1,7 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { serviceAttachmentSchema } from '../Schema/serviceSchema'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -21,50 +21,52 @@ const CATEGORY_LIMIT_MAP: Record<string, keyof PlanFeatures | undefined> = {
 
 export async function addServiceAttachment(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
-      const data = addAttachmentSchema.parse(input)
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const data = addAttachmentSchema.parse(input)
 
-      const record = await db.serviceRecord.findFirst({
-        where: {
-          id: data.serviceRecordId,
-          organizationId,
-        },
-        select: { id: true, vehicleId: true },
-      })
-      if (!record) throw new Error('Service record not found')
-
-      const limitKey = CATEGORY_LIMIT_MAP[data.attachment.category]
-      if (limitKey) {
-        const features = await getFeatures(organizationId)
-        const maxAllowed = features[limitKey] as number
-        const currentCount = await db.serviceAttachment.count({
+        const record = await tx.serviceRecord.findFirst({
           where: {
+            id: data.serviceRecordId,
+            organizationId,
+          },
+          select: { id: true, vehicleId: true },
+        })
+        if (!record) throw new Error('Service record not found')
+
+        const limitKey = CATEGORY_LIMIT_MAP[data.attachment.category]
+        if (limitKey) {
+          const features = await getFeatures(organizationId)
+          const maxAllowed = features[limitKey] as number
+          const currentCount = await tx.serviceAttachment.count({
+            where: {
+              serviceRecordId: record.id,
+              category: data.attachment.category,
+            },
+          })
+          if (currentCount >= maxAllowed) {
+            const label =
+              data.attachment.category === 'diagnostic'
+                ? 'Diagnostic report'
+                : data.attachment.category.charAt(0).toUpperCase() +
+                  data.attachment.category.slice(1)
+            throw new Error(
+              `${label} limit reached (${currentCount}/${maxAllowed}). Upgrade your plan for more.`
+            )
+          }
+        }
+
+        const attachment = await tx.serviceAttachment.create({
+          data: {
+            ...data.attachment,
             serviceRecordId: record.id,
-            category: data.attachment.category,
           },
         })
-        if (currentCount >= maxAllowed) {
-          const label =
-            data.attachment.category === 'diagnostic'
-              ? 'Diagnostic report'
-              : data.attachment.category.charAt(0).toUpperCase() + data.attachment.category.slice(1)
-          throw new Error(
-            `${label} limit reached (${currentCount}/${maxAllowed}). Upgrade your plan for more.`
-          )
-        }
-      }
 
-      const attachment = await db.serviceAttachment.create({
-        data: {
-          ...data.attachment,
-          serviceRecordId: record.id,
-        },
-      })
+        revalidatePath(`/vehicles/${record.vehicleId}/service/${record.id}`)
 
-      revalidatePath(`/vehicles/${record.vehicleId}/service/${record.id}`)
-
-      return attachment
-    },
+        return attachment
+      }),
     {
       requiredPermissions: [
         {

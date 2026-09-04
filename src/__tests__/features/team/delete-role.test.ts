@@ -24,6 +24,9 @@ vi.mock('@/lib/db', () => ({
     user: { findUnique: vi.fn() },
     role: { findFirst: vi.fn(), delete: vi.fn() },
     organizationMember: { count: vi.fn() },
+    // Every action here runs inside a tenant transaction now.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -35,6 +38,9 @@ const ORG = 'org-1'
 
 beforeEach(() => {
   vi.resetAllMocks()
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(getCachedSession).mockResolvedValue({
     user: { id: 'user-1', email: 'owner@example.com' },
   } as any)

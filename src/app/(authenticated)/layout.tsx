@@ -25,6 +25,7 @@ import { isSupportEnabled } from '@/lib/support'
 import { ServiceTypeProvider } from '@/components/service-type-context'
 import { LicenseExpiryProvider } from '@/components/license-expiry-context'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { isDemoMode } from '@/lib/demo'
 import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
 
@@ -64,13 +65,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   // Read here so the first paint already knows, and a hint that was dismissed
   // months ago never flashes up before the client can suppress it.
-  const hintRows = await db.appSetting.findMany({
-    where: {
-      organizationId: data.organizationId,
-      key: { in: [SETTING_KEYS.FEATURE_HINTS_SEEN, SETTING_KEYS.FEATURE_HINTS_PENDING] },
-    },
-    select: { key: true, value: true },
-  })
+  const hintRows = await withTenant(data.organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: {
+        organizationId: data.organizationId,
+        key: { in: [SETTING_KEYS.FEATURE_HINTS_SEEN, SETTING_KEYS.FEATURE_HINTS_PENDING] },
+      },
+      select: { key: true, value: true },
+    })
+  )
   const hintValues = new Map(hintRows.map((row) => [row.key, row.value]))
   const seenHints = parseHintIds(hintValues.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
   const pendingHints = parseHintIds(hintValues.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
@@ -99,13 +102,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   let daysUntilExpiry: number | null = null
   let licenseExpiryDismissed = false
   if (isOwnerOrAdmin && features.brandingRemoved) {
-    const expirySettings = await db.appSetting.findMany({
-      where: {
-        organizationId: data.organizationId,
-        key: { in: ['license.expiresAt', 'license.valid', 'license.expiryDismissed'] },
-      },
-      select: { key: true, value: true },
-    })
+    const expirySettings = await withTenant(data.organizationId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: data.organizationId,
+          key: { in: ['license.expiresAt', 'license.valid', 'license.expiryDismissed'] },
+        },
+        select: { key: true, value: true },
+      })
+    )
     const expiryMap = new Map(expirySettings.map((s) => [s.key, s.value]))
     const expiresAt = expiryMap.get('license.expiresAt')
     const isValid = expiryMap.get('license.valid')

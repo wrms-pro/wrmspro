@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { db } from './db'
+import { withTenant } from './tenant-db'
 
 export type Plan = 'free' | 'pro' | 'enterprise' | 'white-label'
 
@@ -169,20 +170,24 @@ export function planForSubscription(
 
 export const getFeatures = cache(async (organizationId: string): Promise<PlanFeatures> => {
   if (isCloudMode()) {
-    const subscription = await db.subscription.findUnique({
-      where: { organizationId },
-      include: { plan: true },
-    })
+    const subscription = await withTenant(organizationId, (tx) =>
+      tx.subscription.findUnique({
+        where: { organizationId },
+        include: { plan: true },
+      })
+    )
     return PLAN_FEATURES[planForSubscription(subscription)]
   }
 
   // Self-hosted mode — all features unlocked, license only controls branding
-  const settings = await db.appSetting.findMany({
-    where: {
-      organizationId,
-      key: { in: ['license.valid', 'license.expiresAt'] },
-    },
-  })
+  const settings = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: {
+        organizationId,
+        key: { in: ['license.valid', 'license.expiresAt'] },
+      },
+    })
+  )
 
   const map = new Map(settings.map((s) => [s.key, s.value]))
   const isValid = map.get('license.valid') === 'true'
@@ -213,6 +218,14 @@ export async function getMaxOrganizations(userId: string): Promise<number> {
   // inside the loop -- a database round trip per organisation, run in series,
   // on a path that gates creating one. Fine at one organisation and linear
   // after that.
+  //
+  // Deliberately NOT in a tenant transaction, and it cannot be: it asks about
+  // several organisations at once, and `app.current_organization` holds one.
+  // Under row-level security this returns nothing -- no error, just an empty
+  // result -- and every owner would be told they may create one workshop on
+  // the free plan regardless of what they pay. `check:tenancy` counts it as
+  // `several-organizations` so it stays visible, and ADR-014 class 4 records
+  // what has to happen before RLS is switched on.
   const subscriptions = await db.subscription.findMany({
     where: { organizationId: { in: ownedOrgs.map((m) => m.organizationId) } },
     include: { plan: true },

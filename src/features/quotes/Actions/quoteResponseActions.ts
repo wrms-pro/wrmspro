@@ -1,6 +1,5 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -81,33 +80,34 @@ export async function respondToQuote(input: unknown) {
  */
 export async function getQuoteResponses() {
   return withAuth(
-    async ({ organizationId }) => {
-      const quotes = await db.quote.findMany({
-        where: {
-          organizationId,
-          status: { in: ['accepted', 'changes_requested'] },
-        },
-        select: {
-          id: true,
-          title: true,
-          quoteNumber: true,
-          status: true,
-          customerMessage: true,
-          totalAmount: true,
-          updatedAt: true,
-          vehicleId: true,
-          customer: {
-            select: { name: true },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const quotes = await tx.quote.findMany({
+          where: {
+            organizationId,
+            status: { in: ['accepted', 'changes_requested'] },
           },
-          vehicle: {
-            select: { id: true, make: true, model: true, year: true },
+          select: {
+            id: true,
+            title: true,
+            quoteNumber: true,
+            status: true,
+            customerMessage: true,
+            totalAmount: true,
+            updatedAt: true,
+            vehicleId: true,
+            customer: {
+              select: { name: true },
+            },
+            vehicle: {
+              select: { id: true, make: true, model: true, year: true },
+            },
           },
-        },
-        orderBy: { updatedAt: 'desc' },
-        take: 20,
-      })
-      return quotes
-    },
+          orderBy: { updatedAt: 'desc' },
+          take: 20,
+        })
+        return quotes
+      }),
     { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.QUOTES }] }
   )
 }
@@ -117,19 +117,20 @@ export async function getQuoteResponses() {
  */
 export async function acknowledgeQuoteResponse(quoteId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const quote = await db.quote.findFirst({
-        where: { id: quoteId, organizationId },
-      })
-      if (!quote) throw new Error('Quote not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const quote = await tx.quote.findFirst({
+          where: { id: quoteId, organizationId },
+        })
+        if (!quote) throw new Error('Quote not found')
 
-      await db.quote.update({
-        where: { id: quoteId },
-        data: { status: 'draft', customerMessage: null },
-      })
+        await tx.quote.update({
+          where: { id: quoteId },
+          data: { status: 'draft', customerMessage: null },
+        })
 
-      return { success: true }
-    },
+        return { success: true }
+      }),
     {
       requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.QUOTES }],
     }

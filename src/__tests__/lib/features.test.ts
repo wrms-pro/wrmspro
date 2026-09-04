@@ -4,6 +4,9 @@ vi.mock("@/lib/db", () => ({
   db: {
     subscription: { findUnique: vi.fn() },
     appSetting: { findMany: vi.fn() },
+    // getFeatures reads inside a tenant transaction now.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }));
 
@@ -16,6 +19,11 @@ const mockFindMany = vi.mocked(db.appSetting.findMany);
 beforeEach(() => {
   vi.resetAllMocks();
   vi.unstubAllEnvs();
+
+  // After resetAllMocks, not before: reset clears implementations.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never);
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never);
 });
 
 describe("getFeatures — cloud mode", () => {

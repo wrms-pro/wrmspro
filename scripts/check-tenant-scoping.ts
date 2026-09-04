@@ -225,6 +225,7 @@ function callArguments(source: string, openParen: number): string {
  */
 type Scope =
   | 'organizationId'
+  | 'several-organizations'
   | 'enclosing-org-check'
   | 'capability-token'
   | 'user-owned'
@@ -278,6 +279,17 @@ function classifyScope(source: string, callStart: number, args: string): Scope {
   // means -- a userId filter, a capability token -- but filed under the one
   // category nobody re-examines, which is exactly what this gate exists to
   // prevent: it reports *which* kind of safety is being relied on.
+  // A filter naming *several* organisations is correctly scoped as an
+  // application filter and cannot survive row-level security: the policy
+  // compares against one `app.current_organization`, so a set of ids matches
+  // at most the one that happens to be declared, and nothing at all when none
+  // is. It fails closed and silently — fewer rows, no error — so it is
+  // counted apart from the single-tenant case rather than filed with it.
+  // Reported, not failed: it is legitimate today. ADR-014 class 4.
+  if (/organizationId\s*:\s*\{\s*in\s*:/.test(clause(args, 'where'))) {
+    return 'several-organizations'
+  }
+
   if (clause(args, 'where').includes('organizationId')) return 'organizationId'
 
   // A create places the row in a tenant explicitly. There is no `where` to

@@ -24,7 +24,7 @@ of view everything succeeded.
 That is the correct behaviour for the policy (fail closed, per ADR-001) and the worst possible
 symptom for an operator.
 
-## The three shapes
+## The four shapes
 
 ### 1. Capability tokens — resolved
 
@@ -149,6 +149,51 @@ because the obvious word-boundary regex is one backslash away from compiling to
 `/wheres*:/`, which matches nothing and silently reclassifies every query in the codebase. That
 happened on the first attempt at this fix.
 
+### 4. One user, several organisations — open, and small
+
+Found later than the other three, and by a different route: not by the gate, but by converting the
+file. `getMaxOrganizations` in `src/lib/features.ts` asks how many workshops a user may create,
+which means asking about the best plan across every workshop they own:
+
+```ts
+const subscriptions = await db.subscription.findMany({
+  where: { organizationId: { in: ownedOrgs.map((m) => m.organizationId) } },
+  include: { plan: true },
+})
+```
+
+That is correctly scoped as an application filter — it names exactly the organisations the user
+owns — and it is the only query of this shape in the codebase. It is also the one shape row-level
+security cannot express: `app.current_organization` holds one organisation, and a policy comparing
+against it matches at most one of the ids in that list. Called outside any `withTenant`, as it is
+today, the setting is absent and the query matches **nothing**.
+
+The failure is quiet and the wrong way round. `subscriptions.reduce(...)` starts from
+`PLAN_FEATURES.free.maxOrganizations`, so an empty result is not an error — it is the free plan.
+Every owner, including one paying for enterprise, would be told they may not create another
+workshop, with nothing in the logs and no exception to trace.
+
+The gate could not see this: `organizationId: { in: [...] }` contains `organizationId` in the
+`where`, so it classified as ordinary tenant scoping — the same "filed under the category nobody
+re-examines" problem that hid classes 1 and 2, arrived at from a different direction. It now
+classifies as `several-organizations` and is counted separately. It does not fail the build,
+because the query is correct today.
+
+**Options, when RLS is switched on:**
+
+- **A.** Loop with `withTenant` per owned organisation. Correct, and undoes a deliberate fix — this
+  code *was* a loop, and was collapsed into one query precisely because it ran a round trip per
+  organisation on the path that gates creating one. At the realistic count (a user owns one or two
+  workshops) that cost is small; the objection is that it re-lands a known regression.
+- **B.** Read it on the platform connection, if class 3 produces one. It is a plan lookup, not
+  business data, which is the same argument that puts the retention sweeps there.
+- **C.** Denormalise: keep the owner's best plan on the user row. Removes the query, and adds a
+  value that can go stale.
+
+**B if class 3 chooses Option A and a platform connection exists; otherwise A**, because one or two
+extra round trips on a rarely-hit path is a smaller price than a stale denormalisation of billing
+state.
+
 ## Decision
 
 Classes 1 and 2 are resolved in code, as described above.
@@ -188,7 +233,11 @@ unpoliced connection to jobs that touch no business data.
 - Classes 1 and 2 both turned out to have the organisation available and unused. That is worth
   noting before assuming class 3 needs an exemption — it did not hold twice.
 - `scripts/check-tenant-scoping.ts` already classifies these separately (`capability-token`,
-  and the documented cross-tenant list), so the counts above are checked rather than remembered.
+  `several-organizations`, and the documented cross-tenant list), so the counts above are checked
+  rather than remembered.
+- Class 4 is one query and needs a decision before RLS is enforced, but it does not block the
+  conversion work the way class 3 does. It is recorded here so that switching `DATABASE_URL` over
+  does not quietly downgrade every paying customer to the free plan's organisation limit.
 
 ## Revisit if
 

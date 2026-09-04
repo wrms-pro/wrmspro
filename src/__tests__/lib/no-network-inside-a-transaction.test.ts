@@ -77,7 +77,12 @@ function tenantBlocks(source: string): string[] {
  * is to be able to say which one when the gate fires.
  */
 const LEAVES_THE_PROCESS =
-  /\b(fetch|sendOrgWhatsapp|sendOrgSms|sendSms|sendOrgEmail|sendEmail|sendTelegramMessage|sendMail|deliverWebhook|createCheckoutSession|processOneSchedule|dispatchScheduledMessage)\s*\(/g
+  /\b(fetch|sendOrgWhatsapp|sendOrgSms|sendSms|sendOrgEmail|sendOrgMail|sendEmail|sendTelegramMessage|sendMail|sendServiceRequestAlert|deliverWebhook|createCheckoutSession|processOneSchedule|dispatchScheduledMessage)\s*\(/g
+
+/** Every name the list above bans, for the CI-parity check below. */
+const BANNED_NAMES = LEAVES_THE_PROCESS.source
+  .slice(LEAVES_THE_PROCESS.source.indexOf('(') + 1, LEAVES_THE_PROCESS.source.indexOf(')'))
+  .split('|')
 
 describe('transactions and the network', () => {
   const files = sources(ROOT)
@@ -98,6 +103,25 @@ describe('transactions and the network', () => {
     expect(new RegExp(LEAVES_THE_PROCESS.source).test('await tx.customer.findFirst({})')).toBe(
       false
     )
+  })
+
+  it('bans nothing that CI would let through', () => {
+    // There are two implementations of this rule: this test, and
+    // `scripts/check-network-in-tx.ts`, which is the one CI runs. They had
+    // drifted — the script did not know `sendOrgMail`, which is the name four
+    // of these actually used, so four sends sat inside transactions with the
+    // test suite green. This asserts the script is at least as strict as this
+    // file, in the direction that matters: CI must not be the lenient one.
+    const script = readFileSync(join(process.cwd(), 'scripts', 'check-network-in-tx.ts'), 'utf8')
+    const patterns = [...script.matchAll(/pattern: \/(.+?)\/g[,\s]/g)].map(
+      ([, body]) => new RegExp(body)
+    )
+    expect(patterns.length, 'no patterns parsed out of check-network-in-tx.ts').toBeGreaterThan(5)
+
+    const unknownToCi = BANNED_NAMES.filter(
+      (name) => !patterns.some((p) => p.test(`await ${name}(arg)`))
+    )
+    expect(unknownToCi, 'banned here but invisible to the CI gate').toEqual([])
   })
 
   it('never calls out to another service inside a transaction', () => {

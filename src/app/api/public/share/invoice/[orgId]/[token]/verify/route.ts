@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
+import { columnFromMoney } from "@/lib/money-prisma";
 import { getPaymentProvider, getEnabledProviders } from "@/lib/payment-providers";
 import { rateLimit } from "@/lib/rate-limit";
 import { notify } from "@/lib/notify";
@@ -26,24 +27,24 @@ export async function POST(
     const resolvedOrg = await resolvePortalOrg(orgParam);
     const orgId = resolvedOrg?.id ?? orgParam;
 
-    const invoice = await db.invoice.findFirst({
-      where: {
-        OR: [
-          { publicToken: token },
-          { serviceRecord: { publicToken: token } }
-        ]
-      },
-      include: {
-        customer: { select: { name: true } },
-        serviceRecord: {
-          include: {
-             vehicle: { select: { id: true, customer: { select: { name: true } } } }
-          }
-        }
-      },
-    });
+    const invoice = await withTenant(orgId, (tx) =>
+      tx.invoice.findFirst({
+        where: {
+          organizationId: orgId,
+          OR: [{ publicToken: token }, { serviceRecord: { publicToken: token } }],
+        },
+        include: {
+          customer: { select: { name: true } },
+          serviceRecord: {
+            include: {
+              vehicle: { select: { id: true, customer: { select: { name: true } } } },
+            },
+          },
+        },
+      }),
+    );
 
-    if (!invoice || invoice.organizationId !== orgId) {
+    if (!invoice) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
@@ -59,9 +60,11 @@ export async function POST(
     const { provider, externalId } = parsed.data;
 
     // Load org payment settings
-    const settings = await db.appSetting.findMany({
-      where: { organizationId: orgId },
-    });
+    const settings = await withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({
+        where: { organizationId: orgId },
+      }),
+    );
     const settingsMap: Record<string, string> = {};
     for (const s of settings) settingsMap[s.key] = s.value;
 
@@ -80,15 +83,18 @@ export async function POST(
       return NextResponse.json({ verified: false });
     }
 
-    // Idempotent: check if payment with this externalId already exists
-    const existing = await db.payment.findFirst({
-      where: { externalId },
-    });
+    // The provider call above is a network round trip and stays outside. The
+    // check and the write go together -- see the Payment model for why that
+    // narrows the window rather than closing it.
+    const recorded = await withTenant(orgId, async (tx) => {
+      const existing = await tx.payment.findFirst({
+        where: { externalId },
+      });
+      if (existing) return false;
 
-    if (!existing) {
-      await db.payment.create({
+      await tx.payment.create({
         data: {
-          amount: result.amount,
+          amount: columnFromMoney(result.amount),
           method: provider,
           provider,
           externalId,
@@ -96,12 +102,16 @@ export async function POST(
           invoiceId: invoice.id,
         },
       });
+      return true;
+    });
 
+    if (recorded) {
+      // Outside the transaction: it sends a bell and an email.
       notify({
         organizationId: orgId,
         type: "invoice_payment",
         title: "Invoice Payment Received",
-        message: `${(invoice.customer ?? invoice.serviceRecord.vehicle?.customer)?.name || "A customer"} paid ${result.amount.toFixed(2)} for invoice ${invoice.invoiceNumber || invoice.serviceRecord.title}`,
+        message: `${(invoice.customer ?? invoice.serviceRecord.vehicle?.customer)?.name || "A customer"} paid ${result.amount.toString(2)} for invoice ${invoice.invoiceNumber || invoice.serviceRecord.title}`,
         entityType: "invoice",
         entityId: invoice.id,
         entityUrl: invoice.serviceRecord.vehicle
@@ -112,7 +122,9 @@ export async function POST(
 
     return NextResponse.json({
       verified: true,
-      amount: result.amount,
+      // A display value crossing the wire, which the client formats. `toNumber`
+      // belongs at exactly this edge and nowhere earlier.
+      amount: result.amount.toNumber(),
     });
   } catch (error) {
     return apiError(error, {

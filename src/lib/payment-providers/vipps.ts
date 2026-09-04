@@ -4,6 +4,7 @@ import type {
   CheckoutResult,
   VerifyResult,
 } from "./types";
+import { Money } from "@/lib/money";
 
 const VIPPS_API_URL = "https://api.vipps.no";
 const VIPPS_TEST_API_URL = "https://apitest.vipps.no";
@@ -111,7 +112,11 @@ export class VippsProvider implements PaymentProvider {
 
       return {
         paid,
-        amount: (data.amount?.value ?? 0) / 100,
+        // Vipps reports øre, an integer. If it ever reports something that is
+        // not, BigInt throws, the catch below returns null and no payment is
+        // recorded -- which is the right direction to fail in: better a
+        // payment we have to chase than one recorded at the wrong amount.
+        amount: Money.fromScaledInt(BigInt(data.amount?.value ?? 0) * 100n),
       };
     } catch {
       return null;

@@ -4,6 +4,7 @@ import type {
   CheckoutResult,
   VerifyResult,
 } from "./types";
+import { Money } from "@/lib/money";
 
 interface PayPalConfig {
   clientId: string;
@@ -128,14 +129,16 @@ export class PayPalProvider implements PaymentProvider {
       const data = await res.json();
 
       if (data.status === "COMPLETED") {
-        const amount = Number.parseFloat(
+        // PayPal sends a decimal string. Read it as one: parseFloat turns
+        // "12.34" into the nearest double, which is not 12.34.
+        const amount = Money.fromString(
           data.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value ||
             "0",
         );
         return { paid: true, amount };
       }
 
-      return { paid: false, amount: 0 };
+      return { paid: false, amount: Money.zero() };
     } catch {
       return null;
     }
@@ -159,7 +162,7 @@ export class PayPalProvider implements PaymentProvider {
     const data = await res.json();
 
     if (data.status === "COMPLETED") {
-      const amount = Number.parseFloat(
+      const amount = Money.fromString(
         data.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value ||
           data.purchase_units?.[0]?.amount?.value ||
           "0",
@@ -167,6 +170,6 @@ export class PayPalProvider implements PaymentProvider {
       return { paid: true, amount };
     }
 
-    return { paid: false, amount: 0 };
+    return { paid: false, amount: Money.zero() };
   }
 }

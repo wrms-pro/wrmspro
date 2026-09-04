@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
+import { columnFromMoney } from "@/lib/money-prisma";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { getPaymentProvider } from "@/lib/payment-providers";
 import { requestLogger } from "@/lib/request-context";
@@ -63,17 +64,21 @@ async function processPayPalPayment(
   serviceRecordId: string,
 ) {
   // Idempotent check
-  const existing = await db.payment.findFirst({
-    where: { externalId: orderId },
-  });
+  const existing = await withTenant(orgId, (tx) =>
+    tx.payment.findFirst({
+      where: { externalId: orderId },
+    }),
+  );
   if (existing) {
     return NextResponse.json({ received: true });
   }
 
   // Load org settings
-  const settings = await db.appSetting.findMany({
-    where: { organizationId: orgId },
-  });
+  const settings = await withTenant(orgId, (tx) =>
+    tx.appSetting.findMany({
+      where: { organizationId: orgId },
+    }),
+  );
   const settingsMap: Record<string, string> = {};
   for (const s of settings) settingsMap[s.key] = s.value;
 
@@ -92,23 +97,26 @@ async function processPayPalPayment(
     return NextResponse.json({ received: true, status: "not_paid" });
   }
 
-  // Verify service record exists and belongs to this org
-  const record = await db.serviceRecord.findUnique({
-    where: { id: serviceRecordId },
-    select: { id: true, organizationId: true },
-  });
+  // The provider call above is a network round trip and is deliberately not
+  // in a transaction. The record check and the write are, together: the check
+  // is what makes the write belong to this workshop.
+  await withTenant(orgId, async (tx) => {
+    const record = await tx.serviceRecord.findFirst({
+      where: { id: serviceRecordId, organizationId: orgId },
+      select: { id: true },
+    });
+    if (!record) return;
 
-  if (record && record.organizationId === orgId) {
-    await db.payment.create({
+    await tx.payment.create({
       data: {
-        amount: result.amount,
+        amount: columnFromMoney(result.amount),
         method: "paypal",
         provider: "paypal",
         externalId: orderId,
         serviceRecordId,
       },
     });
-  }
+  });
 
   return NextResponse.json({ received: true });
 }

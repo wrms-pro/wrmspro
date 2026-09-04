@@ -5,6 +5,7 @@ import type {
   CheckoutResult,
   VerifyResult,
 } from "./types";
+import { Money } from "@/lib/money";
 
 export class StripeProvider implements PaymentProvider {
   private stripe: Stripe;
@@ -54,7 +55,9 @@ export class StripeProvider implements PaymentProvider {
       const session = await this.stripe.checkout.sessions.retrieve(externalId);
       return {
         paid: session.payment_status === "paid",
-        amount: (session.amount_total ?? 0) / 100,
+        // Stripe reports integer minor units. Rescale rather than divide:
+        // Stripe's scale is 2, Money's is 4.
+        amount: Money.fromScaledInt(BigInt(session.amount_total ?? 0) * 100n),
       };
     } catch {
       return null;

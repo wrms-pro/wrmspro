@@ -1,6 +1,6 @@
 'use server'
 
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { createDraftRecord } from '../Lib/createDraftRecord'
@@ -14,10 +14,12 @@ export async function createDraftServiceRecord(
 ) {
   return withAuth(
     async ({ organizationId, userId }) => {
-      const vehicle = await db.vehicle.findFirst({
-        where: { id: vehicleId, organizationId },
-        include: { customer: { select: { taxExempt: true } } },
-      })
+      const vehicle = await withTenant(organizationId, (tx) =>
+        tx.vehicle.findFirst({
+          where: { id: vehicleId, organizationId },
+          include: { customer: { select: { taxExempt: true } } },
+        })
+      )
       if (!vehicle) throw new Error('Vehicle not found')
 
       return createDraftRecord(
@@ -55,10 +57,12 @@ export async function createDraftServiceRecord(
 export async function createDraftCounterSale(customerId: string) {
   return withAuth(
     async ({ organizationId, userId }) => {
-      const customer = await db.customer.findFirst({
-        where: { id: customerId, organizationId },
-        select: { id: true, taxExempt: true },
-      })
+      const customer = await withTenant(organizationId, (tx) =>
+        tx.customer.findFirst({
+          where: { id: customerId, organizationId },
+          select: { id: true, taxExempt: true },
+        })
+      )
       if (!customer) throw new Error('Customer not found')
 
       return createDraftRecord(

@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { notFound } from 'next/navigation'
 import { InvoiceView } from './invoice-view'
 import { getFeatures } from '@/lib/features'
@@ -34,68 +35,71 @@ export default async function PublicInvoicePage({
   const resolvedOrg = await resolvePortalOrg(orgParam)
   const orgId = resolvedOrg?.id ?? orgParam
 
-  const invoice = await db.invoice.findFirst({
-    where: {
-      OR: [
-        { publicToken: token },
-        { serviceRecord: { publicToken: token } }
-      ]
-    },
-    include: {
-      serviceRecord: {
-        include: {
-          partItems: {
-            select: {
-              id: true,
-              partNumber: true,
-              name: true,
-              quantity: true,
-              unit: true,
-              unitPrice: true,
-              total: true,
+  // Scoped to the organisation the URL names rather than found by token and
+  // compared afterwards: a token belonging to another workshop is simply not
+  // found.
+  const invoice = await withTenant(orgId, (tx) =>
+    tx.invoice.findFirst({
+      where: {
+        organizationId: orgId,
+        OR: [{ publicToken: token }, { serviceRecord: { publicToken: token } }],
+      },
+      include: {
+        serviceRecord: {
+          include: {
+            partItems: {
+              select: {
+                id: true,
+                partNumber: true,
+                name: true,
+                quantity: true,
+                unit: true,
+                unitPrice: true,
+                total: true,
+              },
             },
-          },
-          laborItems: true,
-          attachments: true,
-          customer: {
-            select: {
-              name: true,
-              email: true,
-              phone: true,
-              address: true,
-              company: true,
-              taxId: true,
+            laborItems: true,
+            attachments: true,
+            customer: {
+              select: {
+                name: true,
+                email: true,
+                phone: true,
+                address: true,
+                company: true,
+                taxId: true,
+              },
             },
-          },
-          vehicle: {
-            select: {
-              make: true,
-              model: true,
-              year: true,
-              vin: true,
-              licensePlate: true,
-              mileage: true,
-              userId: true,
-              organizationId: true,
-              customer: {
-                select: {
-                  name: true,
-                  email: true,
-                  phone: true,
-                  address: true,
-                  company: true,
-                  taxId: true,
+            vehicle: {
+              select: {
+                make: true,
+                model: true,
+                year: true,
+                vin: true,
+                licensePlate: true,
+                mileage: true,
+                userId: true,
+                organizationId: true,
+                customer: {
+                  select: {
+                    name: true,
+                    email: true,
+                    phone: true,
+                    address: true,
+                    company: true,
+                    taxId: true,
+                  },
                 },
               },
             },
           },
         },
+        payments: { orderBy: { date: 'desc' } },
       },
-      payments: { orderBy: { date: 'desc' } },
-    }
-  })
+    })
+  )
 
-  if (!invoice || invoice.organizationId !== orgId) {
+  if (!invoice) {
     notFound()
   }
 
@@ -103,44 +107,48 @@ export default async function PublicInvoicePage({
   const record = { ...invoice.serviceRecord, ...invoice, id: invoice.serviceRecord.id }
 
   // Fetch workshop settings and features
+  // `organizations` is the tenant root and `getFeatures` opens its own
+  // transaction, so all three still run concurrently.
   const [settings, org, features] = await Promise.all([
-    db.appSetting.findMany({
-      where: {
-        organizationId: record.organizationId,
-        key: {
-          in: [
-            'workshop.address',
-            'workshop.phone',
-            'workshop.email',
-            'workshop.logo',
-            'workshop.currencyCode',
-            'workshop.currencyFormat',
-            'invoice.bankAccount',
-            'invoice.orgNumber',
-            'invoice.paymentTerms',
-            'invoice.footerNote',
-            'invoice.showBankAccount',
-            'invoice.showOrgNumber',
-            'invoice.dueDays',
-            'invoice.showLogo',
-            'invoice.showCompanyName',
-            'invoice.primaryColor',
-            'invoice.headerStyle',
-            'invoice.logoSize',
-            'payment.providersEnabled',
-            'payment.termsOfSale',
-            'payment.termsOfSaleUrl',
-            'workshop.dateFormat',
-            'workshop.timezone',
-            'workshop.serviceType',
-            'workshop.taxLabel',
-            'portal.enabled',
-            'invoice.layoutConfig',
-            'telegram.botUsername',
-          ],
+    withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: record.organizationId,
+          key: {
+            in: [
+              'workshop.address',
+              'workshop.phone',
+              'workshop.email',
+              'workshop.logo',
+              'workshop.currencyCode',
+              'workshop.currencyFormat',
+              'invoice.bankAccount',
+              'invoice.orgNumber',
+              'invoice.paymentTerms',
+              'invoice.footerNote',
+              'invoice.showBankAccount',
+              'invoice.showOrgNumber',
+              'invoice.dueDays',
+              'invoice.showLogo',
+              'invoice.showCompanyName',
+              'invoice.primaryColor',
+              'invoice.headerStyle',
+              'invoice.logoSize',
+              'payment.providersEnabled',
+              'payment.termsOfSale',
+              'payment.termsOfSaleUrl',
+              'workshop.dateFormat',
+              'workshop.timezone',
+              'workshop.serviceType',
+              'workshop.taxLabel',
+              'portal.enabled',
+              'invoice.layoutConfig',
+              'telegram.botUsername',
+            ],
+          },
         },
-      },
-    }),
+      })
+    ),
     record.organizationId
       ? db.organization.findUnique({
           where: { id: record.organizationId },
@@ -151,21 +159,26 @@ export default async function PublicInvoicePage({
   ])
 
   // Fetch findings for this service record (open ones to show on invoice)
-  const findings = await db.vehicleFinding.findMany({
-    where: { serviceRecordId: record.id, status: { not: 'resolved' } },
-    select: { description: true, severity: true, notes: true },
-    orderBy: { createdAt: 'desc' },
-  })
+  // Findings and custom fields in one transaction. Sequential rather than
+  // Promise.all: one connection runs one statement at a time.
+  const [findings, customFieldValues] = await withTenant(orgId, async (tx) => {
+    const findings = await tx.vehicleFinding.findMany({
+      where: { serviceRecordId: record.id, status: { not: 'resolved' } },
+      select: { description: true, severity: true, notes: true },
+      orderBy: { createdAt: 'desc' },
+    })
 
-  // Fetch custom field values for this service record
-  const customFieldValues = await db.customFieldValue.findMany({
-    where: { entityId: record.id, entityType: 'service_record' },
-    include: {
-      field: {
-        select: { id: true, label: true, fieldType: true, isActive: true, sortOrder: true },
+    const customFieldValues = await tx.customFieldValue.findMany({
+      where: { entityId: record.id, entityType: 'service_record' },
+      include: {
+        field: {
+          select: { id: true, label: true, fieldType: true, isActive: true, sortOrder: true },
+        },
       },
-    },
-    orderBy: { field: { sortOrder: 'asc' } },
+      orderBy: { field: { sortOrder: 'asc' } },
+    })
+
+    return [findings, customFieldValues] as const
   })
 
   const customFields = customFieldValues

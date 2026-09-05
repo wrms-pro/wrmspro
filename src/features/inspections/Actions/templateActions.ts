@@ -1,6 +1,5 @@
 "use server";
 
-import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
 import { withTenant } from "@/lib/tenant-db";
 import { createTemplateSchema, updateTemplateSchema } from "../Schema/templateSchema";
@@ -350,10 +349,12 @@ const LIBRARY_PRESETS = TEMPLATE_PRESETS.filter((p) => p.id !== "blank");
 const PRESETS_INSTALLED_KEY = "inspections.presetsInstalled";
 
 async function readHandledPresets(organizationId: string): Promise<Set<string>> {
-  const row = await db.appSetting.findFirst({
-    where: { organizationId, key: PRESETS_INSTALLED_KEY },
-    select: { value: true },
-  });
+  const row = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findFirst({
+      where: { organizationId, key: PRESETS_INSTALLED_KEY },
+      select: { value: true },
+    }),
+  );
   if (!row?.value) return new Set();
   try {
     const parsed = JSON.parse(row.value);
@@ -375,10 +376,12 @@ async function syncPresetLibrary(organizationId: string, userId: string) {
   const pending = LIBRARY_PRESETS.filter((p) => !handled.has(p.id));
   if (pending.length === 0) return 0;
 
-  const existing = await db.inspectionTemplate.findMany({
-    where: { organizationId },
-    select: { name: true, isDefault: true, packageId: true },
-  });
+  const existing = await withTenant(organizationId, (tx) =>
+    tx.inspectionTemplate.findMany({
+      where: { organizationId },
+      select: { name: true, isDefault: true, packageId: true },
+    }),
+  );
   // Identity is the package id, so a workshop that renamed its copy still has
   // it recognised. Names are only consulted for templates predating provenance
   // and for one a workshop wrote itself under the same name.
@@ -394,17 +397,18 @@ async function syncPresetLibrary(organizationId: string, userId: string) {
     // checklist, not on a national statutory test it may not be approved to run.
     const hasDefault = existing.some((t) => t.isDefault);
     await withTenant(organizationId, async (tx) => {
-      await Promise.all(
-        toCreate.map((preset) =>
-          tx.inspectionTemplate.create({
-            data: presetToTemplateCreate(
-              preset,
-              organizationId,
-              !hasDefault && preset.id === "standard-multipoint"
-            ),
-          })
-        )
-      );
+      // Sequential rather than Promise.all: a transaction is one connection
+      // running one statement at a time, so awaiting them together only made
+      // the concurrency look real.
+      for (const preset of toCreate) {
+        await tx.inspectionTemplate.create({
+          data: presetToTemplateCreate(
+            preset,
+            organizationId,
+            !hasDefault && preset.id === "standard-multipoint"
+          ),
+        });
+      }
     });
   }
 

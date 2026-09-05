@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import {
   INVOICE_ISSUED_KEY,
   SAMPLE_DATA_IDS_KEY,
@@ -22,30 +22,33 @@ export async function markInvoiceIssued(
   serviceRecordId: string
 ): Promise<void> {
   try {
-    const rows = await db.appSetting.findMany({
-      where: {
-        organizationId,
-        key: { in: [INVOICE_ISSUED_KEY, SAMPLE_DATA_IDS_KEY] },
-      },
-      select: { key: true, value: true },
-    });
-    const byKey = new Map(rows.map((r) => [r.key, r.value]));
-    if (byKey.get(INVOICE_ISSUED_KEY) === "true") return;
+    // One transaction: the read is what decides whether the write happens.
+    await withTenant(organizationId, async (tx) => {
+      const rows = await tx.appSetting.findMany({
+        where: {
+          organizationId,
+          key: { in: [INVOICE_ISSUED_KEY, SAMPLE_DATA_IDS_KEY] },
+        },
+        select: { key: true, value: true },
+      });
+      const byKey = new Map(rows.map((r) => [r.key, r.value]));
+      if (byKey.get(INVOICE_ISSUED_KEY) === "true") return;
 
-    const sampleIds = parseSampleDataIds(byKey.get(SAMPLE_DATA_IDS_KEY));
-    if (sampleIds.serviceRecords.includes(serviceRecordId)) return;
+      const sampleIds = parseSampleDataIds(byKey.get(SAMPLE_DATA_IDS_KEY));
+      if (sampleIds.serviceRecords.includes(serviceRecordId)) return;
 
-    await db.appSetting.upsert({
-      where: {
-        organizationId_key: { organizationId, key: INVOICE_ISSUED_KEY },
-      },
-      create: {
-        organizationId,
-        key: INVOICE_ISSUED_KEY,
-        value: "true",
-        userId,
-      },
-      update: { value: "true" },
+      await tx.appSetting.upsert({
+        where: {
+          organizationId_key: { organizationId, key: INVOICE_ISSUED_KEY },
+        },
+        create: {
+          organizationId,
+          key: INVOICE_ISSUED_KEY,
+          value: "true",
+          userId,
+        },
+        update: { value: "true" },
+      });
     });
   } catch (error) {
     log.error("Could not mark invoice issued", { err: error });

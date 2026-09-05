@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { notFound } from 'next/navigation'
 import { QuoteView } from './quote-view'
 import { getFeatures } from '@/lib/features'
@@ -25,78 +26,84 @@ export default async function PublicQuotePage({
   const resolvedOrg = await resolvePortalOrg(orgParam)
   const orgId = resolvedOrg?.id ?? orgParam
 
-  const quote = await db.quote.findFirst({
-    where: { publicToken: token, organizationId: orgId },
-    include: {
-      // Explicit select: internal unitCost/markupPercent must never reach
-      // the public customer-facing payload
-      partItems: {
-        select: {
-          id: true,
-          partNumber: true,
-          name: true,
-          quantity: true,
-          unit: true,
-          unitPrice: true,
-          total: true,
-          excluded: true,
+  const quote = await withTenant(orgId, (tx) =>
+    tx.quote.findFirst({
+      where: { publicToken: token, organizationId: orgId },
+      include: {
+        // Explicit select: internal unitCost/markupPercent must never reach
+        // the public customer-facing payload
+        partItems: {
+          select: {
+            id: true,
+            partNumber: true,
+            name: true,
+            quantity: true,
+            unit: true,
+            unitPrice: true,
+            total: true,
+            excluded: true,
+          },
+        },
+        laborItems: true,
+        attachments: true,
+        customer: {
+          select: {
+            name: true,
+            email: true,
+            phone: true,
+            address: true,
+            company: true,
+            taxId: true,
+          },
+        },
+        vehicle: {
+          select: {
+            make: true,
+            model: true,
+            year: true,
+            vin: true,
+            licensePlate: true,
+          },
         },
       },
-      laborItems: true,
-      attachments: true,
-      customer: {
-        select: {
-          name: true,
-          email: true,
-          phone: true,
-          address: true,
-          company: true,
-          taxId: true,
-        },
-      },
-      vehicle: {
-        select: {
-          make: true,
-          model: true,
-          year: true,
-          vin: true,
-          licensePlate: true,
-        },
-      },
-    },
-  })
+    })
+  )
 
   if (!quote) {
     notFound()
   }
 
+  // `organizations` is the tenant root and `getFeatures` opens its own
+  // transaction, so all three still run concurrently.
   const [settings, org, features] = await Promise.all([
-    db.appSetting.findMany({
-      where: {
-        organizationId: orgId,
-        key: {
-          in: [
-            'workshop.address',
-            'workshop.phone',
-            'workshop.email',
-            'workshop.logo',
-            'workshop.currencyCode',
-            'workshop.currencyFormat',
-            'workshop.dateFormat',
-            'workshop.timezone',
-            'quote.primaryColor',
-            'quote.headerStyle',
-            'quote.logoSize',
-            'invoice.primaryColor',
-            'invoice.headerStyle',
-            'portal.enabled',
-            'quote.layoutConfig',
-            'workshop.serviceType',
-            'workshop.taxLabel',
-          ],
+    withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: orgId,
+          key: {
+            in: [
+              'workshop.address',
+              'workshop.phone',
+              'workshop.email',
+              'workshop.logo',
+              'workshop.currencyCode',
+              'workshop.currencyFormat',
+              'workshop.dateFormat',
+              'workshop.timezone',
+              'quote.primaryColor',
+              'quote.headerStyle',
+              'quote.logoSize',
+              'invoice.primaryColor',
+              'invoice.headerStyle',
+              'portal.enabled',
+              'quote.layoutConfig',
+              'workshop.serviceType',
+              'workshop.taxLabel',
+            ],
+          },
         },
-      },
-    }),
+      })
+    ),
     db.organization.findUnique({
       where: { id: orgId },
       select: { name: true, portalSlug: true },
@@ -105,15 +112,17 @@ export default async function PublicQuotePage({
   ])
 
   // Fetch custom field values for this quote
-  const customFieldValues = await db.customFieldValue.findMany({
-    where: { entityId: quote.id, entityType: 'quote' },
-    include: {
-      field: {
-        select: { id: true, label: true, fieldType: true, isActive: true, sortOrder: true },
+  const customFieldValues = await withTenant(orgId, (tx) =>
+    tx.customFieldValue.findMany({
+      where: { entityId: quote.id, entityType: 'quote' },
+      include: {
+        field: {
+          select: { id: true, label: true, fieldType: true, isActive: true, sortOrder: true },
+        },
       },
-    },
-    orderBy: { field: { sortOrder: 'asc' } },
-  })
+      orderBy: { field: { sortOrder: 'asc' } },
+    })
+  )
 
   const customFields = customFieldValues
     .filter((v) => v.field.isActive && v.value)

@@ -14,6 +14,7 @@ import { getTireHotelSettings } from '@/features/tire-hotel/Lib/tireHotelSetting
 import { getStatusReportsForService } from '@/features/status-reports/Actions/getStatusReportsForService'
 import { getServiceFindings } from '@/features/vehicles/Actions/findingActions'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { ServicePageClient } from '@/features/vehicles/Components/service-page/ServicePageClient'
 import { PageHeader } from '@/components/page-header'
@@ -126,13 +127,15 @@ export async function ServiceRecordPage({
       : Promise.resolve(null),
     orgId ? getFeatures(orgId) : Promise.resolve(null),
     orgId
-      ? db.appSetting.findMany({
-          where: {
-            organizationId: orgId,
-            key: { in: [SETTING_KEYS.AI_ENABLED, SETTING_KEYS.AI_API_KEY] },
-          },
-          select: { key: true, value: true },
-        })
+      ? withTenant(orgId, (tx) =>
+          tx.appSetting.findMany({
+            where: {
+              organizationId: orgId,
+              key: { in: [SETTING_KEYS.AI_ENABLED, SETTING_KEYS.AI_API_KEY] },
+            },
+            select: { key: true, value: true },
+          })
+        )
       : Promise.resolve([]),
     // The whole config, not just the switch: checking a set in from here
     // grades tread, and it has to grade against this workshop's own limits.
@@ -228,20 +231,34 @@ export async function ServiceRecordPage({
     .filter((a) => a.category === 'document' || a.category === 'diagnostic')
     .map((a) => ({ ...a, includeInInvoice: a.includeInInvoice ?? true }))
 
-  // Fetch notification history for this service record
-  const notificationHistory = await db.smsMessage.findMany({
-    where: {
-      relatedEntityId: serviceId,
-      relatedEntityType: 'service-record',
-      direction: 'outbound',
-    },
-    select: { id: true, body: true, status: true, createdAt: true, toNumber: true },
-    orderBy: { createdAt: 'desc' },
-    take: 10,
-  })
+  // Fetch notification history for this service record.
+  //
+  // The organisation is now on the filter as well as declared. It was scoped
+  // only by the service record id, relying on the fetch above having
+  // established that this record belongs to this workshop -- true, but
+  // inherited from an earlier query rather than stated by this one.
+  const notificationHistory = organizationId
+    ? await withTenant(organizationId, (tx) =>
+        tx.smsMessage.findMany({
+          where: {
+            organizationId,
+            relatedEntityId: serviceId,
+            relatedEntityType: 'service-record',
+            direction: 'outbound',
+          },
+          select: { id: true, body: true, status: true, createdAt: true, toNumber: true },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      )
+    : []
 
   // Fetch open observations for this vehicle (not just this service).
   // Counter sales have no vehicle, so there is nothing to look up.
+  //
+  // `vehicle_findings` carries no organizationId and has no policy -- it is
+  // reachable only through its vehicle, which does -- so this stays on the
+  // module client.
   const openObservations = vehicleId
     ? await db.vehicleFinding.findMany({
         where: { vehicleId, status: { not: 'resolved' } },

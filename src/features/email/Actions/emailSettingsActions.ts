@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { withAuth } from "@/lib/with-auth";
 import { revalidatePath } from "next/cache";
 import { ALL_ORG_EMAIL_KEYS } from "../Schema/emailSettingsSchema";
@@ -11,9 +12,11 @@ import { demoGuard } from "@/lib/demo";
 export async function getEmailSettings() {
   return withAuth(
     async ({ organizationId }) => {
-      const settings = await db.appSetting.findMany({
-        where: { organizationId, key: { in: ALL_ORG_EMAIL_KEYS } },
-      });
+      const settings = await withTenant(organizationId, (tx) =>
+        tx.appSetting.findMany({
+          where: { organizationId, key: { in: ALL_ORG_EMAIL_KEYS } },
+        }),
+      );
       const map: Record<string, string> = {};
       for (const s of settings) {
         map[s.key] = s.value;
@@ -32,15 +35,18 @@ export async function setEmailSettings(entries: Record<string, string>) {
   return withAuth(
     async ({ userId, organizationId }) => {
       demoGuard();
-      await db.$transaction(
-        Object.entries(entries).map(([key, value]) =>
-          db.appSetting.upsert({
+      // Sequential, not a batch array: withTenant opens the transaction and
+      // Prisma does not nest. One connection runs one statement at a time
+      // either way, so the array form was never concurrent.
+      await withTenant(organizationId, async (tx) => {
+        for (const [key, value] of Object.entries(entries)) {
+          await tx.appSetting.upsert({
             where: { organizationId_key: { organizationId, key } },
             update: { value },
             create: { userId, organizationId, key, value },
-          }),
-        ),
-      );
+          });
+        }
+      });
       revalidatePath("/settings/email");
       return true;
     },

@@ -64,7 +64,11 @@ export default async function ProvidersSettingsPage() {
       label: t('tabs.sms'),
       locked: !features.sms,
       content: features.sms ? (
-        <SmsSettingsForm initial={sms?.success && sms.data ? sms.data : {}} appUrl={appUrl} />
+        <SmsSettingsForm
+          initial={sms?.success && sms.data ? sms.data : {}}
+          appUrl={appUrl}
+          organizationId={data.organizationId}
+        />
       ) : (
         <FeatureLockedMessage
           feature={t('locked.sms.feature')}

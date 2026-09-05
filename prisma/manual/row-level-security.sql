@@ -40,6 +40,12 @@
 --      query. That means every read has to run inside a transaction, which
 --      is an application change Prisma does not make for you, and it is the
 --      substantial piece of work here. Untested -- see ADR-001.
+--   4. The queries that cannot declare a tenant have had their migrations
+--      run. `npm run check:tenant-conversion` prints the list and what each
+--      one needs; it should say "0 break" before the switch. Today it does
+--      not, and the two that break do so silently -- inbound SMS on webhook
+--      URLs issued before they carried `org`, and Stripe subscriptions
+--      created before checkout wrote organizationId into their metadata.
 --
 -- Until 2 and 3 are done, applying this file makes the application return
 -- nothing at all (once the role changes) or silently nothing-at-all-changes

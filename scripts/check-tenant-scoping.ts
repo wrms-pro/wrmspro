@@ -62,20 +62,13 @@ const ALLOWLIST: Array<{ file: string; reason: string }> = [
   // These were invisible until the classifier was fixed to read the `where`
   // clause: each selects organizationId, and selecting it used to count as
   // filtering on it.
-  {
-    file: 'app/api/webhooks/sms/twilio/route.ts',
-    reason:
-      'Finds the organisation by its own inbound webhook secret. The secret is the ' +
-      'credential and the lookup is what identifies the tenant. ADR-014 class 2.',
-  },
-  {
-    file: 'app/api/webhooks/sms/telnyx/route.ts',
-    reason: 'Same as the Twilio route: the webhook secret identifies the tenant. ADR-014 class 2.',
-  },
-  {
-    file: 'app/api/webhooks/sms/vonage/route.ts',
-    reason: 'Same as the Twilio route: the webhook secret identifies the tenant. ADR-014 class 2.',
-  },
+  // The three SMS webhook routes used to be listed here, one exception each,
+  // for a lookup they had a copy of apiece. They share one now
+  // (`features/sms/Lib/resolveInboundOrganization.ts`), and it reads the
+  // organisation out of the URL where there is one -- so this gate is
+  // satisfied without an exception. The legacy branch beside it is still an
+  // unscoped discovery, and is listed in check:tenant-conversion where the
+  // question is "does this survive RLS" rather than "is this filtered".
   {
     file: 'app/api/webhooks/vipps/route.ts',
     reason:

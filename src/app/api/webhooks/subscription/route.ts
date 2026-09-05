@@ -233,21 +233,45 @@ export async function POST(request: Request) {
 
       case 'invoice.payment_failed': {
         const invoice = event.data.object as Stripe.Invoice
+        const subscriptionDetails = invoice.parent?.subscription_details
         const subscriptionId =
-          typeof invoice.parent?.subscription_details?.subscription === 'string'
-            ? invoice.parent.subscription_details.subscription
+          typeof subscriptionDetails?.subscription === 'string'
+            ? subscriptionDetails.subscription
             : null
 
-        if (subscriptionId) {
-          const existing = await db.subscription.findUnique({
-            where: { stripeSubscriptionId: subscriptionId },
-          })
+        // Stripe copies the subscription's metadata onto the invoice at
+        // finalization, so the organisation arrives with the event and this
+        // needs no extra API call -- the same scoped path the two
+        // customer.subscription.* cases above use, from a different field.
+        const metaOrgId = subscriptionDetails?.metadata?.organizationId
 
-          if (existing) {
-            await db.subscription.update({
-              where: { stripeSubscriptionId: subscriptionId },
-              data: { status: 'past_due' },
+        if (subscriptionId) {
+          if (metaOrgId) {
+            await withTenant(metaOrgId, async (tx) => {
+              // updateMany, not findUnique-then-update: the read existed only
+              // to decide whether to write, and a scoped updateMany answers
+              // that with `count` in one statement. It also cannot update a
+              // row belonging to another workshop, whatever id Stripe sent.
+              await tx.subscription.updateMany({
+                where: { stripeSubscriptionId: subscriptionId, organizationId: metaOrgId },
+                data: { status: 'past_due' },
+              })
             })
+          } else {
+            // Legacy: subscriptions created before checkout set the metadata
+            // have only Stripe's own id, which no policy can be compared
+            // against. Stops resolving under RLS; see the note at the top of
+            // this file.
+            const existing = await db.subscription.findUnique({
+              where: { stripeSubscriptionId: subscriptionId },
+            })
+
+            if (existing) {
+              await db.subscription.update({
+                where: { stripeSubscriptionId: subscriptionId },
+                data: { status: 'past_due' },
+              })
+            }
           }
         }
 

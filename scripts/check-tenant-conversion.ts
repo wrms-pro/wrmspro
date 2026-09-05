@@ -30,13 +30,43 @@ const SRC = join(ROOT, 'src')
 const LIST_MODE = process.argv.includes('--list')
 
 /**
+ * What happens to a query the day `DATABASE_URL` points at an unprivileged role.
+ *
+ * This field exists because the reason field was not enough, and the gap was
+ * not obvious. "Platform-wide totals, cross-tenant on purpose" is a true
+ * statement about *intent* and says nothing about whether the policies will let
+ * the query through — and `getAdminStats` would have reported zero
+ * subscriptions and zero revenue on a platform full of paying customers,
+ * because `count` on a policy-filtered table returns 0 rather than failing.
+ * Three other entries had the same shape.
+ *
+ * So every exception now declares its behaviour under RLS, and the summary
+ * prints the ones that break. That list is the switch-over checklist: turning
+ * the policies on is safe exactly when it is empty or every entry on it has a
+ * migration someone has actually run.
+ *
+ *   works    — the query touches no policied table, or has nothing to find.
+ *   degrades — it returns nothing and the product carries on visibly poorer
+ *              (a missing logo, a default theme). Nobody loses data.
+ *   breaks   — it returns nothing and something silently stops working.
+ */
+type UnderRls = 'works' | 'degrades' | 'breaks'
+
+/**
  * What is still on the module client, and why.
  *
  * `sites` is the count as of the last time someone looked. Reasons are not
  * decoration: an entry with no reason anybody can restate is an entry that
  * should have been converted.
  */
-const REMAINING: { file: string; sites: number; reason: string }[] = [
+const REMAINING: {
+  file: string
+  sites: number
+  reason: string
+  underRls: UnderRls
+  /** For `breaks` and `degrades`: what has to happen before the switch. */
+  migration?: string
+}[] = [
   // ── ADR-014 class 3: platform sweeps ──────────────────────────────────────
   //
   // Resolved: every sweep now lists organisations and declares each in turn,
@@ -49,32 +79,47 @@ const REMAINING: { file: string; sites: number; reason: string }[] = [
     sites: 4,
     reason:
       'Subscriptions created before checkout set organizationId metadata have only Stripe\'s own ' +
-      'id to match on, and no organisation to declare. Documented at the call site.',
+      'id to match on, and no organisation to declare. Documented at the call site. Every event ' +
+      'carrying the metadata already takes a scoped path beside these.',
+    underRls: 'breaks',
+    migration:
+      'Backfill organizationId into the metadata of existing Stripe subscriptions, then these ' +
+      'branches become unreachable and can be deleted. Needs Stripe API access; until then a ' +
+      'legacy subscription silently stops syncing status, so it would keep working after ' +
+      'cancellation.',
   },
 
   // ── ADR-014 class 2: provider webhooks ────────────────────────────────────
   //
   // The remaining site in each is the lookup that discovers which workshop the
   // request belongs to. It cannot be scoped by the thing it is finding.
+  //
+  // The three SMS handlers used to have a copy each. They now share one, and
+  // it prefers a scoped lookup when the URL carries `org` -- so the exception
+  // below is the legacy URL shape, not the current one.
   {
-    file: 'app/api/webhooks/sms/twilio/route.ts',
+    file: 'features/sms/Lib/resolveInboundOrganization.ts',
     sites: 1,
-    reason: 'ADR-014 class 2: the webhook secret identifies the tenant.',
-  },
-  {
-    file: 'app/api/webhooks/sms/telnyx/route.ts',
-    sites: 1,
-    reason: 'ADR-014 class 2: the webhook secret identifies the tenant.',
-  },
-  {
-    file: 'app/api/webhooks/sms/vonage/route.ts',
-    sites: 1,
-    reason: 'ADR-014 class 2: the webhook secret identifies the tenant.',
+    reason:
+      'ADR-014 class 2: the fallback for webhook URLs issued before they carried `org`. ' +
+      'The scoped path beside it is what new URLs use; this one warns and will stop ' +
+      'resolving under RLS, which is the migration signal.',
+    underRls: 'breaks',
+    migration:
+      'Every workshop that configured SMS before this change re-copies its webhook URL from ' +
+      'Settings -> SMS and pastes it into the provider console; the new URL carries `org`. ' +
+      'Each inbound message on an old URL logs a warning naming the organisation, so the list ' +
+      'of who still needs to is in the logs. Until they do, their inbound SMS is rejected.',
   },
   {
     file: 'app/api/webhooks/vipps/route.ts',
     sites: 1,
     reason: 'ADR-014 class 2: a callback with no metadata finds its org through a record id.',
+    underRls: 'degrades',
+    migration:
+      'Reached only when Vipps sends a callback with no metadata, which is a fallback for a ' +
+      'shape we no longer generate. The primary path reads metadata.orgId and is scoped. A ' +
+      'callback that lands here is a payment left unrecorded, not a wrong one.',
   },
 
   // ── ADR-014 class 4: one user, several organisations ──────────────────────
@@ -88,16 +133,30 @@ const REMAINING: { file: string; sites: number; reason: string }[] = [
     file: 'app/(public)/auth/layout.tsx',
     sites: 1,
     reason: 'Sign-in page: nobody has signed in, so there is no organisation. Allowlisted.',
+    underRls: 'degrades',
+    migration:
+      'The sign-in page loses its custom logo and falls back to the default. Cosmetic, and the ' +
+      'real fix is the same one the public logo route needs: make the public surface ' +
+      'tenant-aware by domain or slug, at which point both become scoped reads.',
   },
   {
     file: 'app/api/public/logo/route.ts',
     sites: 1,
     reason: 'Serves whichever workshop\'s logo it finds first. Allowlisted, and a known wart.',
+    underRls: 'degrades',
+    migration:
+      'Returns no logo instead of the wrong workshop\'s. Arguably an improvement: on a ' +
+      'multi-tenant deployment this currently serves every workshop the same logo, whichever ' +
+      'one it happened to find.',
   },
   {
     file: 'features/admin/Actions/getAdminStats.ts',
-    sites: 2,
-    reason: 'Platform-wide totals for the admin panel. Cross-tenant on purpose.',
+    sites: 1,
+    reason:
+      'Counts users and organizations -- both tenant roots, no policy, nothing to declare. ' +
+      'The subscription totals beside them used to be here too, and would have reported ' +
+      'zero revenue under RLS; they iterate organisations now.',
+    underRls: 'works',
   },
 ]
 
@@ -234,12 +293,35 @@ console.log(
 )
 console.log(`  ${remainingSites} on the module client, across ${onModuleClient.size} file(s)`)
 
+// What the switch-over actually costs, which the reasons above do not say.
+// Counted from the entries that still match a query, so it cannot drift from
+// the list the way a hand-written summary would.
+const live = REMAINING.filter((r) => (onModuleClient.get(r.file) ?? 0) > 0)
+const breaks = live.filter((r) => r.underRls === 'breaks')
+const degrades = live.filter((r) => r.underRls === 'degrades')
+
+console.log(
+  `  under RLS: ${breaks.length} break, ${degrades.length} degrade, ` +
+    `${live.length - breaks.length - degrades.length} unaffected`
+)
+
+if (breaks.length > 0) {
+  console.log('\n  These stop working the day DATABASE_URL points at an unprivileged role:')
+  for (const entry of breaks) {
+    console.log(`    ${entry.file}`)
+    console.log(`      ${entry.migration ?? 'no migration recorded'}`)
+  }
+  console.log('\n  Not a build failure -- each is recorded and has a migration. It is the')
+  console.log('  checklist for the switch, and it should be empty before the switch is made.')
+}
+
 if (LIST_MODE) {
-  for (const { file, reason } of REMAINING) {
+  for (const { file, reason, underRls, migration } of REMAINING) {
     const sites = onModuleClient.get(file) ?? 0
     if (sites === 0) continue
-    console.log(`\n  ${sites}  ${file}`)
+    console.log(`\n  ${sites}  ${file}  [${underRls} under RLS]`)
     console.log(`      ${reason}`)
+    if (migration) console.log(`      MIGRATION: ${migration}`)
   }
 }
 

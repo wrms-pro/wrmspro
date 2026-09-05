@@ -1,33 +1,24 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
 import { withTenant } from "@/lib/tenant-db";
-import { ORG_SMS_KEYS } from "@/features/sms/Schema/smsSettingsSchema";
+import { resolveInboundOrganization } from "@/features/sms/Lib/resolveInboundOrganization";
 import { notify } from "@/lib/notify";
 import { requestLogger } from "@/lib/request-context";
 
 export async function POST(request: Request) {
   try {
     const url = new URL(request.url);
-    const orgSecret = url.searchParams.get("org_secret");
 
-    if (!orgSecret) {
+    if (!url.searchParams.get("org_secret")) {
       return NextResponse.json({ error: "Missing org_secret" }, { status: 400 });
     }
 
-    // Look up org by webhook secret
-    const secretSetting = await db.appSetting.findFirst({
-      where: {
-        key: ORG_SMS_KEYS.SMS_WEBHOOK_SECRET,
-        value: orgSecret,
-      },
-      select: { organizationId: true },
-    });
-
-    if (!secretSetting?.organizationId) {
+    // One rule, one place -- this lookup used to be copied into all three
+    // provider handlers. It also decides which of the two URL shapes this
+    // workshop configured; see the helper.
+    const organizationId = await resolveInboundOrganization(url);
+    if (!organizationId) {
       return NextResponse.json({ error: "Invalid org_secret" }, { status: 403 });
     }
-
-    const organizationId = secretSetting.organizationId;
 
     // Parse Twilio form-encoded payload
     const formData = await request.formData();

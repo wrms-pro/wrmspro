@@ -26,9 +26,12 @@ type SmsProviderType = "twilio" | "vonage" | "telnyx";
 export function SmsSettingsForm({
   initial,
   appUrl,
+  organizationId,
 }: {
   initial: Record<string, string>;
   appUrl: string;
+  /** Goes in the webhook URL, so the inbound handler has a tenant to declare. */
+  organizationId: string;
 }) {
   const t = useTranslations("settings");
   const router = useRouter();
@@ -71,8 +74,13 @@ export function SmsSettingsForm({
   );
 
   const webhookSecret = initial[ORG_SMS_KEYS.SMS_WEBHOOK_SECRET] || "";
+  // `org` beside the secret, so the handler can declare a tenant before it
+  // reads anything. The secret is still what authenticates the request; `org`
+  // only says which workshop's secret to check it against. A URL generated
+  // before this change still works and logs a warning -- see
+  // resolveInboundOrganization.
   const webhookUrl = webhookSecret
-    ? `${appUrl}/api/webhooks/sms/${smsProvider}?org_secret=${webhookSecret}`
+    ? `${appUrl}/api/webhooks/sms/${smsProvider}?org=${organizationId}&org_secret=${webhookSecret}`
     : "";
 
   const handleCopyWebhook = () => {

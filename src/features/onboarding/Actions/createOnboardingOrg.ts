@@ -4,6 +4,7 @@ import { headers, cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { logAudit } from "@/lib/audit";
 import { onboardingSchema } from "../Schema/onboardingSchema";
 import {
@@ -87,26 +88,30 @@ export async function createOnboardingOrg(
           t,
           template
         );
-        await db.appSetting.create({
-          data: {
-            organizationId: org.id,
-            key: SAMPLE_DATA_IDS_KEY,
-            value: JSON.stringify(sampleIds),
-            userId: session.user.id,
-          },
-        });
+        await withTenant(org.id, (tx) =>
+          tx.appSetting.create({
+            data: {
+              organizationId: org.id,
+              key: SAMPLE_DATA_IDS_KEY,
+              value: JSON.stringify(sampleIds),
+              userId: session.user.id,
+            },
+          }),
+        );
       }
 
       // Written for every new org: its presence is what tells the dashboard
       // this org should see the getting-started checklist.
-      await db.appSetting.create({
-        data: {
-          organizationId: org.id,
-          key: CHECKLIST_DISMISSED_KEY,
-          value: "false",
-          userId: session.user.id,
-        },
-      });
+      await withTenant(org.id, (tx) =>
+        tx.appSetting.create({
+          data: {
+            organizationId: org.id,
+            key: CHECKLIST_DISMISSED_KEY,
+            value: "false",
+            userId: session.user.id,
+          },
+        }),
+      );
     } catch (setupError) {
       log.error("First-run setup failed", { err: setupError });
     }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { fileResponseHeaders } from '@/lib/uploads'
 import { getStorage } from '@/lib/storage'
@@ -11,10 +11,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
   const resolvedOrg = await resolvePortalOrg(orgParam)
   const orgId = resolvedOrg?.id ?? orgParam
 
-  const logoSetting = await db.appSetting.findUnique({
-    where: { organizationId_key: { organizationId: orgId, key: 'workshop.logo' } },
-    select: { value: true },
-  })
+  const logoSetting = await withTenant(orgId, (tx) =>
+    tx.appSetting.findUnique({
+      where: { organizationId_key: { organizationId: orgId, key: 'workshop.logo' } },
+      select: { value: true },
+    })
+  )
 
   if (!logoSetting?.value) {
     return NextResponse.json({ error: 'No logo' }, { status: 404 })

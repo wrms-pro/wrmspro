@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { fileResponseHeaders } from '@/lib/uploads'
@@ -12,15 +12,17 @@ export async function GET(_request: Request, { params }: { params: Promise<{ org
   const resolvedOrg = await resolvePortalOrg(orgParam)
   const orgId = resolvedOrg?.id ?? orgParam
 
-  const setting = await db.appSetting.findUnique({
-    where: {
-      organizationId_key: {
-        organizationId: orgId,
-        key: SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
+  const setting = await withTenant(orgId, (tx) =>
+    tx.appSetting.findUnique({
+      where: {
+        organizationId_key: {
+          organizationId: orgId,
+          key: SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
+        },
       },
-    },
-    select: { value: true },
-  })
+      select: { value: true },
+    })
+  )
 
   if (!setting?.value) {
     return NextResponse.json({ error: 'No background' }, { status: 404 })

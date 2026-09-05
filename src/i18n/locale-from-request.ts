@@ -1,4 +1,4 @@
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { type Locale, defaultLocale, locales } from './config'
 
@@ -62,13 +62,15 @@ export async function resolveCustomerLocale(
   organizationId: string,
   acceptLanguageHeader: string | null,
 ): Promise<Locale> {
-  const settings = await db.appSetting.findMany({
-    where: {
-      organizationId,
-      key: { in: [SETTING_KEYS.FORCE_CUSTOMER_LOCALE, SETTING_KEYS.WORKSHOP_LOCALE] },
-    },
-    select: { key: true, value: true },
-  })
+  const settings = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: {
+        organizationId,
+        key: { in: [SETTING_KEYS.FORCE_CUSTOMER_LOCALE, SETTING_KEYS.WORKSHOP_LOCALE] },
+      },
+      select: { key: true, value: true },
+    })
+  )
 
   const forced = settings.find((s) => s.key === SETTING_KEYS.FORCE_CUSTOMER_LOCALE)?.value === 'true'
   if (forced) {

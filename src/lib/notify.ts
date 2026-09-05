@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { notificationBus } from "@/lib/notification-bus";
 import { logger } from "./logger";
 
@@ -16,17 +16,19 @@ type NotifyInput = {
 
 export async function notify(input: NotifyInput) {
   try {
-    const notification = await db.notification.create({
-      data: {
-        type: input.type,
-        title: input.title,
-        message: input.message,
-        entityType: input.entityType,
-        entityId: input.entityId,
-        entityUrl: input.entityUrl,
-        organizationId: input.organizationId,
-      },
-    });
+    const notification = await withTenant(input.organizationId, (tx) =>
+      tx.notification.create({
+        data: {
+          type: input.type,
+          title: input.title,
+          message: input.message,
+          entityType: input.entityType,
+          entityId: input.entityId,
+          entityUrl: input.entityUrl,
+          organizationId: input.organizationId,
+        },
+      })
+    );
 
     // Emit to in-process bus — the WS route subscribes and broadcasts
     notificationBus.emit("notification", notification);

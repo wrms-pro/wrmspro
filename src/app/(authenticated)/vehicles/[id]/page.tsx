@@ -12,7 +12,7 @@ import { getVehicleQuotes } from '@/features/quotes/Actions/quoteActions'
 import { getVehicleFindings } from '@/features/vehicles/Actions/findingActions'
 import { getFeatures } from '@/lib/features'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getTireSetsForVehicle } from '@/features/tire-hotel/Actions/tireJobActions'
 import { VehicleDetailClient } from './vehicle-detail-client'
 import { PageHeader } from '@/components/page-header'
@@ -162,13 +162,15 @@ export default async function VehicleDetailPage({
   if (orgId) {
     const [features, aiSettings] = await Promise.all([
       getFeatures(orgId),
-      db.appSetting.findMany({
-        where: {
-          organizationId: orgId,
-          key: { in: [SETTING_KEYS.AI_ENABLED, SETTING_KEYS.AI_API_KEY] },
-        },
-        select: { key: true, value: true },
-      }),
+      withTenant(orgId, (tx) =>
+        tx.appSetting.findMany({
+          where: {
+            organizationId: orgId,
+            key: { in: [SETTING_KEYS.AI_ENABLED, SETTING_KEYS.AI_API_KEY] },
+          },
+          select: { key: true, value: true },
+        })
+      ),
     ])
     const aiMap = Object.fromEntries(aiSettings.map((s) => [s.key, s.value]))
     aiEnabled =

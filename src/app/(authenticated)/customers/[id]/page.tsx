@@ -7,7 +7,7 @@ import { getTelegramConversation } from '@/features/telegram/Actions/telegramAct
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getFeatures } from '@/lib/features'
 import { getOrgTelegramBotUsername } from '@/lib/telegram'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { CustomerDetailClient } from './customer-detail-client'
 import { PageHeader } from '@/components/page-header'
 
@@ -62,30 +62,34 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
     smsEnabled = features.sms
 
     if (features.telegram) {
-      const tgEnabledSetting = await db.appSetting.findUnique({
-        where: {
-          organizationId_key: {
-            organizationId: layoutData.organizationId,
-            key: 'telegram.enabled',
+      const tgEnabledSetting = await withTenant(layoutData.organizationId, (tx) =>
+        tx.appSetting.findUnique({
+          where: {
+            organizationId_key: {
+              organizationId: layoutData.organizationId,
+              key: 'telegram.enabled',
+            },
           },
-        },
-        select: { value: true },
-      })
+          select: { value: true },
+        })
+      )
       telegramEnabled = tgEnabledSetting?.value === 'true'
     }
 
     // The conversation itself loads client-side, so only the flag is needed
     // here to decide whether the tab exists at all.
     if (features.whatsapp) {
-      const waEnabledSetting = await db.appSetting.findUnique({
-        where: {
-          organizationId_key: {
-            organizationId: layoutData.organizationId,
-            key: 'whatsapp.enabled',
+      const waEnabledSetting = await withTenant(layoutData.organizationId, (tx) =>
+        tx.appSetting.findUnique({
+          where: {
+            organizationId_key: {
+              organizationId: layoutData.organizationId,
+              key: 'whatsapp.enabled',
+            },
           },
-        },
-        select: { value: true },
-      })
+          select: { value: true },
+        })
+      )
       whatsappEnabled = waEnabledSetting?.value === 'true'
     }
 

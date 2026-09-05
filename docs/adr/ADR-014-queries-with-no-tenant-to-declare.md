@@ -179,6 +179,29 @@ re-examines" problem that hid classes 1 and 2, arrived at from a different direc
 classifies as `several-organizations` and is counted separately. It does not fail the build,
 because the query is correct today.
 
+**A second query fails the same way with a different filter.** `saveDashboardLayout` validates a
+dashboard layout against the custom cards the user owns:
+
+```ts
+const widgets = await db.dashboardWidget.findMany({
+  where: { userId: session.user.id },
+  select: { id: true },
+})
+```
+
+The layout lives on the *user* row and is one layout across every workshop they belong to, so the
+cards it has to be validated against are the user's rows in all of them. `dashboard_widgets`
+carries an organizationId and does have a policy, so under RLS this returns nothing,
+`normalizeLayout` finds no custom cards to keep, and saving quietly drops every one of them.
+Recorded at the call site as well as here.
+
+`check:tenancy` files that one under `user-owned`, which is a statement about authorisation — it
+cannot return another person's data — and not about whether a policy will let it through. The
+classifier now reads `userId` from the `where` and `data` clauses rather than from the arguments as
+a whole, for the same reason the `organizationId` check does; the category still means what it
+always meant. What tracks the RLS exposure is the conversion count and `check:tenant-escape`: a
+query that has not moved into a transaction is a query with no tenant declared.
+
 **Options, when RLS is switched on:**
 
 - **A.** Loop with `withTenant` per owned organisation. Correct, and undoes a deliberate fix — this
@@ -193,6 +216,9 @@ because the query is correct today.
 **B if class 3 chooses Option A and a platform connection exists; otherwise A**, because one or two
 extra round trips on a rarely-hit path is a smaller price than a stale denormalisation of billing
 state.
+
+Both queries are one decision. Whichever option is taken for the plan lookup applies to the widget
+lookup unchanged — A is a loop over the user's memberships in both cases.
 
 ## Decision
 

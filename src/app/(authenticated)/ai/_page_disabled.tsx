@@ -1,6 +1,6 @@
 import { getAuthContext } from "@/lib/get-auth-context";
 import { getFeatures } from "@/lib/features";
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { PageHeader } from "@/components/page-header";
 import { AiChatPage } from "@/features/ai/Components/AiChatPage";
@@ -17,13 +17,15 @@ export default async function AiAssistantPage() {
   if (orgId) {
     const [features, aiSettings] = await Promise.all([
       getFeatures(orgId),
-      db.appSetting.findMany({
-        where: {
-          organizationId: orgId,
-          key: { in: [SETTING_KEYS.AI_ENABLED, SETTING_KEYS.AI_API_KEY] },
-        },
-        select: { key: true, value: true },
-      }),
+      withTenant(orgId, (tx) =>
+        tx.appSetting.findMany({
+          where: {
+            organizationId: orgId,
+            key: { in: [SETTING_KEYS.AI_ENABLED, SETTING_KEYS.AI_API_KEY] },
+          },
+          select: { key: true, value: true },
+        })
+      ),
     ]);
     const aiMap = Object.fromEntries(aiSettings.map((s) => [s.key, s.value]));
     aiEnabled =

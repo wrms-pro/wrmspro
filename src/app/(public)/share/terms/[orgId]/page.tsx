@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from 'next-intl/server';
@@ -17,20 +18,22 @@ export default async function PublicTermsPage({
   const { orgId } = await params;
 
   const [settings, org] = await Promise.all([
-    db.appSetting.findMany({
-      where: {
-        organizationId: orgId,
-        key: {
-          in: [
-            "payment.termsOfSale",
-            "workshop.address",
-            "workshop.phone",
-            "workshop.email",
-            "workshop.logo",
-          ],
+    withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: orgId,
+          key: {
+            in: [
+              "payment.termsOfSale",
+              "workshop.address",
+              "workshop.phone",
+              "workshop.email",
+              "workshop.logo",
+            ],
+          },
         },
-      },
-    }),
+      })
+    ),
     db.organization.findUnique({
       where: { id: orgId },
       select: { name: true },

@@ -304,7 +304,21 @@ function classifyScope(source: string, callStart: number, args: string): Scope {
 
   // Rows keyed to the caller's own user. Not a tenant filter, but it cannot
   // return another workshop's data either -- only this person's.
-  if (/\buserId\s*[,:}]/.test(args)) return 'user-owned'
+  //
+  // Read from the `where` and the `data` rather than from the arguments as a
+  // whole, for the same reason `organizationId` is: a `select: { userId: true }`
+  // reads the column without filtering on it, and crediting that would file a
+  // genuinely unscoped query under a heading nobody re-examines. That mistake
+  // hid ten cross-tenant queries here once already.
+  //
+  // "Only this person's" is a statement about authorisation, not about
+  // row-level security. A user who belongs to two workshops owns rows in both,
+  // so a userId filter alone selects across tenants -- which is correct today
+  // and returns nothing once a policy compares each row against one declared
+  // organisation. Those sites are the ones still on the module client, which
+  // is what `npm run check:tenant-escape` and the conversion count track.
+  if (/\buserId\s*[,:}]/.test(clause(args, 'where'))) return 'user-owned'
+  if (/\buserId\s*[,:}]/.test(clause(args, 'data'))) return 'user-owned'
 
   const functionStart = Math.max(
     source.lastIndexOf('export async function', callStart),

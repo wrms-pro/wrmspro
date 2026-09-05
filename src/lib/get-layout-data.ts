@@ -1,5 +1,6 @@
 import { getCachedSession, getCachedMembership } from "./cached-session";
 import { db } from "./db";
+import { withTenant } from "./tenant-db";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 
 type AuthResult =
@@ -45,24 +46,26 @@ export async function getLayoutData(): Promise<AuthResult> {
 
   const [orgSettings, memberships] = await Promise.all([
     membership
-      ? db.appSetting.findMany({
-          where: {
-            organizationId: membership.organizationId,
-            key: {
-              in: [
-                SETTING_KEYS.COMPANY_LOGO,
-                SETTING_KEYS.DATE_FORMAT,
-                SETTING_KEYS.TIME_FORMAT,
-                SETTING_KEYS.TIMEZONE,
-                SETTING_KEYS.WORKBOARD_WEEK_START_DAY,
-                SETTING_KEYS.SERVICE_TYPE,
-                SETTING_KEYS.CURRENCY_CODE,
-                SETTING_KEYS.CURRENCY_FORMAT,
-              ],
+      ? withTenant(membership.organizationId, (tx) =>
+        tx.appSetting.findMany({
+            where: {
+              organizationId: membership.organizationId,
+              key: {
+                in: [
+                  SETTING_KEYS.COMPANY_LOGO,
+                  SETTING_KEYS.DATE_FORMAT,
+                  SETTING_KEYS.TIME_FORMAT,
+                  SETTING_KEYS.TIMEZONE,
+                  SETTING_KEYS.WORKBOARD_WEEK_START_DAY,
+                  SETTING_KEYS.SERVICE_TYPE,
+                  SETTING_KEYS.CURRENCY_CODE,
+                  SETTING_KEYS.CURRENCY_FORMAT,
+                ],
+              },
             },
-          },
-          select: { key: true, value: true },
-        })
+            select: { key: true, value: true },
+          })
+      )
       : null,
     db.organizationMember.findMany({
       where: { userId: session.user.id },

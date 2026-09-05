@@ -1,5 +1,6 @@
 import { getAuthContext } from "@/lib/get-auth-context";
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { redirect } from "next/navigation";
 import { isCloudMode, PLAN_FEATURES, type Plan } from "@/lib/features";
 import { SubscriptionSettings } from "@/features/subscription/Components/subscription-settings";
@@ -12,10 +13,12 @@ export default async function SubscriptionPage() {
   const authContext = await getAuthContext();
   if (!authContext) redirect("/auth/sign-in");
 
-  const subscription = await db.subscription.findUnique({
-    where: { organizationId: authContext.organizationId },
-    include: { plan: true },
-  });
+  const subscription = await withTenant(authContext.organizationId, (tx) =>
+    tx.subscription.findUnique({
+      where: { organizationId: authContext.organizationId },
+      include: { plan: true },
+    })
+  );
 
   const plan: Plan = subscription?.status === "active" || subscription?.status === "trialing"
     ? (subscription.plan.name.toLowerCase() === "enterprise" ? "enterprise" : "pro")
@@ -29,9 +32,11 @@ export default async function SubscriptionPage() {
   const features = PLAN_FEATURES[plan];
 
   const [customerCount, memberCount] = await Promise.all([
-    db.customer.count({
-      where: { organizationId: authContext.organizationId },
-    }),
+    withTenant(authContext.organizationId, (tx) =>
+      tx.customer.count({
+        where: { organizationId: authContext.organizationId },
+      })
+    ),
     db.organizationMember.count({
       where: { organizationId: authContext.organizationId },
     }),

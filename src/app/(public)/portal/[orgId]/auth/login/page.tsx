@@ -1,4 +1,4 @@
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { PortalLanding } from '@/features/portal/Components/PortalLanding'
 import { getCustomerSession } from '@/lib/customer-session'
@@ -44,27 +44,29 @@ export default async function PortalLoginPage({
   const smsEnabled = (await getOrgSmsProvider(orgId)) !== null
 
   // Fetch all the portal-relevant settings in one query.
-  const settings = await db.appSetting.findMany({
-    where: {
-      organizationId: orgId,
-      key: {
-        in: [
-          SETTING_KEYS.PORTAL_ENABLED,
-          SETTING_KEYS.PORTAL_DESCRIPTION,
-          SETTING_KEYS.PORTAL_HOURS,
-          SETTING_KEYS.COMPANY_LOGO,
-          SETTING_KEYS.WORKSHOP_ADDRESS,
-          SETTING_KEYS.WORKSHOP_PHONE,
-          SETTING_KEYS.WORKSHOP_EMAIL,
-          SETTING_KEYS.PORTAL_BACKGROUND_TYPE,
-          SETTING_KEYS.PORTAL_BACKGROUND_TEMPLATE,
-          SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
-          SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
-        ],
+  const settings = await withTenant(orgId, (tx) =>
+    tx.appSetting.findMany({
+      where: {
+        organizationId: orgId,
+        key: {
+          in: [
+            SETTING_KEYS.PORTAL_ENABLED,
+            SETTING_KEYS.PORTAL_DESCRIPTION,
+            SETTING_KEYS.PORTAL_HOURS,
+            SETTING_KEYS.COMPANY_LOGO,
+            SETTING_KEYS.WORKSHOP_ADDRESS,
+            SETTING_KEYS.WORKSHOP_PHONE,
+            SETTING_KEYS.WORKSHOP_EMAIL,
+            SETTING_KEYS.PORTAL_BACKGROUND_TYPE,
+            SETTING_KEYS.PORTAL_BACKGROUND_TEMPLATE,
+            SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
+            SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
+          ],
+        },
       },
-    },
-    select: { key: true, value: true },
-  })
+      select: { key: true, value: true },
+    })
+  )
   const get = (key: string) => settings.find((s) => s.key === key)?.value ?? null
 
   const countryCode = normalizeCountryCode(get(SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE))

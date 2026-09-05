@@ -4,6 +4,7 @@ import { FeatureLockedMessage } from '../feature-locked-message'
 import { CustomerPortalSettings } from '@/features/portal/Components/CustomerPortalSettings'
 import { redirect } from 'next/navigation'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import {
   isValidPortalBackgroundType,
@@ -29,22 +30,24 @@ export default async function CustomerPortalSettingsPage() {
   }
 
   const [settings, org] = await Promise.all([
-    db.appSetting.findMany({
-      where: {
-        organizationId: data.organizationId,
-        key: {
-          in: [
-            SETTING_KEYS.PORTAL_ENABLED,
-            SETTING_KEYS.PORTAL_DESCRIPTION,
-            SETTING_KEYS.PORTAL_HOURS,
-            SETTING_KEYS.PORTAL_BACKGROUND_TYPE,
-            SETTING_KEYS.PORTAL_BACKGROUND_TEMPLATE,
-            SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
-          ],
+    withTenant(data.organizationId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: data.organizationId,
+          key: {
+            in: [
+              SETTING_KEYS.PORTAL_ENABLED,
+              SETTING_KEYS.PORTAL_DESCRIPTION,
+              SETTING_KEYS.PORTAL_HOURS,
+              SETTING_KEYS.PORTAL_BACKGROUND_TYPE,
+              SETTING_KEYS.PORTAL_BACKGROUND_TEMPLATE,
+              SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
+            ],
+          },
         },
-      },
-      select: { key: true, value: true },
-    }),
+        select: { key: true, value: true },
+      })
+    ),
     db.organization.findUnique({
       where: { id: data.organizationId },
       select: { portalSlug: true },

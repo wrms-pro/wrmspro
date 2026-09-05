@@ -1,5 +1,5 @@
 import { getAuthContext } from "@/lib/get-auth-context";
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { redirect } from "next/navigation";
 import { isCloudMode } from "@/lib/features";
 import { LicenseSettings } from "@/features/settings/Components/license-settings";
@@ -14,20 +14,22 @@ export default async function LicensePage() {
   const authContext = await getAuthContext();
   if (!authContext) redirect("/auth/sign-in");
 
-  const settings = await db.appSetting.findMany({
-    where: {
-      organizationId: authContext.organizationId,
-      key: {
-        in: [
-          SETTING_KEYS.LICENSE_KEY,
-          SETTING_KEYS.LICENSE_VALID,
-          SETTING_KEYS.LICENSE_CHECKED_AT,
-          SETTING_KEYS.LICENSE_PLAN,
-        ],
+  const settings = await withTenant(authContext.organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: {
+        organizationId: authContext.organizationId,
+        key: {
+          in: [
+            SETTING_KEYS.LICENSE_KEY,
+            SETTING_KEYS.LICENSE_VALID,
+            SETTING_KEYS.LICENSE_CHECKED_AT,
+            SETTING_KEYS.LICENSE_PLAN,
+          ],
+        },
       },
-    },
-    select: { key: true, value: true },
-  });
+      select: { key: true, value: true },
+    })
+  );
 
   const map = new Map(settings.map((s) => [s.key, s.value]));
 

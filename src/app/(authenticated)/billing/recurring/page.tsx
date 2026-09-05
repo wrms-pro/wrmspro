@@ -3,7 +3,7 @@ import { getSettings } from "@/features/settings/Actions/settingsActions";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { PageHeader } from "@/components/page-header";
 import RecurringInvoicesClient from "@/features/billing/Components/RecurringInvoicesClient";
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { getCachedSession, getCachedMembership } from "@/lib/cached-session";
 import { redirect } from "next/navigation";
 import { serialiseDecimals } from "@/lib/serialise-decimals";
@@ -18,17 +18,19 @@ export default async function RecurringInvoicesPage() {
   const [result, settingsResult, vehicles] = await Promise.all([
     getRecurringInvoices(),
     getSettings([SETTING_KEYS.CURRENCY_CODE]),
-    db.vehicle.findMany({
-      where: { organizationId: membership.organizationId, isArchived: false },
-      select: {
-        id: true,
-        make: true,
-        model: true,
-        year: true,
-        customer: { select: { id: true, name: true } },
-      },
-      orderBy: [{ make: "asc" }, { model: "asc" }],
-    }),
+    withTenant(membership.organizationId, (tx) =>
+      tx.vehicle.findMany({
+        where: { organizationId: membership.organizationId, isArchived: false },
+        select: {
+          id: true,
+          make: true,
+          model: true,
+          year: true,
+          customer: { select: { id: true, name: true } },
+        },
+        orderBy: [{ make: "asc" }, { model: "asc" }],
+      })
+    ),
   ]);
 
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {};

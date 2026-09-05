@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
@@ -20,17 +20,19 @@ export default async function NewServicePage({
   const existingResult = await withAuth(
     async ({ organizationId }) => {
       const fiveSecondsAgo = new Date(Date.now() - 5000)
-      return db.serviceRecord.findFirst({
-        where: {
-          vehicleId: id,
-          vehicle: { organizationId },
-          status: 'pending',
-          title: 'New Service Record',
-          createdAt: { gte: fiveSecondsAgo },
-        },
-        select: { id: true },
-        orderBy: { createdAt: 'desc' },
-      })
+      return withTenant(organizationId, (tx) =>
+        tx.serviceRecord.findFirst({
+          where: {
+            vehicleId: id,
+            vehicle: { organizationId },
+            status: 'pending',
+            title: 'New Service Record',
+            createdAt: { gte: fiveSecondsAgo },
+          },
+          select: { id: true },
+          orderBy: { createdAt: 'desc' },
+        })
+      )
     },
     {
       requiredPermissions: [

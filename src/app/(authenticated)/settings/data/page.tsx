@@ -3,6 +3,7 @@ import { getContentCounts } from '@/features/settings/Actions/deleteContent'
 import { getBackupHeartbeat } from '@/lib/backup-heartbeat'
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import {
   SAMPLE_DATA_IDS_KEY,
   hasAnySampleIds,
@@ -23,13 +24,15 @@ export default async function DataSettingsPage() {
           where: { id: membership.organizationId },
           select: { name: true },
         }),
-        db.appSetting.findFirst({
-          where: {
-            organizationId: membership.organizationId,
-            key: SAMPLE_DATA_IDS_KEY,
-          },
-          select: { value: true },
-        }),
+        withTenant(membership.organizationId, (tx) =>
+          tx.appSetting.findFirst({
+            where: {
+              organizationId: membership.organizationId,
+              key: SAMPLE_DATA_IDS_KEY,
+            },
+            select: { value: true },
+          })
+        ),
       ])
     : [null, null]
   const hasSampleData = hasAnySampleIds(parseSampleDataIds(sampleRow?.value))

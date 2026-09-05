@@ -23,6 +23,7 @@ import { getMyActiveJobs } from '@/features/vehicles/Actions/getMyActiveJobs'
 import { getOnboardingChecklist } from '@/features/onboarding/Actions/checklistActions'
 import { DashboardClient } from './dashboard-client'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { sanitizeConfig, type CustomWidget } from '@/features/dashboard/custom-cards/registry'
 import { MyActiveJobs } from '@/features/vehicles/Components/MyActiveJobs'
 import { PageHeader } from '@/components/page-header'
@@ -86,11 +87,13 @@ export default async function DashboardPage() {
           where: { id: auth.userId },
           select: { dashboardLayout: true },
         }),
-        db.dashboardWidget.findMany({
-          where: { userId: auth.userId, organizationId: auth.organizationId },
-          select: { id: true, name: true, config: true },
-          orderBy: { createdAt: 'asc' },
-        }),
+        withTenant(auth.organizationId, (tx) =>
+          tx.dashboardWidget.findMany({
+            where: { userId: auth.userId, organizationId: auth.organizationId },
+            select: { id: true, name: true, config: true },
+            orderBy: { createdAt: 'asc' },
+          })
+        ),
       ])
     : [null, []]
 

@@ -1,7 +1,7 @@
 import { getSettings } from "@/features/settings/Actions/settingsActions";
 import { getLayoutData } from "@/lib/get-layout-data";
 import { getFeatures } from "@/lib/features";
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { getInvoiceLayoutConfig, getQuoteLayoutConfig } from "@/features/settings/Actions/invoiceLayoutActions";
 import { getFieldDefinitions } from "@/features/custom-fields/Actions/customFieldActions";
 import { redirect } from "next/navigation";
@@ -23,18 +23,22 @@ export default async function InvoiceSettingsPage() {
   ]);
 
   const settings = result.success && result.data ? result.data : {};
-  const unnumberedCustomers = await db.customer.count({
-    where: { organizationId: data.organizationId, customerNumber: null },
-  });
+  const unnumberedCustomers = await withTenant(data.organizationId, (tx) =>
+    tx.customer.count({
+      where: { organizationId: data.organizationId, customerNumber: null },
+    })
+  );
   const customFields = customFieldsResult.success && customFieldsResult.data ? customFieldsResult.data : [];
 
   // Check if Telegram is enabled (plan feature + user setting)
   let telegramEnabled = false;
   if (features.telegram) {
-    const tgSetting = await db.appSetting.findUnique({
-      where: { organizationId_key: { organizationId: data.organizationId, key: "telegram.enabled" } },
-      select: { value: true },
-    });
+    const tgSetting = await withTenant(data.organizationId, (tx) =>
+      tx.appSetting.findUnique({
+        where: { organizationId_key: { organizationId: data.organizationId, key: "telegram.enabled" } },
+        select: { value: true },
+      })
+    );
     telegramEnabled = tgSetting?.value === "true";
   }
 

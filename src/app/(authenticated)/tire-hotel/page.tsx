@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { getTireHotelSettings } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import { getLocationOptions } from '@/features/tire-hotel/Actions/storageActions'
@@ -42,22 +42,24 @@ export default async function TireHotelPage({
     }),
     getLocationOptions(),
     getSettings([SETTING_KEYS.UNIT_SYSTEM]),
-    db.vehicle.findMany({
-      where: { organizationId, isArchived: false },
-      orderBy: { updatedAt: 'desc' },
-      take: 500,
-      select: {
-        id: true,
-        make: true,
-        model: true,
-        year: true,
-        licensePlate: true,
-        customerId: true,
-        // The owner travels with the car, because the check-in form derives
-        // the customer from the vehicle and has to be able to show who it is.
-        customer: { select: { id: true, name: true } },
-      },
-    }),
+    withTenant(organizationId, (tx) =>
+      tx.vehicle.findMany({
+        where: { organizationId, isArchived: false },
+        orderBy: { updatedAt: 'desc' },
+        take: 500,
+        select: {
+          id: true,
+          make: true,
+          model: true,
+          year: true,
+          licensePlate: true,
+          customerId: true,
+          // The owner travels with the car, because the check-in form derives
+          // the customer from the vehicle and has to be able to show who it is.
+          customer: { select: { id: true, name: true } },
+        },
+      })
+    ),
   ])
 
   const data =

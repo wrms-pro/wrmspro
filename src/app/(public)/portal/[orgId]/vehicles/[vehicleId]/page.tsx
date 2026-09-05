@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ClipboardCheck, Download, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getWarrantyStatus, type WarrantyStatus } from '@/lib/warranty'
 
 const warrantyBadgeStyles: Record<WarrantyStatus, string> = {
@@ -27,10 +27,12 @@ export default async function PortalVehicleDetailPage({
   const tWarranty = await getTranslations('vehicles.services.warranty.status')
   const [result, serviceTypeSetting] = await Promise.all([
     getPortalVehicleDetail(vehicleId),
-    db.appSetting.findUnique({
-      where: { organizationId_key: { organizationId: orgId, key: 'workshop.serviceType' } },
-      select: { value: true },
-    }),
+    withTenant(orgId, (tx) =>
+      tx.appSetting.findUnique({
+        where: { organizationId_key: { organizationId: orgId, key: 'workshop.serviceType' } },
+        select: { value: true },
+      })
+    ),
   ])
   const serviceType = (serviceTypeSetting?.value || 'automotive') as 'automotive' | 'marine'
 

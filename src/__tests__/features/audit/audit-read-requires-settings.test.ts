@@ -26,6 +26,12 @@ vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
     auditLog: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() },
+    // The read runs inside withTenant now, which declares the organisation to
+    // Postgres before touching anything. Both halves are needed: the statement,
+    // and a transaction that hands the callback a client. It hands back this
+    // same object, so `tx.x` and `db.x` stay one set of spies.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -48,6 +54,11 @@ function signedInAs(membership: { role: string; roleId?: string | null; customRo
 
 beforeEach(() => {
   vi.resetAllMocks()
+  // After the reset, never before it -- a reset wipes implementations set
+  // earlier and the failure then reads as Prisma misbehaving.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(db.user.findUnique).mockResolvedValue({ isSuperAdmin: false } as never)
   vi.mocked(db.auditLog.findMany).mockResolvedValue([] as never)
 })

@@ -136,6 +136,16 @@ async function main() {
     [userId, ORG_A, ORG_B]
   )
 
+  // Audit rows of both kinds: one owned by a workshop, one owned by nobody.
+  // The second is what the platform arm of the audit_logs policy exists for.
+  await admin.query(`DELETE FROM audit_logs WHERE id LIKE 'rls-verify-%'`)
+  await admin.query(
+    `INSERT INTO audit_logs (id, action, message, "organizationId", "timestamp")
+     VALUES ('rls-verify-audit-a', 'invoice.void', 'tenant row', $1, NOW()),
+            ('rls-verify-audit-platform', 'auth.loginFailed', 'platform row', NULL, NOW())`,
+    [ORG_A]
+  )
+
   // --- as the application role --------------------------------------------
   const appUrl = new URL(url)
   appUrl.username = APP_ROLE
@@ -205,9 +215,108 @@ async function main() {
     `updated ${updated.rowCount} rows, expected 1 (tenant B has one)`
   )
 
+  // 7. audit_logs: the platform arm, and the bound on what it can reach.
+  //
+  // `audit_logs` is the one table whose organizationId is nullable on purpose.
+  // Its NULL rows -- a failed login for an unknown email, a super-admin acting
+  // on the platform, an account deleting itself -- cannot be written or read
+  // under the tenant arm, because `NULL = anything` is NULL. So the policy has
+  // a second arm gated on `app.platform_scope`.
+  //
+  // The four checks below are the whole argument for that arm being safe. The
+  // first two say it works; the last two say it is bounded, which is the half
+  // that distinguishes it from a super-admin escape.
+
+  const auditCount = async (setup: string, where: string) => {
+    await app.query('BEGIN')
+    await app.query(setup)
+    const { rows } = await app.query<{ n: string }>(
+      `SELECT count(*)::text AS n FROM audit_logs WHERE ${where}`
+    )
+    await app.query('COMMIT')
+    return Number(rows[0].n)
+  }
+
+  // 7a. Without the platform scope, a tenant-less row cannot even be written.
+  //     This is the defect the arm exists to fix: logAudit catches its own
+  //     failures, so the symptom would be an audit trail that quietly stopped.
+  await app.query('BEGIN')
+  let platformInsertRejected = false
+  let platformInsertDetail = 'the insert was accepted with no scope declared'
+  try {
+    await app.query(
+      `INSERT INTO audit_logs (id, action, "organizationId", "timestamp")
+       VALUES ('rls-verify-audit-unscoped', 'auth.loginFailed', NULL, NOW())`
+    )
+  } catch (error) {
+    platformInsertRejected = /row-level security/i.test((error as Error).message)
+    platformInsertDetail = (error as Error).message.split('\n')[0]
+  }
+  await app.query('ROLLBACK')
+  record(
+    'a tenant-less audit row is rejected without the platform scope',
+    platformInsertRejected,
+    platformInsertDetail
+  )
+
+  // 7b. With it, the write is accepted.
+  await app.query('BEGIN')
+  await app.query(`SET LOCAL "app.platform_scope" = 'on'`)
+  let platformInsertAccepted = true
+  let acceptedDetail = 'accepted'
+  try {
+    await app.query(
+      `INSERT INTO audit_logs (id, action, "organizationId", "timestamp")
+       VALUES ('rls-verify-audit-scoped', 'auth.loginFailed', NULL, NOW())`
+    )
+  } catch (error) {
+    platformInsertAccepted = false
+    acceptedDetail = (error as Error).message.split('\n')[0]
+  }
+  await app.query('ROLLBACK')
+  record(
+    'the platform scope admits a tenant-less audit row',
+    platformInsertAccepted,
+    acceptedDetail
+  )
+
+  // 7c. The bound. The platform scope must not reach a workshop's rows -- if it
+  //     did it would be a super-admin escape wearing a narrower name.
+  const platformSeesTenant = await auditCount(
+    `SET LOCAL "app.platform_scope" = 'on'`,
+    `id = 'rls-verify-audit-a'`
+  )
+  record(
+    "the platform scope cannot see a workshop's audit rows",
+    platformSeesTenant === 0,
+    `saw ${platformSeesTenant}, expected 0`
+  )
+
+  const platformSeesOwn = await auditCount(
+    `SET LOCAL "app.platform_scope" = 'on'`,
+    `id = 'rls-verify-audit-platform'`
+  )
+  record(
+    'the platform scope sees the rows that belong to nobody',
+    platformSeesOwn === 1,
+    `saw ${platformSeesOwn}, expected 1`
+  )
+
+  // 7d. And the reverse: a workshop cannot read the platform's rows, which
+  //     carry other people's email addresses and super-admin activity.
+  const tenantSeesPlatform = await auditCount(
+    `SET LOCAL "app.current_organization" = '${ORG_A}'`,
+    `id = 'rls-verify-audit-platform'`
+  )
+  record(
+    "a workshop cannot see the platform's audit rows",
+    tenantSeesPlatform === 0,
+    `saw ${tenantSeesPlatform}, expected 0`
+  )
+
   await app.end()
 
-  // 7. The application's own primitive, not a hand-written copy of it.
+  // 8. The application's own primitive, not a hand-written copy of it.
   //
   // Everything above proves the policies work when the right SQL is sent. This
   // proves `withTenant` sends it -- through Prisma, through the driver adapter,
@@ -254,7 +363,7 @@ async function main() {
     process.env.DATABASE_URL = realUrl
   }
 
-  // 8. The superuser bypass, asserted rather than assumed.
+  // 9. The superuser bypass, asserted rather than assumed.
   const { rows: asSuper } = await admin.query<{ n: string }>(
     `SELECT count(*)::text AS n FROM customers WHERE id LIKE 'rls-verify-%'`
   )
@@ -264,7 +373,7 @@ async function main() {
     `saw ${asSuper[0].n} of 3 -- this is why the application must not connect as one`
   )
 
-  // 9. A constraint violation aborts the rest of its transaction.
+  // 10. A constraint violation aborts the rest of its transaction.
   //
   // Not an RLS property, but the premise the whole withTenant conversion rests
   // on. Once every action runs inside a transaction, any action that catches a
@@ -314,6 +423,7 @@ async function main() {
 
   // --- teardown ------------------------------------------------------------
   await admin.query(`DELETE FROM customers WHERE id LIKE 'rls-verify-%'`)
+  await admin.query(`DELETE FROM audit_logs WHERE id LIKE 'rls-verify-%'`)
   await admin.query(`DELETE FROM organizations WHERE id IN ($1, $2)`, [ORG_A, ORG_B])
   await admin.query(`DROP OWNED BY ${APP_ROLE}`)
   await admin.query(`DROP ROLE IF EXISTS ${APP_ROLE}`)

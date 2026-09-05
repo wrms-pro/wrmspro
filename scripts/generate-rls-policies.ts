@@ -24,6 +24,14 @@ const SCHEMA = join(process.cwd(), 'prisma', 'schema.prisma')
 const SETTING = 'app.current_organization'
 
 /**
+ * The setting that admits rows belonging to no organisation.
+ *
+ * See PLATFORM_SCOPED below. Deliberately a different name from `SETTING`, and
+ * deliberately not a boolean-ish value that a stray empty string could satisfy.
+ */
+const PLATFORM_SETTING = 'app.platform_scope'
+
+/**
  * Tables carrying organizationId that are deliberately left without a policy.
  *
  * `organization_members` is how a session establishes which organisations it
@@ -51,6 +59,59 @@ const EXCLUDED: Record<string, string> = {
     'organizationId',
 }
 
+/**
+ * Tables where a NULL organizationId is meaningful, not legacy.
+ *
+ * ## The problem this solves
+ *
+ * The plain policy compares `organizationId` to a setting. `NULL = anything`
+ * is NULL, which is not true, so a row with no organisation is invisible to
+ * every tenant — and, because the same expression is the `WITH CHECK`,
+ * *uninsertable* by anyone at all. For eight of the nine originally-nullable
+ * columns that is fine, because the answer there was to backfill and make the
+ * column NOT NULL: those rows had an organisation, the schema had just lost
+ * track of it.
+ *
+ * `audit_logs` is the one where it is not fine. Some of its rows genuinely
+ * have no organisation, by design:
+ *
+ *   - a failed login for an email address that matches no user;
+ *   - a super-admin acting on the platform rather than in a workshop
+ *     (`with-super-admin.ts` passes `organizationId: ""` on purpose);
+ *   - `account.delete`, written after the user and their memberships are gone,
+ *     which is exactly when you want the record.
+ *
+ * Under the plain policy every one of those inserts is rejected, and
+ * `logAudit` catches and logs the rejection rather than failing the action —
+ * so the audit trail would quietly lose precisely the entries an incident
+ * investigation starts from. That is a worse outcome than the isolation risk
+ * it would be buying.
+ *
+ * ## The decision
+ *
+ * A second arm on the policy, gated on its own setting, admitting *only* rows
+ * where `organizationId IS NULL`.
+ *
+ * The alternative on the table was a super-admin escape: a role or a flag that
+ * lifts the policy. This is strictly narrower and that is the whole argument
+ * for it — `app.platform_scope` cannot expose one workshop's rows to another,
+ * because the arm it enables matches nothing that belongs to a workshop. A
+ * bug that sets it in the wrong place leaks the platform's own rows to a
+ * tenant, which is bad; a bug that sets a super-admin flag in the wrong place
+ * leaks every tenant to every tenant, which is the breach this entire effort
+ * exists to make impossible.
+ *
+ * A table listed here is asserting that its NULL rows are intentional. Every
+ * other nullable organizationId is a backfill that has not happened yet, and
+ * `main()` refuses to generate until each one is either backfilled or listed.
+ */
+const PLATFORM_SCOPED: Record<string, string> = {
+  audit_logs:
+    'failed logins for unknown emails, super-admin platform actions, and ' +
+    'account deletion after the memberships are gone -- all genuinely ' +
+    'tenant-less, and all rejected outright by the plain policy',
+}
+
 type Table = { model: string; table: string; nullable: boolean }
 
 function report(line = ''): void {
@@ -60,6 +121,21 @@ function report(line = ''): void {
 
 function emit(text: string): void {
   process.stdout.write(text)
+}
+
+/** Greedy wrap, so a long reason does not become one 200-column comment. */
+function wrap(text: string, prefix: string, width = 76): string[] {
+  const lines: string[] = []
+  let line = prefix
+  for (const word of text.split(/\s+/)) {
+    if (line.length > prefix.length && line.length + 1 + word.length > width) {
+      lines.push(line)
+      line = prefix
+    }
+    line += line.length > prefix.length ? ` ${word}` : word
+  }
+  if (line.length > prefix.length) lines.push(line)
+  return lines
 }
 
 function tenantTables(): Table[] {
@@ -110,7 +186,8 @@ function sql(tables: Table[]): string {
     '--   1. The nine nullable organizationId columns are NOT NULL. A policy',
     '--      comparing organizationId to a setting cannot evaluate against NULL,',
     '--      so those rows would become invisible rather than protected.',
-    `--      See prisma/manual/backfill-organization-id.sql. (${nullable.length} columns.)`,
+    `--      See prisma/manual/backfill-organization-id.sql. (${nullable.length} left,`,
+    `--      ${nullable.filter((t) => t in PLATFORM_SCOPED).length} of them nullable on purpose -- see below.)`,
     '--   2. A dedicated application role exists that is neither superuser nor',
     '--      table owner, and DATABASE_URL points at it. Stage 1 below creates',
     '--      one; the password must not be the literal below.',
@@ -158,15 +235,34 @@ function sql(tables: Table[]): string {
   ]
 
   for (const { table } of covered) {
+    const platform = table in PLATFORM_SCOPED
+    // Both arms, or just the tenant one. Built once and used for USING and
+    // WITH CHECK alike: a policy whose read arm and write arm disagree is a
+    // policy that lets a row be written and then never read back.
+    const predicate = platform
+      ? [
+          `("organizationId" = current_setting('${SETTING}', true)`,
+          `     OR ("organizationId" IS NULL`,
+          `         AND current_setting('${PLATFORM_SETTING}', true) = 'on'))`,
+        ]
+      : [`("organizationId" = current_setting('${SETTING}', true))`]
+
     out.push(`-- ${table}`)
+    if (platform) {
+      out.push(`-- Also admits rows with no organisation, under ${PLATFORM_SETTING}:`)
+      out.push(...wrap(`${PLATFORM_SCOPED[table]}.`, '--   '))
+      out.push('-- That arm can only ever match organizationId IS NULL, so it cannot')
+      out.push("-- expose one workshop's rows to another.")
+    }
     out.push(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`)
     out.push(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY;`)
     out.push(`DROP POLICY IF EXISTS "${table}_tenant_isolation" ON "${table}";`)
     out.push(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`)
-    out.push('    USING ("organizationId" = current_setting(')
-    out.push(`        '${SETTING}', true))`)
-    out.push('    WITH CHECK ("organizationId" = current_setting(')
-    out.push(`        '${SETTING}', true));`)
+    out.push(`    USING ${predicate[0]}`)
+    for (const line of predicate.slice(1)) out.push(`    ${line}`)
+    out.push(`    WITH CHECK ${predicate[0]}`)
+    for (const line of predicate.slice(1)) out.push(`    ${line}`)
+    out[out.length - 1] += ';'
     out.push('')
   }
 
@@ -183,6 +279,32 @@ function main(): void {
   const stale = Object.keys(EXCLUDED).filter((t) => !tables.some((x) => x.table === t))
   if (stale.length > 0) {
     report(`EXCLUDED names tables that no longer carry organizationId: ${stale.join(', ')}`)
+    process.exit(1)
+  }
+
+  const stalePlatform = Object.keys(PLATFORM_SCOPED).filter(
+    (t) => !tables.some((x) => x.table === t && x.nullable)
+  )
+  if (stalePlatform.length > 0) {
+    report(
+      `PLATFORM_SCOPED names tables whose organizationId is not nullable: ${stalePlatform.join(', ')}. ` +
+        'A NOT NULL column can never produce a row for that policy arm to match, so the arm is ' +
+        'dead weight granting an exception nobody needs. Remove the entry.'
+    )
+    process.exit(1)
+  }
+
+  // The one that actually matters. A nullable organizationId that nobody has
+  // decided about produces a policy which silently rejects every insert of a
+  // tenant-less row -- and `logAudit` swallows that rejection, so the symptom
+  // is a table that stops growing rather than anything failing.
+  const undecided = tables
+    .filter((t) => t.nullable && !(t.table in PLATFORM_SCOPED) && !(t.table in EXCLUDED))
+    .map((t) => t.table)
+  if (undecided.length > 0) {
+    report(`Nullable organizationId with no decision recorded: ${undecided.join(', ')}`)
+    report('  Either backfill the column and make it NOT NULL (the usual answer), or add it to')
+    report('  PLATFORM_SCOPED with the reason its NULL rows are intentional.')
     process.exit(1)
   }
 

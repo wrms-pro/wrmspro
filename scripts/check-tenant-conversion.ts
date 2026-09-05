@@ -37,28 +37,13 @@ const LIST_MODE = process.argv.includes('--list')
  * should have been converted.
  */
 const REMAINING: { file: string; sites: number; reason: string }[] = [
-  // ── audit_logs: an open decision ──────────────────────────────────────────
-  //
-  // The audit log is read across organisations by platform staff investigating
-  // an incident, and written from paths that have no organisation at all. Under
-  // RLS it needs either a super-admin escape or to stay outside the policies.
-  {
-    file: 'features/audit/Actions/auditActions.ts',
-    sites: 6,
-    reason: 'audit_logs: super-admin cross-tenant reads. Needs the escape-or-exempt decision.',
-  },
-  {
-    file: 'lib/audit.ts',
-    sites: 1,
-    reason: 'audit_logs: writes from paths with no organisation. Same decision.',
-  },
-
   // ── ADR-014 class 3: platform sweeps ──────────────────────────────────────
   //
-  // A cron tick asks "which rows anywhere are due?" and one
-  // `app.current_organization` cannot answer that. Options A and B are in the
-  // ADR; the choice is a product and operations judgement, not a code one.
-  { file: 'lib/cron/cleanup-audit-logs.ts', sites: 1, reason: 'ADR-014 class 3: retention sweep.' },
+  // Resolved: every sweep now lists organisations and declares each in turn,
+  // via lib/cron/for-each-organization.ts. Nothing is left in this class. The
+  // audit log needed one thing more — a policy arm for the rows that have no
+  // organisation at all, since the tenant policy can neither insert nor read
+  // them; see PLATFORM_SCOPED in scripts/generate-rls-policies.ts.
   {
     file: 'app/api/webhooks/subscription/route.ts',
     sites: 4,

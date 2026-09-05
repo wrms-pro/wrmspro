@@ -30,6 +30,10 @@ vi.mock('@/lib/db', () => ({
     serviceRecord: { count: vi.fn(), deleteMany: vi.fn() },
     quote: { deleteMany: vi.fn() },
     inspection: { deleteMany: vi.fn() },
+    // The audit entry this action writes. Supplied even though nothing here
+    // asserts on it: `logAudit` swallows its own failures, so leaving it out
+    // means the test exercises the error path and passes anyway.
+    auditLog: { create: vi.fn() },
     $executeRaw: vi.fn().mockResolvedValue(1),
     $transaction: vi.fn(),
   },
@@ -132,10 +136,16 @@ describe('removeSampleData', () => {
     expect(db.appSetting.delete).toHaveBeenCalledWith({
       where: { id: 'setting-1' },
     })
-    // Everything runs inside one transaction, and that transaction told
+    // The deletes run inside one transaction, and that transaction told
     // Postgres which workshop it belongs to -- so the row-level policies apply
-    // to these deletes even though the where clauses also name the org.
-    expect(db.$transaction).toHaveBeenCalledTimes(1)
+    // to them even though the where clauses also name the org.
+    //
+    // Two transactions, not one: the audit entry gets its own. That is
+    // deliberate. Joining it to the deletes would put the record of the
+    // removal inside the atomicity of the removal, and there is no version of
+    // that which is an improvement -- an audit write that failed would undo
+    // the very thing it exists to record.
+    expect(db.$transaction).toHaveBeenCalledTimes(2)
     expect(vi.mocked(db.$executeRaw).mock.calls[0]).toContain(ORG)
   })
 

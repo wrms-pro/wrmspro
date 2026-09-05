@@ -128,6 +128,73 @@ export async function withTenant<T>(
   )
 }
 
+/** The Postgres setting that admits rows belonging to no organisation. */
+export const PLATFORM_SETTING = 'app.platform_scope'
+
+/**
+ * The one value the policy accepts. Must match the policy file.
+ *
+ * Not `'true'` or `'1'`: `current_setting(..., true)` returns NULL when unset
+ * and the empty string in a few edge cases, and a value that some coercion
+ * could arrive at by accident is the wrong shape for a setting whose whole job
+ * is to be off unless somebody meant it.
+ */
+export const PLATFORM_ON = 'on'
+
+/**
+ * Run database work on the platform's own rows — the ones with no organisation.
+ *
+ * ## What this is for
+ *
+ * `audit_logs` is the only table whose `organizationId` is nullable on purpose,
+ * and its NULL rows are the ones an incident investigation starts from: a
+ * failed login for an email matching no user, a super-admin acting on the
+ * platform, an account deleting itself after its memberships are gone. Under
+ * the plain tenant policy none of them can be written — `NULL = anything` is
+ * NULL, which the `WITH CHECK` reads as "no" — and `logAudit` catches the
+ * rejection rather than failing the action, so the trail would simply stop.
+ *
+ * The policy's second arm admits them, gated on this setting. See
+ * `PLATFORM_SCOPED` in `scripts/generate-rls-policies.ts` for the reasoning.
+ *
+ * ## What it is not
+ *
+ * Not a super-admin escape, and the difference is the point. The arm this
+ * enables matches only `organizationId IS NULL`, so no amount of misuse can
+ * make it return a workshop's rows. Calling it in the wrong place exposes the
+ * platform's own audit entries to a tenant — a real bug, and a bounded one.
+ * A flag that lifted the policy outright would expose everything to everyone.
+ *
+ * Which is also why it does not compose with `withTenant`: a transaction is
+ * either serving a workshop or serving the platform. Nesting them would
+ * produce a transaction that could read both, which is exactly the thing
+ * neither of them is allowed to be.
+ */
+export async function withPlatformScope<T>(
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: { timeout?: number; maxWait?: number }
+): Promise<T> {
+  const enclosing = current.getStore()
+  if (enclosing) {
+    throw new Error(
+      `withPlatformScope cannot run inside a transaction already serving ` +
+        `${enclosing.organizationId}. One transaction, one scope.`
+    )
+  }
+
+  return db.$transaction(
+    async (tx) => {
+      // Both name and value as bind parameters, matching withTenant. Neither
+      // is user input here, so this is symmetry rather than safety -- but a
+      // helper that interpolates one of them and not the other is an invitation
+      // to copy the wrong half.
+      await tx.$executeRaw`SELECT set_config(${PLATFORM_SETTING}, ${PLATFORM_ON}, true)`
+      return work(tx)
+    },
+    { timeout: options?.timeout ?? 15_000, maxWait: options?.maxWait ?? 5_000 }
+  )
+}
+
 /**
  * Read the tenant Postgres currently believes it is serving.
  *

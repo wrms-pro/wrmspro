@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { withPlatformScope, withTenant } from "@/lib/tenant-db";
 import { createTranslator } from "next-intl";
 import enAudit from "../../messages/en/audit.json";
 import { logger } from "./logger";
@@ -89,20 +89,38 @@ export async function logAudit(
     ? { ...(event.metadata ?? {}), details: event.details }
     : event.metadata;
 
+  const data = {
+    userId: ctx.userId || null,
+    organizationId: ctx.organizationId || null,
+    action: event.action,
+    entity: event.entity ?? null,
+    entityId: event.entityId ?? null,
+    message,
+    metadata: metadata ?? undefined,
+    ip: event.ip ?? null,
+    userAgent: event.userAgent ?? null,
+  };
+
   try {
-    await db.auditLog.create({
-      data: {
-        userId: ctx.userId || null,
-        organizationId: ctx.organizationId || null,
-        action: event.action,
-        entity: event.entity ?? null,
-        entityId: event.entityId ?? null,
-        message,
-        metadata: metadata ?? undefined,
-        ip: event.ip ?? null,
-        userAgent: event.userAgent ?? null,
-      },
-    });
+    // Two scopes, because audit rows come in two kinds and the policies treat
+    // them differently.
+    //
+    // Most rows belong to a workshop and go in under its tenant, like every
+    // other write in the product. Some genuinely do not: a failed login for an
+    // email matching no user, a super-admin acting on the platform, an account
+    // deleting itself once its memberships are gone. Those carry a NULL
+    // organisation, which the tenant policy rejects on the way in — and the
+    // catch below would have swallowed the rejection, so the symptom would be
+    // an audit trail that quietly stopped recording exactly the events an
+    // incident starts from.
+    //
+    // `withPlatformScope` admits them, and can admit nothing else: the policy
+    // arm it turns on matches only `organizationId IS NULL`.
+    if (ctx.organizationId) {
+      await withTenant(ctx.organizationId, (tx) => tx.auditLog.create({ data }));
+    } else {
+      await withPlatformScope((tx) => tx.auditLog.create({ data }));
+    }
   } catch (err) {
     // Don't block core flows due to logging failure
     log.error("Could not write audit log", { action: event.action, err });

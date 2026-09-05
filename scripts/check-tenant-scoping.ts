@@ -102,10 +102,6 @@ const ALLOWLIST: Array<{ file: string; reason: string }> = [
   },
 
   {
-    file: 'lib/cron/cleanup-audit-logs.ts',
-    reason: 'Retention sweep is deliberately platform-wide; it deletes by age across all tenants.',
-  },
-  {
     file: 'lib/cron/cleanup-portal-sessions.ts',
     reason: 'Expiry sweep across all tenants; scoping it would leave other tenants uncleaned.',
   },

@@ -357,3 +357,18 @@ jobs:
       - name: Row-level security isolates tenants
         run: npm run verify:rls
 
+      # The restore drill, last of all, because it destroys the database.
+      #
+      # `docs/backup-restore.md` has described this procedure for some time and
+      # nobody had ever run it. A restore procedure that has not been rehearsed
+      # is a hypothesis, and the moment you find out it is wrong is the moment
+      # you need it to be right.
+      #
+      # It runs after the policies are applied on purpose: the dump then
+      # contains them, so this also proves a restore brings row-level security
+      # back. A restore that returns every row and no policies looks like a
+      # complete success from the counts alone, and leaves every tenant
+      # readable by every other.
+      - name: Backup and restore drill
+        run: bash scripts/backup-restore-drill.sh
+

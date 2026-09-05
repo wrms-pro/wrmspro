@@ -154,3 +154,31 @@ which enforces what *is* closed. In short:
   still browse the page behind the overlay. Adding the role without an
   accessible name is its own violation, and naming them needs strings in twelve
   locales — so it is one change, not two, and it has not been made.
+
+## 5. The restore drill runs against demo data, not production volumes
+
+`scripts/backup-restore-drill.sh` runs on every pull request: it dumps the
+seeded CI database, drops the schema, restores, and fails unless the row
+counts, the monetary totals, the row-level security policies and the
+`FORCE ROW LEVEL SECURITY` flags all come back identical. That is a genuine
+executed rehearsal, and it replaced a procedure that had only ever been
+written down.
+
+What it does not tell you:
+
+- **How long a real restore takes.** The seed is small. Restore time is the
+  number that matters during an incident, and it is unknown for any realistic
+  database size. Until someone runs this against a production-sized dump, the
+  recovery time objective is a guess.
+- **Whether the application-level JSON export round-trips.** Section 1 of
+  `docs/backup-restore.md` describes a per-tenant export and import that the
+  drill does not touch. Its coverage is source-level — `backup-manifest.test.ts`
+  checks that every organisation-scoped model is in the manifest and that the
+  export writes and the import reads the same keys — which catches a model
+  nobody remembered to add, and not a mapping that is wrong.
+- **Anything about the storage the dump lands on.** No retention policy, no
+  off-site copy, no restore-from-cold test. The drill proves the dump is
+  faithful; it says nothing about whether a copy of it will exist when needed.
+
+The first of these is the one worth doing next, and it needs a production-sized
+database rather than any code.

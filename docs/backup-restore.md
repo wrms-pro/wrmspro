@@ -14,7 +14,22 @@ WRMS Pro automatically exports tenant data in a structured JSON format (as defin
 5. The import endpoint (`src/app/api/protected/backup/import/route.ts`) will parse the manifest, map the internal references, and insert the rows in a transaction.
 
 > [!IMPORTANT]
-> Because WRMS Pro enforces Row-Level Security (RLS), the import process runs within the context of the currently authenticated tenant. It cannot accidentally overwrite data belonging to other tenants.
+> The import runs inside a `withTenant` transaction, so every write declares the
+> authenticated organisation, and every query it makes carries an
+> `organizationId` filter. That is what stops an import reaching another
+> tenant's rows today, and it is an application-level guarantee.
+>
+> It is **not yet** enforced by the database. The row-level security policies
+> exist (`prisma/manual/row-level-security.sql`) and are verified in CI, but
+> `DATABASE_URL` still points at the table owner, and an owner bypasses every
+> policy unless `FORCE ROW LEVEL SECURITY` is set — which it is, in the policy
+> file, once that file is applied and the application connects as the
+> unprivileged role. ADR-013 and ADR-014 record what is still outstanding
+> before that switch can be thrown.
+>
+> This note previously said RLS was enforced and that an import "cannot"
+> overwrite another tenant's data. The first half was untrue and the second was
+> true for a different reason than the one given.
 
 ## 2. Restoring Full PostgreSQL Database Dumps
 
@@ -53,3 +68,42 @@ If the database container is completely lost or corrupted, you can restore from 
 ## 3. Handling Legacy Database Imports
 When importing from older instances, `init-db.sh` has a fallback:
 If it detects an existing DB without a migration history (e.g. from an old `db push` deployment), it manually creates the `_prisma_migrations` table and applies the `0_init` baseline migration, ensuring that Prisma can safely resume management of the schema.
+
+## 4. Is this procedure known to work?
+
+Yes, for the `pg_dump` half, and it is re-proved on every pull request.
+
+`scripts/backup-restore-drill.sh` runs in the database CI job as its last step:
+it fingerprints the seeded database, takes a custom-format dump, **drops the
+schema**, restores, and fails unless the result matches — row counts per table,
+monetary totals summed as `numeric`, every row-level security policy, and every
+table with `FORCE ROW LEVEL SECURITY` set.
+
+Three of its checks exist because their absence would make the drill pass while
+proving nothing:
+
+- It refuses to run against an empty database. Restoring nothing compares equal
+  to nothing.
+- It refuses if the schema still has tables after the drop. A `DROP` that
+  silently did nothing leaves the comparison trivially satisfied.
+- It refuses a dump under 1 KB, which is what a failed backup looks like on
+  disk.
+
+It runs *after* the policies are applied, so the dump contains them. A restore
+that returns every row and no policies looks like a complete success from the
+counts alone and leaves every tenant readable by every other.
+
+**What this does not prove.** It runs against seeded demo data on a throwaway
+Postgres, not against production volumes, and it does not exercise the
+application-level JSON export in section 1 — that path has its own coverage in
+`src/__tests__/lib/backup-manifest.test.ts` and
+`src/__tests__/features/tire-hotel/backup-coverage.test.ts`, both of which read
+the export and import sources rather than running them. A restore rehearsal
+against a production-sized dump is still outstanding, and is listed in
+`docs/operations/known-limits.md`.
+
+To run it yourself against a database you are willing to destroy:
+
+```bash
+DATABASE_URL=postgres://user:pass@localhost:5432/scratch bash scripts/backup-restore-drill.sh
+```

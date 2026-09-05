@@ -1,8 +1,8 @@
 /**
  * Which plan a subscription grants.
  *
- * Extracted from getFeatures so getMaxOrganizations can decide across several
- * organisations from one query instead of one query each, and so these rules --
+ * Extracted from getFeatures so getMaxOrganizations can judge several
+ * organisations' subscriptions with one copy of the rules, and so these rules --
  * status, grace period, plan-name matching -- can be tested without a database.
  * They gate paid features, and were previously reachable only through a
  * database call.

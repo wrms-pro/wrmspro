@@ -78,16 +78,10 @@ const REMAINING: { file: string; sites: number; reason: string }[] = [
   },
 
   // ── ADR-014 class 4: one user, several organisations ──────────────────────
-  {
-    file: 'lib/features.ts',
-    sites: 1,
-    reason: 'ADR-014 class 4: the best plan across every organisation the user owns.',
-  },
-  {
-    file: 'features/dashboard/Actions/dashboardLayoutActions.ts',
-    sites: 1,
-    reason: 'ADR-014 class 4: the custom cards a user owns across every organisation.',
-  },
+  //
+  // Resolved: both loop with withTenant per organisation. The collapsed
+  // `organizationId: { in: [...] }` form is the one shape a policy comparing
+  // against a single `app.current_organization` cannot express.
 
   // ── No tenant to declare ──────────────────────────────────────────────────
   {

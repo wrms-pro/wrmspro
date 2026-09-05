@@ -142,9 +142,15 @@ export type SubscriptionForPlan = {
 /**
  * Which plan a subscription grants, as a pure function.
  *
- * Extracted from getFeatures so getMaxOrganizations can decide across several
- * organisations from one query instead of one query each -- and so the rules
+ * Extracted from getFeatures so getMaxOrganizations can judge several
+ * organisations' subscriptions with one copy of the rules, and so those rules
  * (status, grace period, plan-name matching) can be tested without a database.
+ *
+ * It was extracted to collapse a per-organisation loop into one query. Row-level
+ * security has since taken the collapsed query back -- see getMaxOrganizations --
+ * but the extraction is worth keeping on its own merits: the rules are what
+ * decide whether someone gets what they paid for, and they should not be
+ * reachable only through a database call.
  */
 export function planForSubscription(
   subscription: SubscriptionForPlan | null,
@@ -208,34 +214,45 @@ export const getFeatures = cache(async (organizationId: string): Promise<PlanFea
 export async function getMaxOrganizations(userId: string): Promise<number> {
   if (!isCloudMode()) return 999999
 
+  // `organization_members` carries no policy -- it is how a session discovers
+  // which organisations it may act for, so a policy keyed on the current one
+  // would be circular. That is what makes the loop below possible at all.
   const ownedOrgs = await db.organizationMember.findMany({
     where: { userId, role: 'owner' },
     select: { organizationId: true },
   })
   if (ownedOrgs.length === 0) return PLAN_FEATURES.free.maxOrganizations
 
-  // One query for every owned organisation. This used to await getFeatures
-  // inside the loop -- a database round trip per organisation, run in series,
-  // on a path that gates creating one. Fine at one organisation and linear
-  // after that.
+  // ADR-014 class 4, resolved: one `withTenant` per owned organisation.
   //
-  // Deliberately NOT in a tenant transaction, and it cannot be: it asks about
-  // several organisations at once, and `app.current_organization` holds one.
-  // Under row-level security this returns nothing -- no error, just an empty
-  // result -- and every owner would be told they may create one workshop on
-  // the free plan regardless of what they pay. `check:tenancy` counts it as
-  // `several-organizations` so it stays visible, and ADR-014 class 4 records
-  // what has to happen before RLS is switched on.
-  const subscriptions = await db.subscription.findMany({
-    where: { organizationId: { in: ownedOrgs.map((m) => m.organizationId) } },
-    include: { plan: true },
-  })
-
-  return subscriptions.reduce(
-    (best, subscription) =>
-      Math.max(best, PLAN_FEATURES[planForSubscription(subscription)].maxOrganizations),
-    PLAN_FEATURES.free.maxOrganizations
-  )
+  // This was a single `findMany` with `organizationId: { in: [...] }`, and
+  // that was a deliberate fix -- it replaced a loop that ran a round trip per
+  // organisation on the path that gates creating one. Row-level security takes
+  // the collapsed form away: `app.current_organization` holds one organisation
+  // and a policy comparing against it matches at most one of the ids in that
+  // list, so the query would have returned nothing. Not an error, an empty
+  // result -- and an empty result reads as the free plan, so every owner,
+  // however much they pay, would be told they may not create another workshop,
+  // with nothing in the logs.
+  //
+  // So the loop comes back. The cost is bounded by something better than good
+  // intentions: N is the number of workshops this user owns, and owning one
+  // required passing this very check, so N cannot exceed the maximum the best
+  // plan allows. In practice it is one or two.
+  //
+  // Sequential rather than Promise.all: each iteration opens its own
+  // transaction, and therefore takes its own connection out of a pool of ten.
+  let best = PLAN_FEATURES.free.maxOrganizations
+  for (const { organizationId } of ownedOrgs) {
+    const subscription = await withTenant(organizationId, (tx) =>
+      tx.subscription.findUnique({
+        where: { organizationId },
+        include: { plan: true },
+      })
+    )
+    best = Math.max(best, PLAN_FEATURES[planForSubscription(subscription)].maxOrganizations)
+  }
+  return best
 }
 
 export class FeatureGatedError extends Error {

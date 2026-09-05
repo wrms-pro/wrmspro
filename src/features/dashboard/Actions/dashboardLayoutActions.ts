@@ -3,6 +3,7 @@
 import { db } from '@/lib/db'
 import { Prisma } from '@/generated/prisma/client'
 import { getCachedSession } from '@/lib/cached-session'
+import { withTenant } from '@/lib/tenant-db'
 import { normalizeLayout } from '../dashboard-grid-config'
 import { customCardId } from '../custom-cards/registry'
 
@@ -16,24 +17,37 @@ export async function saveDashboardLayout(input: unknown) {
   const session = await getCachedSession()
   if (!session?.user?.id) return { success: false }
 
-  // Deliberately not in a tenant transaction, and it cannot be. The layout is
-  // stored on the user row and is one layout across every workshop they belong
-  // to, so the set of cards it has to be validated against is the user's rows
-  // in all of them -- and `app.current_organization` holds one.
+  // ADR-014 class 4, resolved: one `withTenant` per membership.
   //
-  // `dashboard_widgets` does carry an organizationId and does have a policy,
-  // so under row-level security this returns nothing, `normalizeLayout` finds
-  // no custom cards to keep, and saving the layout quietly drops every one of
-  // them. Same shape and same failure as `getMaxOrganizations`; ADR-014
-  // class 4 records both and the decision covers them together.
-  const widgets = await db.dashboardWidget.findMany({
+  // The layout is stored on the user row and is one layout across every
+  // workshop they belong to, so the set of cards it has to be validated
+  // against is the user's rows in all of them -- and `app.current_organization`
+  // holds one. `dashboard_widgets` carries an organizationId and does have a
+  // policy, so read on the module client this returns nothing under RLS,
+  // `normalizeLayout` finds no custom cards to keep, and saving the layout
+  // silently deletes every one of them.
+  //
+  // `organization_members` carries no policy (it is what establishes the
+  // current organisation), so listing the memberships needs no tenant.
+  const memberships = await db.organizationMember.findMany({
     where: { userId: session.user.id },
-    select: { id: true },
+    select: { organizationId: true },
   })
-  const layout = normalizeLayout(
-    input,
-    widgets.map((w) => customCardId(w.id))
-  )
+
+  // Sequential: each iteration takes a connection, and a user in several
+  // workshops would otherwise open all of them at once.
+  const widgetIds: string[] = []
+  for (const { organizationId } of memberships) {
+    const widgets = await withTenant(organizationId, (tx) =>
+      tx.dashboardWidget.findMany({
+        where: { userId: session.user.id, organizationId },
+        select: { id: true },
+      })
+    )
+    widgetIds.push(...widgets.map((w) => customCardId(w.id)))
+  }
+
+  const layout = normalizeLayout(input, widgetIds)
   await db.user.update({
     where: { id: session.user.id },
     data: { dashboardLayout: layout as unknown as Prisma.InputJsonValue },

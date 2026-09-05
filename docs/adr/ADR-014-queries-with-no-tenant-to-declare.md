@@ -1,9 +1,10 @@
 # ADR-014: Queries that have no tenant to declare
 
-**Status:** partially accepted — capability tokens fully resolved; four provider webhooks and twenty
-platform sweeps are documented exceptions awaiting a decision from Origo One before
-`DATABASE_URL` can point at an unprivileged role. Fixing the classifier that hid them is shipped.
-**Date:** 4 September 2026
+**Status:** accepted. All four classes are resolved and shipped. Classes 3 and 4 chose to iterate
+organisations rather than take an unpoliced connection; `audit_logs` needed one thing more, a policy
+arm for the rows that belong to no organisation at all. The four provider webhooks in class 2 remain
+documented exceptions by their nature, not pending anything.
+**Date:** 4 September 2026, decisions for classes 3 and 4 added 5 September 2026
 
 ## Context
 
@@ -106,9 +107,9 @@ order to return it — so selecting it counted as filtering on it, and all four 
 "scoped by organizationId", the one category nobody re-examines. Fixing the classifier to read the
 `where` clause surfaced ten such queries. See the note under class 3.
 
-### 3. Platform sweeps — open
+### 3. Platform sweeps — resolved, Option B
 
-Twenty queries across ten cron jobs, and this one has no free answer. A sweep reads across every
+Twenty queries across ten cron jobs, and this one had no free answer. A sweep reads across every
 organisation *because that is the job*:
 
 | Job | Sweeps | What it does |
@@ -125,6 +126,15 @@ organisation *because that is the job*:
 | `webhook-deliveries` | 1 | prunes delivered rows |
 
 There is no tenant to declare because the query spans all of them.
+
+**One of these turned out to be worse than a sweep.** `webhook-deliveries` was counted as a
+retention cleanup, and the cleanup is indeed harmless — `webhook_deliveries` carries no
+`organizationId` and has no policy. But the *delivery worker* in the same feature does
+`include: { webhook: true }` to load the URL and the signing secret, and `webhooks` is policied.
+With no tenant declared that join returns null, `deliverOnce` returns silently, and the row stays
+`inflight` until the stuck-recovery sweep flips it back — forever. Every webhook in the product
+would have stopped firing the day the policies came on, with nothing in the logs saying why. Counted
+as one line in a table; found only by converting it.
 
 **A note on how this was counted, because two earlier counts were wrong — and so was the gate.**
 
@@ -149,7 +159,7 @@ because the obvious word-boundary regex is one backslash away from compiling to
 `/wheres*:/`, which matches nothing and silently reclassifies every query in the codebase. That
 happened on the first attempt at this fix.
 
-### 4. One user, several organisations — open, and small
+### 4. One user, several organisations — resolved, Option A
 
 Found later than the other three, and by a different route: not by the gate, but by converting the
 file. `getMaxOrganizations` in `src/lib/features.ts` asks how many workshops a user may create,
@@ -202,7 +212,7 @@ a whole, for the same reason the `organizationId` check does; the category still
 always meant. What tracks the RLS exposure is the conversion count and `check:tenant-escape`: a
 query that has not moved into a transaction is a query with no tenant declared.
 
-**Options, when RLS is switched on:**
+**The options that were on the table:**
 
 - **A.** Loop with `withTenant` per owned organisation. Correct, and undoes a deliberate fix — this
   code *was* a loop, and was collapsed into one query precisely because it ran a round trip per
@@ -215,7 +225,7 @@ query that has not moved into a transaction is a query with no tenant declared.
 
 **B if class 3 chooses Option A and a platform connection exists; otherwise A**, because one or two
 extra round trips on a rarely-hit path is a smaller price than a stale denormalisation of billing
-state.
+state. Class 3 chose B, so there is no platform connection, so this is A — see the Decision below.
 
 Both queries are one decision. Whichever option is taken for the plan lookup applies to the widget
 lookup unchanged — A is a loop over the user's memberships in both cases.
@@ -224,8 +234,9 @@ lookup unchanged — A is a loop over the user's memberships in both cases.
 
 Classes 1 and 2 are resolved in code, as described above.
 
-Class 3 is **not decided here**, because the two options differ in what they cost rather than in
-correctness, and the trade is a product and operations judgement:
+### Class 3: Option B, for all of them
+
+The two options were:
 
 **Option A — a platform connection.** Give the worker process a second `DATABASE_URL` on a role
 exempt from the policies. One configuration change; the cron path keeps working unmodified.
@@ -242,31 +253,105 @@ no policy, being the tenant root) and declares each in turn.
 tick per job, on jobs that currently run one query. Some are hourly. It also changes the semantics
 of retention sweeps, which are genuinely global operations expressed as one `deleteMany`.
 
-**A hybrid is probably right and should be considered explicitly:** Option B for the jobs that
-already loop per organisation and do per-tenant work anyway (licences, reports, scheduled messages,
-reminders, recurring invoices), Option A for the three that are true platform maintenance
-(`cleanup-audit-logs`, `cleanup-portal-sessions`, `webhook-deliveries` cleanup). That confines the
-unpoliced connection to jobs that touch no business data.
+An earlier draft of this ADR proposed a hybrid — B for the jobs doing per-tenant work, A for the
+three that are true platform maintenance. **That is not what was chosen. It is B for all of them,
+including the retention sweeps**, and the reasoning is worth stating because the hybrid sounds more
+reasonable than it is:
+
+- Option A's cost is not a configuration inconvenience. It is an unpoliced database connection
+  living permanently in the background process — the layer that exists to catch a cross-tenant bug,
+  switched off in the one place where a bug produces no request, no user, and no error anyone sees.
+  For a product whose entire tenancy effort has been about making isolation enforceable rather than
+  conventional, buying throughput with that is the wrong trade.
+- Option B's cost is unmeasured. At 1000 workshops these are 1000 indexed queries on jobs that run
+  every few minutes, and the tables already carry the composite indexes for them
+  (`scheduled_messages` has `@@index([organizationId, sendAt])`). If it stops being fine, that
+  arrives as a slow job with numbers attached — a far better position to revisit from than a guess
+  made now with none.
+- The hybrid's boundary is not stable. "Touches no business data" was true of
+  `cleanup-audit-logs` until you notice the audit log is business data, and true of
+  `webhook-deliveries` until you notice the delivery worker loads a workshop's URL and signing
+  secret. A rule whose two sides are decided case by case will be decided wrongly eventually.
+
+`src/lib/cron/for-each-organization.ts` implements it. It also buys something the single query never
+had: **one workshop's failure no longer ends the tick for everyone else.** A cross-organisation
+`findMany` is one statement — a bad row, a constraint violation, a provider timeout, and the
+remaining workshops are simply not processed, silently, until someone notices their reminders
+stopped. Each workshop is now its own attempt, and a failure is logged against the organisation it
+belongs to.
+
+`work` is deliberately not handed a transaction: several of these jobs send email or SMS, and a
+transaction must not be held open across someone else's server. Callers open `withTenant` around the
+parts that need it and keep the sends outside — the three-phase shape `check:network-in-tx`
+enforces.
+
+### `audit_logs`: a policy arm, not an escape
+
+One table needed more than iteration, and the reason had nothing to do with sweeps. `audit_logs` is
+the last table whose `organizationId` is nullable, and unlike the other eight that is deliberate.
+Some of its rows genuinely have no organisation: a failed login for an email matching no user, a
+super-admin acting on the platform, and `account.delete`, written once the user and their
+memberships are gone.
+
+The plain tenant policy rejects every one of them — `NULL = anything` is NULL, which a `WITH CHECK`
+reads as "no" — and `logAudit` catches its own failures rather than breaking the action that
+triggered it. Under RLS the audit trail would have quietly stopped recording exactly the entries an
+incident investigation starts from.
+
+**The decision: a second policy arm, gated on `app.platform_scope`, matching only
+`organizationId IS NULL`.** The alternative was a super-admin escape, and the difference is the
+whole argument: this arm cannot match anything belonging to a workshop, so misusing it exposes the
+platform's own rows to a tenant — bad, and bounded. A flag that lifted the policy would expose every
+tenant to every tenant. `withPlatformScope` in `src/lib/tenant-db.ts` is the only caller, and it
+refuses to open inside a transaction already serving a workshop.
+
+Note also what the budget file had recorded as the reason: "super-admin cross-tenant reads". That
+was wrong. There is no cross-tenant read of the audit log anywhere in the codebase — both readers
+are org-scoped. The problem was always the writes.
+
+### Class 4: Option A, per the condition already stated above
+
+Class 3 chose B, so no platform connection exists, so the conditional recorded under class 4 —
+"B if class 3 chooses Option A and a platform connection exists; otherwise A" — resolves to A. Both
+queries now loop with `withTenant` per organisation.
+
+`withPlatformScope` does not help here and is not meant to: `subscriptions` and `dashboard_widgets`
+rows carry a non-null `organizationId`, so the platform arm can never match them. That is the bound
+working as designed rather than a gap.
+
+The objection to A was that it re-lands a deliberate fix — `getMaxOrganizations` *was* a loop, and
+was collapsed into one query precisely to stop running a round trip per organisation on the path
+that gates creating one. The loop is back, with a bound better than good intentions: N is the number
+of workshops the user owns, and owning one required passing this very check, so N cannot exceed the
+maximum the best plan allows.
 
 ## Consequences
 
-- **This blocks the last step of the tenancy work.** ADR-013 notes isolation is inert until
-  `DATABASE_URL` points at an unprivileged role. Pointing it there before class 3 is settled stops
-  every cron job finding work, silently.
-- The order is the same trap ADR-013 describes, one level up: applying the policies before the
-  callers are ready produces blank pages; applying them before the *workers* are ready produces
-  invoices that never generate and sessions that never expire, with nothing in the logs.
-- Classes 1 and 2 both turned out to have the organisation available and unused. That is worth
-  noting before assuming class 3 needs an exemption — it did not hold twice.
-- `scripts/check-tenant-scoping.ts` already classifies these separately (`capability-token`,
+- **The last blocker on switching `DATABASE_URL` to an unprivileged role is gone.** Every cron job
+  declares a tenant, both class-4 queries declare a tenant, and the audit log can write the rows
+  that have none.
+- No unpoliced connection exists anywhere in the product. That was the point of choosing B, and it
+  is worth stating as a property rather than an outcome: if one appears later, it is a new decision
+  and should be a new ADR.
+- The sweeps are now N round trips per tick. Nothing measures that yet. `forEachOrganization` caps
+  at 5000 organisations and logs when it hits the cap, so the failure mode is a visible warning
+  rather than a job that quietly takes longer every month.
+- Classes 1 and 2 both turned out to have the organisation available and unused, and class 3 turned
+  out to need only a list of organisations. The exemption that looked unavoidable at the start of
+  this ADR was needed for exactly one thing, on exactly one column, in exactly one table.
+- `scripts/check-tenant-scoping.ts` classifies these separately (`capability-token`,
   `several-organizations`, and the documented cross-tenant list), so the counts above are checked
-  rather than remembered.
-- Class 4 is one query and needs a decision before RLS is enforced, but it does not block the
-  conversion work the way class 3 does. It is recorded here so that switching `DATABASE_URL` over
-  does not quietly downgrade every paying customer to the free plan's organisation limit.
+  rather than remembered. `several-organizations` now counts zero; the classifier stays, so the
+  shape is caught if it comes back.
+- `scripts/generate-rls-policies.ts` refuses to generate when a nullable `organizationId` has no
+  recorded decision — either backfill it, or say in `PLATFORM_SCOPED` why its NULL rows are
+  intentional. The next table that wants what `audit_logs` got has to argue for it.
+- `npm run verify:rls` proves the platform arm against real Postgres in CI: rejected without the
+  scope, accepted with it, invisible to a workshop, and unable to see a workshop's rows.
 
 ## Revisit if
 
-The worker process is extracted per ADR-003. A separate process makes Option A cleaner — its
-connection string is genuinely separate rather than a second one inside the web app — and would
-change the balance toward it.
+The sweeps become slow. That is the one thing Option B trades away, and the number is currently
+unknown rather than acceptable. If a tick starts taking minutes, the fix is not necessarily Option A
+— batching, or a per-organisation queue once the worker process is extracted per ADR-003, both keep
+the isolation — but it is the point at which the trade should be made again with data.

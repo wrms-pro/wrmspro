@@ -1,5 +1,6 @@
 import 'server-only'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import type { TemplateToken } from '@/features/whatsapp/Schema/templateTokens'
 
 export type { TemplateToken }
@@ -53,10 +54,12 @@ export async function resolveTemplateVariables(
   if (needs.has('photo') && context.mediaToken) values.photo = context.mediaToken
 
   if ((needs.has('customer') || needs.has('vehicle') || needs.has('plate')) && context.customerId) {
-    const customer = await db.customer.findFirst({
-      where: { id: context.customerId, organizationId: context.organizationId },
-      select: { name: true },
-    })
+    const customer = await withTenant(context.organizationId, (tx) =>
+      tx.customer.findFirst({
+        where: { id: context.customerId, organizationId: context.organizationId },
+        select: { name: true },
+      })
+    )
     if (customer) values.customer = customer.name
   }
 
@@ -67,10 +70,12 @@ export async function resolveTemplateVariables(
     context.relatedEntityType === 'ServiceRecord' &&
     context.relatedEntityId
   ) {
-    const record = await db.serviceRecord.findFirst({
-      where: { id: context.relatedEntityId, organizationId: context.organizationId },
-      select: { vehicle: { select: { make: true, model: true, year: true, licensePlate: true } } },
-    })
+    const record = await withTenant(context.organizationId, (tx) =>
+      tx.serviceRecord.findFirst({
+        where: { id: context.relatedEntityId, organizationId: context.organizationId },
+        select: { vehicle: { select: { make: true, model: true, year: true, licensePlate: true } } },
+      })
+    )
     const vehicle = record?.vehicle
     if (vehicle) {
       values.vehicle = [vehicle.year, vehicle.make, vehicle.model].filter(Boolean).join(' ')

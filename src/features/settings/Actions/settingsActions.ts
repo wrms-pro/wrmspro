@@ -1,6 +1,5 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { revalidatePath } from 'next/cache'
@@ -49,7 +48,7 @@ export async function setSetting(key: SettingKey, value: string) {
     async ({ userId, organizationId }) =>
       withTenant(organizationId, async (tx) => {
         demoGuardSettingKey(key)
-        await armFeatureHints(db, organizationId, userId, { [key]: value })
+        await armFeatureHints(tx, organizationId, userId, { [key]: value })
         const setting = await tx.appSetting.upsert({
           where: { organizationId_key: { organizationId, key } },
           update: { value },
@@ -71,7 +70,7 @@ export async function setSettings(entries: Record<string, string>) {
     async ({ userId, organizationId }) =>
       withTenant(organizationId, async (tx) => {
         for (const key of Object.keys(entries)) demoGuardSettingKey(key)
-        await armFeatureHints(db, organizationId, userId, entries)
+        await armFeatureHints(tx, organizationId, userId, entries)
         // Sequential, not a batch. The enclosing tenant transaction provides the
         // atomicity the batch was there for, and a transaction client has no
         // $transaction to nest. The results were discarded either way.

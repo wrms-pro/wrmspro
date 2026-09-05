@@ -42,7 +42,7 @@ export async function sendSmsToCustomer(input: {
         if (!customer) throw new Error('Customer not found')
         if (!customer.phone) throw new Error('Customer has no phone number')
 
-        const fromNumber = await getOrgSmsPhoneNumber(organizationId, tx)
+        const fromNumber = await getOrgSmsPhoneNumber(organizationId)
         if (!fromNumber) throw new Error('SMS phone number is not configured')
 
         // Normalize the destination phone using the workshop's default
@@ -50,7 +50,7 @@ export async function sendSmsToCustomer(input: {
         // the provider will receive. sendOrgSms re-normalizes internally as
         // defense in depth, so this stays correct even if either side
         // changes later.
-        const normalizedTo = await normalizeOrgPhone(organizationId, customer.phone, tx)
+        const normalizedTo = await normalizeOrgPhone(organizationId, customer.phone)
         if (!normalizedTo) {
           throw new Error(
             'Customer phone is not in a format we can dial. ' +

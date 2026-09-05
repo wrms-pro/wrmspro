@@ -13,10 +13,17 @@ type Db = Prisma.TransactionClient | typeof prisma
  * their own transaction, so a new toggle only has to add a line to
  * HINT_FOR_SETTING to get its link pointed out.
  *
- * Deliberately does its own small write rather than joining the caller's
- * transaction. If the settings write then fails, the workshop is left with a
- * hint armed for a link that did not appear, and an armed hint with nothing
- * rendering it is inert: the card only exists where the link does.
+ * Takes the client rather than reaching for the module one, so it runs inside
+ * whatever transaction the caller has open. Every caller now passes its `tx`.
+ * Two of them used to pass the module client from inside a `withTenant` block,
+ * which put this read and write on a connection with no tenant declared -- so
+ * under row-level security the read would have returned nothing and armed no
+ * hints, quietly, and the write would have been refused.
+ *
+ * Not being atomic with the settings write was survivable, which is why it
+ * went unnoticed: a hint armed for a link that never appeared is inert, since
+ * the card only exists where the link does. Joining the transaction is simply
+ * better than that, and is what the Telegram and WhatsApp paths always did.
  */
 export async function armFeatureHints(
   db: Db,

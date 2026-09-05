@@ -1,5 +1,4 @@
-import type { Prisma } from '@/generated/prisma/client'
-import { db } from './db'
+import { withTenant } from './tenant-db'
 import { ORG_SMS_KEYS } from '@/features/sms/Schema/smsSettingsSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { normalizePortalPhone } from './portal-phone'
@@ -15,21 +14,25 @@ export interface SendSmsOptions {
 type SettingsMap = Map<string, string>
 
 async function getOrgSettings(organizationId: string, keys: string[]): Promise<SettingsMap> {
-  const rows = await db.appSetting.findMany({
-    where: { organizationId, key: { in: keys } },
-  })
+  const rows = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: { organizationId, key: { in: keys } },
+    })
+  )
   return new Map(rows.map((r) => [r.key, r.value]))
 }
 
 export async function getOrgSmsProvider(organizationId: string): Promise<SmsProvider | null> {
-  const setting = await db.appSetting.findUnique({
-    where: {
-      organizationId_key: {
-        organizationId,
-        key: ORG_SMS_KEYS.SMS_PROVIDER,
+  const setting = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findUnique({
+      where: {
+        organizationId_key: {
+          organizationId,
+          key: ORG_SMS_KEYS.SMS_PROVIDER,
+        },
       },
-    },
-  })
+    })
+  )
   const value = setting?.value
   if (value === 'twilio' || value === 'vonage' || value === 'telnyx') {
     return value
@@ -37,17 +40,22 @@ export async function getOrgSmsProvider(organizationId: string): Promise<SmsProv
   return null
 }
 
-export async function getOrgSmsPhoneNumber(organizationId: string,
-  client: Prisma.TransactionClient | typeof db = db
-): Promise<string | null> {
-  const setting = await client.appSetting.findUnique({
-    where: {
-      organizationId_key: {
-        organizationId,
-        key: ORG_SMS_KEYS.SMS_PHONE_NUMBER,
+export async function getOrgSmsPhoneNumber(organizationId: string): Promise<string | null> {
+  // This took an optional client so a caller already inside a transaction
+  // could hand its own down. `withTenant` is reentrant -- it joins the
+  // enclosing transaction rather than opening a second one -- so the parameter
+  // did nothing the call does not do for itself, and a caller that forgot it
+  // read without a tenant declared.
+  const setting = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findUnique({
+      where: {
+        organizationId_key: {
+          organizationId,
+          key: ORG_SMS_KEYS.SMS_PHONE_NUMBER,
+        },
       },
-    },
-  })
+    })
+  )
   return setting?.value || null
 }
 
@@ -214,18 +222,19 @@ export function isValidE164(phone: string): boolean {
  */
 export async function normalizeOrgPhone(
   organizationId: string,
-  phone: string,
-  client: Prisma.TransactionClient | typeof db = db
+  phone: string
 ): Promise<string | null> {
-  const setting = await client.appSetting.findUnique({
-    where: {
-      organizationId_key: {
-        organizationId,
-        key: SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
+  const setting = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findUnique({
+      where: {
+        organizationId_key: {
+          organizationId,
+          key: SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
+        },
       },
-    },
-    select: { value: true },
-  })
+      select: { value: true },
+    })
+  )
   return normalizePortalPhone(phone, setting?.value ?? null)
 }
 

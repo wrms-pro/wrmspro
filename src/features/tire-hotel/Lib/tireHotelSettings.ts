@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getFeatures, FeatureGatedError } from '@/lib/features'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { DEFAULT_TREAD_THRESHOLDS_MM } from './tireConstants'
@@ -17,10 +17,12 @@ export const isTireHotelEnabled = cache(async (organizationId: string): Promise<
   const features = await getFeatures(organizationId)
   if (!features.tireHotel) return false
 
-  const setting = await db.appSetting.findUnique({
-    where: { organizationId_key: { organizationId, key: SETTING_KEYS.TIRE_HOTEL_ENABLED } },
-    select: { value: true },
-  })
+  const setting = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findUnique({
+      where: { organizationId_key: { organizationId, key: SETTING_KEYS.TIRE_HOTEL_ENABLED } },
+      select: { value: true },
+    })
+  )
   return setting?.value === 'true'
 })
 
@@ -51,21 +53,23 @@ export const getTireHotelSettings = cache(
 
     const features = await getFeatures(organizationId)
 
-    const rows = await db.appSetting.findMany({
-      where: {
-        organizationId,
-        key: {
-          in: [
-            SETTING_KEYS.TIRE_HOTEL_ENABLED,
-            SETTING_KEYS.TIRE_HOTEL_SUMMER_REPLACE_MM,
-            SETTING_KEYS.TIRE_HOTEL_WINTER_REPLACE_MM,
-            SETTING_KEYS.TIRE_HOTEL_DEFAULT_CAPACITY,
-            SETTING_KEYS.TIRE_HOTEL_CAPACITY_WARN_PERCENT,
-          ],
+    const rows = await withTenant(organizationId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId,
+          key: {
+            in: [
+              SETTING_KEYS.TIRE_HOTEL_ENABLED,
+              SETTING_KEYS.TIRE_HOTEL_SUMMER_REPLACE_MM,
+              SETTING_KEYS.TIRE_HOTEL_WINTER_REPLACE_MM,
+              SETTING_KEYS.TIRE_HOTEL_DEFAULT_CAPACITY,
+              SETTING_KEYS.TIRE_HOTEL_CAPACITY_WARN_PERCENT,
+            ],
+          },
         },
-      },
-      select: { key: true, value: true },
-    })
+        select: { key: true, value: true },
+      })
+    )
 
     const map = new Map(rows.map((r) => [r.key, r.value]))
 

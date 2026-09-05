@@ -6,6 +6,7 @@ import FormData from "form-data";
 import sgMail, { type MailDataRequired } from "@sendgrid/mail";
 import { SESClient, SendRawEmailCommand } from "@aws-sdk/client-ses";
 import { db } from "./db";
+import { withTenant } from "./tenant-db";
 import { SYSTEM_SETTING_KEYS } from "@/features/admin/Schema/systemSettingsSchema";
 import { ORG_EMAIL_KEYS } from "@/features/email/Schema/emailSettingsSchema";
 
@@ -43,9 +44,11 @@ async function getOrgSettings(
   organizationId: string,
   keys: string[],
 ): Promise<SettingsMap> {
-  const rows = await db.appSetting.findMany({
-    where: { organizationId, key: { in: keys } },
-  });
+  const rows = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: { organizationId, key: { in: keys } },
+    }),
+  );
   return new Map(rows.map((r) => [r.key, r.value]));
 }
 
@@ -536,14 +539,16 @@ export async function sendMail(options: SendMailOptions) {
 async function getOrgEmailProvider(
   organizationId: string,
 ): Promise<EmailProvider | null> {
-  const setting = await db.appSetting.findUnique({
-    where: {
-      organizationId_key: {
-        organizationId,
-        key: ORG_EMAIL_KEYS.EMAIL_PROVIDER,
+  const setting = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findUnique({
+      where: {
+        organizationId_key: {
+          organizationId,
+          key: ORG_EMAIL_KEYS.EMAIL_PROVIDER,
+        },
       },
-    },
-  });
+    }),
+  );
   const value = setting?.value;
   if (
     value === "smtp" ||

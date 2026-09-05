@@ -15,6 +15,7 @@
 
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { codeMask, lineOf, sourceFiles, withTenantRanges } from './lib/tenant-blocks.ts'
 
 const ROOT = process.cwd()
 const SRC = join(ROOT, 'src')
@@ -50,115 +51,11 @@ const NETWORK_PATTERNS: { label: string; pattern: RegExp }[] = [
   { label: 'dispatchScheduledMessage', pattern: /\bdispatchScheduledMessage\s*\(/g },
 ]
 
-/**
- * Which characters are real code, as opposed to string, template or comment
- * content.
- *
- * The gate needs this to match brackets. The previous version counted braces
- * line by line from the line `withTenant` appeared on, which broke on
- *
- *     const { customer, message } = await withTenant(orgId, async (tx) => {
- *
- * — the destructuring pattern's braces opened and closed before the callback's
- * did, the counter concluded the block had ended, and the depth it carried
- * forward was permanently off by one. Every subsequent line in that file then
- * read as "inside a transaction", which is how this gate came to report a
- * confirmation message sent nine lines *after* its block closed.
- *
- * Template interpolations are treated as string content rather than code. A
- * `withTenant(` inside a `${}` would therefore be missed; a stray bracket
- * inside a template — which is the thing that actually occurs, and which once
- * cost this project a destroyed file — will not throw the count off.
- */
-function codeMask(src: string): boolean[] {
-  const mask = new Array<boolean>(src.length).fill(true)
-  let i = 0
-  while (i < src.length) {
-    const ch = src[i]
-    const next = src[i + 1]
-
-    if (ch === '/' && next === '/') {
-      while (i < src.length && src[i] !== '\n') mask[i++] = false
-      continue
-    }
-    if (ch === '/' && next === '*') {
-      mask[i++] = false
-      mask[i++] = false
-      while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) mask[i++] = false
-      mask[i++] = false
-      mask[i++] = false
-      continue
-    }
-    if (ch === "'" || ch === '"' || ch === '`') {
-      const quote = ch
-      mask[i++] = false
-      while (i < src.length) {
-        if (src[i] === '\\') {
-          mask[i++] = false
-          mask[i++] = false
-          continue
-        }
-        if (src[i] === quote) {
-          mask[i++] = false
-          break
-        }
-        mask[i++] = false
-      }
-      continue
-    }
-    i++
-  }
-  return mask
-}
-
-/** Character ranges spanned by each `withTenant(...)` call, as [start, end). */
-function withTenantRanges(src: string, mask: boolean[]): [number, number][] {
-  const ranges: [number, number][] = []
-  const call = /\bwithTenant\s*\(/g
-  let m: RegExpExecArray | null
-  while ((m = call.exec(src)) !== null) {
-    if (!mask[m.index]) continue
-    let depth = 0
-    let i = m.index + m[0].length - 1 // the opening paren
-    for (; i < src.length; i++) {
-      if (!mask[i]) continue
-      if (src[i] === '(') depth++
-      else if (src[i] === ')') {
-        depth--
-        if (depth === 0) break
-      }
-    }
-    if (depth !== 0) {
-      // Unbalanced: report the file rather than guessing at a range.
-      console.error('[network-in-tx] unbalanced withTenant( — cannot analyse this file')
-      return ranges
-    }
-    ranges.push([m.index, i])
-  }
-  return ranges
-}
-
 interface Finding {
   file: string
   line: number
   text: string
   label: string
-}
-
-function walk(dir: string): string[] {
-  const results: string[] = []
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry)
-    if (statSync(full).isDirectory()) {
-      // __tests__ is excluded: a test may construct exactly the shape this
-      // gate bans in order to prove the gate sees it.
-      if (entry === 'node_modules' || entry === '.next' || entry === '__tests__') continue
-      results.push(...walk(full))
-    } else if (entry.endsWith('.ts') || entry.endsWith('.tsx')) {
-      results.push(full)
-    }
-  }
-  return results
 }
 
 /**
@@ -171,42 +68,33 @@ const findings: Finding[] = []
 let scanned = 0
 let blocksSeen = 0
 
-for (const file of walk(SRC)) {
+for (const file of sourceFiles(SRC, { readdirSync, statSync }, join)) {
   const src = readFileSync(file, 'utf8')
   if (!src.includes('withTenant')) continue
   scanned++
 
   const mask = codeMask(src)
-  const ranges = withTenantRanges(src, mask)
+  const ranges = withTenantRanges(src, mask, () => {
+    console.error(`[network-in-tx] unbalanced withTenant( in ${relative(ROOT, file)}`)
+  })
   blocksSeen += ranges.length
   if (ranges.length === 0) continue
 
-  const lineStarts = [0]
-  for (let i = 0; i < src.length; i++) if (src[i] === '\n') lineStarts.push(i + 1)
-  const lineOf = (offset: number) => {
-    let lo = 0
-    let hi = lineStarts.length - 1
-    while (lo < hi) {
-      const mid = (lo + hi + 1) >> 1
-      if (lineStarts[mid] <= offset) lo = mid
-      else hi = mid - 1
-    }
-    return lo
-  }
   const lines = src.split('\n')
 
   for (const { label, pattern } of NETWORK_PATTERNS) {
     pattern.lastIndex = 0
     let m: RegExpExecArray | null
     while ((m = pattern.exec(src)) !== null) {
-      if (!mask[m.index]) continue
-      if (!ranges.some(([start, end]) => m!.index > start && m!.index < end)) continue
-      const line = lineOf(m.index)
-      if (lines[line].includes('// network-in-tx: intentional')) continue
+      const at = m.index
+      if (!mask[at]) continue
+      if (!ranges.some(([start, end]) => at > start && at < end)) continue
+      const line = lineOf(src, at)
+      if (lines[line - 1].includes('// network-in-tx: intentional')) continue
       findings.push({
         file: relative(ROOT, file),
-        line: line + 1,
-        text: lines[line].trim(),
+        line,
+        text: lines[line - 1].trim(),
         label,
       })
     }

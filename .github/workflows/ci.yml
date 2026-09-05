@@ -52,6 +52,14 @@ jobs:
       # nine lines outside the block instead.
       - run: npm run check:network-in-tx
 
+      # The module client reached for from inside a tenant transaction. It
+      # typechecks, it carries an organizationId filter so check:tenancy is
+      # happy, and today it behaves identically -- so nothing catches it until
+      # DATABASE_URL points at the unprivileged role and the query silently
+      # reads nothing. One was in the tree when this was written, and it was
+      # an argument (`armFeatureHints(db, ...)`) rather than a query.
+      - run: npm run check:tenant-escape
+
       # Every Float column in the schema has to be classified as an amount, a
       # rate, a quantity that multiplies into one, or a physical measurement.
       # Only the last stays a float. This fails when the schema grows a Float

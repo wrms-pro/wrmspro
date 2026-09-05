@@ -22,6 +22,7 @@
     "check:deps": "node scripts/check-dependencies.ts",
     "check:queries": "node scripts/check-query-bounds.ts",
     "check:network-in-tx": "node scripts/check-network-in-tx.ts",
+    "check:tenant-escape": "node scripts/check-tenant-escape.ts",
     "grant:superadmin": "npx tsx scripts/grant-super-admin.ts",
     "money:migration": "node scripts/generate-money-migration.ts",
     "rls:policies": "node scripts/generate-rls-policies.ts",

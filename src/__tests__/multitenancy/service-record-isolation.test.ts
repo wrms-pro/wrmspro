@@ -22,6 +22,14 @@ vi.mock('@/lib/db', () => ({
     user: { findUnique: vi.fn() },
     vehicle: { findFirst: vi.fn(), update: vi.fn() },
     serviceRecord: { findFirst: vi.fn(), findMany: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    // Deleting a record restocks its inventory-linked parts first, inside the
+    // same transaction, so stock is only returned if the delete commits.
+    servicePart: { findMany: vi.fn() },
+    inventoryPart: { findMany: vi.fn(), update: vi.fn() },
+    stockMovement: { create: vi.fn(), createMany: vi.fn() },
+    // withTenant declares the organisation before the work; these actions run
+    // inside one now, so the reads these tests assert on happen on `tx`.
+    $executeRaw: vi.fn(),
     $transaction: vi.fn(),
   },
 }))
@@ -87,6 +95,18 @@ const orgWhereClause = expect.objectContaining({
 
 beforeEach(() => {
   vi.resetAllMocks()
+
+  // After resetAllMocks, not before: reset clears implementations.
+  //
+  // `fn(db)` rather than a separate stand-in, so `tx.serviceRecord.findFirst`
+  // and `db.serviceRecord.findFirst` are the same mock — which is what lets
+  // every assertion in this file keep asserting on `db` while the queries run
+  // inside a transaction.
+  vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+  vi.mocked(db.servicePart.findMany).mockResolvedValue([] as never)
+  vi.mocked(db.inventoryPart.findMany).mockResolvedValue([] as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
 })
 
 describe('getServiceRecord — cross-org isolation', () => {
@@ -135,7 +155,15 @@ describe('updateServiceRecord — cross-org isolation', () => {
     vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(ORG_A_RECORD as any)
     const updatedRecord = { ...ORG_A_RECORD, title: 'Brake Pads' }
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({ serviceRecord: { update: vi.fn().mockResolvedValue(updatedRecord) } }))
+      fn(
+        withRetotalStubs(
+          { serviceRecord: { update: vi.fn().mockResolvedValue(updatedRecord) } },
+          // The ownership check reads through `tx` now. Without this it finds
+          // nothing and the action refuses, which is the correct behaviour for
+          // a record that is not there — and the wrong setup for this test.
+          ORG_A_RECORD
+        )
+      )
     )
     const result = await updateServiceRecord({ id: 'sr-a', title: 'Brake Pads' })
     expect(result.success).toBe(true)

@@ -73,6 +73,16 @@ function transaction() {
     servicePart: { createMany, findMany: vi.fn().mockResolvedValue([]) },
     serviceLabor: { createMany: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
     serviceAttachment: { createMany: vi.fn() },
+    // createServiceRecord runs entirely inside the tenant transaction now, so
+    // the stand-in answers the customer, settings and organisation reads it
+    // used to make on the module client.
+    customer: { findFirst: vi.fn().mockResolvedValue({ id: 'cust-a', taxExempt: false }) },
+    vehicle: { findFirst: vi.fn().mockResolvedValue(null), update: vi.fn() },
+    appSetting: { findMany: vi.fn().mockResolvedValue([]) },
+    organization: { findUnique: vi.fn().mockResolvedValue({ name: 'Acme' }) },
+    invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn() },
+    stockMovement: { createMany: vi.fn() },
+    $executeRaw: vi.fn().mockResolvedValue(1),
   }
   return { tx, findMany, findFirst, createMany }
 }

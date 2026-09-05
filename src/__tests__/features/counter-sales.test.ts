@@ -185,7 +185,7 @@ describe('createServiceRecord — counter sale (no vehicle)', () => {
 describe('updateServiceRecord — counter sale semantics', () => {
   it('treats a null vehicleId as no-change (does not detach the vehicle)', async () => {
     setupOrgAOwner()
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+    const existing = {
       id: 'sr-a',
       vehicleId: 'veh-a',
       customerId: null,
@@ -200,10 +200,18 @@ describe('updateServiceRecord — counter sale semantics', () => {
         year: 2020,
         licensePlate: null,
       },
-    } as any)
+    }
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(existing as any)
     const txUpdate = vi.fn().mockResolvedValue({ id: 'sr-a', status: 'pending', title: 'x' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({ ...db, serviceRecord: { update: txUpdate } }))
+      fn(
+        withRetotalStubs(
+          { ...db, serviceRecord: { update: txUpdate } },
+          // The ownership check reads through `tx` now, so the stand-in has
+          // to answer it with the same record the outer mock returns.
+          existing
+        )
+      )
     )
 
     const result = await updateServiceRecord({ id: 'sr-a', vehicleId: null, title: 'x' })
@@ -242,7 +250,7 @@ describe('updateServiceRecord — counter sale semantics', () => {
 
   it('clears the direct customer link when a vehicle is attached', async () => {
     setupOrgAOwner()
-    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+    const existing = {
       id: 'sr-a',
       vehicleId: null,
       customerId: 'cust-a',
@@ -250,11 +258,19 @@ describe('updateServiceRecord — counter sale semantics', () => {
       attachments: [],
       serviceDate: new Date(),
       vehicle: null,
-    } as any)
+    }
+    vi.mocked(db.serviceRecord.findFirst).mockResolvedValue(existing as any)
     vi.mocked(db.vehicle.findFirst).mockResolvedValue({ id: 'veh-a' } as any)
     const txUpdate = vi.fn().mockResolvedValue({ id: 'sr-a', status: 'pending', title: 'x' })
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn(withRetotalStubs({ ...db, serviceRecord: { update: txUpdate } }))
+      fn(
+        withRetotalStubs(
+          { ...db, serviceRecord: { update: txUpdate } },
+          // The ownership check reads through `tx` now, so the stand-in has
+          // to answer it with the same record the outer mock returns.
+          existing
+        )
+      )
     )
 
     const result = await updateServiceRecord({ id: 'sr-a', vehicleId: 'veh-a' })

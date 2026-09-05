@@ -37,14 +37,6 @@ const LIST_MODE = process.argv.includes('--list')
  * should have been converted.
  */
 const REMAINING: { file: string; sites: number; reason: string }[] = [
-  {
-    file: 'features/vehicles/Actions/serviceActions.ts',
-    sites: 30,
-    reason:
-      'Held back deliberately: the Invoice model is being split out of ServiceRecord, and ' +
-      'converting 30 sites in a file about to be halved would collide with that work.',
-  },
-
   // ── audit_logs: an open decision ──────────────────────────────────────────
   //
   // The audit log is read across organisations by platform staff investigating

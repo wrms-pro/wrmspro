@@ -48,6 +48,7 @@ vi.mock('@/lib/db', () => ({
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 import { createServiceRecord } from '@/features/vehicles/Actions/serviceActions'
+import { tenantTx } from '../../helpers/retotal-tx'
 
 const ORG = 'org-a'
 
@@ -72,6 +73,14 @@ function transactionWithLines(recordId: string) {
     inventoryPart: { findMany: vi.fn().mockResolvedValue([]) },
     stockMovement: { createMany: vi.fn() },
     invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn() },
+    // The customer lookup moved inside the transaction with the rest of
+    // createServiceRecord, so the stand-in has to answer it too.
+    customer: { findFirst: vi.fn().mockResolvedValue({ id: 'cust-a', taxExempt: false }) },
+    vehicle: { findFirst: vi.fn().mockResolvedValue(null), update: vi.fn() },
+    // Settings and the invoice-number counter, both read inside the same
+    // transaction now.
+    appSetting: { findMany: vi.fn().mockResolvedValue([]) },
+    organization: { findUnique: vi.fn().mockResolvedValue({ name: 'Acme' }) },
   }
   return { tx, update }
 }
@@ -102,7 +111,7 @@ beforeEach(() => {
 describe('createServiceRecord', () => {
   it('overwrites a client-supplied total with one computed from the lines', async () => {
     const { tx, update } = transactionWithLines('sr-1')
-    vi.mocked(db.$transaction).mockImplementation(async (fn: any) => fn(tx))
+    vi.mocked(db.$transaction).mockImplementation(async (fn: any) => fn(tenantTx(tx)))
 
     const result = await createServiceRecord({
       vehicleId: null,
@@ -131,7 +140,7 @@ describe('createServiceRecord', () => {
     // The point of re-totalling: what was stored is what counts. A payload line
     // total that was never written cannot influence the answer.
     const { tx, update } = transactionWithLines('sr-2')
-    vi.mocked(db.$transaction).mockImplementation(async (fn: any) => fn(tx))
+    vi.mocked(db.$transaction).mockImplementation(async (fn: any) => fn(tenantTx(tx)))
 
     await createServiceRecord({
       vehicleId: null,
@@ -155,7 +164,7 @@ describe('createServiceRecord', () => {
     let insideTransaction = false
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) => {
       insideTransaction = true
-      const out = await fn(tx)
+      const out = await fn(tenantTx(tx))
       insideTransaction = false
       return out
     })

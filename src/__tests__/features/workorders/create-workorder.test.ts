@@ -111,7 +111,11 @@ describe('createServiceRecord — vehicle ownership', () => {
 
     expect(result.success).toBe(false)
     expect(result.error).toBe('Vehicle not found')
-    expect(vi.mocked(db.$transaction)).not.toHaveBeenCalled()
+    // Not "no transaction was opened": `createServiceRecord` runs inside
+    // `withTenant` now, so the transaction opens first and the check refuses
+    // inside it. What matters is unchanged and is what this asserts — nothing
+    // was written for a vehicle belonging to another workshop.
+    expect(vi.mocked(db.serviceRecord.create)).not.toHaveBeenCalled()
   })
 
   it("scopes vehicle lookup to caller's organizationId", async () => {

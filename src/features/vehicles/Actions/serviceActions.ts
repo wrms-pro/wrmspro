@@ -2,6 +2,7 @@
 
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
 import { createServiceSchema, updateServiceSchema } from '../Schema/serviceSchema'
 import { revalidatePath } from 'next/cache'
 import { onInventoryChanged } from '@/features/inventory/Lib/onInventoryChanged'
@@ -22,23 +23,36 @@ const log = logger.child({ component: 'vehicles/service' })
 
 export async function getServiceRecords(vehicleId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const vehicle = await db.vehicle.findFirst({
-        where: { id: vehicleId, organizationId },
-      })
-      if (!vehicle) throw new Error('Vehicle not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const vehicle = await tx.vehicle.findFirst({
+          where: { id: vehicleId, organizationId },
+        })
+        if (!vehicle) throw new Error('Vehicle not found')
 
-      const records = await db.serviceRecord.findMany({
-        where: { vehicleId },
-        include: {
-          _count: { select: { partItems: true, laborItems: true } },
-          invoice: true,
-        },
-        orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-      })
+        const records = await tx.serviceRecord.findMany({
+          where: { vehicleId },
+          include: {
+            _count: { select: { partItems: true, laborItems: true } },
+            invoice: true,
+          },
+          orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
+        })
 
-      return records.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r)
-    },
+        return records.map((r) =>
+          r.invoice
+            ? {
+                ...r,
+                ...r.invoice,
+                id: r.id,
+                status: r.status,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                serviceRecordId: r.id,
+              }
+            : r
+        )
+      }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
@@ -55,60 +69,73 @@ export async function getServiceRecordsPaginated(
   }
 ) {
   return withAuth(
-    async ({ organizationId }) => {
-      const page = params.page || 1
-      const pageSize = params.pageSize || 10
-      const skip = (page - 1) * pageSize
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const page = params.page || 1
+        const pageSize = params.pageSize || 10
+        const skip = (page - 1) * pageSize
 
-      const vehicle = await db.vehicle.findFirst({
-        where: { id: vehicleId, organizationId },
-      })
-      // Deleted or foreign-org vehicle: empty result instead of an error, since
-      // this runs during the post-delete re-render of the vehicle page.
-      if (!vehicle) {
-        return { records: [], total: 0, page, pageSize, totalPages: 0 }
-      }
+        const vehicle = await tx.vehicle.findFirst({
+          where: { id: vehicleId, organizationId },
+        })
+        // Deleted or foreign-org vehicle: empty result instead of an error, since
+        // this runs during the post-delete re-render of the vehicle page.
+        if (!vehicle) {
+          return { records: [], total: 0, page, pageSize, totalPages: 0 }
+        }
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const where: any = { vehicleId }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const where: any = { vehicleId }
 
-      if (params.search) {
-        where.OR = [
-          { title: { contains: params.search, mode: 'insensitive' } },
-          { description: { contains: params.search, mode: 'insensitive' } },
-          { diagnosticNotes: { contains: params.search, mode: 'insensitive' } },
-          { techName: { contains: params.search, mode: 'insensitive' } },
-          { shopName: { contains: params.search, mode: 'insensitive' } },
-        ]
-      }
+        if (params.search) {
+          where.OR = [
+            { title: { contains: params.search, mode: 'insensitive' } },
+            { description: { contains: params.search, mode: 'insensitive' } },
+            { diagnosticNotes: { contains: params.search, mode: 'insensitive' } },
+            { techName: { contains: params.search, mode: 'insensitive' } },
+            { shopName: { contains: params.search, mode: 'insensitive' } },
+          ]
+        }
 
-      if (params.type && params.type !== 'all') {
-        where.type = params.type
-      }
+        if (params.type && params.type !== 'all') {
+          where.type = params.type
+        }
 
-      const [records, total] = await Promise.all([
-        db.serviceRecord.findMany({
-          where,
-          include: {
-            _count: { select: { partItems: true, laborItems: true, attachments: true } },
-            laborItems: { take: 1, select: { description: true } },
-            invoice: true,
-          },
-          orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-          skip,
-          take: pageSize,
-        }),
-        db.serviceRecord.count({ where }),
-      ])
+        const [records, total] = await Promise.all([
+          tx.serviceRecord.findMany({
+            where,
+            include: {
+              _count: { select: { partItems: true, laborItems: true, attachments: true } },
+              laborItems: { take: 1, select: { description: true } },
+              invoice: true,
+            },
+            orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
+            skip,
+            take: pageSize,
+          }),
+          tx.serviceRecord.count({ where }),
+        ])
 
-      return {
-        records: records.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r),
-        total,
-        page,
-        pageSize,
-        totalPages: Math.ceil(total / pageSize),
-      }
-    },
+        return {
+          records: records.map((r) =>
+            r.invoice
+              ? {
+                  ...r,
+                  ...r.invoice,
+                  id: r.id,
+                  status: r.status,
+                  createdAt: r.createdAt,
+                  updatedAt: r.updatedAt,
+                  serviceRecordId: r.id,
+                }
+              : r
+          ),
+          total,
+          page,
+          pageSize,
+          totalPages: Math.ceil(total / pageSize),
+        }
+      }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
@@ -117,20 +144,33 @@ export async function getServiceRecordsPaginated(
 
 export async function getAllServiceRecords() {
   return withAuth(
-    async ({ organizationId }) => {
-      const records = await db.serviceRecord.findMany({
-        where: { organizationId },
-        include: {
-          vehicle: { select: { make: true, model: true, year: true } },
-          _count: { select: { partItems: true, laborItems: true } },
-          invoice: true,
-        },
-        orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-        take: 50,
-      })
-      
-      return records.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r)
-    },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const records = await tx.serviceRecord.findMany({
+          where: { organizationId },
+          include: {
+            vehicle: { select: { make: true, model: true, year: true } },
+            _count: { select: { partItems: true, laborItems: true } },
+            invoice: true,
+          },
+          orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
+          take: 50,
+        })
+
+        return records.map((r) =>
+          r.invoice
+            ? {
+                ...r,
+                ...r.invoice,
+                id: r.id,
+                status: r.status,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                serviceRecordId: r.id,
+              }
+            : r
+        )
+      }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
@@ -145,64 +185,77 @@ export async function getAllServiceRecordsPaginated(params: {
   status?: string
 }) {
   return withAuth(
-    async ({ organizationId }) => {
-      const page = params.page || 1
-      const pageSize = params.pageSize || 20
-      const skip = (page - 1) * pageSize
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const page = params.page || 1
+        const pageSize = params.pageSize || 20
+        const skip = (page - 1) * pageSize
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const where: any = { organizationId }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const where: any = { organizationId }
 
-      if (params.search) {
-        where.OR = [
-          { title: { contains: params.search, mode: 'insensitive' } },
-          { invoiceNumber: { contains: params.search, mode: 'insensitive' } },
-          { techName: { contains: params.search, mode: 'insensitive' } },
-          { vehicle: { make: { contains: params.search, mode: 'insensitive' } } },
-          { vehicle: { model: { contains: params.search, mode: 'insensitive' } } },
-          { vehicle: { licensePlate: { contains: params.search, mode: 'insensitive' } } },
-        ]
-      }
+        if (params.search) {
+          where.OR = [
+            { title: { contains: params.search, mode: 'insensitive' } },
+            { invoiceNumber: { contains: params.search, mode: 'insensitive' } },
+            { techName: { contains: params.search, mode: 'insensitive' } },
+            { vehicle: { make: { contains: params.search, mode: 'insensitive' } } },
+            { vehicle: { model: { contains: params.search, mode: 'insensitive' } } },
+            { vehicle: { licensePlate: { contains: params.search, mode: 'insensitive' } } },
+          ]
+        }
 
-      if (params.type && params.type !== 'all') {
-        where.type = params.type
-      }
+        if (params.type && params.type !== 'all') {
+          where.type = params.type
+        }
 
-      if (params.status && params.status !== 'all') {
-        where.status = params.status
-      }
+        if (params.status && params.status !== 'all') {
+          where.status = params.status
+        }
 
-      const [records, total] = await Promise.all([
-        db.serviceRecord.findMany({
-          where,
-          include: {
-            vehicle: {
-              select: {
-                id: true,
-                make: true,
-                model: true,
-                year: true,
-                licensePlate: true,
-                customer: { select: { id: true, name: true } },
+        const [records, total] = await Promise.all([
+          tx.serviceRecord.findMany({
+            where,
+            include: {
+              vehicle: {
+                select: {
+                  id: true,
+                  make: true,
+                  model: true,
+                  year: true,
+                  licensePlate: true,
+                  customer: { select: { id: true, name: true } },
+                },
               },
+              invoice: true,
             },
-            invoice: true,
-          },
-          orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-          skip,
-          take: pageSize,
-        }),
-        db.serviceRecord.count({ where }),
-      ])
+            orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
+            skip,
+            take: pageSize,
+          }),
+          tx.serviceRecord.count({ where }),
+        ])
 
-      return {
-        records: records.map(r => r.invoice ? { ...r, ...r.invoice, id: r.id, status: r.status, createdAt: r.createdAt, updatedAt: r.updatedAt, serviceRecordId: r.id } : r),
-        total,
-        page,
-        pageSize,
-        totalPages: Math.ceil(total / pageSize),
-      }
-    },
+        return {
+          records: records.map((r) =>
+            r.invoice
+              ? {
+                  ...r,
+                  ...r.invoice,
+                  id: r.id,
+                  status: r.status,
+                  createdAt: r.createdAt,
+                  updatedAt: r.updatedAt,
+                  serviceRecordId: r.id,
+                }
+              : r
+          ),
+          total,
+          page,
+          pageSize,
+          totalPages: Math.ceil(total / pageSize),
+        }
+      }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
@@ -211,90 +264,92 @@ export async function getAllServiceRecordsPaginated(params: {
 
 export async function getServiceRecord(recordId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const record = await db.serviceRecord.findFirst({
-        where: { id: recordId, organizationId },
-        include: {
-          partItems: true,
-          laborItems: true,
-          attachments: true,
-          payments: { orderBy: { date: 'desc' } },
-          // A tire job is meaningless without knowing which set and which
-          // shelf, so it travels with the record rather than being fetched
-          // separately by whatever screen happens to need it.
-          tireSet: {
-            select: {
-              id: true,
-              reference: true,
-              season: true,
-              studded: true,
-              size: true,
-              brand: true,
-              quantity: true,
-              withRims: true,
-              hasTpms: true,
-              status: true,
-              location: { select: { code: true, warehouse: { select: { name: true } } } },
-              measurements: {
-                orderBy: { measuredAt: 'desc' },
-                take: 8,
-                // The depth too: the banner grades from the millimetres
-                // rather than from the stored word.
-                select: { treadDepthMm: true, condition: true },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const record = await tx.serviceRecord.findFirst({
+          where: { id: recordId, organizationId },
+          include: {
+            partItems: true,
+            laborItems: true,
+            attachments: true,
+            payments: { orderBy: { date: 'desc' } },
+            // A tire job is meaningless without knowing which set and which
+            // shelf, so it travels with the record rather than being fetched
+            // separately by whatever screen happens to need it.
+            tireSet: {
+              select: {
+                id: true,
+                reference: true,
+                season: true,
+                studded: true,
+                size: true,
+                brand: true,
+                quantity: true,
+                withRims: true,
+                hasTpms: true,
+                status: true,
+                location: { select: { code: true, warehouse: { select: { name: true } } } },
+                measurements: {
+                  orderBy: { measuredAt: 'desc' },
+                  take: 8,
+                  // The depth too: the banner grades from the millimetres
+                  // rather than from the stored word.
+                  select: { treadDepthMm: true, condition: true },
+                },
+                treatments: { select: { type: true, status: true } },
               },
-              treatments: { select: { type: true, status: true } },
             },
-          },
-          customer: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              phone: true,
-              address: true,
-              company: true,
-              telegramChatId: true,
+            customer: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                phone: true,
+                address: true,
+                company: true,
+                telegramChatId: true,
+              },
             },
-          },
-          vehicle: {
-            select: {
-              id: true,
-              make: true,
-              model: true,
-              year: true,
-              vin: true,
-              licensePlate: true,
-              mileage: true,
-              customer: {
-                select: {
-                  id: true,
-                  name: true,
-                  email: true,
-                  phone: true,
-                  address: true,
-                  company: true,
-                  telegramChatId: true,
+            vehicle: {
+              select: {
+                id: true,
+                make: true,
+                model: true,
+                year: true,
+                vin: true,
+                licensePlate: true,
+                mileage: true,
+                customer: {
+                  select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    address: true,
+                    company: true,
+                    telegramChatId: true,
+                  },
                 },
               },
             },
+            invoice: true,
           },
-          invoice: true,
-        },
-      })
+        })
 
-      if (!record) return null
+        if (!record) return null
 
-      // If there's an invoice, merge its billing totals into the record so the UI
-      // doesn't have to change all of its property lookups immediately. We omit
-      // `status` and `id` to ensure the ServiceRecord status ("pending", etc.) 
-      // remains correct for the job workflow.
-      if (record.invoice) {
-        const { id, status, createdAt, updatedAt, serviceRecordId, ...invoiceBillingFields } = record.invoice
-        return { ...record, ...invoiceBillingFields }
-      }
+        // If there's an invoice, merge its billing totals into the record so the UI
+        // doesn't have to change all of its property lookups immediately. We omit
+        // `status` and `id` to ensure the ServiceRecord status ("pending", etc.)
+        // remains correct for the job workflow.
+        if (record.invoice) {
+          const { id, status, createdAt, updatedAt, serviceRecordId, ...invoiceBillingFields } =
+            record.invoice
+          return { ...record, ...invoiceBillingFields }
+        }
 
-      return record
-    },
+        return record
+      }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
@@ -303,243 +358,250 @@ export async function getServiceRecord(recordId: string) {
 
 export async function createServiceRecord(input: unknown) {
   return withAuth(
-    async ({ userId, organizationId }) => {
-      const data = createServiceSchema.parse(input)
+    async ({ userId, organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const data = createServiceSchema.parse(input)
 
-      // Two shapes: a vehicle-linked work order, or a counter sale (no vehicle)
-      // that must be linked directly to a customer instead.
-      let vehicle: { id: string; mileage: number; customer: { taxExempt: boolean } | null } | null =
-        null
-      let directCustomer: { id: string; taxExempt: boolean } | null = null
-      if (data.vehicleId) {
-        vehicle = await db.vehicle.findFirst({
-          where: { id: data.vehicleId, organizationId },
-          select: { id: true, mileage: true, customer: { select: { taxExempt: true } } },
-        })
-        if (!vehicle) throw new Error('Vehicle not found')
-      } else {
-        if (!data.customerId) throw new Error('A customer is required for a sale without a vehicle')
-        directCustomer = await db.customer.findFirst({
-          where: { id: data.customerId, organizationId },
-          select: { id: true, taxExempt: true },
-        })
-        if (!directCustomer) throw new Error('Customer not found')
-      }
+        // Two shapes: a vehicle-linked work order, or a counter sale (no vehicle)
+        // that must be linked directly to a customer instead.
+        let vehicle: {
+          id: string
+          mileage: number
+          customer: { taxExempt: boolean } | null
+        } | null = null
+        let directCustomer: { id: string; taxExempt: boolean } | null = null
+        if (data.vehicleId) {
+          vehicle = await tx.vehicle.findFirst({
+            where: { id: data.vehicleId, organizationId },
+            select: { id: true, mileage: true, customer: { select: { taxExempt: true } } },
+          })
+          if (!vehicle) throw new Error('Vehicle not found')
+        } else {
+          if (!data.customerId)
+            throw new Error('A customer is required for a sale without a vehicle')
+          directCustomer = await tx.customer.findFirst({
+            where: { id: data.customerId, organizationId },
+            select: { id: true, taxExempt: true },
+          })
+          if (!directCustomer) throw new Error('Customer not found')
+        }
 
-      // Auto-populate shop name and invoice prefix from settings
-      const [settings, org] = await Promise.all([
-        db.appSetting.findMany({
-          where: {
-            organizationId,
-            key: {
-              in: [
-                'workshop.invoicePrefix',
-                'workshop.invoiceStartNumber',
-                'workshop.taxInclusive',
-              ],
+        // Auto-populate shop name and invoice prefix from settings
+        const [settings, org] = await Promise.all([
+          tx.appSetting.findMany({
+            where: {
+              organizationId,
+              key: {
+                in: [
+                  'workshop.invoicePrefix',
+                  'workshop.invoiceStartNumber',
+                  'workshop.taxInclusive',
+                ],
+              },
             },
-          },
-        }),
-        db.organization.findUnique({
-          where: { id: organizationId },
-          select: { name: true },
-        }),
-      ])
-      const settingsMap: Record<string, string> = {}
-      for (const s of settings) settingsMap[s.key] = s.value
+          }),
+          db.organization.findUnique({
+            where: { id: organizationId },
+            select: { name: true },
+          }),
+        ])
+        const settingsMap: Record<string, string> = {}
+        for (const s of settings) settingsMap[s.key] = s.value
 
-      const shopName = data.shopName || org?.name || undefined
-      const invoiceNumber = await issueInvoiceNumber(organizationId, settingsMap)
+        const shopName = data.shopName || org?.name || undefined
+        const invoiceNumber = await issueInvoiceNumber(organizationId, settingsMap)
 
-      // If the caller didn't pass taxInclusive, inherit the org's current setting.
-      // Existing callers (vehicle-detail-client, ServiceForm) don't send the field,
-      // so they pick up the workshop default; explicit values are respected.
-      const inputObj = (input ?? {}) as Record<string, unknown>
-      const taxInclusive =
-        'taxInclusive' in inputObj
-          ? data.taxInclusive
-          : settingsMap['workshop.taxInclusive'] === 'true'
+        // If the caller didn't pass taxInclusive, inherit the org's current setting.
+        // Existing callers (vehicle-detail-client, ServiceForm) don't send the field,
+        // so they pick up the workshop default; explicit values are respected.
+        const inputObj = (input ?? {}) as Record<string, unknown>
+        const taxInclusive =
+          'taxInclusive' in inputObj
+            ? data.taxInclusive
+            : settingsMap['workshop.taxInclusive'] === 'true'
 
-      // Tax-exempt customer: force taxRate to 0 (overrides whatever the caller sent).
-      if (vehicle?.customer?.taxExempt || directCustomer?.taxExempt) {
-        data.taxRate = 0
-        data.taxAmount = 0
-      }
+        // Tax-exempt customer: force taxRate to 0 (overrides whatever the caller sent).
+        if (vehicle?.customer?.taxExempt || directCustomer?.taxExempt) {
+          data.taxRate = 0
+          data.taxAmount = 0
+        }
 
-      // The number is issued above, by the one function that issues them.
-      // Clear the start number once it has been used, so it stops overriding
-      // future increments.
-      const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
-      if (startNumber && invoiceNumber.endsWith(String(startNumber))) {
-        await db.appSetting.updateMany({
-          where: { organizationId, key: 'workshop.invoiceStartNumber' },
-          data: { value: '' },
-        })
-      }
+        // The number is issued above, by the one function that issues them.
+        // Clear the start number once it has been used, so it stops overriding
+        // future increments.
+        const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
+        if (startNumber && invoiceNumber.endsWith(String(startNumber))) {
+          await tx.appSetting.updateMany({
+            where: { organizationId, key: 'workshop.invoiceStartNumber' },
+            data: { value: '' },
+          })
+        }
 
-      const {
-        partItems,
-        laborItems,
-        attachments,
-        serviceDate,
-        invoiceDate,
-        invoiceDueDate,
-        warrantyMonths,
-        warrantyMileage,
-        warrantyNotes,
-        ...recordData
-      } = data
+        const {
+          partItems,
+          laborItems,
+          attachments,
+          serviceDate,
+          invoiceDate,
+          invoiceDueDate,
+          warrantyMonths,
+          warrantyMileage,
+          warrantyNotes,
+          ...recordData
+        } = data
 
-      const record = await db.$transaction(async (tx) => {
-        const created = await tx.serviceRecord.create({
-          data: {
-            ...recordData,
-            organizationId,
-            // Only vehicle-less records link a customer directly; vehicle-linked
-            // records always resolve their customer through the vehicle.
-            customerId: data.vehicleId ? null : data.customerId,
-            taxInclusive,
-            shopName,
-            invoiceNumber,
-            serviceDate: toSafeDate(serviceDate) ?? new Date(),
-            invoiceDate: toSafeDate(invoiceDate) ?? toSafeDate(serviceDate) ?? new Date(),
-            invoiceDueDate: toSafeDate(invoiceDueDate),
-            warrantyMonths: warrantyMonths || null,
-            warrantyMileage: warrantyMileage || null,
-            warrantyNotes: warrantyNotes || null,
-            warrantyExpiresAt: warrantyMonths
-              ? (() => {
-                  const base = new Date(serviceDate || Date.now())
-                  base.setMonth(base.getMonth() + warrantyMonths)
-                  return base
-                })()
-              : null,
-          },
-        })
+        const record = await withTenant(organizationId, async (tx) => {
+          const created = await tx.serviceRecord.create({
+            data: {
+              ...recordData,
+              organizationId,
+              // Only vehicle-less records link a customer directly; vehicle-linked
+              // records always resolve their customer through the vehicle.
+              customerId: data.vehicleId ? null : data.customerId,
+              taxInclusive,
+              shopName,
+              invoiceNumber,
+              serviceDate: toSafeDate(serviceDate) ?? new Date(),
+              invoiceDate: toSafeDate(invoiceDate) ?? toSafeDate(serviceDate) ?? new Date(),
+              invoiceDueDate: toSafeDate(invoiceDueDate),
+              warrantyMonths: warrantyMonths || null,
+              warrantyMileage: warrantyMileage || null,
+              warrantyNotes: warrantyNotes || null,
+              warrantyExpiresAt: warrantyMonths
+                ? (() => {
+                    const base = new Date(serviceDate || Date.now())
+                    base.setMonth(base.getMonth() + warrantyMonths)
+                    return base
+                  })()
+                : null,
+            },
+          })
 
-        if (partItems && partItems.length > 0) {
-          // Enrich parts with unitCost from inventory (stock movement is handled
-          // by reconcileInventoryForParts below).
-          //
-          // One query for all of them, not one per line. This used to call
-          // findFirst inside the loop, so a job with twenty inventory-linked
-          // parts cost twenty round trips inside the transaction -- unnoticeable
-          // on a demo database, and worse every day a workshop uses the product.
-          //
-          // Still scoped by organizationId: a part id from another workshop
-          // must not resolve, and dropping that in the rewrite would turn a
-          // performance fix into a tenancy leak.
-          const linkedIds = [
-            ...new Set(partItems.map((p) => p.inventoryPartId).filter((id): id is string => !!id)),
-          ]
-          const costByPartId = new Map(
-            linkedIds.length > 0
-              ? (
-                  await tx.inventoryPart.findMany({
-                    where: { id: { in: linkedIds }, organizationId },
-                    select: { id: true, unitCost: true },
-                  })
-                ).map((row) => [row.id, row.unitCost])
-              : []
-          )
+          if (partItems && partItems.length > 0) {
+            // Enrich parts with unitCost from inventory (stock movement is handled
+            // by reconcileInventoryForParts below).
+            //
+            // One query for all of them, not one per line. This used to call
+            // findFirst inside the loop, so a job with twenty inventory-linked
+            // parts cost twenty round trips inside the transaction -- unnoticeable
+            // on a demo database, and worse every day a workshop uses the product.
+            //
+            // Still scoped by organizationId: a part id from another workshop
+            // must not resolve, and dropping that in the rewrite would turn a
+            // performance fix into a tenancy leak.
+            const linkedIds = [
+              ...new Set(
+                partItems.map((p) => p.inventoryPartId).filter((id): id is string => !!id)
+              ),
+            ]
+            const costByPartId = new Map(
+              linkedIds.length > 0
+                ? (
+                    await tx.inventoryPart.findMany({
+                      where: { id: { in: linkedIds }, organizationId },
+                      select: { id: true, unitCost: true },
+                    })
+                  ).map((row) => [row.id, row.unitCost])
+                : []
+            )
 
-          const enrichedParts = []
-          for (const p of partItems) {
-            let resolvedUnitCost: MoneyColumnInput = p.unitCost ?? 0
-            if (p.inventoryPartId) {
-              // Absent means the id did not belong to this workshop, or the
-              // part is gone. Either way the caller's own cost stands, which is
-              // what the per-row lookup did.
-              const known = costByPartId.get(p.inventoryPartId)
-              if (known !== undefined && known !== null) {
-                resolvedUnitCost = columnFromMoney(moneyFromColumn(known))
+            const enrichedParts = []
+            for (const p of partItems) {
+              let resolvedUnitCost: MoneyColumnInput = p.unitCost ?? 0
+              if (p.inventoryPartId) {
+                // Absent means the id did not belong to this workshop, or the
+                // part is gone. Either way the caller's own cost stands, which is
+                // what the per-row lookup did.
+                const known = costByPartId.get(p.inventoryPartId)
+                if (known !== undefined && known !== null) {
+                  resolvedUnitCost = columnFromMoney(moneyFromColumn(known))
+                }
               }
+              enrichedParts.push({
+                partNumber: p.partNumber,
+                name: p.name,
+                quantity: p.quantity,
+                unit: p.unit ?? null,
+                unitPrice: p.unitPrice,
+                total: p.total,
+                unitCost: resolvedUnitCost,
+                markupPercent: p.markupPercent ?? 0,
+                inventoryPartId: p.inventoryPartId || null,
+                serviceRecordId: created.id,
+              })
             }
-            enrichedParts.push({
-              partNumber: p.partNumber,
-              name: p.name,
-              quantity: p.quantity,
-              unit: p.unit ?? null,
-              unitPrice: p.unitPrice,
-              total: p.total,
-              unitCost: resolvedUnitCost,
-              markupPercent: p.markupPercent ?? 0,
-              inventoryPartId: p.inventoryPartId || null,
+
+            await tx.servicePart.createMany({ data: enrichedParts })
+
+            // Deduct stock for inventory-linked parts (delta from an empty set).
+            await reconcileInventoryForParts(tx, organizationId, [], partItems, {
+              reason: 'service_record',
+              userId,
               serviceRecordId: created.id,
+              serviceRecordLabel: created.invoiceNumber || created.title,
             })
           }
 
-          await tx.servicePart.createMany({ data: enrichedParts })
+          if (laborItems && laborItems.length > 0) {
+            await tx.serviceLabor.createMany({
+              data: laborItems.map((l) => ({
+                ...l,
+                serviceRecordId: created.id,
+              })),
+            })
+          }
 
-          // Deduct stock for inventory-linked parts (delta from an empty set).
-          await reconcileInventoryForParts(tx, organizationId, [], partItems, {
-            reason: 'service_record',
-            userId,
-            serviceRecordId: created.id,
-            serviceRecordLabel: created.invoiceNumber || created.title,
-          })
-        }
+          if (attachments && attachments.length > 0) {
+            await tx.serviceAttachment.createMany({
+              data: attachments.map((a) => ({
+                ...a,
+                serviceRecordId: created.id,
+              })),
+            })
+          }
 
-        if (laborItems && laborItems.length > 0) {
-          await tx.serviceLabor.createMany({
-            data: laborItems.map((l) => ({
-              ...l,
-              serviceRecordId: created.id,
-            })),
-          })
-        }
+          // Recompute from the lines just written rather than trusting the totals
+          // the browser sent alongside them. serviceSchema accepts subtotal,
+          // taxAmount, discountAmount and totalAmount from the client, and this
+          // path stored them as given -- so an invoice's total did not have to
+          // agree with the parts and labour beneath it. Quotes were fixed in
+          // Phase 1 and invoices were not, which is the same bug in the record
+          // that actually gets charged.
+          await retotalServiceRecord(created.id, organizationId, tx)
 
-        if (attachments && attachments.length > 0) {
-          await tx.serviceAttachment.createMany({
-            data: attachments.map((a) => ({
-              ...a,
-              serviceRecordId: created.id,
-            })),
-          })
-        }
-
-        // Recompute from the lines just written rather than trusting the totals
-        // the browser sent alongside them. serviceSchema accepts subtotal,
-        // taxAmount, discountAmount and totalAmount from the client, and this
-        // path stored them as given -- so an invoice's total did not have to
-        // agree with the parts and labour beneath it. Quotes were fixed in
-        // Phase 1 and invoices were not, which is the same bug in the record
-        // that actually gets charged.
-        await retotalServiceRecord(created.id, organizationId, tx)
-
-        return created
-      })
-
-      // Revalidate inventory if any parts were sourced from inventory
-      const hasInventoryParts = partItems?.some((p) => p.inventoryPartId)
-      if (hasInventoryParts) {
-        await onInventoryChanged(organizationId)
-      }
-
-      // Update vehicle mileage if service mileage is higher, and reset maintenance dismissed
-      if (vehicle) {
-        const vehicleUpdate: {
-          mileage?: number
-          maintenanceDismissed: boolean
-          maintenanceDismissedAt: null
-        } = {
-          maintenanceDismissed: false,
-          maintenanceDismissedAt: null,
-        }
-        if (data.mileage && data.mileage > vehicle.mileage) {
-          vehicleUpdate.mileage = data.mileage
-        }
-        await db.vehicle.update({
-          where: { id: vehicle.id },
-          data: vehicleUpdate,
+          return created
         })
-      }
 
-      revalidatePath('/')
-      if (data.vehicleId) revalidatePath(`/vehicles/${data.vehicleId}`)
-      revalidatePath('/services')
-      return record
-    },
+        // Revalidate inventory if any parts were sourced from inventory
+        const hasInventoryParts = partItems?.some((p) => p.inventoryPartId)
+        if (hasInventoryParts) {
+          await onInventoryChanged(organizationId)
+        }
+
+        // Update vehicle mileage if service mileage is higher, and reset maintenance dismissed
+        if (vehicle) {
+          const vehicleUpdate: {
+            mileage?: number
+            maintenanceDismissed: boolean
+            maintenanceDismissedAt: null
+          } = {
+            maintenanceDismissed: false,
+            maintenanceDismissedAt: null,
+          }
+          if (data.mileage && data.mileage > vehicle.mileage) {
+            vehicleUpdate.mileage = data.mileage
+          }
+          await tx.vehicle.update({
+            where: { id: vehicle.id },
+            data: vehicleUpdate,
+          })
+        }
+
+        revalidatePath('/')
+        if (data.vehicleId) revalidatePath(`/vehicles/${data.vehicleId}`)
+        revalidatePath('/services')
+        return record
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.SERVICES },
@@ -557,258 +619,271 @@ export async function createServiceRecord(input: unknown) {
 
 export async function updateServiceRecord(input: unknown) {
   return withAuth(
-    async ({ userId, organizationId }) => {
-      const data = updateServiceSchema.parse(input)
-      const existing = await db.serviceRecord.findFirst({
-        where: { id: data.id, organizationId },
-        include: {
-          attachments: { select: { fileUrl: true, category: true } },
-          vehicle: {
-            select: {
-              id: true,
-              mileage: true,
-              make: true,
-              model: true,
-              year: true,
-              licensePlate: true,
+    async ({ userId, organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const data = updateServiceSchema.parse(input)
+        const existing = await tx.serviceRecord.findFirst({
+          where: { id: data.id, organizationId },
+          include: {
+            attachments: { select: { fileUrl: true, category: true } },
+            vehicle: {
+              select: {
+                id: true,
+                mileage: true,
+                make: true,
+                model: true,
+                year: true,
+                licensePlate: true,
+              },
             },
           },
-        },
-      })
-      if (!existing) throw new Error('Service record not found')
-
-      const {
-        id,
-        partItems,
-        laborItems,
-        attachments,
-        customerId: _cid,
-        serviceDate: _sd,
-        invoiceDate: _id,
-        invoiceDueDate: _idd,
-        warrantyMonths: _wm,
-        warrantyMileage: _wmil,
-        warrantyNotes: _wn,
-        ...recordData
-      } = data
-
-      // A null vehicleId from the client means "no vehicle" (counter sale) —
-      // treat it as no-change rather than detaching an existing vehicle.
-      if (recordData.vehicleId == null) {
-        delete recordData.vehicleId
-      } else if (recordData.vehicleId !== existing.vehicleId) {
-        // Moving the record to another vehicle: it must belong to this org, and
-        // the record's customer then follows the vehicle again.
-        const targetVehicle = await db.vehicle.findFirst({
-          where: { id: recordData.vehicleId, organizationId },
-          select: { id: true },
         })
-        if (!targetVehicle) throw new Error('Vehicle not found')
-      }
+        if (!existing) throw new Error('Service record not found')
 
-      // Determine which categories are being replaced and which files were removed
-      let removedFileUrls: string[] = []
-      let categoriesToReplace: string[] = []
-      if (attachments !== undefined) {
-        categoriesToReplace = [...new Set(attachments.map((a) => a.category || 'diagnostic'))]
-        const existingInCategories = existing.attachments.filter((a) =>
-          categoriesToReplace.includes(a.category)
-        )
-        const newFileUrls = new Set(attachments.map((a) => a.fileUrl))
-        removedFileUrls = existingInCategories
-          .map((a) => a.fileUrl)
-          .filter((url) => !newFileUrls.has(url))
-      }
+        const {
+          id,
+          partItems,
+          laborItems,
+          attachments,
+          customerId: _cid,
+          serviceDate: _sd,
+          invoiceDate: _id,
+          invoiceDueDate: _idd,
+          warrantyMonths: _wm,
+          warrantyMileage: _wmil,
+          warrantyNotes: _wn,
+          ...recordData
+        } = data
 
-      const record = await db.$transaction(async (tx) => {
-        const updated = await tx.serviceRecord.update({
-          where: { id },
-          data: {
-            ...recordData,
-            // Attaching a vehicle to a counter sale: the direct customer link is
-            // cleared so the invoice follows the vehicle's customer again.
-            customerId:
-              recordData.vehicleId &&
-              recordData.vehicleId !== existing.vehicleId &&
-              existing.customerId
-                ? null
-                : undefined,
-            description:
-              recordData.description !== undefined ? recordData.description || null : undefined,
-            techName: recordData.techName !== undefined ? recordData.techName || null : undefined,
-            diagnosticNotes:
-              recordData.diagnosticNotes !== undefined
-                ? recordData.diagnosticNotes || null
-                : undefined,
-            invoiceNotes:
-              recordData.invoiceNotes !== undefined ? recordData.invoiceNotes || null : undefined,
-            invoiceNumber:
-              recordData.invoiceNumber !== undefined ? recordData.invoiceNumber || null : undefined,
-            mileage: recordData.mileage !== undefined ? (recordData.mileage ?? null) : undefined,
-            serviceDate: toSafeDate(data.serviceDate),
-            invoiceDate: toSafeDate(data.invoiceDate),
-            invoiceDueDate: toSafeDate(data.invoiceDueDate),
-            warrantyMonths:
-              data.warrantyMonths !== undefined ? data.warrantyMonths || null : undefined,
-            warrantyMileage:
-              data.warrantyMileage !== undefined ? data.warrantyMileage || null : undefined,
-            warrantyNotes:
-              data.warrantyNotes !== undefined ? data.warrantyNotes || null : undefined,
-            warrantyExpiresAt:
-              data.warrantyMonths !== undefined
-                ? data.warrantyMonths
-                  ? (() => {
-                      const serviceDate = data.serviceDate || existing.serviceDate
-                      const base = new Date(serviceDate)
-                      base.setMonth(base.getMonth() + data.warrantyMonths)
-                      return base
-                    })()
-                  : null
-                : undefined,
-          },
-        })
-
-        // Also sync billing settings into the Invoice row if it exists
-        // (the fields still live on ServiceRecord for legacy UI compatibility for now)
-        await tx.invoice.updateMany({
-          where: { serviceRecordId: id },
-          data: {
-            taxRate: recordData.taxRate !== undefined ? recordData.taxRate : undefined,
-            taxInclusive: recordData.taxInclusive !== undefined ? recordData.taxInclusive : undefined,
-            discountType: recordData.discountType !== undefined ? recordData.discountType : undefined,
-            discountValue: recordData.discountValue !== undefined ? recordData.discountValue : undefined,
-            invoiceNumber: recordData.invoiceNumber !== undefined ? (recordData.invoiceNumber || null) : undefined,
-            invoiceDate: toSafeDate(data.invoiceDate),
-            invoiceDueDate: toSafeDate(data.invoiceDueDate),
-          }
-        })
-
-        // Replace parts if provided
-        if (partItems !== undefined) {
-          // Snapshot the parts being replaced BEFORE deleting them, so inventory
-          // can be reconciled by the delta between the old and new linked parts
-          // (this is what keeps stock correct when parts are added, edited,
-          // reduced or removed on an existing work order).
-          const previousParts = await tx.servicePart.findMany({
-            where: { serviceRecordId: id },
-            select: { inventoryPartId: true, quantity: true },
+        // A null vehicleId from the client means "no vehicle" (counter sale) —
+        // treat it as no-change rather than detaching an existing vehicle.
+        if (recordData.vehicleId == null) {
+          delete recordData.vehicleId
+        } else if (recordData.vehicleId !== existing.vehicleId) {
+          // Moving the record to another vehicle: it must belong to this org, and
+          // the record's customer then follows the vehicle again.
+          const targetVehicle = await tx.vehicle.findFirst({
+            where: { id: recordData.vehicleId, organizationId },
+            select: { id: true },
           })
-
-          await tx.servicePart.deleteMany({ where: { serviceRecordId: id } })
-          if (partItems.length > 0) {
-            await tx.servicePart.createMany({
-              data: partItems.map((p) => ({
-                partNumber: p.partNumber,
-                name: p.name,
-                quantity: p.quantity,
-                unit: p.unit ?? null,
-                unitPrice: p.unitPrice,
-                total: p.total,
-                unitCost: p.unitCost ?? 0,
-                markupPercent: p.markupPercent ?? 0,
-                inventoryPartId: p.inventoryPartId || null,
-                serviceRecordId: id,
-              })),
-            })
-          }
-
-          await reconcileInventoryForParts(tx, organizationId, previousParts, partItems, {
-            reason: 'service_record',
-            userId,
-            serviceRecordId: id,
-            serviceRecordLabel: existing.invoiceNumber || existing.title,
-          })
+          if (!targetVehicle) throw new Error('Vehicle not found')
         }
 
-        // Replace labor if provided
-        if (laborItems !== undefined) {
-          await tx.serviceLabor.deleteMany({ where: { serviceRecordId: id } })
-          if (laborItems.length > 0) {
-            await tx.serviceLabor.createMany({
-              data: laborItems.map((l) => ({
-                ...l,
-                serviceRecordId: id,
-              })),
-            })
-          }
-        }
-
-        // Replace attachments if provided (only for the categories included in the payload)
+        // Determine which categories are being replaced and which files were removed
+        let removedFileUrls: string[] = []
+        let categoriesToReplace: string[] = []
         if (attachments !== undefined) {
-          if (categoriesToReplace.length > 0) {
-            await tx.serviceAttachment.deleteMany({
-              where: { serviceRecordId: id, category: { in: categoriesToReplace } },
+          categoriesToReplace = [...new Set(attachments.map((a) => a.category || 'diagnostic'))]
+          const existingInCategories = existing.attachments.filter((a) =>
+            categoriesToReplace.includes(a.category)
+          )
+          const newFileUrls = new Set(attachments.map((a) => a.fileUrl))
+          removedFileUrls = existingInCategories
+            .map((a) => a.fileUrl)
+            .filter((url) => !newFileUrls.has(url))
+        }
+
+        const record = await withTenant(organizationId, async (tx) => {
+          const updated = await tx.serviceRecord.update({
+            where: { id },
+            data: {
+              ...recordData,
+              // Attaching a vehicle to a counter sale: the direct customer link is
+              // cleared so the invoice follows the vehicle's customer again.
+              customerId:
+                recordData.vehicleId &&
+                recordData.vehicleId !== existing.vehicleId &&
+                existing.customerId
+                  ? null
+                  : undefined,
+              description:
+                recordData.description !== undefined ? recordData.description || null : undefined,
+              techName: recordData.techName !== undefined ? recordData.techName || null : undefined,
+              diagnosticNotes:
+                recordData.diagnosticNotes !== undefined
+                  ? recordData.diagnosticNotes || null
+                  : undefined,
+              invoiceNotes:
+                recordData.invoiceNotes !== undefined ? recordData.invoiceNotes || null : undefined,
+              invoiceNumber:
+                recordData.invoiceNumber !== undefined
+                  ? recordData.invoiceNumber || null
+                  : undefined,
+              mileage: recordData.mileage !== undefined ? (recordData.mileage ?? null) : undefined,
+              serviceDate: toSafeDate(data.serviceDate),
+              invoiceDate: toSafeDate(data.invoiceDate),
+              invoiceDueDate: toSafeDate(data.invoiceDueDate),
+              warrantyMonths:
+                data.warrantyMonths !== undefined ? data.warrantyMonths || null : undefined,
+              warrantyMileage:
+                data.warrantyMileage !== undefined ? data.warrantyMileage || null : undefined,
+              warrantyNotes:
+                data.warrantyNotes !== undefined ? data.warrantyNotes || null : undefined,
+              warrantyExpiresAt:
+                data.warrantyMonths !== undefined
+                  ? data.warrantyMonths
+                    ? (() => {
+                        const serviceDate = data.serviceDate || existing.serviceDate
+                        const base = new Date(serviceDate)
+                        base.setMonth(base.getMonth() + data.warrantyMonths)
+                        return base
+                      })()
+                    : null
+                  : undefined,
+            },
+          })
+
+          // Also sync billing settings into the Invoice row if it exists
+          // (the fields still live on ServiceRecord for legacy UI compatibility for now)
+          await tx.invoice.updateMany({
+            where: { serviceRecordId: id },
+            data: {
+              taxRate: recordData.taxRate !== undefined ? recordData.taxRate : undefined,
+              taxInclusive:
+                recordData.taxInclusive !== undefined ? recordData.taxInclusive : undefined,
+              discountType:
+                recordData.discountType !== undefined ? recordData.discountType : undefined,
+              discountValue:
+                recordData.discountValue !== undefined ? recordData.discountValue : undefined,
+              invoiceNumber:
+                recordData.invoiceNumber !== undefined
+                  ? recordData.invoiceNumber || null
+                  : undefined,
+              invoiceDate: toSafeDate(data.invoiceDate),
+              invoiceDueDate: toSafeDate(data.invoiceDueDate),
+            },
+          })
+
+          // Replace parts if provided
+          if (partItems !== undefined) {
+            // Snapshot the parts being replaced BEFORE deleting them, so inventory
+            // can be reconciled by the delta between the old and new linked parts
+            // (this is what keeps stock correct when parts are added, edited,
+            // reduced or removed on an existing work order).
+            const previousParts = await tx.servicePart.findMany({
+              where: { serviceRecordId: id },
+              select: { inventoryPartId: true, quantity: true },
+            })
+
+            await tx.servicePart.deleteMany({ where: { serviceRecordId: id } })
+            if (partItems.length > 0) {
+              await tx.servicePart.createMany({
+                data: partItems.map((p) => ({
+                  partNumber: p.partNumber,
+                  name: p.name,
+                  quantity: p.quantity,
+                  unit: p.unit ?? null,
+                  unitPrice: p.unitPrice,
+                  total: p.total,
+                  unitCost: p.unitCost ?? 0,
+                  markupPercent: p.markupPercent ?? 0,
+                  inventoryPartId: p.inventoryPartId || null,
+                  serviceRecordId: id,
+                })),
+              })
+            }
+
+            await reconcileInventoryForParts(tx, organizationId, previousParts, partItems, {
+              reason: 'service_record',
+              userId,
+              serviceRecordId: id,
+              serviceRecordLabel: existing.invoiceNumber || existing.title,
             })
           }
-          if (attachments.length > 0) {
-            await tx.serviceAttachment.createMany({
-              data: attachments.map((a) => ({
-                ...a,
-                serviceRecordId: id,
-              })),
+
+          // Replace labor if provided
+          if (laborItems !== undefined) {
+            await tx.serviceLabor.deleteMany({ where: { serviceRecordId: id } })
+            if (laborItems.length > 0) {
+              await tx.serviceLabor.createMany({
+                data: laborItems.map((l) => ({
+                  ...l,
+                  serviceRecordId: id,
+                })),
+              })
+            }
+          }
+
+          // Replace attachments if provided (only for the categories included in the payload)
+          if (attachments !== undefined) {
+            if (categoriesToReplace.length > 0) {
+              await tx.serviceAttachment.deleteMany({
+                where: { serviceRecordId: id, category: { in: categoriesToReplace } },
+              })
+            }
+            if (attachments.length > 0) {
+              await tx.serviceAttachment.createMany({
+                data: attachments.map((a) => ({
+                  ...a,
+                  serviceRecordId: id,
+                })),
+              })
+            }
+          }
+
+          // As in create: recompute from the stored lines, so the total cannot
+          // disagree with them.
+          await retotalServiceRecord(id, organizationId, tx)
+
+          return updated
+        })
+
+        // Update vehicle mileage if this is the latest service record and mileage is higher
+        if (
+          existing.vehicle &&
+          recordData.mileage &&
+          recordData.mileage > existing.vehicle.mileage
+        ) {
+          const latestRecord = await tx.serviceRecord.findFirst({
+            where: { vehicleId: existing.vehicle.id },
+            orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
+            select: { id: true },
+          })
+          if (latestRecord?.id === id) {
+            await tx.vehicle.update({
+              where: { id: existing.vehicle.id },
+              data: { mileage: recordData.mileage },
             })
           }
         }
 
-        // As in create: recompute from the stored lines, so the total cannot
-        // disagree with them.
-        await retotalServiceRecord(id, organizationId, tx)
+        // Delete removed attachment files from disk (after successful DB transaction)
+        for (const fileUrl of removedFileUrls) {
+          try {
+            await deleteStoredFile(fileUrl)
+          } catch (err) {
+            log.warn('Could not delete replaced file', { file: fileUrl, err })
+          }
+        }
 
-        return updated
-      })
-
-      // Update vehicle mileage if this is the latest service record and mileage is higher
-      if (existing.vehicle && recordData.mileage && recordData.mileage > existing.vehicle.mileage) {
-        const latestRecord = await db.serviceRecord.findFirst({
-          where: { vehicleId: existing.vehicle.id },
-          orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
-          select: { id: true },
-        })
-        if (latestRecord?.id === id) {
-          await db.vehicle.update({
-            where: { id: existing.vehicle.id },
-            data: { mileage: recordData.mileage },
+        // Notify workboard if status changed
+        if (record.status !== existing.status) {
+          notificationBus.emit('workboard', {
+            type: 'job_status_changed',
+            organizationId,
+            serviceRecordId: id,
+            status: record.status,
+            serviceRecord: {
+              id: existing.id,
+              title: record.title || existing.title,
+              status: record.status,
+              vehicle: existing.vehicle,
+            },
           })
         }
-      }
 
-      // Delete removed attachment files from disk (after successful DB transaction)
-      for (const fileUrl of removedFileUrls) {
-        try {
-          await deleteStoredFile(fileUrl)
-        } catch (err) {
-          log.warn('Could not delete replaced file', { file: fileUrl, err })
+        revalidatePath('/')
+        if (existing.vehicleId) {
+          revalidatePath(`/vehicles/${existing.vehicleId}`)
+          revalidatePath(`/vehicles/${existing.vehicleId}/service/${id}`)
+        } else {
+          revalidatePath(`/sales/${id}`)
         }
-      }
-
-      // Notify workboard if status changed
-      if (record.status !== existing.status) {
-        notificationBus.emit('workboard', {
-          type: 'job_status_changed',
-          organizationId,
-          serviceRecordId: id,
-          status: record.status,
-          serviceRecord: {
-            id: existing.id,
-            title: record.title || existing.title,
-            status: record.status,
-            vehicle: existing.vehicle,
-          },
-        })
-      }
-
-      revalidatePath('/')
-      if (existing.vehicleId) {
-        revalidatePath(`/vehicles/${existing.vehicleId}`)
-        revalidatePath(`/vehicles/${existing.vehicleId}/service/${id}`)
-      } else {
-        revalidatePath(`/sales/${id}`)
-      }
-      revalidatePath('/services')
-      // Parts may have been added, changed or removed on this record.
-      await onInventoryChanged(organizationId)
-      return record
-    },
+        revalidatePath('/services')
+        // Parts may have been added, changed or removed on this record.
+        await onInventoryChanged(organizationId)
+        return record
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
@@ -826,48 +901,49 @@ export async function updateServiceRecord(input: unknown) {
 
 export async function updateServiceStatus(recordId: string, status: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const record = await db.serviceRecord.findFirst({
-        where: { id: recordId, organizationId },
-        include: {
-          vehicle: {
-            select: { id: true, make: true, model: true, year: true, licensePlate: true },
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const record = await tx.serviceRecord.findFirst({
+          where: { id: recordId, organizationId },
+          include: {
+            vehicle: {
+              select: { id: true, make: true, model: true, year: true, licensePlate: true },
+            },
           },
-        },
-      })
-      if (!record) throw new Error('Record not found')
+        })
+        if (!record) throw new Error('Record not found')
 
-      // This action previously wrote whatever string it was handed, so any
-      // value could become a status and any status could jump to any other --
-      // pending straight to completed, with an invoice raised against a job
-      // nobody had started.
-      assertTransition(record.status, status)
+        // This action previously wrote whatever string it was handed, so any
+        // value could become a status and any status could jump to any other --
+        // pending straight to completed, with an invoice raised against a job
+        // nobody had started.
+        assertTransition(record.status, status)
 
-      await db.serviceRecord.update({
-        where: { id: recordId },
-        data: { status },
-      })
+        await tx.serviceRecord.update({
+          where: { id: recordId },
+          data: { status },
+        })
 
-      notificationBus.emit('workboard', {
-        type: 'job_status_changed',
-        organizationId,
-        serviceRecordId: recordId,
-        status,
-        serviceRecord: {
-          id: record.id,
-          title: record.title,
+        notificationBus.emit('workboard', {
+          type: 'job_status_changed',
+          organizationId,
+          serviceRecordId: recordId,
           status,
-          vehicle: record.vehicle,
-        },
-      })
+          serviceRecord: {
+            id: record.id,
+            title: record.title,
+            status,
+            vehicle: record.vehicle,
+          },
+        })
 
-      revalidatePath('/')
-      revalidatePath('/work-orders')
-      revalidatePath('/services')
-      if (record.vehicleId) revalidatePath(`/vehicles/${record.vehicleId}`)
-      else revalidatePath(`/sales/${recordId}`)
-      return { success: true, recordId, status }
-    },
+        revalidatePath('/')
+        revalidatePath('/work-orders')
+        revalidatePath('/services')
+        if (record.vehicleId) revalidatePath(`/vehicles/${record.vehicleId}`)
+        else revalidatePath(`/sales/${recordId}`)
+        return { success: true, recordId, status }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
@@ -890,32 +966,33 @@ export async function updateServiceStatus(recordId: string, status: string) {
 
 export async function toggleManuallyPaid(recordId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const record = await db.serviceRecord.findFirst({
-        where: { id: recordId, organizationId },
-      })
-      if (!record) throw new Error('Record not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const record = await tx.serviceRecord.findFirst({
+          where: { id: recordId, organizationId },
+        })
+        if (!record) throw new Error('Record not found')
 
-      await db.serviceRecord.update({
-        where: { id: recordId },
-        data: { manuallyPaid: !record.manuallyPaid },
-      })
+        await tx.serviceRecord.update({
+          where: { id: recordId },
+          data: { manuallyPaid: !record.manuallyPaid },
+        })
 
-      revalidatePath('/')
-      revalidatePath('/services')
-      if (record.vehicleId) {
-        revalidatePath(`/vehicles/${record.vehicleId}`)
-        revalidatePath(`/vehicles/${record.vehicleId}/service/${recordId}`)
-      } else {
-        revalidatePath(`/sales/${recordId}`)
-      }
-      return {
-        success: true,
-        manuallyPaid: !record.manuallyPaid,
-        recordId,
-        reference: record.invoiceNumber || recordId,
-      }
-    },
+        revalidatePath('/')
+        revalidatePath('/services')
+        if (record.vehicleId) {
+          revalidatePath(`/vehicles/${record.vehicleId}`)
+          revalidatePath(`/vehicles/${record.vehicleId}/service/${recordId}`)
+        } else {
+          revalidatePath(`/sales/${recordId}`)
+        }
+        return {
+          success: true,
+          manuallyPaid: !record.manuallyPaid,
+          recordId,
+          reference: record.invoiceNumber || recordId,
+        }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
@@ -944,100 +1021,101 @@ export async function getWorkOrders(params: {
   sortOrder?: 'asc' | 'desc'
 }) {
   return withAuth(
-    async ({ organizationId }) => {
-      const page = params.page || 1
-      const pageSize = params.pageSize || 20
-      const skip = (page - 1) * pageSize
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const page = params.page || 1
+        const pageSize = params.pageSize || 20
+        const skip = (page - 1) * pageSize
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const where: any = { organizationId }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const where: any = { organizationId }
 
-      if (params.status === 'active') {
-        where.status = { not: 'completed' }
-      } else if (params.status && params.status !== 'all') {
-        where.status = params.status
-      }
+        if (params.status === 'active') {
+          where.status = { not: 'completed' }
+        } else if (params.status && params.status !== 'all') {
+          where.status = params.status
+        }
 
-      if (params.search) {
-        where.OR = [
-          { title: { contains: params.search, mode: 'insensitive' } },
-          { invoiceNumber: { contains: params.search, mode: 'insensitive' } },
-          { techName: { contains: params.search, mode: 'insensitive' } },
-          { vehicle: { licensePlate: { contains: params.search, mode: 'insensitive' } } },
-          { vehicle: { customer: { name: { contains: params.search, mode: 'insensitive' } } } },
-          { customer: { name: { contains: params.search, mode: 'insensitive' } } },
-        ]
-      }
+        if (params.search) {
+          where.OR = [
+            { title: { contains: params.search, mode: 'insensitive' } },
+            { invoiceNumber: { contains: params.search, mode: 'insensitive' } },
+            { techName: { contains: params.search, mode: 'insensitive' } },
+            { vehicle: { licensePlate: { contains: params.search, mode: 'insensitive' } } },
+            { vehicle: { customer: { name: { contains: params.search, mode: 'insensitive' } } } },
+            { customer: { name: { contains: params.search, mode: 'insensitive' } } },
+          ]
+        }
 
-      const [records, total, statusCounts] = await Promise.all([
-        db.serviceRecord.findMany({
-          where,
-          include: {
-            customer: { select: { id: true, name: true, email: true, phone: true } },
-            vehicle: {
-              select: {
-                id: true,
-                make: true,
-                model: true,
-                year: true,
-                licensePlate: true,
-                customer: { select: { id: true, name: true, email: true, phone: true } },
+        const [records, total, statusCounts] = await Promise.all([
+          tx.serviceRecord.findMany({
+            where,
+            include: {
+              customer: { select: { id: true, name: true, email: true, phone: true } },
+              vehicle: {
+                select: {
+                  id: true,
+                  make: true,
+                  model: true,
+                  year: true,
+                  licensePlate: true,
+                  customer: { select: { id: true, name: true, email: true, phone: true } },
+                },
               },
             },
-          },
-          orderBy: (() => {
-            const dir = params.sortOrder || 'desc'
-            switch (params.sortBy) {
-              case 'invoiceNumber':
-                return { invoiceNumber: dir }
-              case 'title':
-                return { title: dir }
-              case 'status':
-                return { status: dir }
-              case 'techName':
-                return { techName: dir }
-              case 'totalAmount':
-                return { totalAmount: dir }
-              // Column shows "year make model"; sort make, model, year so
-              // identical models group together
-              case 'vehicle':
-                return [
-                  { vehicle: { make: dir } },
-                  { vehicle: { model: dir } },
-                  { vehicle: { year: dir } },
-                ]
-              case 'customer':
-                return { vehicle: { customer: { name: dir } } }
-              case 'serviceDate':
-              default:
-                return serviceDateOrderBy(dir)
-            }
-          })(),
-          skip,
-          take: pageSize,
-        }),
-        db.serviceRecord.count({ where }),
-        db.serviceRecord.groupBy({
-          by: ['status'],
-          where: { organizationId },
-          _count: true,
-        }),
-      ])
+            orderBy: (() => {
+              const dir = params.sortOrder || 'desc'
+              switch (params.sortBy) {
+                case 'invoiceNumber':
+                  return { invoiceNumber: dir }
+                case 'title':
+                  return { title: dir }
+                case 'status':
+                  return { status: dir }
+                case 'techName':
+                  return { techName: dir }
+                case 'totalAmount':
+                  return { totalAmount: dir }
+                // Column shows "year make model"; sort make, model, year so
+                // identical models group together
+                case 'vehicle':
+                  return [
+                    { vehicle: { make: dir } },
+                    { vehicle: { model: dir } },
+                    { vehicle: { year: dir } },
+                  ]
+                case 'customer':
+                  return { vehicle: { customer: { name: dir } } }
+                case 'serviceDate':
+                default:
+                  return serviceDateOrderBy(dir)
+              }
+            })(),
+            skip,
+            take: pageSize,
+          }),
+          tx.serviceRecord.count({ where }),
+          tx.serviceRecord.groupBy({
+            by: ['status'],
+            where: { organizationId },
+            _count: true,
+          }),
+        ])
 
-      const counts: Record<string, number> = {}
-      for (const g of statusCounts) {
-        counts[g.status] = g._count
-      }
+        const counts: Record<string, number> = {}
+        for (const g of statusCounts) {
+          counts[g.status] = g._count
+        }
 
-      return {
-        records,
-        total,
-        page,
-        pageSize,
-        totalPages: Math.ceil(total / pageSize),
-        statusCounts: counts,
-      }
-    },
+        return {
+          records,
+          total,
+          page,
+          pageSize,
+          totalPages: Math.ceil(total / pageSize),
+          statusCounts: counts,
+        }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.WORK_ORDERS },
@@ -1048,50 +1126,51 @@ export async function getWorkOrders(params: {
 
 export async function deleteServiceRecord(recordId: string) {
   return withAuth(
-    async ({ userId, organizationId }) => {
-      const record = await db.serviceRecord.findFirst({
-        where: { id: recordId, organizationId },
-        include: { attachments: true },
-      })
-      if (!record) throw new Error('Record not found')
+    async ({ userId, organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const record = await tx.serviceRecord.findFirst({
+          where: { id: recordId, organizationId },
+          include: { attachments: true },
+        })
+        if (!record) throw new Error('Record not found')
 
-      for (const attachment of record.attachments) {
-        try {
-          await deleteStoredFile(attachment.fileUrl)
-        } catch (err) {
-          log.warn('Could not delete file for removed service record', {
-            file: attachment.fileUrl,
-            err,
-          })
+        for (const attachment of record.attachments) {
+          try {
+            await deleteStoredFile(attachment.fileUrl)
+          } catch (err) {
+            log.warn('Could not delete file for removed service record', {
+              file: attachment.fileUrl,
+              err,
+            })
+          }
         }
-      }
 
-      // Restock any inventory-linked parts, then delete the record (its parts
-      // cascade-delete). Both happen in one transaction so stock is only
-      // returned if the delete actually commits.
-      await db.$transaction(async (tx) => {
-        const parts = await tx.servicePart.findMany({
-          where: { serviceRecordId: recordId },
-          select: { inventoryPartId: true, quantity: true },
+        // Restock any inventory-linked parts, then delete the record (its parts
+        // cascade-delete). Both happen in one transaction so stock is only
+        // returned if the delete actually commits.
+        await withTenant(organizationId, async (tx) => {
+          const parts = await tx.servicePart.findMany({
+            where: { serviceRecordId: recordId },
+            select: { inventoryPartId: true, quantity: true },
+          })
+          await reconcileInventoryForParts(tx, organizationId, parts, [], {
+            reason: 'service_record_deleted',
+            userId,
+            // Deliberately no serviceRecordId: the record is deleted in this same
+            // transaction, so the FK would immediately null out. The label is what
+            // preserves "this stock came back from job X".
+            serviceRecordLabel: record.invoiceNumber || record.title,
+          })
+          await tx.serviceRecord.delete({ where: { id: recordId } })
         })
-        await reconcileInventoryForParts(tx, organizationId, parts, [], {
-          reason: 'service_record_deleted',
-          userId,
-          // Deliberately no serviceRecordId: the record is deleted in this same
-          // transaction, so the FK would immediately null out. The label is what
-          // preserves "this stock came back from job X".
-          serviceRecordLabel: record.invoiceNumber || record.title,
-        })
-        await tx.serviceRecord.delete({ where: { id: recordId } })
-      })
 
-      revalidatePath('/')
-      if (record.vehicleId) revalidatePath(`/vehicles/${record.vehicleId}`)
-      revalidatePath('/services')
-      // Deleting the record restocked its linked parts.
-      await onInventoryChanged(organizationId)
-      return { recordId }
-    },
+        revalidatePath('/')
+        if (record.vehicleId) revalidatePath(`/vehicles/${record.vehicleId}`)
+        revalidatePath('/services')
+        // Deleting the record restocked its linked parts.
+        await onInventoryChanged(organizationId)
+        return { recordId }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.SERVICES },
@@ -1109,27 +1188,28 @@ export async function deleteServiceRecord(recordId: string) {
 
 export async function deleteServiceAttachment(attachmentId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const attachment = await db.serviceAttachment.findFirst({
-        where: { id: attachmentId, serviceRecord: { organizationId } },
-        include: { serviceRecord: { select: { vehicleId: true, id: true } } },
-      })
-      if (!attachment) throw new Error('Attachment not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const attachment = await tx.serviceAttachment.findFirst({
+          where: { id: attachmentId, serviceRecord: { organizationId } },
+          include: { serviceRecord: { select: { vehicleId: true, id: true } } },
+        })
+        if (!attachment) throw new Error('Attachment not found')
 
-      try {
-        await deleteStoredFile(attachment.fileUrl)
-      } catch (err) {
-        log.warn('Could not delete removed attachment', { file: attachment.fileUrl, err })
-      }
+        try {
+          await deleteStoredFile(attachment.fileUrl)
+        } catch (err) {
+          log.warn('Could not delete removed attachment', { file: attachment.fileUrl, err })
+        }
 
-      await db.serviceAttachment.delete({ where: { id: attachmentId } })
+        await tx.serviceAttachment.delete({ where: { id: attachmentId } })
 
-      const { vehicleId, id: serviceId } = attachment.serviceRecord
-      revalidatePath(
-        vehicleId ? `/vehicles/${vehicleId}/service/${serviceId}` : `/sales/${serviceId}`
-      )
-      return { deleted: true }
-    },
+        const { vehicleId, id: serviceId } = attachment.serviceRecord
+        revalidatePath(
+          vehicleId ? `/vehicles/${vehicleId}/service/${serviceId}` : `/sales/${serviceId}`
+        )
+        return { deleted: true }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
@@ -1140,30 +1220,31 @@ export async function deleteServiceAttachment(attachmentId: string) {
 
 export async function generatePublicLink(serviceRecordId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const record = await db.serviceRecord.findFirst({
-        where: { id: serviceRecordId, organizationId },
-      })
-      if (!record) throw new Error('Record not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const record = await tx.serviceRecord.findFirst({
+          where: { id: serviceRecordId, organizationId },
+        })
+        if (!record) throw new Error('Record not found')
 
-      const token = randomUUID()
-      await db.serviceRecord.update({
-        where: { id: serviceRecordId },
-        data: { publicToken: token, sharedAt: new Date() },
-      })
+        const token = randomUUID()
+        await tx.serviceRecord.update({
+          where: { id: serviceRecordId },
+          data: { publicToken: token, sharedAt: new Date() },
+        })
 
-      revalidatePath(
-        record.vehicleId
-          ? `/vehicles/${record.vehicleId}/service/${serviceRecordId}`
-          : `/sales/${serviceRecordId}`
-      )
-      return {
-        token,
-        organizationId,
-        recordId: serviceRecordId,
-        reference: record.invoiceNumber || serviceRecordId,
-      }
-    },
+        revalidatePath(
+          record.vehicleId
+            ? `/vehicles/${record.vehicleId}/service/${serviceRecordId}`
+            : `/sales/${serviceRecordId}`
+        )
+        return {
+          token,
+          organizationId,
+          recordId: serviceRecordId,
+          reference: record.invoiceNumber || serviceRecordId,
+        }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },
@@ -1184,24 +1265,25 @@ export async function generatePublicLink(serviceRecordId: string) {
 
 export async function revokePublicLink(serviceRecordId: string) {
   return withAuth(
-    async ({ organizationId }) => {
-      const record = await db.serviceRecord.findFirst({
-        where: { id: serviceRecordId, organizationId },
-      })
-      if (!record) throw new Error('Record not found')
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const record = await tx.serviceRecord.findFirst({
+          where: { id: serviceRecordId, organizationId },
+        })
+        if (!record) throw new Error('Record not found')
 
-      await db.serviceRecord.update({
-        where: { id: serviceRecordId },
-        data: { publicToken: null, sharedAt: null, viewCount: 0, lastViewedAt: null },
-      })
+        await tx.serviceRecord.update({
+          where: { id: serviceRecordId },
+          data: { publicToken: null, sharedAt: null, viewCount: 0, lastViewedAt: null },
+        })
 
-      revalidatePath(`/vehicles/${record.vehicleId}/service/${serviceRecordId}`)
-      return {
-        revoked: true,
-        recordId: serviceRecordId,
-        reference: record.invoiceNumber || serviceRecordId,
-      }
-    },
+        revalidatePath(`/vehicles/${record.vehicleId}/service/${serviceRecordId}`)
+        return {
+          revoked: true,
+          recordId: serviceRecordId,
+          reference: record.invoiceNumber || serviceRecordId,
+        }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SERVICES },

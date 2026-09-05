@@ -115,6 +115,8 @@
     "auditLog": "Журнал аудита",
     "aiAssistant": "ИИ-ассистент",
     "tireHotel": "Шинный отель",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "suppliers": "Поставщики",
+    "purchaseOrders": "Заказы на закупку"
   }
 }

@@ -115,6 +115,8 @@
     "auditLog": "Registro de auditoría",
     "aiAssistant": "Asistente IA",
     "tireHotel": "Hotel de neumáticos",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "suppliers": "Proveedores",
+    "purchaseOrders": "Pedidos de compra"
   }
 }

@@ -115,6 +115,8 @@
     "auditLog": "Dziennik audytu",
     "aiAssistant": "Asystent AI",
     "tireHotel": "Hotel opon",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "suppliers": "Dostawcy",
+    "purchaseOrders": "Zamówienia zakupu"
   }
 }

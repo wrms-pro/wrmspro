@@ -126,11 +126,6 @@ const ALLOWLIST: Array<{ file: string; reason: string; debt?: boolean }> = [
       'date-bounded; these two are not, and the aggregate belongs in SQL.',
   },
   {
-    file: 'features/inventory/Actions/purchaseOrderActions.ts',
-    debt: true,
-    reason: 'The purchase-order list is unpaginated. New in Phase 4, so it starts with the debt.',
-  },
-  {
     file: 'app/(authenticated)/billing/recurring/page.tsx',
     debt: true,
     reason: 'Loads every vehicle to populate a picker. A search endpoint would serve it better.',

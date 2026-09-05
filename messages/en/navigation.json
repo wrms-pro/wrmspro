@@ -115,6 +115,8 @@
     "auditLog": "Audit Log",
     "aiAssistant": "AI Assistant",
     "tireHotel": "Tire hotel",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "suppliers": "Suppliers",
+    "purchaseOrders": "Purchase orders"
   }
 }

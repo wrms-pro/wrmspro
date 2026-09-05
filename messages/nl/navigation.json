@@ -115,6 +115,8 @@
     "auditLog": "Activiteitenlog",
     "aiAssistant": "AI-assistent",
     "tireHotel": "Bandenhotel",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "suppliers": "Leveranciers",
+    "purchaseOrders": "Inkooporders"
   }
 }

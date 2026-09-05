@@ -115,6 +115,8 @@
     "auditLog": "Aktivitetslogg",
     "aiAssistant": "AI-assistent",
     "tireHotel": "Dekkhotell",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "suppliers": "Leverandører",
+    "purchaseOrders": "Innkjøpsordrer"
   }
 }

@@ -61,21 +61,40 @@ function calcTotals(lines: { quantity: number; unitCost: number }[]) {
   return { subtotal, taxAmount: Money.zero(), totalAmount: subtotal }
 }
 
-export async function getPurchaseOrders(params?: { status?: string; supplierId?: string }) {
+/**
+ * Purchase orders accumulate for as long as a workshop buys anything, so the
+ * list is paged. It shipped unpaged and was recorded as debt in
+ * `check:query-bounds`; the page that reads it now exists, so the debt is paid
+ * rather than carried.
+ */
+const PO_PAGE_SIZE = 50
+
+export async function getPurchaseOrders(params?: {
+  status?: string
+  supplierId?: string
+  page?: number
+}) {
   return withAuth(
     async ({ organizationId }) => {
       return withTenant(organizationId, async (tx) => {
         const where: Record<string, unknown> = { organizationId }
         if (params?.status) where.status = params.status
         if (params?.supplierId) where.supplierId = params.supplierId
-        return tx.purchaseOrder.findMany({
-          where,
-          orderBy: { createdAt: 'desc' },
-          include: {
-            supplier: { select: { id: true, name: true } },
-            _count: { select: { lines: true } },
-          },
-        })
+        const page = Math.max(1, params?.page ?? 1)
+        const [orders, total] = await Promise.all([
+          tx.purchaseOrder.findMany({
+            where,
+            orderBy: { createdAt: 'desc' },
+            skip: (page - 1) * PO_PAGE_SIZE,
+            take: PO_PAGE_SIZE,
+            include: {
+              supplier: { select: { id: true, name: true } },
+              _count: { select: { lines: true } },
+            },
+          }),
+          tx.purchaseOrder.count({ where }),
+        ])
+        return { orders, total, page, pageSize: PO_PAGE_SIZE }
       })
     },
     {

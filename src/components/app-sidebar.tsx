@@ -58,12 +58,14 @@ import {
   LogOut,
   Monitor,
   Package,
+  PackagePlus,
   Palette,
   Plus,
   Receipt,
   Settings,
   Ship,
   ShieldCheck,
+  Truck,
   Users,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -196,6 +198,22 @@ export function AppSidebar({
       url: '/inventory',
       icon: Package,
       subject: 'inventory',
+    },
+    // Procurement. Both had server actions and no route to reach them from
+    // until the pages landed, so neither was reachable from anywhere in the
+    // app. Gated on their own subjects: a mechanic who can see stock levels is
+    // not automatically someone who can raise an order against the workshop.
+    {
+      titleKey: 'sidebar.suppliers' as const,
+      url: '/inventory/suppliers',
+      icon: Truck,
+      subject: 'suppliers',
+    },
+    {
+      titleKey: 'sidebar.purchaseOrders' as const,
+      url: '/inventory/purchase-orders',
+      icon: PackagePlus,
+      subject: 'purchasing',
     },
     {
       titleKey: 'sidebar.laborPresets' as const,

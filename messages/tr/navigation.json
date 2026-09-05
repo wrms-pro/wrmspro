@@ -115,6 +115,8 @@
     "auditLog": "Denetim günlüğü",
     "aiAssistant": "AI Asistanı",
     "tireHotel": "Lastik oteli",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "suppliers": "Tedarikçiler",
+    "purchaseOrders": "Satın alma siparişleri"
   }
 }

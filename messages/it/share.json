@@ -116,6 +116,7 @@
     "changesRequested": "Modifiche Richieste",
     "changesRequestedMessage": "La tua richiesta di modifica è stata inviata. L'officina la esaminerà e ti risponderà.",
     "validUntil": "Valido fino al: {date}",
+    "quoteExpired": "Questo preventivo è scaduto il {date} e non può più essere accettato. Contatta l'officina per un preventivo aggiornato.",
     "status": {
       "draft": "Bozza",
       "sent": "Inviato",

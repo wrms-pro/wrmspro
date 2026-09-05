@@ -116,6 +116,7 @@
     "changesRequested": "Wijzigingen aangevraagd",
     "changesRequestedMessage": "Uw wijzigingsverzoek is ingediend. De werkplaats zal het bekijken en contact met u opnemen.",
     "validUntil": "Geldig tot: {date}",
+    "quoteExpired": "Deze offerte is op {date} verlopen en kan niet meer worden geaccepteerd. Neem contact op met de werkplaats voor een nieuwe offerte.",
     "status": {
       "draft": "Concept",
       "sent": "Verzonden",

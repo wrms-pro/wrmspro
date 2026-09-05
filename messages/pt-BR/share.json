@@ -116,6 +116,7 @@
     "changesRequested": "Alterações Solicitadas",
     "changesRequestedMessage": "Sua solicitação de alteração foi enviada. A oficina irá analisar e responder em breve.",
     "validUntil": "Válido até: {date}",
+    "quoteExpired": "Este orçamento expirou em {date} e não pode mais ser aceito. Entre em contato com a oficina para obter um orçamento atualizado.",
     "status": {
       "draft": "Rascunho",
       "sent": "Enviado",

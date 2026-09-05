@@ -4,6 +4,7 @@ import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { notify } from '@/lib/notify'
+import { canAcceptQuote, OPEN_QUOTE_STATUSES } from '../Lib/quoteExpiry'
 import { z } from 'zod'
 
 const respondToQuoteSchema = z.object({
@@ -37,8 +38,19 @@ export async function respondToQuote(input: unknown) {
     if (!quote) return { error: 'Quote not found' as const }
 
     // Only allow response on quotes that are draft or sent
-    if (!['draft', 'sent'].includes(quote.status)) {
+    if (!(OPEN_QUOTE_STATUSES as readonly string[]).includes(quote.status)) {
       return { error: 'This quote can no longer be updated' as const }
+    }
+
+    // `validUntil` was stored, printed on the PDF and shown on the share page,
+    // and read by nothing. A customer could open a link from eight months ago
+    // and accept it at eight-month-old prices, and the workshop would have a
+    // quote marked `accepted` with nothing to say it should not be.
+    //
+    // Acceptance only. Requesting changes on an expired quote is a question
+    // rather than a commitment, and it is how the conversation restarts.
+    if (data.action === 'accepted' && !canAcceptQuote(quote)) {
+      return { error: 'This quote has expired' as const }
     }
 
     // Status and message written in the same transaction that read the status,

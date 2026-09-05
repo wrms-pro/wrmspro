@@ -116,6 +116,7 @@
     "changesRequested": "Cambios solicitados",
     "changesRequestedMessage": "Su solicitud de cambios ha sido enviada. El taller la revisará y le responderá.",
     "validUntil": "Válido hasta: {date}",
+    "quoteExpired": "Este presupuesto caducó el {date} y ya no se puede aceptar. Póngase en contacto con el taller para obtener uno actualizado.",
     "status": {
       "draft": "Borrador",
       "sent": "Enviado",

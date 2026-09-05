@@ -116,6 +116,7 @@
     "changesRequested": "Pakeitimai prašomi",
     "changesRequestedMessage": "Jūsų pakeitimų užklausa pateikta. Dirbtuvės peržiūrės ir su jumis susisieks.",
     "validUntil": "Galioja iki: {date}",
+    "quoteExpired": "Ši sąmata baigė galioti {date} ir nebegali būti patvirtinta. Susisiekite su dirbtuvėmis dėl naujos sąmatos.",
     "status": {
       "draft": "Juodraštis",
       "sent": "Išsiųstas",

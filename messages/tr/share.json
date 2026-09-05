@@ -116,6 +116,7 @@
     "changesRequested": "Değişiklik Talep Edildi",
     "changesRequestedMessage": "Değişiklik talebiniz gönderildi. Atölye inceleyip size geri dönecektir.",
     "validUntil": "Geçerlilik tarihi: {date}",
+    "quoteExpired": "Bu teklif {date} tarihinde sona erdi ve artık kabul edilemez. Güncel bir teklif için servisle iletişime geçin.",
     "status": {
       "draft": "Taslak",
       "sent": "Gönderildi",

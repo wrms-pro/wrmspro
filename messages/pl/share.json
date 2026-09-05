@@ -116,6 +116,7 @@
     "changesRequested": "Zmiany zgłoszone",
     "changesRequestedMessage": "Twoja prośba o zmiany została przesłana. Warsztat przejrzy ją i skontaktuje się z Tobą.",
     "validUntil": "Ważne do: {date}",
+    "quoteExpired": "Ta wycena wygasła {date} i nie można jej już zaakceptować. Skontaktuj się z warsztatem, aby otrzymać nową wycenę.",
     "status": {
       "draft": "Szkic",
       "sent": "Wysłano",

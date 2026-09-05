@@ -116,6 +116,7 @@
     "changesRequested": "Endringer forespurt",
     "changesRequestedMessage": "Din endringsforespørsel er sendt inn. Verkstedet vil gjennomgå den og komme tilbake til deg.",
     "validUntil": "Gyldig til: {date}",
+    "quoteExpired": "Dette tilbudet gikk ut {date} og kan ikke lenger godtas. Ta kontakt med verkstedet for et oppdatert tilbud.",
     "status": {
       "draft": "Utkast",
       "sent": "Sendt",

@@ -116,6 +116,7 @@
     "changesRequested": "Modifications demandées",
     "changesRequestedMessage": "Votre demande de modification a été soumise. L'atelier l'examinera et vous répondra.",
     "validUntil": "Valable jusqu'au : {date}",
+    "quoteExpired": "Ce devis a expiré le {date} et ne peut plus être accepté. Contactez l'atelier pour obtenir un devis à jour.",
     "status": {
       "draft": "Brouillon",
       "sent": "Envoyé",

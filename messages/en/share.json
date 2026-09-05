@@ -116,6 +116,7 @@
     "changesRequested": "Changes Requested",
     "changesRequestedMessage": "Your change request has been submitted. The workshop will review and get back to you.",
     "validUntil": "Valid until: {date}",
+    "quoteExpired": "This quote expired on {date} and can no longer be accepted. Contact the workshop for an updated quote.",
     "status": {
       "draft": "Draft",
       "sent": "Sent",

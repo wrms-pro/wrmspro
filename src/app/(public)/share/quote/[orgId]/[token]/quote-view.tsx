@@ -26,6 +26,7 @@ import {
   getOrderedFieldIds,
   getVisibleFieldsForSection,
 } from '@/features/settings/Schema/invoiceLayoutSchema'
+import { isQuoteExpired } from '@/features/quotes/Lib/quoteExpiry'
 
 interface QuoteRecord {
   id: string
@@ -347,7 +348,11 @@ export function QuoteView({
     setSubmitting(false)
   }
 
-  const canRespond = status === 'draft' || status === 'sent'
+  // The same rule the server applies, so the page does not offer a button the
+  // action will refuse. `isQuoteExpired` is the one definition; duplicating the
+  // date arithmetic here is how the two would come to disagree.
+  const expired = isQuoteExpired(quote.validUntil)
+  const canRespond = (status === 'draft' || status === 'sent') && !expired
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">
@@ -1166,6 +1171,17 @@ export function QuoteView({
                 </a>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* An expired quote says so, rather than showing nothing where the
+            buttons were and leaving the customer wondering. */}
+        {expired && (status === 'draft' || status === 'sent') && (
+          <div
+            className="mt-8 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+            role="status"
+          >
+            {t('quoteExpired', { date: validUntilDate ?? '' })}
           </div>
         )}
 

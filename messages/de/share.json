@@ -116,6 +116,7 @@
     "changesRequested": "Änderungen angefordert",
     "changesRequestedMessage": "Ihre Änderungsanfrage wurde eingereicht. Die Werkstatt wird sie prüfen und sich bei Ihnen melden.",
     "validUntil": "Gültig bis: {date}",
+    "quoteExpired": "Dieses Angebot ist am {date} abgelaufen und kann nicht mehr angenommen werden. Bitte kontaktieren Sie die Werkstatt für ein neues Angebot.",
     "status": {
       "draft": "Entwurf",
       "sent": "Gesendet",

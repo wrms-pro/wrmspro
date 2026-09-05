@@ -99,5 +99,13 @@
     "placeholder": "f.eks. Vi har problemer med serverinfrastrukturen vår og jobber med saken.",
     "posted": "Meldingen er publisert",
     "cleared": "Meldingen er fjernet"
+  },
+  "overlays": {
+    "attachmentViewer": "Vedleggsviser",
+    "imageViewer": "Bildeviser",
+    "photoOf": "Bilde av {name}",
+    "videoPlayer": "Videospiller",
+    "hours": "Timer",
+    "minutes": "Minutter"
   }
 }

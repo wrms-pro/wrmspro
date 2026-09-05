@@ -99,5 +99,13 @@
     "placeholder": "ex. Nous rencontrons des difficultés avec notre infrastructure serveur et y travaillons.",
     "posted": "Message publié",
     "cleared": "Message retiré"
+  },
+  "overlays": {
+    "attachmentViewer": "Visionneuse de pièces jointes",
+    "imageViewer": "Visionneuse d’images",
+    "photoOf": "Photo de {name}",
+    "videoPlayer": "Lecteur vidéo",
+    "hours": "Heures",
+    "minutes": "Minutes"
   }
 }

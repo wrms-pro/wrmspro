@@ -99,5 +99,13 @@
     "placeholder": "ör. Sunucu altyapımızda sorun yaşıyoruz ve üzerinde çalışıyoruz.",
     "posted": "Duyuru yayınlandı",
     "cleared": "Duyuru kaldırıldı"
+  },
+  "overlays": {
+    "attachmentViewer": "Ek görüntüleyici",
+    "imageViewer": "Görüntü görüntüleyici",
+    "photoOf": "{name} fotoğrafı",
+    "videoPlayer": "Video oynatıcı",
+    "hours": "Saat",
+    "minutes": "Dakika"
   }
 }

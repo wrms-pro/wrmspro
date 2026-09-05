@@ -99,5 +99,13 @@
     "placeholder": "e.g. We are having trouble with our server infrastructure and are working on it.",
     "posted": "Notice posted",
     "cleared": "Notice cleared"
+  },
+  "overlays": {
+    "attachmentViewer": "Attachment viewer",
+    "imageViewer": "Image viewer",
+    "photoOf": "Photo of {name}",
+    "videoPlayer": "Video player",
+    "hours": "Hours",
+    "minutes": "Minutes"
   }
 }

@@ -99,5 +99,13 @@
     "placeholder": "np. Mamy problemy z infrastrukturą serwerową i pracujemy nad nimi.",
     "posted": "Komunikat opublikowany",
     "cleared": "Komunikat usunięty"
+  },
+  "overlays": {
+    "attachmentViewer": "Podgląd załączników",
+    "imageViewer": "Podgląd obrazu",
+    "photoOf": "Zdjęcie: {name}",
+    "videoPlayer": "Odtwarzacz wideo",
+    "hours": "Godziny",
+    "minutes": "Minuty"
   }
 }

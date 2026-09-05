@@ -99,5 +99,13 @@
     "placeholder": "pvz. Turime serverių infrastruktūros problemų ir jas sprendžiame.",
     "posted": "Pranešimas paskelbtas",
     "cleared": "Pranešimas pašalintas"
+  },
+  "overlays": {
+    "attachmentViewer": "Priedų peržiūra",
+    "imageViewer": "Vaizdų peržiūra",
+    "photoOf": "{name} nuotrauka",
+    "videoPlayer": "Vaizdo grotuvas",
+    "hours": "Valandos",
+    "minutes": "Minutės"
   }
 }

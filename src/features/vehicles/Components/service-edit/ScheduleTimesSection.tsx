@@ -80,6 +80,7 @@ export function ScheduleTimesSection({
   onSaved,
 }: ScheduleTimesSectionProps) {
   const t = useTranslations('service.schedule')
+  const tOverlay = useTranslations('common.overlays')
   const [selectedTechId, setSelectedTechId] = useState(initialTechnicianId || '')
   const [selectedBayId, setSelectedBayId] = useState(initialWorkBayId || NO_BAY)
   const [techOpen, setTechOpen] = useState(false)
@@ -400,6 +401,7 @@ export function ScheduleTimesSection({
         <Label className="text-xs">{t('startTime')}</Label>
         {mounted ? (
           <DateTimePicker
+            timeLabels={{ hours: tOverlay('hours'), minutes: tOverlay('minutes') }}
             value={startDateTime}
             onChange={(d) => {
               setStartDateTime(d)
@@ -423,6 +425,7 @@ export function ScheduleTimesSection({
         <Label className="text-xs">{t('endTime')}</Label>
         {mounted ? (
           <DateTimePicker
+            timeLabels={{ hours: tOverlay('hours'), minutes: tOverlay('minutes') }}
             value={endDateTime}
             onChange={(d) => {
               setEndDateTime(d)

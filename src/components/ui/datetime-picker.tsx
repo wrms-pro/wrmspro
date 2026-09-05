@@ -552,11 +552,26 @@ TimePickerInput.displayName = "TimePickerInput";
 
 // ---------- TIME PICKER COMPONENT ----------
 
+/**
+ * Accessible names for the three number fields.
+ *
+ * Supplied by the caller rather than defaulted here. Every other primitive in
+ * `components/ui` leaves its strings to the caller, and defaulting to English
+ * would ship an untranslated word to eleven other locales — which is why these
+ * fields went unnamed rather than half-named.
+ */
+interface TimeFieldLabels {
+  hours: string;
+  minutes: string;
+  seconds?: string;
+}
+
 interface TimePickerProps {
   date?: Date | null;
   onChange?: (date: Date | undefined) => void;
   hourCycle?: 12 | 24;
   granularity?: Granularity;
+  labels?: TimeFieldLabels;
 }
 
 interface TimePickerRef {
@@ -568,7 +583,7 @@ interface TimePickerRef {
 type Granularity = "day" | "hour" | "minute" | "second";
 
 const TimePicker = React.forwardRef<TimePickerRef, TimePickerProps>(
-  ({ date, onChange, hourCycle = 24, granularity = "second" }, ref) => {
+  ({ date, onChange, hourCycle = 24, granularity = "second", labels }, ref) => {
     const minuteRef = React.useRef<HTMLInputElement>(null);
     const hourRef = React.useRef<HTMLInputElement>(null);
     const secondRef = React.useRef<HTMLInputElement>(null);
@@ -600,6 +615,7 @@ const TimePicker = React.forwardRef<TimePickerRef, TimePickerProps>(
           picker={hourCycle === 24 ? "hours" : "12hours"}
           date={date}
           id="datetime-picker-hour-input"
+          aria-label={labels?.hours}
           onDateChange={onChange}
           ref={hourRef}
           period={period}
@@ -611,6 +627,7 @@ const TimePicker = React.forwardRef<TimePickerRef, TimePickerProps>(
             <TimePickerInput
               picker="minutes"
               date={date}
+              aria-label={labels?.minutes}
               onDateChange={onChange}
               ref={minuteRef}
               onLeftFocus={() => hourRef?.current?.focus()}
@@ -624,6 +641,7 @@ const TimePicker = React.forwardRef<TimePickerRef, TimePickerProps>(
             <TimePickerInput
               picker="seconds"
               date={date}
+              aria-label={labels?.seconds}
               onDateChange={onChange}
               ref={secondRef}
               onLeftFocus={() => minuteRef?.current?.focus()}
@@ -671,6 +689,8 @@ type DateTimePickerProps = {
   granularity?: Granularity;
   className?: string;
   defaultPopupValue?: Date;
+  /** Accessible names for the hour/minute/second fields. See TimeFieldLabels. */
+  timeLabels?: TimeFieldLabels;
 } & Pick<
   DayPickerProps,
   "locale" | "weekStartsOn" | "showWeekNumber" | "showOutsideDays"
@@ -696,6 +716,7 @@ const DateTimePicker = React.forwardRef<
       disabled = false,
       displayFormat,
       granularity = "second",
+      timeLabels,
       placeholder = "Pick a date",
       className,
       ...props
@@ -836,6 +857,7 @@ const DateTimePicker = React.forwardRef<
                 date={month}
                 hourCycle={hourCycle}
                 granularity={granularity}
+                labels={timeLabels}
               />
             </div>
           )}
@@ -848,4 +870,10 @@ const DateTimePicker = React.forwardRef<
 DateTimePicker.displayName = "DateTimePicker";
 
 export { DateTimePicker, TimePickerInput, TimePicker };
-export type { TimePickerType, DateTimePickerProps, DateTimePickerRef, Granularity };
+export type {
+  TimePickerType,
+  DateTimePickerProps,
+  DateTimePickerRef,
+  Granularity,
+  TimeFieldLabels,
+};

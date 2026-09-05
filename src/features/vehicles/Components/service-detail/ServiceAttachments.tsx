@@ -103,6 +103,7 @@ export function ServiceAttachments({
 }: ServiceAttachmentsProps) {
   const t = useTranslations('service.attachments')
   const tButtons = useTranslations('common.buttons')
+  const tOverlay = useTranslations('common.overlays')
   const tDownload = t('download')
   const tDelete = tButtons('delete')
   const tClose = t('close')
@@ -292,6 +293,12 @@ export function ServiceAttachments({
         {activeVideo && (
           <div
             ref={lightbox}
+            // A fixed overlay that is not announced as one lets a screen
+            // reader's virtual cursor browse the page underneath it. The name
+            // is required: role="dialog" without one is its own violation.
+            role="dialog"
+            aria-modal="true"
+            aria-label={tOverlay('videoPlayer')}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
             onClick={() => setActiveVideo(null)}
           >

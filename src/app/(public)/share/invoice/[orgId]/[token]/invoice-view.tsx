@@ -274,6 +274,7 @@ export function InvoiceView({
 }) {
   const t = useTranslations('share.invoice')
   const tc = useTranslations('share.common')
+  const tOverlay = useTranslations('common.overlays')
   const locale = useLocale()
   const [carouselIndex, setCarouselIndex] = useState<number | null>(null)
   const [paymentAmount, setPaymentAmount] = useState('')
@@ -1813,6 +1814,12 @@ export function InvoiceView({
       {carouselIndex !== null && imageAttachments[carouselIndex] && (
         <div
           ref={lightbox}
+          // A fixed overlay that is not announced as one lets a screen
+          // reader's virtual cursor browse the page underneath it. The name
+          // is required: role="dialog" without one is its own violation.
+          role="dialog"
+          aria-modal="true"
+          aria-label={tOverlay('imageViewer')}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}

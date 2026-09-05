@@ -144,16 +144,24 @@ which enforces what *is* closed. In short:
 - **71 inputs and 13 textareas are named only by their `placeholder`.** That
   name disappears the moment someone types. Replacing it means adding visible
   labels, which is a design decision rather than a wiring one.
-- **The hour and minute fields of the datetime picker have no name.** The
-  component spreads `{...props}` so a caller can supply one, and no caller
-  does. Naming them inside the component would mean shipping an untranslated
-  English word to eleven other locales.
-- **The five hand-rolled lightboxes are not announced as dialogs.** They now
-  close on Escape and keep focus inside themselves, but none carries
-  `role="dialog"` or `aria-modal`, so a screen reader's virtual cursor can
-  still browse the page behind the overlay. Adding the role without an
-  accessible name is its own violation, and naming them needs strings in twelve
-  locales — so it is one change, not two, and it has not been made.
+
+Two entries that used to be here are now closed, both by the thing that was
+blocking them: strings in twelve locales.
+
+- ~~The hour and minute fields of the datetime picker have no name.~~ Closed.
+  `DateTimePicker` takes a `timeLabels` prop, threaded to the inputs'
+  `aria-label`. Supplied by the caller rather than defaulted inside the
+  component, because every other primitive in `components/ui` leaves its
+  strings to the caller — and a default would ship an English word to eleven
+  other locales. Both callers pass it, and a test asserts every
+  `<DateTimePicker>` in each of them is labelled, since "the caller can supply
+  a name" was already true and no caller ever did.
+- ~~The five hand-rolled lightboxes are not announced as dialogs.~~ Closed.
+  All five carry `role="dialog"`, `aria-modal="true"` and a translated
+  `aria-label`. The name is not decoration: `role="dialog"` without one is its
+  own failure, which is why they previously had neither half. Tested at source
+  level alongside the existing Escape and focus-trap checks, and the
+  name assertion is mutation-tested against a hardcoded English string.
 
 ## 5. The restore drill runs against demo data, not production volumes
 

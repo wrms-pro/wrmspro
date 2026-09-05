@@ -116,3 +116,78 @@ describe('the hand-rolled lightboxes', () => {
     ).toBe(true)
   })
 })
+
+/**
+ * The same five overlays, now announced as dialogs.
+ *
+ * Closing on Escape and trapping focus made them usable with a keyboard. It
+ * did not make them *findable*: without `role="dialog"` a screen reader's
+ * virtual cursor still browses the page behind the overlay, so the user is
+ * reading a page they cannot interact with and has no way to tell.
+ *
+ * `aria-modal` is the half that hides the background, and the name is not
+ * optional — `role="dialog"` without an accessible name is its own WCAG
+ * failure, which is why these carried neither until strings existed in all
+ * twelve locales.
+ */
+describe('the hand-rolled lightboxes announce themselves', () => {
+  const OVERLAYS = [
+    ['app/(authenticated)/inventory/inventory-client.tsx', 'image gallery'],
+    ['app/(authenticated)/vehicles/[id]/vehicle-detail-client.tsx', 'vehicle image'],
+    ['features/vehicles/Components/service-detail/ServiceAttachments.tsx', 'video player'],
+    ['features/vehicles/Components/service-detail/ImageCarousel.tsx', 'attachment carousel'],
+    ['app/(public)/share/invoice/[orgId]/[token]/invoice-view.tsx', 'shared invoice image'],
+  ] as const
+
+  const read = (file: string) => {
+    const { readFileSync } = require('node:fs') as typeof import('node:fs')
+    const { join } = require('node:path') as typeof import('node:path')
+    return readFileSync(join(process.cwd(), 'src', file), 'utf8')
+  }
+
+  it.each(OVERLAYS)('%s (%s) is a modal dialog', (file) => {
+    const source = read(file)
+    expect(source, `${file} has no role="dialog"`).toContain('role="dialog"')
+    expect(source, `${file} does not hide the page behind it`).toContain('aria-modal="true"')
+  })
+
+  it.each(OVERLAYS)('%s (%s) is named', (file) => {
+    // A translated name, not a literal. An English string here would reach
+    // eleven other locales untranslated, which is the reason the role was
+    // left off rather than added without one.
+    expect(
+      /aria-label=\{tOverlay\(/.test(read(file)),
+      `${file} is a dialog with no accessible name, which is its own violation`
+    ).toBe(true)
+  })
+})
+
+/**
+ * The datetime picker's number fields.
+ *
+ * `components/ui` primitives leave their strings to the caller, so the fix is
+ * a `timeLabels` prop rather than translations inside the component. That only
+ * closes the gap if callers actually pass it — which is exactly the state the
+ * component was already in, since it has always spread `{...props}` and no
+ * caller ever supplied an `aria-label`.
+ */
+describe('the datetime picker is named by its callers', () => {
+  const CALLERS = [
+    'features/vehicles/Components/service-edit/ScheduleTimesSection.tsx',
+    'features/workboard/Components/JobDetailPopover.tsx',
+  ] as const
+
+  it.each(CALLERS)('%s names the hour and minute fields', (file) => {
+    const { readFileSync } = require('node:fs') as typeof import('node:fs')
+    const { join } = require('node:path') as typeof import('node:path')
+    const source = readFileSync(join(process.cwd(), 'src', file), 'utf8')
+
+    const pickers = source.split('<DateTimePicker').length - 1
+    const labelled = source.split('timeLabels=').length - 1
+    expect(pickers, `${file} renders no DateTimePicker; update this list`).toBeGreaterThan(0)
+    expect(
+      labelled,
+      `${file} has ${pickers} DateTimePicker(s) and ${labelled} labelled`
+    ).toBe(pickers)
+  })
+})

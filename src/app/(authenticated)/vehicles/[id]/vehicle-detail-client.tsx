@@ -329,6 +329,7 @@ export function VehicleDetailClient({
   const { formatDate } = useFormatDate()
   const t = useTranslations('vehicles.detail')
   const tShared = useTranslations('common')
+  const tOverlay = useTranslations('common.overlays')
   const ti = useTranslations('vehicles.inspections')
   const tr = useTranslations('vehicles.reminders')
   const tc = useTranslations('common.buttons')
@@ -1770,6 +1771,12 @@ export function VehicleDetailClient({
       {showImage && vehicle.imageUrl && (
         <div
           ref={lightbox}
+          // A fixed overlay that is not announced as one lets a screen
+          // reader's virtual cursor browse the page underneath it. The name
+          // is required: role="dialog" without one is its own violation.
+          role="dialog"
+          aria-modal="true"
+          aria-label={tOverlay('imageViewer')}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           onClick={() => setShowImage(false)}
         >

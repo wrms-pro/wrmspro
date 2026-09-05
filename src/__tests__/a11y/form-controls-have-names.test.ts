@@ -41,8 +41,10 @@
  * **`src/components/ui` is skipped.** Both controls left unnamed there --
  * `sidebar.tsx` and the hour/minute fields in `datetime-picker.tsx` -- are
  * generic primitives that spread `{...props}`, so naming them is the caller's
- * job. Worth knowing that no caller currently names the time fields; that is a
- * real gap, recorded rather than papered over with an untranslated string.
+ * job. The time fields are now named: `DateTimePicker` takes a `timeLabels`
+ * prop and both callers pass it, which `overlays-close-on-escape.test.tsx`
+ * asserts per call site — "the caller can supply a name" was already true when
+ * this was written, and no caller did.
  *
  * **`SelectTrigger` is not checked.** It takes its name from the placeholder
  * on the nested `SelectValue`, which a source scan cannot see, so it would

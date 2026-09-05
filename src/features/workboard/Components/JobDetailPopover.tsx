@@ -33,6 +33,7 @@ export function JobDetailPopover({
   onRemove: () => void;
 }) {
   const t = useTranslations("workBoard.jobDetail");
+  const tOverlay = useTranslations("common.overlays");
   const store = useWorkBoardStore();
 
   const liveJob =
@@ -132,6 +133,7 @@ export function JobDetailPopover({
           <div className="space-y-1.5">
             <Label className="text-xs">{t("startTime")}</Label>
             <DateTimePicker
+              timeLabels={{ hours: tOverlay('hours'), minutes: tOverlay('minutes') }}
               value={startDate}
               onChange={(d) => {
                 setStartDate(d);
@@ -149,6 +151,7 @@ export function JobDetailPopover({
           <div className="space-y-1.5">
             <Label className="text-xs">{t("endTime")}</Label>
             <DateTimePicker
+              timeLabels={{ hours: tOverlay('hours'), minutes: tOverlay('minutes') }}
               value={endDate}
               onChange={(d) => {
                 setEndDate(d);

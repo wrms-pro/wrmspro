@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, X as XIcon } from 'lucide-react'
 import type { Attachment } from './types'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
+import { useTranslations } from 'next-intl'
 
 interface ImageCarouselProps {
   images: Attachment[]
@@ -18,6 +19,7 @@ export function ImageCarousel({
   onClose,
   onChangeIndex,
 }: ImageCarouselProps) {
+  const tOverlay = useTranslations('common.overlays')
   const touchStartX = useRef<number | null>(null)
   // The parent mounts this only while the carousel is open, so the trap
   // is active for as long as the component exists.
@@ -49,6 +51,12 @@ export function ImageCarousel({
   return (
     <div
       ref={lightbox}
+      // A fixed overlay that is not announced as one lets a screen
+      // reader's virtual cursor browse the page underneath it. The name
+      // is required: role="dialog" without one is its own violation.
+      role="dialog"
+      aria-modal="true"
+      aria-label={tOverlay('attachmentViewer')}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
       onClick={onClose}
       onTouchStart={(e) => {

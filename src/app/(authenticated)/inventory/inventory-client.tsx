@@ -164,6 +164,7 @@ export function InventoryClient({
   const searchParams = useSearchParams()
   const t = useTranslations('inventory')
   const tCommon = useTranslations('common')
+  const tOverlay = useTranslations('common.overlays')
   const [isPending, startTransition] = useTransition()
   const tableNav = useTableKeyboardNav()
   const [showForm, setShowForm] = useState(false)
@@ -974,6 +975,12 @@ export function InventoryClient({
       {galleryIndex !== null && galleryImages.length > 0 && (
         <div
           ref={lightbox}
+          // A fixed overlay that is not announced as one lets a screen
+          // reader's virtual cursor browse the page underneath it. The name
+          // is required: role="dialog" without one is its own violation.
+          role="dialog"
+          aria-modal="true"
+          aria-label={tOverlay('imageViewer')}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
           onClick={() => setGalleryIndex(null)}
         >

@@ -99,5 +99,13 @@
     "placeholder": "p. ej. Tenemos problemas con nuestra infraestructura de servidores y estamos trabajando en ello.",
     "posted": "Aviso publicado",
     "cleared": "Aviso retirado"
+  },
+  "overlays": {
+    "attachmentViewer": "Visor de archivos adjuntos",
+    "imageViewer": "Visor de imágenes",
+    "photoOf": "Foto de {name}",
+    "videoPlayer": "Reproductor de vídeo",
+    "hours": "Horas",
+    "minutes": "Minutos"
   }
 }

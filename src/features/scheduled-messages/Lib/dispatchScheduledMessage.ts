@@ -1,9 +1,8 @@
 import { withTenant } from '@/lib/tenant-db'
 import { notify } from '@/lib/notify'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
-import { sendOrgSms, getOrgSmsPhoneNumber, normalizeOrgPhone } from '@/lib/sms'
-import { sendTelegramMessage } from '@/lib/telegram'
-import { sendOrgWhatsapp } from '@/lib/whatsapp'
+import { normalizeOrgPhone } from '@/lib/sms'
+import { sendOnChannel } from '@/lib/notifications/channels'
 import type { MessageFrequency } from '../Schema/scheduledMessageSchema'
 import { nextRunSkippingMissed, repeats } from '@/lib/recurrence'
 
@@ -50,6 +49,28 @@ export async function dispatchScheduledMessage(message: DispatchableMessage): Pr
       )
     : null
 
+  /**
+   * Send and record on one channel, then throw if it did not go.
+   *
+   * `sendOnChannel` returns a failure rather than throwing, because the router
+   * beside this one wants to fall through to the next channel. This caller
+   * does not: the workshop chose the channel, and a scheduled message that
+   * silently did not arrive is worse than one that visibly failed. The reason
+   * is recorded against the scheduled row by whoever called us.
+   */
+  const send = async (channel: 'sms' | 'telegram' | 'whatsapp', to: string) => {
+    const result = await sendOnChannel(channel, {
+      organizationId,
+      to,
+      body: message.body,
+      customerId: customer?.id ?? null,
+      relatedEntityType: 'ScheduledMessage',
+      relatedEntityId: message.id,
+    })
+    if (!result.sent) throw new Error(result.error || `Could not send on ${channel}`)
+    return result
+  }
+
   switch (message.channel) {
     case 'email': {
       const to = message.recipient?.trim() || customer?.email
@@ -71,45 +92,7 @@ export async function dispatchScheduledMessage(message: DispatchableMessage): Pr
       const to = await normalizeOrgPhone(organizationId, rawTo)
       if (!to) throw new Error('Phone number is not in a format we can dial')
 
-      const fromNumber = await getOrgSmsPhoneNumber(organizationId)
-      if (!fromNumber) throw new Error('SMS phone number is not configured')
-
-      // Logged before the send, so a provider failure still leaves a trace in
-      // the customer's thread rather than vanishing
-      const logged = await withTenant(organizationId, (tx) =>
-        tx.smsMessage.create({
-          data: {
-            direction: 'outbound',
-            fromNumber,
-            toNumber: to,
-            body: message.body,
-            status: 'queued',
-            organizationId,
-            customerId: customer?.id ?? null,
-            relatedEntityType: 'ScheduledMessage',
-            relatedEntityId: message.id,
-          },
-        })
-      )
-
-      try {
-        const result = await sendOrgSms(organizationId, { to, body: message.body })
-        await withTenant(organizationId, (tx) =>
-          tx.smsMessage.update({
-            where: { id: logged.id },
-            data: { status: 'sent', providerMsgId: result?.providerMsgId ?? null },
-          })
-        )
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        await withTenant(organizationId, (tx) =>
-          tx.smsMessage.update({
-            where: { id: logged.id },
-            data: { status: 'failed', errorMessage },
-          })
-        )
-        throw error
-      }
+      await send('sms', to)
       return
     }
 
@@ -117,16 +100,7 @@ export async function dispatchScheduledMessage(message: DispatchableMessage): Pr
       const number = message.recipient?.trim() || customer?.phone
       if (!number) throw new Error('No WhatsApp number for this message')
 
-      // Unlike the other channels there is no row to write here first:
-      // sendOrgWhatsapp records the attempt either way, and decides on its own
-      // whether the 24 hour window allows free text or forces a template.
-      await sendOrgWhatsapp(organizationId, {
-        to: number,
-        body: message.body,
-        customerId: customer?.id,
-        relatedEntityType: 'ScheduledMessage',
-        relatedEntityId: message.id,
-      })
+      await send('whatsapp', number)
       return
     }
 
@@ -134,42 +108,7 @@ export async function dispatchScheduledMessage(message: DispatchableMessage): Pr
       const chatId = message.recipient?.trim() || customer?.telegramChatId
       if (!chatId) throw new Error('No Telegram chat linked for this message')
 
-      const logged = await withTenant(organizationId, (tx) =>
-        tx.telegramMessage.create({
-          data: {
-            direction: 'outbound',
-            chatId,
-            body: message.body,
-            status: 'queued',
-            organizationId,
-            customerId: customer?.id ?? null,
-            relatedEntityType: 'ScheduledMessage',
-            relatedEntityId: message.id,
-          },
-        })
-      )
-
-      try {
-        const result = await sendTelegramMessage(organizationId, {
-          chatId,
-          text: message.body,
-        })
-        await withTenant(organizationId, (tx) =>
-          tx.telegramMessage.update({
-            where: { id: logged.id },
-            data: { status: 'sent', telegramMessageId: String(result.messageId) },
-          })
-        )
-      } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        await withTenant(organizationId, (tx) =>
-          tx.telegramMessage.update({
-            where: { id: logged.id },
-            data: { status: 'failed', errorMessage },
-          })
-        )
-        throw error
-      }
+      await send('telegram', chatId)
       return
     }
 

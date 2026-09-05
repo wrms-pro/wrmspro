@@ -27,6 +27,7 @@
 
 import { withTenant } from '@/lib/tenant-db'
 import { logger } from '@/lib/logger'
+import { sendOnChannel } from '@/lib/notifications/channels'
 
 const log = logger.child({ component: 'notify-customer' })
 
@@ -97,97 +98,49 @@ export async function notifyCustomer(
       return { channel: 'none', sent: false, error: 'Customer not found' }
     }
 
+    // Each channel's send-and-record lives in `lib/notifications/channels`.
+    // This function's job is only to choose; how a message is sent and
+    // recorded is not a decision the router should be making twice.
+    const send = (channel: 'sms' | 'telegram' | 'whatsapp', to: string) =>
+      sendOnChannel(channel, {
+        organizationId,
+        to,
+        body,
+        customerId,
+        relatedEntityType,
+        relatedEntityId,
+      })
+
     // ── 1. Try WhatsApp ──────────────────────────────────────────────────────
-    if (customer.whatsappMessages[0]?.fromNumber) {
-      try {
-        const { sendOrgWhatsapp } = await import('@/lib/whatsapp')
-        await sendOrgWhatsapp(organizationId, {
-          to: customer.whatsappMessages[0].fromNumber,
-          body,
-          customerId,
-          relatedEntityType,
-          relatedEntityId,
-        })
-        return { channel: 'whatsapp', sent: true }
-      } catch (err) {
-        log.warn('notifyCustomer: WhatsApp failed, falling through to next channel', { err })
-      }
+    const whatsappNumber = customer.whatsappMessages[0]?.fromNumber
+    if (whatsappNumber) {
+      const result = await send('whatsapp', whatsappNumber)
+      if (result.sent) return result
+      log.warn('notifyCustomer: WhatsApp failed, falling through to next channel', {
+        err: result.error,
+      })
     }
 
     // ── 2. Try Telegram ───────────────────────────────────────────────────────
-    if (customer.telegramMessages[0]?.chatId) {
-      try {
-        const { sendTelegramMessage } = await import('@/lib/telegram')
-        await sendTelegramMessage(organizationId, {
-          chatId: customer.telegramMessages[0].chatId,
-          text: body,
-        })
-        return { channel: 'telegram', sent: true }
-      } catch (err) {
-        log.warn('notifyCustomer: Telegram failed, falling through to SMS', { err })
-      }
+    const chatId = customer.telegramMessages[0]?.chatId
+    if (chatId) {
+      const result = await send('telegram', chatId)
+      if (result.sent) return result
+      log.warn('notifyCustomer: Telegram failed, falling through to SMS', { err: result.error })
     }
 
     // ── 3. Try SMS ────────────────────────────────────────────────────────────
     if (customer.phone) {
-      try {
-        const { sendOrgSms, getOrgSmsPhoneNumber, normalizeOrgPhone } = await import('@/lib/sms')
-
-        const fromNumber = await getOrgSmsPhoneNumber(organizationId)
-        if (!fromNumber) {
-          return { channel: 'none', sent: false, error: 'SMS not configured for this organisation' }
+      const { normalizeOrgPhone } = await import('@/lib/sms')
+      const normalizedTo = await normalizeOrgPhone(organizationId, customer.phone)
+      if (!normalizedTo) {
+        return {
+          channel: 'none',
+          sent: false,
+          error: 'Customer phone cannot be normalised to E.164',
         }
-
-        const normalizedTo = await normalizeOrgPhone(organizationId, customer.phone)
-        if (!normalizedTo) {
-          return {
-            channel: 'none',
-            sent: false,
-            error: 'Customer phone cannot be normalised to E.164',
-          }
-        }
-
-        // Three-phase pattern: queue → send → mark sent/failed
-        const message = await withTenant(organizationId, (tx) =>
-          tx.smsMessage.create({
-            data: {
-              direction: 'outbound',
-              fromNumber,
-              toNumber: normalizedTo,
-              body,
-              status: 'queued',
-              organizationId,
-              customerId,
-              relatedEntityType,
-              relatedEntityId,
-            },
-          })
-        )
-
-        try {
-          const result = await sendOrgSms(organizationId, { to: normalizedTo, body })
-          await withTenant(organizationId, (tx) =>
-            tx.smsMessage.update({
-              where: { id: message.id },
-              data: { status: 'sent', providerMsgId: result.providerMsgId },
-            })
-          )
-          return { channel: 'sms', sent: true, providerMsgId: result.providerMsgId }
-        } catch (sendErr) {
-          const errorMessage = sendErr instanceof Error ? sendErr.message : 'Unknown error'
-          await withTenant(organizationId, (tx) =>
-            tx.smsMessage.update({
-              where: { id: message.id },
-              data: { status: 'failed', errorMessage },
-            })
-          )
-          return { channel: 'sms', sent: false, error: errorMessage }
-        }
-      } catch (err) {
-        const error = err instanceof Error ? err.message : 'Unknown SMS error'
-        log.error('notifyCustomer: SMS failed', { err })
-        return { channel: 'sms', sent: false, error }
       }
+      return send('sms', normalizedTo)
     }
 
     // ── 4. No channel available ───────────────────────────────────────────────

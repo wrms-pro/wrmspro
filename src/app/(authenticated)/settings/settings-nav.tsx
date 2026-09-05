@@ -28,6 +28,7 @@ import {
   Layout,
   MessagesSquare,
   Percent,
+  Tags,
   Sparkles,
   UserCog,
   UsersRound,
@@ -75,6 +76,7 @@ const settingsCategories: SettingsCategory[] = [
       { key: 'templates', href: '/settings/templates', icon: Layout, gate: 'customTemplates' },
       { key: 'payment', href: '/settings/payment', icon: Banknote, gate: 'payments' },
       { key: 'tax', href: '/settings/tax', icon: Percent },
+      { key: 'priceLists', href: '/settings/price-lists', icon: Tags },
     ],
   },
   {

@@ -130,6 +130,10 @@
       "providers": {
         "title": "Provedores",
         "description": "E-mail, SMS, WhatsApp e Telegram"
+      },
+      "priceLists": {
+        "title": "Tabelas de preço",
+        "description": "Preços de frota e empresariais"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Envie e receba mensagens do Telegram com seus clientes direto do WRMS Pro."
       }
     }
+  },
+  "priceLists": {
+    "add": "Nova tabela",
+    "addPart": "Adicionar uma peça…",
+    "addTitle": "Nova tabela de preço",
+    "agreedPrice": "Acordado",
+    "agreedPrices": "Preços acordados",
+    "agreedPricesHint": "Um preço informado aqui é o acordo e não recebe desconto adicional.",
+    "created": "Tabela criada",
+    "customerHint": "Peças e mão de obra nos serviços deste cliente usam estas condições.",
+    "customerLabel": "Tabela de preço",
+    "customerNone": "Preços normais",
+    "customers": "Clientes",
+    "deleteBody": "Exclui {name}. Uma tabela com clientes não pode ser excluída — mova-os antes.",
+    "deleteFailed": "Não foi possível excluir a tabela",
+    "deleteList": "Excluir {name}",
+    "deleteTitle": "Excluir tabela de preço?",
+    "deleted": "Tabela excluída",
+    "description": "Condições para contas de frota ou empresariais.",
+    "editList": "Editar {name}",
+    "editTitle": "Editar tabela de preço",
+    "empty": "Nenhuma tabela ainda. Todos os clientes pagam os preços normais da oficina.",
+    "formHint": "Um percentual sobre peças, opcionalmente outra taxa de mão de obra, e preços acordados para peças específicas.",
+    "laborRate": "Taxa de mão de obra",
+    "laborRateHint": "Deixe vazio para usar a taxa da oficina.",
+    "laborRatePlaceholder": "Taxa da oficina",
+    "loadFailed": "Não foi possível carregar a tabela",
+    "name": "Nome",
+    "namePlaceholder": "ex. Frota — Acme Logística",
+    "normalPrice": "Normal",
+    "notes": "Observações",
+    "part": "Peça",
+    "partsDiscount": "Desconto em peças %",
+    "partsTruncated": "Apenas as primeiras 500 peças são listadas aqui.",
+    "removePart": "Remover peça",
+    "saveFailed": "Não foi possível salvar a tabela",
+    "saving": "Salvando…",
+    "title": "Tabelas de preço",
+    "unknownPart": "Peça desconhecida",
+    "updated": "Tabela atualizada"
   }
 }

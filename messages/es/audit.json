@@ -154,7 +154,11 @@
     "supplier_archive": "Proveedor archivado",
     "supplier_delete": "Proveedor eliminado",
     "purchaseOrder_update": "Pedido de compra actualizado",
-    "invoice_void": "Factura anulada"
+    "invoice_void": "Factura anulada",
+    "priceList_create": "Lista de precios creada",
+    "priceList_update": "Lista de precios actualizada",
+    "priceList_delete": "Lista de precios eliminada",
+    "customer_priceList": "Lista de precios del cliente cambiada"
   },
   "summary": {
     "customField_create": "Campo personalizado «{name}» creado",
@@ -287,6 +291,10 @@
     "supplier_archive": "Proveedor {name} archivado",
     "supplier_delete": "Proveedor {name} eliminado",
     "po_update": "Pedido de compra {id} actualizado",
-    "invoice_void": "Factura {number} anulada"
+    "invoice_void": "Factura {number} anulada",
+    "priceList_create": "Lista de precios «{name}» creada",
+    "priceList_update": "Lista de precios «{name}» actualizada",
+    "priceList_delete": "Lista de precios «{name}» eliminada",
+    "customer_priceList": "Cambiada la lista de precios de {name}"
   }
 }

@@ -130,6 +130,10 @@
       "providers": {
         "title": "Leverandører",
         "description": "E-post, SMS, WhatsApp og Telegram"
+      },
+      "priceLists": {
+        "title": "Prislister",
+        "description": "Flåte- og bedriftspriser"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Send og motta Telegram-meldinger med kundene dine rett fra WRMS Pro."
       }
     }
+  },
+  "priceLists": {
+    "add": "Ny prisliste",
+    "addPart": "Legg til en del…",
+    "addTitle": "Ny prisliste",
+    "agreedPrice": "Avtalt",
+    "agreedPrices": "Avtalte priser",
+    "agreedPricesHint": "En pris oppgitt her er avtalen og får ingen ytterligere rabatt.",
+    "created": "Prisliste opprettet",
+    "customerHint": "Deler og arbeid på denne kundens jobber bruker disse betingelsene.",
+    "customerLabel": "Prisliste",
+    "customerNone": "Normale priser",
+    "customers": "Kunder",
+    "deleteBody": "Sletter {name}. En liste med kunder kan ikke slettes — flytt dem først.",
+    "deleteFailed": "Kunne ikke slette prislisten",
+    "deleteList": "Slett {name}",
+    "deleteTitle": "Slette prisliste?",
+    "deleted": "Prisliste slettet",
+    "description": "Betingelser for flåte- og bedriftskunder.",
+    "editList": "Rediger {name}",
+    "editTitle": "Rediger prisliste",
+    "empty": "Ingen prislister ennå. Alle kunder betaler verkstedets normale priser.",
+    "formHint": "En prosent på deler, eventuelt en annen timepris, og avtalte priser for enkeltdeler.",
+    "laborRate": "Timepris",
+    "laborRateHint": "La stå tom for verkstedets timepris.",
+    "laborRatePlaceholder": "Verkstedets pris",
+    "loadFailed": "Kunne ikke laste prislisten",
+    "name": "Navn",
+    "namePlaceholder": "f.eks. Flåte — Acme Logistikk",
+    "normalPrice": "Normal",
+    "notes": "Notater",
+    "part": "Del",
+    "partsDiscount": "Delerabatt %",
+    "partsTruncated": "Bare de første 500 delene vises her.",
+    "removePart": "Fjern del",
+    "saveFailed": "Kunne ikke lagre prislisten",
+    "saving": "Lagrer…",
+    "title": "Prislister",
+    "unknownPart": "Ukjent del",
+    "updated": "Prisliste oppdatert"
   }
 }

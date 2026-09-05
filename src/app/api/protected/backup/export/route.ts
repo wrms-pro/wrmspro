@@ -103,6 +103,20 @@ export async function POST(request: NextRequest) {
             data.customers = result
           })
         )
+        // With their price lists: a customer restored without the terms they
+        // buy on is restored onto the wrong prices, silently. Items travel
+        // inside their list, which is the only thing that reaches them --
+        // price_list_items carries no organizationId.
+        queries.push(
+          tx.priceList
+            .findMany({
+              where: { organizationId: ctx.organizationId },
+              include: { items: true },
+            })
+            .then((result) => {
+              data.priceLists = result
+            })
+        )
       }
 
       if (options.customFields) {

@@ -15,6 +15,8 @@ import { getStatusReportsForService } from '@/features/status-reports/Actions/ge
 import { getServiceFindings } from '@/features/vehicles/Actions/findingActions'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
+import { CustomerPricingProvider } from '@/components/customer-pricing-context'
+import { loadCustomerPricing } from '@/features/customers/Lib/customerPricing'
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { ServicePageClient } from '@/features/vehicles/Components/service-page/ServicePageClient'
 import { PageHeader } from '@/components/page-header'
@@ -84,6 +86,7 @@ export async function ServiceRecordPage({
 
   const record = result.data
   const vehicleId = record.vehicleId
+
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {}
   const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'USD'
   const unitSystem = (settings[SETTING_KEYS.UNIT_SYSTEM] || 'imperial') as 'metric' | 'imperial'
@@ -113,6 +116,12 @@ export async function ServiceRecordPage({
     (b) => ({ id: b.id, name: b.name })
   )
   const organizationId = authContext?.organizationId || ''
+
+  // The terms this customer buys on. A counter sale, or a customer on no list,
+  // gets null — which the provider reads as the workshop's normal prices.
+  const customerPricing = organizationId
+    ? await loadCustomerPricing(organizationId, record.customer?.id ?? null)
+    : null
 
   // Fetch team members and features
   const membership = session?.user?.id ? await getCachedMembership(session.user.id) : null
@@ -176,9 +185,7 @@ export async function ServiceRecordPage({
     invoiceDueDate: isRenderable(record.invoiceDueDate)
       ? toDateInputValue(record.invoiceDueDate)
       : defaultDueDays > 0
-        ? addDays(effectiveInvoiceDate, defaultDueDays)
-            .toISOString()
-            .split('T')[0]
+        ? addDays(effectiveInvoiceDate, defaultDueDays).toISOString().split('T')[0]
         : '',
     partItems: record.partItems.map((p) => ({
       partNumber: p.partNumber || '',
@@ -270,60 +277,67 @@ export async function ServiceRecordPage({
   return (
     <div className="flex h-svh flex-col overflow-hidden">
       <PageHeader />
-      <ServicePageClient
-        record={serialiseDecimals(result.data)}
-        vehicleId={vehicleId}
-        organizationId={organizationId}
-        initialTab={initialTab}
-        currencyCode={currencyCode}
-        unitSystem={unitSystem}
-        defaultTaxRate={defaultTaxRate}
-        taxEnabled={taxEnabled}
-        defaultLaborRate={defaultLaborRate}
-        initialData={serialiseDecimals(initialData)}
-        inventoryParts={serialiseDecimals(inventoryParts)}
-        laborPresets={serialiseDecimals(laborPresets)}
-        initialVehicle={initialVehicle}
-        boardTechnicians={boardTechnicians}
-        workBays={workBays}
-        orgMembers={orgMembersResult.success && orgMembersResult.data ? orgMembersResult.data : []}
-        currentUserName={currentUserName}
-        imageAttachmentsForManager={imageAttachmentsForManager}
-        videoAttachments={videoAttachments}
-        documentAttachments={documentAttachments}
-        maxImagesPerService={features?.maxImagesPerService ?? 999999}
-        maxDiagnosticsPerService={features?.maxDiagnosticsPerService ?? 999999}
-        maxDocumentsPerService={features?.maxDocumentsPerService ?? 999999}
-        smsEnabled={features?.sms ?? false}
-        emailEnabled={features?.smtp ?? false}
-        telegramEnabled={features?.telegram ?? false}
-        aiEnabled={aiEnabled}
-        tireHotelEnabled={tireHotel.enabled}
-        tireThresholds={{
-          summerReplace: tireHotel.summerReplaceMm,
-          winterReplace: tireHotel.winterReplaceMm,
-          warnMargin: 1,
-        }}
-        defaultDueDays={defaultDueDays}
-        defaultMarkupPercent={defaultMarkupPercent}
-        markupAppliesToInventory={markupAppliesToInventory}
-        statusReports={(statusReportsResult.success && statusReportsResult.data
-          ? statusReportsResult.data
-          : []
-        ).map((r) => ({
-          ...r,
-          createdAt: r.createdAt.toISOString(),
-          expiresAt: r.expiresAt?.toISOString() || null,
-          feedbackAt: r.feedbackAt?.toISOString() || null,
-          sentAt: r.sentAt?.toISOString() || null,
-        }))}
-        findings={findingsResult.success && findingsResult.data ? findingsResult.data : []}
-        openObservations={openObservations}
-        notificationHistory={notificationHistory.map((n) => ({
-          ...n,
-          createdAt: n.createdAt.toISOString(),
-        }))}
-      />
+      {/* Wraps the whole editor tree rather than one component: every place a
+          part can reach a line — the picker, the inline suggestion, the row —
+          has to price it the same way. */}
+      <CustomerPricingProvider pricing={customerPricing}>
+        <ServicePageClient
+          record={serialiseDecimals(result.data)}
+          vehicleId={vehicleId}
+          organizationId={organizationId}
+          initialTab={initialTab}
+          currencyCode={currencyCode}
+          unitSystem={unitSystem}
+          defaultTaxRate={defaultTaxRate}
+          taxEnabled={taxEnabled}
+          defaultLaborRate={defaultLaborRate}
+          initialData={serialiseDecimals(initialData)}
+          inventoryParts={serialiseDecimals(inventoryParts)}
+          laborPresets={serialiseDecimals(laborPresets)}
+          initialVehicle={initialVehicle}
+          boardTechnicians={boardTechnicians}
+          workBays={workBays}
+          orgMembers={
+            orgMembersResult.success && orgMembersResult.data ? orgMembersResult.data : []
+          }
+          currentUserName={currentUserName}
+          imageAttachmentsForManager={imageAttachmentsForManager}
+          videoAttachments={videoAttachments}
+          documentAttachments={documentAttachments}
+          maxImagesPerService={features?.maxImagesPerService ?? 999999}
+          maxDiagnosticsPerService={features?.maxDiagnosticsPerService ?? 999999}
+          maxDocumentsPerService={features?.maxDocumentsPerService ?? 999999}
+          smsEnabled={features?.sms ?? false}
+          emailEnabled={features?.smtp ?? false}
+          telegramEnabled={features?.telegram ?? false}
+          aiEnabled={aiEnabled}
+          tireHotelEnabled={tireHotel.enabled}
+          tireThresholds={{
+            summerReplace: tireHotel.summerReplaceMm,
+            winterReplace: tireHotel.winterReplaceMm,
+            warnMargin: 1,
+          }}
+          defaultDueDays={defaultDueDays}
+          defaultMarkupPercent={defaultMarkupPercent}
+          markupAppliesToInventory={markupAppliesToInventory}
+          statusReports={(statusReportsResult.success && statusReportsResult.data
+            ? statusReportsResult.data
+            : []
+          ).map((r) => ({
+            ...r,
+            createdAt: r.createdAt.toISOString(),
+            expiresAt: r.expiresAt?.toISOString() || null,
+            feedbackAt: r.feedbackAt?.toISOString() || null,
+            sentAt: r.sentAt?.toISOString() || null,
+          }))}
+          findings={findingsResult.success && findingsResult.data ? findingsResult.data : []}
+          openObservations={openObservations}
+          notificationHistory={notificationHistory.map((n) => ({
+            ...n,
+            createdAt: n.createdAt.toISOString(),
+          }))}
+        />
+      </CustomerPricingProvider>
     </div>
   )
 }

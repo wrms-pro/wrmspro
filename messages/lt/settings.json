@@ -130,6 +130,10 @@
       "providers": {
         "title": "Tiekėjai",
         "description": "El. paštas, SMS, „WhatsApp“ ir „Telegram“"
+      },
+      "priceLists": {
+        "title": "Kainoraščiai",
+        "description": "Parko ir verslo kainos"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Siųskite ir gaukite „Telegram“ žinutes su klientais tiesiai iš „WRMS Pro“."
       }
     }
+  },
+  "priceLists": {
+    "add": "Naujas kainoraštis",
+    "addPart": "Pridėti detalę…",
+    "addTitle": "Naujas kainoraštis",
+    "agreedPrice": "Sutarta",
+    "agreedPrices": "Sutartos kainos",
+    "agreedPricesHint": "Čia nurodyta kaina yra susitarimas ir papildomos nuolaidos negauna.",
+    "created": "Kainoraštis sukurtas",
+    "customerHint": "Šio kliento darbų detalėms ir darbui taikomos šios sąlygos.",
+    "customerLabel": "Kainoraštis",
+    "customerNone": "Įprastos kainos",
+    "customers": "Klientai",
+    "deleteBody": "Ištrina {name}. Kainoraščio su priskirtais klientais ištrinti negalima — pirma juos perkelkite.",
+    "deleteFailed": "Nepavyko ištrinti kainoraščio",
+    "deleteList": "Ištrinti {name}",
+    "deleteTitle": "Ištrinti kainoraštį?",
+    "deleted": "Kainoraštis ištrintas",
+    "description": "Sąlygos parko ir verslo klientams.",
+    "editList": "Redaguoti {name}",
+    "editTitle": "Redaguoti kainoraštį",
+    "empty": "Kainoraščių kol kas nėra. Visi klientai moka įprastas dirbtuvių kainas.",
+    "formHint": "Nuolaida detalėms procentais, pasirinktinai kitas valandinis įkainis ir sutarti atskirų detalių kainos.",
+    "laborRate": "Darbo įkainis",
+    "laborRateHint": "Palikite tuščią, kad būtų taikomas dirbtuvių įkainis.",
+    "laborRatePlaceholder": "Dirbtuvių įkainis",
+    "loadFailed": "Nepavyko įkelti kainoraščio",
+    "name": "Pavadinimas",
+    "namePlaceholder": "pvz. Parkas — Acme Logistika",
+    "normalPrice": "Įprasta",
+    "notes": "Pastabos",
+    "part": "Detalė",
+    "partsDiscount": "Detalių nuolaida %",
+    "partsTruncated": "Čia rodomos tik pirmosios 500 detalių.",
+    "removePart": "Pašalinti detalę",
+    "saveFailed": "Nepavyko išsaugoti kainoraščio",
+    "saving": "Išsaugoma…",
+    "title": "Kainoraščiai",
+    "unknownPart": "Nežinoma detalė",
+    "updated": "Kainoraštis atnaujintas"
   }
 }

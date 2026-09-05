@@ -130,6 +130,10 @@
       "providers": {
         "title": "Providers",
         "description": "E-mail, sms, WhatsApp en Telegram"
+      },
+      "priceLists": {
+        "title": "Prijslijsten",
+        "description": "Wagenpark- en zakelijke prijzen"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Verstuur en ontvang Telegram-berichten met je klanten vanuit WRMS Pro."
       }
     }
+  },
+  "priceLists": {
+    "add": "Nieuwe prijslijst",
+    "addPart": "Onderdeel toevoegen…",
+    "addTitle": "Nieuwe prijslijst",
+    "agreedPrice": "Afgesproken",
+    "agreedPrices": "Afgesproken prijzen",
+    "agreedPricesHint": "Een hier genoemde prijs ís de afspraak en krijgt geen extra korting.",
+    "created": "Prijslijst aangemaakt",
+    "customerHint": "Onderdelen en arbeid op de opdrachten van deze klant gebruiken deze voorwaarden.",
+    "customerLabel": "Prijslijst",
+    "customerNone": "Normale prijzen",
+    "customers": "Klanten",
+    "deleteBody": "Verwijdert {name}. Een lijst met klanten kan niet worden verwijderd — verplaats ze eerst.",
+    "deleteFailed": "Kon de prijslijst niet verwijderen",
+    "deleteList": "{name} verwijderen",
+    "deleteTitle": "Prijslijst verwijderen?",
+    "deleted": "Prijslijst verwijderd",
+    "description": "Voorwaarden voor wagenpark- en zakelijke klanten.",
+    "editList": "{name} bewerken",
+    "editTitle": "Prijslijst bewerken",
+    "empty": "Nog geen prijslijsten. Alle klanten betalen de normale prijzen van de werkplaats.",
+    "formHint": "Een percentage op onderdelen, eventueel een ander uurtarief, en afgesproken prijzen voor losse onderdelen.",
+    "laborRate": "Uurtarief",
+    "laborRateHint": "Leeg laten voor het tarief van de werkplaats.",
+    "laborRatePlaceholder": "Tarief werkplaats",
+    "loadFailed": "Kon de prijslijst niet laden",
+    "name": "Naam",
+    "namePlaceholder": "bijv. Wagenpark — Acme Logistiek",
+    "normalPrice": "Normaal",
+    "notes": "Notities",
+    "part": "Onderdeel",
+    "partsDiscount": "Korting onderdelen %",
+    "partsTruncated": "Alleen de eerste 500 onderdelen staan hier.",
+    "removePart": "Onderdeel verwijderen",
+    "saveFailed": "Kon de prijslijst niet opslaan",
+    "saving": "Opslaan…",
+    "title": "Prijslijsten",
+    "unknownPart": "Onbekend onderdeel",
+    "updated": "Prijslijst bijgewerkt"
   }
 }

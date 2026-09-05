@@ -44,7 +44,7 @@
 -- nothing at all (once the role changes) or silently nothing-at-all-changes
 -- (while it stays superuser). Neither is a good surprise.
 --
--- 41 tables get a policy; 3 carry organizationId and are excluded:
+-- 42 tables get a policy; 3 carry organizationId and are excluded:
 --   organization_members: circular -- membership is what establishes the current organisation, so a policy keyed on that setting would make it unreadable
 --   team_invitations: circular -- accepting an invitation is how someone joins an organisation, so the row is read before any membership or setting exists. The token is 32 bytes and single-use, and every other query on this table filters by organizationId, which check:tenancy enforces
 --   customer_sessions: circular -- the portal session row is what says which organisation the cookie belongs to, so it is read before the setting can be made. Its token is the credential; every other query on this table filters by organizationId
@@ -218,6 +218,16 @@ ALTER TABLE "notifications" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "notifications" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "notifications_tenant_isolation" ON "notifications";
 CREATE POLICY "notifications_tenant_isolation" ON "notifications"
+    USING ("organizationId" = current_setting(
+        'app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting(
+        'app.current_organization', true));
+
+-- price_lists
+ALTER TABLE "price_lists" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "price_lists" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "price_lists_tenant_isolation" ON "price_lists";
+CREATE POLICY "price_lists_tenant_isolation" ON "price_lists"
     USING ("organizationId" = current_setting(
         'app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting(

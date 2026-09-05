@@ -105,6 +105,16 @@ const CLASSIFICATION: Record<string, Kind> = {
   'PurchaseOrderLine.unitCost': 'CURRENCY',
   'PurchaseOrderLine.lineTotal': 'CURRENCY',
 
+  // --- Price lists (already Decimal; listed so the registry stays complete) ---
+  //
+  // An agreed price is currency: it is what the customer is charged. The
+  // labour rate is currency too -- a rate per hour is still an amount of
+  // money, unlike a tax rate, which is a proportion.
+  'PriceListItem.unitPrice': 'CURRENCY',
+  'PriceList.laborRate': 'CURRENCY',
+  // A percentage off, which is a proportion and not an amount.
+  'PriceList.partsDiscountPercent': 'RATE',
+
   // --- counts and durations that multiply into a price ---
   'ServiceRecord.laborHours': 'QUANTITY',
   'ServicePart.quantity': 'QUANTITY',

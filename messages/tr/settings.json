@@ -130,6 +130,10 @@
       "providers": {
         "title": "Sağlayıcılar",
         "description": "E-posta, SMS, WhatsApp ve Telegram"
+      },
+      "priceLists": {
+        "title": "Fiyat listeleri",
+        "description": "Filo ve ticari fiyatlar"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Müşterilerinizle Telegram mesajlarını doğrudan WRMS Pro üzerinden gönderip alın."
       }
     }
+  },
+  "priceLists": {
+    "add": "Yeni fiyat listesi",
+    "addPart": "Parça ekle…",
+    "addTitle": "Yeni fiyat listesi",
+    "agreedPrice": "Anlaşılan",
+    "agreedPrices": "Anlaşılan fiyatlar",
+    "agreedPricesHint": "Burada belirtilen fiyat anlaşmanın kendisidir; ayrıca indirim uygulanmaz.",
+    "created": "Fiyat listesi oluşturuldu",
+    "customerHint": "Bu müşterinin işlerindeki parça ve işçilik bu koşulları kullanır.",
+    "customerLabel": "Fiyat listesi",
+    "customerNone": "Normal fiyatlar",
+    "customers": "Müşteriler",
+    "deleteBody": "{name} silinir. Müşterisi olan bir liste silinemez — önce onları taşıyın.",
+    "deleteFailed": "Fiyat listesi silinemedi",
+    "deleteList": "{name} sil",
+    "deleteTitle": "Fiyat listesi silinsin mi?",
+    "deleted": "Fiyat listesi silindi",
+    "description": "Filo ve ticari hesaplar için koşullar.",
+    "editList": "{name} düzenle",
+    "editTitle": "Fiyat listesini düzenle",
+    "empty": "Henüz fiyat listesi yok. Tüm müşteriler atölyenin normal fiyatlarını öder.",
+    "formHint": "Parçalarda yüzde indirim, isteğe bağlı farklı işçilik ücreti ve tek tek parçalar için anlaşılmış fiyatlar.",
+    "laborRate": "İşçilik ücreti",
+    "laborRateHint": "Atölye ücretini kullanmak için boş bırakın.",
+    "laborRatePlaceholder": "Atölye ücreti",
+    "loadFailed": "Fiyat listesi yüklenemedi",
+    "name": "Ad",
+    "namePlaceholder": "ör. Filo — Acme Lojistik",
+    "normalPrice": "Normal",
+    "notes": "Notlar",
+    "part": "Parça",
+    "partsDiscount": "Parça indirimi %",
+    "partsTruncated": "Burada yalnızca ilk 500 parça listelenir.",
+    "removePart": "Parçayı kaldır",
+    "saveFailed": "Fiyat listesi kaydedilemedi",
+    "saving": "Kaydediliyor…",
+    "title": "Fiyat listeleri",
+    "unknownPart": "Bilinmeyen parça",
+    "updated": "Fiyat listesi güncellendi"
   }
 }

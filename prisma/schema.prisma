@@ -424,8 +424,14 @@ model Customer {
   tireSets       TireSet[]
   invoices       Invoice[]
 
+  /// Which price list this customer buys on. Null means the workshop's normal
+  /// prices, which is what every customer had before price lists existed.
+  priceListId String?
+  priceList   PriceList? @relation(fields: [priceListId], references: [id], onDelete: SetNull)
+
   @@unique([organizationId, customerNumber])
   @@index([organizationId])
+  @@index([priceListId])
   @@map("customers")
 }
 
@@ -606,6 +612,8 @@ model InventoryPart {
   gallery            StoredImage[]       @relation("InventoryPartImages")
   movements          StockMovement[]
   purchaseOrderLines PurchaseOrderLine[]
+
+  priceListItems PriceListItem[]
 
   @@unique([organizationId, barcode])
   @@index([organizationId])
@@ -892,6 +900,7 @@ model Organization {
   invoices               Invoice[]
   suppliers              Supplier[]
   purchaseOrders         PurchaseOrder[]
+  priceLists             PriceList[]
 
   @@map("organizations")
 }
@@ -2281,4 +2290,67 @@ model PurchaseOrderLine {
   @@index([purchaseOrderId])
   @@index([inventoryPartId])
   @@map("purchase_order_lines")
+}
+
+/// A named set of pricing terms a customer buys on.
+///
+/// Requirement 53 is "flexible customer pricing", and what a workshop actually
+/// needs is two things a fleet or trade account gets: a percentage off parts,
+/// and sometimes a different hourly rate. Fixed prices for individual parts are
+/// the third, and rarer, case -- a contract that names a price for one item
+/// regardless of what the workshop pays for it.
+///
+/// All three live here rather than as columns on Customer, because they are
+/// negotiated per agreement and shared: twenty fleet vehicles from one company
+/// are one set of terms, and changing it should be one edit.
+model PriceList {
+  id   String @id @default(cuid())
+  name String
+
+  /// Percent off the price the workshop would otherwise charge. 10 means 10%
+  /// off. Applied after the normal cost-plus-markup or sell-price resolution,
+  /// and never to a part with a fixed price on this list -- a negotiated price
+  /// is the whole agreement, not a starting point for a further discount.
+  partsDiscountPercent Decimal @default(0) @db.Decimal(19, 4)
+
+  /// Replaces the workshop's hourly labour rate when set. Null leaves labour
+  /// at the normal rate, which is the common case: most agreements discount
+  /// parts only.
+  laborRate Decimal? @db.Decimal(19, 4)
+
+  notes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  customers Customer[]
+  items     PriceListItem[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("price_lists")
+}
+
+/// A price this list names for one part, overriding everything else.
+model PriceListItem {
+  id String @id @default(cuid())
+
+  /// What this part costs on this list. Not a discount -- an agreed figure.
+  unitPrice Decimal @db.Decimal(19, 4)
+
+  priceListId String
+  priceList   PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade)
+
+  inventoryPartId String
+  inventoryPart   InventoryPart @relation(fields: [inventoryPartId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([priceListId, inventoryPartId])
+  @@index([inventoryPartId])
+  @@map("price_list_items")
 }

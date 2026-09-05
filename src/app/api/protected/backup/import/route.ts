@@ -381,6 +381,8 @@ export async function POST(request: NextRequest) {
         ReportSchedule: () => tx.reportSchedule.deleteMany({ where: { organizationId } }),
         AppSetting: () => tx.appSetting.deleteMany({ where: { organizationId } }),
         Invoice: () => tx.invoice.deleteMany({ where: { organizationId } }),
+        // Items cascade with their list, so only the list is cleared here.
+        PriceList: () => tx.priceList.deleteMany({ where: { organizationId } }),
       }
 
       for (const model of clearPlanFor(Object.keys(data))) {
@@ -408,6 +410,30 @@ export async function POST(request: NextRequest) {
         })
       }
 
+      // 2b. Insert price lists, before the customers that point at them.
+      //
+      // A backup taken before price lists existed carries no `priceLists` key
+      // and no `priceListId` on its customers, so an old file restores exactly
+      // as it always did.
+      if (data.priceLists?.length) {
+        const lists = data.priceLists as Record<string, unknown>[]
+        await restoreRows(
+          'price lists',
+          (rows) => tx.priceList.createMany({ data: rows as never }),
+          // The items travel inside their list and are inserted separately, so
+          // they are stripped here rather than handed to createMany, which
+          // cannot write a nested array.
+          lists.map(({ items: _items, ...list }) => list),
+          { organizationId: ctx.organizationId }
+        )
+        const items = lists.flatMap(
+          (list) => (list.items as Record<string, unknown>[] | undefined) ?? []
+        )
+        await restoreRows('price list items', (rows) =>
+          tx.priceListItem.createMany({ data: rows as never })
+        , items)
+      }
+
       // 3. Insert customers
       if (data.customers?.length) {
         await tx.customer.createMany({
@@ -421,6 +447,10 @@ export async function POST(request: NextRequest) {
             notes: (c.notes as string) || null,
             createdAt: toSafeDate(c.createdAt as string),
             updatedAt: toSafeDate(c.updatedAt as string),
+            // Only when the list came back with it. A customer pointing at a
+            // list this file did not carry would fail the foreign key and roll
+            // the whole restore back.
+            priceListId: data.priceLists?.length ? ((c.priceListId as string) ?? null) : null,
             userId: ctx.userId,
             organizationId: ctx.organizationId,
           })),

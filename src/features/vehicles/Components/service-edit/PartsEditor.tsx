@@ -39,6 +39,7 @@ import {
   priceFromCostAndMarkup,
   resolvePartPrice,
 } from '@/features/inventory/Lib/partPricing'
+import { useCustomerPriceFor } from '@/components/customer-pricing-context'
 
 interface PartsEditorProps {
   partItems: ServicePartInput[]
@@ -247,6 +248,7 @@ export function PartsEditor({
 }: PartsEditorProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.parts')
+  const priceFor = useCustomerPriceFor()
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const keyCounterRef = useRef(0)
@@ -265,6 +267,7 @@ export function PartsEditor({
           const { unitPrice, markupPercent } = resolvePartPrice(picked, {
             defaultMarkupPercent,
             markupAppliesToInventory,
+            priceList: priceFor(picked.id),
           })
           return {
             ...row,

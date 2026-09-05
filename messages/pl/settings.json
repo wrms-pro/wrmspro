@@ -130,6 +130,10 @@
       "providers": {
         "title": "Dostawcy",
         "description": "E-mail, SMS, WhatsApp i Telegram"
+      },
+      "priceLists": {
+        "title": "Cenniki",
+        "description": "Ceny flotowe i firmowe"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Wysyłaj i odbieraj wiadomości Telegram z klientami bezpośrednio w WRMS Pro."
       }
     }
+  },
+  "priceLists": {
+    "add": "Nowy cennik",
+    "addPart": "Dodaj część…",
+    "addTitle": "Nowy cennik",
+    "agreedPrice": "Uzgodniona",
+    "agreedPrices": "Ceny uzgodnione",
+    "agreedPricesHint": "Cena podana tutaj jest uzgodnieniem i nie otrzymuje dalszego rabatu.",
+    "created": "Utworzono cennik",
+    "customerHint": "Części i robocizna na zleceniach tego klienta korzystają z tych warunków.",
+    "customerLabel": "Cennik",
+    "customerNone": "Zwykłe ceny",
+    "customers": "Klienci",
+    "deleteBody": "Usuwa {name}. Cennika z przypisanymi klientami nie można usunąć — najpierw ich przenieś.",
+    "deleteFailed": "Nie udało się usunąć cennika",
+    "deleteList": "Usuń {name}",
+    "deleteTitle": "Usunąć cennik?",
+    "deleted": "Usunięto cennik",
+    "description": "Warunki dla klientów flotowych i firmowych.",
+    "editList": "Edytuj {name}",
+    "editTitle": "Edytuj cennik",
+    "empty": "Brak cenników. Wszyscy klienci płacą zwykłe ceny warsztatu.",
+    "formHint": "Procent rabatu na części, opcjonalnie inna stawka za robociznę i uzgodnione ceny wybranych części.",
+    "laborRate": "Stawka robocizny",
+    "laborRateHint": "Pozostaw puste, aby użyć stawki warsztatu.",
+    "laborRatePlaceholder": "Stawka warsztatu",
+    "loadFailed": "Nie udało się wczytać cennika",
+    "name": "Nazwa",
+    "namePlaceholder": "np. Flota — Acme Logistyka",
+    "normalPrice": "Zwykła",
+    "notes": "Notatki",
+    "part": "Część",
+    "partsDiscount": "Rabat na części %",
+    "partsTruncated": "Wyświetlono tylko pierwsze 500 części.",
+    "removePart": "Usuń część",
+    "saveFailed": "Nie udało się zapisać cennika",
+    "saving": "Zapisywanie…",
+    "title": "Cenniki",
+    "unknownPart": "Nieznana część",
+    "updated": "Zaktualizowano cennik"
   }
 }

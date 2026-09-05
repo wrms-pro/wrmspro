@@ -130,6 +130,10 @@
       "providers": {
         "title": "Proveedores",
         "description": "Correo, SMS, WhatsApp y Telegram"
+      },
+      "priceLists": {
+        "title": "Listas de precios",
+        "description": "Precios de flota y profesionales"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Envía y recibe mensajes de Telegram con tus clientes desde WRMS Pro."
       }
     }
+  },
+  "priceLists": {
+    "add": "Nueva lista de precios",
+    "addPart": "Añadir una pieza…",
+    "addTitle": "Nueva lista de precios",
+    "agreedPrice": "Acordado",
+    "agreedPrices": "Precios acordados",
+    "agreedPricesHint": "Un precio indicado aquí es el acuerdo y no recibe descuentos adicionales.",
+    "created": "Lista de precios creada",
+    "customerHint": "Las piezas y la mano de obra de este cliente usan estas condiciones.",
+    "customerLabel": "Lista de precios",
+    "customerNone": "Precios normales",
+    "customers": "Clientes",
+    "deleteBody": "Elimina {name}. Una lista con clientes asignados no se puede eliminar: muévelos primero.",
+    "deleteFailed": "No se pudo eliminar la lista de precios",
+    "deleteList": "Eliminar {name}",
+    "deleteTitle": "¿Eliminar lista de precios?",
+    "deleted": "Lista de precios eliminada",
+    "description": "Condiciones para cuentas de flota o profesionales.",
+    "editList": "Editar {name}",
+    "editTitle": "Editar lista de precios",
+    "empty": "Aún no hay listas de precios. Todos los clientes pagan los precios normales del taller.",
+    "formHint": "Un porcentaje sobre las piezas, opcionalmente otra tarifa de mano de obra y precios acordados para piezas concretas.",
+    "laborRate": "Tarifa de mano de obra",
+    "laborRateHint": "Déjalo vacío para usar la tarifa del taller.",
+    "laborRatePlaceholder": "Tarifa del taller",
+    "loadFailed": "No se pudo cargar la lista de precios",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej. Flota — Acme Logística",
+    "normalPrice": "Normal",
+    "notes": "Notas",
+    "part": "Pieza",
+    "partsDiscount": "Descuento en piezas %",
+    "partsTruncated": "Solo se listan las primeras 500 piezas.",
+    "removePart": "Quitar pieza",
+    "saveFailed": "No se pudo guardar la lista de precios",
+    "saving": "Guardando…",
+    "title": "Listas de precios",
+    "unknownPart": "Pieza desconocida",
+    "updated": "Lista de precios actualizada"
   }
 }

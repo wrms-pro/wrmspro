@@ -20,7 +20,7 @@
 -- Scale 4, not 2: unit prices are genuinely sub-cent (oil priced per
 -- millilitre) and four supported currencies are 3 dp (BHD, JOD, KWD, OMR).
 --
--- 65 columns across 20 tables.
+-- 68 columns across 22 tables.
 
 BEGIN;
 
@@ -59,6 +59,15 @@ ALTER TABLE "labor_preset_parts"
 -- payments
 ALTER TABLE "payments"
     ALTER COLUMN "amount" TYPE DECIMAL(19,4) USING "amount"::numeric(19,4);
+
+-- price_list_items
+ALTER TABLE "price_list_items"
+    ALTER COLUMN "unitPrice" TYPE DECIMAL(19,4) USING "unitPrice"::numeric(19,4);
+
+-- price_lists
+ALTER TABLE "price_lists"
+    ALTER COLUMN "partsDiscountPercent" TYPE DECIMAL(19,4) USING "partsDiscountPercent"::numeric(19,4),
+    ALTER COLUMN "laborRate" TYPE DECIMAL(19,4) USING "laborRate"::numeric(19,4);
 
 -- purchase_order_lines
 ALTER TABLE "purchase_order_lines"

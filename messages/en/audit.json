@@ -154,7 +154,11 @@
     "supplier_archive": "Archived Supplier",
     "supplier_delete": "Deleted Supplier",
     "purchaseOrder_update": "Updated Purchase Order",
-    "invoice_void": "Voided Invoice"
+    "invoice_void": "Voided Invoice",
+    "priceList_create": "Created Price List",
+    "priceList_update": "Updated Price List",
+    "priceList_delete": "Deleted Price List",
+    "customer_priceList": "Changed Customer Price List"
   },
   "summary": {
     "customField_create": "Created custom field \"{name}\"",
@@ -287,6 +291,10 @@
     "supplier_archive": "Archived supplier {name}",
     "supplier_delete": "Deleted supplier {name}",
     "po_update": "Updated purchase order {id}",
-    "invoice_void": "Voided invoice {number}"
+    "invoice_void": "Voided invoice {number}",
+    "priceList_create": "Created price list \"{name}\"",
+    "priceList_update": "Updated price list \"{name}\"",
+    "priceList_delete": "Deleted price list \"{name}\"",
+    "customer_priceList": "Changed the price list for {name}"
   }
 }

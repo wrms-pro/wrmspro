@@ -92,6 +92,25 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
     nestedUnder: 'PurchaseOrder',
     restore: 'replace',
   },
+  {
+    model: 'PriceList',
+    key: 'priceLists',
+    // Under `customers`, not `inventory`: a price list is an agreement with a
+    // customer that happens to mention parts, and a customer restored without
+    // the terms they buy on is restored onto the wrong prices.
+    option: 'customers',
+    restore: 'replace',
+    // Before customers, which point at price lists with SET NULL. Clearing
+    // lists first would silently move every restored customer onto normal
+    // prices -- the failure would be a quiet undercharge, not an error.
+    clearOrder: 82,
+  },
+  {
+    model: 'PriceListItem',
+    option: 'customers',
+    nestedUnder: 'PriceList',
+    restore: 'replace',
+  },
   { model: 'Vehicle', key: 'vehicles', option: 'vehicles', restore: 'replace', clearOrder: 50 },
   { model: 'ServiceRequest', option: 'vehicles', nestedUnder: 'Vehicle', restore: 'replace' },
   {

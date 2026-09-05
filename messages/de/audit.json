@@ -154,7 +154,11 @@
     "supplier_archive": "Lieferant archiviert",
     "supplier_delete": "Lieferant gelöscht",
     "purchaseOrder_update": "Bestellung aktualisiert",
-    "invoice_void": "Rechnung storniert"
+    "invoice_void": "Rechnung storniert",
+    "priceList_create": "Preisliste erstellt",
+    "priceList_update": "Preisliste aktualisiert",
+    "priceList_delete": "Preisliste gelöscht",
+    "customer_priceList": "Kundenpreisliste geändert"
   },
   "summary": {
     "customField_create": "Benutzerdefiniertes Feld „{name}“ erstellt",
@@ -287,6 +291,10 @@
     "supplier_archive": "Lieferant {name} archiviert",
     "supplier_delete": "Lieferant {name} gelöscht",
     "po_update": "Bestellung {id} aktualisiert",
-    "invoice_void": "Rechnung {number} storniert"
+    "invoice_void": "Rechnung {number} storniert",
+    "priceList_create": "Preisliste „{name}“ erstellt",
+    "priceList_update": "Preisliste „{name}“ aktualisiert",
+    "priceList_delete": "Preisliste „{name}“ gelöscht",
+    "customer_priceList": "Preisliste für {name} geändert"
   }
 }

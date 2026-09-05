@@ -19,6 +19,7 @@ import {
   parseQuantity,
   resolvePartPrice,
 } from '@/features/inventory/Lib/partPricing'
+import { useCustomerPriceFor } from '@/components/customer-pricing-context'
 
 const QuotePartRow = memo(function QuotePartRow({
   part,
@@ -190,6 +191,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
   t,
 }: QuotePartsEditorProps) {
   const formatCurrency = useFormatCurrency()
+  const priceFor = useCustomerPriceFor()
   const [pickerOpen, setPickerOpen] = useState(false)
   const canPickFromStock = inventoryParts.length > 0 && !!onAddBulk
 
@@ -203,7 +205,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
       // total === quantity * unitPrice. Defaulting an empty or zero quantity
       // to 1 would bill a total the row's own fields do not add up to.
       const quantity = parseQuantity(current?.quantity)
-      const { unitPrice } = resolvePartPrice(picked)
+      const { unitPrice } = resolvePartPrice(picked, { priceList: priceFor(picked.id) })
       const unitCost = Number(picked.unitCost) || 0
       onUpdate(index, 'name', picked.name)
       onUpdate(index, 'partNumber', picked.partNumber ?? '')

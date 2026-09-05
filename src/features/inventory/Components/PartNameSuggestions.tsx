@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { Package } from 'lucide-react'
 import { resolvePartPrice } from '@/features/inventory/Lib/partPricing'
+import { useCustomerPriceFor } from '@/components/customer-pricing-context'
 
 /** The subset of an inventory part this picker needs. */
 export interface PartSuggestion {
@@ -79,6 +80,7 @@ export function PartNameSuggestions({
   markupAppliesToInventory?: boolean
 }) {
   const t = useTranslations('inventory')
+  const priceFor = useCustomerPriceFor()
   const formatCurrency = useFormatCurrency()
   // Starts closed when the field arrives with something already in it.
   //
@@ -131,8 +133,15 @@ export function PartNameSuggestions({
 
   if (dismissed || alreadyExact || suggestions.length === 0) return null
 
+  // The suggestion shows the price the line will actually take, agreement and
+  // all: showing the normal price here and a different one on the line is how
+  // a workshop learns not to trust the suggestion.
   const priceOf = (part: PartSuggestion) =>
-    resolvePartPrice(part, { defaultMarkupPercent, markupAppliesToInventory }).unitPrice
+    resolvePartPrice(part, {
+      defaultMarkupPercent,
+      markupAppliesToInventory,
+      priceList: priceFor(part.id),
+    }).unitPrice
 
   const choose = (part: PartSuggestion) => {
     onSelect(part)

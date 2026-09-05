@@ -130,6 +130,10 @@
       "providers": {
         "title": "Provider",
         "description": "Email, SMS, WhatsApp e Telegram"
+      },
+      "priceLists": {
+        "title": "Listini",
+        "description": "Prezzi flotta e professionali"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Invia e ricevi messaggi Telegram con i tuoi clienti da WRMS Pro."
       }
     }
+  },
+  "priceLists": {
+    "add": "Nuovo listino",
+    "addPart": "Aggiungi un ricambio…",
+    "addTitle": "Nuovo listino",
+    "agreedPrice": "Concordato",
+    "agreedPrices": "Prezzi concordati",
+    "agreedPricesHint": "Un prezzo indicato qui è l’accordo e non riceve ulteriori sconti.",
+    "created": "Listino creato",
+    "customerHint": "Ricambi e manodopera dei lavori di questo cliente usano queste condizioni.",
+    "customerLabel": "Listino",
+    "customerNone": "Prezzi normali",
+    "customers": "Clienti",
+    "deleteBody": "Elimina {name}. Un listino con clienti assegnati non può essere eliminato: spostali prima.",
+    "deleteFailed": "Impossibile eliminare il listino",
+    "deleteList": "Elimina {name}",
+    "deleteTitle": "Eliminare il listino?",
+    "deleted": "Listino eliminato",
+    "description": "Condizioni per flotte e clienti professionali.",
+    "editList": "Modifica {name}",
+    "editTitle": "Modifica listino",
+    "empty": "Nessun listino. Tutti i clienti pagano i prezzi normali dell’officina.",
+    "formHint": "Una percentuale sui ricambi, eventualmente una tariffa oraria diversa e prezzi concordati per singoli ricambi.",
+    "laborRate": "Tariffa oraria",
+    "laborRateHint": "Lascia vuoto per la tariffa dell’officina.",
+    "laborRatePlaceholder": "Tariffa officina",
+    "loadFailed": "Impossibile caricare il listino",
+    "name": "Nome",
+    "namePlaceholder": "es. Flotta — Acme Logistica",
+    "normalPrice": "Normale",
+    "notes": "Note",
+    "part": "Ricambio",
+    "partsDiscount": "Sconto ricambi %",
+    "partsTruncated": "Sono elencati solo i primi 500 ricambi.",
+    "removePart": "Rimuovi ricambio",
+    "saveFailed": "Impossibile salvare il listino",
+    "saving": "Salvataggio…",
+    "title": "Listini",
+    "unknownPart": "Ricambio sconosciuto",
+    "updated": "Listino aggiornato"
   }
 }

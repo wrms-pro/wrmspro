@@ -154,7 +154,11 @@
     "supplier_archive": "Suarchyvuotas tiekėjas",
     "supplier_delete": "Ištrintas tiekėjas",
     "purchaseOrder_update": "Atnaujintas pirkimo užsakymas",
-    "invoice_void": "Sąskaita anuliuota"
+    "invoice_void": "Sąskaita anuliuota",
+    "priceList_create": "Kainoraštis sukurtas",
+    "priceList_update": "Kainoraštis atnaujintas",
+    "priceList_delete": "Kainoraštis ištrintas",
+    "customer_priceList": "Kliento kainoraštis pakeistas"
   },
   "summary": {
     "customField_create": "Sukurtas pasirinktinis laukas „{name}“",
@@ -287,6 +291,10 @@
     "supplier_archive": "Suarchyvuotas tiekėjas {name}",
     "supplier_delete": "Ištrintas tiekėjas {name}",
     "po_update": "Pirkimo užsakymas {id} atnaujintas",
-    "invoice_void": "Anuliuota sąskaita {number}"
+    "invoice_void": "Anuliuota sąskaita {number}",
+    "priceList_create": "Sukurtas kainoraštis „{name}“",
+    "priceList_update": "Atnaujintas kainoraštis „{name}“",
+    "priceList_delete": "Ištrintas kainoraštis „{name}“",
+    "customer_priceList": "Pakeistas {name} kainoraštis"
   }
 }

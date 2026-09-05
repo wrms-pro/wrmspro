@@ -154,7 +154,11 @@
     "supplier_archive": "Поставщик архивирован",
     "supplier_delete": "Поставщик удалён",
     "purchaseOrder_update": "Заказ на закупку обновлён",
-    "invoice_void": "Счёт аннулирован"
+    "invoice_void": "Счёт аннулирован",
+    "priceList_create": "Прайс-лист создан",
+    "priceList_update": "Прайс-лист обновлён",
+    "priceList_delete": "Прайс-лист удалён",
+    "customer_priceList": "Прайс-лист клиента изменён"
   },
   "summary": {
     "customField_create": "Создано настраиваемое поле «{name}»",
@@ -287,6 +291,10 @@
     "supplier_archive": "Архивирован поставщик {name}",
     "supplier_delete": "Удалён поставщик {name}",
     "po_update": "Обновлён заказ на закупку {id}",
-    "invoice_void": "Счёт {number} аннулирован"
+    "invoice_void": "Счёт {number} аннулирован",
+    "priceList_create": "Создан прайс-лист «{name}»",
+    "priceList_update": "Обновлён прайс-лист «{name}»",
+    "priceList_delete": "Удалён прайс-лист «{name}»",
+    "customer_priceList": "Изменён прайс-лист для {name}"
   }
 }

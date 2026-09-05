@@ -7,6 +7,8 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getFeatures } from '@/lib/features'
 import { PageHeader } from '@/components/page-header'
 import { QuotePageClient } from '@/features/quotes/Components/QuotePageClient'
+import { CustomerPricingProvider } from '@/components/customer-pricing-context'
+import { loadCustomerPricing } from '@/features/customers/Lib/customerPricing'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function QuoteDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -23,8 +25,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
     getInventoryPartsList(),
     getAuthContext(),
   ])
-  const inventoryParts =
-    inventoryResult.success && inventoryResult.data ? inventoryResult.data : []
+  const inventoryParts = inventoryResult.success && inventoryResult.data ? inventoryResult.data : []
 
   const orgId = authContext?.organizationId
   const features = orgId ? await getFeatures(orgId) : null
@@ -48,6 +49,12 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
   const laborPresets = presetsResult.success && presetsResult.data ? presetsResult.data : []
   const organizationId = authContext?.organizationId || ''
 
+  // The terms this customer buys on, resolved the same way the service page
+  // resolves them — a part has to cost the same whichever document it lands on.
+  const customerPricing = organizationId
+    ? await loadCustomerPricing(organizationId, result.data.customerId ?? null)
+    : null
+
   // Separate attachments by category
   const allAttachments = result.data.attachments || []
   const imageAttachments = allAttachments.filter(
@@ -59,22 +66,24 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
   return (
     <div className="flex h-svh flex-col overflow-hidden">
       <PageHeader />
-      <QuotePageClient
-        quote={serialiseDecimals(result.data)}
-        organizationId={organizationId}
-        imageAttachments={imageAttachments}
-        documentAttachments={documentAttachments}
-        maxImages={features?.maxImagesPerService}
-        maxDocuments={features?.maxDocumentsPerService}
-        currencyCode={currencyCode}
-        defaultTaxRate={defaultTaxRate}
-        taxEnabled={taxEnabled}
-        defaultLaborRate={defaultLaborRate}
-        laborPresets={serialiseDecimals(laborPresets)}
-        inventoryParts={serialiseDecimals(inventoryParts)}
-        smsEnabled={features?.sms ?? false}
-        emailEnabled={features?.smtp ?? false}
-      />
+      <CustomerPricingProvider pricing={customerPricing}>
+        <QuotePageClient
+          quote={serialiseDecimals(result.data)}
+          organizationId={organizationId}
+          imageAttachments={imageAttachments}
+          documentAttachments={documentAttachments}
+          maxImages={features?.maxImagesPerService}
+          maxDocuments={features?.maxDocumentsPerService}
+          currencyCode={currencyCode}
+          defaultTaxRate={defaultTaxRate}
+          taxEnabled={taxEnabled}
+          defaultLaborRate={defaultLaborRate}
+          laborPresets={serialiseDecimals(laborPresets)}
+          inventoryParts={serialiseDecimals(inventoryParts)}
+          smsEnabled={features?.sms ?? false}
+          emailEnabled={features?.smtp ?? false}
+        />
+      </CustomerPricingProvider>
     </div>
   )
 }

@@ -130,6 +130,10 @@
       "providers": {
         "title": "Anbieter",
         "description": "E-Mail, SMS, WhatsApp & Telegram"
+      },
+      "priceLists": {
+        "title": "Preislisten",
+        "description": "Flotten- und Gewerbepreise"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Telegram-Nachrichten mit Ihren Kunden direkt aus WRMS Pro senden und empfangen."
       }
     }
+  },
+  "priceLists": {
+    "add": "Neue Preisliste",
+    "addPart": "Teil hinzufügen…",
+    "addTitle": "Neue Preisliste",
+    "agreedPrice": "Vereinbart",
+    "agreedPrices": "Vereinbarte Preise",
+    "agreedPricesHint": "Ein hier genannter Preis ist die Vereinbarung und erhält keinen weiteren Rabatt.",
+    "created": "Preisliste erstellt",
+    "customerHint": "Teile und Arbeit auf den Aufträgen dieses Kunden verwenden diese Konditionen.",
+    "customerLabel": "Preisliste",
+    "customerNone": "Normale Preise",
+    "customers": "Kunden",
+    "deleteBody": "Löscht {name}. Eine Liste mit zugeordneten Kunden kann nicht gelöscht werden — verschieben Sie diese zuerst.",
+    "deleteFailed": "Preisliste konnte nicht gelöscht werden",
+    "deleteList": "{name} löschen",
+    "deleteTitle": "Preisliste löschen?",
+    "deleted": "Preisliste gelöscht",
+    "description": "Konditionen für Flotten- und Gewerbekunden.",
+    "editList": "{name} bearbeiten",
+    "editTitle": "Preisliste bearbeiten",
+    "empty": "Noch keine Preislisten. Alle Kunden zahlen die normalen Preise der Werkstatt.",
+    "formHint": "Ein Prozentsatz auf Teile, optional ein anderer Stundensatz und vereinbarte Preise für einzelne Teile.",
+    "laborRate": "Stundensatz",
+    "laborRateHint": "Leer lassen für den Werkstattsatz.",
+    "laborRatePlaceholder": "Werkstattsatz",
+    "loadFailed": "Preisliste konnte nicht geladen werden",
+    "name": "Name",
+    "namePlaceholder": "z. B. Flotte — Acme Logistik",
+    "normalPrice": "Normal",
+    "notes": "Notizen",
+    "part": "Teil",
+    "partsDiscount": "Teilerabatt %",
+    "partsTruncated": "Nur die ersten 500 Teile werden hier aufgeführt.",
+    "removePart": "Teil entfernen",
+    "saveFailed": "Preisliste konnte nicht gespeichert werden",
+    "saving": "Wird gespeichert…",
+    "title": "Preislisten",
+    "unknownPart": "Unbekanntes Teil",
+    "updated": "Preisliste aktualisiert"
   }
 }

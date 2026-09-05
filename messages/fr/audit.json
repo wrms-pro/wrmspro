@@ -154,7 +154,11 @@
     "supplier_archive": "Fournisseur archivé",
     "supplier_delete": "Fournisseur supprimé",
     "purchaseOrder_update": "Bon de commande mis à jour",
-    "invoice_void": "Facture annulée"
+    "invoice_void": "Facture annulée",
+    "priceList_create": "Grille tarifaire créée",
+    "priceList_update": "Grille tarifaire mise à jour",
+    "priceList_delete": "Grille tarifaire supprimée",
+    "customer_priceList": "Grille du client modifiée"
   },
   "summary": {
     "customField_create": "Champ personnalisé « {name} » créé",
@@ -287,6 +291,10 @@
     "supplier_archive": "Fournisseur {name} archivé",
     "supplier_delete": "Fournisseur {name} supprimé",
     "po_update": "Bon de commande {id} mis à jour",
-    "invoice_void": "Facture {number} annulée"
+    "invoice_void": "Facture {number} annulée",
+    "priceList_create": "Grille « {name} » créée",
+    "priceList_update": "Grille « {name} » mise à jour",
+    "priceList_delete": "Grille « {name} » supprimée",
+    "customer_priceList": "Grille tarifaire de {name} modifiée"
   }
 }

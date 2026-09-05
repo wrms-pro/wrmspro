@@ -130,6 +130,10 @@
       "providers": {
         "title": "Providers",
         "description": "Email, SMS, WhatsApp & Telegram"
+      },
+      "priceLists": {
+        "title": "Price lists",
+        "description": "Fleet and trade pricing"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Send and receive Telegram messages with your customers directly from WRMS Pro."
       }
     }
+  },
+  "priceLists": {
+    "add": "New price list",
+    "addPart": "Add a part…",
+    "addTitle": "New price list",
+    "agreedPrice": "Agreed",
+    "agreedPrices": "Agreed prices",
+    "agreedPricesHint": "A price named here is the agreement and takes no further discount.",
+    "created": "Price list created",
+    "customerHint": "Parts and labour on this customer’s jobs use these terms.",
+    "customerLabel": "Price list",
+    "customerNone": "Normal prices",
+    "customers": "Customers",
+    "deleteBody": "Deletes {name}. A list with customers on it cannot be deleted — move them first.",
+    "deleteFailed": "Could not delete the price list",
+    "deleteList": "Delete {name}",
+    "deleteTitle": "Delete price list?",
+    "deleted": "Price list deleted",
+    "description": "Terms a fleet or trade account buys on.",
+    "editList": "Edit {name}",
+    "editTitle": "Edit price list",
+    "empty": "No price lists yet. Every customer pays the workshop’s normal prices.",
+    "formHint": "A percentage off parts, optionally a different labour rate, and agreed prices for individual parts.",
+    "laborRate": "Labour rate",
+    "laborRateHint": "Leave empty to use the workshop rate.",
+    "laborRatePlaceholder": "Workshop rate",
+    "loadFailed": "Could not load the price list",
+    "name": "Name",
+    "namePlaceholder": "e.g. Fleet — Acme Logistics",
+    "normalPrice": "Normal",
+    "notes": "Notes",
+    "part": "Part",
+    "partsDiscount": "Parts discount %",
+    "partsTruncated": "Only the first 500 parts are listed here.",
+    "removePart": "Remove part",
+    "saveFailed": "Could not save the price list",
+    "saving": "Saving…",
+    "title": "Price lists",
+    "unknownPart": "Unknown part",
+    "updated": "Price list updated"
   }
 }

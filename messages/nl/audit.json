@@ -154,7 +154,11 @@
     "supplier_archive": "Leverancier gearchiveerd",
     "supplier_delete": "Leverancier verwijderd",
     "purchaseOrder_update": "Inkooporder bijgewerkt",
-    "invoice_void": "Factuur vervallen verklaard"
+    "invoice_void": "Factuur vervallen verklaard",
+    "priceList_create": "Prijslijst aangemaakt",
+    "priceList_update": "Prijslijst bijgewerkt",
+    "priceList_delete": "Prijslijst verwijderd",
+    "customer_priceList": "Prijslijst van klant gewijzigd"
   },
   "summary": {
     "customField_create": "Aangepast veld \"{name}\" aangemaakt",
@@ -287,6 +291,10 @@
     "supplier_archive": "Leverancier {name} gearchiveerd",
     "supplier_delete": "Leverancier {name} verwijderd",
     "po_update": "Inkooporder {id} bijgewerkt",
-    "invoice_void": "Factuur {number} vervallen verklaard"
+    "invoice_void": "Factuur {number} vervallen verklaard",
+    "priceList_create": "Prijslijst “{name}” aangemaakt",
+    "priceList_update": "Prijslijst “{name}” bijgewerkt",
+    "priceList_delete": "Prijslijst “{name}” verwijderd",
+    "customer_priceList": "Prijslijst van {name} gewijzigd"
   }
 }

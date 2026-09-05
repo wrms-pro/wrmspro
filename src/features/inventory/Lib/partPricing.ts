@@ -32,6 +32,33 @@ export interface PricingSettings {
   defaultMarkupPercent?: number
   /** When true, inventory parts are priced from cost + default markup. */
   markupAppliesToInventory?: boolean
+  /**
+   * The terms this customer buys on, if any. Absent means the workshop's
+   * normal prices, which is what every customer had before price lists
+   * existed and is still the case for most.
+   */
+  priceList?: CustomerPriceList
+}
+
+/**
+ * What a price list can say about a part.
+ *
+ * Deliberately not the Prisma row: this module is imported by client
+ * components, and the caller reduces the list to the one part in hand before
+ * calling. `fixedUnitPrice` is already looked up.
+ */
+export interface CustomerPriceList {
+  /** Percent off the price the workshop would otherwise charge. */
+  partsDiscountPercent?: DecimalLike | number
+  /**
+   * An agreed price for this specific part, if the list names one.
+   *
+   * When present it wins outright and the discount is *not* applied on top: a
+   * negotiated price is the whole agreement, not a starting point for a
+   * further reduction. Getting that backwards bills a contract customer less
+   * than the contract says, quietly, on every line.
+   */
+  fixedUnitPrice?: DecimalLike | number | null
 }
 
 export interface ResolvedPrice {
@@ -142,7 +169,10 @@ export function lineTotal(quantity: unknown, unitPrice: unknown): number {
 export function readPartsPricingSettings(
   settings: Record<string, string | undefined>,
   keys: { defaultMarkupPercent: string; markupAppliesToInventory: string },
-): Required<PricingSettings> {
+): Required<Omit<PricingSettings, 'priceList'>> {
+  // `priceList` is deliberately not in the return type: it comes from the
+  // customer, not from the workshop's settings, and the two are merged by the
+  // caller that knows which customer the job is for.
   return {
     defaultMarkupPercent: parseNumber(settings[keys.defaultMarkupPercent]),
     markupAppliesToInventory: settings[keys.markupAppliesToInventory] === 'true',
@@ -151,21 +181,55 @@ export function readPartsPricingSettings(
 
 export function resolvePartPrice(
   part: PricedPart,
-  { defaultMarkupPercent = 0, markupAppliesToInventory = false }: PricingSettings = {},
+  {
+    defaultMarkupPercent = 0,
+    markupAppliesToInventory = false,
+    priceList,
+  }: PricingSettings = {},
 ): ResolvedPrice {
   const cost = parseNumber(part.unitCost)
   const sell = parseNumber(part.sellPrice)
 
-  // The workshop prices parts from cost plus a house markup.
-  if (markupAppliesToInventory && defaultMarkupPercent > 0) {
-    return {
-      unitPrice: priceFromCostAndMarkup(cost, defaultMarkupPercent),
-      markupPercent: defaultMarkupPercent,
-    }
+  // A price the customer's list names for this part is the agreement, and it
+  // ends the question: no markup, no discount on top. Checked first for that
+  // reason — everything below is what the workshop *would* have charged.
+  //
+  // `!= null` rather than truthiness, because a contract price of zero is a
+  // real thing (a part supplied free under warranty) and must not fall through
+  // to being billed at cost.
+  if (priceList?.fixedUnitPrice != null) {
+    const agreed = parseNumber(priceList.fixedUnitPrice)
+    return { unitPrice: roundMoney(agreed), markupPercent: markupFromCostAndPrice(cost, agreed) }
   }
 
-  // Otherwise the part's own sell price wins. Falling back to cost matters:
-  // a part with no sell price set would otherwise be billed at zero, which is
-  // worse than billing at cost and far easier to miss.
-  return { unitPrice: sell > 0 ? sell : cost, markupPercent: 0 }
+  const base = (() => {
+    // The workshop prices parts from cost plus a house markup.
+    if (markupAppliesToInventory && defaultMarkupPercent > 0) {
+      return {
+        unitPrice: priceFromCostAndMarkup(cost, defaultMarkupPercent),
+        markupPercent: defaultMarkupPercent,
+      }
+    }
+
+    // Otherwise the part's own sell price wins. Falling back to cost matters:
+    // a part with no sell price set would otherwise be billed at zero, which is
+    // worse than billing at cost and far easier to miss.
+    return { unitPrice: sell > 0 ? sell : cost, markupPercent: 0 }
+  })()
+
+  const discount = parseNumber(priceList?.partsDiscountPercent)
+  if (discount <= 0) return base
+
+  // Exact, and rounded once. `price * (1 - 0.1)` in doubles gives 44.9999… for
+  // a 49.99 part at 10% off, which floors to a cent less than the customer is
+  // owed — every line, in the customer's favour, invisibly.
+  const unitPrice = Money.fromNumber(base.unitPrice)
+    .multiply(Money.fromString('100').subtract(Money.fromNumber(discount)).toString())
+    .divide('100')
+    .round(2)
+    .toNumber()
+
+  // The margin has to follow the price actually charged, or the reported
+  // markup describes a sale that did not happen.
+  return { unitPrice, markupPercent: markupFromCostAndPrice(cost, unitPrice) }
 }

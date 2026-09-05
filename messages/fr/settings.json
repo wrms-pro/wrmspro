@@ -130,6 +130,10 @@
       "providers": {
         "title": "Fournisseurs",
         "description": "E-mail, SMS, WhatsApp et Telegram"
+      },
+      "priceLists": {
+        "title": "Grilles tarifaires",
+        "description": "Tarifs flotte et professionnels"
       }
     },
     "pro": "PRO"
@@ -1521,5 +1525,45 @@
         "description": "Envoyez et recevez des messages Telegram avec vos clients depuis WRMS Pro."
       }
     }
+  },
+  "priceLists": {
+    "add": "Nouvelle grille",
+    "addPart": "Ajouter une pièce…",
+    "addTitle": "Nouvelle grille tarifaire",
+    "agreedPrice": "Convenu",
+    "agreedPrices": "Prix convenus",
+    "agreedPricesHint": "Un prix indiqué ici est l’accord et ne reçoit aucune remise supplémentaire.",
+    "created": "Grille créée",
+    "customerHint": "Les pièces et la main-d’œuvre de ce client suivent ces conditions.",
+    "customerLabel": "Grille tarifaire",
+    "customerNone": "Prix normaux",
+    "customers": "Clients",
+    "deleteBody": "Supprime {name}. Une grille avec des clients ne peut pas être supprimée — déplacez-les d’abord.",
+    "deleteFailed": "Impossible de supprimer la grille",
+    "deleteList": "Supprimer {name}",
+    "deleteTitle": "Supprimer la grille ?",
+    "deleted": "Grille supprimée",
+    "description": "Conditions applicables aux comptes flotte ou professionnels.",
+    "editList": "Modifier {name}",
+    "editTitle": "Modifier la grille",
+    "empty": "Aucune grille pour le moment. Tous les clients paient les prix normaux de l’atelier.",
+    "formHint": "Un pourcentage sur les pièces, éventuellement un autre taux horaire, et des prix convenus pour certaines pièces.",
+    "laborRate": "Taux horaire",
+    "laborRateHint": "Laissez vide pour le taux de l’atelier.",
+    "laborRatePlaceholder": "Taux de l’atelier",
+    "loadFailed": "Impossible de charger la grille",
+    "name": "Nom",
+    "namePlaceholder": "ex. Flotte — Acme Logistique",
+    "normalPrice": "Normal",
+    "notes": "Notes",
+    "part": "Pièce",
+    "partsDiscount": "Remise pièces %",
+    "partsTruncated": "Seules les 500 premières pièces sont listées ici.",
+    "removePart": "Retirer la pièce",
+    "saveFailed": "Impossible d’enregistrer la grille",
+    "saving": "Enregistrement…",
+    "title": "Grilles tarifaires",
+    "unknownPart": "Pièce inconnue",
+    "updated": "Grille mise à jour"
   }
 }

@@ -399,3 +399,96 @@ describe('settings to line total, end to end', () => {
     expect(catalog).toBe(resolved)
   })
 })
+
+/**
+ * Per-customer pricing (requirement 53).
+ *
+ * Two rules, and the second is the one that bills wrongly if it is misread: a
+ * price the list *names* for a part is the agreement and takes no further
+ * discount, while a percentage off applies to whatever the workshop would
+ * otherwise have charged.
+ *
+ * Expected values are the arithmetic a workshop would do on paper.
+ */
+describe('price lists', () => {
+  it('takes the list price for a part the list names', () => {
+    // Cost 20, sell 50, but the contract says 32.
+    const { unitPrice } = resolvePartPrice(
+      { unitCost: 20, sellPrice: 50 },
+      { priceList: { fixedUnitPrice: 32 } }
+    )
+    expect(unitPrice).toBe(32)
+  })
+
+  it('does not discount a price the list already names', () => {
+    // 32 agreed, 10% off parts. The answer is 32, not 28.80: the agreed price
+    // is the whole agreement, not a starting point. Getting this backwards
+    // undercharges a contract customer on every line, invisibly.
+    const { unitPrice } = resolvePartPrice(
+      { unitCost: 20, sellPrice: 50 },
+      { priceList: { fixedUnitPrice: 32, partsDiscountPercent: 10 } }
+    )
+    expect(unitPrice).toBe(32)
+  })
+
+  it('bills a contract price of zero as zero', () => {
+    // A part supplied free under warranty. Truthiness here would fall through
+    // to the sell price and charge for it.
+    const { unitPrice } = resolvePartPrice(
+      { unitCost: 20, sellPrice: 50 },
+      { priceList: { fixedUnitPrice: 0 } }
+    )
+    expect(unitPrice).toBe(0)
+  })
+
+  it('takes a percentage off the sell price', () => {
+    // 49.99 less 10% is 44.991, which rounds to 44.99.
+    const { unitPrice } = resolvePartPrice(
+      { unitCost: 30, sellPrice: 49.99 },
+      { priceList: { partsDiscountPercent: 10 } }
+    )
+    expect(unitPrice).toBe(44.99)
+  })
+
+  it('discounts what the workshop would have charged, not the cost', () => {
+    // Cost 30, sell 49.99, 10% off. The answer is 44.99 — a tenth off the
+    // sell price. Applying it to cost instead would give 27, which is under
+    // cost and would sell the part at a loss on every contract line.
+    //
+    // (Percentage discounts commute with percentage markups almost everywhere,
+    // so a test using both proves nothing about the order. This uses the
+    // sell-price path, where the two answers are far apart.)
+    const { unitPrice } = resolvePartPrice(
+      { unitCost: 30, sellPrice: 49.99 },
+      { priceList: { partsDiscountPercent: 10 } }
+    )
+    expect(unitPrice).toBe(44.99)
+    expect(unitPrice).toBeGreaterThan(30)
+  })
+
+  it('reports the margin actually achieved, not the list markup', () => {
+    // Cost 20, house markup 50% -> 30, less 10% -> 27. The margin on 27 over
+    // 20 is 35%, and reporting 50% would describe a sale that did not happen.
+    const { markupPercent } = resolvePartPrice(
+      { unitCost: 20, sellPrice: 0 },
+      { defaultMarkupPercent: 50, markupAppliesToInventory: true, priceList: { partsDiscountPercent: 10 } }
+    )
+    expect(markupPercent).toBe(35)
+  })
+
+  it('leaves the price alone when the list discounts nothing', () => {
+    const { unitPrice, markupPercent } = resolvePartPrice(
+      { unitCost: 20, sellPrice: 50 },
+      { priceList: { partsDiscountPercent: 0 } }
+    )
+    expect(unitPrice).toBe(50)
+    // Unchanged from the no-list case: the sell-price path reports no markup.
+    expect(markupPercent).toBe(0)
+  })
+
+  it('behaves exactly as before when the customer is on no list', () => {
+    const withList = resolvePartPrice({ unitCost: 20, sellPrice: 50 }, { priceList: undefined })
+    const without = resolvePartPrice({ unitCost: 20, sellPrice: 50 })
+    expect(withList).toEqual(without)
+  })
+})

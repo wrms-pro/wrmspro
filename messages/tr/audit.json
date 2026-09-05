@@ -154,7 +154,11 @@
     "supplier_archive": "Tedarikçi arşivlendi",
     "supplier_delete": "Tedarikçi silindi",
     "purchaseOrder_update": "Satınalma siparişi güncellendi",
-    "invoice_void": "Fatura iptal edildi"
+    "invoice_void": "Fatura iptal edildi",
+    "priceList_create": "Fiyat listesi oluşturuldu",
+    "priceList_update": "Fiyat listesi güncellendi",
+    "priceList_delete": "Fiyat listesi silindi",
+    "customer_priceList": "Müşteri fiyat listesi değiştirildi"
   },
   "summary": {
     "customField_create": "\"{name}\" özel alanı oluşturuldu",
@@ -287,6 +291,10 @@
     "supplier_archive": "{name} tedarikçisi arşivlendi",
     "supplier_delete": "{name} tedarikçisi silindi",
     "po_update": "{id} numaralı satınalma siparişi güncellendi",
-    "invoice_void": "{number} numaralı fatura iptal edildi"
+    "invoice_void": "{number} numaralı fatura iptal edildi",
+    "priceList_create": "“{name}” fiyat listesi oluşturuldu",
+    "priceList_update": "“{name}” fiyat listesi güncellendi",
+    "priceList_delete": "“{name}” fiyat listesi silindi",
+    "customer_priceList": "{name} için fiyat listesi değiştirildi"
   }
 }

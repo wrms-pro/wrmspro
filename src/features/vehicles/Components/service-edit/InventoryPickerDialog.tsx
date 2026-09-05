@@ -10,6 +10,7 @@ import { useFormatCurrency } from '@/components/currency-settings-context'
 import type { ServicePartInput } from '@/features/vehicles/Schema/serviceSchema'
 import type { InventoryPartOption } from './form-types'
 import { resolvePartPrice } from '@/features/inventory/Lib/partPricing'
+import { useCustomerPriceFor } from '@/components/customer-pricing-context'
 
 const PAGE_SIZE = 100
 
@@ -36,6 +37,7 @@ export function InventoryPickerDialog({
 }: InventoryPickerDialogProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.parts')
+  const priceFor = useCustomerPriceFor()
   const [search, setSearch] = useState('')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const listRef = useRef<HTMLDivElement>(null)
@@ -103,6 +105,9 @@ export function InventoryPickerDialog({
                 const { unitPrice: price, markupPercent } = resolvePartPrice(ip, {
                   defaultMarkupPercent,
                   markupAppliesToInventory,
+                  // The customer's agreement, when they are on one. Absent for
+                  // everyone else, which is the price this line always was.
+                  priceList: priceFor(ip.id),
                 })
                 onSelectPart({
                   partNumber: ip.partNumber || '',

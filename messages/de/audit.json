@@ -158,7 +158,8 @@
     "priceList_create": "Preisliste erstellt",
     "priceList_update": "Preisliste aktualisiert",
     "priceList_delete": "Preisliste gelöscht",
-    "customer_priceList": "Kundenpreisliste geändert"
+    "customer_priceList": "Kundenpreisliste geändert",
+    "message_retry": "Nachricht erneut gesendet"
   },
   "summary": {
     "customField_create": "Benutzerdefiniertes Feld „{name}“ erstellt",
@@ -295,6 +296,7 @@
     "priceList_create": "Preisliste „{name}“ erstellt",
     "priceList_update": "Preisliste „{name}“ aktualisiert",
     "priceList_delete": "Preisliste „{name}“ gelöscht",
-    "customer_priceList": "Preisliste für {name} geändert"
+    "customer_priceList": "Preisliste für {name} geändert",
+    "message_retry": "Fehlgeschlagene {channel}-Nachricht erneut gesendet"
   }
 }

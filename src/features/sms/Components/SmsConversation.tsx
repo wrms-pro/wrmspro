@@ -21,13 +21,18 @@ import { sendSmsToCustomer, getConversation, deleteSmsMessage } from '../Actions
 import { useNotificationStore } from '@/features/notifications/store/notificationStore'
 import { setActiveSmsCustomerId } from '../activeSmsView'
 import { toast } from 'sonner'
+import { useRouter } from 'next/navigation'
 import { MessageText } from '@/features/messaging/Components/MessageText'
+import { DeliveryStatus } from '@/features/messaging/Components/DeliveryStatus'
+import { retryFailedMessage } from '@/features/messaging/Actions/retryMessage'
 
 interface Message {
   id: string
   direction: string
   body: string
   status: string
+  /** The carrier's words for why it failed. Null unless status is 'failed'. */
+  errorMessage?: string | null
   createdAt: string | Date
   fromNumber: string
   toNumber: string
@@ -50,7 +55,9 @@ export function SmsConversation({
   initialNextCursor,
   className,
 }: SmsConversationProps) {
+  const router = useRouter()
   const t = useTranslations('messages.conversation')
+  const tDelivery = useTranslations('messages.delivery')
   const tc = useTranslations('common.buttons')
   const [messages, setMessages] = useState<Message[]>(initialMessages)
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor)
@@ -58,6 +65,29 @@ export function SmsConversation({
   const [mounted, setMounted] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<Message | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [retryingId, setRetryingId] = useState<string | null>(null)
+
+  /**
+   * Send a failed message again.
+   *
+   * The router refresh is what brings the new attempt into the thread: the
+   * retry writes a fresh row rather than reviving this one, so the bounce
+   * stays visible above it. See `retryFailedMessage` for why.
+   */
+  async function onRetry(messageId: string) {
+    setRetryingId(messageId)
+    try {
+      const result = await retryFailedMessage({ channel: 'sms', messageId })
+      if (!result.success) {
+        toast.error(result.error || tDelivery('retryFailed'))
+        return
+      }
+      toast.success(tDelivery('retried'))
+      router.refresh()
+    } finally {
+      setRetryingId(null)
+    }
+  }
 
   useEffect(() => {
     setMounted(true)
@@ -262,7 +292,15 @@ export function SmsConversation({
                   )}
                 >
                   <span>{time}</span>
-                  {isOutbound && <span className="capitalize">{msg.status}</span>}
+                  {isOutbound && (
+                    <DeliveryStatus
+                      status={msg.status}
+                      errorMessage={msg.errorMessage}
+                      inverted
+                      onRetry={msg.status === 'failed' ? () => onRetry(msg.id) : undefined}
+                      retrying={retryingId === msg.id}
+                    />
+                  )}
                 </div>
               </div>
               {!isOutbound && (

@@ -158,7 +158,8 @@
     "priceList_create": "Utworzono cennik",
     "priceList_update": "Zaktualizowano cennik",
     "priceList_delete": "Usunięto cennik",
-    "customer_priceList": "Zmieniono cennik klienta"
+    "customer_priceList": "Zmieniono cennik klienta",
+    "message_retry": "Wiadomość wysłana ponownie"
   },
   "summary": {
     "customField_create": "Utworzono pole niestandardowe „{name}”",
@@ -295,6 +296,7 @@
     "priceList_create": "Utworzono cennik „{name}”",
     "priceList_update": "Zaktualizowano cennik „{name}”",
     "priceList_delete": "Usunięto cennik „{name}”",
-    "customer_priceList": "Zmieniono cennik dla {name}"
+    "customer_priceList": "Zmieniono cennik dla {name}",
+    "message_retry": "Ponownie wysłano nieudaną wiadomość {channel}"
   }
 }

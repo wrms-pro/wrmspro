@@ -74,5 +74,18 @@
     "sent": "An {name} gesendet",
     "sendError": "Nachricht konnte nicht gesendet werden",
     "templates": "Vorlagen"
+  },
+  "delivery": {
+    "retry": "Erneut versuchen",
+    "retried": "Nachricht gesendet",
+    "retryFailed": "Erneutes Senden fehlgeschlagen",
+    "status": {
+      "delivered": "Zugestellt",
+      "failed": "Fehlgeschlagen",
+      "queued": "In Warteschlange",
+      "read": "Gelesen",
+      "received": "Empfangen",
+      "sent": "Gesendet"
+    }
   }
 }

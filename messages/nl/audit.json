@@ -158,7 +158,8 @@
     "priceList_create": "Prijslijst aangemaakt",
     "priceList_update": "Prijslijst bijgewerkt",
     "priceList_delete": "Prijslijst verwijderd",
-    "customer_priceList": "Prijslijst van klant gewijzigd"
+    "customer_priceList": "Prijslijst van klant gewijzigd",
+    "message_retry": "Bericht opnieuw verzonden"
   },
   "summary": {
     "customField_create": "Aangepast veld \"{name}\" aangemaakt",
@@ -295,6 +296,7 @@
     "priceList_create": "Prijslijst “{name}” aangemaakt",
     "priceList_update": "Prijslijst “{name}” bijgewerkt",
     "priceList_delete": "Prijslijst “{name}” verwijderd",
-    "customer_priceList": "Prijslijst van {name} gewijzigd"
+    "customer_priceList": "Prijslijst van {name} gewijzigd",
+    "message_retry": "Een mislukt {channel}-bericht opnieuw verzonden"
   }
 }

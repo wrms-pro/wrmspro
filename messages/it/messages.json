@@ -74,5 +74,18 @@
     "sent": "Inviato a {name}",
     "sendError": "Impossibile inviare il messaggio",
     "templates": "Modelli"
+  },
+  "delivery": {
+    "retry": "Riprova",
+    "retried": "Messaggio inviato",
+    "retryFailed": "Impossibile inviare di nuovo",
+    "status": {
+      "delivered": "Consegnato",
+      "failed": "Non riuscito",
+      "queued": "In coda",
+      "read": "Letto",
+      "received": "Ricevuto",
+      "sent": "Inviato"
+    }
   }
 }

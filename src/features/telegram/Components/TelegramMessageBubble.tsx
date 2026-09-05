@@ -4,17 +4,23 @@ import { cn } from '@/lib/utils'
 import { Trash2 } from 'lucide-react'
 import type { TelegramMessage } from './TelegramMessagesClient'
 import { MessageText } from '@/features/messaging/Components/MessageText'
+import { DeliveryStatus } from '@/features/messaging/Components/DeliveryStatus'
 
 export function TelegramMessageBubble({
   msg,
   mounted,
   deleteLabel,
   onDelete,
+  onRetry,
+  retryingId,
 }: {
   msg: TelegramMessage
   mounted: boolean
   deleteLabel: string
   onDelete: (msg: TelegramMessage) => void
+  /** Absent where the thread has no way to resend, e.g. a read-only view. */
+  onRetry?: (messageId: string) => void
+  retryingId?: string | null
 }) {
   const isOutbound = msg.direction === 'outbound'
   const time = mounted
@@ -50,7 +56,15 @@ export function TelegramMessageBubble({
           )}
         >
           <span>{time}</span>
-          {isOutbound && <span className="capitalize">{msg.status}</span>}
+          {isOutbound && (
+            <DeliveryStatus
+              status={msg.status}
+              errorMessage={msg.errorMessage}
+              inverted
+              onRetry={onRetry && msg.status === 'failed' ? () => onRetry(msg.id) : undefined}
+              retrying={retryingId === msg.id}
+            />
+          )}
         </div>
       </div>
       {!isOutbound && (

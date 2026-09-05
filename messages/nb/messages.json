@@ -74,5 +74,18 @@
     "sent": "Sendt til {name}",
     "sendError": "Kunne ikke sende meldingen",
     "templates": "Maler"
+  },
+  "delivery": {
+    "retry": "Prøv igjen",
+    "retried": "Melding sendt",
+    "retryFailed": "Kunne ikke sende på nytt",
+    "status": {
+      "delivered": "Levert",
+      "failed": "Mislyktes",
+      "queued": "I kø",
+      "read": "Lest",
+      "received": "Mottatt",
+      "sent": "Sendt"
+    }
   }
 }

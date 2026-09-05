@@ -74,5 +74,18 @@
     "sent": "Sent to {name}",
     "sendError": "Could not send the message",
     "templates": "Templates"
+  },
+  "delivery": {
+    "retry": "Try again",
+    "retried": "Message sent",
+    "retryFailed": "Could not send it again",
+    "status": {
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "queued": "Queued",
+      "read": "Read",
+      "received": "Received",
+      "sent": "Sent"
+    }
   }
 }

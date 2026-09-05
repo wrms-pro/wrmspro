@@ -74,5 +74,18 @@
     "sent": "Enviado a {name}",
     "sendError": "No se pudo enviar el mensaje",
     "templates": "Plantillas"
+  },
+  "delivery": {
+    "retry": "Reintentar",
+    "retried": "Mensaje enviado",
+    "retryFailed": "No se pudo reenviar",
+    "status": {
+      "delivered": "Entregado",
+      "failed": "Fallido",
+      "queued": "En cola",
+      "read": "Leído",
+      "received": "Recibido",
+      "sent": "Enviado"
+    }
   }
 }

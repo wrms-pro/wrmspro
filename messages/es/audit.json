@@ -158,7 +158,8 @@
     "priceList_create": "Lista de precios creada",
     "priceList_update": "Lista de precios actualizada",
     "priceList_delete": "Lista de precios eliminada",
-    "customer_priceList": "Lista de precios del cliente cambiada"
+    "customer_priceList": "Lista de precios del cliente cambiada",
+    "message_retry": "Mensaje reenviado"
   },
   "summary": {
     "customField_create": "Campo personalizado «{name}» creado",
@@ -295,6 +296,7 @@
     "priceList_create": "Lista de precios «{name}» creada",
     "priceList_update": "Lista de precios «{name}» actualizada",
     "priceList_delete": "Lista de precios «{name}» eliminada",
-    "customer_priceList": "Cambiada la lista de precios de {name}"
+    "customer_priceList": "Cambiada la lista de precios de {name}",
+    "message_retry": "Reenviado un mensaje de {channel} fallido"
   }
 }

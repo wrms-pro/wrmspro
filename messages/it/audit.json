@@ -158,7 +158,8 @@
     "priceList_create": "Listino creato",
     "priceList_update": "Listino aggiornato",
     "priceList_delete": "Listino eliminato",
-    "customer_priceList": "Listino cliente modificato"
+    "customer_priceList": "Listino cliente modificato",
+    "message_retry": "Messaggio reinviato"
   },
   "summary": {
     "customField_create": "Campo personalizzato «{name}» creato",
@@ -295,6 +296,7 @@
     "priceList_create": "Listino «{name}» creato",
     "priceList_update": "Listino «{name}» aggiornato",
     "priceList_delete": "Listino «{name}» eliminato",
-    "customer_priceList": "Modificato il listino di {name}"
+    "customer_priceList": "Modificato il listino di {name}",
+    "message_retry": "Rinviato un messaggio {channel} non riuscito"
   }
 }

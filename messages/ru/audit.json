@@ -158,7 +158,8 @@
     "priceList_create": "Прайс-лист создан",
     "priceList_update": "Прайс-лист обновлён",
     "priceList_delete": "Прайс-лист удалён",
-    "customer_priceList": "Прайс-лист клиента изменён"
+    "customer_priceList": "Прайс-лист клиента изменён",
+    "message_retry": "Сообщение отправлено повторно"
   },
   "summary": {
     "customField_create": "Создано настраиваемое поле «{name}»",
@@ -295,6 +296,7 @@
     "priceList_create": "Создан прайс-лист «{name}»",
     "priceList_update": "Обновлён прайс-лист «{name}»",
     "priceList_delete": "Удалён прайс-лист «{name}»",
-    "customer_priceList": "Изменён прайс-лист для {name}"
+    "customer_priceList": "Изменён прайс-лист для {name}",
+    "message_retry": "Повторно отправлено несостоявшееся сообщение {channel}"
   }
 }

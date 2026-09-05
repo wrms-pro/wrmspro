@@ -158,7 +158,8 @@
     "priceList_create": "Fiyat listesi oluşturuldu",
     "priceList_update": "Fiyat listesi güncellendi",
     "priceList_delete": "Fiyat listesi silindi",
-    "customer_priceList": "Müşteri fiyat listesi değiştirildi"
+    "customer_priceList": "Müşteri fiyat listesi değiştirildi",
+    "message_retry": "Mesaj yeniden gönderildi"
   },
   "summary": {
     "customField_create": "\"{name}\" özel alanı oluşturuldu",
@@ -295,6 +296,7 @@
     "priceList_create": "“{name}” fiyat listesi oluşturuldu",
     "priceList_update": "“{name}” fiyat listesi güncellendi",
     "priceList_delete": "“{name}” fiyat listesi silindi",
-    "customer_priceList": "{name} için fiyat listesi değiştirildi"
+    "customer_priceList": "{name} için fiyat listesi değiştirildi",
+    "message_retry": "Başarısız bir {channel} mesajı yeniden gönderildi"
   }
 }

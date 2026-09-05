@@ -158,7 +158,8 @@
     "priceList_create": "Prisliste opprettet",
     "priceList_update": "Prisliste oppdatert",
     "priceList_delete": "Prisliste slettet",
-    "customer_priceList": "Kundens prisliste endret"
+    "customer_priceList": "Kundens prisliste endret",
+    "message_retry": "Melding sendt på nytt"
   },
   "summary": {
     "customField_create": "Opprettet egendefinert felt «{name}»",
@@ -295,6 +296,7 @@
     "priceList_create": "Opprettet prisliste «{name}»",
     "priceList_update": "Oppdaterte prisliste «{name}»",
     "priceList_delete": "Slettet prisliste «{name}»",
-    "customer_priceList": "Endret prislisten for {name}"
+    "customer_priceList": "Endret prislisten for {name}",
+    "message_retry": "Sendte en mislykket {channel}-melding på nytt"
   }
 }

@@ -23,6 +23,8 @@ import {
 } from "../Actions/telegramActions";
 import { useNotificationStore } from "@/features/notifications/store/notificationStore";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { retryFailedMessage } from "@/features/messaging/Actions/retryMessage";
 import type { TelegramMessage } from "./TelegramMessagesClient";
 import { TelegramMessageBubble } from "./TelegramMessageBubble";
 
@@ -44,6 +46,29 @@ export function TelegramConversation({
   className,
 }: TelegramConversationProps) {
   const t = useTranslations("telegramMessages.conversation");
+  const tDelivery = useTranslations("messages.delivery");
+  const router = useRouter();
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+
+  /**
+   * Send a failed message again. The retry writes a fresh row rather than
+   * reviving this one, so the refresh is what brings it into the thread —
+   * with the bounce still above it.
+   */
+  async function onRetry(messageId: string) {
+    setRetryingId(messageId);
+    try {
+      const result = await retryFailedMessage({ channel: "telegram", messageId });
+      if (!result.success) {
+        toast.error(result.error || tDelivery("retryFailed"));
+        return;
+      }
+      toast.success(tDelivery("retried"));
+      router.refresh();
+    } finally {
+      setRetryingId(null);
+    }
+  }
   const tc = useTranslations("common.buttons");
   const [messages, setMessages] = useState<TelegramMessage[]>(initialMessages);
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor);
@@ -168,7 +193,15 @@ export function TelegramConversation({
           </div>
         )}
         {messages.map((msg) => (
-          <TelegramMessageBubble key={msg.id} msg={msg} mounted={mounted} deleteLabel={t("deleteMessage")} onDelete={setDeleteTarget} />
+          <TelegramMessageBubble
+            key={msg.id}
+            msg={msg}
+            mounted={mounted}
+            deleteLabel={t("deleteMessage")}
+            onDelete={setDeleteTarget}
+            onRetry={onRetry}
+            retryingId={retryingId}
+          />
         ))}
         <div ref={bottomRef} />
       </div>

@@ -74,5 +74,18 @@
     "sent": "{name} kişisine gönderildi",
     "sendError": "Mesaj gönderilemedi",
     "templates": "Şablonlar"
+  },
+  "delivery": {
+    "retry": "Yeniden dene",
+    "retried": "Mesaj gönderildi",
+    "retryFailed": "Yeniden gönderilemedi",
+    "status": {
+      "delivered": "İletildi",
+      "failed": "Başarısız",
+      "queued": "Kuyrukta",
+      "read": "Okundu",
+      "received": "Alındı",
+      "sent": "Gönderildi"
+    }
   }
 }

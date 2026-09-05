@@ -133,6 +133,7 @@ export async function getTelegramConversation(
             direction: true,
             body: true,
             status: true,
+            errorMessage: true,
             createdAt: true,
             chatId: true,
           },

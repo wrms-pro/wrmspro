@@ -158,7 +158,8 @@
     "priceList_create": "Grille tarifaire créée",
     "priceList_update": "Grille tarifaire mise à jour",
     "priceList_delete": "Grille tarifaire supprimée",
-    "customer_priceList": "Grille du client modifiée"
+    "customer_priceList": "Grille du client modifiée",
+    "message_retry": "Message renvoyé"
   },
   "summary": {
     "customField_create": "Champ personnalisé « {name} » créé",
@@ -295,6 +296,7 @@
     "priceList_create": "Grille « {name} » créée",
     "priceList_update": "Grille « {name} » mise à jour",
     "priceList_delete": "Grille « {name} » supprimée",
-    "customer_priceList": "Grille tarifaire de {name} modifiée"
+    "customer_priceList": "Grille tarifaire de {name} modifiée",
+    "message_retry": "Message {channel} en échec renvoyé"
   }
 }

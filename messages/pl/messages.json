@@ -74,5 +74,18 @@
     "sent": "Wysłano do {name}",
     "sendError": "Nie udało się wysłać wiadomości",
     "templates": "Szablony"
+  },
+  "delivery": {
+    "retry": "Spróbuj ponownie",
+    "retried": "Wiadomość wysłana",
+    "retryFailed": "Nie udało się wysłać ponownie",
+    "status": {
+      "delivered": "Dostarczone",
+      "failed": "Niepowodzenie",
+      "queued": "W kolejce",
+      "read": "Przeczytane",
+      "received": "Odebrane",
+      "sent": "Wysłane"
+    }
   }
 }

@@ -33,6 +33,8 @@ export interface TelegramMessage {
   direction: string
   body: string
   status: string
+  /** The provider's words for why it failed. Null unless status is 'failed'. */
+  errorMessage?: string | null
   createdAt: string | Date
   chatId: string
 }

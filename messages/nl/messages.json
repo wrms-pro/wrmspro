@@ -74,5 +74,18 @@
     "sent": "Verzonden naar {name}",
     "sendError": "Kan het bericht niet versturen",
     "templates": "Sjablonen"
+  },
+  "delivery": {
+    "retry": "Opnieuw proberen",
+    "retried": "Bericht verzonden",
+    "retryFailed": "Kon niet opnieuw verzenden",
+    "status": {
+      "delivered": "Afgeleverd",
+      "failed": "Mislukt",
+      "queued": "In wachtrij",
+      "read": "Gelezen",
+      "received": "Ontvangen",
+      "sent": "Verzonden"
+    }
   }
 }

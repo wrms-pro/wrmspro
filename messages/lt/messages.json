@@ -74,5 +74,18 @@
     "sent": "Išsiųsta {name}",
     "sendError": "Nepavyko išsiųsti žinutės",
     "templates": "Šablonai"
+  },
+  "delivery": {
+    "retry": "Bandyti dar kartą",
+    "retried": "Žinutė išsiųsta",
+    "retryFailed": "Nepavyko išsiųsti dar kartą",
+    "status": {
+      "delivered": "Pristatyta",
+      "failed": "Nepavyko",
+      "queued": "Eilėje",
+      "read": "Perskaityta",
+      "received": "Gauta",
+      "sent": "Išsiųsta"
+    }
   }
 }

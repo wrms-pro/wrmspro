@@ -15,7 +15,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 vi.mock('@/lib/db', () => ({
-  db: { inventoryPart: { findFirst: vi.fn() } },
+  // The conflict lookup runs inside a tenant transaction now.
+  db: { inventoryPart: { findFirst: vi.fn() }, $executeRaw: vi.fn(), $transaction: vi.fn() },
 }))
 
 import { db } from '@/lib/db'
@@ -95,7 +96,13 @@ describe('uniqueViolationFields', () => {
 })
 
 describe('withBarcodeConflictMessage', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => {
+    vi.clearAllMocks()
+    // After clearAllMocks, not before: clear wipes implementations.
+    vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+      fn(db)) as never)
+  })
 
   it('passes the result through when nothing conflicts', async () => {
     const result = await withBarcodeConflictMessage(ORG, 'ABC-1', async () => 'created')

@@ -15,7 +15,11 @@ const statusReport = {
   findFirst: vi.fn(),
   update: vi.fn().mockResolvedValue({}),
 }
-vi.mock('@/lib/db', () => ({ db: { statusReport } }))
+// The read and the "what actually sent" write each run in a tenant
+// transaction; the three sends sit between them, outside both.
+const $executeRaw = vi.fn()
+const $transaction = vi.fn()
+vi.mock('@/lib/db', () => ({ db: { statusReport, $executeRaw, $transaction } }))
 
 // withAuth is the thing that turns a throw into a returned error, so the test
 // needs the real behaviour rather than a pass-through.
@@ -82,6 +86,11 @@ const ALL = { sms: true, email: true, telegram: true }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // After clearAllMocks, not before: clear wipes implementations.
+  $executeRaw.mockResolvedValue(1)
+  $transaction.mockImplementation(async (fn: (c: unknown) => unknown) =>
+    fn({ statusReport, $executeRaw, $transaction })
+  )
   statusReport.update.mockResolvedValue({})
   sendNotificationEmail.mockResolvedValue({ success: true })
   sendSmsToCustomer.mockResolvedValue({ success: true })

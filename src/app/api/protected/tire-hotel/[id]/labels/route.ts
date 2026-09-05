@@ -6,6 +6,7 @@ import { cookies } from 'next/headers'
 import { createTranslator } from 'next-intl'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { generateQrDataUri } from '@/lib/qr'
 import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import {
@@ -41,22 +42,24 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       ? (requested as LabelFormat)
       : 'dymo_standard'
 
-    const set = await db.tireSet.findFirst({
-      where: { id, organizationId: ctx.organizationId },
-      select: {
-        id: true,
-        reference: true,
-        season: true,
-        size: true,
-        brand: true,
-        quantity: true,
-        withRims: true,
-        hasTpms: true,
-        studded: true,
-        customer: { select: { name: true } },
-        vehicle: { select: { make: true, model: true, licensePlate: true } },
-      },
-    })
+    const set = await withTenant(ctx.organizationId, (tx) =>
+      tx.tireSet.findFirst({
+        where: { id, organizationId: ctx.organizationId },
+        select: {
+          id: true,
+          reference: true,
+          season: true,
+          size: true,
+          brand: true,
+          quantity: true,
+          withRims: true,
+          hasTpms: true,
+          studded: true,
+          customer: { select: { name: true } },
+          vehicle: { select: { make: true, model: true, licensePlate: true } },
+        },
+      })
+    )
     if (!set) return NextResponse.json({ error: 'Tire set not found' }, { status: 404 })
 
     const copiesParam = Number(url.searchParams.get('copies'))

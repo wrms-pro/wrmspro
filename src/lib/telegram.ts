@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { withTenant } from "./tenant-db";
 import { ORG_TELEGRAM_KEYS } from "@/features/telegram/Schema/telegramSettingsSchema";
 
 const TELEGRAM_API_BASE = "https://api.telegram.org/bot";
@@ -9,9 +9,11 @@ async function getOrgSetting(
   organizationId: string,
   key: string,
 ): Promise<string | null> {
-  const setting = await db.appSetting.findUnique({
-    where: { organizationId_key: { organizationId, key } },
-  });
+  const setting = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findUnique({
+      where: { organizationId_key: { organizationId, key } },
+    })
+  );
   return setting?.value || null;
 }
 

@@ -3,7 +3,7 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getStorage, storageUrl } from '@/lib/storage'
 import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import { randomUUID } from 'crypto'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { apiError } from '@/lib/api-error'
 import { deleteStoredFile } from '@/lib/storage'
@@ -49,13 +49,15 @@ export async function POST(request: Request) {
     const url = storageUrl(key)
 
     // Delete the previous background image if one exists.
-    const previous = await db.appSetting.findFirst({
-      where: {
-        organizationId: ctx.organizationId,
-        key: SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
-      },
-      select: { value: true },
-    })
+    const previous = await withTenant(ctx.organizationId, (tx) =>
+      tx.appSetting.findFirst({
+        where: {
+          organizationId: ctx.organizationId,
+          key: SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
+        },
+        select: { value: true },
+      })
+    )
     if (previous?.value) {
       try {
         // Through the driver, so this keeps deleting when storage moves off

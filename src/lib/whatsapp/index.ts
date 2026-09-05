@@ -172,10 +172,12 @@ export async function getWhatsappWebhookContext(
   const adapter = getWhatsappAdapter(providerId)
   if (!adapter) return null
 
-  const rows = await db.appSetting.findMany({
-    where: { organizationId },
-    select: { key: true, value: true },
-  })
+  const rows = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: { organizationId },
+      select: { key: true, value: true },
+    })
+  )
   const settings = new Map(rows.map((row) => [row.key, row.value]))
 
   // Only for the provider in the URL, so a stored Twilio token can never

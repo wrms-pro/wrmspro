@@ -1,10 +1,18 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 
-export async function getPublicStatusReport(token: string) {
-  const report = await db.statusReport.findUnique({
-    where: { publicToken: token },
+/**
+ * Nothing in the tree calls this today: the share page under
+ * `app/(public)/share/status-report/[orgId]/[token]` reads the report itself.
+ * It is scoped anyway rather than left as an unscoped token lookup, so wiring
+ * it up later cannot reintroduce one. Worth deleting outright — left in place
+ * because that is a call for whoever owns this feature, not for a tenancy pass.
+ */
+export async function getPublicStatusReport(organizationId: string, token: string) {
+  const report = await withTenant(organizationId, (tx) =>
+    tx.statusReport.findFirst({
+    where: { publicToken: token, organizationId },
     include: {
       serviceRecord: {
         select: {
@@ -31,7 +39,7 @@ export async function getPublicStatusReport(token: string) {
         select: { name: true },
       },
     },
-  });
+  }));
 
   if (!report) throw new Error("Status report not found");
 
@@ -41,10 +49,12 @@ export async function getPublicStatusReport(token: string) {
 
   // Update viewedAt on first view
   if (!report.viewedAt) {
-    await db.statusReport.update({
-      where: { id: report.id },
-      data: { viewedAt: new Date() },
-    });
+    await withTenant(organizationId, (tx) =>
+      tx.statusReport.update({
+        where: { id: report.id },
+        data: { viewedAt: new Date() },
+      }),
+    );
   }
 
   return {

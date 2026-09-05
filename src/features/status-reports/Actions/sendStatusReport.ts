@@ -1,6 +1,6 @@
 'use server'
 
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getTranslations } from 'next-intl/server'
@@ -17,7 +17,12 @@ export async function sendStatusReport(input: unknown) {
       const data = sendStatusReportSchema.parse(input)
 
       // Get the status report with service record and customer info
-      const report = await db.statusReport.findFirst({
+      // The read is the transaction. What follows is a fan-out to email, SMS
+      // and Telegram, and the record of what actually carried is a second
+      // short write afterwards -- never one transaction held open across
+      // three providers.
+      const report = await withTenant(organizationId, (tx) =>
+        tx.statusReport.findFirst({
         where: { id: data.statusReportId, organizationId },
         include: {
           serviceRecord: {
@@ -47,7 +52,7 @@ export async function sendStatusReport(input: unknown) {
             },
           },
         },
-      })
+      }))
 
       if (!report) throw new Error('Status report not found')
 
@@ -139,14 +144,16 @@ export async function sendStatusReport(input: unknown) {
 
       // Only the channels that actually carried it. A partial send is still a
       // send, and the row should say which half worked.
-      await db.statusReport.update({
-        where: { id: report.id },
-        data: {
-          status: 'sent',
-          sentVia: sentChannels.join(','),
-          sentAt: new Date(),
-        },
-      })
+      await withTenant(organizationId, (tx) =>
+        tx.statusReport.update({
+          where: { id: report.id },
+          data: {
+            status: 'sent',
+            sentVia: sentChannels.join(','),
+            sentAt: new Date(),
+          },
+        })
+      )
 
       return {
         sent: true,

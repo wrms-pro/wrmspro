@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { WEBHOOK_EVENTS } from "../Schema/webhookSchema";
 import { deliverOnce } from "./deliver";
 import { logger } from "@/lib/logger";
@@ -32,10 +33,12 @@ export async function dispatchWebhookEvent(input: DispatchInput): Promise<void> 
 
   let webhooks: { id: string; events: string }[] = [];
   try {
-    webhooks = await db.webhook.findMany({
-      where: { organizationId: input.organizationId, isActive: true },
-      select: { id: true, events: true },
-    });
+    webhooks = await withTenant(input.organizationId, (tx) =>
+      tx.webhook.findMany({
+        where: { organizationId: input.organizationId, isActive: true },
+        select: { id: true, events: true },
+      })
+    );
   } catch (err) {
     log.error("Could not load webhook subscribers", { err });
     return;

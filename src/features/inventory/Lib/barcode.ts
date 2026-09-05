@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 
 /**
  * Canonical form for a stored barcode.
@@ -88,10 +88,12 @@ export async function withBarcodeConflictMessage<T>(
     if (!isBarcodeUniqueViolation(error)) throw error;
 
     const existing = barcode
-      ? await db.inventoryPart.findFirst({
-          where: { organizationId, barcode },
-          select: { name: true, partNumber: true },
-        })
+      ? await withTenant(organizationId, (tx) =>
+        tx.inventoryPart.findFirst({
+            where: { organizationId, barcode },
+            select: { name: true, partNumber: true },
+          })
+      )
       : null;
 
     const label = existing

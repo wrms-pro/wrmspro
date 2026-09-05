@@ -3,7 +3,7 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getStorage, storageUrl } from '@/lib/storage'
 import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import { randomUUID } from 'crypto'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { apiError } from '@/lib/api-error'
 import { deleteStoredFile } from '@/lib/storage'
 
@@ -50,10 +50,12 @@ export async function POST(request: Request) {
     const url = storageUrl(key)
 
     // Delete old logo file if one exists
-    const oldLogo = await db.appSetting.findFirst({
-      where: { organizationId: ctx.organizationId, key: 'workshop.logo' },
-      select: { value: true },
-    })
+    const oldLogo = await withTenant(ctx.organizationId, (tx) =>
+      tx.appSetting.findFirst({
+        where: { organizationId: ctx.organizationId, key: 'workshop.logo' },
+        select: { value: true },
+      })
+    )
     if (oldLogo?.value) {
       try {
         // Through the driver, so this keeps deleting when storage moves off

@@ -81,8 +81,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     }
 
     // Fetch all service records for this vehicle, ordered by date descending
-    const records = await db.serviceRecord.findMany({
-      where: { vehicleId: id },
+    // The organisation is on the filter as well as declared. It was scoped by
+    // the vehicle id alone, relying on the read above having established that
+    // the vehicle belongs to this workshop -- true, but inherited from an
+    // earlier query rather than stated by this one.
+    const records = await withTenant(ctx.organizationId, (tx) =>
+      tx.serviceRecord.findMany({
+      where: { vehicleId: id, organizationId: ctx.organizationId },
       orderBy: { serviceDate: 'desc' },
       select: {
         id: true,
@@ -102,7 +107,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
           select: { description: true, hours: true, rate: true, total: true },
         },
       },
-    })
+    }))
 
     // Build settings map
     const settingsMap: Record<string, string> = {}

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getWhatsappConfig } from '@/lib/whatsapp'
 import { apiError } from '@/lib/api-error'
 
@@ -22,10 +22,12 @@ export async function GET(
 
   const { messageId } = await params
 
-  const message = await db.whatsappMessage.findFirst({
-    where: { id: messageId, organizationId: ctx.organizationId },
-    select: { mediaUrl: true, mediaType: true, mediaFilename: true, provider: true },
-  })
+  const message = await withTenant(ctx.organizationId, (tx) =>
+    tx.whatsappMessage.findFirst({
+      where: { id: messageId, organizationId: ctx.organizationId },
+      select: { mediaUrl: true, mediaType: true, mediaFilename: true, provider: true },
+    })
+  )
   if (!message?.mediaUrl) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }

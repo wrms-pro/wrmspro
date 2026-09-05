@@ -8,6 +8,7 @@
  */
 
 import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { getOrgFromAddress, sendOrgMail } from "@/lib/email";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import {
@@ -58,18 +59,20 @@ export async function sendServiceRequestAlert(
   input: ServiceRequestAlertInput,
 ): Promise<number> {
   try {
-    const settingRows = await db.appSetting.findMany({
-      where: {
-        organizationId: input.organizationId,
-        key: {
-          in: [
-            SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL,
-            SETTING_KEYS.SERVICE_REQUEST_ALERTS_RECIPIENTS,
-          ],
+    const settingRows = await withTenant(input.organizationId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: input.organizationId,
+          key: {
+            in: [
+              SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL,
+              SETTING_KEYS.SERVICE_REQUEST_ALERTS_RECIPIENTS,
+            ],
+          },
         },
-      },
-      select: { key: true, value: true },
-    });
+        select: { key: true, value: true },
+      })
+    );
 
     const settings = new Map(settingRows.map((r) => [r.key, r.value]));
     if (settings.get(SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL) !== "true") {

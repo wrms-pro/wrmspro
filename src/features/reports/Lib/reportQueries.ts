@@ -20,7 +20,6 @@
  * Money is accumulated as `Money`, never with `+=`. A single rounding error is
  * a cent; a year of invoices is a discrepancy someone has to explain.
  */
-import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { Money } from '@/lib/money'
 import { type DecimalLike, factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'
@@ -705,28 +704,30 @@ export async function queryInventoryReport(organizationId: string) {
 }
 
 export async function queryPastDueInvoicesReport(organizationId: string, now = new Date()) {
-  const records = await db.serviceRecord.findMany({
-    where: { organizationId, invoiceDueDate: { lt: now }, status: { not: 'cancelled' } },
-    select: {
-      id: true,
-      invoiceNumber: true,
-      invoiceDueDate: true,
-      totalAmount: true,
-      cost: true,
-      manuallyPaid: true,
-      payments: { select: { amount: true } },
-      customer: { select: { name: true, company: true } },
-      vehicle: {
-        select: {
-          year: true,
-          make: true,
-          model: true,
-          customer: { select: { name: true, company: true } },
+  const records = await withTenant(organizationId, (tx) =>
+    tx.serviceRecord.findMany({
+      where: { organizationId, invoiceDueDate: { lt: now }, status: { not: 'cancelled' } },
+      select: {
+        id: true,
+        invoiceNumber: true,
+        invoiceDueDate: true,
+        totalAmount: true,
+        cost: true,
+        manuallyPaid: true,
+        payments: { select: { amount: true } },
+        customer: { select: { name: true, company: true } },
+        vehicle: {
+          select: {
+            year: true,
+            make: true,
+            model: true,
+            customer: { select: { name: true, company: true } },
+          },
         },
       },
-    },
-    orderBy: { invoiceDueDate: 'asc' },
-  })
+      orderBy: { invoiceDueDate: 'asc' },
+    })
+  )
 
   const invoices: {
     id: string

@@ -77,7 +77,7 @@ function tenantBlocks(source: string): string[] {
  * is to be able to say which one when the gate fires.
  */
 const LEAVES_THE_PROCESS =
-  /\b(fetch|sendOrgWhatsapp|sendOrgSms|sendSms|sendOrgEmail|sendOrgMail|sendEmail|sendTelegramMessage|sendMail|sendServiceRequestAlert|deliverWebhook|createCheckoutSession|processOneSchedule|dispatchScheduledMessage)\s*\(/g
+  /\b(fetch|sendOrgWhatsapp|sendOrgSms|sendSms|sendOrgEmail|sendOrgMail|sendEmail|sendTelegramMessage|sendMail|sendServiceRequestAlert|deliverWebhook|deliverOnce|createCheckoutSession|processOneSchedule|dispatchScheduledMessage)\s*\(/g
 
 /** Every name the list above bans, for the CI-parity check below. */
 const BANNED_NAMES = LEAVES_THE_PROCESS.source

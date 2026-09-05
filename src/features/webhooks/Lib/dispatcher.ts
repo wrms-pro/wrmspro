@@ -91,7 +91,7 @@ export async function dispatchWebhookEvent(input: DispatchInput): Promise<void> 
   for (const row of created) {
     if (!row) continue;
     setImmediate(() => {
-      deliverOnce(row.id).catch((err) => {
+      deliverOnce(row.id, input.organizationId).catch((err) => {
         log.error("Webhook delivery failed", { err });
       });
     });

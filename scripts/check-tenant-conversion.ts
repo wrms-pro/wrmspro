@@ -58,26 +58,7 @@ const REMAINING: { file: string; sites: number; reason: string }[] = [
   // A cron tick asks "which rows anywhere are due?" and one
   // `app.current_organization` cannot answer that. Options A and B are in the
   // ADR; the choice is a product and operations judgement, not a code one.
-  { file: 'lib/cron/check-subscriptions.ts', sites: 5, reason: 'ADR-014 class 3: platform sweep.' },
-  {
-    file: 'lib/cron/low-stock-alerts.ts',
-    sites: 5,
-    reason:
-      'ADR-014 class 3: platform sweep. Five, not four -- one is a raw SELECT over ' +
-      'inventory_parts that the accessor scan could not see until this check learned to ' +
-      'read table names out of SQL.',
-  },
   { file: 'lib/cron/cleanup-audit-logs.ts', sites: 1, reason: 'ADR-014 class 3: retention sweep.' },
-  {
-    file: 'features/status-reports/Actions/cleanupExpiredReports.ts',
-    sites: 2,
-    reason: 'ADR-014 class 3: retention sweep, expiry across every organisation.',
-  },
-  {
-    file: 'features/webhooks/Lib/deliver.ts',
-    sites: 4,
-    reason: 'ADR-014 class 3: the delivery worker leases due rows across every organisation.',
-  },
   {
     file: 'app/api/webhooks/subscription/route.ts',
     sites: 4,

@@ -85,28 +85,11 @@ const ALLOWLIST: Array<{ file: string; reason: string }> = [
 
   // --- Platform sweeps ----------------------------------------------------
   //
-  // ADR-014 class 3, and the open decision. Each reads across every
-  // organisation because that is the job.
-  {
-    file: 'lib/cron/check-licenses.ts',
-    reason: 'Revalidates the licence key of every organisation against wrms-pro.com. ADR-014 class 3.',
-  },
-  {
-    file: 'lib/cron/low-stock-alerts.ts',
-    reason: 'Finds the organisations that opted into low-stock digests. ADR-014 class 3.',
-  },
-  {
-    file: 'lib/cron/reminder-alerts.ts',
-    reason: 'Finds reminders due across all tenants, then notifies each. ADR-014 class 3.',
-  },
-  {
-    file: 'lib/cron/scheduled-messages.ts',
-    reason: 'Finds messages due across all tenants, then dispatches each. ADR-014 class 3.',
-  },
-  {
-    file: 'features/status-reports/Actions/cleanupExpiredReports.ts',
-    reason: 'Expiry sweep across all tenants; scoping it would leave other tenants uncleaned.',
-  },
+  // ADR-014 class 3 used to live here: eight jobs that read across every
+  // organisation because "which rows anywhere are due?" was the question they
+  // asked. They now ask it once per workshop, with the tenant declared, via
+  // `forEachOrganization` — so their exceptions are gone rather than reworded.
+  // Only the ones below are genuinely tenant-less.
 
   // --- A real cross-tenant read, kept visible ------------------------------
   {
@@ -125,18 +108,6 @@ const ALLOWLIST: Array<{ file: string; reason: string }> = [
   {
     file: 'lib/cron/cleanup-portal-sessions.ts',
     reason: 'Expiry sweep across all tenants; scoping it would leave other tenants uncleaned.',
-  },
-  {
-    file: 'lib/cron/check-subscriptions.ts',
-    reason: 'Reconciles Stripe state for every organisation.',
-  },
-  {
-    file: 'lib/cron/report-schedules.ts',
-    reason: 'Scans all tenants for due schedules, then scopes per schedule.',
-  },
-  {
-    file: 'features/webhooks/Lib/deliver.ts',
-    reason: 'Background delivery worker acting on an already-scoped webhook row.',
   },
   {
     file: 'lib/auth.ts',

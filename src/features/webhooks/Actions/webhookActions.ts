@@ -243,8 +243,13 @@ export async function rotateWebhookSecret(id: string) {
 
 export async function sendTestWebhook(id: string) {
   return withAuth(
-    async ({ organizationId, userId }) =>
-      withTenant(organizationId, async (tx) => {
+    async ({ organizationId, userId }) => {
+      // Queue the delivery in a transaction, then send outside it. The send is
+      // an HTTP POST to whatever URL the workshop configured, with a ten-second
+      // timeout; holding a Postgres transaction open across it hands a
+      // connection to a third party, and a throw would roll back the very row
+      // recording that it failed.
+      const deliveryId = await withTenant(organizationId, async (tx) => {
         demoGuard()
         const webhook = await tx.webhook.findFirst({
           where: { id, organizationId },
@@ -270,10 +275,13 @@ export async function sendTestWebhook(id: string) {
           select: { id: true },
         })
 
-        await deliverOnce(delivery.id)
-        revalidatePath('/settings/webhooks')
-        return { deliveryId: delivery.id }
-      }),
+        return delivery.id
+      })
+
+      await deliverOnce(deliveryId, organizationId)
+      revalidatePath('/settings/webhooks')
+      return { deliveryId }
+    },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
@@ -320,8 +328,9 @@ export async function getWebhookDeliveries(webhookId: string, limit: number = 25
 
 export async function retryWebhookDelivery(deliveryId: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async ({ organizationId }) => {
+      // Re-arm inside a transaction, deliver outside it — see sendTestWebhook.
+      await withTenant(organizationId, async (tx) => {
         demoGuard()
         const delivery = await tx.webhookDelivery.findFirst({
           where: { id: deliveryId, webhook: { organizationId } },
@@ -334,10 +343,12 @@ export async function retryWebhookDelivery(deliveryId: string) {
           where: { id: deliveryId },
           data: { status: 'pending', nextRetryAt: null },
         })
-        await deliverOnce(deliveryId)
-        revalidatePath('/settings/webhooks')
-        return { id: deliveryId }
-      }),
+      })
+
+      await deliverOnce(deliveryId, organizationId)
+      revalidatePath('/settings/webhooks')
+      return { id: deliveryId }
+    },
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },

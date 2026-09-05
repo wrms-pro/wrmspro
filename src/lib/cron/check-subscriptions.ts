@@ -1,6 +1,8 @@
 import { CronJob } from 'cron'
 import Stripe from 'stripe'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
+import { forEachOrganization } from './for-each-organization'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
@@ -63,21 +65,36 @@ async function syncSubscription(
     select: { userId: true },
   })
 
-  await db.$transaction([
-    db.subscription.update({
+  // Sequential inside one transaction rather than a batch array: `withTenant`
+  // opens the transaction and Prisma does not nest, and the array form never
+  // bought concurrency -- one connection runs one statement at a time.
+  //
+  // Both writes together on purpose. A subscription row saying "active" beside
+  // a `license.plan` still saying "free" is a customer who has paid and is
+  // locked out of what they paid for.
+  await withTenant(sub.organizationId, async (tx) => {
+    await tx.subscription.update({
       where: { id: sub.id },
-      data: { status: newStatus, currentPeriodStart: periodStart, currentPeriodEnd: periodEnd, cancelAtPeriodEnd },
-    }),
-    ...(orgMember
-      ? [
-          db.appSetting.upsert({
-            where: { organizationId_key: { organizationId: sub.organizationId, key: 'license.plan' } },
-            create: { organizationId: sub.organizationId, key: 'license.plan', value: licensePlan, userId: orgMember.userId },
-            update: { value: licensePlan },
-          }),
-        ]
-      : []),
-  ])
+      data: {
+        status: newStatus,
+        currentPeriodStart: periodStart,
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd,
+      },
+    })
+    if (orgMember) {
+      await tx.appSetting.upsert({
+        where: { organizationId_key: { organizationId: sub.organizationId, key: 'license.plan' } },
+        create: {
+          organizationId: sub.organizationId,
+          key: 'license.plan',
+          value: licensePlan,
+          userId: orgMember.userId,
+        },
+        update: { value: licensePlan },
+      })
+    }
+  })
 
   return true
 }
@@ -88,18 +105,16 @@ async function cancelOrphanedSubscription(subId: string, organizationId: string)
     select: { userId: true },
   })
 
-  await db.$transaction([
-    db.subscription.update({ where: { id: subId }, data: { status: 'canceled' } }),
-    ...(orgMember
-      ? [
-          db.appSetting.upsert({
-            where: { organizationId_key: { organizationId, key: 'license.plan' } },
-            create: { organizationId, key: 'license.plan', value: 'free', userId: orgMember.userId },
-            update: { value: 'free' },
-          }),
-        ]
-      : []),
-  ])
+  await withTenant(organizationId, async (tx) => {
+    await tx.subscription.update({ where: { id: subId }, data: { status: 'canceled' } })
+    if (orgMember) {
+      await tx.appSetting.upsert({
+        where: { organizationId_key: { organizationId, key: 'license.plan' } },
+        create: { organizationId, key: 'license.plan', value: 'free', userId: orgMember.userId },
+        update: { value: 'free' },
+      })
+    }
+  })
 }
 
 /** Cloud mode: validates subscriptions against Stripe daily at 01:00 UTC */
@@ -114,10 +129,25 @@ export function checkSubscriptions() {
         if (!config.secretKey) return
 
         const stripe = await getStripeClient()
-        const subscriptions = await db.subscription.findMany({
-          where: { status: { in: ['active', 'past_due', 'trialing'] }, stripeSubscriptionId: { not: null } },
-          include: { plan: true },
-        })
+        // One workshop at a time. ADR-014 class 3, resolved by iterating
+        // rather than by an exempt connection -- see `for-each-organization.ts`.
+        //
+        // A workshop has at most one subscription, so this is one small indexed
+        // read each rather than a scan, and Stripe is only called for the ones
+        // that have a subscription at all.
+        const sweep = await forEachOrganization('check-subscriptions', (organizationId) =>
+          withTenant(organizationId, (tx) =>
+            tx.subscription.findMany({
+              where: {
+                organizationId,
+                status: { in: ['active', 'past_due', 'trialing'] },
+                stripeSubscriptionId: { not: null },
+              },
+              include: { plan: true },
+            })
+          )
+        )
+        const subscriptions = sweep.results.flat()
 
         let synced = 0
         let errors = 0

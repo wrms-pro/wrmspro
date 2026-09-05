@@ -46,6 +46,12 @@ const NETWORK_PATTERNS: { label: string; pattern: RegExp }[] = [
   { label: 'sendServiceRequestAlert', pattern: /\bsendServiceRequestAlert\s*\(/g },
   { label: 'notify (bell+email)', pattern: /await\s+notify\s*\(/g },
   { label: 'deliverWebhook', pattern: /\bdeliverWebhook\s*\(/g },
+  // The webhook worker's own entry point. It POSTs to whatever URL a workshop
+  // configured, with a ten-second timeout, and both `sendTestWebhook` and
+  // `retryWebhookDelivery` used to call it from inside their transaction —
+  // invisible to this gate, because the list named `deliverWebhook` and the
+  // function is called `deliverOnce`.
+  { label: 'deliverOnce', pattern: /\bdeliverOnce\s*\(/g },
   { label: 'createCheckoutSession', pattern: /\bcreateCheckoutSession\s*\(/g },
   { label: 'processOneSchedule', pattern: /\bprocessOneSchedule\s*\(/g },
   { label: 'dispatchScheduledMessage', pattern: /\bdispatchScheduledMessage\s*\(/g },

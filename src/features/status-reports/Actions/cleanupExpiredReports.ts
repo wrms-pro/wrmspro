@@ -1,6 +1,7 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
+import { forEachOrganization } from "@/lib/cron/for-each-organization";
 import { deleteStoredFile } from "@/lib/storage";
 
 /**
@@ -10,17 +11,17 @@ import { deleteStoredFile } from "@/lib/storage";
 export async function cleanupExpiredReports() {
   const now = new Date();
 
-  // Find all expired reports with video files
-  const expiredReports = await db.statusReport.findMany({
-    where: {
-      expiresAt: { lt: now },
-    },
-    select: {
-      id: true,
-      videoUrl: true,
-      organizationId: true,
-    },
-  });
+  // One workshop at a time. ADR-014 class 3, resolved by iterating rather than
+  // by an exempt connection -- see `lib/cron/for-each-organization.ts`.
+  const sweep = await forEachOrganization('cleanup-expired-reports', (organizationId) =>
+    withTenant(organizationId, (tx) =>
+      tx.statusReport.findMany({
+        where: { organizationId, expiresAt: { lt: now } },
+        select: { id: true, videoUrl: true, organizationId: true },
+      })
+    )
+  );
+  const expiredReports = sweep.results.flat();
 
   if (expiredReports.length === 0) return { deleted: 0 };
 
@@ -37,12 +38,27 @@ export async function cleanupExpiredReports() {
     }
   }
 
-  // Delete all expired reports from database
-  const result = await db.statusReport.deleteMany({
-    where: {
-      expiresAt: { lt: now },
-    },
-  });
+  // Deleted by id rather than by the expiry predicate again.
+  //
+  // The two used to be separate queries over the same condition, so a report
+  // that expired in the seconds between them was deleted here without its
+  // video file ever being removed -- an orphan on disk nothing would ever
+  // look for again. Deleting exactly what was read closes that.
+  const byOrganization = new Map<string, string[]>();
+  for (const report of expiredReports) {
+    if (!report.organizationId) continue;
+    const ids = byOrganization.get(report.organizationId) ?? [];
+    ids.push(report.id);
+    byOrganization.set(report.organizationId, ids);
+  }
 
-  return { deleted: result.count };
+  let deleted = 0;
+  for (const [organizationId, ids] of byOrganization) {
+    const result = await withTenant(organizationId, (tx) =>
+      tx.statusReport.deleteMany({ where: { organizationId, id: { in: ids } } })
+    );
+    deleted += result.count;
+  }
+
+  return { deleted };
 }

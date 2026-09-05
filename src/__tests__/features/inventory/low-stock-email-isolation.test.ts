@@ -23,6 +23,11 @@ vi.mock('@/lib/db', () => ({
     organizationMember: { findMany: vi.fn(), findFirst: vi.fn() },
     notification: { create: vi.fn() },
     $queryRaw: vi.fn(),
+    // The scan declares the organisation before reading now, so the
+    // stand-in needs both halves of a transaction. It hands back this
+    // same object, so `tx.x` and `db.x` stay one set of spies.
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   },
 }))
 
@@ -76,6 +81,10 @@ function markedIds() {
 describe('low-stock alerts — email failure isolation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // After clearAllMocks, not before: clear wipes implementations.
+    vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
+    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+      fn(db)) as never)
     enableAlerts()
     oneNewlyLowPart()
     vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as never)

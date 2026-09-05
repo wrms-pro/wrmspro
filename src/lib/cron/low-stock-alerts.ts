@@ -1,6 +1,7 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
+import { forEachOrganization } from './for-each-organization'
 import { notify } from '@/lib/notify'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -158,22 +159,24 @@ async function sendDigest(
  * or an admin action without waiting for the schedule.
  */
 export async function processOrgLowStock(organizationId: string, now = new Date()) {
-  const settingRows = await db.appSetting.findMany({
-    where: {
-      organizationId,
-      key: {
-        in: [
-          SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED,
-          SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD,
-          SETTING_KEYS.LOW_STOCK_ALERTS_IN_APP,
-          SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL,
-          SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS,
-          SETTING_KEYS.LOW_STOCK_ALERTS_LAST_EMAIL_AT,
-        ],
+  const settingRows = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: {
+        organizationId,
+        key: {
+          in: [
+            SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED,
+            SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD,
+            SETTING_KEYS.LOW_STOCK_ALERTS_IN_APP,
+            SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL,
+            SETTING_KEYS.LOW_STOCK_ALERTS_EMAIL_MIN_INTERVAL_HOURS,
+            SETTING_KEYS.LOW_STOCK_ALERTS_LAST_EMAIL_AT,
+          ],
+        },
       },
-    },
-    select: { key: true, value: true },
-  })
+      select: { key: true, value: true },
+    })
+  )
 
   const settings = readSettings(settingRows)
   if (!settings.enabled) return { skipped: true as const }
@@ -193,29 +196,34 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
   // `number` -- and `Decimal <= Decimal` compares `valueOf()`, which is a
   // string. "5" <= "10" is false, so a part with 5 left and a reorder point of
   // 10 would silently stop being reported low. Converted at the boundary below.
-  const rows = await db.$queryRaw<
-    {
-      id: string
-      name: string
-      partNumber: string | null
-      quantity: unknown
-      minQuantity: unknown
-      unit: string | null
-      lowStockAlertedAt: Date | null
-    }[]
-  >`
-    SELECT "id", "name", "partNumber", "quantity", "minQuantity", "unit", "lowStockAlertedAt"
-    FROM "inventory_parts"
-    WHERE "organizationId" = ${organizationId}
-      AND "isArchived" = false
-      AND (
-        (
-          COALESCE(NULLIF("minQuantity", 0), ${threshold}) > 0
-          AND "quantity" <= COALESCE(NULLIF("minQuantity", 0), ${threshold})
+  // Already filtered by organisation -- it just never declared one. The
+  // filter is what makes the query correct; declaring the tenant is what
+  // keeps it returning rows once the policies are enforced.
+  const rows = await withTenant(organizationId, (tx) => {
+    return tx.$queryRaw<
+      {
+        id: string
+        name: string
+        partNumber: string | null
+        quantity: unknown
+        minQuantity: unknown
+        unit: string | null
+        lowStockAlertedAt: Date | null
+      }[]
+    >`
+      SELECT "id", "name", "partNumber", "quantity", "minQuantity", "unit", "lowStockAlertedAt"
+      FROM "inventory_parts"
+      WHERE "organizationId" = ${organizationId}
+        AND "isArchived" = false
+        AND (
+          (
+            COALESCE(NULLIF("minQuantity", 0), ${threshold}) > 0
+            AND "quantity" <= COALESCE(NULLIF("minQuantity", 0), ${threshold})
+          )
+          OR "lowStockAlertedAt" IS NOT NULL
         )
-        OR "lowStockAlertedAt" IS NOT NULL
-      )
-  `
+    `
+  })
 
   // Number() is correct for both shapes: it is the identity on the number a
   // `double precision` column yields today, and reads the value out of the
@@ -231,10 +239,12 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
   // Recovered parts are re-armed even when nothing new is low, so the next dip
   // is reported.
   if (toRearm.length > 0) {
-    await db.inventoryPart.updateMany({
-      where: { id: { in: toRearm }, organizationId },
-      data: { lowStockAlertedAt: null },
-    })
+    await withTenant(organizationId, (tx) =>
+      tx.inventoryPart.updateMany({
+        where: { id: { in: toRearm }, organizationId },
+        data: { lowStockAlertedAt: null },
+      })
+    )
   }
 
   if (newlyLow.length === 0) {
@@ -273,10 +283,15 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
   }
 
   // Marking always happens, even if the email leg failed above.
-  await db.inventoryPart.updateMany({
-    where: { id: { in: newlyLow.map((p) => p.id) }, organizationId },
-    data: { lowStockAlertedAt: now },
-  })
+  // Outside the digest email above, and deliberately after it: marking always
+  // happens even when the email leg failed, and a transaction held open across
+  // a mail provider is what `check:network-in-tx` refuses.
+  await withTenant(organizationId, (tx) =>
+    tx.inventoryPart.updateMany({
+      where: { id: { in: newlyLow.map((p) => p.id) }, organizationId },
+      data: { lowStockAlertedAt: now },
+    })
+  )
 
   return {
     skipped: false as const,
@@ -293,25 +308,20 @@ export function checkLowStock() {
       'low-stock',
       async () => {
         try {
-          // Only organizations that switched the feature on.
-          const enabled = await db.appSetting.findMany({
-            where: { key: SETTING_KEYS.LOW_STOCK_ALERTS_ENABLED, value: 'true' },
-            select: { organizationId: true },
-          })
-
-          let alerted = 0
-          for (const row of enabled) {
-            if (!row.organizationId) continue
-            try {
-              const result = await processOrgLowStock(row.organizationId)
-              if (!result.skipped) alerted += result.alerted
-            } catch (error) {
-              log.error('Low-stock scan failed for organization', {
-                organizationId: row.organizationId,
-                err: error,
-              })
-            }
-          }
+          // One workshop at a time. ADR-014 class 3, resolved by iterating
+          // rather than by an exempt connection -- see
+          // `for-each-organization.ts`.
+          //
+          // `processOrgLowStock` reads the opt-in setting itself and returns
+          // `skipped` when the feature is off, so this no longer needs its own
+          // cross-organisation query to find out who enabled it.
+          const sweep = await forEachOrganization('low-stock', (organizationId) =>
+            processOrgLowStock(organizationId)
+          )
+          const alerted = sweep.results.reduce(
+            (total, result) => total + (result.skipped ? 0 : result.alerted),
+            0
+          )
 
           if (alerted > 0) {
             log.info('Low-stock alerts sent', { alerted })

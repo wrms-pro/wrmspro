@@ -19,7 +19,16 @@
     "columnTotal": "Toplam",
     "columnPaid": "Ödenen",
     "columnBalance": "Bakiye",
-    "noRecords": "Fatura kaydı bulunamadı."
+    "noRecords": "Fatura kaydı bulunamadı.",
+    "voided": "İptal edildi",
+    "voidInvoice": "Faturayı iptal et",
+    "voidTitle": "Bu fatura iptal edilsin mi?",
+    "voidBody": "{number} numaralı fatura numarasını korur ve iptal edilmiş olarak kayıtlı kalır. Artık borç sayılmaz.",
+    "voidPaidWarning": "Bu faturaya karşılık zaten {amount} ödendi. İptal etmek bu parayı iade etmez — iadeyi ayrıca düzenleyin.",
+    "voidReason": "Gerekçe",
+    "voidReasonPlaceholder": "Bu fatura neden geri çekiliyor?",
+    "voidFailed": "Fatura iptal edilemedi",
+    "rowActions": "Fatura işlemleri"
   },
   "recurring": {
     "title": "Tekrarlayan",

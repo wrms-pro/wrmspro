@@ -19,7 +19,16 @@
     "columnTotal": "Total",
     "columnPaid": "Pagado",
     "columnBalance": "Saldo",
-    "noRecords": "No se encontraron registros de facturación."
+    "noRecords": "No se encontraron registros de facturación.",
+    "voided": "Anulada",
+    "voidInvoice": "Anular factura",
+    "voidTitle": "¿Anular esta factura?",
+    "voidBody": "La factura {number} conserva su número y queda registrada como anulada. Deja de contar como pendiente.",
+    "voidPaidWarning": "Ya se han pagado {amount} de esta factura. Anularla no devuelve ese dinero: gestiona el reembolso aparte.",
+    "voidReason": "Motivo",
+    "voidReasonPlaceholder": "¿Por qué se retira esta factura?",
+    "voidFailed": "No se pudo anular la factura",
+    "rowActions": "Acciones de factura"
   },
   "recurring": {
     "title": "Recurrente",

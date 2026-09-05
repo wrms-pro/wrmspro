@@ -153,7 +153,8 @@
     "supplier_update": "Fornitore aggiornato",
     "supplier_archive": "Fornitore archiviato",
     "supplier_delete": "Fornitore eliminato",
-    "purchaseOrder_update": "Ordine di acquisto aggiornato"
+    "purchaseOrder_update": "Ordine di acquisto aggiornato",
+    "invoice_void": "Fattura annullata"
   },
   "summary": {
     "customField_create": "Campo personalizzato «{name}» creato",
@@ -285,6 +286,7 @@
     "supplier_update": "Fornitore {id} aggiornato",
     "supplier_archive": "Fornitore {name} archiviato",
     "supplier_delete": "Fornitore {name} eliminato",
-    "po_update": "Ordine di acquisto {id} aggiornato"
+    "po_update": "Ordine di acquisto {id} aggiornato",
+    "invoice_void": "Fattura {number} annullata"
   }
 }

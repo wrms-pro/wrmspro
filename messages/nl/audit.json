@@ -153,7 +153,8 @@
     "supplier_update": "Leverancier bijgewerkt",
     "supplier_archive": "Leverancier gearchiveerd",
     "supplier_delete": "Leverancier verwijderd",
-    "purchaseOrder_update": "Inkooporder bijgewerkt"
+    "purchaseOrder_update": "Inkooporder bijgewerkt",
+    "invoice_void": "Factuur vervallen verklaard"
   },
   "summary": {
     "customField_create": "Aangepast veld \"{name}\" aangemaakt",
@@ -285,6 +286,7 @@
     "supplier_update": "Leverancier {id} bijgewerkt",
     "supplier_archive": "Leverancier {name} gearchiveerd",
     "supplier_delete": "Leverancier {name} verwijderd",
-    "po_update": "Inkooporder {id} bijgewerkt"
+    "po_update": "Inkooporder {id} bijgewerkt",
+    "invoice_void": "Factuur {number} vervallen verklaard"
   }
 }

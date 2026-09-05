@@ -153,7 +153,8 @@
     "supplier_update": "Leverandør oppdatert",
     "supplier_archive": "Leverandør arkivert",
     "supplier_delete": "Leverandør slettet",
-    "purchaseOrder_update": "Innkjøpsordre oppdatert"
+    "purchaseOrder_update": "Innkjøpsordre oppdatert",
+    "invoice_void": "Faktura annullert"
   },
   "summary": {
     "customField_create": "Opprettet egendefinert felt «{name}»",
@@ -285,6 +286,7 @@
     "supplier_update": "Oppdaterte leverandør {id}",
     "supplier_archive": "Arkiverte leverandør {name}",
     "supplier_delete": "Slettet leverandør {name}",
-    "po_update": "Oppdaterte innkjøpsordre {id}"
+    "po_update": "Oppdaterte innkjøpsordre {id}",
+    "invoice_void": "Annullerte faktura {number}"
   }
 }

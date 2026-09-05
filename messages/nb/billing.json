@@ -19,7 +19,16 @@
     "columnTotal": "Totalt",
     "columnPaid": "Betalt",
     "columnBalance": "Saldo",
-    "noRecords": "Ingen faktureringsoppføringer funnet."
+    "noRecords": "Ingen faktureringsoppføringer funnet.",
+    "voided": "Annullert",
+    "voidInvoice": "Annuller faktura",
+    "voidTitle": "Annullere denne fakturaen?",
+    "voidBody": "Faktura {number} beholder nummeret og blir stående som annullert. Den teller ikke lenger som utestående.",
+    "voidPaidWarning": "{amount} er allerede betalt på denne fakturaen. Å annullere refunderer ikke pengene — ordne refusjonen separat.",
+    "voidReason": "Årsak",
+    "voidReasonPlaceholder": "Hvorfor trekkes denne fakturaen tilbake?",
+    "voidFailed": "Kunne ikke annullere fakturaen",
+    "rowActions": "Fakturahandlinger"
   },
   "recurring": {
     "title": "Gjentakende",

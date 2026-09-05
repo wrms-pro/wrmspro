@@ -19,7 +19,16 @@
     "columnTotal": "Totaal",
     "columnPaid": "Betaald",
     "columnBalance": "Saldo",
-    "noRecords": "Geen factureringsgegevens gevonden."
+    "noRecords": "Geen factureringsgegevens gevonden.",
+    "voided": "Vervallen",
+    "voidInvoice": "Factuur vervallen verklaren",
+    "voidTitle": "Deze factuur vervallen verklaren?",
+    "voidBody": "Factuur {number} behoudt het nummer en blijft bewaard als vervallen. Hij telt niet meer als openstaand.",
+    "voidPaidWarning": "Er is al {amount} op deze factuur betaald. Vervallen verklaren betaalt dat geld niet terug — regel de terugbetaling apart.",
+    "voidReason": "Reden",
+    "voidReasonPlaceholder": "Waarom wordt deze factuur ingetrokken?",
+    "voidFailed": "Kon de factuur niet vervallen verklaren",
+    "rowActions": "Factuuracties"
   },
   "recurring": {
     "title": "Terugkerend",

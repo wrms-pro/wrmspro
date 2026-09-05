@@ -19,7 +19,16 @@
     "columnTotal": "Totale",
     "columnPaid": "Pagato",
     "columnBalance": "Saldo",
-    "noRecords": "Nessun record di fatturazione trovato."
+    "noRecords": "Nessun record di fatturazione trovato.",
+    "voided": "Annullata",
+    "voidInvoice": "Annulla fattura",
+    "voidTitle": "Annullare questa fattura?",
+    "voidBody": "La fattura {number} mantiene il suo numero e resta registrata come annullata. Non conta più come dovuta.",
+    "voidPaidWarning": "Sono già stati pagati {amount} su questa fattura. Annullarla non rimborsa quel denaro: organizza il rimborso separatamente.",
+    "voidReason": "Motivo",
+    "voidReasonPlaceholder": "Perché questa fattura viene ritirata?",
+    "voidFailed": "Impossibile annullare la fattura",
+    "rowActions": "Azioni fattura"
   },
   "recurring": {
     "title": "Ricorrente",

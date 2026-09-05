@@ -153,7 +153,8 @@
     "supplier_update": "Поставщик обновлён",
     "supplier_archive": "Поставщик архивирован",
     "supplier_delete": "Поставщик удалён",
-    "purchaseOrder_update": "Заказ на закупку обновлён"
+    "purchaseOrder_update": "Заказ на закупку обновлён",
+    "invoice_void": "Счёт аннулирован"
   },
   "summary": {
     "customField_create": "Создано настраиваемое поле «{name}»",
@@ -285,6 +286,7 @@
     "supplier_update": "Обновлён поставщик {id}",
     "supplier_archive": "Архивирован поставщик {name}",
     "supplier_delete": "Удалён поставщик {name}",
-    "po_update": "Обновлён заказ на закупку {id}"
+    "po_update": "Обновлён заказ на закупку {id}",
+    "invoice_void": "Счёт {number} аннулирован"
   }
 }

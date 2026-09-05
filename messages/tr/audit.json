@@ -153,7 +153,8 @@
     "supplier_update": "Tedarikçi güncellendi",
     "supplier_archive": "Tedarikçi arşivlendi",
     "supplier_delete": "Tedarikçi silindi",
-    "purchaseOrder_update": "Satınalma siparişi güncellendi"
+    "purchaseOrder_update": "Satınalma siparişi güncellendi",
+    "invoice_void": "Fatura iptal edildi"
   },
   "summary": {
     "customField_create": "\"{name}\" özel alanı oluşturuldu",
@@ -285,6 +286,7 @@
     "supplier_update": "{id} tedarikçisi güncellendi",
     "supplier_archive": "{name} tedarikçisi arşivlendi",
     "supplier_delete": "{name} tedarikçisi silindi",
-    "po_update": "{id} numaralı satınalma siparişi güncellendi"
+    "po_update": "{id} numaralı satınalma siparişi güncellendi",
+    "invoice_void": "{number} numaralı fatura iptal edildi"
   }
 }

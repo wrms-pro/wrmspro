@@ -99,6 +99,9 @@ describe('audit summaries', () => {
       name: 'X',
       id: 'X',
       ref: 'X',
+      // An invoice number, which is a string like 'INV-2026-0042' and not a
+      // number -- the audit summary prints it verbatim.
+      number: 'INV-1',
       code: 'X',
       from: 'A',
       to: 'B',

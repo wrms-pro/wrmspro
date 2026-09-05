@@ -19,7 +19,16 @@
     "columnTotal": "Gesamt",
     "columnPaid": "Bezahlt",
     "columnBalance": "Saldo",
-    "noRecords": "Keine Abrechnungseinträge gefunden."
+    "noRecords": "Keine Abrechnungseinträge gefunden.",
+    "voided": "Storniert",
+    "voidInvoice": "Rechnung stornieren",
+    "voidTitle": "Diese Rechnung stornieren?",
+    "voidBody": "Rechnung {number} behält ihre Nummer und bleibt als storniert erhalten. Sie zählt nicht mehr als offen.",
+    "voidPaidWarning": "{amount} wurden bereits auf diese Rechnung gezahlt. Eine Stornierung erstattet dieses Geld nicht — die Rückzahlung ist separat zu veranlassen.",
+    "voidReason": "Grund",
+    "voidReasonPlaceholder": "Warum wird diese Rechnung zurückgezogen?",
+    "voidFailed": "Rechnung konnte nicht storniert werden",
+    "rowActions": "Rechnungsaktionen"
   },
   "recurring": {
     "title": "Wiederkehrend",

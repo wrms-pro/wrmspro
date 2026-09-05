@@ -19,7 +19,16 @@
     "columnTotal": "Total",
     "columnPaid": "Payé",
     "columnBalance": "Solde",
-    "noRecords": "Aucun enregistrement de facturation trouvé."
+    "noRecords": "Aucun enregistrement de facturation trouvé.",
+    "voided": "Annulée",
+    "voidInvoice": "Annuler la facture",
+    "voidTitle": "Annuler cette facture ?",
+    "voidBody": "La facture {number} conserve son numéro et reste enregistrée comme annulée. Elle ne compte plus comme due.",
+    "voidPaidWarning": "{amount} ont déjà été réglés sur cette facture. L’annuler ne rembourse pas cette somme — organisez le remboursement séparément.",
+    "voidReason": "Motif",
+    "voidReasonPlaceholder": "Pourquoi cette facture est-elle retirée ?",
+    "voidFailed": "Impossible d’annuler la facture",
+    "rowActions": "Actions de facture"
   },
   "recurring": {
     "title": "Récurrent",

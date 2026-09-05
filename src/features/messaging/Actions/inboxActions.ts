@@ -1,6 +1,6 @@
 'use server'
 
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { getFeatures } from '@/lib/features'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -121,81 +121,94 @@ export async function getInboxThreads(query: InboxQuery = {}) {
       // (organizationId, customerId, createdAt DESC) indexes already order for.
       // History outlives configuration, so this does not check `channels`: a
       // workshop that switched a provider off can still read what it sent.
-      const [smsRows, telegramRows, whatsappRows] = await Promise.all([
-        db.$queryRaw<ThreadRow[]>`
-          SELECT * FROM (
-            SELECT DISTINCT ON (m."customerId")
-              m."customerId" AS identity,
-              m."customerId" AS "customerId",
-              c."name" AS name,
-              c."phone" AS contact,
-              m."body" AS body,
-              m."direction" AS direction,
-              m."createdAt" AS "createdAt"
-            FROM "sms_messages" m
-            JOIN "customers" c ON c."id" = m."customerId"
-            WHERE m."organizationId" = ${organizationId} AND m."customerId" IS NOT NULL
-            ORDER BY m."customerId", m."createdAt" DESC
-          ) t
-          WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
-            AND (
-              ${pattern}::text IS NULL
-              OR t.name ILIKE ${pattern} OR t.contact ILIKE ${pattern} OR t.body ILIKE ${pattern}
-            )
-          ORDER BY t."createdAt" DESC
-          LIMIT ${limit}
-        `,
-        db.$queryRaw<ThreadRow[]>`
-          SELECT * FROM (
-            SELECT DISTINCT ON (m."customerId")
-              m."customerId" AS identity,
-              m."customerId" AS "customerId",
-              c."name" AS name,
-              m."chatId" AS contact,
-              m."body" AS body,
-              m."direction" AS direction,
-              m."createdAt" AS "createdAt"
-            FROM "telegram_messages" m
-            JOIN "customers" c ON c."id" = m."customerId"
-            WHERE m."organizationId" = ${organizationId} AND m."customerId" IS NOT NULL
-            ORDER BY m."customerId", m."createdAt" DESC
-          ) t
-          WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
-            AND (
-              ${pattern}::text IS NULL
-              OR t.name ILIKE ${pattern} OR t.contact ILIKE ${pattern} OR t.body ILIKE ${pattern}
-            )
-          ORDER BY t."createdAt" DESC
-          LIMIT ${limit}
-        `,
-        // WhatsApp threads can belong to a number we never matched to a
+      // Raw SQL is as unscoped as any other query. `sms_messages`,
+      // `telegram_messages`, `whatsapp_messages` and `customers` all carry
+      // policies, and a statement issued outside a transaction has no
+      // `app.current_organization` for them to compare against — three reads
+      // that would return nothing, on a page that would simply look empty.
+      //
+      // Sequential rather than Promise.all: inside a transaction one
+      // connection runs one statement at a time, so awaiting them together
+      // only made the concurrency look real.
+      const [smsRows, telegramRows, whatsappRows] = await withTenant(organizationId, async (tx) => {
+        const smsRows = await tx.$queryRaw<ThreadRow[]>`
+            SELECT * FROM (
+              SELECT DISTINCT ON (m."customerId")
+                m."customerId" AS identity,
+                m."customerId" AS "customerId",
+                c."name" AS name,
+                c."phone" AS contact,
+                m."body" AS body,
+                m."direction" AS direction,
+                m."createdAt" AS "createdAt"
+              FROM "sms_messages" m
+              JOIN "customers" c ON c."id" = m."customerId"
+              WHERE m."organizationId" = ${organizationId} AND m."customerId" IS NOT NULL
+              ORDER BY m."customerId", m."createdAt" DESC
+            ) t
+            WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
+              AND (
+                ${pattern}::text IS NULL
+                OR t.name ILIKE ${pattern} OR t.contact ILIKE ${pattern} OR t.body ILIKE ${pattern}
+              )
+            ORDER BY t."createdAt" DESC
+            LIMIT ${limit}
+          `
+
+        const telegramRows = await tx.$queryRaw<ThreadRow[]>`
+            SELECT * FROM (
+              SELECT DISTINCT ON (m."customerId")
+                m."customerId" AS identity,
+                m."customerId" AS "customerId",
+                c."name" AS name,
+                m."chatId" AS contact,
+                m."body" AS body,
+                m."direction" AS direction,
+                m."createdAt" AS "createdAt"
+              FROM "telegram_messages" m
+              JOIN "customers" c ON c."id" = m."customerId"
+              WHERE m."organizationId" = ${organizationId} AND m."customerId" IS NOT NULL
+              ORDER BY m."customerId", m."createdAt" DESC
+            ) t
+            WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
+              AND (
+                ${pattern}::text IS NULL
+                OR t.name ILIKE ${pattern} OR t.contact ILIKE ${pattern} OR t.body ILIKE ${pattern}
+              )
+            ORDER BY t."createdAt" DESC
+            LIMIT ${limit}
+          `
+
+        const whatsappRows = await // WhatsApp threads can belong to a number we never matched to a
         // customer, so they group by customer when there is one and by the
         // number itself when there is not.
-        db.$queryRaw<ThreadRow[]>`
-          SELECT * FROM (
-            SELECT DISTINCT ON (COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END))
-              COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END) AS identity,
-              m."customerId" AS "customerId",
-              c."name" AS name,
-              CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END AS contact,
-              m."body" AS body,
-              m."mediaType" AS "mediaType",
-              m."direction" AS direction,
-              m."createdAt" AS "createdAt"
-            FROM "whatsapp_messages" m
-            LEFT JOIN "customers" c ON c."id" = m."customerId"
-            WHERE m."organizationId" = ${organizationId}
-            ORDER BY COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END), m."createdAt" DESC
-          ) t
-          WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
-            AND (
-              ${pattern}::text IS NULL
-              OR t.name ILIKE ${pattern} OR t.contact ILIKE ${pattern} OR t.body ILIKE ${pattern}
-            )
-          ORDER BY t."createdAt" DESC
-          LIMIT ${limit}
-        `,
-      ])
+        tx.$queryRaw<ThreadRow[]>`
+            SELECT * FROM (
+              SELECT DISTINCT ON (COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END))
+                COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END) AS identity,
+                m."customerId" AS "customerId",
+                c."name" AS name,
+                CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END AS contact,
+                m."body" AS body,
+                m."mediaType" AS "mediaType",
+                m."direction" AS direction,
+                m."createdAt" AS "createdAt"
+              FROM "whatsapp_messages" m
+              LEFT JOIN "customers" c ON c."id" = m."customerId"
+              WHERE m."organizationId" = ${organizationId}
+              ORDER BY COALESCE(m."customerId", CASE WHEN m."direction" = 'inbound' THEN m."fromNumber" ELSE m."toNumber" END), m."createdAt" DESC
+            ) t
+            WHERE (${cursor}::timestamptz IS NULL OR t."createdAt" < ${cursor}::timestamptz)
+              AND (
+                ${pattern}::text IS NULL
+                OR t.name ILIKE ${pattern} OR t.contact ILIKE ${pattern} OR t.body ILIKE ${pattern}
+              )
+            ORDER BY t."createdAt" DESC
+            LIMIT ${limit}
+          `
+
+        return [smsRows, telegramRows, whatsappRows] as const
+      })
 
       const { threads, nextCursor } = mergeChannelPages(
         [

@@ -19,7 +19,16 @@
     "columnTotal": "Total",
     "columnPaid": "Paid",
     "columnBalance": "Balance",
-    "noRecords": "No billing records found."
+    "noRecords": "No billing records found.",
+    "voided": "Voided",
+    "voidInvoice": "Void invoice",
+    "voidTitle": "Void this invoice?",
+    "voidBody": "Invoice {number} keeps its number and stays on file, marked as voided. It stops counting as owed.",
+    "voidPaidWarning": "{amount} has already been paid against this invoice. Voiding it does not refund that money — arrange the refund separately.",
+    "voidReason": "Reason",
+    "voidReasonPlaceholder": "Why is this invoice being withdrawn?",
+    "voidFailed": "Could not void the invoice",
+    "rowActions": "Invoice actions"
   },
   "recurring": {
     "title": "Recurring",

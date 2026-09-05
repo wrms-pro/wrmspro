@@ -67,7 +67,14 @@ const REMAINING: { file: string; sites: number; reason: string }[] = [
   // `app.current_organization` cannot answer that. Options A and B are in the
   // ADR; the choice is a product and operations judgement, not a code one.
   { file: 'lib/cron/check-subscriptions.ts', sites: 5, reason: 'ADR-014 class 3: platform sweep.' },
-  { file: 'lib/cron/low-stock-alerts.ts', sites: 4, reason: 'ADR-014 class 3: platform sweep.' },
+  {
+    file: 'lib/cron/low-stock-alerts.ts',
+    sites: 5,
+    reason:
+      'ADR-014 class 3: platform sweep. Five, not four -- one is a raw SELECT over ' +
+      'inventory_parts that the accessor scan could not see until this check learned to ' +
+      'read table names out of SQL.',
+  },
   { file: 'lib/cron/scheduled-messages.ts', sites: 4, reason: 'ADR-014 class 3: platform sweep.' },
   { file: 'lib/cron/report-schedules.ts', sites: 3, reason: 'ADR-014 class 3: platform sweep.' },
   { file: 'lib/cron/reminder-alerts.ts', sites: 2, reason: 'ADR-014 class 3: platform sweep.' },
@@ -152,12 +159,17 @@ const REMAINING: { file: string; sites: number; reason: string }[] = [
   },
 ]
 
-/** Tables the policies cover, read from the policy file rather than restated. */
-function policiedAccessors(): Set<string> {
+/** Table names the policies cover, as they appear in SQL. */
+function policiedTables(): Set<string> {
   const policies = readFileSync(join(ROOT, 'prisma/manual/row-level-security.sql'), 'utf8')
-  const covered = new Set(
+  return new Set(
     [...policies.matchAll(/ALTER TABLE "(\w+)" ENABLE ROW LEVEL SECURITY/g)].map((m) => m[1])
   )
+}
+
+/** The Prisma accessors for those tables. */
+function policiedAccessors(): Set<string> {
+  const covered = policiedTables()
 
   const schema = readFileSync(join(ROOT, 'prisma/schema.prisma'), 'utf8')
   const accessors = new Set<string>()
@@ -185,12 +197,41 @@ function walk(dir: string): string[] {
 }
 
 const accessors = policiedAccessors()
+const tables = policiedTables()
 if (accessors.size === 0) {
   console.error('No policied models resolved — this check is not looking at anything.')
   process.exit(1)
 }
 
 const CALL = /\b(db|tx)\s*\.\s*([a-z]\w*)\s*\.\s*\w+\s*\(/g
+
+/**
+ * Raw SQL, which the accessor scan cannot see.
+ *
+ * `db.$queryRaw` against `service_records` is exactly as unscoped as
+ * `db.serviceRecord.findMany`, and it was invisible to this gate until the
+ * billing history and the message inbox turned out to be reading policied
+ * tables that way — two pages that would have gone blank the day the policies
+ * came on, with nothing failing anywhere to say why.
+ *
+ * The table is read out of the SQL rather than assumed, so this fires only on
+ * a statement that actually names one the policies cover. `rate_limit_counters`,
+ * `job_leases` and a bare `SELECT 1` name none, and are not counted — which is
+ * right, not a gap.
+ */
+const RAW = /\b(db|tx)\s*\.\s*\$(?:query|execute)Raw(?:Unsafe)?\b/g
+
+/**
+ * Quoted or bare. Postgres accepts `FROM service_records sr` as readily as
+ * `FROM "service_records"`, and this repository writes both — the billing
+ * history is entirely unquoted, so matching only the quoted form found the
+ * message inbox and walked straight past three queries that read every
+ * service record, payment, vehicle and customer in the workshop.
+ */
+const TABLE_IN_SQL = /\b(?:FROM|JOIN|INTO|UPDATE)\s+"?(\w+)"?/g
+
+/** How far past `$queryRaw` to read looking for a table name. */
+const SQL_WINDOW = 4000
 
 let converted = 0
 const onModuleClient = new Map<string, number>()
@@ -203,6 +244,24 @@ for (const file of walk(SRC)) {
   while ((m = CALL.exec(src)) !== null) {
     const [, client, accessor] = m
     if (!accessors.has(accessor)) continue
+    if (client === 'tx') converted++
+    else onModuleClient.set(rel, (onModuleClient.get(rel) ?? 0) + 1)
+  }
+
+  RAW.lastIndex = 0
+  while ((m = RAW.exec(src)) !== null) {
+    const client = m[1]
+    const sql = src.slice(m.index, m.index + SQL_WINDOW)
+    TABLE_IN_SQL.lastIndex = 0
+    let touchesPolicied = false
+    let t: RegExpExecArray | null
+    while ((t = TABLE_IN_SQL.exec(sql)) !== null) {
+      if (tables.has(t[1])) {
+        touchesPolicied = true
+        break
+      }
+    }
+    if (!touchesPolicied) continue
     if (client === 'tx') converted++
     else onModuleClient.set(rel, (onModuleClient.get(rel) ?? 0) + 1)
   }

@@ -1,6 +1,6 @@
 "use server";
 
-import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
 import { withAuth } from "@/lib/with-auth";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { Prisma } from "@/generated/prisma/client";
@@ -16,34 +16,41 @@ interface BillingSummary {
 }
 
 async function getBillingSummary(organizationId: string): Promise<BillingSummary> {
-  const rows = await db.$queryRaw<
-    {
-      total_revenue: number;
-      total_paid: number;
-      paid_count: bigint;
-      unpaid_count: bigint;
-      partial_count: bigint;
-    }[]
-  >(Prisma.sql`
-    SELECT
-      COALESCE(SUM(CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END), 0) AS total_revenue,
-      COALESCE(SUM(sub.paid), 0) AS total_paid,
-      COUNT(*) FILTER (WHERE sub."manuallyPaid" = true OR (sub.paid >= (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END) AND (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END) > 0)) AS paid_count,
-      COUNT(*) FILTER (WHERE sub."manuallyPaid" = false AND sub.paid > 0 AND sub.paid < (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END)) AS partial_count,
-      COUNT(*) FILTER (WHERE sub."manuallyPaid" = false AND sub.paid = 0) AS unpaid_count
-    FROM (
+  // Raw SQL is as unscoped as any other query: `service_records` and
+  // `payments` both carry policies, and a statement issued outside a
+  // transaction has no `app.current_organization` for them to compare
+  // against. This summary would have read zero of everything, which the
+  // page renders as a workshop that has never invoiced anyone.
+  const rows = await withTenant(organizationId, async (tx) => {
+      return tx.$queryRaw<
+      {
+        total_revenue: number;
+        total_paid: number;
+        paid_count: bigint;
+        unpaid_count: bigint;
+        partial_count: bigint;
+      }[]
+    >(Prisma.sql`
       SELECT
-        sr."totalAmount" AS total,
-        sr.cost,
-        sr."manuallyPaid",
-        CASE WHEN sr."manuallyPaid" = true
-          THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
-          ELSE COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p."serviceRecordId" = sr.id), 0)
-        END AS paid
-      FROM service_records sr
-      WHERE sr."organizationId" = ${organizationId}
-    ) sub
-  `);
+        COALESCE(SUM(CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END), 0) AS total_revenue,
+        COALESCE(SUM(sub.paid), 0) AS total_paid,
+        COUNT(*) FILTER (WHERE sub."manuallyPaid" = true OR (sub.paid >= (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END) AND (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END) > 0)) AS paid_count,
+        COUNT(*) FILTER (WHERE sub."manuallyPaid" = false AND sub.paid > 0 AND sub.paid < (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END)) AS partial_count,
+        COUNT(*) FILTER (WHERE sub."manuallyPaid" = false AND sub.paid = 0) AS unpaid_count
+      FROM (
+        SELECT
+          sr."totalAmount" AS total,
+          sr.cost,
+          sr."manuallyPaid",
+          CASE WHEN sr."manuallyPaid" = true
+            THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
+            ELSE COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p."serviceRecordId" = sr.id), 0)
+          END AS paid
+        FROM service_records sr
+        WHERE sr."organizationId" = ${organizationId}
+      ) sub
+    `)
+  })
 
   const row = rows[0];
   const totalRevenue = Number(row?.total_revenue ?? 0);
@@ -98,105 +105,123 @@ export async function getBillingHistory(params: {
         statusCondition = Prisma.empty;
       }
 
-      const countRows = await db.$queryRaw<{ cnt: bigint }[]>(Prisma.sql`
-        SELECT COUNT(*) AS cnt FROM (
-          SELECT
-            sr.id,
-            sr."manuallyPaid" AS manually_paid,
-            CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END AS effective_total,
-            CASE WHEN sr."manuallyPaid" = true
-              THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
-              ELSE COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p."serviceRecordId" = sr.id), 0)
-            END AS paid_amount
-          FROM service_records sr
-          LEFT JOIN vehicles v ON v.id = sr."vehicleId"
-          WHERE sr."organizationId" = ${organizationId}
-          ${searchCondition}
-        ) sub
-        WHERE 1=1 ${statusCondition}
-      `);
+      // One transaction for both, and not only to declare the tenant: a
+      // total taken a moment apart from the rows it counts can disagree
+      // with them, which is how a paginator lands on an empty last page.
+      const { total, rows } = await withTenant(organizationId, async (tx) => {
+        const countRows = await tx.$queryRaw<{ cnt: bigint }[]>(Prisma.sql`
+          SELECT COUNT(*) AS cnt FROM (
+            SELECT
+              sr.id,
+              sr."manuallyPaid" AS manually_paid,
+              CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END AS effective_total,
+              CASE WHEN sr."manuallyPaid" = true
+                THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
+                ELSE COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p."serviceRecordId" = sr.id), 0)
+              END AS paid_amount
+            FROM service_records sr
+            LEFT JOIN vehicles v ON v.id = sr."vehicleId"
+            WHERE sr."organizationId" = ${organizationId}
+            ${searchCondition}
+          ) sub
+          WHERE 1=1 ${statusCondition}
+        `);
 
-      const total = Number(countRows[0]?.cnt ?? 0);
+        const total = Number(countRows[0]?.cnt ?? 0);
 
-      const rows = await db.$queryRaw<
-        {
-          id: string;
-          title: string | null;
-          invoiceNumber: string | null;
-          serviceDate: Date;
-          startDateTime: Date | null;
-          invoiceDate: Date | null;
-          effective_total: number;
-          paid_amount: number;
-          manually_paid: boolean;
-          vehicle_id: string | null;
-          vehicle_make: string | null;
-          vehicle_model: string | null;
-          vehicle_year: number | null;
-          vehicle_license_plate: string | null;
-          customer_id: string | null;
-          customer_name: string | null;
-        }[]
-      >(Prisma.sql`
-        SELECT
-          sub.id,
-          sub.title,
-          sub."invoiceNumber",
-          sub."serviceDate",
-          sub."startDateTime",
-          sub."invoiceDate",
-          sub.effective_total,
-          sub.paid_amount,
-          sub.manually_paid,
-          sub.vehicle_id,
-          sub.vehicle_make,
-          sub.vehicle_model,
-          sub.vehicle_year,
-          sub.vehicle_license_plate,
-          sub.customer_id,
-          sub.customer_name
-        FROM (
+        const rows = await tx.$queryRaw<
+          {
+            id: string;
+            title: string | null;
+            invoiceNumber: string | null;
+            serviceDate: Date;
+            startDateTime: Date | null;
+            invoiceDate: Date | null;
+            effective_total: number;
+            paid_amount: number;
+            manually_paid: boolean;
+            vehicle_id: string | null;
+            vehicle_make: string | null;
+            vehicle_model: string | null;
+            vehicle_year: number | null;
+            vehicle_license_plate: string | null;
+            customer_id: string | null;
+            customer_name: string | null;
+            invoice_id: string | null;
+            voided_at: Date | null;
+          }[]
+        >(Prisma.sql`
           SELECT
-            sr.id,
-            sr.title,
-            sr."invoiceNumber",
-            sr."serviceDate",
-            sr."startDateTime",
-            sr."invoiceDate",
-            sr."manuallyPaid" AS manually_paid,
-            CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END AS effective_total,
-            CASE WHEN sr."manuallyPaid" = true
-              THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
-              ELSE COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p."serviceRecordId" = sr.id), 0)
-            END AS paid_amount,
-            v.id AS vehicle_id,
-            v.make AS vehicle_make,
-            v.model AS vehicle_model,
-            v.year AS vehicle_year,
-            v."licensePlate" AS vehicle_license_plate,
-            c.id AS customer_id,
-            c.name AS customer_name
-          FROM service_records sr
-          LEFT JOIN vehicles v ON v.id = sr."vehicleId"
-          LEFT JOIN customers c ON c.id = COALESCE(sr."customerId", v."customerId")
-          WHERE sr."organizationId" = ${organizationId}
-          ${searchCondition}
-        ) sub
-        WHERE 1=1 ${statusCondition}
-        ORDER BY ${(() => {
-          const dir = params.sortOrder === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
-          switch (params.sortBy) {
-            case "invoiceNumber": return Prisma.sql`sub."invoiceNumber" ${dir} NULLS LAST`;
-            case "title": return Prisma.sql`sub.title ${dir}`;
-            case "vehicle": return Prisma.sql`sub.vehicle_make ${dir}, sub.vehicle_model ${dir}, sub.vehicle_year ${dir}`;
-            case "customer": return Prisma.sql`sub.customer_name ${dir} NULLS LAST`;
-            case "total": return Prisma.sql`sub.effective_total ${dir}`;
-            case "date": return Prisma.sql`${effectiveDateSql("sub")} ${dir}`;
-            default: return Prisma.sql`${effectiveDateSql("sub")} DESC`;
-          }
-        })()}
-        LIMIT ${pageSize} OFFSET ${skip}
-      `);
+            sub.id,
+            sub.title,
+            sub."invoiceNumber",
+            sub."serviceDate",
+            sub."startDateTime",
+            sub."invoiceDate",
+            sub.effective_total,
+            sub.paid_amount,
+            sub.manually_paid,
+            sub.vehicle_id,
+            sub.vehicle_make,
+            sub.vehicle_model,
+            sub.vehicle_year,
+            sub.vehicle_license_plate,
+            sub.customer_id,
+            sub.customer_name,
+            sub.invoice_id,
+            sub.voided_at
+          FROM (
+            SELECT
+              sr.id,
+              sr.title,
+              sr."invoiceNumber",
+              sr."serviceDate",
+              sr."startDateTime",
+              sr."invoiceDate",
+              sr."manuallyPaid" AS manually_paid,
+              CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END AS effective_total,
+              CASE WHEN sr."manuallyPaid" = true
+                THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
+                ELSE COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p."serviceRecordId" = sr.id), 0)
+              END AS paid_amount,
+              v.id AS vehicle_id,
+              v.make AS vehicle_make,
+              v.model AS vehicle_model,
+              v.year AS vehicle_year,
+              v."licensePlate" AS vehicle_license_plate,
+              c.id AS customer_id,
+              c.name AS customer_name,
+              -- The Invoice row, so the list can offer to void it. The join is
+              -- LEFT and the id nullable on purpose: records raised before the
+              -- Invoice split have no row yet, and those simply cannot be
+              -- voided rather than showing a control that would fail.
+              i.id AS invoice_id,
+              i."voidedAt" AS voided_at
+            FROM service_records sr
+            LEFT JOIN vehicles v ON v.id = sr."vehicleId"
+            LEFT JOIN customers c ON c.id = COALESCE(sr."customerId", v."customerId")
+            LEFT JOIN invoices i ON i."serviceRecordId" = sr.id
+            WHERE sr."organizationId" = ${organizationId}
+            ${searchCondition}
+          ) sub
+          WHERE 1=1 ${statusCondition}
+          ORDER BY ${(() => {
+            const dir = params.sortOrder === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+            switch (params.sortBy) {
+              case "invoiceNumber": return Prisma.sql`sub."invoiceNumber" ${dir} NULLS LAST`;
+              case "title": return Prisma.sql`sub.title ${dir}`;
+              case "vehicle": return Prisma.sql`sub.vehicle_make ${dir}, sub.vehicle_model ${dir}, sub.vehicle_year ${dir}`;
+              case "customer": return Prisma.sql`sub.customer_name ${dir} NULLS LAST`;
+              case "total": return Prisma.sql`sub.effective_total ${dir}`;
+              case "date": return Prisma.sql`${effectiveDateSql("sub")} ${dir}`;
+              default: return Prisma.sql`${effectiveDateSql("sub")} DESC`;
+            }
+          })()}
+          LIMIT ${pageSize} OFFSET ${skip}
+        `);
+
+        return { total, rows }
+      })
 
       return {
         records: rows.map((r) => {
@@ -227,6 +252,8 @@ export async function getBillingHistory(params: {
               }
             : null,
           customer: r.customer_id ? { id: r.customer_id, name: r.customer_name || "" } : null,
+          invoiceId: r.invoice_id,
+          voidedAt: r.voided_at,
         };
         }),
         total,

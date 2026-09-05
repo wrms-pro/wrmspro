@@ -153,7 +153,8 @@
     "supplier_update": "Updated Supplier",
     "supplier_archive": "Archived Supplier",
     "supplier_delete": "Deleted Supplier",
-    "purchaseOrder_update": "Updated Purchase Order"
+    "purchaseOrder_update": "Updated Purchase Order",
+    "invoice_void": "Voided Invoice"
   },
   "summary": {
     "customField_create": "Created custom field \"{name}\"",
@@ -285,6 +286,7 @@
     "supplier_update": "Updated supplier {id}",
     "supplier_archive": "Archived supplier {name}",
     "supplier_delete": "Deleted supplier {name}",
-    "po_update": "Updated purchase order {id}"
+    "po_update": "Updated purchase order {id}",
+    "invoice_void": "Voided invoice {number}"
   }
 }

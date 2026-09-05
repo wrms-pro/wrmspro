@@ -2130,7 +2130,16 @@ model RateLimitCounter {
 model Invoice {
   id              String    @id @default(cuid())
   invoiceNumber   String?
+  /// draft | issued | paid | void -- see src/features/invoices/Lib/invoiceStatus.ts
   status          String    @default("draft")
+
+  /// Set when the invoice is voided. The number stays consumed on purpose: a
+  /// gap in an invoice sequence is what an auditor asks about.
+  voidedAt        DateTime?
+  voidReason      String?
+  /// Denormalised rather than a relation, so deleting a staff account neither
+  /// takes the reason with it nor is blocked by it.
+  voidedBy        String?
 
   subtotal        Decimal   @default(0) @db.Decimal(19, 4)
   taxRate         Decimal   @default(0) @db.Decimal(19, 4)
@@ -2167,6 +2176,9 @@ model Invoice {
   @@index([organizationId])
   @@index([serviceRecordId])
   @@index([customerId])
+  // "What did we void this quarter" is a reporting question, not a scan of
+  // every invoice the workshop has ever raised.
+  @@index([organizationId, voidedAt])
   // Enforce unique invoice numbers within an organization
   @@unique([organizationId, invoiceNumber])
   @@map("invoices")

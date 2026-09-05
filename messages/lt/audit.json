@@ -153,7 +153,8 @@
     "supplier_update": "Atnaujintas tiekėjas",
     "supplier_archive": "Suarchyvuotas tiekėjas",
     "supplier_delete": "Ištrintas tiekėjas",
-    "purchaseOrder_update": "Atnaujintas pirkimo užsakymas"
+    "purchaseOrder_update": "Atnaujintas pirkimo užsakymas",
+    "invoice_void": "Sąskaita anuliuota"
   },
   "summary": {
     "customField_create": "Sukurtas pasirinktinis laukas „{name}“",
@@ -285,6 +286,7 @@
     "supplier_update": "Atnaujintas tiekėjas {id}",
     "supplier_archive": "Suarchyvuotas tiekėjas {name}",
     "supplier_delete": "Ištrintas tiekėjas {name}",
-    "po_update": "Pirkimo užsakymas {id} atnaujintas"
+    "po_update": "Pirkimo užsakymas {id} atnaujintas",
+    "invoice_void": "Anuliuota sąskaita {number}"
   }
 }

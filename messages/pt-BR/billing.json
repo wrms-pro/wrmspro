@@ -19,7 +19,16 @@
     "columnTotal": "Total",
     "columnPaid": "Pago",
     "columnBalance": "Saldo",
-    "noRecords": "Nenhum registro de faturamento encontrado."
+    "noRecords": "Nenhum registro de faturamento encontrado.",
+    "voided": "Cancelada",
+    "voidInvoice": "Cancelar fatura",
+    "voidTitle": "Cancelar esta fatura?",
+    "voidBody": "A fatura {number} mantém o número e continua registrada como cancelada. Deixa de contar como devida.",
+    "voidPaidWarning": "Já foram pagos {amount} nesta fatura. Cancelar não devolve esse dinheiro — providencie o reembolso separadamente.",
+    "voidReason": "Motivo",
+    "voidReasonPlaceholder": "Por que esta fatura está sendo retirada?",
+    "voidFailed": "Não foi possível cancelar a fatura",
+    "rowActions": "Ações da fatura"
   },
   "recurring": {
     "title": "Recorrente",

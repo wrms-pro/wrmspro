@@ -153,7 +153,8 @@
     "supplier_update": "Fournisseur mis à jour",
     "supplier_archive": "Fournisseur archivé",
     "supplier_delete": "Fournisseur supprimé",
-    "purchaseOrder_update": "Bon de commande mis à jour"
+    "purchaseOrder_update": "Bon de commande mis à jour",
+    "invoice_void": "Facture annulée"
   },
   "summary": {
     "customField_create": "Champ personnalisé « {name} » créé",
@@ -285,6 +286,7 @@
     "supplier_update": "Fournisseur {id} mis à jour",
     "supplier_archive": "Fournisseur {name} archivé",
     "supplier_delete": "Fournisseur {name} supprimé",
-    "po_update": "Bon de commande {id} mis à jour"
+    "po_update": "Bon de commande {id} mis à jour",
+    "invoice_void": "Facture {number} annulée"
   }
 }

@@ -4,7 +4,7 @@
 import { useTableKeyboardNav } from "@/hooks/use-table-keyboard-nav";
 import { interactiveRow } from '@/lib/interactive-row';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
-import { useCallback, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -12,6 +12,24 @@ import { useFormatDate } from "@/lib/use-format-date";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
+import { voidInvoice } from "@/features/invoices/Actions/invoiceVoidActions";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
@@ -24,7 +42,9 @@ import {
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { TableCellLink } from "@/components/table-cell-link";
 import {
+  Ban,
   Loader2,
+  MoreHorizontal,
   Search,
   DollarSign,
   TrendingUp,
@@ -57,6 +77,9 @@ interface BillingRecord {
     id: string;
     name: string;
   } | null;
+  /** Null for records raised before the Invoice split — those cannot be voided. */
+  invoiceId: string | null;
+  voidedAt: Date | string | null;
 }
 
 interface PaginatedBillingData {
@@ -102,11 +125,46 @@ export default function BillingClient({
   const formatCurrency = useFormatCurrency();
   const router = useRouter();
   const t = useTranslations("billing");
+  const tButtons = useTranslations("common.buttons");
   const { formatDate } = useFormatDate();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const tableNav = useTableKeyboardNav();
+
+  /** The invoice the void dialog is open for, if any. */
+  const [voiding, setVoiding] = useState<{
+    invoiceId: string;
+    number: string | null;
+    paid: number;
+  } | null>(null);
+  const [voidReason, setVoidReason] = useState("");
+  const [voidBusy, setVoidBusy] = useState(false);
+
+  async function confirmVoid() {
+    if (!voiding) return;
+    setVoidBusy(true);
+    try {
+      const result = await voidInvoice({
+        invoiceId: voiding.invoiceId,
+        reason: voidReason,
+        // Acknowledged by opening the dialog and reading what it says: the
+        // action refuses a paid invoice unless the caller has been told the
+        // money is not coming back on its own.
+        acknowledgePayments: voiding.paid > 0,
+      });
+      if (!result.success) {
+        toast.error(result.error || t("history.voidFailed"));
+        return;
+      }
+      toast.success(t("history.voided"));
+      setVoiding(null);
+      setVoidReason("");
+      router.refresh();
+    } finally {
+      setVoidBusy(false);
+    }
+  }
 
   const createQueryString = useCallback(
     (params: Record<string, string>) => {
@@ -425,12 +483,13 @@ export default function BillingClient({
               </TableHead>
               <TableHead className="w-[100px] text-right">{t("history.columnPaid")}</TableHead>
               <TableHead className="w-[180px] text-right">{t("history.columnBalance")}</TableHead>
+              <TableHead className="w-10" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {data.records.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="h-24 text-center">
+                <TableCell colSpan={9} className="h-24 text-center">
                   {t("history.noRecords")}
                 </TableCell>
               </TableRow>
@@ -447,6 +506,11 @@ export default function BillingClient({
                   >
                     <TableCell className="truncate font-medium">
                       {record.invoiceNumber || "\u2014"}
+                      {record.voidedAt && (
+                        <Badge variant="outline" className="ml-2">
+                          {t("history.voided")}
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell className="truncate">{record.title}</TableCell>
                     <TableCell className="truncate">
@@ -487,6 +551,41 @@ export default function BillingClient({
                         {getStatusBadge(record.status)}
                       </span>
                     </TableCell>
+                    {/* The menu stops the click reaching the row, which would
+                        otherwise navigate away underneath the dialog. */}
+                    <TableCell
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      {record.invoiceId && !record.voidedAt && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={t("history.rowActions")}
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onSelect={() =>
+                                setVoiding({
+                                  invoiceId: record.invoiceId as string,
+                                  number: record.invoiceNumber,
+                                  paid: record.totalPaid,
+                                })
+                              }
+                            >
+                              <Ban className="mr-2 h-4 w-4" />
+                              {t("history.voidInvoice")}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </TableCell>
                   </TableRow>
                 );
               })
@@ -505,6 +604,54 @@ export default function BillingClient({
           onNavigate={handleNavigate}
         />
       )}
+
+      <Dialog
+        open={voiding !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setVoiding(null);
+            setVoidReason("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t("history.voidTitle")}</DialogTitle>
+            <DialogDescription>
+              {t("history.voidBody", {
+                number: voiding?.number ?? "",
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          {voiding && voiding.paid > 0 && (
+            <p className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
+              {t("history.voidPaidWarning", { amount: formatCurrency(voiding.paid) })}
+            </p>
+          )}
+          <div className="grid gap-2">
+            <Label htmlFor="void-reason">{t("history.voidReason")}</Label>
+            <Textarea
+              id="void-reason"
+              rows={3}
+              value={voidReason}
+              onChange={(e) => setVoidReason(e.target.value)}
+              placeholder={t("history.voidReasonPlaceholder")}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setVoiding(null)}>
+              {tButtons("cancel")}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmVoid}
+              disabled={voidBusy || voidReason.trim().length < 3}
+            >
+              {t("history.voidInvoice")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Loading overlay */}
       {isPending && (

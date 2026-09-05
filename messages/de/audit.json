@@ -153,7 +153,8 @@
     "supplier_update": "Lieferant aktualisiert",
     "supplier_archive": "Lieferant archiviert",
     "supplier_delete": "Lieferant gelöscht",
-    "purchaseOrder_update": "Bestellung aktualisiert"
+    "purchaseOrder_update": "Bestellung aktualisiert",
+    "invoice_void": "Rechnung storniert"
   },
   "summary": {
     "customField_create": "Benutzerdefiniertes Feld „{name}“ erstellt",
@@ -285,6 +286,7 @@
     "supplier_update": "Lieferant {id} aktualisiert",
     "supplier_archive": "Lieferant {name} archiviert",
     "supplier_delete": "Lieferant {name} gelöscht",
-    "po_update": "Bestellung {id} aktualisiert"
+    "po_update": "Bestellung {id} aktualisiert",
+    "invoice_void": "Rechnung {number} storniert"
   }
 }

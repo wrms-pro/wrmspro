@@ -19,7 +19,16 @@
     "columnTotal": "Suma",
     "columnPaid": "Opłacone",
     "columnBalance": "Saldo",
-    "noRecords": "Nie znaleziono wpisów rozliczeniowych."
+    "noRecords": "Nie znaleziono wpisów rozliczeniowych.",
+    "voided": "Anulowana",
+    "voidInvoice": "Anuluj fakturę",
+    "voidTitle": "Anulować tę fakturę?",
+    "voidBody": "Faktura {number} zachowuje numer i pozostaje zapisana jako anulowana. Przestaje liczyć się jako należność.",
+    "voidPaidWarning": "Na tę fakturę wpłacono już {amount}. Anulowanie nie zwraca tych pieniędzy — zwrot załatw osobno.",
+    "voidReason": "Powód",
+    "voidReasonPlaceholder": "Dlaczego ta faktura jest wycofywana?",
+    "voidFailed": "Nie udało się anulować faktury",
+    "rowActions": "Akcje faktury"
   },
   "recurring": {
     "title": "Cykliczne",

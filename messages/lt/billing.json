@@ -19,7 +19,16 @@
     "columnTotal": "Suma",
     "columnPaid": "Apmokėta",
     "columnBalance": "Likutis",
-    "noRecords": "Atsiskaitymų įrašų nerasta."
+    "noRecords": "Atsiskaitymų įrašų nerasta.",
+    "voided": "Anuliuota",
+    "voidInvoice": "Anuliuoti sąskaitą",
+    "voidTitle": "Anuliuoti šią sąskaitą?",
+    "voidBody": "Sąskaita {number} išlaiko savo numerį ir lieka pažymėta kaip anuliuota. Ji nebeskaičiuojama kaip mokėtina.",
+    "voidPaidWarning": "Už šią sąskaitą jau sumokėta {amount}. Anuliavimas šių pinigų negrąžina — grąžinimą tvarkykite atskirai.",
+    "voidReason": "Priežastis",
+    "voidReasonPlaceholder": "Kodėl ši sąskaita atšaukiama?",
+    "voidFailed": "Nepavyko anuliuoti sąskaitos",
+    "rowActions": "Sąskaitos veiksmai"
   },
   "recurring": {
     "title": "Periodinės",

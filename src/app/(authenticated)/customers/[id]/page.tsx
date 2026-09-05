@@ -9,16 +9,24 @@ import { getFeatures } from '@/lib/features'
 import { getOrgTelegramBotUsername } from '@/lib/telegram'
 import { withTenant } from '@/lib/tenant-db'
 import { CustomerDetailClient } from './customer-detail-client'
+import { CustomerPriceListCard } from '@/features/customers/Components/CustomerPriceListCard'
+import { getPriceLists } from '@/features/customers/Actions/priceListActions'
 import { PageHeader } from '@/components/page-header'
 
 export default async function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [result, settingsResult, layoutData, customersResult] = await Promise.all([
-    getCustomer(id),
-    getSettings([SETTING_KEYS.UNIT_SYSTEM]),
-    getLayoutData(),
-    getCustomersList(),
-  ])
+  const [result, settingsResult, layoutData, customersResult, priceListsResult] =
+    await Promise.all([
+      getCustomer(id),
+      getSettings([SETTING_KEYS.UNIT_SYSTEM]),
+      getLayoutData(),
+      getCustomersList(),
+      getPriceLists(),
+    ])
+  const priceLists =
+    priceListsResult.success && priceListsResult.data
+      ? priceListsResult.data.map((l) => ({ id: l.id, name: l.name }))
+      : []
 
   if (!result.success || !result.data) {
     const t = await getTranslations('customers.detail')
@@ -115,6 +123,13 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
     <>
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+        {/* Renders nothing when the workshop has no price lists and this
+            customer is on none, which is the overwhelming majority. */}
+        <CustomerPriceListCard
+          customerId={result.data.id}
+          priceListId={result.data.priceListId ?? null}
+          lists={priceLists}
+        />
         <CustomerDetailClient
           customer={result.data}
           customers={customersResult.success && customersResult.data ? customersResult.data : []}

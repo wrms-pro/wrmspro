@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { CronJob } from 'cron'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { isDemoMode } from '@/lib/demo'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
@@ -68,7 +68,12 @@ function runSeed(): Promise<void> {
 
 async function seedIfEmpty() {
   try {
-    const count = await db.customer.count({ where: { organizationId: DEMO_ORG_ID } })
+    // Not a sweep despite living beside them: this job names one organisation,
+    // so it can simply declare it. It was on the module client only because
+    // every other file in this directory was.
+    const count = await withTenant(DEMO_ORG_ID, (tx) =>
+      tx.customer.count({ where: { organizationId: DEMO_ORG_ID } })
+    )
     if (count === 0) {
       log.info('Demo org empty on boot, seeding now')
       await runSeed()

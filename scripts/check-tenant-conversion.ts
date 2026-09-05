@@ -67,17 +67,7 @@ const REMAINING: { file: string; sites: number; reason: string }[] = [
       'inventory_parts that the accessor scan could not see until this check learned to ' +
       'read table names out of SQL.',
   },
-  { file: 'lib/cron/scheduled-messages.ts', sites: 4, reason: 'ADR-014 class 3: platform sweep.' },
-  { file: 'lib/cron/report-schedules.ts', sites: 3, reason: 'ADR-014 class 3: platform sweep.' },
-  { file: 'lib/cron/reminder-alerts.ts', sites: 2, reason: 'ADR-014 class 3: platform sweep.' },
-  { file: 'lib/cron/check-licenses.ts', sites: 1, reason: 'ADR-014 class 3: platform sweep.' },
   { file: 'lib/cron/cleanup-audit-logs.ts', sites: 1, reason: 'ADR-014 class 3: retention sweep.' },
-  {
-    file: 'lib/cron/cleanup-portal-sessions.ts',
-    sites: 1,
-    reason: 'ADR-014 class 3: retention sweep.',
-  },
-  { file: 'lib/cron/demo-reset.ts', sites: 1, reason: 'ADR-014 class 3: platform maintenance.' },
   {
     file: 'features/status-reports/Actions/cleanupExpiredReports.ts',
     sites: 2,

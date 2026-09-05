@@ -1,6 +1,7 @@
 import { CronJob } from 'cron'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
+import { forEachOrganization } from './for-each-organization'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { notify } from '@/lib/notify'
 import { logger } from '@/lib/logger'
@@ -179,29 +180,36 @@ export function checkLicenses() {
   const job = new CronJob('0 0 * * *', async () => {
     await withJobLease('check-licenses', async () => {
       try {
-        // Deliberately platform-wide: this reads every organisation's licence
-        // key so it can revalidate each in turn, which is what a daily sweep
-        // is. It therefore has no tenant to declare, and once the row-level
-        // policies are enforced it will match nothing -- the cron process
-        // needs either its own connection exempt from them, or a rewrite that
-        // lists organisations first and declares each in turn. Flagged rather
-        // than decided: it is the same question for every sweep in lib/cron.
-        const licenseSettings = await db.appSetting.findMany({
-          where: { key: 'license.key' },
-          select: { organizationId: true, value: true },
-        })
+        // The question this comment used to ask is now answered: list
+        // organisations first and declare each in turn. See
+        // `for-each-organization.ts` for why that was chosen over giving the
+        // cron process a connection exempt from the policies.
+        //
+        // The revalidation itself calls wrms-pro.com, so it stays outside the
+        // transaction that reads the key -- one workshop's slow licence server
+        // must not hold a Postgres connection, and `check:network-in-tx`
+        // refuses it besides.
+        await forEachOrganization('check-licenses', async (organizationId) => {
+          const setting = await withTenant(organizationId, (tx) =>
+            tx.appSetting.findFirst({
+              where: { organizationId, key: 'license.key' },
+              select: { value: true },
+            })
+          )
+          if (!setting) return
 
-        for (const setting of licenseSettings) {
-          if (!setting.organizationId) continue
+          // Kept inside the loop as well as in the iterator: a failure here is
+          // one workshop's licence server, and the iterator's own catch would
+          // report it identically but this says which step failed.
           try {
-            await revalidateOrganizationLicense(setting.organizationId, setting.value)
+            await revalidateOrganizationLicense(organizationId, setting.value)
           } catch (error) {
             log.error('License revalidation failed for organization', {
-              organizationId: setting.organizationId,
+              organizationId,
               err: error,
             })
           }
-        }
+        })
       } catch (error) {
         log.error('License revalidation sweep failed', { err: error })
       }

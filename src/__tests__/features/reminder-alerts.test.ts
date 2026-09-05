@@ -33,7 +33,9 @@ vi.mock('@/lib/db', () => ({
       updateMany: vi.fn(),
     },
     organizationMember: { findMany: vi.fn() },
-    organization: { findUnique: vi.fn() },
+    // The sweep lists organisations and declares each in turn now, so this is
+    // what decides which workshops it visits at all.
+    organization: { findUnique: vi.fn(), findMany: vi.fn() },
   },
 }))
 
@@ -72,6 +74,8 @@ beforeEach(() => {
   vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
     fn(db)) as never)
   vi.mocked(db.reminder.updateMany).mockResolvedValue({ count: 1 } as never)
+  // One workshop, the one every fixture in this file belongs to.
+  vi.mocked(db.organization.findMany).mockResolvedValue([{ id: ORG_A }] as never)
 })
 
 describe('processDueReminders', () => {
@@ -107,7 +111,10 @@ describe('processDueReminders', () => {
     expect(vi.mocked(sendOrgMail)).not.toHaveBeenCalled()
     expect(vi.mocked(db.reminder.updateMany)).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: { in: ['rem-1'] } },
+        // Scoped as well as identified. The sweep marks reminders notified one
+        // workshop at a time now, so the organisation is part of the write —
+        // not only of the read that found them.
+        where: { organizationId: ORG_A, id: { in: ['rem-1'] } },
         data: { notifiedAt: expect.any(Date) },
       })
     )

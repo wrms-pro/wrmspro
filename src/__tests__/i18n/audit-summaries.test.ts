@@ -130,6 +130,11 @@ describe('audit summaries', () => {
       count: 2,
       records: 2,
       quotes: 2,
+      // Stock adjustments: the signed delta and the resulting balance. Both
+      // are numbers rather than strings, because a locale is free to format
+      // them and a string would hide that it cannot.
+      adjustment: -3,
+      quantity: 7,
     }
     for (const locale of LOCALES) {
       const messages = summary(locale)

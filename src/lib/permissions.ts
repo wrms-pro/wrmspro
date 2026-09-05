@@ -8,6 +8,16 @@ export enum PermissionAction {
   APPROVE = 'approve',
   /** Void a finalised invoice or purchase order. */
   VOID = 'void',
+  /**
+   * Change what is on the shelf: a stocktake correction, damage, a miscount.
+   *
+   * Separate from `UPDATE` because the two are different powers wearing one
+   * name. Editing a part changes how it is described and priced; adjusting it
+   * changes an asset, and writing off stock is the classic thing a workshop
+   * wants to keep away from whoever tidies up part descriptions. `UPDATE
+   * INVENTORY` gated both until this existed.
+   */
+  ADJUST = 'adjust',
 }
 
 export enum PermissionSubject {
@@ -121,6 +131,7 @@ export const permissionGroups: PermissionGroup[] = [
       { action: PermissionAction.READ, label: 'View' },
       { action: PermissionAction.UPDATE, label: 'Edit' },
       { action: PermissionAction.DELETE, label: 'Delete' },
+      { action: PermissionAction.ADJUST, label: 'Adjust stock' },
     ],
   },
   {

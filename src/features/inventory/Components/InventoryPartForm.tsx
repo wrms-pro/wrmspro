@@ -20,6 +20,7 @@ import { DocsLink } from '@/components/docs-link'
 import { toast } from 'sonner'
 import { useGlassModal } from '@/components/glass-modal'
 import {
+  adjustInventoryStock,
   createInventoryPart,
   updateInventoryPart,
   deleteOrphanedUploads,
@@ -366,13 +367,43 @@ export function InventoryPartForm({
       ? await updateInventoryPart({ ...data, id: part.id })
       : await createInventoryPart(data)
 
-    if (result.success) {
-      uploadedUrlsRef.current = []
-      onOpenChange(false)
-      router.refresh()
-    } else {
+    if (!result.success) {
       modal.open('error', t('errors.error'), result.error || t('errors.saveFailed'))
+      setLoading(false)
+      return
     }
+
+    // Stock is not part of the edit. `updateInventoryPart` no longer accepts a
+    // quantity at all, because writing the column directly leaves no
+    // StockMovement and silently undoes anything consumed since this dialog
+    // opened -- see the note on updateInventoryPartSchema.
+    //
+    // A deliberate change to the number still works, and goes through the
+    // action whose purpose that is. It is sent as a **delta**: if a job
+    // consumed three while the dialog was open, "12 -> 15" means +3 and lands
+    // on the real current figure, where sending 15 outright would put the
+    // three consumed parts back on the shelf.
+    if (part) {
+      const adjustment = data.quantity - part.quantity
+      if (adjustment !== 0) {
+        const adjusted = await adjustInventoryStock({ id: part.id, adjustment })
+        if (!adjusted.success) {
+          // The field edit is already saved; only the stock change failed, and
+          // saying so beats a generic error on a dialog that did half its job.
+          modal.open(
+            'error',
+            t('errors.error'),
+            adjusted.error || t('errors.saveFailed')
+          )
+          setLoading(false)
+          return
+        }
+      }
+    }
+
+    uploadedUrlsRef.current = []
+    onOpenChange(false)
+    router.refresh()
 
     setLoading(false)
   }

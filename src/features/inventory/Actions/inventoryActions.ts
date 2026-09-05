@@ -451,14 +451,45 @@ export async function adjustInventoryStock(input: unknown) {
       })
 
       await onInventoryChanged(organizationId)
-      return { quantity }
+      return { quantity, adjustment }
     },
     {
+      // ADJUST, not UPDATE. Changing what is on the shelf is a different power
+      // from changing how a part is described, and this action is the only way
+      // to do it -- the edit form routes a changed quantity here rather than
+      // writing the column. Existing roles were granted `adjust inventory`
+      // alongside `update inventory` by migration, so nobody lost the ability
+      // they had; untick it to actually separate the two.
       requiredPermissions: [
-        { action: PermissionAction.UPDATE, subject: PermissionSubject.INVENTORY },
+        { action: PermissionAction.ADJUST, subject: PermissionSubject.INVENTORY },
       ],
+      // Writing off stock with no audit entry was the other half of the gap:
+      // the movement ledger says the quantity changed and by how much, and
+      // nothing said who asked for it or from which screen.
+      audit: ({ result }) => ({
+        action: 'inventory.adjustStock',
+        entity: 'InventoryPart',
+        entityId: adjustedPartId(input),
+        details: {
+          key: 'inventory_adjustStock',
+          params: { adjustment: result.adjustment, quantity: result.quantity },
+        },
+        metadata: { adjustment: result.adjustment, quantityAfter: result.quantity },
+      }),
     }
   )
+}
+
+/**
+ * The part id from an already-validated adjustment payload.
+ *
+ * `audit` runs outside the action body and does not receive its input, so the
+ * id is re-read here rather than threaded through the result -- which would
+ * mean the action returning a field only the audit builder uses.
+ */
+function adjustedPartId(input: unknown): string {
+  const parsed = adjustStockSchema.safeParse(input)
+  return parsed.success ? parsed.data.id : ''
 }
 
 export async function getInventoryCategories() {

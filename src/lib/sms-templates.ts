@@ -1,32 +1,20 @@
-import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
+/**
+ * SMS message wording.
+ *
+ * The definitions moved to `lib/notifications/templates.ts`, which holds every
+ * channel's wording in one registry — the same eight messages were previously
+ * listed in four places that had to agree and did not.
+ *
+ * These two exports stay because six components import them. They are views
+ * onto the registry now rather than a second copy of it.
+ */
+import { defaultsFor, interpolate } from '@/lib/notifications/templates'
 
-export const SMS_TEMPLATE_DEFAULTS: Record<string, string> = {
-  [SETTING_KEYS.SMS_TEMPLATE_INVOICE_READY]:
-    "Your invoice is ready. View it here: {share_link}",
-  [SETTING_KEYS.SMS_TEMPLATE_QUOTE_READY]:
-    "Your quote is ready for review. View it here: {share_link}",
-  [SETTING_KEYS.SMS_TEMPLATE_INSPECTION_READY]:
-    "Your vehicle inspection report is ready. View it here: {share_link}",
-  [SETTING_KEYS.SMS_TEMPLATE_STATUS_IN_PROGRESS]:
-    "Work has started on your vehicle. We'll keep you updated.",
-  [SETTING_KEYS.SMS_TEMPLATE_STATUS_WAITING_PARTS]:
-    "Your vehicle is waiting for parts. We'll notify you when work resumes.",
-  [SETTING_KEYS.SMS_TEMPLATE_STATUS_READY]:
-    "Your vehicle is ready for pickup!",
-  [SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED]:
-    "Your service is complete. Thank you for your business!",
-  [SETTING_KEYS.SMS_TEMPLATE_PAYMENT_RECEIVED]:
-    "Payment of {amount} received for invoice {invoice_number}. Thank you!",
-};
+/** Default SMS wording, by setting key. */
+export const SMS_TEMPLATE_DEFAULTS: Record<string, string> = defaultsFor('sms')
 
 /**
- * Replace `{variable_name}` placeholders in a template string with actual values.
+ * Replace `{variable_name}` placeholders in a template string with actual
+ * values. An unknown placeholder is left as written — see the registry for why.
  */
-export function interpolateSmsTemplate(
-  template: string,
-  variables: Record<string, string>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (match, key) => {
-    return key in variables ? variables[key] : match;
-  });
-}
+export const interpolateSmsTemplate = interpolate

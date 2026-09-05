@@ -7,6 +7,7 @@ import { sendOrgSms, getOrgSmsPhoneNumber, normalizeOrgPhone } from '@/lib/sms'
 import { requireFeature } from '@/lib/features'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { settingKeysFor } from '@/lib/notifications/templates'
 import { SMS_TEMPLATE_DEFAULTS } from '@/lib/sms-templates'
 import { demoGuard } from '@/lib/demo'
 
@@ -262,16 +263,10 @@ export async function getSmsTemplates() {
   return withAuth(
     async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
-        const smsKeys = [
-          SETTING_KEYS.SMS_TEMPLATE_INVOICE_READY,
-          SETTING_KEYS.SMS_TEMPLATE_QUOTE_READY,
-          SETTING_KEYS.SMS_TEMPLATE_INSPECTION_READY,
-          SETTING_KEYS.SMS_TEMPLATE_STATUS_IN_PROGRESS,
-          SETTING_KEYS.SMS_TEMPLATE_STATUS_WAITING_PARTS,
-          SETTING_KEYS.SMS_TEMPLATE_STATUS_READY,
-          SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
-          SETTING_KEYS.SMS_TEMPLATE_PAYMENT_RECEIVED,
-        ]
+        // From the registry rather than restated here. This list was one of
+        // four copies of the same eight messages, and adding a ninth meant
+        // remembering all four.
+        const smsKeys = settingKeysFor('sms')
         const [settings, org, user] = await Promise.all([
           tx.appSetting.findMany({
             where: { organizationId, key: { in: smsKeys } },

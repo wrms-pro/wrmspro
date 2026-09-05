@@ -20,6 +20,7 @@
  * Money is accumulated as `Money`, never with `+=`. A single rounding error is
  * a cent; a year of invoices is a discrepancy someone has to explain.
  */
+import { Prisma } from '@/generated/prisma/client'
 import { withTenant } from '@/lib/tenant-db'
 import { Money } from '@/lib/money'
 import { type DecimalLike, factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'
@@ -191,52 +192,78 @@ export async function queryServiceReport(organizationId: string, start: Date, en
   })
 }
 
+/**
+ * How many rows a "top N" report returns. Twenty is what the screen shows.
+ */
+const TOP_N = 20
+
+/**
+ * `effectiveTotal` as SQL: the stored total, or the cost when no total was
+ * ever set. Written once so the report and the billing history agree — this
+ * is the same expression `getBillingHistory` uses.
+ */
+const EFFECTIVE_TOTAL = Prisma.sql`CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END`
+
 export async function queryCustomerReport(organizationId: string, start: Date, end: Date) {
   return withTenant(organizationId, async (tx) => {
-    const customers = await tx.customer.findMany({
-      where: { organizationId },
-      select: {
-        id: true,
-        name: true,
-        company: true,
-        vehicles: {
-          select: {
-            serviceRecords: {
-              where: { startDateTime: { gte: start, lte: end } },
-              select: { totalAmount: true, cost: true },
-            },
-          },
-        },
-      },
-    })
+    // Aggregated in Postgres rather than in memory.
+    //
+    // This read every customer, every one of their vehicles, and every service
+    // record in the window, then summed in JS to show twenty rows. At a
+    // thousand customers that is the whole history of the workshop crossing
+    // the wire so that 20 names can be printed, on a page anyone can refresh.
+    //
+    // The join goes customer -> vehicle -> record, which is what the JS walk
+    // did. It is not what `getBillingHistory` does: that attributes a record
+    // by COALESCE(sr."customerId", v."customerId"), so a counter sale with no
+    // vehicle counts there and not here. Preserved rather than corrected,
+    // because changing it changes every workshop's reported figures and that
+    // is a decision, not a refactor. Recorded in the report's own tests.
+    const rows = await tx.$queryRaw<
+      {
+        id: string
+        name: string
+        company: string | null
+        service_count: number
+        total_spent: Prisma.Decimal
+        active_count: number
+      }[]
+    >(Prisma.sql`
+      SELECT
+        c.id,
+        c.name,
+        c.company,
+        COUNT(sr.id)::int                    AS service_count,
+        COALESCE(SUM(${EFFECTIVE_TOTAL}), 0) AS total_spent,
+        -- Counted before LIMIT applies, so this is every active customer and
+        -- not merely the ones that fit on the page.
+        COUNT(*) OVER ()::int                AS active_count
+      FROM customers c
+      JOIN vehicles v        ON v."customerId" = c.id
+      JOIN service_records sr ON sr."vehicleId" = v.id
+        AND sr."startDateTime" >= ${start}
+        AND sr."startDateTime" <= ${end}
+      WHERE c."organizationId" = ${organizationId}
+      GROUP BY c.id, c.name, c.company
+      ORDER BY total_spent DESC
+      LIMIT ${TOP_N}
+    `)
 
-    const ranked = customers
-      .map((c) => {
-        // Both copies accumulated this with `+=`. A top-customers table sums
-        // every job the customer has ever had, which is where that compounds.
-        let totalSpent = Money.zero()
-        let serviceCount = 0
-        for (const v of c.vehicles) {
-          for (const sr of v.serviceRecords) {
-            totalSpent = totalSpent.add(effectiveTotal(sr))
-            serviceCount++
-          }
-        }
-        return {
-          id: c.id,
-          name: c.name,
-          company: c.company,
-          totalSpent: totalSpent.round(2).toNumber(),
-          serviceCount,
-        }
-      })
-      .filter((c) => c.serviceCount > 0)
-      .sort((a, b) => b.totalSpent - a.totalSpent)
+    const totalCustomers = await tx.customer.count({ where: { organizationId } })
 
     return {
-      totalCustomers: customers.length,
-      activeCustomers: ranked.length,
-      topCustomers: ranked.slice(0, 20),
+      totalCustomers,
+      activeCustomers: rows[0]?.active_count ?? 0,
+      topCustomers: rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        company: r.company,
+        // Through Money on the way out: SUM of a DECIMAL column arrives as a
+        // Decimal, and Number() on it is the one place this whole file has
+        // been careful to avoid.
+        totalSpent: moneyFromColumn(r.total_spent).round(2).toNumber(),
+        serviceCount: r.service_count,
+      })),
     }
   })
 }
@@ -573,84 +600,95 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24
 
 export async function queryCustomerRetentionReport(organizationId: string, start: Date, end: Date) {
   return withTenant(organizationId, async (tx) => {
-    const customers = await tx.customer.findMany({
-      where: { organizationId },
-      select: {
-        id: true,
-        name: true,
-        company: true,
-        vehicles: {
-          select: {
-            serviceRecords: {
-              where: { startDateTime: { gte: start, lte: end } },
-              select: { serviceDate: true, startDateTime: true, totalAmount: true, cost: true },
-              orderBy: [{ startDateTime: { sort: 'asc', nulls: 'last' } }, { serviceDate: 'asc' }],
-            },
-          },
-        },
-      },
-    })
+    // The same move as the customer report, with one extra step Postgres does
+    // far better than JS: the gap between consecutive visits. `LAG` over each
+    // customer's visits in date order gives it directly, where the JS version
+    // built an array per customer, sorted it, and walked it pairwise.
+    //
+    // The join goes customer -> vehicle -> record, matching what the JS walk
+    // did and what `queryCustomerReport` does. See the note there.
+    const rows = await tx.$queryRaw<
+      {
+        id: string
+        name: string
+        company: string | null
+        visit_count: number
+        total_spent: Prisma.Decimal
+        avg_gap_days: number | null
+      }[]
+    >(Prisma.sql`
+      WITH visits AS (
+        SELECT
+          c.id AS customer_id,
+          c.name,
+          c.company,
+          COALESCE(sr."startDateTime", sr."serviceDate") AS visit_at,
+          ${EFFECTIVE_TOTAL} AS amount
+        FROM customers c
+        JOIN vehicles v         ON v."customerId" = c.id
+        JOIN service_records sr ON sr."vehicleId" = v.id
+          AND sr."startDateTime" >= ${start}
+          AND sr."startDateTime" <= ${end}
+        WHERE c."organizationId" = ${organizationId}
+      ),
+      gapped AS (
+        SELECT
+          customer_id, name, company, amount,
+          -- Days since this customer's previous visit. NULL on their first,
+          -- which is what makes AVG below the average of the gaps rather than
+          -- of the visits.
+          EXTRACT(EPOCH FROM (
+            visit_at - LAG(visit_at) OVER (PARTITION BY customer_id ORDER BY visit_at)
+          )) / 86400 AS gap_days
+        FROM visits
+      )
+      SELECT
+        customer_id AS id,
+        name,
+        company,
+        COUNT(*)::int      AS visit_count,
+        SUM(amount)        AS total_spent,
+        AVG(gap_days)::float8 AS avg_gap_days
+      FROM gapped
+      GROUP BY customer_id, name, company
+      ORDER BY visit_count DESC
+    `)
 
     let returningCustomers = 0
     let newCustomers = 0
-    const allTimeBetween: number[] = []
-    const topReturning: {
-      id: string
-      name: string
-      company: string | null
-      visitCount: number
-      totalSpent: number
-      avgTimeBetweenVisits: number | null
-    }[] = []
+    const allGaps: number[] = []
 
-    for (const c of customers) {
-      const visits: { date: Date; amount: number }[] = []
-      for (const v of c.vehicles) {
-        for (const sr of v.serviceRecords) {
-          visits.push({
-            date: sr.startDateTime ?? sr.serviceDate,
-            amount: effectiveTotal(sr).toNumber(),
-          })
-        }
-      }
-
-      if (visits.length === 0) continue
-      visits.sort((a, b) => a.date.getTime() - b.date.getTime())
-
-      if (visits.length === 1) {
+    // Kept in JS: these are counts over at most a few thousand grouped rows,
+    // and expressing them in SQL would mean a second pass over the same CTE
+    // for figures that cost nothing here.
+    for (const row of rows) {
+      if (row.visit_count === 1) {
         newCustomers += 1
         continue
       }
-
       returningCustomers += 1
-      const gaps: number[] = []
-      for (let i = 1; i < visits.length; i++) {
-        gaps.push((visits[i].date.getTime() - visits[i - 1].date.getTime()) / MS_PER_DAY)
-      }
-      const avgGap = gaps.reduce((s, g) => s + g, 0) / gaps.length
-      allTimeBetween.push(avgGap)
-
-      topReturning.push({
-        id: c.id,
-        name: c.name,
-        company: c.company,
-        visitCount: visits.length,
-        totalSpent: sumMoney(visits.map((v) => v.amount)),
-        avgTimeBetweenVisits: Math.round(avgGap),
-      })
+      if (row.avg_gap_days !== null) allGaps.push(row.avg_gap_days)
     }
-
-    topReturning.sort((a, b) => b.visitCount - a.visitCount)
 
     return {
       returningCustomers,
       newCustomers,
       totalActive: returningCustomers + newCustomers,
       avgTimeBetweenVisits:
-        allTimeBetween.length > 0
-          ? Math.round(allTimeBetween.reduce((s, v) => s + v, 0) / allTimeBetween.length)
+        allGaps.length > 0
+          ? Math.round(allGaps.reduce((sum, gap) => sum + gap, 0) / allGaps.length)
           : null,
-      topReturning: topReturning.slice(0, 20),
+      topReturning: rows
+        .filter((row) => row.visit_count > 1)
+        .slice(0, TOP_N)
+        .map((row) => ({
+          id: row.id,
+          name: row.name,
+          company: row.company,
+          visitCount: row.visit_count,
+          totalSpent: moneyFromColumn(row.total_spent).round(2).toNumber(),
+          avgTimeBetweenVisits: row.avg_gap_days === null ? null : Math.round(row.avg_gap_days),
+        })),
     }
   })
 }

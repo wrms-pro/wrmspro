@@ -119,13 +119,6 @@ const ALLOWLIST: Array<{ file: string; reason: string; debt?: boolean }> = [
       'a page load.',
   },
   {
-    file: 'features/reports/Lib/reportQueries.ts',
-    debt: true,
-    reason:
-      'Two customer reports read every customer to aggregate in JS. The rest of this file is ' +
-      'date-bounded; these two are not, and the aggregate belongs in SQL.',
-  },
-  {
     file: 'app/(authenticated)/billing/recurring/page.tsx',
     debt: true,
     reason: 'Loads every vehicle to populate a picker. A search endpoint would serve it better.',

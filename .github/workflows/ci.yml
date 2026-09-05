@@ -157,6 +157,15 @@ jobs:
       - name: Money reconciliation audit
         run: npm run reconcile:money
 
+      # The two customer reports moved their aggregation from JavaScript into
+      # SQL. That SQL cannot be run on the machine it was written on -- there
+      # is no database there -- so this runs it and the walk it replaced
+      # against the same seeded rows and fails on any disagreement. Same
+      # technique as the money migration's differential proof: equivalence
+      # demonstrated rather than argued.
+      - name: Report aggregate equivalence
+        run: npm run verify:reports
+
       # Everything below runs the SQL under prisma/manual against this
       # throwaway database.
       #

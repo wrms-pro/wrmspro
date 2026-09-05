@@ -28,6 +28,7 @@
     "money:migration": "node scripts/generate-money-migration.ts",
     "rls:policies": "node scripts/generate-rls-policies.ts",
     "verify:rls": "npx tsx scripts/verify-rls.ts",
+    "verify:reports": "npx tsx scripts/verify-report-aggregates.ts",
     "check:env": "npx tsx scripts/verify-env.ts"
   },
   "dependencies": {

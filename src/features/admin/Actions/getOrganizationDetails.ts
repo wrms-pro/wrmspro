@@ -2,6 +2,7 @@
 
 import { withSuperAdmin } from '@/lib/with-super-admin'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 
 export async function getOrganizationDetails(organizationId: string) {
   return withSuperAdmin(async () => {
@@ -34,8 +35,12 @@ export async function getOrganizationDetails(organizationId: string) {
 
     // Service records and inspections are linked via Vehicle.organizationId
     const [serviceRecordCount, inspectionCount, members] = await Promise.all([
-      db.serviceRecord.count({ where: { organizationId } }),
-      db.inspection.count({ where: { organizationId } }),
+      withTenant(organizationId, (tx) =>
+        tx.serviceRecord.count({ where: { organizationId } })
+      ),
+      withTenant(organizationId, (tx) =>
+        tx.inspection.count({ where: { organizationId } })
+      ),
       db.organizationMember.findMany({
         where: { organizationId },
         select: {

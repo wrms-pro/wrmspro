@@ -2,6 +2,7 @@
 
 import { randomUUID } from 'crypto'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { sendInvitationSchema } from '../Schema/teamSchema'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
@@ -61,10 +62,12 @@ export async function sendInvitation(input: unknown) {
       // Validate and look up custom role name if roleId is provided
       let customRoleName: string | undefined
       if (data.roleId) {
-        const customRole = await db.role.findFirst({
-          where: { id: data.roleId, organizationId },
-          select: { name: true },
-        })
+        const customRole = await withTenant(organizationId, (tx) =>
+          tx.role.findFirst({
+            where: { id: data.roleId, organizationId },
+            select: { name: true },
+          })
+        )
         if (!customRole) throw new Error('Role not found')
         customRoleName = customRole.name
       }

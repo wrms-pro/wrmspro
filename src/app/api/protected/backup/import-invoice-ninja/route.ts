@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { isDemoMode } from '@/lib/demo'
 import { resolveInvoicePrefix, toSafeDate } from '@/lib/invoice-utils'
 import { mkdir, writeFile, rm } from 'fs/promises'
@@ -288,9 +288,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Get invoice prefix settings
-    const prefixSetting = await db.appSetting.findFirst({
-      where: { organizationId, key: 'workshop.invoicePrefix' },
-    })
+    const prefixSetting = await withTenant(organizationId, (tx) =>
+      tx.appSetting.findFirst({
+        where: { organizationId, key: 'workshop.invoicePrefix' },
+      })
+    )
     const invoicePrefix = resolveInvoicePrefix(prefixSetting?.value ?? '{year}-')
 
     // The starting point only; the loop below increments locally, which is
@@ -315,7 +317,12 @@ export async function POST(request: NextRequest) {
       documents: 0,
     }
 
-    await db.$transaction(
+    // The import writes everything for one workshop, so it declares that
+    // workshop for the whole transaction. The timeout stays where it was and
+    // on this call, because this is the one that opens the transaction -- an
+    // inner withTenant joins and never reads its options.
+    await withTenant(
+      organizationId,
       async (tx) => {
         // ── Create a single placeholder vehicle for all imported invoices ──
 
@@ -531,7 +538,7 @@ export async function POST(request: NextRequest) {
           }
         }
       },
-      { timeout: 120000 }
+      { timeout: 120_000 }
     )
 
     return NextResponse.json({

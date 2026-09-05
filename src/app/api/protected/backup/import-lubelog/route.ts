@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { isDemoMode } from '@/lib/demo'
 import { resolveInvoicePrefix, toSafeDate } from '@/lib/invoice-utils'
 import { mkdir, writeFile, stat, readdir, rm } from 'fs/promises'
@@ -257,9 +257,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Get invoice prefix settings
-    const prefixSetting = await db.appSetting.findFirst({
-      where: { organizationId, key: 'workshop.invoicePrefix' },
-    })
+    const prefixSetting = await withTenant(organizationId, (tx) =>
+      tx.appSetting.findFirst({
+        where: { organizationId, key: 'workshop.invoicePrefix' },
+      })
+    )
     const invoicePrefix = resolveInvoicePrefix(prefixSetting?.value ?? '{year}-')
 
     // The starting point only; the loop below increments locally, which is
@@ -318,7 +320,13 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Database transaction ─────────────────────────────────────────────
-    await db.$transaction(async (tx) => {
+    // The import writes everything for one workshop, so it declares that
+    // workshop for the whole transaction. The timeout is generous for the
+    // same reason the Invoice Ninja import's is: a year of history does not
+    // load inside Prisma's five-second default.
+    await withTenant(
+      organizationId,
+      async (tx) => {
       // Create vehicles
       for (const v of vehicles) {
         let imageUrl: string | null = null
@@ -414,7 +422,9 @@ export async function POST(request: NextRequest) {
           }
         }
       }
-    })
+      },
+      { timeout: 120_000 }
+    )
 
     return NextResponse.json({
       success: true,

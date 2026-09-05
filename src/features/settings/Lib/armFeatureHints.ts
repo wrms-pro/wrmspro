@@ -26,7 +26,10 @@ type Db = Prisma.TransactionClient | typeof prisma
  * better than that, and is what the Telegram and WhatsApp paths always did.
  */
 export async function armFeatureHints(
-  db: Db,
+  // Named `client`, not `db`: as `db` it shadowed the module client, so every
+  // query in here read as a module-client query to a person scanning the file
+  // and to the tooling that counts them.
+  client: Db,
   organizationId: string,
   userId: string,
   entries: Record<string, string>
@@ -36,7 +39,7 @@ export async function armFeatureHints(
   const watched = Object.keys(entries).filter((key) => key in HINT_FOR_SETTING)
   if (watched.length === 0) return
 
-  const rows = await db.appSetting.findMany({
+  const rows = await client.appSetting.findMany({
     where: {
       organizationId,
       key: {
@@ -58,7 +61,7 @@ export async function armFeatureHints(
   const next = [...pending, ...armed.filter((id) => !pending.includes(id))]
   if (next.length === pending.length) return
 
-  await db.appSetting.upsert({
+  await client.appSetting.upsert({
     where: {
       organizationId_key: { organizationId, key: SETTING_KEYS.FEATURE_HINTS_PENDING },
     },

@@ -25,13 +25,13 @@ CREATE TABLE "suppliers" (
   "notes"         TEXT,
   "isArchived"    BOOLEAN     NOT NULL DEFAULT false,
   "organizationId" TEXT       NOT NULL,
-  "createdAt"     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "updatedAt"     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "createdAt"     TIMESTAMP(3) NOT NULL DEFAULT now(),
+  "updatedAt"     TIMESTAMP(3) NOT NULL,
 
-  CONSTRAINT "suppliers_organization_fk"
+  CONSTRAINT "suppliers_organizationId_fkey"
     FOREIGN KEY ("organizationId")
     REFERENCES "organizations"("id")
-    ON DELETE CASCADE
+    ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE INDEX "suppliers_organizationId_idx" ON "suppliers"("organizationId");
@@ -47,23 +47,23 @@ CREATE TABLE "purchase_orders" (
   "subtotal"       DECIMAL(19,4) NOT NULL DEFAULT 0,
   "taxAmount"      DECIMAL(19,4) NOT NULL DEFAULT 0,
   "totalAmount"    DECIMAL(19,4) NOT NULL DEFAULT 0,
-  "orderedAt"      TIMESTAMPTZ,
-  "expectedAt"     TIMESTAMPTZ,
-  "receivedAt"     TIMESTAMPTZ,
-  "createdAt"      TIMESTAMPTZ NOT NULL DEFAULT now(),
-  "updatedAt"      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  "orderedAt"      TIMESTAMP(3),
+  "expectedAt"     TIMESTAMP(3),
+  "receivedAt"     TIMESTAMP(3),
+  "createdAt"      TIMESTAMP(3) NOT NULL DEFAULT now(),
+  "updatedAt"      TIMESTAMP(3) NOT NULL,
   "supplierId"     TEXT        NOT NULL,
   "organizationId" TEXT        NOT NULL,
 
-  CONSTRAINT "purchase_orders_supplier_fk"
+  CONSTRAINT "purchase_orders_supplierId_fkey"
     FOREIGN KEY ("supplierId")
     REFERENCES "suppliers"("id")
-    ON DELETE RESTRICT,
+    ON DELETE RESTRICT ON UPDATE CASCADE,
 
-  CONSTRAINT "purchase_orders_organization_fk"
+  CONSTRAINT "purchase_orders_organizationId_fkey"
     FOREIGN KEY ("organizationId")
     REFERENCES "organizations"("id")
-    ON DELETE CASCADE
+    ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE INDEX "purchase_orders_organizationId_idx" ON "purchase_orders"("organizationId");
@@ -81,15 +81,15 @@ CREATE TABLE "purchase_order_lines" (
   "purchaseOrderId" TEXT          NOT NULL,
   "inventoryPartId" TEXT,
 
-  CONSTRAINT "purchase_order_lines_po_fk"
+  CONSTRAINT "purchase_order_lines_purchaseOrderId_fkey"
     FOREIGN KEY ("purchaseOrderId")
     REFERENCES "purchase_orders"("id")
-    ON DELETE CASCADE,
+    ON DELETE CASCADE ON UPDATE CASCADE,
 
-  CONSTRAINT "purchase_order_lines_part_fk"
+  CONSTRAINT "purchase_order_lines_inventoryPartId_fkey"
     FOREIGN KEY ("inventoryPartId")
     REFERENCES "inventory_parts"("id")
-    ON DELETE SET NULL
+    ON DELETE SET NULL ON UPDATE CASCADE
 );
 
 CREATE INDEX "purchase_order_lines_purchaseOrderId_idx" ON "purchase_order_lines"("purchaseOrderId");
@@ -101,10 +101,10 @@ ALTER TABLE "inventory_parts"
   ADD COLUMN "supplierId" TEXT;
 
 ALTER TABLE "inventory_parts"
-  ADD CONSTRAINT "inventory_parts_supplier_fk"
+  ADD CONSTRAINT "inventory_parts_supplierId_fkey"
     FOREIGN KEY ("supplierId")
     REFERENCES "suppliers"("id")
-    ON DELETE SET NULL;
+    ON DELETE SET NULL ON UPDATE CASCADE;
 
 CREATE INDEX "inventory_parts_supplierId_idx" ON "inventory_parts"("supplierId");
 

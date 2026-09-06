@@ -243,3 +243,47 @@ window R12 feared — and every test in the suite would still pass, because they
 call an action once. `src/__tests__/lib/authorization-is-re-read.test.ts` calls
 twice with the role edited in between, and is mutation-tested against a planted
 module-level memo.
+
+---
+
+## 7. PDF rendering blocks the event loop, and streaming would not help
+
+Seven routes render PDFs with `renderToBuffer` from `@react-pdf/renderer`:
+invoices, quotes, inspections, tire-hotel labels, vehicle service history, and
+the two public share routes. The Phase 0 audit lists this under performance
+risks as "synchronous, in request path", and it is still true.
+
+### The fix that looks obvious and is not
+
+`@react-pdf/renderer` exports `renderToStream` beside `renderToBuffer`, and the
+file-serving route was just converted from a buffer to a stream, so converting
+these seven looks like the same change again. It is not, and doing it would be
+the "reads as progress without being any" half-measure that section 2 declines
+for the backup export.
+
+The dominant cost of a PDF here is **layout**, not the finished bytes. The
+renderer must lay out every page before it can emit the first one, and that
+work is CPU-bound JavaScript on the one thread that also serves every other
+request for every other tenant. `renderToStream` changes when the bytes leave,
+not how long the thread is held. An invoice is a few hundred kilobytes — the
+buffer was never the problem.
+
+Measured shape of the actual problem: one request rendering a long service
+history stalls unrelated requests for as long as layout takes. Nothing in this
+repository measures how long that is, which is the first thing worth knowing.
+
+### What would fix it
+
+Rendering off the request thread — a worker process taking PDF jobs off a
+queue, which is the Phase 1.4 "worker extraction + queue + DLQ" item and does
+not exist. Until it does, this is a known cost rather than a bug, and it scales
+with document size rather than with tenants.
+
+### A tempting second non-fix
+
+Caching rendered invoices was considered and declined. An invoice PDF depends
+on the record, on organisation settings (logo, layout, currency, locale) and on
+the template, so a cache needs invalidation on all three. Getting that wrong
+serves a stale financial document, which is a correctness failure rather than a
+slow one — a strictly worse trade than the CPU it saves, for a benefit nobody
+here has measured.

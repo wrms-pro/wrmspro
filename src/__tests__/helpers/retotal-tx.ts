@@ -59,7 +59,13 @@ export function withRetotalStubs<T extends PartialTx>(
     $executeRaw: vi.fn().mockResolvedValue(1),
     servicePart: { findMany: vi.fn().mockResolvedValue([]) },
     serviceLabor: { findMany: vi.fn().mockResolvedValue([]) },
-    invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn(), updateMany: vi.fn() },
+    invoice: {
+      findUnique: vi.fn().mockResolvedValue(null),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+      // retotal creates the Invoice row when a service record has none.
+      upsert: vi.fn(),
+    },
     ...tx,
     serviceRecord: {
       findFirst: vi.fn(async (args: unknown) => {

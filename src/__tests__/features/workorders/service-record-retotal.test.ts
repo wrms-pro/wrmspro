@@ -72,7 +72,9 @@ function transactionWithLines(recordId: string) {
     serviceAttachment: { createMany: vi.fn() },
     inventoryPart: { findMany: vi.fn().mockResolvedValue([]) },
     stockMovement: { createMany: vi.fn() },
-    invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn() },
+    // retotal upserts the invoice now: the row it used to skip when absent is
+    // the row nothing else ever created.
+    invoice: { findUnique: vi.fn().mockResolvedValue(null), update: vi.fn(), upsert: vi.fn() },
     // The customer lookup moved inside the transaction with the rest of
     // createServiceRecord, so the stand-in has to answer it too.
     customer: { findFirst: vi.fn().mockResolvedValue({ id: 'cust-a', taxExempt: false }) },

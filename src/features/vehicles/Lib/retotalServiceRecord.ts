@@ -38,7 +38,18 @@ export async function retotalServiceRecord(
   // another workshop's invoice.
   const record = await tx.serviceRecord.findFirst({
     where: { id: serviceRecordId, organizationId },
-    select: { discountType: true, discountValue: true, taxRate: true, taxInclusive: true },
+    select: {
+      discountType: true,
+      discountValue: true,
+      taxRate: true,
+      taxInclusive: true,
+      // For the Invoice row this creates when there is not one yet. See below.
+      customerId: true,
+      invoiceNumber: true,
+      invoiceDate: true,
+      invoiceDueDate: true,
+      manuallyPaid: true,
+    },
   })
   if (!record) return
 
@@ -73,22 +84,54 @@ export async function retotalServiceRecord(
     data,
   })
 
-  // Phase 3: Also sync the totals to the Invoice, if one exists
-  const invoice = await tx.invoice.findUnique({
-    where: { serviceRecordId },
-    select: { id: true },
-  })
-
-  if (invoice) {
-    await tx.invoice.update({
-      where: { id: invoice.id },
-      data: {
-        ...data,
-        taxRate: record.taxRate,
-        taxInclusive: record.taxInclusive,
-        discountType: record.discountType,
-        discountValue: record.discountValue,
-      },
-    })
+  // Keep the Invoice row in step -- and create it when there is not one.
+  //
+  // ## Why this is an upsert and not an update
+  //
+  // The Invoice split created the table and moved the *readers* over: the
+  // customer's share page and the checkout route both look the invoice up by
+  // token and `notFound()` without one. What it never added was anything that
+  // *writes* a row. `scripts/migrate-invoices.ts` backfills records that
+  // existed when it is run, by hand, once — and nothing has created one since.
+  //
+  // So every service record raised after the split had no invoice, which meant
+  // sharing one with a customer produced a link that 404s, and the void
+  // control never appeared because the list has no invoice id to offer it for.
+  // A customer-facing flow, broken silently, behind a feature flag nobody set.
+  //
+  // Here rather than at the two create paths because this is the function that
+  // already owns keeping the two in step, and it runs on create *and* on every
+  // edit — so a record that predates the split gets its invoice the next time
+  // anyone touches it, without a second backfill.
+  const shared = {
+    ...data,
+    taxRate: record.taxRate,
+    taxInclusive: record.taxInclusive,
+    discountType: record.discountType,
+    discountValue: record.discountValue,
   }
+
+  await tx.invoice.upsert({
+    where: { serviceRecordId },
+    update: shared,
+    create: {
+      ...shared,
+      serviceRecordId,
+      organizationId,
+      customerId: record.customerId,
+      // Null on a job not yet numbered, which the unique index permits any
+      // number of. Copied rather than generated: the number belongs to the
+      // service record until the cutover finishes, and issuing a second one
+      // here would put two different numbers on one job.
+      invoiceNumber: record.invoiceNumber,
+      invoiceDate: record.invoiceDate,
+      invoiceDueDate: record.invoiceDueDate,
+      manuallyPaid: record.manuallyPaid,
+      // `status` takes the schema default of 'draft'. Deliberately not derived
+      // from the service record's status: the two vocabularies are different
+      // (`completed` is not `paid`), and guessing a lifecycle state is how an
+      // invoice ends up unvoidable because it sits in a state no transition
+      // leaves -- which is what the backfill script does with 'sent'.
+    },
+  })
 }

@@ -37,7 +37,19 @@ async function main() {
           organizationId: sr.organizationId,
           customerId: sr.customerId,
           invoiceNumber: sr.invoiceNumber ?? undefined,
-          status: sr.status === 'invoiced' || sr.status === 'paid' ? 'sent' : 'draft',
+          // Always draft, and deliberately not derived from the service
+          // record. Two things were wrong with deriving it:
+          //
+          //   - 'invoiced' and 'paid' are not service record statuses at all
+          //     (see WORK_ORDER_STATUSES), so the condition never fired and
+          //     every row took the else branch anyway.
+          //   - had it fired it would have written 'sent', which is not in
+          //     INVOICE_STATUSES. assertTransition rejects an unknown 'from',
+          //     so those invoices could never have been voided.
+          //
+          // The two vocabularies are different -- 'completed' is not 'paid' --
+          // and a lifecycle state is not something to guess at.
+          status: 'draft',
           subtotal: sr.subtotal,
           taxRate: sr.taxRate,
           taxAmount: sr.taxAmount,

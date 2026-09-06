@@ -139,8 +139,10 @@
       "totalHours": "Totale Uren",
       "avgHours": "Gem. Uren",
       "workedHours": "Gewerkt",
-      "blockedHours": "Wachttijd"
-    }
+      "blockedHours": "Wachttijd",
+      "utilisation": "Bezetting"
+    },
+    "utilisationOver": "Over {days} geklokte dag(en)"
   },
   "parts": {
     "partsUsed": "Gebruikte Onderdelen",

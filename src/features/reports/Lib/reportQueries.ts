@@ -27,7 +27,12 @@ import { type DecimalLike, factorFromColumn, moneyFromColumn } from '@/lib/money
 import { effectiveTotal } from '@/features/invoices/Lib/invoiceAmounts'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { netLineTotal, netLineTotalExact } from '@/lib/tax'
-import { type LabourSummary, summariseLabour } from '@/lib/labour-time'
+import {
+  type LabourSummary,
+  summariseLabour,
+  type Utilisation,
+  utilisationOf,
+} from '@/lib/labour-time'
 
 /** Sum a list of stored money values exactly, at storage precision. */
 export function sumMoney(values: Array<DecimalLike | number>): number {
@@ -281,6 +286,19 @@ export async function queryCustomerReport(organizationId: string, start: Date, e
  * it began in, which is one of the two defensible answers and the one already
  * in use here.
  */
+type TechnicianLabour = LabourSummary & {
+  utilisation: Utilisation
+  /**
+   * Who this is, for the rows that exist only because someone clocked time.
+   *
+   * Carried through because the caller had no other source for it and was
+   * writing "Unassigned" instead -- so a technician who spent the week helping
+   * on other people's cars appeared nameless, and two of them collapsed into
+   * one indistinguishable row. The name is on every entry already.
+   */
+  technicianName: string | null
+}
+
 async function labourByTechnician(organizationId: string, start: Date, end: Date, now: Date) {
   return withTenant(organizationId, async (tx) => {
     const entries = await tx.timeEntry.findMany({
@@ -295,7 +313,17 @@ async function labourByTechnician(organizationId: string, start: Date, end: Date
       },
     })
 
-    const byTech = new Map<string, LabourSummary>()
+    // Capacity comes off the technician row rather than a constant. It has been
+    // editable per technician since the work board was built -- a part-timer is
+    // not a 480-minute day -- and reading the default instead would report them
+    // as permanently half idle.
+    const technicians = await tx.technician.findMany({
+      where: { organizationId },
+      select: { id: true, dailyCapacity: true },
+    })
+    const capacityById = new Map(technicians.map((t) => [t.id, t.dailyCapacity]))
+
+    const byTech = new Map<string, TechnicianLabour>()
     const grouped = new Map<string, typeof entries>()
     for (const entry of entries) {
       const key = entry.technicianId || `name:${entry.technicianName}`
@@ -305,7 +333,17 @@ async function labourByTechnician(organizationId: string, start: Date, end: Date
     }
     // One `now` across every technician, so a running clock cannot make two rows
     // of the same report disagree about what time it is.
-    for (const [key, list] of grouped) byTech.set(key, summariseLabour(list, now))
+    for (const [key, list] of grouped) {
+      // A legacy row keyed on a free-text name has no technician to read a
+      // capacity from, so its utilisation is null rather than measured against
+      // a guess.
+      const capacity = capacityById.get(list[0].technicianId ?? '') ?? 0
+      byTech.set(key, {
+        ...summariseLabour(list, now),
+        utilisation: utilisationOf(list, capacity, now),
+        technicianName: list[0].technicianName,
+      })
+    }
     return byTech
   })
 }
@@ -358,12 +396,15 @@ export async function queryTechnicianReport(organizationId: string, start: Date,
     for (const [key, summary] of labour) {
       if (byTech[key]) continue
       byTech[key] = {
-        techName: key.startsWith('name:') ? key.slice(5) : 'Unassigned',
+        // The denormalised name off the entries, which is there precisely so a
+        // time entry still reads correctly. 'Unassigned' is the last resort for
+        // an entry that never had one, not the answer for everybody who clocked
+        // time without owning a job in the window.
+        techName: summary.technicianName || (key.startsWith('name:') ? key.slice(5) : 'Unassigned'),
         jobCount: 0,
         totalRevenue: Money.zero(),
         totalLaborHours: 0,
       }
-      void summary
     }
 
     const technicians = Object.entries(byTech)
@@ -387,6 +428,15 @@ export async function queryTechnicianReport(organizationId: string, start: Date,
           /** Of that, time waiting on parts or on the customer's approval. */
           blockedHours: clocked ? round2(clocked.blockedMinutes / 60) : null,
           hasRunningClock: clocked?.isRunning ?? false,
+          /**
+           * Clocked time against this technician's own daily capacity, over
+           * the days they actually clocked on. Null when there is nothing to
+           * divide by -- a legacy row with no technician to read a capacity
+           * from, or a capacity of zero. See `utilisationOf`.
+           */
+          utilisationPercent: clocked?.utilisation.percent ?? null,
+          /** The denominator, so a reader can see what the percentage is of. */
+          daysWorked: clocked?.utilisation.daysWorked ?? null,
         }
       })
       .sort((a, b) => b.totalRevenue - a.totalRevenue)

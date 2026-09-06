@@ -139,8 +139,10 @@
       "totalHours": "Łączne Godziny",
       "avgHours": "Śr. Godziny",
       "workedHours": "Przepracowane",
-      "blockedHours": "Oczekiwanie"
-    }
+      "blockedHours": "Oczekiwanie",
+      "utilisation": "Wykorzystanie"
+    },
+    "utilisationOver": "Przez {days} dzień/dni z rejestracją"
   },
   "parts": {
     "partsUsed": "Użyte Części",

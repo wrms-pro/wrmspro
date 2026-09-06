@@ -102,6 +102,17 @@ export interface TechnicianMetrics {
   blockedHours: number | null
   /** A clock is still running, so the figure above is still moving. */
   hasRunningClock: boolean
+  /**
+   * Clocked hours against this technician's own `dailyCapacity`, over the days
+   * they actually clocked on. Can exceed 100 -- someone who worked ten hours
+   * against an eight-hour day did, and capping it would hide the overtime.
+   *
+   * Null when there is nothing to divide by: a legacy row keyed on a free-text
+   * name with no technician to read a capacity from, or a capacity of zero.
+   */
+  utilisationPercent: number | null
+  /** The denominator behind the percentage, so a reader can see what it is of. */
+  daysWorked: number | null
 }
 
 export interface TechnicianReport {

@@ -139,8 +139,10 @@
       "totalHours": "Totale Timer",
       "avgHours": "Gj.sn. Timer",
       "workedHours": "Arbeidet",
-      "blockedHours": "Ventetid"
-    }
+      "blockedHours": "Ventetid",
+      "utilisation": "Utnyttelse"
+    },
+    "utilisationOver": "Over {days} stemplet dag(er)"
   },
   "parts": {
     "partsUsed": "Deler Brukt",

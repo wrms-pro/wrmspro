@@ -139,8 +139,10 @@
       "totalHours": "Iš viso valandų",
       "avgHours": "Vid. valandos",
       "workedHours": "Dirbta",
-      "blockedHours": "Laukta"
-    }
+      "blockedHours": "Laukta",
+      "utilisation": "Panaudojimas"
+    },
+    "utilisationOver": "Per {days} užfiksuotą (-as) dieną (-as)"
   },
   "parts": {
     "partsUsed": "Panaudotos dalys",

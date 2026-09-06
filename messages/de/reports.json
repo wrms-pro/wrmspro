@@ -139,8 +139,10 @@
       "totalHours": "Gesamtstunden",
       "avgHours": "Ø Stunden",
       "workedHours": "Gearbeitet",
-      "blockedHours": "Wartezeit"
-    }
+      "blockedHours": "Wartezeit",
+      "utilisation": "Auslastung"
+    },
+    "utilisationOver": "Über {days} erfasste(n) Tag(e)"
   },
   "parts": {
     "partsUsed": "Verwendete Teile",

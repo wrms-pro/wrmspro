@@ -1797,6 +1797,13 @@ export default function ReportsClient({
                       <TableHead className="text-right">
                         {t('technicians.tableHeaders.blockedHours')}
                       </TableHead>
+                      {/* Clocked time against this technician's own daily
+                          capacity, over the days they actually clocked on --
+                          `Technician.dailyCapacity`, which nothing read until
+                          now. */}
+                      <TableHead className="text-right">
+                        {t('technicians.tableHeaders.utilisation')}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1840,6 +1847,23 @@ export default function ReportsClient({
                             <span aria-label="not measured">&mdash;</span>
                           ) : (
                             row.blockedHours.toFixed(1)
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right text-sm">
+                          {row.utilisationPercent === null ? (
+                            <span aria-label="not measured">&mdash;</span>
+                          ) : (
+                            <span
+                              // Over capacity is not an error to hide. Someone
+                              // who clocked ten hours against an eight-hour day
+                              // did, and that is the number worth seeing.
+                              className={row.utilisationPercent > 100 ? 'text-destructive' : ''}
+                              title={t('technicians.utilisationOver', {
+                                days: row.daysWorked ?? 0,
+                              })}
+                            >
+                              {row.utilisationPercent}%
+                            </span>
                           )}
                         </TableCell>
                       </TableRow>

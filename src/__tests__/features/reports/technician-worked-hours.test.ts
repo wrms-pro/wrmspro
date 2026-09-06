@@ -21,6 +21,8 @@ vi.mock('@/lib/db', () => ({
   db: {
     serviceRecord: { findMany: vi.fn() },
     timeEntry: { findMany: vi.fn() },
+    // Read for `dailyCapacity`, which the utilisation figure divides by.
+    technician: { findMany: vi.fn() },
     // The report queries declare the tenant themselves now, so each one
     // opens a transaction. It hands back this same object, so the model
     // spies below are the ones the queries reach.
@@ -56,6 +58,11 @@ beforeEach(() => {
     fn(db)) as never)
   vi.mocked(db.serviceRecord.findMany).mockResolvedValue([] as never)
   vi.mocked(db.timeEntry.findMany).mockResolvedValue([] as never)
+  // An eight-hour day, which is the schema default.
+  vi.mocked(db.technician.findMany).mockResolvedValue([
+    { id: 'tech-1', dailyCapacity: 480 },
+    { id: 'tech-2', dailyCapacity: 480 },
+  ] as never)
 })
 
 describe('queryTechnicianReport', () => {
@@ -128,6 +135,25 @@ describe('queryTechnicianReport', () => {
     expect(report.technicians).toHaveLength(1)
     expect(report.technicians[0].jobCount).toBe(0)
     expect(report.technicians[0].workedHours).toBe(1.5)
+    // By name, not "Unassigned". The name is denormalised onto every entry for
+    // exactly this, and reading it was skipped -- so anyone whose week was
+    // spent helping on other people's cars appeared nameless.
+    expect(report.technicians[0].techName).toBe('Erik')
+  })
+
+  it('keeps two such technicians apart instead of merging them', async () => {
+    // Both own no job in the window, so both take the fallback name. When that
+    // was a constant they rendered as two identical "Unassigned" rows -- and
+    // the table is keyed on techName, so React saw one.
+    vi.mocked(db.serviceRecord.findMany).mockResolvedValue([] as never)
+    vi.mocked(db.timeEntry.findMany).mockResolvedValue([
+      entry('tech-1', 90),
+      { ...entry('tech-2', 60), technicianName: 'Ida' },
+    ] as never)
+
+    const report = await queryTechnicianReport(ORG, START, END)
+
+    expect(report.technicians.map((t) => t.techName).sort()).toEqual(['Erik', 'Ida'])
   })
 
   it('flags a clock still running', async () => {
@@ -158,5 +184,89 @@ describe('queryTechnicianReport', () => {
     >
     expect(where.organizationId).toBe(ORG)
     expect(where.startedAt).toEqual({ gte: START, lte: END })
+  })
+})
+
+describe('utilisation against dailyCapacity', () => {
+  it('reports clocked time as a share of the technician’s own day', async () => {
+    // Six hours against the eight-hour default.
+    vi.mocked(db.timeEntry.findMany).mockResolvedValue([entry('tech-1', 360)] as never)
+
+    const report = await queryTechnicianReport(ORG, START, END)
+
+    expect(report.technicians[0].utilisationPercent).toBe(75)
+    expect(report.technicians[0].daysWorked).toBe(1)
+  })
+
+  it('measures a part-timer against their own capacity', async () => {
+    // The whole reason capacity is a column rather than a constant. Four hours
+    // is a full day for someone on a four-hour contract, and dividing by 480
+    // would file them as permanently half idle.
+    vi.mocked(db.technician.findMany).mockResolvedValue([
+      { id: 'tech-1', dailyCapacity: 240 },
+    ] as never)
+    vi.mocked(db.timeEntry.findMany).mockResolvedValue([entry('tech-1', 240)] as never)
+
+    const report = await queryTechnicianReport(ORG, START, END)
+
+    expect(report.technicians[0].utilisationPercent).toBe(100)
+  })
+
+  it('reads the capacity of the technician the entry belongs to', async () => {
+    // Two people with different contracts, one report. Reading the first row
+    // for everyone is the kind of bug that looks right on a single-technician
+    // workshop and is wrong everywhere else.
+    vi.mocked(db.technician.findMany).mockResolvedValue([
+      { id: 'tech-1', dailyCapacity: 480 },
+      { id: 'tech-2', dailyCapacity: 240 },
+    ] as never)
+    vi.mocked(db.timeEntry.findMany).mockResolvedValue([
+      entry('tech-1', 240),
+      { ...entry('tech-2', 240), technicianName: 'Ida' },
+    ] as never)
+
+    const report = await queryTechnicianReport(ORG, START, END)
+    const byName = new Map(report.technicians.map((t) => [t.techName, t]))
+
+    expect(byName.get('Erik')?.utilisationPercent).toBe(50)
+    expect(byName.get('Ida')?.utilisationPercent).toBe(100)
+  })
+
+  it('is null for a legacy row with no technician to read a capacity from', async () => {
+    // Free-text `techName` rows predate the Technician table. Measuring them
+    // against a guessed capacity would invent a number.
+    vi.mocked(db.timeEntry.findMany).mockResolvedValue([
+      { ...entry('tech-1', 240), technicianId: null, technicianName: 'Legacy Name' },
+    ] as never)
+
+    const report = await queryTechnicianReport(ORG, START, END)
+
+    expect(report.technicians[0].utilisationPercent).toBeNull()
+  })
+
+  it('is null when nothing was clocked, like the hours beside it', async () => {
+    vi.mocked(db.serviceRecord.findMany).mockResolvedValue([
+      {
+        techName: null,
+        technicianId: 'tech-1',
+        technician: { name: 'Erik' },
+        totalAmount: 100,
+        cost: 0,
+        laborItems: [{ hours: 1 }],
+      },
+    ] as never)
+
+    const report = await queryTechnicianReport(ORG, START, END)
+
+    expect(report.technicians[0].utilisationPercent).toBeNull()
+    expect(report.technicians[0].daysWorked).toBeNull()
+  })
+
+  it('reads capacities scoped to the workshop', async () => {
+    await queryTechnicianReport(ORG, START, END)
+
+    expect(vi.mocked(db.technician.findMany)).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { organizationId: ORG } })
+    )
   })
 })

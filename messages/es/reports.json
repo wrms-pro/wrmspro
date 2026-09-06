@@ -139,8 +139,10 @@
       "totalHours": "Horas Totales",
       "avgHours": "Horas Prom.",
       "workedHours": "Trabajado",
-      "blockedHours": "En espera"
-    }
+      "blockedHours": "En espera",
+      "utilisation": "Utilización"
+    },
+    "utilisationOver": "Sobre {days} día(s) fichado(s)"
   },
   "parts": {
     "partsUsed": "Piezas Utilizadas",

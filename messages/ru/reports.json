@@ -139,8 +139,10 @@
       "totalHours": "Всего часов",
       "avgHours": "Среднее часов",
       "workedHours": "Отработано",
-      "blockedHours": "Ожидание"
-    }
+      "blockedHours": "Ожидание",
+      "utilisation": "Загрузка"
+    },
+    "utilisationOver": "За {days} отмеченных дней"
   },
   "parts": {
     "partsUsed": "Использовано запчастей",

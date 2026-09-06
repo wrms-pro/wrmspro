@@ -139,8 +139,10 @@
       "totalHours": "Horas Totais",
       "avgHours": "Horas Méd.",
       "workedHours": "Trabalhado",
-      "blockedHours": "Em espera"
-    }
+      "blockedHours": "Em espera",
+      "utilisation": "Utilização"
+    },
+    "utilisationOver": "Em {days} dia(s) com ponto"
   },
   "parts": {
     "partsUsed": "Peças Usadas",

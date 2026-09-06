@@ -139,8 +139,10 @@
       "totalHours": "Toplam Saat",
       "avgHours": "Ort. Saat",
       "workedHours": "Çalışılan",
-      "blockedHours": "Beklenen"
-    }
+      "blockedHours": "Beklenen",
+      "utilisation": "Kullanım"
+    },
+    "utilisationOver": "{days} gün kaydı üzerinden"
   },
   "parts": {
     "partsUsed": "Kullanılan Parçalar",

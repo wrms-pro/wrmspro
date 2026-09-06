@@ -190,3 +190,56 @@ What it does not tell you:
 
 The first of these is the one worth doing next, and it needs a production-sized
 database rather than any code.
+
+---
+
+## 6. R12 is not what the register says it is
+
+The Phase 0 risk register carries **R12 — "5-min session cache delays
+revocation"**, severity MEDIUM, mitigated by "explicit invalidation on role
+change". Measured against the code, the risk as written does not exist and the
+mitigation is therefore not needed.
+
+What was measured, and where:
+
+| Read | Where | Freshness |
+|---|---|---|
+| Role, roleId, every permission row | `getCachedMembership`, React `cache()` | per request |
+| `isSuperAdmin` | `db.user.findUnique` in `withAuth` | per call |
+| Who is asking (session + user record) | Better Auth `cookieCache`, `maxAge: 5 * 60` | up to 5 minutes old |
+
+React's `cache()` is per-request memoisation, not a TTL. So unticking a
+permission, deleting a role, changing someone's role, or removing them from the
+organisation is effective on their next request — there is nothing to
+invalidate.
+
+### What the cookie cache does delay
+
+One thing, and it is narrower than the register implies: **a session revoked
+server-side stays usable for up to five minutes on the browser holding it.**
+Signing someone out from another device, or an administrator killing a session,
+does not take effect until the cached cookie expires.
+
+Two cases that look like they belong here and do not:
+
+- **A deleted user** is locked out at once. `db.user.findUnique` returns null
+  and `getCachedMembership` finds no membership, so the request fails on "No
+  organization found" regardless of the cookie.
+- **A member removed from the organisation** is locked out at once, for the
+  same reason.
+
+The lever is `cookieCache.maxAge` in `src/lib/auth.ts`, and lowering it trades
+a database read per request for a shorter window. It has not been changed,
+because five minutes of a *revoked session* is a different order of problem
+from five minutes of *retained permissions*, and the register was describing
+the second.
+
+### Why this is written down rather than just fixed
+
+Because the property that makes it true is invisible and easy to lose.
+Wrapping `resolveAuthorization` in a memo, giving `getCachedMembership` a TTL,
+or caching permission rows "for performance" would each reintroduce exactly the
+window R12 feared — and every test in the suite would still pass, because they
+call an action once. `src/__tests__/lib/authorization-is-re-read.test.ts` calls
+twice with the role edited in between, and is mutation-tested against a planted
+module-level memo.

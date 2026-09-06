@@ -1,12 +1,16 @@
+import { createReadStream } from 'node:fs'
 import { mkdir, readFile, stat, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { Readable } from 'node:stream'
 import { resolveWithinDir } from '../safe-path'
 import {
+  type ByteRange,
   type ObjectMetadata,
   StorageError,
   type StorageDriver,
   type StorageKey,
   type StoredObject,
+  type StoredStream,
 } from './types'
 
 /**
@@ -66,6 +70,49 @@ export class LocalStorageDriver implements StorageDriver {
     }
   }
 
+  /**
+   * `createReadStream` rather than `readFile`, so a 500MB video is served in
+   * 64KB pieces instead of arriving on the heap in one.
+   *
+   * The size is read first, and deliberately: a `Content-Length` or
+   * `Content-Range` has to be accurate before the first byte goes out, and the
+   * stream itself cannot say how long it is. It also means a missing file is a
+   * clean null here rather than an error surfacing mid-response, after the
+   * headers have already been sent.
+   */
+  async getStream(key: StorageKey, range?: ByteRange): Promise<StoredStream | null> {
+    const target = this.resolve(key)
+
+    const info = await this.stat(key)
+    if (!info) return null
+
+    // An empty file has no byte 0 to serve. `end` below it keeps the arithmetic
+    // honest: the range is empty, and 0 - 1 = -1 says so rather than pretending
+    // there is one byte.
+    const start = range ? range.start : 0
+    const end = range ? Math.min(range.end, info.size - 1) : info.size - 1
+
+    // An empty object has no byte zero, so `end` is -1 and there is nothing to
+    // open. `createReadStream` throws RangeError on a negative end rather than
+    // yielding nothing, which would be a crash serving a zero-byte file --
+    // reachable from a truncated write, and a poor way to find out.
+    if (end < start) {
+      return { body: emptyStream(), start, end, totalSize: info.size }
+    }
+
+    const stream = createReadStream(target, { start, end })
+
+    return {
+      // Node's stream, adapted once here rather than at the route. `toWeb`
+      // gives a ReadableStream a Response can take directly, which is what
+      // keeps the route from touching Buffers at all.
+      body: Readable.toWeb(stream) as ReadableStream<Uint8Array>,
+      start,
+      end,
+      totalSize: info.size,
+    }
+  }
+
   async stat(key: StorageKey): Promise<ObjectMetadata | null> {
     const target = this.resolve(key)
     try {
@@ -96,6 +143,14 @@ export class LocalStorageDriver implements StorageDriver {
   async signedUrl(_key: StorageKey, _expiresInSeconds: number): Promise<string | null> {
     return null
   }
+}
+
+function emptyStream(): ReadableStream<Uint8Array> {
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.close()
+    },
+  })
 }
 
 function isNotFound(error: unknown): boolean {

@@ -13,6 +13,20 @@ vi.mock('@/lib/cached-session', () => ({ getCachedMembership: vi.fn() }))
 vi.mock('@/lib/storage', () => ({
   getStorage: () => ({
     get: vi.fn().mockResolvedValue({ bytes: new Uint8Array([1, 2, 3]), size: 3 }),
+    // The route streams rather than buffering; these tests are about who is
+    // allowed through, and a three-byte stream is enough to answer that.
+    getStream: vi.fn().mockImplementation(async () => ({
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array([1, 2, 3]))
+          controller.close()
+        },
+      }),
+      start: 0,
+      end: 2,
+      totalSize: 3,
+    })),
+    stat: vi.fn().mockResolvedValue({ size: 3, modifiedAt: new Date() }),
   }),
 }))
 
@@ -23,8 +37,13 @@ import { GET } from '@/app/api/protected/files/[...path]/route'
 
 const ORG = 'org-1'
 
-function request(category: string) {
-  return GET({} as never, {
+function request(category: string, headers: Record<string, string> = {}) {
+  // A real Request, because the route reads `Range` off it now. `{}` worked
+  // while the request was unused, and the day it stopped being unused every
+  // test here failed on `headers.get` rather than on anything it asserts.
+  return GET(new Request(`https://shop.test/api/protected/files/${ORG}/${category}/a1b2c3.png`, {
+    headers,
+  }) as never, {
     params: Promise.resolve({ path: [ORG, category, 'a1b2c3.png'] }),
   })
 }

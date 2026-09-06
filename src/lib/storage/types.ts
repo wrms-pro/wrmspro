@@ -36,6 +36,29 @@ export type StoredObject = {
   size: number
 }
 
+/** A half-open byte range, as an HTTP `Range` header means it: both inclusive. */
+export type ByteRange = {
+  start: number
+  /** Inclusive, matching `Range: bytes=start-end`. */
+  end: number
+}
+
+/**
+ * An object as a stream, plus what the response needs to describe it.
+ *
+ * `totalSize` is the whole object even when `body` is one slice of it, because
+ * `Content-Range: bytes start-end/total` needs both and a caller that had to
+ * `stat` separately would be reading the file's length twice.
+ */
+export type StoredStream = {
+  body: ReadableStream<Uint8Array>
+  /** First byte of `body` within the object. 0 unless a range was asked for. */
+  start: number
+  /** Last byte, inclusive. */
+  end: number
+  totalSize: number
+}
+
 export type ObjectMetadata = {
   size: number
   modifiedAt: Date
@@ -49,6 +72,26 @@ export interface StorageDriver {
 
   /** Null rather than throwing when absent: missing is an expected outcome. */
   get(key: StorageKey): Promise<StoredObject | null>
+
+  /**
+   * The object as a stream, optionally one byte range of it.
+   *
+   * `get` reads the whole object into memory, which is fine for a 40KB logo
+   * and is not fine for the serving route: uploads are allowed up to 500MB,
+   * and a handful of concurrent downloads of a service video would put every
+   * byte of each on the heap at once, on an instance also serving requests for
+   * other tenants.
+   *
+   * The range parameter is not speculative either. Videos are served through
+   * the same route, and a browser cannot seek in a `<video>` without a 206
+   * response -- so without this the only way to reach the middle of a
+   * ten-minute walkaround is to download all of it.
+   *
+   * Returns null when the object is absent, like `get`. A range whose `start`
+   * is past the end of the object is the caller's error to detect; drivers
+   * report the object's real length in `totalSize` so it can.
+   */
+  getStream(key: StorageKey, range?: ByteRange): Promise<StoredStream | null>
 
   stat(key: StorageKey): Promise<ObjectMetadata | null>
 

@@ -85,6 +85,88 @@ describe('LocalStorageDriver', () => {
     await expect(storage.delete(KEY)).resolves.toBeUndefined()
   })
 
+  describe('getStream', () => {
+    /** Read a web stream to the end, which is what the response does. */
+    async function collect(body: ReadableStream<Uint8Array>): Promise<Uint8Array> {
+      const chunks: Uint8Array[] = []
+      const reader = body.getReader()
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        chunks.push(value)
+      }
+      const total = chunks.reduce((n, c) => n + c.byteLength, 0)
+      const out = new Uint8Array(total)
+      let at = 0
+      for (const c of chunks) {
+        out.set(c, at)
+        at += c.byteLength
+      }
+      return out
+    }
+
+    it('streams the whole object when no range is asked for', async () => {
+      await storage.put(KEY, BYTES)
+
+      const stream = await storage.getStream(KEY)
+
+      expect(stream).not.toBeNull()
+      expect(stream?.start).toBe(0)
+      expect(stream?.end).toBe(BYTES.byteLength - 1)
+      expect(stream?.totalSize).toBe(BYTES.byteLength)
+      expect(await collect(stream!.body)).toEqual(BYTES)
+    })
+
+    it('streams one range, and reports the whole size beside it', async () => {
+      // `Content-Range: bytes 2-4/7` needs both the slice bounds and the total,
+      // so a caller that had to stat separately would read the length twice.
+      await storage.put(KEY, BYTES)
+
+      const stream = await storage.getStream(KEY, { start: 2, end: 4 })
+
+      expect(stream?.start).toBe(2)
+      expect(stream?.end).toBe(4)
+      expect(stream?.totalSize).toBe(BYTES.byteLength)
+      expect(await collect(stream!.body)).toEqual(BYTES.slice(2, 5))
+    })
+
+    it('clamps an end past the last byte rather than failing', async () => {
+      // `bytes=2-` arrives as an end of Number.MAX_SAFE_INTEGER. Passing that
+      // to createReadStream unclamped is an empty read, not the rest of the
+      // file.
+      await storage.put(KEY, BYTES)
+
+      const stream = await storage.getStream(KEY, { start: 2, end: Number.MAX_SAFE_INTEGER })
+
+      expect(stream?.end).toBe(BYTES.byteLength - 1)
+      expect(await collect(stream!.body)).toEqual(BYTES.slice(2))
+    })
+
+    it('is null for a missing object, before any headers could be sent', async () => {
+      // The length has to be known before the response starts, so a missing
+      // file must fail here rather than mid-stream.
+      expect(await storage.getStream(KEY)).toBeNull()
+    })
+
+    it('refuses a key that escapes the root, like every other operation', async () => {
+      await expect(
+        storage.getStream({ ...KEY, filename: '../../../etc/passwd' })
+      ).rejects.toBeInstanceOf(StorageError)
+    })
+
+    it('describes an empty object as having no bytes, not one', async () => {
+      await storage.put(KEY, new Uint8Array())
+
+      const stream = await storage.getStream(KEY)
+
+      expect(stream?.totalSize).toBe(0)
+      // start 0, end -1: the range is empty and says so, rather than claiming
+      // a byte zero that is not there.
+      expect(stream?.end).toBe(-1)
+      expect(await collect(stream!.body)).toEqual(new Uint8Array())
+    })
+  })
+
   it('has no signed URL, so callers fall back to the authenticated route', async () => {
     expect(await storage.signedUrl(KEY, 300)).toBeNull()
   })

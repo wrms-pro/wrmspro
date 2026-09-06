@@ -53,7 +53,7 @@ describe('apiError', () => {
       const response = await apiError(stripeish, { fallback: 'Could not open billing' })
       const body = await read(response)
 
-      expect(body.reference).toMatch(/^TQ-[A-Z2-9]{6}$/)
+      expect(body.reference).toMatch(/^WR-[A-Z2-9]{6}$/)
       expect(logged).toHaveLength(1)
       expect(logged[0].context.reference).toBe(body.reference)
     })
@@ -105,7 +105,7 @@ describe('apiError', () => {
     ])('%s is redacted rather than rendered', async (_label, thrown) => {
       const body = await read(await apiError(thrown, { fallback: 'Upload failed' }))
       expect(body.error).toBe('Upload failed')
-      expect(body.reference).toMatch(/^TQ-/)
+      expect(body.reference).toMatch(/^WR-/)
     })
   })
 

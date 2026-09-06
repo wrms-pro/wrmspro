@@ -44,7 +44,7 @@ const TEMPLATE: PackagedTemplate = packagedTemplateSchema.parse({
 const packageFor = (data: PackagedTemplate) => ({
   formatVersion: PACKAGE_FORMAT_VERSION,
   kind: 'bundle',
-  id: 'WRMS Pro/no-eu-kontroll',
+  id: 'wrms/no-eu-kontroll',
   version: '1.0.0',
   name: data.name,
   contents: [{ type: INSPECTION_TEMPLATE_TYPE, data }],
@@ -53,7 +53,7 @@ const packageFor = (data: PackagedTemplate) => ({
 describe('package format', () => {
   it('accepts a package it wrote itself', () => {
     const parsed = parsePackage(packageFor(TEMPLATE))
-    expect(parsed.id).toBe('WRMS Pro/no-eu-kontroll')
+    expect(parsed.id).toBe('wrms/no-eu-kontroll')
     expect(parsed.contents).toHaveLength(1)
   })
 

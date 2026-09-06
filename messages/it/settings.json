@@ -1150,7 +1150,7 @@
     "description": "Il livello di abbonamento WRMS Pro attuale della tua organizzazione e le funzionalità disponibili.",
     "currentPlan": "Piano attuale",
     "planFree": "Gratuito",
-    "planPro": "Torq Pro",
+    "planPro": "WRMS Pro",
     "planEnterprise": "Enterprise",
     "price": "{price}/{interval}",
     "perYear": "anno",

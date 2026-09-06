@@ -23,7 +23,7 @@
  *   - Anything else -- a Prisma error, a driver error, a thrown string -- is
  *     redacted to a safe sentence and a reference code. The detail goes to the
  *     log under that same reference, so a support conversation that starts
- *     "I got error TQ-4F2A" can end at the exact stack.
+ *     "I got error WR-4F2A" can end at the exact stack.
  *
  * New code should prefer AppError, which states the category rather than
  * leaving it to be inferred.
@@ -150,7 +150,7 @@ export function errorReference(): string {
   let suffix = ''
   const bytes = crypto.getRandomValues(new Uint8Array(6))
   for (const byte of bytes) suffix += alphabet[byte % alphabet.length]
-  return `TQ-${suffix}`
+  return `WR-${suffix}`
 }
 
 export type NormalizeOptions = {

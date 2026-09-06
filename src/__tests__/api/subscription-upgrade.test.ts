@@ -85,7 +85,7 @@ function setupActiveSubscription() {
     stripeSubscriptionId: "sub_123",
     status: "active",
     organizationId: "org-1",
-    plan: { name: "Torq Pro", stripePriceId: "price_pro" },
+    plan: { name: "WRMS Pro", stripePriceId: "price_pro" },
   } as any);
 }
 
@@ -288,7 +288,7 @@ describe("POST /api/protected/subscription/upgrade", () => {
     expect(data.error).toBe("Upgrade failed");
     expect(JSON.stringify(data)).not.toContain("acct_1H2j3k");
     // The reference is what ties the person reporting it to the logged cause.
-    expect(data.reference).toMatch(/^TQ-[A-Z2-9]{6}$/);
+    expect(data.reference).toMatch(/^WR-[A-Z2-9]{6}$/);
   });
 
   it("does show a card decline, which Stripe writes for the payer", async () => {

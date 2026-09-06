@@ -83,7 +83,7 @@ describe('normalizeError', () => {
       const result = normalizeError(prismaError('P9999'))
       expect(result.code).toBe('INTERNAL_ERROR')
       expect(result.message).not.toContain('prisma')
-      expect(result.reference).toMatch(/^TQ-/)
+      expect(result.reference).toMatch(/^WR-/)
       expect(result.message).toContain(result.reference as string)
     })
 
@@ -108,7 +108,7 @@ describe('normalizeError', () => {
     ])('redacts a thrown %s', (thrown) => {
       const result = normalizeError(thrown)
       expect(result.code).toBe('INTERNAL_ERROR')
-      expect(result.reference).toMatch(/^TQ-/)
+      expect(result.reference).toMatch(/^WR-/)
     })
 
     it('still hands the raw value to the log', () => {
@@ -119,7 +119,7 @@ describe('normalizeError', () => {
 
 describe('errorReference', () => {
   it('is short enough to read down a phone', () => {
-    expect(errorReference()).toMatch(/^TQ-[A-Z2-9]{6}$/)
+    expect(errorReference()).toMatch(/^WR-[A-Z2-9]{6}$/)
   })
 
   it('omits the characters that get misheard or mistyped', () => {

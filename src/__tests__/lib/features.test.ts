@@ -40,17 +40,17 @@ describe("getFeatures — cloud mode", () => {
   it("returns free features when subscription status is canceled", async () => {
     mockFindUnique.mockResolvedValue({
       status: "canceled",
-      plan: { name: "Torq Pro" },
+      plan: { name: "WRMS Pro" },
       currentPeriodEnd: null,
     } as any);
     const features = await getFeatures("org-1");
     expect(features).toEqual(PLAN_FEATURES.free);
   });
 
-  it("returns pro features for plan named 'Torq Pro'", async () => {
+  it("returns pro features for plan named 'WRMS Pro'", async () => {
     mockFindUnique.mockResolvedValue({
       status: "active",
-      plan: { name: "Torq Pro" },
+      plan: { name: "WRMS Pro" },
       currentPeriodEnd: new Date(Date.now() + 86400000),
     } as any);
     const features = await getFeatures("org-1");
@@ -80,7 +80,7 @@ describe("getFeatures — cloud mode", () => {
   it("returns pro features for trialing subscription", async () => {
     mockFindUnique.mockResolvedValue({
       status: "trialing",
-      plan: { name: "Torq Pro" },
+      plan: { name: "WRMS Pro" },
       currentPeriodEnd: new Date(Date.now() + 86400000),
     } as any);
     const features = await getFeatures("org-1");
@@ -90,7 +90,7 @@ describe("getFeatures — cloud mode", () => {
   it("returns free features when past_due", async () => {
     mockFindUnique.mockResolvedValue({
       status: "past_due",
-      plan: { name: "Torq Pro" },
+      plan: { name: "WRMS Pro" },
       currentPeriodEnd: null,
     } as any);
     const features = await getFeatures("org-1");
@@ -101,7 +101,7 @@ describe("getFeatures — cloud mode", () => {
     const fourDaysAgo = new Date(Date.now() - 4 * 24 * 60 * 60 * 1000);
     mockFindUnique.mockResolvedValue({
       status: "active",
-      plan: { name: "Torq Pro" },
+      plan: { name: "WRMS Pro" },
       currentPeriodEnd: fourDaysAgo,
     } as any);
     const features = await getFeatures("org-1");
@@ -112,7 +112,7 @@ describe("getFeatures — cloud mode", () => {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     mockFindUnique.mockResolvedValue({
       status: "active",
-      plan: { name: "Torq Pro" },
+      plan: { name: "WRMS Pro" },
       currentPeriodEnd: oneHourAgo,
     } as any);
     const features = await getFeatures("org-1");

@@ -15,7 +15,7 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path("/home/sinamics/torqvoice/messages")
+ROOT = pathlib.Path("messages")
 
 FIXES = {
     "fr": {

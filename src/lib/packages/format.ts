@@ -38,7 +38,7 @@ export const packageContentSchema = z.object({
 export const packageManifestSchema = z.object({
   formatVersion: z.number().int().positive(),
   kind: packageKindSchema,
-  /** Namespaced and stable across renames, e.g. "WRMS Pro/eu-roadworthiness". */
+  /** Namespaced and stable across renames, e.g. "wrms/eu-roadworthiness". */
   id: z.string().min(1).max(200),
   version: z.string().min(1).max(32),
   name: z.string().min(1).max(200),

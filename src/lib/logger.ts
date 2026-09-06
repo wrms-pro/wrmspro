@@ -5,7 +5,7 @@
  * nothing else: no levels, no request correlation, no structure. In CloudWatch
  * that is a wall of prose. None of the questions an operator actually asks --
  * why did this Xero sync fail, which tenant is generating this load, what else
- * happened in the request that produced error TQ-K7M4PX -- can be answered by
+ * happened in the request that produced error WR-K7M4PX -- can be answered by
  * grepping it.
  *
  * Every server-side call site now routes through here. The only `console` left

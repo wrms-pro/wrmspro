@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         const subscriptionPlan = await db.subscriptionPlan.upsert({
           where: { stripePriceId: stripePriceId || 'unknown' },
           create: {
-            name: plan === 'pro' ? 'Torq Pro' : 'Enterprise',
+            name: plan === 'pro' ? 'WRMS Pro' : 'Enterprise',
             stripePriceId: stripePriceId || null,
             price: plan === 'pro' ? 99 : 140,
             interval: 'year',

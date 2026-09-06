@@ -18,7 +18,7 @@
  *   - `AppError` keeps its message and its status. It was written to be read.
  *   - A Prisma constraint violation with a known translation keeps that.
  *   - Everything else returns the route's own `fallback` wording plus a
- *     `TQ-XXXXXX` reference, and the real cause goes to the log under that
+ *     `WR-XXXXXX` reference, and the real cause goes to the log under that
  *     reference, with the request id and tenant already bound.
  */
 

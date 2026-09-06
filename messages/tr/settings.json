@@ -1150,7 +1150,7 @@
     "description": "Kuruluşunuzun mevcut WRMS Pro abonelik seviyesi ve kullanılabilir özellikler.",
     "currentPlan": "Mevcut Plan",
     "planFree": "Ücretsiz",
-    "planPro": "Torq Pro",
+    "planPro": "WRMS Pro",
     "planEnterprise": "Enterprise",
     "price": "{price}/{interval}",
     "perYear": "yıl",

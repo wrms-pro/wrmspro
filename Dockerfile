@@ -10,6 +10,41 @@ COPY prisma ./prisma/
 COPY prisma.config.ts ./prisma.config.ts
 RUN npm ci
 
+# Runtime packages, resolved in a clean tree.
+#
+# Next.js `output: 'standalone'` traces what the app imports and copies it, but
+# the trace misses files for packages with native bindings and for Prisma's
+# generated engine -- it copies their package.json and not the rest. Those have
+# to be reinstalled at runtime.
+#
+# This used to be done by `rm -rf`-ing the stubs out of the standalone
+# node_modules and running `npm install` on top. npm's dependency resolver then
+# reads a tree whose graph no longer closes and dies with
+# "Cannot read properties of null (reading 'edgesOut')" -- which is what it did,
+# so the production image did not build at all.
+#
+# Installing into an empty directory and copying the result in means npm never
+# sees the mixed tree. `FROM base` so native binaries match the runner's
+# platform and libc.
+FROM base AS runtime-deps
+WORKDIR /runtime
+# Pinned to the ranges package.json declares. `npm run check:deps` compares the
+# two and fails when they drift -- which they had, to a 7.6.0 runtime under a
+# 7.8.0-generated client.
+RUN npm init -y > /dev/null \
+    && npm install --omit=dev --no-audit --no-fund \
+       prisma@7.9.1 \
+       @prisma/client@7.8.0 \
+       @prisma/adapter-pg@7.8.0 \
+       dotenv@17.2.4 \
+       tsx@4.23.13 \
+       sharp@0.35.3
+# `pg` is deliberately not named here. @prisma/adapter-pg depends on pg ^8.16.3
+# and resolves it in this same install. Naming it separately meant picking a
+# version by hand, and the hand-picked one (8.13.1) was below the range the
+# adapter requires -- which check:deps caught only because it also noticed the
+# project declares no `pg` at all.
+
 # Rebuild the source code only when needed
 FROM base AS builder
 WORKDIR /app
@@ -52,8 +87,10 @@ COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.
 # Copy generated Prisma client
 COPY --from=builder --chown=nextjs:nodejs /app/src/generated ./src/generated
 
-# Remove Next.js standalone's traced stubs for pg/prisma (tracer copies package.json
-# but not all files), then install the full runtime packages fresh.
+# Drop the traced stubs, then lay the fully-resolved tree from `runtime-deps`
+# over the top. COPY merges directories, so the clean packages and everything
+# they depend on land in node_modules without npm ever reading a tree that is
+# half-traced and half-real.
 RUN rm -rf \
       /app/node_modules/pg \
       /app/node_modules/pg-types \
@@ -70,26 +107,31 @@ RUN rm -rf \
       /app/node_modules/split2 \
       /app/node_modules/prisma \
       /app/node_modules/@prisma \
-      /app/node_modules/.prisma \
-    # These pins MUST track package.json. They had drifted to 7.6.0 while the
-    # project moved to 7.8/7.9, so the image paired a client generated at 7.8.0
-    # with a 7.6.0 runtime, and shipped versions that did not satisfy the
-    # project's own declared ranges. CI installs from the lockfile and never
-    # sees this file, so nothing caught it; `npm run check:deps` does now.
-    && npm install prisma@7.9.1 @prisma/client@7.8.0 @prisma/adapter-pg@7.8.0 pg dotenv tsx sharp
+      /app/node_modules/.prisma
 
-# The npm install above re-resolves the dependency tree and replaces the
-# standalone build's PATCHED next package with a fresh unpatched copy from the
-# registry, which silently breaks all WebSocket routes (live updates, work
-# board sync). Re-apply the next-ws patch so the runtime server can accept
-# WebSocket upgrades. next-ws itself is already in the standalone bundle.
+COPY --from=runtime-deps --chown=nextjs:nodejs /runtime/node_modules/ /app/node_modules/
+
+# Assert the next-ws patch survived, rather than re-applying it.
 #
-# sharp is named in that install for the same reason. It is the only native
-# module in the tree, its binary lives in a platform-specific optional
-# dependency (@img/sharp-linuxmusl-x64 on this image), and re-resolving the
-# tree can leave the traced copy without one. Installing it by name makes npm
-# resolve the binary against the platform the image will actually run on.
-RUN npx next-ws patch --yes
+# `package.json`'s `prepare` script runs `next-ws patch --yes`, and npm runs
+# `prepare` after the `npm ci` in the deps stage -- so the builder's `next` is
+# already patched and `next build` traces the patched copy into the standalone
+# output. The runner used to re-apply the patch because the old in-place
+# `npm install` re-resolved the tree and replaced that patched `next` with a
+# fresh one from the registry. Nothing reinstalls `next` any more, so there is
+# nothing to undo the patch.
+#
+# It is asserted rather than assumed because the failure is silent: an
+# unpatched server accepts no WebSocket upgrades, so live updates and work
+# board sync stop while every page still renders. That is the shape of bug
+# that reaches production and stays there.
+RUN grep -q "next-ws/server" /app/node_modules/next/dist/server/next-server.js \
+    || (echo "next-ws patch missing from the standalone build: WebSocket routes would silently not work" && exit 1)
+
+# sharp is the only native module in the tree. Its binary lives in a
+# platform-specific optional dependency (@img/sharp-linuxmusl-x64 on this
+# image), which is why it is installed by name in the runtime-deps stage
+# against the platform the image actually runs on.
 
 # Fail the build here rather than at the first certificate download: a native
 # module that cannot be loaded throws while the route module is being

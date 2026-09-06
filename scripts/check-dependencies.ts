@@ -274,9 +274,17 @@ function checkRuntimePins(): number {
   // "npm install", so matching the whole file treated "the", "and" and
   // "replaces" as package names -- invisible while unpinned specs were
   // silently skipped, and obvious the moment they were not.
+  // Comments dropped first, then shell line-continuations joined, so a
+  // multi-line `npm install foo \` + `bar` is one string to match against.
+  // Without the join the regex saw only the first physical line, and an
+  // install whose first line is all flags left this checking *nothing* while
+  // still reporting "healthy" -- see the vacuity guard at the end.
   const dockerLines = readFileSync(`${ROOT}/Dockerfile`, 'utf8')
     .split(/\r?\n/)
     .filter((line) => !line.trim().startsWith('#'))
+    .join('\n')
+    .replace(/\\\n\s*/g, ' ')
+    .split('\n')
 
   const problems: string[] = []
   let checked = 0
@@ -288,6 +296,12 @@ function checkRuntimePins(): number {
     const install = line.match(/npm install (.*)$/)
     if (!install) continue
     for (const spec of install[1].trim().split(/\s+/)) {
+      // Not everything on an install line is a package. Flags (`--omit=dev`,
+      // `--no-audit`) and the shell's line-continuation backslash were being
+      // reported as unpinned dependencies the moment the install grew past one
+      // line -- the same class of mis-parse as the "npm install" in the prose
+      // above, which is why that filter exists too.
+      if (!spec || spec === '\\' || spec.startsWith('-')) continue
       const at = spec.lastIndexOf('@')
       const name = at > 0 ? spec.slice(0, at) : spec
       const version = at > 0 ? spec.slice(at + 1) : null
@@ -337,6 +351,20 @@ function checkRuntimePins(): number {
 
   report()
   report(`Runtime pins in Dockerfile vs package.json: ${checked} checked`)
+
+  // Vacuity guard. This check has been defeated twice by its own parser -- once
+  // reading prose as package names, once seeing only the first line of a
+  // continued install and so examining nothing at all. Both times it reported
+  // success. The Dockerfile does install runtime packages, so zero is not a
+  // number this can legitimately produce, and saying "healthy" after checking
+  // nothing is worse than failing.
+  if (checked === 0) {
+    problems.push(
+      'No runtime pins were found in the Dockerfile. Either the install line moved ' +
+        'and this parser no longer sees it, or the packages stopped being pinned. ' +
+        'Both mean this check is now reporting on nothing.'
+    )
+  }
   if (unpinned.length > 0) {
     report(`  unpinned, accepted: ${unpinned.filter((n) => UNPINNED_ACCEPTED[n]).join(', ') || 'none'}`)
   }

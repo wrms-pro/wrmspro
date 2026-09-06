@@ -48,7 +48,22 @@ function extractEnvVarsFromExample(): Set<string> {
       }
     }
   } catch (e) {
-    console.warn('Could not read .env.example', e)
+    // Loudly, and stop. Returning an empty set makes every variable in the
+    // codebase look undocumented, so the output becomes a 40-line list of
+    // things that are all fine and the one real problem -- the file is not
+    // there -- scrolls off the top.
+    //
+    // This is not hypothetical. `build` used to run this check, `.dockerignore`
+    // excludes `.env*`, and so every production image build failed with that
+    // misleading list. The image had not built since the check was added.
+    console.error('Cannot read .env.example, so nothing can be checked against it.')
+    console.error(e instanceof Error ? e.message : String(e))
+    console.error(
+      '\nThis check compares the environment variables the code reads against the ones\n' +
+        '.env.example documents. It is a repository check and needs the repository:\n' +
+        'run it from the project root, not from a build context that excludes dotfiles.'
+    )
+    process.exit(1)
   }
   return vars
 }

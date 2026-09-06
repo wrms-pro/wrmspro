@@ -138,7 +138,7 @@ export function exportInventoryCsv(
 export function exportTechniciansCsv(
   data: TechnicianReport,
   currencyCode: string,
-  headers: [string, string, string, string, string, string, string, string] = [
+  headers: [string, string, string, string, string, string, string, string, string] = [
     'Technician',
     'Jobs',
     'Total Revenue',
@@ -147,6 +147,7 @@ export function exportTechniciansCsv(
     'Avg Hours',
     'Worked Hours',
     'Blocked Hours',
+    'Utilisation %',
   ]
 ) {
   const fmt = (n: number) => formatCurrency(n, currencyCode)
@@ -159,6 +160,10 @@ export function exportTechniciansCsv(
     avgHours: t.avgHours.toFixed(1),
     workedHours: t.workedHours != null ? t.workedHours.toFixed(1) : '',
     blockedHours: t.blockedHours != null ? t.blockedHours.toFixed(1) : '',
+    // Empty, not 0, for the same reason as the two above: a spreadsheet cell
+    // reading 0% is a claim that someone did nothing, and what we have is no
+    // measurement.
+    utilisationPercent: t.utilisationPercent != null ? String(t.utilisationPercent) : '',
   }))
   downloadCsv('technicians-report.csv', headers, rows, [
     'techName',
@@ -169,6 +174,7 @@ export function exportTechniciansCsv(
     'avgHours',
     'workedHours',
     'blockedHours',
+    'utilisationPercent',
   ])
 }
 

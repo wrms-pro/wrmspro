@@ -438,6 +438,7 @@ export default function ReportsClient({
               h('avgHours'),
               h('workedHours'),
               h('blockedHours'),
+              h('utilisation'),
             ])
           break
         case 'parts':

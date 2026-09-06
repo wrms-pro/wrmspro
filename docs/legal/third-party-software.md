@@ -31,7 +31,7 @@ licences that would genuinely conflict with a commercial hosted product.
 
 `LICENSE` at the repository root is a **proprietary, all-rights-reserved licence**. Origo One
 owns the copyright in this codebase outright: all 236 commits are its own work, and the
-"Torqvoice" name that appeared in early drafts was a working title, not a third-party upstream.
+earlier name that appears in drafting-era commits was a working title, not a third-party upstream.
 No inbound licence therefore constrains what Origo One may do with its own code.
 
 It previously carried an unfilled Elastic License 2.0 template, adopted during drafting. That was

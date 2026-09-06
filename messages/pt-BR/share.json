@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} foi aplicado a esta fatura.",
     "verifyingPayment": "Verificando pagamento...",
     "balanceDue": "Saldo Devedor",
+    "invoiceCancelled": "Esta fatura foi cancelada pela oficina e não pode mais ser paga. Entre em contato com a oficina se achar que isso é um engano.",
     "fullAmount": "Valor total",
     "partialPayment": "Pagamento parcial",
     "enterAmount": "Insira o valor",

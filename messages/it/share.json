@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} è stato applicato a questa fattura.",
     "verifyingPayment": "Verifica del pagamento in corso...",
     "balanceDue": "Saldo Dovuto",
+    "invoiceCancelled": "Questa fattura è stata annullata dall'officina e non può più essere pagata. Contatta l'officina se ritieni si tratti di un errore.",
     "fullAmount": "Importo totale",
     "partialPayment": "Pagamento parziale",
     "enterAmount": "Inserisci importo",

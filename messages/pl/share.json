@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} zostało zastosowane do tej faktury.",
     "verifyingPayment": "Weryfikowanie płatności...",
     "balanceDue": "Pozostałe saldo",
+    "invoiceCancelled": "Ta faktura została anulowana przez warsztat i nie można jej już opłacić. Skontaktuj się z warsztatem, jeśli uważasz, że to pomyłka.",
     "fullAmount": "Pełna kwota",
     "partialPayment": "Płatność częściowa",
     "enterAmount": "Wprowadź kwotę",

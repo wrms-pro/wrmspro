@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} has been applied to this invoice.",
     "verifyingPayment": "Verifying payment...",
     "balanceDue": "Balance Due",
+    "invoiceCancelled": "This invoice has been cancelled by the workshop and can no longer be paid. Contact them if you believe this is a mistake.",
     "fullAmount": "Full amount",
     "partialPayment": "Partial payment",
     "enterAmount": "Enter amount",

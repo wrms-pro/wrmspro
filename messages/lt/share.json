@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} buvo pritaikyta šiai sąskaitai.",
     "verifyingPayment": "Tikrinamas mokėjimas...",
     "balanceDue": "Mokėtina suma",
+    "invoiceCancelled": "Šią sąskaitą dirbtuvės anuliavo ir jos nebegalima apmokėti. Susisiekite su jomis, jei manote, kad tai klaida.",
     "fullAmount": "Visa suma",
     "partialPayment": "Dalinis mokėjimas",
     "enterAmount": "Įveskite sumą",

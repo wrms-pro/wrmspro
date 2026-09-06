@@ -105,7 +105,8 @@
     "download": "Herunterladen",
     "paid": "bezahlt",
     "partial": "teilweise",
-    "unpaid": "unbezahlt"
+    "unpaid": "unbezahlt",
+    "void": "storniert"
   },
   "quotes": {
     "title": "Angebote",

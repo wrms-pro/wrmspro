@@ -54,6 +54,13 @@ interface InvoiceRecord {
   cost: number
   invoiceNumber: string | null
   manuallyPaid: boolean
+  /**
+   * Set when the workshop withdrew this invoice. The link deliberately keeps
+   * working so the customer can still see what they were sent -- but a
+   * withdrawn document is not payable, which the checkout route enforces and
+   * this view has to agree with, or it offers a button that always fails.
+   */
+  voidedAt?: string | Date | null
   discountType: string | null
   discountValue: number
   discountAmount: number
@@ -360,7 +367,9 @@ export function InvoiceView({
 
   const sectionOrder = getSectionOrder(layoutConfig)
 
-  const showPaymentSection = enabledProviders.length > 0 && balanceDue > 0 && !paymentSuccess
+  const isVoided = Boolean(record.voidedAt)
+  const showPaymentSection =
+    enabledProviders.length > 0 && balanceDue > 0 && !paymentSuccess && !isVoided
 
   // Deduplicated image list for carousel
   const imageAttachments = (() => {
@@ -570,6 +579,18 @@ export function InvoiceView({
         <div className="mb-6 flex items-center justify-center gap-2 rounded-xl border bg-gray-50 p-5 shadow-sm dark:bg-gray-800">
           <Loader2 className="h-5 w-5 animate-spin text-amber-600" />
           <span className="font-medium">{t('verifyingPayment')}</span>
+        </div>
+      )}
+
+      {/* A withdrawn invoice says so, in place of the payment banner. Silently
+          dropping the Pay button would leave the customer looking at a balance
+          with no way to settle it and no explanation. */}
+      {isVoided && (
+        <div
+          className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+          role="status"
+        >
+          {t('invoiceCancelled')}
         </div>
       )}
 

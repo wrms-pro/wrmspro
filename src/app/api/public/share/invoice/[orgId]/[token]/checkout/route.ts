@@ -57,6 +57,18 @@ export async function POST(
       return NextResponse.json({ error: 'Not found' }, { status: 404 })
     }
 
+    // A withdrawn invoice cannot be paid. The share link keeps working after a
+    // void -- deliberately, so the customer can still see what they were sent
+    // -- and nothing here knew that voiding existed, so this endpoint would
+    // take a card payment for a document the workshop had already taken back.
+    // Refunding that is a great deal harder than refusing it.
+    if (invoice.voidedAt) {
+      return NextResponse.json(
+        { error: 'This invoice has been cancelled and can no longer be paid.' },
+        { status: 400 }
+      )
+    }
+
     const record = { ...invoice.serviceRecord, ...invoice, id: invoice.serviceRecordId }
 
     const body = await request.json()

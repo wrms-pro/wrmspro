@@ -105,7 +105,8 @@
     "download": "Atsisiųsti",
     "paid": "apmokėta",
     "partial": "dalinai",
-    "unpaid": "neapmokėta"
+    "unpaid": "neapmokėta",
+    "void": "anuliuota"
   },
   "quotes": {
     "title": "Pasiūlymai",

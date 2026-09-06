@@ -25,6 +25,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { Money } from '@/lib/money'
 import { type DecimalLike, factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'
 import { effectiveTotal } from '@/features/invoices/Lib/invoiceAmounts'
+import { NOT_VOIDED } from '@/features/invoices/Lib/invoiceStatus'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { netLineTotal, netLineTotalExact } from '@/lib/tax'
 import {
@@ -77,7 +78,8 @@ function emptyMonth(): MonthBucket {
 export async function queryRevenueReport(organizationId: string, start: Date, end: Date) {
   return withTenant(organizationId, async (tx) => {
     const records = await tx.serviceRecord.findMany({
-      where: { organizationId, startDateTime: { gte: start, lte: end } },
+      // A withdrawn invoice is neither revenue nor outstanding. See NOT_VOIDED.
+      where: { organizationId, startDateTime: { gte: start, lte: end }, ...NOT_VOIDED },
       select: {
         serviceDate: true,
         startDateTime: true,
@@ -794,7 +796,15 @@ export async function queryInventoryReport(organizationId: string) {
 export async function queryPastDueInvoicesReport(organizationId: string, now = new Date()) {
   const records = await withTenant(organizationId, (tx) =>
     tx.serviceRecord.findMany({
-      where: { organizationId, invoiceDueDate: { lt: now }, status: { not: 'cancelled' } },
+      // `status` here is the SERVICE RECORD's, which says nothing about
+      // whether the invoice was withdrawn -- so a voided invoice past its due
+      // date stayed in "past due" and in the amount owed.
+      where: {
+        organizationId,
+        invoiceDueDate: { lt: now },
+        status: { not: 'cancelled' },
+        ...NOT_VOIDED,
+      },
       select: {
         id: true,
         invoiceNumber: true,
@@ -887,7 +897,9 @@ export async function queryPastDueInvoicesReport(organizationId: string, now = n
 export async function queryTaxReport(organizationId: string, start: Date, end: Date) {
   return withTenant(organizationId, async (tx) => {
     const records = await tx.serviceRecord.findMany({
-      where: { organizationId, startDateTime: { gte: start, lte: end } },
+      // Withdrawn invoices are excluded, and this is the report where it
+      // matters most: these figures are what gets filed.
+      where: { organizationId, startDateTime: { gte: start, lte: end }, ...NOT_VOIDED },
       select: {
         serviceDate: true,
         startDateTime: true,

@@ -105,7 +105,8 @@
     "download": "Pobierz",
     "paid": "zapłacono",
     "partial": "częściowo",
-    "unpaid": "niezapłacono"
+    "unpaid": "niezapłacono",
+    "void": "anulowana"
   },
   "quotes": {
     "title": "Wyceny",

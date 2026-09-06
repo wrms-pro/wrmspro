@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} is verrekend op deze factuur.",
     "verifyingPayment": "Betaling verifiëren...",
     "balanceDue": "Openstaand saldo",
+    "invoiceCancelled": "Deze factuur is door de werkplaats geannuleerd en kan niet meer worden betaald. Neem contact op als u denkt dat dit een vergissing is.",
     "fullAmount": "Volledig bedrag",
     "partialPayment": "Gedeeltelijke betaling",
     "enterAmount": "Bedrag invoeren",

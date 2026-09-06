@@ -5,6 +5,7 @@ import { withAuth } from "@/lib/with-auth";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { Prisma } from "@/generated/prisma/client";
 import { effectiveDateSql } from "@/lib/date-sort";
+import { NOT_VOIDED_SQL } from "@/features/invoices/Lib/invoiceStatus";
 
 interface BillingSummary {
   totalRevenue: number;
@@ -48,6 +49,10 @@ async function getBillingSummary(organizationId: string): Promise<BillingSummary
           END AS paid
         FROM service_records sr
         WHERE sr."organizationId" = ${organizationId}
+          -- A withdrawn invoice is not revenue and is not owed. Without this
+          -- these headline figures counted it twice over: once in total
+          -- revenue, and again as one more unpaid invoice.
+          AND ${Prisma.raw(NOT_VOIDED_SQL)}
       ) sub
     `)
   })

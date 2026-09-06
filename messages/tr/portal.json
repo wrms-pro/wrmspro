@@ -105,7 +105,8 @@
     "download": "İndir",
     "paid": "ödendi",
     "partial": "kısmi",
-    "unpaid": "ödenmedi"
+    "unpaid": "ödenmedi",
+    "void": "iptal edildi"
   },
   "quotes": {
     "title": "Teklifler",

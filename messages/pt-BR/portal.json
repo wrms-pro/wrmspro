@@ -105,7 +105,8 @@
     "download": "Baixar",
     "paid": "pago",
     "partial": "parcial",
-    "unpaid": "não pago"
+    "unpaid": "não pago",
+    "void": "cancelada"
   },
   "quotes": {
     "title": "Orçamentos",

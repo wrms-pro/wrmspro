@@ -105,7 +105,8 @@
     "download": "Télécharger",
     "paid": "payé",
     "partial": "partiel",
-    "unpaid": "impayé"
+    "unpaid": "impayé",
+    "void": "annulée"
   },
   "quotes": {
     "title": "Devis",

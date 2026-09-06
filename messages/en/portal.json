@@ -105,7 +105,8 @@
     "download": "Download",
     "paid": "paid",
     "partial": "partial",
-    "unpaid": "unpaid"
+    "unpaid": "unpaid",
+    "void": "cancelled"
   },
   "quotes": {
     "title": "Quotes",

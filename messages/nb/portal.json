@@ -105,7 +105,8 @@
     "download": "Last ned",
     "paid": "betalt",
     "partial": "delbetalt",
-    "unpaid": "ubetalt"
+    "unpaid": "ubetalt",
+    "void": "kansellert"
   },
   "quotes": {
     "title": "Tilbud",

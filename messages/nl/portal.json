@@ -105,7 +105,8 @@
     "download": "Downloaden",
     "paid": "betaald",
     "partial": "gedeeltelijk",
-    "unpaid": "onbetaald"
+    "unpaid": "onbetaald",
+    "void": "geannuleerd"
   },
   "quotes": {
     "title": "Offertes",

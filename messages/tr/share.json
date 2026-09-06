@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} bu faturaya uygulandı.",
     "verifyingPayment": "Ödeme doğrulanıyor...",
     "balanceDue": "Kalan Bakiye",
+    "invoiceCancelled": "Bu fatura servis tarafından iptal edildi ve artık ödenemez. Bunun bir hata olduğunu düşünüyorsanız servisle iletişime geçin.",
     "fullAmount": "Tam tutar",
     "partialPayment": "Kısmi ödeme",
     "enterAmount": "Tutar girin",

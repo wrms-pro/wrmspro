@@ -105,7 +105,8 @@
     "download": "Descargar",
     "paid": "pagado",
     "partial": "parcial",
-    "unpaid": "sin pagar"
+    "unpaid": "sin pagar",
+    "void": "anulada"
   },
   "quotes": {
     "title": "Presupuestos",

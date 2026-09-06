@@ -105,7 +105,8 @@
     "download": "Scarica",
     "paid": "pagato",
     "partial": "parziale",
-    "unpaid": "non pagato"
+    "unpaid": "non pagato",
+    "void": "annullata"
   },
   "quotes": {
     "title": "Preventivi",

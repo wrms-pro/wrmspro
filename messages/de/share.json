@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} wurde auf diese Rechnung angewendet.",
     "verifyingPayment": "Zahlung wird überprüft...",
     "balanceDue": "Offener Betrag",
+    "invoiceCancelled": "Diese Rechnung wurde von der Werkstatt storniert und kann nicht mehr bezahlt werden. Bitte kontaktieren Sie die Werkstatt, falls dies ein Fehler ist.",
     "fullAmount": "Vollständiger Betrag",
     "partialPayment": "Teilzahlung",
     "enterAmount": "Betrag eingeben",

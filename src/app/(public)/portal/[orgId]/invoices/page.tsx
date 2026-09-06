@@ -35,6 +35,10 @@ export default async function PortalInvoicesPage({
   const invoices = result.data
 
   function getPaymentStatus(inv: (typeof invoices)[number]) {
+    // Before anything else. A withdrawn invoice is not unpaid, not partial and
+    // not paid -- it is cancelled, and reading it as "unpaid" told a customer
+    // they owed money on a document the workshop had already taken back.
+    if (inv.invoice?.voidedAt) return 'void' as const
     if (inv.manuallyPaid) return 'paid' as const
     // Exact: summed as floats, instalments that settle an invoice can land
     // fractionally under the total, so a fully paid invoice reads as partial.

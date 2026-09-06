@@ -6,6 +6,7 @@
     "paymentApplied": "{amount} er registrert på denne fakturaen.",
     "verifyingPayment": "Verifiserer betaling...",
     "balanceDue": "Utestående beløp",
+    "invoiceCancelled": "Denne fakturaen er kansellert av verkstedet og kan ikke lenger betales. Ta kontakt med verkstedet hvis du mener dette er en feil.",
     "fullAmount": "Fullt beløp",
     "partialPayment": "Delbetaling",
     "enterAmount": "Angi beløp",

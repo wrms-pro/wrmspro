@@ -278,6 +278,12 @@ export async function getPortalInvoices() {
           manuallyPaid: true,
           vehicle: { select: { make: true, model: true } },
           payments: { select: { amount: true } },
+          // Shown rather than hidden. The customer may hold a copy of an
+          // invoice the workshop has since withdrawn, and a document that
+          // vanishes is harder to explain than one marked cancelled. What it
+          // must not do is keep reading as money owed, which is what happened
+          // while nothing here knew voiding existed.
+          invoice: { select: { voidedAt: true } },
         },
         orderBy: [{ startDateTime: { sort: 'desc', nulls: 'last' } }, { serviceDate: 'desc' }],
       })

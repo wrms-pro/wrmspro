@@ -27,25 +27,33 @@ licences that would genuinely conflict with a commercial hosted product.
 
 ---
 
-## 2. The governing constraint is the application itself, not its dependencies
+## 2. The application's own licence
 
-The dependency tree is the *lesser* licensing question here. `LICENSE` at the repository root is
-**Elastic License 2.0**, whose default terms restrict providing the software to third parties as a
-hosted service, disabling the licence-key check, and altering licensing notices.
+`LICENSE` at the repository root is a **proprietary, all-rights-reserved licence**. Origo One
+owns the copyright in this codebase outright: all 236 commits are its own work, and the
+"Torqvoice" name that appeared in early drafts was a working title, not a third-party upstream.
+No inbound licence therefore constrains what Origo One may do with its own code.
 
-Origo One has confirmed a commercial agreement with WRMS Pro covering hosted multi-tenant use and
-white-labelling. **That agreement, not this file, is what makes the deployment lawful.** See
-`docs/adr/ADR-010` §0 and the Phase 0 plan.
+It previously carried an unfilled Elastic License 2.0 template, adopted during drafting. That was
+replaced because ELv2 is *source-available* — it grants everyone the right to use, copy, modify and
+redistribute, minus three carve-outs — which is close to the opposite of what a commercial hosted
+product wants.
 
-Two practical notes that follow from it:
+**This changes nothing below.** A proprietary licence governs Origo One's own code and cannot alter
+the terms on which third-party components are provided. The obligations in sections 3 and 4 —
+attribution, notice retention, the SIL OFL text shipping with the fonts — are owed to those
+projects and survive any licence chosen here. Removing them would be an infringement of *their*
+rights, not an exercise of ours.
 
-- The "Origo One" rebrand is achieved by provisioning a valid white-label licence key. The gate is
-  real code (`src/lib/features.ts` → `brandingRemoved`, `customPlatformName`), fed by
-  `src/lib/cron/check-licenses.ts` calling `wrms-pro.com/api/license/validate`. It is not a
-  find-and-replace, and editing the gate is precisely what ELv2's default terms forbid.
+Two practical notes that still follow:
+
+- The licence-key gate is real code (`src/lib/features.ts` → `brandingRemoved`,
+  `customPlatformName`), fed by `src/lib/cron/check-licenses.ts` calling
+  `wrms-pro.com/api/license/validate`. It is now a *product* mechanism for gating paid tiers
+  rather than a licence-compliance one, and Origo One is free to change it.
 - **UNKNOWN — REQUIRES VERIFICATION:** whether production is expected to keep reaching
-  `wrms-pro.com` at runtime. An outbound dependency on a third party in the licence-check path is
-  worth an explicit availability decision regardless of the legal position.
+  `wrms-pro.com` at runtime. An outbound dependency in the licence-check path is worth an
+  explicit availability decision regardless of the legal position.
 
 ---
 

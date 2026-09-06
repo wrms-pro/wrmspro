@@ -36,4 +36,7 @@ Docker Compose, in minutes. See the [Quick Start](https://wrms-pro.com/docs/inst
 
 ## License
 
-[Elastic License 2.0 (ELv2)](LICENSE)
+Proprietary. Copyright (c) 2026 Origo One. All rights reserved. See [LICENSE](LICENSE).
+
+Third-party components remain under their own licences — see
+[docs/legal/third-party-software.md](docs/legal/third-party-software.md).

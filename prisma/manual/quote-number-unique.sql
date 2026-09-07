@@ -1,0 +1,71 @@
+-- Make quote numbering enforced rather than hoped for.
+--
+-- The counterpart to invoice-number-unique.sql, and outside prisma/migrations
+-- for the same reason: it fails on any database that already contains two
+-- quotes sharing a number, and a failing deploy is a bad way to find out.
+--
+-- WHY IT MATTERS
+--
+-- Both quote creators -- `createQuote` and the tire-hotel job builder -- issue
+-- a number by taking the highest one already used and adding one, then
+-- inserting. That is a read followed by a write with nothing between them, so
+-- two people quoting at the same moment get the same number.
+--
+-- Unlike `service_records`, which at least had the problem noticed, `quotes`
+-- has no unique constraint at all. Nothing stops the duplicate, and nothing
+-- reports it: two quotes go out to two customers bearing the same number, and
+-- the first anyone knows is when one is accepted and the workshop cannot tell
+-- which.
+--
+-- Both creators also derived the number from the most recently *created* quote
+-- rather than the highest-numbered one. That is fixed in
+-- `lib/document-numbers.ts`; this is the half the application cannot do.
+--
+-- Scoped to the organisation, because numbering is per workshop and two
+-- tenants sharing "QT-1001" is expected.
+--
+-- Partial, because `quoteNumber` is NULL on drafts that have not been numbered
+-- and there may be many. A plain unique index would allow only one.
+--
+-- BEFORE APPLYING -- find rows that would violate it:
+--
+--   SELECT "organizationId", "quoteNumber", COUNT(*) AS copies,
+--          array_agg("id") AS quotes,
+--          array_agg("totalAmount") AS totals
+--   FROM quotes
+--   WHERE "quoteNumber" IS NOT NULL
+--   GROUP BY "organizationId", "quoteNumber"
+--   HAVING COUNT(*) > 1
+--   ORDER BY copies DESC;
+--
+-- Duplicates are a bookkeeping question, not a scripting one: deciding which
+-- of two quotes keeps a number the customer has already seen is the
+-- workshop's call. Do not renumber automatically.
+--
+-- CONCURRENTLY, so building it does not lock the table against writes. It
+-- therefore cannot run inside a transaction, and a failed build leaves an
+-- INVALID index that must be dropped before retrying:
+--
+--   SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;
+--   DROP INDEX CONCURRENTLY "quotes_organizationId_quoteNumber_key";
+
+CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS
+  "quotes_organizationId_quoteNumber_key"
+  ON "quotes" ("organizationId", "quoteNumber")
+  WHERE "quoteNumber" IS NOT NULL;
+
+-- AFTER APPLYING
+--
+-- Note the asymmetry with invoices: `createDraftRecord` catches P2002 and
+-- takes the next invoice number, but neither quote creator retries. Both issue
+-- their number inside the transaction that writes the quote, and a constraint
+-- violation aborts a Postgres transaction, so a retry cannot live there --
+-- see ADR-011. Applying this turns a silent duplicate into a failed quote
+-- creation the user can retry by hand. That is the better failure, and it is
+-- still a failure; giving quotes the same retry means restructuring both
+-- creators the way createDraftRecord is structured.
+--
+-- Confirm it is valid:
+--
+--   SELECT indisvalid FROM pg_index
+--   WHERE indexrelid = 'quotes_organizationId_quoteNumber_key'::regclass;

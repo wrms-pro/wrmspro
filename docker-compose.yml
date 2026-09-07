@@ -1,0 +1,48 @@
+services:
+  app:
+    container_name: wrms
+    image: ghcr.io/wrms/wrms:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # The runtime role: not a superuser, not the table owner, no DDL. That is
+      # what lets row-level security apply at all — an owner bypasses every
+      # policy unless FORCE is set, and a superuser bypasses them even then.
+      - DATABASE_URL=postgresql://wrms_app:${WRMS_APP_PASSWORD:-change-me}@db:5432/wrms
+      # init-db.sh only, for migrations and for creating the role above.
+      # `wrms_app` can do neither: it has no CREATE on the schema, and on a
+      # first boot it does not exist yet.
+      - ADMIN_DATABASE_URL=postgresql://wrms:wrms@db:5432/wrms
+      - WRMS_APP_PASSWORD=${WRMS_APP_PASSWORD:-change-me}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-}
+    volumes:
+      - uploads:/app/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: wrms-db
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: wrms
+      POSTGRES_PASSWORD: wrms
+      POSTGRES_DB: wrms
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wrms"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:
+  uploads:

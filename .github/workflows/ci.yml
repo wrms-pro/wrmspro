@@ -1,0 +1,383 @@
+name: Build & Test
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      # Must precede typecheck and tests: both resolve types from the
+      # generated client under src/generated/prisma, which is gitignored.
+      - run: npx prisma generate
+
+      - run: npm run typecheck
+
+      # Multi-tenancy here is enforced by convention, not by the type system.
+      # This is the check that makes the convention hold: it fails the build on
+      # any query against a tenant-owned model that carries no organizationId
+      # filter and sits behind no ownership check.
+      - run: npm run check:tenancy
+
+      # Known vulnerabilities in the production tree, and a check that the
+      # versions the Dockerfile installs at runtime still satisfy what
+      # package.json declares -- CI installs from the lockfile and would
+      # otherwise never see that file drift.
+      - run: npm run check:deps
+
+      # Every environment variable the code reads is documented in .env.example.
+      #
+      # This used to run as part of `npm run build`, which coupled it to the
+      # production image: `.dockerignore` excludes `.env*`, so the file was
+      # never in the build context, the check failed, and the image had not
+      # built since. Here it runs where the repository actually is, and `build`
+      # is left to build.
+      - run: npm run check:env
+
+      # Reads on tables that grow with usage, scoped only to the tenant and with
+      # no bound. Fast on a demo database, slower every day a workshop uses the
+      # product -- the shape of performance bug that passes review and staging
+      # and degrades in proportion to how successful the customer is.
+      - run: npm run check:queries
+
+      # A transaction held open across someone else's server. Six of these were
+      # found here and three destroyed the record they existed to write -- the
+      # send failed, the throw unwound the transaction, and the "failed" row the
+      # catch had just written went with it. The check existed but had never
+      # been wired in, and a bug in its brace counting had it reporting a call
+      # nine lines outside the block instead.
+      - run: npm run check:network-in-tx
+
+      # The module client reached for from inside a tenant transaction. It
+      # typechecks, it carries an organizationId filter so check:tenancy is
+      # happy, and today it behaves identically -- so nothing catches it until
+      # DATABASE_URL points at the unprivileged role and the query silently
+      # reads nothing. One was in the tree when this was written, and it was
+      # an argument (`armFeatureHints(db, ...)`) rather than a query.
+      - run: npm run check:tenant-escape
+
+      # The ratchet. check:tenancy asks whether a query filters by
+      # organizationId; check:tenant-escape asks whether a block leaves the
+      # transaction it opened. Neither notices a query that never went near one
+      # -- which is what new code writes by default, because the module client
+      # is the obvious import and the query looks completely normal. This fails
+      # on a file that is not in the recorded remainder, or on one that has
+      # grown. Every entry in that remainder has a reason, and most of them are
+      # a decision in ADR-014 rather than work.
+      - run: npm run check:tenant-conversion
+
+      # Every Float column in the schema has to be classified as an amount, a
+      # rate, a quantity that multiplies into one, or a physical measurement.
+      # Only the last stays a float. This fails when the schema grows a Float
+      # nobody has decided about, so a new money column cannot reach production
+      # still typed as a double -- which is the whole defect the Decimal
+      # migration exists to fix.
+      - run: npm run money:migration -- --check
+
+      # The RLS policy list is generated from the schema. This fails when the
+      # committed file no longer matches -- a new tenant-owned table without a
+      # policy is a table RLS would not protect.
+      - run: npm run rls:policies -- --check
+
+      - run: npm test
+
+      - run: npm run build
+
+  # Everything above runs against mocks -- including the multitenancy suite,
+  # which asserts that organizationId reaches the where clause but cannot
+  # observe whether the database honours it. This job is the first thing in
+  # the repo to exercise a real Postgres, and it is what makes the financial
+  # migration verifiable rather than merely reviewed.
+  database:
+    name: Migrations & Reconciliation
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: wrms
+          POSTGRES_PASSWORD: wrms
+          POSTGRES_DB: wrms_ci
+        ports:
+          - 5432:5432
+        # Without this the first migration can race the server's startup.
+        options: >-
+          --health-cmd "pg_isready -U wrms"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://wrms:wrms@localhost:5432/wrms_ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx prisma generate
+
+      # `migrate deploy` applies committed migrations only and never generates
+      # or resets. If a schema change lands without its migration, this fails
+      # here rather than in production.
+      - name: Apply migrations
+        run: npx prisma migrate deploy
+
+      # Proves the committed migrations reproduce the committed schema. A
+      # non-empty diff means schema.prisma and prisma/migrations disagree.
+      #
+      # The flags are Prisma 7 spelling. This step was written against Prisma 6
+      # and used --from-database-url / --to-schema-datamodel, neither of which
+      # exists any more, so it would have exited 1 with a usage message the
+      # first time this job ran. Verified against a real database both ways:
+      # exit 0 on agreement, exit 2 with a planted column.
+      - name: Verify migrations match the schema
+        run: |
+          npx prisma migrate diff \
+            --from-config-datasource \
+            --to-schema prisma/schema.prisma \
+            --exit-code && echo "schema and migrations agree"
+
+      - name: Seed representative data
+        run: npm run seed:demo
+
+      # Read-only. Exits non-zero on pre-existing drift or on any divergence
+      # larger than a cent -- either of which means the Float -> Decimal
+      # migration is not safe to run yet.
+      - name: Money reconciliation audit
+        run: npm run reconcile:money
+
+      # The two customer reports moved their aggregation from JavaScript into
+      # SQL. That SQL cannot be run on the machine it was written on -- there
+      # is no database there -- so this runs it and the walk it replaced
+      # against the same seeded rows and fails on any disagreement. Same
+      # technique as the money migration's differential proof: equivalence
+      # demonstrated rather than argued.
+      - name: Report aggregate equivalence
+        run: npm run verify:reports
+
+      # Everything below runs the SQL under prisma/manual against this
+      # throwaway database.
+      #
+      # Those files are deliberately outside prisma/migrations, because each one
+      # can fail on real data in a way a deploy should not discover: the money
+      # migration must not run before the audit above is clean, the tenant
+      # backfill cannot attribute every orphan, and the payment index fails if
+      # duplicates already exist. That is the right call for production and it
+      # left them unexecuted anywhere, reviewed but never run.
+      #
+      # This closes that gap as far as it can be closed without production data.
+      # It proves the SQL parses, the table and column names are real, and the
+      # statements apply cleanly to a seeded database. It does not prove
+      # anything about production rows -- the stage 0 counts and the detection
+      # queries in each file still have to be run there first.
+      #
+      # Order matters. The type change goes last, because it makes the database
+      # disagree with schema.prisma, and `migrate diff` above would fail on the
+      # next run if these were not throwaway containers.
+
+      # Fail here with an obvious message rather than three steps later with a
+      # confusing one, if the runner image ever stops shipping a psql client.
+      - name: psql is available
+        run: psql --version
+
+      - name: Tenant backfill applies cleanly
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/manual/backfill-organization-id.sql
+          echo "backfill and NOT NULL applied"
+
+      - name: No payment is recorded twice
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
+            SELECT \"externalId\", COUNT(*)
+            FROM payments WHERE \"externalId\" IS NOT NULL
+            GROUP BY \"externalId\" HAVING COUNT(*) > 1;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -f prisma/manual/payment-external-id-unique.sql
+          echo "partial unique index created"
+
+      - name: No invoice number is issued twice
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
+            SELECT \"organizationId\", \"invoiceNumber\", COUNT(*)
+            FROM service_records WHERE \"invoiceNumber\" IS NOT NULL
+            GROUP BY \"organizationId\", \"invoiceNumber\" HAVING COUNT(*) > 1;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -f prisma/manual/invoice-number-unique.sql
+          echo "invoice number index created"
+
+      - name: No quote number is issued twice
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "
+            SELECT \"organizationId\", \"quoteNumber\", COUNT(*)
+            FROM quotes WHERE \"quoteNumber\" IS NOT NULL
+            GROUP BY \"organizationId\", \"quoteNumber\" HAVING COUNT(*) > 1;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -f prisma/manual/quote-number-unique.sql
+          echo "quote number index created"
+
+      # The index only forbids a duplicate; it does not show the counter avoids
+      # one. Five concurrent inserts of the same number must leave exactly one
+      # row, which is what the retry in createDraftRecord relies on.
+      - name: The invoice number index actually holds under concurrency
+        run: |
+          ORG=$(psql "$DATABASE_URL" -At -c 'SELECT id FROM organizations LIMIT 1;')
+          NUM="CI-$(date +%s)"
+          for i in 1 2 3 4 5; do
+            psql "$DATABASE_URL" -q -c "
+              INSERT INTO service_records
+                (id, \"organizationId\", title, type, status, \"invoiceNumber\",
+                 \"serviceDate\", \"createdAt\", \"updatedAt\")
+              VALUES (gen_random_uuid()::text, '$ORG', 'race', 'maintenance', 'pending',
+                      '$NUM', NOW(), NOW(), NOW());" || true &
+          done
+          wait
+          WON=$(psql "$DATABASE_URL" -At -c "
+            SELECT COUNT(*) FROM service_records
+            WHERE \"organizationId\" = '$ORG' AND \"invoiceNumber\" = '$NUM';")
+          echo "rows that got the contested number: $WON"
+          test "$WON" = "1" || { echo "the unique index did not hold"; exit 1; }
+
+      # Counted BEFORE the conversion as well as after, so a failure says which
+      # of the two things went wrong. A count that is already non-zero means the
+      # seed writes totals that disagree with their own components -- a problem
+      # with the seed, not the migration. A count that grows means the
+      # conversion changed stored values, which is the thing that must never
+      # happen.
+      - name: Record the totals invariant before converting
+        run: |
+          psql "$DATABASE_URL" -At -c "
+            SELECT COUNT(*) FROM service_records
+            WHERE ROUND((\"subtotal\" - \"discountAmount\" + \"taxAmount\")::numeric, 2)
+               <> ROUND(\"totalAmount\"::numeric, 2);" > /tmp/before.txt
+          echo "records whose total disagrees with its components, before: $(cat /tmp/before.txt)"
+
+      - name: Float -> Decimal migration applies cleanly
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f prisma/manual/float-to-decimal.sql
+          echo "52 columns converted"
+
+      - name: The conversion changed no stored total
+        run: |
+          psql "$DATABASE_URL" -At -c "
+            SELECT COUNT(*) FROM service_records
+            WHERE ROUND((\"subtotal\" - \"discountAmount\" + \"taxAmount\")::numeric, 2)
+               <> ROUND(\"totalAmount\"::numeric, 2);" > /tmp/after.txt
+          before=$(cat /tmp/before.txt); after=$(cat /tmp/after.txt)
+          echo "disagreeing records -- before: $before, after: $after"
+          if [ "$after" -gt "$before" ]; then
+            echo "the Float -> Decimal conversion changed stored totals. Do not ship it."
+            exit 1
+          fi
+          if [ "$before" -ne 0 ]; then
+            echo "note: the seed already writes $before record(s) whose total does not"
+            echo "match subtotal - discount + tax. That is a seed defect, not a"
+            echo "migration one, but it should be fixed -- it is the same drift"
+            echo "reconcile:money looks for in production."
+          fi
+
+      # Two instances cannot run the same scheduled job.
+      #
+      # The twelve cron jobs live inside the Next.js process, so at two
+      # containers each fires twice -- two low-stock emails, two SMS, two
+      # recurring invoices for the same period. That is risk R3, and the lease
+      # is what makes a second container safe. Asserting it in SQL rather than
+      # in a mocked test, because the property is "the database serialises two
+      # concurrent upserts", which a mock cannot demonstrate.
+      - name: A job lease admits one holder
+        run: |
+          set -e
+          acquire() {
+            psql "$DATABASE_URL" -At -c "
+              INSERT INTO job_leases (\"name\", \"holder\", \"expiresAt\", \"startedAt\", \"updatedAt\")
+              VALUES ('probe', '$1', NOW() + INTERVAL '10 minutes', NOW(), NOW())
+              ON CONFLICT (\"name\") DO UPDATE
+                SET \"holder\" = EXCLUDED.\"holder\",
+                    \"expiresAt\" = EXCLUDED.\"expiresAt\",
+                    \"updatedAt\" = NOW()
+                WHERE job_leases.\"expiresAt\" < NOW()
+              RETURNING \"holder\";"
+          }
+
+          first=$(acquire instance-one)
+          second=$(acquire instance-two)
+          echo "first attempt:  '${first}'  (expect instance-one)"
+          echo "second attempt: '${second}'  (expect empty)"
+          [ "$first" = "instance-one" ] || { echo "the first instance did not take the lease"; exit 1; }
+          [ -z "$second" ] || { echo "TWO INSTANCES HOLD THE SAME LEASE"; exit 1; }
+
+          # A lapsed lease is picked up by whoever asks next. This is what makes
+          # it a lease: an instance that is OOM-killed releases nothing, and the
+          # job must not stop running forever.
+          psql "$DATABASE_URL" -q -c "
+            UPDATE job_leases SET \"expiresAt\" = NOW() - INTERVAL '1 second' WHERE \"name\" = 'probe';"
+          third=$(acquire instance-two)
+          echo "after expiry:   '${third}'  (expect instance-two)"
+          [ "$third" = "instance-two" ] || { echo "an expired lease was not reclaimed"; exit 1; }
+
+          # Releasing checks the holder, so a job that overran its TTL cannot
+          # cut the new holder's lease out from under it.
+          psql "$DATABASE_URL" -q -c "
+            UPDATE job_leases SET \"expiresAt\" = NOW()
+             WHERE \"name\" = 'probe' AND \"holder\" = 'instance-one';"
+          holder=$(psql "$DATABASE_URL" -At -c "
+            SELECT \"holder\" FROM job_leases WHERE \"name\" = 'probe' AND \"expiresAt\" > NOW();")
+          echo "still held by:  '${holder}'  (expect instance-two)"
+          [ "$holder" = "instance-two" ] \
+            || { echo "a stale holder released someone else's lease"; exit 1; }
+
+          psql "$DATABASE_URL" -q -c "DELETE FROM job_leases WHERE \"name\" = 'probe';"
+          echo "job leases admit exactly one holder"
+
+      # The last step, because FORCE ROW LEVEL SECURITY changes what every
+      # query after it can see.
+      #
+      # This is the first thing in the repository to demonstrate tenant
+      # isolation at the database level. The seven files under
+      # __tests__/multitenancy assert that organizationId reaches the where
+      # clause; none can observe whether the database would honour it if a query
+      # forgot. This can.
+      #
+      # It was 58 lines of shell here. It is now a script, so the same eight
+      # checks can be run against a local database while working on the policy
+      # file -- and it covers three things the shell did not: that a tenant
+      # cannot *write* into another tenant, that an unqualified UPDATE is
+      # scoped, and that a superuser connection still bypasses every policy.
+      # That last one is the reason the application must not connect as one.
+      - name: Row-level security isolates tenants
+        run: npm run verify:rls
+
+      # The restore drill, last of all, because it destroys the database.
+      #
+      # `docs/backup-restore.md` has described this procedure for some time and
+      # nobody had ever run it. A restore procedure that has not been rehearsed
+      # is a hypothesis, and the moment you find out it is wrong is the moment
+      # you need it to be right.
+      #
+      # It runs after the policies are applied on purpose: the dump then
+      # contains them, so this also proves a restore brings row-level security
+      # back. A restore that returns every row and no policies looks like a
+      # complete success from the counts alone, and leaves every tenant
+      # readable by every other.
+      - name: Backup and restore drill
+        run: bash scripts/backup-restore-drill.sh
+

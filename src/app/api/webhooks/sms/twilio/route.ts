@@ -1,0 +1,97 @@
+import { NextResponse } from "next/server";
+import { withTenant } from "@/lib/tenant-db";
+import { resolveInboundOrganization } from "@/features/sms/Lib/resolveInboundOrganization";
+import { notify } from "@/lib/notify";
+import { requestLogger } from "@/lib/request-context";
+
+export async function POST(request: Request) {
+  try {
+    const url = new URL(request.url);
+
+    if (!url.searchParams.get("org_secret")) {
+      return NextResponse.json({ error: "Missing org_secret" }, { status: 400 });
+    }
+
+    // One rule, one place -- this lookup used to be copied into all three
+    // provider handlers. It also decides which of the two URL shapes this
+    // workshop configured; see the helper.
+    const organizationId = await resolveInboundOrganization(url);
+    if (!organizationId) {
+      return NextResponse.json({ error: "Invalid org_secret" }, { status: 403 });
+    }
+
+    // Parse Twilio form-encoded payload
+    const formData = await request.formData();
+    const from = formData.get("From") as string;
+    const to = formData.get("To") as string;
+    const body = formData.get("Body") as string;
+    const messageSid = formData.get("MessageSid") as string;
+
+    if (!from || !body) {
+      return new Response(
+        '<?xml version="1.0" encoding="UTF-8"?><Response/>',
+        { headers: { "Content-Type": "text/xml" } },
+      );
+    }
+
+    // The secret lookup above is the tenant-discovering query -- it is how this
+    // request learns which workshop it belongs to, so it cannot itself be
+    // scoped (see ADR-014). Everything after it can be, and the match and the
+    // record it produces belong in one transaction: the message stores the
+    // customer it matched.
+    //
+    // `notify` stays outside. It sends a bell and an email, and a transaction
+    // held open across someone else's mail server is a connection nobody else
+    // can use.
+    const { customer, message } = await withTenant(organizationId, async (tx) => {
+      const customer = await tx.customer.findFirst({
+        where: { organizationId, phone: from },
+        select: { id: true, name: true },
+      });
+
+      const message = await tx.smsMessage.create({
+        data: {
+          direction: "inbound",
+          fromNumber: from,
+          toNumber: to || "",
+          body,
+          status: "received",
+          providerMsgId: messageSid || undefined,
+          organizationId,
+          customerId: customer?.id,
+        },
+      });
+
+      return { customer, message };
+    });
+
+    // Send in-app notification
+    await notify({
+      organizationId,
+      type: "sms_inbound",
+      title: "New SMS received",
+      message: customer
+        ? `${customer.name}: ${body.slice(0, 100)}`
+        : `${from}: ${body.slice(0, 100)}`,
+      entityType: "sms_message",
+      entityId: message.id,
+      entityUrl: customer
+        ? `/messages?customerId=${customer.id}`
+        : "/settings/sms",
+    });
+
+    // Return TwiML empty response
+    return new Response(
+      '<?xml version="1.0" encoding="UTF-8"?><Response/>',
+      { headers: { "Content-Type": "text/xml" } },
+    );
+  } catch (error) {
+    (await requestLogger({ route: "webhooks/sms/twilio" })).error("Inbound SMS failed", {
+      err: error,
+    });
+    return new Response(
+      '<?xml version="1.0" encoding="UTF-8"?><Response/>',
+      { headers: { "Content-Type": "text/xml" } },
+    );
+  }
+}

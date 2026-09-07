@@ -1,0 +1,42 @@
+import { type NextRequest, NextResponse } from 'next/server'
+import { apiError } from '@/lib/api-error'
+import { getAuthContext } from '@/lib/get-auth-context'
+import { receiveUpload } from '@/lib/uploads'
+
+// Extensions, not client-declared MIME types: file.type is whatever the
+// browser was told to send. Documents (pdf/csv/txt) are still accepted, but
+// fileResponseHeaders serves them as attachments so they cannot render as a
+// page on our origin.
+const POLICY = {
+  allow: ['png', 'jpg', 'webp', 'pdf', 'csv', 'txt', 'mp4', 'webm', 'mov'],
+  maxBytes: 10 * 1024 * 1024,
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const ctx = await getAuthContext()
+    if (!ctx) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const stored = await receiveUpload(request, {
+      ...POLICY,
+      organizationId: ctx.organizationId,
+      category: 'quotes',
+    })
+    if (!stored.ok) {
+      return NextResponse.json({ error: stored.error }, { status: stored.status })
+    }
+
+    return NextResponse.json({
+      url: stored.url,
+      fileName: stored.file.name,
+      // The sniffed type, not the declared one: a file that lied about itself
+      // should not have that lie stored as its metadata.
+      fileType: stored.mime,
+      fileSize: stored.file.size,
+    })
+  } catch (error) {
+    return apiError(error, { fallback: 'Upload failed', context: { route: 'upload/quote-files' } })
+  }
+}

@@ -1,0 +1,298 @@
+/**
+ * Shared invoice PDF builder.
+ *
+ * This helper renders an invoice PDF for a given service record id. It is used
+ * by both the public share-token PDF route and the customer-portal session PDF
+ * route. The caller is responsible for verifying that the requester is allowed
+ * to access the record; this helper takes the organisation that authorisation
+ * resolved to and reads nothing outside it, so a mismatch yields null rather
+ * than another workshop's invoice.
+ *
+ * The file is intentionally long because building the PDF requires:
+ *   - loading the service record with all related items
+ *   - loading findings and custom fields
+ *   - loading workshop settings, organization info and the layout config
+ *   - resolving the customer locale and PDF translations
+ *   - reading the workshop logo from disk and converting it to a data URI
+ *   - optionally generating a Telegram QR code
+ *   - resolving WRMS Pro branding visibility
+ *   - constructing the InvoicePDF React element and rendering it to a buffer
+ *
+ * Splitting these into separate modules would just spread the same logic
+ * across multiple files without making it easier to read, so they live here
+ * with a couple of small internal helpers.
+ */
+
+import { renderToBuffer } from '@react-pdf/renderer'
+import '@/features/vehicles/Components/invoice-pdf/fonts'
+import React from 'react'
+import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
+import { InvoicePDF } from '@/features/vehicles/Components/InvoicePDF'
+import { getFeatures } from '@/lib/features'
+import { getWrmsLogoDataUri } from '@/lib/wrms-branding'
+import { formatDateForPdf } from '@/lib/format'
+import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchema'
+import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
+import { resolveCustomerLocale } from '@/i18n/locale-from-request'
+import { sumPayments, effectiveTotal } from '@/features/invoices/Lib/invoiceAmounts'
+import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
+import { loadLogoDataUri } from '@/lib/logo-data-uri'
+import { type DecimalLike } from '@/lib/money-prisma'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
+
+type PdfMessages = Record<string, Record<string, string>>
+
+async function loadPdfMessages(locale: string): Promise<PdfMessages> {
+  try {
+    return (await import(`../../../../messages/${locale}/pdf.json`)).default
+  } catch {
+    return (await import(`../../../../messages/en/pdf.json`)).default
+  }
+}
+
+export async function buildInvoicePdfBuffer(
+  orgId: string,
+  serviceRecordId: string,
+  acceptLanguageHeader: string | null
+): Promise<{ buffer: Uint8Array; filename: string } | null> {
+  // The record and its invoice row in one transaction: two halves of one
+  // document, and a total read a moment apart from the number that labels
+  // it can disagree with it.
+  //
+  // The record lookup is scoped, not by id alone. This helper used to trust
+  // its caller completely; it now takes the organisation that authorisation
+  // resolved to and reads nothing outside it.
+  const found = await withTenant(orgId, async (tx) => {
+    const record = await tx.serviceRecord.findFirst({
+      where: { id: serviceRecordId, organizationId: orgId },
+      include: {
+        partItems: true,
+        laborItems: true,
+        payments: { orderBy: { date: 'desc' } },
+        // Linked technician (FK) is the source of truth for the tech name;
+        // the legacy `techName` string is only a fallback for old records.
+        technician: { select: { name: true } },
+        customer: {
+          select: {
+            name: true,
+            email: true,
+            phone: true,
+            address: true,
+            company: true,
+            taxId: true,
+          },
+        },
+        vehicle: {
+          select: {
+            make: true,
+            model: true,
+            year: true,
+            vin: true,
+            licensePlate: true,
+            mileage: true,
+            userId: true,
+            organizationId: true,
+            customer: {
+              select: {
+                name: true,
+                email: true,
+                phone: true,
+                address: true,
+                company: true,
+                taxId: true,
+              },
+            },
+          },
+        },
+      },
+    })
+
+    if (!record) return null
+
+    // Phase 3: Fetch the new Invoice model row
+    const invoice = await tx.invoice.findUnique({
+      where: { serviceRecordId: record.id },
+    })
+
+    return { record, invoice }
+  })
+
+  if (!found) return null
+  const { record, invoice } = found
+
+  // Resolve locale + load PDF translations
+  const locale = await resolveCustomerLocale(orgId, acceptLanguageHeader)
+  const pdfMessages = await loadPdfMessages(locale)
+  const labels = {
+    ...pdfMessages.invoice,
+    ...pdfMessages.common,
+  }
+
+  // Findings and custom fields in one transaction. Sequential rather than
+  // Promise.all: a transaction is one connection running one statement at a
+  // time, so awaiting them together would buy nothing.
+  const [findings, customFieldValues] = await withTenant(orgId, async (tx) => {
+    // Open findings, to show on the invoice.
+    const findings = await tx.vehicleFinding.findMany({
+      where: { serviceRecordId: record.id, status: { not: 'resolved' } },
+      select: { description: true, severity: true, notes: true },
+      orderBy: { createdAt: 'desc' },
+    })
+
+    const customFieldValues = await tx.customFieldValue.findMany({
+      where: { entityId: record.id, entityType: 'service_record' },
+      include: {
+        field: { select: { label: true, fieldType: true, isActive: true, sortOrder: true } },
+      },
+      orderBy: { field: { sortOrder: 'asc' } },
+    })
+
+    return [findings, customFieldValues] as const
+  })
+
+  const customFields = customFieldValues
+    .filter((v) => v.field.isActive && v.value)
+    .map((v) => ({
+      fieldId: v.fieldId,
+      label: v.field.label,
+      value: v.value,
+      fieldType: v.field.fieldType,
+    }))
+
+  // The organisation is the tenant root -- no organizationId of its own, no
+  // policy -- so it stays on the module client and keeps its head start.
+  const orgPromise = db.organization.findUnique({
+    where: { id: orgId },
+    select: { name: true, portalSlug: true },
+  })
+
+  const settings = await withTenant(orgId, (tx) =>
+    tx.appSetting.findMany({
+      where: { organizationId: orgId },
+    })
+  )
+  const org = await orgPromise
+
+  const settingsMap: Record<string, string> = {}
+  for (const s of settings) settingsMap[s.key] = s.value
+
+  // Override labels for marine service type
+  const serviceType = settingsMap['workshop.serviceType'] || 'automotive'
+  if (serviceType === 'marine') {
+    if (pdfMessages.invoice.mileageMarine) labels.mileage = pdfMessages.invoice.mileageMarine
+    if (pdfMessages.invoice.vinMarine) labels.vin = pdfMessages.invoice.vinMarine
+    if (pdfMessages.invoice.plateMarine) labels.plate = pdfMessages.invoice.plateMarine
+    if (pdfMessages.invoice.vehicleMarine) labels.vehicle = pdfMessages.invoice.vehicleMarine
+    // Override unit labels for engine hours
+    labels.km = 'hrs'
+    labels.mi = 'hrs'
+  }
+
+  // Custom tax label override (e.g. "VAT", "MVA", "GST", "MwSt.")
+  const customTaxLabel = settingsMap['workshop.taxLabel']?.trim()
+  if (customTaxLabel) {
+    labels.tax = `${customTaxLabel} ({rate}%)`
+  }
+
+  const logoDataUri = await loadLogoDataUri(settingsMap['workshop.logo'])
+
+  const invoiceSettings = readInvoiceSettings(settingsMap)
+
+  const pdfDateFormat = settingsMap['workshop.dateFormat'] || undefined
+  const pdfTimezone = settingsMap['workshop.timezone'] || undefined
+
+  const paidFromPayments = sumPayments(record.payments).toNumber()
+  const billedTotal = effectiveTotal(record).toNumber()
+  const totalPaidForPdf = record.manuallyPaid ? billedTotal : paidFromPayments
+
+  const paymentSummary =
+    record.payments.length > 0 || record.manuallyPaid
+      ? {
+          totalPaid: totalPaidForPdf,
+          payments: record.payments.map(
+            (p: { amount: DecimalLike | number; date: Date; method: string }) => ({
+              amount: Number(p.amount),
+              date: formatDateForPdf(p.date, pdfDateFormat, pdfTimezone),
+              method: p.method,
+            })
+          ),
+        }
+      : undefined
+
+  // Layout config comes out of the settings already read: app_settings is
+  // unique on (organizationId, key) and the findMany above filters on the
+  // organisation alone, so this row was already in hand. It used to be a
+  // second round trip for it.
+  const layoutConfig = mergeWithDefaults(
+    readLayoutConfig(settingsMap['invoice.layoutConfig'], 'invoice.layoutConfig')
+  )
+
+  const template = {
+    primaryColor: settingsMap['invoice.primaryColor'] || '#d97706',
+    fontFamily: settingsMap['invoice.fontFamily'] || 'Helvetica',
+    showLogo: settingsMap['invoice.showLogo'] !== 'false',
+    showCompanyName: settingsMap['invoice.showCompanyName'] !== 'false',
+    headerStyle: settingsMap['invoice.headerStyle'] || 'standard',
+    logoSize: Number(settingsMap['invoice.logoSize']) || 100,
+    layoutConfig,
+  }
+
+  // Check if WRMS Pro branding should be shown
+  const features = await getFeatures(orgId)
+  let wrmsLogoDataUri: string | undefined
+  if (!features.brandingRemoved) {
+    wrmsLogoDataUri = await getWrmsLogoDataUri()
+  }
+
+  const appUrl =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
+  const portalSlug = org?.portalSlug
+  const portalEnabled = settingsMap['portal.enabled'] === 'true'
+  const portalUrl = portalEnabled ? `${appUrl}/portal/${portalSlug || orgId}` : undefined
+
+  // Generate Telegram QR if the telegram_qr section is visible in layout
+  let telegramQrDataUri: string | undefined
+  const telegramBotUsername = settingsMap['telegram.botUsername']
+  const telegramQrVisible = layoutConfig.sections.some(
+    (s: { id: string; visible: boolean }) => s.id === 'telegram_qr' && s.visible
+  )
+  if (telegramBotUsername && telegramQrVisible) {
+    const { generateQrDataUri } = await import('@/lib/qr')
+    telegramQrDataUri = await generateQrDataUri(`https://t.me/${telegramBotUsername}`, 200)
+  }
+
+  const element = React.createElement(InvoicePDF, {
+    // The PDF renders these figures; a Decimal reaching a currency
+    // formatter that expects a number prints as [object Object].
+    data: serialiseDecimals({ ...record, ...invoice, id: record.id, customFields, findings }),
+    workshop: {
+      name: org?.name || '',
+      address: settingsMap['workshop.address'] || '',
+      phone: settingsMap['workshop.phone'] || '',
+      email: settingsMap['workshop.email'] || '',
+    },
+    invoiceSettings,
+    paymentSummary,
+    logoDataUri,
+    template,
+    wrmsLogoDataUri,
+    portalUrl,
+    telegramQrDataUri,
+    telegramLabel: labels?.telegramConnect || 'Chat with us on Telegram',
+    labels,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  }) as any
+  const buffer = await renderToBuffer(element)
+
+  const finalInvoiceNum =
+    invoice?.invoiceNumber ||
+    record.invoiceNumber ||
+    `INV-${(invoice?.id || record.id).slice(-8).toUpperCase()}`
+
+  return {
+    buffer,
+    filename: `${finalInvoiceNum}.pdf`,
+  }
+}

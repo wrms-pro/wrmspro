@@ -1,0 +1,319 @@
+'use client'
+
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { signIn, authClient } from '@/lib/auth-client'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Separator } from '@/components/ui/separator'
+import { Fingerprint, Loader2, PlayCircle, XCircle } from 'lucide-react'
+import { AuthLogo } from '@/components/auth-logo'
+import { Turnstile } from '@marsidev/react-turnstile'
+
+function GoogleIcon(props: React.ComponentProps<'svg'>) {
+  return (
+    <svg viewBox="0 0 24 24" {...props}>
+      <path
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+        fill="#EA4335"
+      />
+      <path d="M1 1h22v22H1z" fill="none" />
+    </svg>
+  )
+}
+
+const DEMO_EMAIL = 'demo@wrms-pro.com'
+const DEMO_PASSWORD = 'demo'
+
+function SignInFormInner({ registrationDisabled, demoMode = false }: { registrationDisabled: boolean; demoMode?: boolean }) {
+  const t = useTranslations('auth.signIn')
+  const tc = useTranslations('common')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  const passwordRef = useRef<HTMLInputElement>(null)
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    try {
+      if (turnstileSiteKey && !turnstileToken) {
+        setError(tc('errors.unexpected'))
+        setLoading(false)
+        return
+      }
+
+      const result = await signIn.email({ email, password }, {
+        fetchOptions: {
+          headers: {
+            'x-turnstile-token': turnstileToken
+          }
+        }
+      })
+      if (result.error) {
+        if (result.error.status === 429) {
+          setError(t('errors.tooManyAttempts'))
+        } else {
+          setError(result.error.message || t('errors.invalidCredentials'))
+        }
+        // Clear password and refocus so the retry is one keystroke away
+        setPassword('')
+        passwordRef.current?.focus()
+      } else {
+        const redirect = searchParams.get('redirect') || '/dashboard'
+        router.push(redirect)
+        router.refresh()
+      }
+    } catch {
+      setError(tc('errors.unexpected'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleDemoSignIn = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const result = await signIn.email({ email: DEMO_EMAIL, password: DEMO_PASSWORD })
+      if (result.error) {
+        setError(result.error.message || tc('errors.unexpected'))
+        setLoading(false)
+      } else {
+        router.push('/dashboard')
+        router.refresh()
+      }
+    } catch {
+      setError(tc('errors.unexpected'))
+      setLoading(false)
+    }
+  }
+
+  // Auto-sign-in when arriving with ?demo=1 (deep-link from marketing site)
+  const autoTriggered = useRef(false)
+  useEffect(() => {
+    if (!demoMode || autoTriggered.current) return
+    if (searchParams.get('demo') !== '1') return
+    autoTriggered.current = true
+    void handleDemoSignIn()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demoMode, searchParams])
+
+  const handleGoogleSignIn = async () => {
+    setGoogleLoading(true)
+    setError('')
+    try {
+      const redirect = searchParams.get('redirect') || '/dashboard'
+      await signIn.social({
+        provider: 'google',
+        callbackURL: redirect
+      })
+    } catch {
+      setError('Could not connect to Google')
+    } finally {
+      setGoogleLoading(false)
+    }
+  }
+
+  return (
+    <div className="glass relative z-10 w-full max-w-md rounded-2xl p-8 shadow-2xl">
+      <div className="mb-8 text-center">
+        <div className="mb-4 inline-flex items-center gap-2">
+          <AuthLogo alt={tc('brandName')} />
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
+      </div>
+
+      {error && (
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+          <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex-1">
+            <p>{error}</p>
+            <p className="mt-1 text-xs">
+              {t('forgotPassword')}{' '}
+              <Link href="/auth/forgot-password" className="font-medium underline">
+                {t('resetPasswordCta')}
+              </Link>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {demoMode && (
+        <div className="mb-6">
+          <Button
+            type="button"
+            className="h-11 w-full"
+            disabled={loading}
+            onClick={handleDemoSignIn}
+          >
+            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlayCircle className="mr-2 h-4 w-4" />}
+            Try the demo
+          </Button>
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            Or sign in manually with <code className="rounded bg-muted px-1">{DEMO_EMAIL}</code> / <code className="rounded bg-muted px-1">{DEMO_PASSWORD}</code>
+          </p>
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <Separator className="w-full" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="email">{tc('form.email')}</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder={tc('form.emailPlaceholder')}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="username webauthn"
+            className="h-11 bg-background/50"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="password">{tc('form.password')}</Label>
+          <Input
+            ref={passwordRef}
+            id="password"
+            type="password"
+            placeholder={t('passwordPlaceholder')}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className="h-11 bg-background/50"
+          />
+          <div className="flex justify-end">
+            <Link
+              href="/auth/forgot-password"
+              className="text-xs text-muted-foreground hover:underline"
+            >
+              {t('forgotPassword')}
+            </Link>
+          </div>
+        </div>
+
+        {turnstileSiteKey && (
+          <div className="flex justify-center my-4">
+            <Turnstile
+              siteKey={turnstileSiteKey}
+              onSuccess={setTurnstileToken}
+              options={{ theme: 'auto' }}
+            />
+          </div>
+        )}
+
+        <Button type="submit" className="h-11 w-full" disabled={loading || (!!turnstileSiteKey && !turnstileToken)}>
+          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {tc('buttons.signIn')}
+        </Button>
+      </form>
+
+      <div className="relative my-4">
+        <div className="absolute inset-0 flex items-center">
+          <Separator className="w-full" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-background/50 px-2 text-muted-foreground">{t('or')}</span>
+        </div>
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        className="h-11 w-full"
+        disabled={googleLoading}
+        onClick={handleGoogleSignIn}
+      >
+        {googleLoading ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <GoogleIcon className="mr-2 h-4 w-4" />
+        )}
+        Continue with Google
+      </Button>
+
+      {!registrationDisabled && (
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          {t('noAccount')}{' '}
+          <Link
+            href={`/auth/sign-up${searchParams.get('redirect') ? `?redirect=${encodeURIComponent(searchParams.get('redirect')!)}` : ''}`}
+            className="font-medium text-primary hover:underline"
+          >
+            {t('createOne')}
+          </Link>
+        </p>
+      )}
+
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        {t('termsAgreement')}{' '}
+        <Link href="/terms" target="_blank" className="text-primary hover:underline">
+          {tc('terms.termsOfService')}
+        </Link>
+      </p>
+    </div>
+  )
+}
+
+export function SignInForm({ registrationDisabled, demoMode = false }: { registrationDisabled: boolean; demoMode?: boolean }) {
+  return (
+    <div className="min-h-screen w-full flex bg-background">
+      {/* Left side: Premium Branding */}
+      <div className="hidden lg:flex w-1/2 relative bg-card border-r border-border/40 items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 grid-bg opacity-20" />
+        <div className="absolute -top-[20%] -left-[10%] h-[70%] w-[70%] rounded-full bg-primary/20 blur-[120px] mix-blend-screen animate-pulse" />
+        <div className="absolute bottom-[10%] -right-[10%] h-[60%] w-[60%] rounded-full bg-chart-3/20 blur-[120px] mix-blend-screen" />
+        
+        <div className="relative z-10 p-12 text-center max-w-lg">
+          <div className="mb-8 flex justify-center">
+             <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+               <Fingerprint className="h-8 w-8 text-primary" />
+             </div>
+          </div>
+          <h2 className="text-4xl font-bold tracking-tight mb-4">Welcome back to WRMS Pro</h2>
+          <p className="text-lg text-muted-foreground">The most powerful self-hosted workshop management platform. Everything you need to scale your business.</p>
+        </div>
+      </div>
+
+      {/* Right side: Form */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative overflow-hidden">
+        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-primary/10 blur-[100px]" />
+        
+        <div className="w-full max-w-md relative z-10">
+          <Suspense fallback={<div className="h-[500px] w-full rounded-2xl glass animate-pulse" />}>
+            <SignInFormInner registrationDisabled={registrationDisabled} demoMode={demoMode} />
+          </Suspense>
+        </div>
+      </div>
+    </div>
+  )
+}

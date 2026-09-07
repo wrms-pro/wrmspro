@@ -1,0 +1,230 @@
+import { passkey } from '@better-auth/passkey'
+import { betterAuth } from 'better-auth'
+import { prismaAdapter } from 'better-auth/adapters/prisma'
+import { nextCookies } from 'better-auth/next-js'
+import { twoFactor } from 'better-auth/plugins/two-factor'
+import { db } from './db'
+import { logAudit } from './audit'
+import { isDemoMode } from './demo'
+import { isCloudMode } from './features'
+import { shouldBootstrapSuperAdmin } from './superadmin-bootstrap'
+import { logger } from './logger'
+
+const log = logger.child({ component: 'auth' })
+
+const baseURL = process.env.NEXT_PUBLIC_APP_URL
+const isProduction = baseURL?.startsWith('https://')
+
+export const auth = betterAuth({
+  baseURL,
+  basePath: '/api/public/auth',
+  trustedOrigins: baseURL ? [baseURL] : [],
+  database: prismaAdapter(db, {
+    provider: 'postgresql',
+  }),
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      // Only send if email verification is required
+      const setting = await db.systemSetting.findUnique({
+        where: { key: 'email.verificationRequired' },
+      })
+      if (setting?.value !== 'true') return
+
+      // Skip for users with a pending invitation — acceptInvitation will set emailVerified
+      const pendingInvitation = await db.teamInvitation.findFirst({
+        where: {
+          email: user.email,
+          status: 'pending',
+        },
+      })
+      if (pendingInvitation) return
+
+      // Server-side rate limit: 60 seconds between verification emails per user
+      const cooldownKey = `email-verify-cooldown:${user.id}`
+      const existingCooldown = await db.verification.findUnique({
+        where: { identifier: cooldownKey },
+      })
+      if (existingCooldown && existingCooldown.expiresAt > new Date()) return
+
+      // Set cooldown record
+      await db.verification.upsert({
+        where: { identifier: cooldownKey },
+        create: {
+          identifier: cooldownKey,
+          value: '1',
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+        update: {
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+      })
+
+      try {
+        const { sendMail, getFromAddress } = await import('@/lib/email')
+        const from = await getFromAddress()
+
+        await sendMail({
+          from,
+          to: user.email,
+          subject: 'Verify your WRMS Pro email',
+          html: `
+            <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+              <h2>Email Verification</h2>
+              <p>Hi${user.name ? ` ${user.name}` : ''},</p>
+              <p>Please verify your email address by clicking the button below:</p>
+              <div style="margin: 24px 0;">
+                <a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: #171717; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
+                  Verify Email
+                </a>
+              </div>
+              <p style="color: #6b7280; font-size: 14px;">If you didn't create an account, you can safely ignore this email.</p>
+              <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
+              <p style="color: #6b7280; font-size: 12px;">
+                If the button doesn't work, copy and paste this URL into your browser:<br/>
+                <a href="${url}" style="color: #6b7280;">${url}</a>
+              </p>
+            </div>
+          `,
+        })
+      } catch (error) {
+        log.error('Could not send verification email', { err: error })
+      }
+    },
+  },
+  emailAndPassword: {
+    enabled: true,
+    sendResetPassword: async ({ user, url }) => {
+      const { sendMail, getFromAddress } = await import('@/lib/email')
+      const from = await getFromAddress()
+
+      await sendMail({
+        from,
+        to: user.email,
+        subject: 'Reset your WRMS Pro password',
+        html: `
+          <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+            <h2>Password Reset</h2>
+            <p>Hi${user.name ? ` ${user.name}` : ''},</p>
+            <p>We received a request to reset your password. Click the button below to set a new password:</p>
+            <div style="margin: 24px 0;">
+              <a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: #171717; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
+                Reset Password
+              </a>
+            </div>
+            <p style="color: #6b7280; font-size: 14px;">If you didn't request this, you can safely ignore this email.</p>
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
+            <p style="color: #6b7280; font-size: 12px;">
+              This link will expire shortly. If it doesn't work, copy and paste this URL into your browser:<br/>
+              <a href="${url}" style="color: #6b7280;">${url}</a>
+            </p>
+          </div>
+        `,
+      })
+    },
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 7, // 7 days
+    updateAge: 60 * 60 * 24, // 1 day
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60, // 5 minutes
+    },
+  },
+  advanced: {
+    useSecureCookies: isProduction,
+    ipAddress: {
+      // Client IP for per-user rate limiting. Cloud traffic arrives through
+      // Cloudflare (cf-connecting-ip); staging and self-hosted installs hit
+      // nginx directly, which sets x-real-ip. Without this, Better Auth falls
+      // back to one shared rate-limit bucket for the entire userbase.
+      ipAddressHeaders: ['cf-connecting-ip', 'x-real-ip'],
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        after: async (session) => {
+          await db.user.update({
+            where: { id: session.userId },
+            data: { lastLogin: new Date() },
+          })
+
+          // Audit: log successful login
+          const membership = await db.organizationMember.findFirst({
+            where: { userId: session.userId },
+            select: { organizationId: true },
+          })
+          logAudit(
+            { userId: session.userId, organizationId: membership?.organizationId ?? '' },
+            {
+              action: 'auth.login',
+              message: 'User logged in',
+              ip: ((session as Record<string, unknown>).ipAddress as string) ?? null,
+              userAgent: ((session as Record<string, unknown>).userAgent as string) ?? null,
+            }
+          ).catch(() => {
+            /* best-effort */
+          })
+        },
+      },
+    },
+    user: {
+      create: {
+        before: async (user) => {
+          // Block registration if disabled via system settings (always disabled in demo mode)
+          const setting = isDemoMode
+            ? null
+            : await db.systemSetting.findUnique({
+                where: { key: 'registration.disabled' },
+              })
+          if (isDemoMode || setting?.value === 'true') {
+            // Allow registration if there's a pending invitation for this email
+            const invitation = await db.teamInvitation.findFirst({
+              where: {
+                email: user.email,
+                status: 'pending',
+                expiresAt: { gt: new Date() },
+              },
+            })
+            if (!invitation) {
+              return false
+            }
+          }
+          return { data: user }
+        },
+        after: async (user) => {
+          // Self-hosted installs bootstrap their first user as super admin.
+          // Cloud deployments do not -- see shouldBootstrapSuperAdmin.
+          const count = await db.user.count()
+          if (shouldBootstrapSuperAdmin({ userCount: count, cloudMode: isCloudMode() })) {
+            await db.user.update({
+              where: { id: user.id },
+              data: { isSuperAdmin: true, termsAcceptedAt: new Date() },
+            })
+          } else {
+            await db.user.update({
+              where: { id: user.id },
+              data: { termsAcceptedAt: new Date() },
+            })
+          }
+        },
+      },
+    },
+  },
+  plugins: [
+    twoFactor({ issuer: 'WRMS Pro' }),
+    passkey({
+      rpID: baseURL ? new URL(baseURL).hostname : 'localhost',
+      rpName: 'WRMS Pro',
+      origin: baseURL || 'http://localhost:3000',
+    }),
+    nextCookies(), // Must be last plugin
+  ],
+})

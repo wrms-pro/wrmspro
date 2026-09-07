@@ -1,0 +1,187 @@
+import { PartsEditor } from '../service-edit/PartsEditor'
+import { LaborEditor } from '../service-edit/LaborEditor'
+import { NotesSection } from '../service-edit/NotesSection'
+import { PaymentsSection } from '../service-detail/PaymentsSection'
+import { InvoiceSummary } from '../service-detail/InvoiceSummary'
+import { ServiceFindingsSection } from '../service-detail/ServiceFindingsSection'
+import type { useServiceFormState } from './useServiceFormState'
+import type { useServiceActions } from './useServiceActions'
+import type { ServiceDetail } from '../service-detail/types'
+import {
+  TireSetBanner,
+  type TireSetBannerData,
+} from '@/features/tire-hotel/Components/TireSetBanner'
+import { StoreTiresButton } from '@/features/tire-hotel/Components/StoreTiresButton'
+import type { InventoryPartOption } from '../service-edit/form-types'
+
+interface DetailsLeftColumnProps {
+  formState: ReturnType<typeof useServiceFormState>
+  actions: ReturnType<typeof useServiceActions>
+  record: ServiceDetail
+  /** Present only when the job came out of the tire hotel. */
+  tireSet?: TireSetBannerData | null
+  tireHotelEnabled?: boolean
+  tireThresholds?: { summerReplace: number; winterReplace: number; warnMargin: number }
+  unitSystem?: 'metric' | 'imperial'
+  currencyCode: string
+  defaultLaborRate: number
+  inventoryParts: InventoryPartOption[]
+  defaultMarkupPercent?: number
+  markupAppliesToInventory?: boolean
+  hasPresets?: boolean
+  onOpenPresets?: () => void
+  onScanBarcode?: () => void
+  aiEnabled?: boolean
+  vehicleId: string | null
+  findings?: {
+    id: string
+    description: string
+    severity: string
+    status: string
+    notes: string | null
+  }[]
+  onAddFinding?: () => void
+  onEditFinding?: (finding: {
+    id: string
+    description: string
+    severity: string
+    status: string
+    notes: string | null
+  }) => void
+  openObservationsCount?: number
+  onShowExistingObservations?: () => void
+}
+
+export function DetailsLeftColumn({
+  formState,
+  actions,
+  record,
+  tireSet = null,
+  tireHotelEnabled = false,
+  tireThresholds,
+  unitSystem = 'metric',
+  currencyCode,
+  defaultLaborRate,
+  inventoryParts,
+  defaultMarkupPercent = 0,
+  markupAppliesToInventory = false,
+  hasPresets,
+  onOpenPresets,
+  onScanBarcode,
+  aiEnabled,
+  vehicleId,
+  findings = [],
+  onAddFinding,
+  onEditFinding,
+  openObservationsCount = 0,
+  onShowExistingObservations,
+}: DetailsLeftColumnProps) {
+  return (
+    <div className="space-y-3">
+      {/* Above the parts, inside the working column: the tires are the first
+          thing this job needs and the last thing the invoice sidebar cares
+          about, so it belongs here rather than spanning both. */}
+      {tireSet ? (
+        <TireSetBanner set={tireSet} serviceRecordId={record.id} thresholds={tireThresholds} />
+      ) : (
+        // No set on this job yet. The tires that came off the car are standing
+        // in the corner while the desk writes it up, so the offer to store
+        // them belongs here rather than three screens away.
+        tireHotelEnabled &&
+        record.vehicle && (
+          <div className="flex justify-end">
+            <StoreTiresButton
+              serviceRecordId={record.id}
+              vehicle={{
+                id: record.vehicle.id,
+                make: record.vehicle.make,
+                model: record.vehicle.model,
+                year: record.vehicle.year,
+                licensePlate: record.vehicle.licensePlate ?? null,
+                customerId: record.customer?.id ?? null,
+              }}
+              imperial={unitSystem === 'imperial'}
+              thresholds={tireThresholds}
+            />
+          </div>
+        )
+      )}
+
+      <PartsEditor
+        partItems={formState.partItems}
+        setPartItems={formState.dirtySetPartItems}
+        updatePart={formState.updatePart}
+        partsSubtotal={formState.partsSubtotal}
+        currencyCode={currencyCode}
+        hasInventory={inventoryParts.length > 0}
+        inventoryParts={inventoryParts}
+        onOpenInventory={() => formState.setShowInventoryPicker(true)}
+        onScanBarcode={onScanBarcode}
+        defaultMarkupPercent={defaultMarkupPercent}
+        markupAppliesToInventory={markupAppliesToInventory}
+      />
+      <LaborEditor
+        laborItems={formState.laborItems}
+        setLaborItems={formState.dirtySetLaborItems}
+        updateLabor={formState.updateLabor}
+        laborSubtotal={formState.laborSubtotal}
+        currencyCode={currencyCode}
+        defaultLaborRate={defaultLaborRate}
+        hasPresets={hasPresets}
+        onOpenPresets={onOpenPresets}
+        onAddFinding={onAddFinding}
+        openObservationsCount={openObservationsCount}
+        onShowExistingObservations={onShowExistingObservations}
+      />
+      <NotesSection
+        initialData={formState.initialData}
+        onNotesChange={formState.handleNotesChange}
+        serviceRecordId={record.id}
+        aiEnabled={aiEnabled}
+      />
+      {vehicleId && (
+        <ServiceFindingsSection
+          vehicleId={vehicleId}
+          serviceRecordId={record.id}
+          findings={findings}
+          onAddFinding={onAddFinding}
+          onEditFinding={onEditFinding}
+        />
+      )}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <PaymentsSection
+          payments={record.payments || []}
+          paymentStatus={formState.paymentStatus}
+          manuallyPaid={record.manuallyPaid}
+          totalPaid={formState.totalPaid}
+          displayTotal={formState.displayTotal}
+          balanceDue={formState.balanceDue}
+          currencyCode={currencyCode}
+          onCreatePayment={actions.handleCreatePayment}
+          onDeletePayment={actions.handleDeletePayment}
+          onTogglePaid={actions.handleTogglePaid}
+          paymentLoading={actions.paymentLoading}
+          deletingPayment={actions.deletingPayment}
+        />
+        <InvoiceSummary
+          hasPartItems={formState.partItems.length > 0}
+          hasLaborItems={formState.laborItems.length > 0}
+          partsSubtotal={formState.partsSubtotal}
+          laborSubtotal={formState.laborSubtotal}
+          subtotal={formState.subtotal}
+          discountAmount={formState.discountAmount}
+          discountType={formState.discountType === 'none' ? null : formState.discountType}
+          discountValue={formState.discountValue}
+          taxRate={formState.taxRate}
+          taxAmount={formState.taxAmount}
+          taxInclusive={formState.taxInclusive}
+          displayTotal={formState.displayTotal}
+          totalPaid={formState.totalPaid}
+          balanceDue={formState.balanceDue}
+          hasPayments={(record.payments?.length ?? 0) > 0}
+          currencyCode={currencyCode}
+        />
+      </div>
+    </div>
+  )
+}

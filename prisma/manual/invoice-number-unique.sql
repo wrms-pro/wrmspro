@@ -1,0 +1,65 @@
+-- Make invoice numbering enforced rather than hoped for.
+--
+-- NOT IN prisma/migrations, because it can fail: if two records in one
+-- organisation already carry the same invoice number, this errors, and a
+-- failing deploy is a bad way to find that out. Run the detection query first.
+--
+-- WHY IT MATTERS
+--
+-- `createDraftRecord` issues a number by taking the highest one already used
+-- and adding one, then inserting. That is a read followed by a write, and
+-- nothing sits between them. Two people creating a work order at the same
+-- moment -- or one person and the work board, which creates drafts when a job
+-- is dropped into a bay -- both read the same maximum and both insert it.
+--
+-- The result is two invoices bearing the same number. That is not a display
+-- glitch: it breaks reconciliation against an accounting system, and in most
+-- jurisdictions a sales invoice number is required to be unique within the
+-- issuing entity.
+--
+-- Scoped to the organisation, because numbering is per workshop and two
+-- tenants sharing "2026-1001" is expected.
+--
+-- Partial, because `invoiceNumber` is NULL on records that have not been
+-- invoiced yet, and there are many of those. A plain unique index would allow
+-- only one un-invoiced record per organisation.
+--
+-- BEFORE APPLYING -- find rows that would violate it:
+--
+--   SELECT "organizationId", "invoiceNumber", COUNT(*) AS copies,
+--          array_agg("id") AS records,
+--          array_agg("totalAmount") AS totals
+--   FROM service_records
+--   WHERE "invoiceNumber" IS NOT NULL
+--   GROUP BY "organizationId", "invoiceNumber"
+--   HAVING COUNT(*) > 1
+--   ORDER BY copies DESC;
+--
+-- Duplicates found here are historical and have to be resolved by the
+-- workshop, not by a script: deciding which of two invoices bearing the same
+-- number keeps it is a bookkeeping question with an audit trail attached. Do
+-- not renumber automatically.
+--
+-- CONCURRENTLY, so building it does not lock the table against writes. It
+-- therefore cannot run inside a transaction, and a failed build leaves an
+-- INVALID index behind that must be dropped before retrying:
+--
+--   SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;
+--   DROP INDEX CONCURRENTLY "service_records_organizationId_invoiceNumber_key";
+
+CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS
+  "service_records_organizationId_invoiceNumber_key"
+  ON "service_records" ("organizationId", "invoiceNumber")
+  WHERE "invoiceNumber" IS NOT NULL;
+
+-- AFTER APPLYING
+--
+-- `createDraftRecord` already handles the conflict: it catches P2002 and tries
+-- the next number, up to five times. Until this index exists that branch is
+-- unreachable and the duplicate simply happens, so applying this is what turns
+-- the retry from dead code into the fix.
+--
+-- Confirm it is valid and being used:
+--
+--   SELECT indisvalid FROM pg_index
+--   WHERE indexrelid = 'service_records_organizationId_invoiceNumber_key'::regclass;

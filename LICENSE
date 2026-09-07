@@ -1,0 +1,88 @@
+WRMS Pro — Proprietary Software Licence
+=======================================
+
+Copyright (c) 2026 Origo One. All rights reserved.
+
+This software and its source code, including all files in this repository and
+any documentation, configuration, database schemas, migrations and assets
+distributed with them (together, the "Software"), are the confidential and
+proprietary property of Origo One (the "Licensor").
+
+
+1. NO LICENCE GRANTED
+---------------------
+
+No licence, right, title or interest in the Software is granted to any person
+or entity except under a separate written agreement signed by the Licensor.
+
+In the absence of such an agreement you may NOT, in whole or in part:
+
+  (a) use, run, execute or host the Software;
+  (b) copy, reproduce, store or archive it;
+  (c) modify, adapt, translate or create derivative works from it;
+  (d) distribute, publish, sublicense, sell, rent, lease or lend it;
+  (e) provide it to any third party as a hosted or managed service;
+  (f) reverse engineer, decompile or disassemble it, except to the extent
+      that this restriction is prohibited by applicable law;
+  (g) remove, alter or obscure any copyright, trade mark or other proprietary
+      notice contained in it.
+
+Access to this repository, whether granted deliberately or obtained
+inadvertently, does not grant any of the rights above. Being able to read the
+Software is not permission to use it.
+
+
+2. CUSTOMERS
+------------
+
+Customers of the WRMS Pro hosted service are licensed to use that service
+under the terms of their subscription or service agreement with the Licensor.
+That agreement governs their use. This file does not grant customers any right
+to the source code itself.
+
+
+3. TRADE MARKS
+--------------
+
+"WRMS", "WRMS Pro" and the associated logos are trade marks of the Licensor.
+Nothing in this licence grants any right to use them.
+
+
+4. THIRD-PARTY COMPONENTS
+-------------------------
+
+The Software incorporates third-party components that remain subject to their
+own licences, which are not superseded by this one. Those licences and the
+notices they require are recorded in:
+
+  docs/legal/third-party-software.md    dependency licence inventory
+  public/fonts/OFL.txt                  SIL Open Font Licence 1.1 (Roboto)
+  public/fonts/OFL-NOTICE.md            required Roboto attribution
+
+Those files, and the notices within them, must be retained and distributed
+with the Software. This licence applies to the Licensor's own code and does
+not, and cannot, alter the terms on which third-party components are
+provided.
+
+
+5. NO WARRANTY
+--------------
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+
+6. LIMITATION OF LIABILITY
+--------------------------
+
+IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+7. CONTACT
+----------
+
+Licensing enquiries: legal@wrms-pro.com

@@ -1,0 +1,13 @@
+-- Index the column every payment-idempotency check reads.
+--
+-- Four paths record a provider payment -- the Stripe, PayPal and Vipps webhooks
+-- and the share-invoice verify route -- and each one does
+-- `findFirst({ where: { externalId } })` before inserting, so the same payment
+-- is not recorded twice. There was no index, so each of those checks was a
+-- sequential scan of `payments`, growing with every payment ever taken.
+--
+-- Additive and safe: creating an index cannot fail on existing data.
+--
+-- This does NOT make the check atomic. See
+-- prisma/manual/payment-external-id-unique.sql for that.
+CREATE INDEX "payments_externalId_idx" ON "payments"("externalId");

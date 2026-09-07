@@ -29,7 +29,21 @@ export class S3StorageDriver implements StorageDriver {
   constructor(bucket: string, region: string) {
     if (!bucket) throw new Error('S3_BUCKET_NAME is required for S3StorageDriver')
     this.bucket = bucket
-    this.client = new S3Client({ region: region || 'us-east-1' })
+    
+    // AWS Amplify reserves the AWS_* prefix for environment variables.
+    // If the user set AMPLIFY_AWS_ACCESS_KEY_ID, we explicitly pass it.
+    const accessKeyId = process.env.AMPLIFY_AWS_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID
+    const secretAccessKey = process.env.AMPLIFY_AWS_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY
+
+    this.client = new S3Client({ 
+      region: region || 'us-east-1',
+      ...(accessKeyId && secretAccessKey ? {
+        credentials: {
+          accessKeyId,
+          secretAccessKey
+        }
+      } : {})
+    })
   }
 
   private resolve(key: StorageKey): string {

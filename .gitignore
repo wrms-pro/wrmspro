@@ -47,3 +47,8 @@ next-env.d.ts
 /public/uploads
 /data/uploads/*
 !/data/uploads/.gitkeep
+
+# Build logs
+*.log
+build*.log
+amplify.yml

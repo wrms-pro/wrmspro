@@ -53,21 +53,34 @@ export async function POST(request: Request) {
         // Fetch full subscription to get period dates
         const subscription = await stripe.subscriptions.retrieve(subscriptionId)
 
-        // Find or create the plan record
-        const stripePriceId = plan === 'pro' ? config.proPriceId : config.enterprisePriceId
+        // Find or create the plan record in our DB
+        const planMetaMap: Record<string, { name: string; priceId: string | null; price: number; maxMembers: number }> = {
+          starter: { name: 'Starter',  priceId: config.starterPriceId || null, price: 85,  maxMembers: 1 },
+          small:   { name: 'Small',    priceId: config.smallPriceId   || null, price: 115, maxMembers: 3 },
+          team:    { name: 'Team',     priceId: config.teamPriceId    || null, price: 150, maxMembers: 6 },
+          large:   { name: 'Large',    priceId: config.largePriceId   || null, price: 250, maxMembers: 15 },
+        }
+        const planMeta = planMetaMap[plan] ?? { name: plan, priceId: null, price: 0, maxMembers: 1 }
+        const extraUsersCount = parseInt(session.metadata?.extraUsers ?? '0', 10) || 0
+
         const subscriptionPlan = await db.subscriptionPlan.upsert({
-          where: { stripePriceId: stripePriceId || 'unknown' },
+          where: { stripePriceId: planMeta.priceId ?? 'unknown' },
           create: {
-            name: plan === 'pro' ? 'WRMS Pro' : 'Enterprise',
-            stripePriceId: stripePriceId || null,
-            price: plan === 'pro' ? 99 : 140,
-            interval: 'year',
-            maxMembers: plan === 'pro' ? 5 : 50,
+            name: planMeta.name,
+            stripePriceId: planMeta.priceId,
+            price: planMeta.price,
+            interval: 'month',
+            maxMembers: planMeta.maxMembers,
           },
-          update: {},
+          update: { name: planMeta.name, price: planMeta.price, maxMembers: planMeta.maxMembers },
         })
 
         const currentItem = subscription.items.data[0]
+
+        const stripeCustomerId =
+          typeof subscription.customer === 'string'
+            ? subscription.customer
+            : (subscription.customer?.id ?? null)
 
         await withTenant(organizationId, (tx) =>
           tx.subscription.upsert({
@@ -76,11 +89,9 @@ export async function POST(request: Request) {
               organizationId,
               planId: subscriptionPlan.id,
               stripeSubscriptionId: subscriptionId,
-              stripeCustomerId:
-                typeof subscription.customer === 'string'
-                  ? subscription.customer
-                  : (subscription.customer?.id ?? null),
-              status: 'active',
+              stripeCustomerId,
+              status: subscription.status === 'trialing' ? 'trialing' : 'active',
+              extraUsers: extraUsersCount,
               currentPeriodStart: currentItem?.current_period_start
                 ? new Date(currentItem.current_period_start * 1000)
                 : null,
@@ -91,11 +102,9 @@ export async function POST(request: Request) {
             update: {
               planId: subscriptionPlan.id,
               stripeSubscriptionId: subscriptionId,
-              stripeCustomerId:
-                typeof subscription.customer === 'string'
-                  ? subscription.customer
-                  : (subscription.customer?.id ?? null),
-              status: 'active',
+              stripeCustomerId,
+              status: subscription.status === 'trialing' ? 'trialing' : 'active',
+              extraUsers: extraUsersCount,
               currentPeriodStart: currentItem?.current_period_start
                 ? new Date(currentItem.current_period_start * 1000)
                 : null,

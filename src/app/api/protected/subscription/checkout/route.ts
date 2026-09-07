@@ -7,6 +7,18 @@ import { isDemoMode } from "@/lib/demo";
 import { apiError } from "@/lib/api-error";
 import { showableStripeError } from "@/lib/stripe-errors";
 
+const VALID_PLANS = ["starter", "small", "team", "large"] as const;
+type ValidPlan = (typeof VALID_PLANS)[number];
+
+function getPriceId(plan: ValidPlan, config: Awaited<ReturnType<typeof getStripeConfig>>): string {
+  switch (plan) {
+    case "starter": return config.starterPriceId;
+    case "small":   return config.smallPriceId;
+    case "team":    return config.teamPriceId;
+    case "large":   return config.largePriceId;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     if (isDemoMode) {
@@ -18,33 +30,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // The organisation the user is acting in: the `active-org-id` cookie
-    // first, then a deterministic fallback. This was `findFirst` by userId
-    // alone with no orderBy, so a user who belongs to more than one workshop
-    // got whichever membership the planner happened to yield -- on these
-    // routes, a card charged against the wrong workshop's subscription.
     const membership = await getCachedMembership(session.user.id);
-
     if (!membership?.organizationId) {
-      return NextResponse.json(
-        { error: "No organization found" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "No organization found" }, { status: 400 });
     }
 
     const body = await request.json();
     const plan = body.plan as string;
+    const extraUsers = Math.max(0, parseInt(body.extraUsers ?? "0", 10) || 0);
 
-    if (plan !== "pro" && plan !== "enterprise") {
+    if (!VALID_PLANS.includes(plan as ValidPlan)) {
       return NextResponse.json(
-        { error: "Invalid plan. Must be 'pro' or 'enterprise'" },
+        { error: `Invalid plan. Must be one of: ${VALID_PLANS.join(", ")}` },
         { status: 400 },
       );
     }
 
     const config = await getStripeConfig();
-    const priceId =
-      plan === "pro" ? config.proPriceId : config.enterprisePriceId;
+    const priceId = getPriceId(plan as ValidPlan, config);
 
     if (!priceId) {
       return NextResponse.json(
@@ -56,20 +59,33 @@ export async function POST(request: Request) {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const stripe = await getStripeClient();
 
+    // Build the line items: base plan + optional extra user seats
+    const lineItems: { price: string; quantity: number }[] = [
+      { price: priceId, quantity: 1 },
+    ];
+
+    if (extraUsers > 0 && config.extraUserPriceId) {
+      lineItems.push({ price: config.extraUserPriceId, quantity: extraUsers });
+    }
+
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer_email: session.user.email,
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: lineItems,
+      allow_promotion_codes: true,
+      subscription_data: {
+        trial_period_days: 14,
+        metadata: {
+          plan,
+          extraUsers: String(extraUsers),
+          organizationId: membership.organizationId,
+        },
+      },
       metadata: {
         type: "subscription",
         plan,
+        extraUsers: String(extraUsers),
         organizationId: membership.organizationId,
-      },
-      subscription_data: {
-        metadata: {
-          plan,
-          organizationId: membership.organizationId,
-        },
       },
       success_url: `${appUrl}/settings/subscription?subscription=success`,
       cancel_url: `${appUrl}/settings/subscription`,

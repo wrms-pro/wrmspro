@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { db } from './db'
 import { withTenant } from './tenant-db'
 
-export type Plan = 'free' | 'pro' | 'enterprise' | 'white-label'
+export type Plan = 'free' | 'starter' | 'small' | 'team' | 'large' | 'white-label'
 
 export type PlanFeatures = {
   maxOrganizations: number
@@ -52,10 +52,10 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     ai: true,
     tireHotel: false,
   },
-  pro: {
-    maxOrganizations: 3,
+  starter: {
+    maxOrganizations: 1,
     maxCustomers: 999999,
-    maxUsers: 5,
+    maxUsers: 1,
     templates: 999999,
     customTemplates: true,
     reports: true,
@@ -75,10 +75,56 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     ai: true,
     tireHotel: true,
   },
-  enterprise: {
+  small: {
+    maxOrganizations: 3,
+    maxCustomers: 999999,
+    maxUsers: 3,
+    templates: 999999,
+    customTemplates: true,
+    reports: true,
+    smtp: true,
+    api: true,
+    payments: true,
+    customFields: true,
+    sms: true,
+    telegram: true,
+    whatsapp: true,
+    brandingRemoved: true,
+    customPlatformName: true,
+    maxImagesPerService: 30,
+    maxDiagnosticsPerService: 30,
+    maxDocumentsPerService: 30,
+    customerPortal: true,
+    ai: true,
+    tireHotel: true,
+  },
+  team: {
+    maxOrganizations: 5,
+    maxCustomers: 999999,
+    maxUsers: 6,
+    templates: 999999,
+    customTemplates: true,
+    reports: true,
+    smtp: true,
+    api: true,
+    payments: true,
+    customFields: true,
+    sms: true,
+    telegram: true,
+    whatsapp: true,
+    brandingRemoved: true,
+    customPlatformName: true,
+    maxImagesPerService: 100,
+    maxDiagnosticsPerService: 100,
+    maxDocumentsPerService: 100,
+    customerPortal: true,
+    ai: true,
+    tireHotel: true,
+  },
+  large: {
     maxOrganizations: 10,
     maxCustomers: 999999,
-    maxUsers: 50,
+    maxUsers: 15,
     templates: 999999,
     customTemplates: true,
     reports: true,
@@ -137,6 +183,7 @@ export type SubscriptionForPlan = {
   status: string
   currentPeriodEnd: Date | null
   plan: { name: string }
+  extraUsers: number
 }
 
 /**
@@ -169,8 +216,10 @@ export function planForSubscription(
   }
 
   const name = subscription.plan.name.toLowerCase()
-  if (name.includes('enterprise')) return 'enterprise'
-  if (name.includes('pro')) return 'pro'
+  if (name.includes('large')) return 'large'
+  if (name.includes('team')) return 'team'
+  if (name.includes('small')) return 'small'
+  if (name.includes('starter')) return 'starter'
   return 'free'
 }
 
@@ -182,7 +231,13 @@ export const getFeatures = cache(async (organizationId: string): Promise<PlanFea
         include: { plan: true },
       })
     )
-    return PLAN_FEATURES[planForSubscription(subscription)]
+    const basePlan = PLAN_FEATURES[planForSubscription(subscription)]
+    const extraUsers = subscription?.extraUsers ?? 0
+    return {
+      ...basePlan,
+      // Extra purchased user seats stack on top of the base plan's limit
+      maxUsers: basePlan.maxUsers + extraUsers,
+    }
   }
 
   // Self-hosted mode — all features unlocked, license only controls branding

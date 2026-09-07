@@ -4,8 +4,12 @@ import { db } from "./db";
 export type StripeConfig = {
   secretKey: string;
   webhookSecret: string;
-  proPriceId: string;
-  enterprisePriceId: string;
+  starterPriceId: string;
+  smallPriceId: string;
+  teamPriceId: string;
+  largePriceId: string;
+  extraUserPriceId: string;
+  smsPriceId: string;
 };
 
 /**
@@ -36,17 +40,46 @@ export async function getStripeConfig(): Promise<StripeConfig> {
     process.env.STRIPE_WEBHOOK_SECRET ||
     "";
 
-  const proPriceId =
-    map.get(`stripe.${mode}.proPriceId`) ||
-    process.env.STRIPE_PRO_PRICE_ID ||
+  const starterPriceId =
+    map.get(`stripe.${mode}.starterPriceId`) ||
+    process.env.STRIPE_STARTER_PRICE_ID ||
     "";
 
-  const enterprisePriceId =
-    map.get(`stripe.${mode}.enterprisePriceId`) ||
-    process.env.STRIPE_ENTERPRISE_PRICE_ID ||
+  const smallPriceId =
+    map.get(`stripe.${mode}.smallPriceId`) ||
+    process.env.STRIPE_SMALL_PRICE_ID ||
     "";
 
-  return { secretKey, webhookSecret, proPriceId, enterprisePriceId };
+  const teamPriceId =
+    map.get(`stripe.${mode}.teamPriceId`) ||
+    process.env.STRIPE_TEAM_PRICE_ID ||
+    "";
+
+  const largePriceId =
+    map.get(`stripe.${mode}.largePriceId`) ||
+    process.env.STRIPE_LARGE_PRICE_ID ||
+    "";
+
+  const extraUserPriceId =
+    map.get(`stripe.${mode}.extraUserPriceId`) ||
+    process.env.STRIPE_EXTRA_USER_PRICE_ID ||
+    "";
+
+  const smsPriceId =
+    map.get(`stripe.${mode}.smsPriceId`) ||
+    process.env.STRIPE_SMS_PRICE_ID ||
+    "";
+
+  return {
+    secretKey,
+    webhookSecret,
+    starterPriceId,
+    smallPriceId,
+    teamPriceId,
+    largePriceId,
+    extraUserPriceId,
+    smsPriceId,
+  };
 }
 
 /**

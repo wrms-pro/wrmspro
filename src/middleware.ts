@@ -1,7 +1,14 @@
-import { NextResponse } from 'next/server'
+﻿import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { REQUEST_ID_HEADER } from '@/lib/request-id'
 
 export async function middleware(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-pathname', request.nextUrl.pathname)
+
+  const requestId = request.headers.get(REQUEST_ID_HEADER) ?? crypto.randomUUID()
+  requestHeaders.set(REQUEST_ID_HEADER, requestId)
+
   // Only intercept auth API routes for email login/signup
   if (
     request.method === 'POST' &&
@@ -54,9 +61,17 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  return NextResponse.next()
+  const response = NextResponse.next({
+    request: { headers: requestHeaders },
+  })
+  response.headers.set(REQUEST_ID_HEADER, requestId)
+  return response
 }
 
 export const config = {
-  matcher: '/api/public/auth/:path*',
+  matcher: [
+    // Combine both matchers: API auth and everything else
+    '/api/public/auth/:path*',
+    '/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff|woff2|ttf|eot)$).*)',
+  ],
 }

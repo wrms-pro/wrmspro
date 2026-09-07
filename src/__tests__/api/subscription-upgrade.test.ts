@@ -69,8 +69,8 @@ function setupStripe() {
   mockGetStripeConfig.mockResolvedValue({
     secretKey: "sk_test",
     webhookSecret: "whsec_test",
-    proPriceId: "price_pro",
-    enterprisePriceId: "price_enterprise",
+    starterPriceId: "price_starter", smallPriceId: "price_small", teamPriceId: "price_team", largePriceId: "price_large",
+    extraUserPriceId: "price_extra", smsPriceId: "price_sms",
   });
   mockGetStripeClient.mockResolvedValue({
     subscriptions: {
@@ -179,8 +179,8 @@ describe("POST /api/protected/subscription/upgrade", () => {
     mockGetStripeConfig.mockResolvedValue({
       secretKey: "sk_test",
       webhookSecret: "whsec_test",
-      proPriceId: "price_pro",
-      enterprisePriceId: "",
+      starterPriceId: "price_starter", smallPriceId: "price_small", teamPriceId: "price_team", largePriceId: "price_large",
+      extraUserPriceId: "", smsPriceId: "",
     });
 
     const res = await POST(makeRequest({ plan: "enterprise" }));

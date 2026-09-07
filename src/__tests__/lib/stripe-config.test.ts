@@ -22,15 +22,15 @@ describe("getStripeConfig", () => {
       { id: "1", key: "stripe.mode", value: "test" },
       { id: "2", key: "stripe.test.secretKey", value: "sk_test_db" },
       { id: "3", key: "stripe.test.webhookSecret", value: "whsec_test_db" },
-      { id: "4", key: "stripe.test.proPriceId", value: "price_pro_test" },
-      { id: "5", key: "stripe.test.enterprisePriceId", value: "price_ent_test" },
+      { id: "4", key: "stripe.test.starterPriceId", value: "price_starter_test" },
+      { id: "5", key: "stripe.test.largePriceId", value: "price_large_test" },
     ] as any);
 
     const config = await getStripeConfig();
     expect(config.secretKey).toBe("sk_test_db");
     expect(config.webhookSecret).toBe("whsec_test_db");
-    expect(config.proPriceId).toBe("price_pro_test");
-    expect(config.enterprisePriceId).toBe("price_ent_test");
+    expect(config.starterPriceId).toBe("price_starter_test");
+    expect(config.largePriceId).toBe("price_large_test");
   });
 
   it("reads live mode keys from DB when mode is live", async () => {
@@ -38,30 +38,30 @@ describe("getStripeConfig", () => {
       { id: "1", key: "stripe.mode", value: "live" },
       { id: "2", key: "stripe.live.secretKey", value: "sk_live_db" },
       { id: "3", key: "stripe.live.webhookSecret", value: "whsec_live_db" },
-      { id: "4", key: "stripe.live.proPriceId", value: "price_pro_live" },
-      { id: "5", key: "stripe.live.enterprisePriceId", value: "price_ent_live" },
+      { id: "4", key: "stripe.live.starterPriceId", value: "price_starter_live" },
+      { id: "5", key: "stripe.live.largePriceId", value: "price_large_live" },
     ] as any);
 
     const config = await getStripeConfig();
     expect(config.secretKey).toBe("sk_live_db");
     expect(config.webhookSecret).toBe("whsec_live_db");
-    expect(config.proPriceId).toBe("price_pro_live");
-    expect(config.enterprisePriceId).toBe("price_ent_live");
+    expect(config.starterPriceId).toBe("price_starter_live");
+    expect(config.largePriceId).toBe("price_large_live");
   });
 
   it("falls back to env vars when DB values are empty", async () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_env");
     vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_env");
-    vi.stubEnv("STRIPE_PRO_PRICE_ID", "price_pro_env");
-    vi.stubEnv("STRIPE_ENTERPRISE_PRICE_ID", "price_ent_env");
+    vi.stubEnv("STRIPE_STARTER_PRICE_ID", "price_starter_env");
+    vi.stubEnv("STRIPE_LARGE_PRICE_ID", "price_large_env");
 
     mockFindMany.mockResolvedValue([]);
 
     const config = await getStripeConfig();
     expect(config.secretKey).toBe("sk_env");
     expect(config.webhookSecret).toBe("whsec_env");
-    expect(config.proPriceId).toBe("price_pro_env");
-    expect(config.enterprisePriceId).toBe("price_ent_env");
+    expect(config.starterPriceId).toBe("price_starter_env");
+    expect(config.largePriceId).toBe("price_large_env");
   });
 
   it("defaults to live mode when no mode is set", async () => {
@@ -102,8 +102,8 @@ describe("getStripeConfig", () => {
   it("returns empty strings when nothing is configured", async () => {
     vi.stubEnv("STRIPE_SECRET_KEY", "");
     vi.stubEnv("STRIPE_WEBHOOK_SECRET", "");
-    vi.stubEnv("STRIPE_PRO_PRICE_ID", "");
-    vi.stubEnv("STRIPE_ENTERPRISE_PRICE_ID", "");
+    vi.stubEnv("STRIPE_STARTER_PRICE_ID", "");
+    vi.stubEnv("STRIPE_LARGE_PRICE_ID", "");
     vi.stubEnv("STRIPE_MODE", "");
 
     mockFindMany.mockResolvedValue([]);
@@ -111,8 +111,8 @@ describe("getStripeConfig", () => {
     const config = await getStripeConfig();
     expect(config.secretKey).toBe("");
     expect(config.webhookSecret).toBe("");
-    expect(config.proPriceId).toBe("");
-    expect(config.enterprisePriceId).toBe("");
+    expect(config.starterPriceId).toBe("");
+    expect(config.largePriceId).toBe("");
   });
 
   it("ignores DB rows with empty values and falls back to env", async () => {

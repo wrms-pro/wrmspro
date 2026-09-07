@@ -49,11 +49,11 @@ export async function POST() {
     }
 
     const config = await getStripeConfig();
-    const newPriceId = config.enterprisePriceId;
+    const newPriceId = config.largePriceId;
 
     if (!newPriceId) {
       return NextResponse.json(
-        { error: "Enterprise price ID not configured" },
+        { error: "Large plan price ID not configured" },
         { status: 500 },
       );
     }

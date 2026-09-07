@@ -98,13 +98,13 @@ describe('getMaxOrganizations', () => {
     ] as never)
     vi.mocked(db.subscription.findUnique).mockImplementation((async (args: {
       where: { organizationId: string }
-    }) => (args.where.organizationId === ORG_B ? activePlan('Enterprise') : null)) as never)
+    }) => (args.where.organizationId === ORG_B ? activePlan('Large') : null)) as never)
 
     const max = await getMaxOrganizations(USER)
 
     // The paying workshop is second. A loop that stopped early, or one that
     // read only the active organisation, would answer with the free plan.
-    expect(max).toBe(PLAN_FEATURES.enterprise.maxOrganizations)
+    expect(max).toBe(PLAN_FEATURES.large.maxOrganizations)
   })
 
   it('scopes each subscription read to the organisation it declared', async () => {

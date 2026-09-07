@@ -47,51 +47,56 @@ describe("getFeatures — cloud mode", () => {
     expect(features).toEqual(PLAN_FEATURES.free);
   });
 
-  it("returns pro features for plan named 'WRMS Pro'", async () => {
+  it("returns starter features for plan named 'WRMS Starter'", async () => {
     mockFindUnique.mockResolvedValue({
       status: "active",
-      plan: { name: "WRMS Pro" },
+      plan: { name: "WRMS Starter" },
       currentPeriodEnd: new Date(Date.now() + 86400000),
+      extraUsers: 0,
     } as any);
     const features = await getFeatures("org-1");
-    expect(features).toEqual(PLAN_FEATURES.pro);
+    expect(features).toEqual(PLAN_FEATURES.starter);
   });
 
-  it("returns pro features for plan named 'Pro'", async () => {
+  it("returns starter features for plan named 'Starter'", async () => {
     mockFindUnique.mockResolvedValue({
       status: "active",
-      plan: { name: "Pro" },
+      plan: { name: "Starter" },
       currentPeriodEnd: new Date(Date.now() + 86400000),
+      extraUsers: 0,
     } as any);
     const features = await getFeatures("org-1");
-    expect(features).toEqual(PLAN_FEATURES.pro);
+    expect(features).toEqual(PLAN_FEATURES.starter);
   });
 
-  it("returns enterprise features for plan named 'Enterprise'", async () => {
+  it("returns large features for plan named 'Large'", async () => {
     mockFindUnique.mockResolvedValue({
       status: "active",
-      plan: { name: "Enterprise" },
+      plan: { name: "Large" },
       currentPeriodEnd: new Date(Date.now() + 86400000),
+      extraUsers: 0,
     } as any);
     const features = await getFeatures("org-1");
-    expect(features).toEqual(PLAN_FEATURES.enterprise);
+    expect(features).toEqual(PLAN_FEATURES.large);
   });
 
-  it("returns pro features for trialing subscription", async () => {
+  it("returns starter features for trialing subscription", async () => {
     mockFindUnique.mockResolvedValue({
       status: "trialing",
-      plan: { name: "WRMS Pro" },
+      plan: { name: "WRMS Starter" },
       currentPeriodEnd: new Date(Date.now() + 86400000),
+      extraUsers: 0,
     } as any);
     const features = await getFeatures("org-1");
-    expect(features).toEqual(PLAN_FEATURES.pro);
+    expect(features).toEqual(PLAN_FEATURES.starter);
   });
 
   it("returns free features when past_due", async () => {
     mockFindUnique.mockResolvedValue({
       status: "past_due",
-      plan: { name: "WRMS Pro" },
+      plan: { name: "WRMS Starter" },
       currentPeriodEnd: null,
+      extraUsers: 0,
     } as any);
     const features = await getFeatures("org-1");
     expect(features).toEqual(PLAN_FEATURES.free);
@@ -101,22 +106,24 @@ describe("getFeatures — cloud mode", () => {
     const fourDaysAgo = new Date(Date.now() - 4 * 24 * 60 * 60 * 1000);
     mockFindUnique.mockResolvedValue({
       status: "active",
-      plan: { name: "WRMS Pro" },
+      plan: { name: "WRMS Starter" },
       currentPeriodEnd: fourDaysAgo,
+      extraUsers: 0,
     } as any);
     const features = await getFeatures("org-1");
     expect(features).toEqual(PLAN_FEATURES.free);
   });
 
-  it("returns pro features within grace period after period end", async () => {
+  it("returns starter features within grace period after period end", async () => {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     mockFindUnique.mockResolvedValue({
       status: "active",
-      plan: { name: "WRMS Pro" },
+      plan: { name: "WRMS Starter" },
       currentPeriodEnd: oneHourAgo,
+      extraUsers: 0,
     } as any);
     const features = await getFeatures("org-1");
-    expect(features).toEqual(PLAN_FEATURES.pro);
+    expect(features).toEqual(PLAN_FEATURES.starter);
   });
 
   it("returns free features for unknown plan name", async () => {

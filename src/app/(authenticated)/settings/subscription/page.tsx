@@ -21,7 +21,14 @@ export default async function SubscriptionPage() {
   );
 
   const plan: Plan = subscription?.status === "active" || subscription?.status === "trialing"
-    ? (subscription.plan.name.toLowerCase() === "enterprise" ? "enterprise" : "pro")
+    ? (() => {
+        const name = subscription.plan.name.toLowerCase();
+        if (name.includes('large')) return 'large';
+        if (name.includes('team')) return 'team';
+        if (name.includes('small')) return 'small';
+        if (name.includes('starter')) return 'starter';
+        return 'free';
+      })()
     : "free";
 
   // A demo is a trialing subscription not backed by Stripe (granted from the

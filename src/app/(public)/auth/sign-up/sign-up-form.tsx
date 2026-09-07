@@ -88,10 +88,8 @@ export function SignUpForm({
       }
 
       const result = await signUp.email({ name, email, password }, {
-        fetchOptions: {
-          headers: {
-            'x-turnstile-token': turnstileToken
-          }
+        headers: {
+          'x-turnstile-token': turnstileToken
         }
       })
       if (result.error) {

@@ -17,7 +17,8 @@ function subscription(overrides: Partial<SubscriptionForPlan> = {}): Subscriptio
   return {
     status: 'active',
     currentPeriodEnd: daysFromNow(10),
-    plan: { name: 'Pro' },
+    plan: { name: 'Starter' },
+    extraUsers: 0,
     ...overrides,
   }
 }
@@ -28,14 +29,12 @@ describe('planForSubscription', () => {
   })
 
   it('grants the plan an active subscription pays for', () => {
-    expect(planForSubscription(subscription(), NOW)).toBe('pro')
-    expect(planForSubscription(subscription({ plan: { name: 'Enterprise' } }), NOW)).toBe(
-      'enterprise'
-    )
+    expect(planForSubscription(subscription(), NOW)).toBe('starter')
+    expect(planForSubscription(subscription({ plan: { name: 'Large' } }), NOW)).toBe('large')
   })
 
   it('treats trialing as paid', () => {
-    expect(planForSubscription(subscription({ status: 'trialing' }), NOW)).toBe('pro')
+    expect(planForSubscription(subscription({ status: 'trialing' }), NOW)).toBe('starter')
   })
 
   it.each([
@@ -54,10 +53,10 @@ describe('planForSubscription', () => {
     // features.
     it('keeps an active subscription inside the grace window', () => {
       expect(planForSubscription(subscription({ currentPeriodEnd: daysFromNow(-1) }), NOW)).toBe(
-        'pro'
+        'starter'
       )
       expect(planForSubscription(subscription({ currentPeriodEnd: daysFromNow(-2.9) }), NOW)).toBe(
-        'pro'
+        'starter'
       )
     })
 
@@ -68,23 +67,20 @@ describe('planForSubscription', () => {
     })
 
     it('ignores the window when no period end is recorded', () => {
-      expect(planForSubscription(subscription({ currentPeriodEnd: null }), NOW)).toBe('pro')
+      expect(planForSubscription(subscription({ currentPeriodEnd: null }), NOW)).toBe('starter')
     })
   })
 
   describe('plan-name matching', () => {
     it('is case-insensitive', () => {
-      expect(planForSubscription(subscription({ plan: { name: 'PRO MONTHLY' } }), NOW)).toBe('pro')
-      expect(planForSubscription(subscription({ plan: { name: 'enterprise annual' } }), NOW)).toBe(
-        'enterprise'
+      expect(planForSubscription(subscription({ plan: { name: 'STARTER MONTHLY' } }), NOW)).toBe('starter')
+      expect(planForSubscription(subscription({ plan: { name: 'large annual' } }), NOW)).toBe(
+        'large'
       )
     })
 
-    it('prefers enterprise when a name could match both', () => {
-      // "Enterprise Pro" must not resolve to the cheaper plan.
-      expect(planForSubscription(subscription({ plan: { name: 'Enterprise Pro' } }), NOW)).toBe(
-        'enterprise'
-      )
+    it('prefers large when a name could match both large and team', () => {
+      expect(planForSubscription(subscription({ plan: { name: 'Large Team' } }), NOW)).toBe('large')
     })
 
     it('falls back to free for a plan name it does not recognise', () => {

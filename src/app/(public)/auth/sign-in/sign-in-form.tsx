@@ -67,10 +67,8 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
       }
 
       const result = await signIn.email({ email, password }, {
-        fetchOptions: {
-          headers: {
-            'x-turnstile-token': turnstileToken
-          }
+        headers: {
+          'x-turnstile-token': turnstileToken
         }
       })
       if (result.error) {

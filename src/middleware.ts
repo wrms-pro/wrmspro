@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
 
@@ -34,7 +34,7 @@ export async function middleware(request: NextRequest) {
         formData.append('response', token)
         
         // Pass the client's IP if available
-        const ip = request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip') || request.ip
+        const ip = request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]
         if (ip) {
           formData.append('remoteip', ip)
         }

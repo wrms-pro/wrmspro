@@ -1,0 +1,249 @@
+2026-09-07T20:47:26.585Z [INFO]: # Build environment configured with Standard build compute type: 8GiB Memory, 4vCPUs, 128GB Disk Space
+2026-09-07T20:47:27.319Z [INFO]: # Cloning repository: git@github.com:wrms-pro/wrmspro.git
+2026-09-07T20:47:28.867Z [INFO]: 
+2026-09-07T20:47:28.868Z [INFO]: Cloning into 'wrmspro'...
+2026-09-07T20:47:28.868Z [INFO]: # Switching to commit: 279ce2662bda9ba071bc4d02f8865fb1b62c91a4
+2026-09-07T20:47:28.954Z [INFO]: Note: switching to '279ce2662bda9ba071bc4d02f8865fb1b62c91a4'.
+                                 You are in 'detached HEAD' state. You can look around, make experimental
+                                 changes and commit them, and you can discard any commits you make in this
+                                 state without impacting any branches by switching back to a branch.
+                                 If you want to create a new branch to retain commits you create, you may
+                                 do so (now or later) by using -c with the switch command. Example:
+                                 git switch -c <new-branch-name>
+                                 Or undo this operation with:
+                                 git switch -
+                                 Turn off this advice by setting config variable advice.detachedHead to false
+                                 HEAD is now at 279ce26 Merge proxy.ts logic into middleware.ts to fix Next.js build
+2026-09-07T20:47:29.003Z [INFO]: Successfully cleaned up Git credentials
+2026-09-07T20:47:29.003Z [INFO]: # Checking for Git submodules at: /codebuild/output/src1369639332/src/wrmspro/.gitmodules
+2026-09-07T20:47:29.011Z [INFO]: # Retrieving environment cache...
+2026-09-07T20:47:29.046Z [WARNING]: ! Unable to write cache: {"code":"ERR_BAD_REQUEST","message":"Request failed with status code 404"})}
+2026-09-07T20:47:29.046Z [INFO]: ---- Setting Up SSM Secrets ----
+2026-09-07T20:47:29.046Z [INFO]: SSM params {"Path":"/amplify/d3shghjn35n2dr/main/","WithDecryption":true}
+2026-09-07T20:47:29.093Z [WARNING]: !Failed to set up process.env.secrets
+2026-09-07T20:47:30.017Z [INFO]: # No package override configuration found.
+2026-09-07T20:47:30.109Z [INFO]: # Retrieving cache...
+2026-09-07T20:47:30.141Z [INFO]: # Retrieved cache
+2026-09-07T20:47:34.650Z [INFO]: ## Starting Backend Build
+                                 ## Checking for associated backend environment...
+                                 ## No backend environment association found, continuing...
+                                 ## Completed Backend Build
+2026-09-07T20:47:34.656Z [INFO]: {"backendDuration": 0}
+                                 ## Starting Frontend Build
+                                 # Starting phase: preBuild
+                                 # Executing command: npm install
+2026-09-07T20:47:53.435Z [WARNING]: npm warn EBADENGINE Unsupported engine {
+                                    npm warn EBADENGINE   package: 'jsdom@30.0.1',
+                                    npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+                                    npm warn EBADENGINE   current: { node: 'v22.18.0', npm: '10.9.3' }
+                                    npm warn EBADENGINE }
+2026-09-07T20:47:53.443Z [WARNING]: npm warn EBADENGINE Unsupported engine {
+                                    npm warn EBADENGINE   package: 'undici@8.10.0',
+                                    npm warn EBADENGINE   required: { node: '>=22.19.0' },
+                                    npm warn EBADENGINE   current: { node: 'v22.18.0', npm: '10.9.3' }
+                                    npm warn EBADENGINE }
+2026-09-07T20:48:33.165Z [INFO]: > wrms-pro@0.1.0 prepare
+                                 > next-ws patch --yes
+2026-09-07T20:48:33.290Z [INFO]: [next-ws] Next.js v16.3.1 is not officially supported, a maximum of v16.3.0 is recommended.
+2026-09-07T20:48:33.290Z [INFO]: [next-ws] Proceeding with the latest patch
+2026-09-07T20:48:33.290Z [INFO]: [next-ws] If you encounter any issues please report them at https://github.com/k0d13/next-ws/issues
+                                 [next-ws] Patching Next.js v16.3.1 with '>=15.0.0 <=16.3.0'
+2026-09-07T20:48:33.291Z [INFO]: [?25l
+2026-09-07T20:48:33.687Z [INFO]: [1G
+2026-09-07T20:48:33.688Z [INFO]: [next-ws] ⠋ Add WebSocket server setup script to NextNodeServer constructor
+2026-09-07T20:48:33.691Z [INFO]: [1G
+2026-09-07T20:48:33.691Z [INFO]: [2K
+2026-09-07T20:48:33.691Z [INFO]: [next-ws] ✔ Add WebSocket server setup script to NextNodeServer constructor
+                                 [?25h
+2026-09-07T20:48:33.691Z [INFO]: [?25l
+2026-09-07T20:48:33.822Z [INFO]: [1G
+2026-09-07T20:48:33.823Z [INFO]: [next-ws] ⠋ Prevent Next.js from immediately closing WebSocket connections
+2026-09-07T20:48:33.829Z [INFO]: [1G[2K
+2026-09-07T20:48:33.829Z [INFO]: [next-ws] ✔ Prevent Next.js from immediately closing WebSocket connections
+                                 [?25h
+2026-09-07T20:48:33.829Z [INFO]: [?25l
+2026-09-07T20:48:33.879Z [INFO]: [1G[2K
+2026-09-07T20:48:33.880Z [INFO]: [next-ws] ✔ Add UPGRADE as allowed export from route modules
+                                 [?25h[?25l
+2026-09-07T20:48:33.909Z [INFO]: [1G[2K
+2026-09-07T20:48:33.909Z [INFO]: [next-ws] ✔ Add WebSocket contextual headers resolution to request headers
+                                 [?25h
+2026-09-07T20:48:33.910Z [INFO]: [?25l
+2026-09-07T20:48:33.938Z [INFO]: [1G[2K
+2026-09-07T20:48:33.938Z [INFO]: [next-ws] ✔ Add WebSocket contextual cookies resolution to request cookies
+                                 [?25h[next-ws] Saving patch trace file...
+2026-09-07T20:48:33.938Z [INFO]: [next-ws] All done!
+2026-09-07T20:48:33.959Z [INFO]: added 1175 packages, and audited 1176 packages in 54s
+2026-09-07T20:48:33.960Z [INFO]: 287 packages are looking for funding
+                                 run `npm fund` for details
+2026-09-07T20:48:34.079Z [INFO]: 12 vulnerabilities (2 low, 4 moderate, 6 high)
+                                 To address issues that do not require attention, run:
+                                 npm audit fix
+                                 To address all issues (including breaking changes), run:
+                                 npm audit fix --force
+                                 Run `npm audit` for details.
+2026-09-07T20:48:34.111Z [INFO]: # Completed phase: preBuild
+                                 # Starting phase: build
+                                 # Executing command: npm run build
+2026-09-07T20:48:34.217Z [INFO]: > wrms-pro@0.1.0 build
+                                 > next build
+2026-09-07T20:48:34.656Z [INFO]: ▲ Next.js 16.3.1 (Turbopack)
+2026-09-07T20:48:34.726Z [INFO]: ✓ Running next.config.ts took 69ms
+2026-09-07T20:48:34.727Z [INFO]: ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+2026-09-07T20:48:34.742Z [INFO]: Attention: Next.js now collects completely anonymous telemetry regarding usage.
+2026-09-07T20:48:34.742Z [INFO]: This information is used to shape Next.js' roadmap and prioritize features.
+                                 You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+                                 https://nextjs.org/telemetry
+2026-09-07T20:48:34.764Z [INFO]: - Experiments (use with caution):
+2026-09-07T20:48:34.764Z [INFO]: · proxyClientMaxBodySize: "2gb"
+                                 · serverActions
+2026-09-07T20:48:34.767Z [WARNING]: ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+                                    To migrate automatically, run:
+                                    npx @next/codemod@canary middleware-to-proxy .
+                                    Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+2026-09-07T20:48:34.817Z [INFO]: Creating an optimized production build ...
+2026-09-07T20:49:40.190Z [WARNING]: 
+2026-09-07T20:49:40.196Z [WARNING]: > Build error occurred
+2026-09-07T20:49:40.197Z [WARNING]: Error: Turbopack build failed with 7 errors:
+                                    ./src/app/api/protected/backup/import/route.ts:9:1
+                                    Error: Module not found: Can't resolve '@/generated/prisma/client'
+                                    [90m 7 |[0m [36mimport[0m { columnsOf } [36mfrom[0m [32m'@/lib/backup/rows'[0m
+                                    [90m 8 |[0m [36mimport[0m { toSafeDate } [36mfrom[0m [32m'@/lib/invoice-utils'[0m
+                                    [31m[1m>[0m [90m 9 |[0m [36mimport[0m { [33mPrisma[0m } [36mfrom[0m [32m'@/generated/prisma/client'[0m
+                                    [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m10 |[0m [36mimport[0m [33mJSZip[0m [36mfrom[0m [32m'jszip'[0m
+                                    [90m11 |[0m [36mimport[0m { mkdir, rm, writeFile } [36mfrom[0m [32m'fs/promises'[0m
+                                    [90m12 |[0m [36mimport[0m path [36mfrom[0m [32m'path'[0m
+                                    Import map: aliased to relative './src/generated/prisma/client' inside of [project]/
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    ./src/features/billing/Actions/billingActions.ts:6:1
+                                    Error: Module not found: Can't resolve '@/generated/prisma/client'
+                                    [90m4 |[0m [36mimport[0m { withAuth } [36mfrom[0m [32m"@/lib/with-auth"[0m;
+                                    [90m5 |[0m [36mimport[0m { [33mPermissionAction[0m, [33mPermissionSubject[0m } [36mfrom[0m [32m"@/lib/permissions"[0m;
+                                    [31m[1m>[0m [90m6 |[0m [36mimport[0m { [33mPrisma[0m } [36mfrom[0m [32m"@/generated/prisma/client"[0m;
+                                    [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m7 |[0m [36mimport[0m { effectiveDateSql } [36mfrom[0m [32m"@/lib/date-sort"[0m;
+                                    [90m8 |[0m [36mimport[0m { [33mNOT_VOIDED_SQL[0m } [36mfrom[0m [32m"@/features/invoices/Lib/invoiceStatus"[0m;
+                                    [90m9 |[0m
+                                    Import map: aliased to relative './src/generated/prisma/client' inside of [project]/
+                                    Import trace:
+                                    Server Component:
+                                    ./src/features/billing/Actions/billingActions.ts
+                                    ./src/app/(authenticated)/billing/page.tsx
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    ./src/features/dashboard/Actions/dashboardLayoutActions.ts:4:1
+                                    Error: Module not found: Can't resolve '@/generated/prisma/client'
+                                    [90m2 |[0m
+                                    [90m3 |[0m [36mimport[0m { db } [36mfrom[0m [32m'@/lib/db'[0m
+                                    [31m[1m>[0m [90m4 |[0m [36mimport[0m { [33mPrisma[0m } [36mfrom[0m [32m'@/generated/prisma/client'[0m
+                                    [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m5 |[0m [36mimport[0m { getCachedSession } [36mfrom[0m [32m'@/lib/cached-session'[0m
+                                    [90m6 |[0m [36mimport[0m { withTenant } [36mfrom[0m [32m'@/lib/tenant-db'[0m
+                                    [90m7 |[0m [36mimport[0m { normalizeLayout } [36mfrom[0m [32m'../dashboard-grid-config'[0m
+                                    Import map: aliased to relative './src/generated/prisma/client' inside of [project]/
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    ./src/features/inventory/Actions/inventoryActions.ts:11:1
+                                    Error: Module not found: Can't resolve '@/generated/prisma/client'
+                                    [90m 9 |[0m } [36mfrom[0m [32m'../Schema/inventorySchema'[0m
+                                    [90m10 |[0m [36mimport[0m { onInventoryChanged } [36mfrom[0m [32m'../Lib/onInventoryChanged'[0m
+                                    [31m[1m>[0m [90m11 |[0m [36mimport[0m { [33mPrisma[0m } [36mfrom[0m [32m'@/generated/prisma/client'[0m
+                                    [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m12 |[0m [36mimport[0m { z } [36mfrom[0m [32m'zod'[0m
+                                    [90m13 |[0m [36mimport[0m { [33mPermissionAction[0m, [33mPermissionSubject[0m } [36mfrom[0m [32m'@/lib/permissions'[0m
+                                    [90m14 |[0m [36mimport[0m { normalizeBarcode, withBarcodeConflictMessage } [36mfrom[0m [32m'../Lib/barcode'[0m
+                                    Import map: aliased to relative './src/generated/prisma/client' inside of [project]/
+                                    Import trace:
+                                    Server Component:
+                                    ./src/features/inventory/Actions/inventoryActions.ts
+                                    ./src/app/(authenticated)/labor-presets/page.tsx
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    ./src/features/reports/Lib/reportQueries.ts:23:1
+                                    Error: Module not found: Can't resolve '@/generated/prisma/client'
+                                    [90m21 |[0m [32m * a cent; a year of invoices is a discrepancy someone has to explain.[0m
+                                    [90m22 |[0m [32m */[0m
+                                    [31m[1m>[0m [90m23 |[0m [32mimport { Prisma } from '[0m@/generated/prisma/client[32m'[0m
+                                    [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m24 |[0m [32mimport { withTenant } from '[0m@/lib/tenant-db[32m'[0m
+                                    [90m25 |[0m [32mimport { Money } from '[0m@/lib/money[32m'[0m
+                                    [90m26 |[0m [32mimport { type DecimalLike, factorFromColumn, moneyFromColumn } from '[0m@/lib/money-prisma[32m'[0m
+                                    Import map: aliased to relative './src/generated/prisma/client' inside of [project]/
+                                    Import traces:
+                                    #1 [Server Component]:
+                                    ./src/features/reports/Lib/reportQueries.ts
+                                    ./src/features/reports/Actions/reportActions.ts
+                                    #2 [Instrumentation]:
+                                    ./src/features/reports/Lib/reportQueries.ts
+                                    ./src/lib/cron/report-schedules.ts
+                                    ./src/cronTasks.ts
+                                    ./src/instrumentation.ts
+                                    #3 [Server Component]:
+                                    ./src/features/reports/Lib/reportQueries.ts
+                                    ./src/lib/cron/report-schedules.ts
+                                    ./src/features/report-schedule/Actions/reportScheduleActions.ts
+                                    ./src/app/(authenticated)/settings/report-schedule/page.tsx
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    ./src/lib/date-sort.ts:1:1
+                                    Error: Module not found: Can't resolve '@/generated/prisma/client'
+                                    [31m[1m>[0m [90m1 |[0m [36mimport[0m { [33mPrisma[0m } [36mfrom[0m [32m"@/generated/prisma/client"[0m;
+                                    [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m2 |[0m
+                                    [90m3 |[0m /**
+                                    [90m4 |[0m  * [33mSQL[0m [33mORDER[0m [33mBY[0m expression [36mfor[0m the date a work order/invoice is presented
+                                    Import map: aliased to relative './src/generated/prisma/client' inside of [project]/
+                                    Import traces:
+                                    App Route:
+                                    ./src/lib/date-sort.ts
+                                    ./src/lib/safe-path.ts
+                                    ./src/app/api/public/whatsapp-media/[token]/route.ts
+                                    Server Component:
+                                    ./src/lib/date-sort.ts
+                                    ./src/features/billing/Actions/billingActions.ts
+                                    ./src/app/(authenticated)/billing/page.tsx
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    ./src/lib/db.ts:1:1
+                                    Error: Module not found: Can't resolve '@/generated/prisma/client'
+                                    [31m[1m>[0m [90m1 |[0m [36mimport[0m { [33mPrismaClient[0m } [36mfrom[0m [32m"@/generated/prisma/client"[0m;
+                                    [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m2 |[0m [36mimport[0m { [33mPrismaPg[0m } [36mfrom[0m [32m"@prisma/adapter-pg"[0m;
+                                    [90m3 |[0m [36mimport[0m { [33mPool[0m } [36mfrom[0m [32m"pg"[0m;
+                                    [90m4 |[0m [36mimport[0m { logger } [36mfrom[0m [32m"@/lib/logger"[0m;
+                                    Import map: aliased to relative './src/generated/prisma/client' inside of [project]/
+                                    Import traces:
+                                    #1 [App Route]:
+                                    ./src/lib/db.ts
+                                    ./src/app/api/public/auth/[...all]/route.ts
+                                    #2 [Server Component]:
+                                    ./src/lib/db.ts
+                                    ./src/app/(authenticated)/layout.tsx
+                                    #3 [Server Component]:
+                                    ./src/lib/db.ts
+                                    ./src/features/team/Actions/acceptInvitation.ts
+                                    #4 [App Route]:
+                                    ./src/lib/db.ts
+                                    ./src/lib/safe-path.ts
+                                    ./src/app/api/public/whatsapp-media/[token]/route.ts
+                                    #5 [Instrumentation]:
+                                    ./src/lib/db.ts
+                                    ./src/lib/tenant-db.ts
+                                    ./src/instrumentation.ts
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    at <unknown> (./src/app/api/protected/backup/import/route.ts:9:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+                                    at <unknown> (./src/features/billing/Actions/billingActions.ts:6:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+                                    at <unknown> (./src/features/dashboard/Actions/dashboardLayoutActions.ts:4:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+                                    at <unknown> (./src/features/inventory/Actions/inventoryActions.ts:11:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+                                    at <unknown> (./src/features/reports/Lib/reportQueries.ts:23:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+                                    at <unknown> (./src/lib/date-sort.ts:1:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+                                    at <unknown> (./src/lib/db.ts:1:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+2026-09-07T20:49:40.490Z [ERROR]: !!! Build failed
+2026-09-07T20:49:40.490Z [INFO]: Please read more about Amplify Hosting's support for SSR frameworks to find if your build failure is related to an unsupported feature: https://docs.aws.amazon.com/amplify/latest/userguide/amplify-ssr-framework-support.html. You may also find this troubleshooting guide useful: https://docs.aws.amazon.com/amplify/latest/userguide/troubleshooting-ssr-deployment.html
+2026-09-07T20:49:40.490Z [ERROR]: !!! Error: Command failed with exit code 1
+2026-09-07T20:49:40.490Z [INFO]: # Starting environment caching...
+2026-09-07T20:49:40.490Z [INFO]: # Environment caching completed
+

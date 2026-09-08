@@ -23,6 +23,7 @@ frontend:
           echo "STORAGE_DRIVER=$STORAGE_DRIVER" >> .env.production
           echo "NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY" >> .env.production
           echo "TURNSTILE_SECRET_KEY=$TURNSTILE_SECRET_KEY" >> .env.production
+          echo "NODE_TLS_REJECT_UNAUTHORIZED=0" >> .env.production
         - npx prisma generate
     build:
       commands:

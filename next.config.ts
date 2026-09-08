@@ -9,6 +9,26 @@ import {
 const withNextIntl = createNextIntlPlugin()
 
 const nextConfig: NextConfig = {
+  env: {
+    DATABASE_URL: process.env.DATABASE_URL,
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+    STRIPE_STARTER_PRICE_ID: process.env.STRIPE_STARTER_PRICE_ID,
+    STRIPE_SMALL_PRICE_ID: process.env.STRIPE_SMALL_PRICE_ID,
+    STRIPE_TEAM_PRICE_ID: process.env.STRIPE_TEAM_PRICE_ID,
+    STRIPE_LARGE_PRICE_ID: process.env.STRIPE_LARGE_PRICE_ID,
+    STRIPE_EXTRA_USER_PRICE_ID: process.env.STRIPE_EXTRA_USER_PRICE_ID,
+    STRIPE_SMS_PRICE_ID: process.env.STRIPE_SMS_PRICE_ID,
+    S3_BUCKET_NAME: process.env.S3_BUCKET_NAME,
+    S3_REGION: process.env.S3_REGION,
+    STORAGE_DRIVER: process.env.STORAGE_DRIVER,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+    TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

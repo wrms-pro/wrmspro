@@ -27,6 +27,8 @@ frontend:
         - npx prisma generate
     build:
       commands:
+        - rm -rf .next/cache
+        - rm -rf .next/standalone
         - npm run build
     postBuild:
       commands:

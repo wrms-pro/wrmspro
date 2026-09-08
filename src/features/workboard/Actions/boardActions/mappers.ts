@@ -5,7 +5,7 @@
  * functions, and the selects and mappers below are shared by all of them.
  */
 
-import type { InspectionSelect, ServiceRecordSelect } from '@/generated/prisma/models'
+import type { Prisma } from '@prisma/client'
 import type { WorkBoardJob } from './types'
 
 export const VEHICLE_SELECT = {
@@ -100,7 +100,7 @@ export const SERVICE_JOB_SELECT = {
   workBayId: true,
   sortOrder: true,
   vehicle: { select: VEHICLE_SELECT },
-} satisfies ServiceRecordSelect
+} satisfies Prisma.ServiceRecordSelect
 
 export const INSPECTION_JOB_SELECT = {
   id: true,
@@ -112,7 +112,7 @@ export const INSPECTION_JOB_SELECT = {
   sortOrder: true,
   vehicle: { select: VEHICLE_SELECT },
   template: { select: { name: true } },
-} satisfies InspectionSelect
+} satisfies Prisma.InspectionSelect
 
 /** A job shows on the board once it has a lane, whichever grouping that lane
  * belongs to. Bay-only jobs are planned work too. */

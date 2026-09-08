@@ -17,6 +17,7 @@ import { BroadcastBanner } from '@/components/broadcast-banner'
 import { BannerSlotProvider } from '@/components/banner-slot'
 import { getBroadcast, isCustomerFacingPath } from '@/lib/broadcast'
 import { headers } from 'next/headers'
+import Script from 'next/script'
 import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
 import './globals.css'
@@ -109,9 +110,9 @@ export default async function RootLayout({
         <meta name="google" content="notranslate" />
         <meta name="theme-color" content="#09090b" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-        <script
+        <Script
           id="theme-script"
-          suppressHydrationWarning
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var M={light:'light',dark:'dark',graphite:'light',ocean:'light',forest:'light',midnight:'dark',carbon:'dark'};var t=localStorage.getItem('wrms-theme')||localStorage.getItem('WRMS Pro-theme')||'dark';if(t==='system'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}var m=M[t];if(!m){t='dark';m='dark'}c.add(m);if(t!==m){c.add('theme-'+t)}}catch(e){}})()`,
           }}

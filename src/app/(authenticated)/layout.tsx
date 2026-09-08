@@ -40,7 +40,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (data.status === 'unauthenticated') {
     redirect('/auth/sign-in')
   }
-  if (data.status === 'no-organization') redirect('/onboarding')
+  if (data.status === 'no-organization' || !data.organizationId) {
+    if (data.isSuperAdmin) {
+      redirect('/admin')
+    }
+    redirect('/onboarding')
+  }
 
   // Check email verification requirement (super admins bypass this)
   if (!data.isSuperAdmin && !data.emailVerified) {

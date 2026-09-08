@@ -6,30 +6,20 @@ import { logger } from "@/lib/logger";
 const log = logger.child({ component: "db" });
 
 // AWS Amplify Next.js 14 SSR Lambda workaround:
-// Manually load .env.production because Amplify's custom handler bypasses loadEnvConfig
-// and Webpack doesn't string-replace process.env inside node_modules (Prisma).
+let generatedEnv: Record<string, string> = {};
 try {
-  const fs = require('fs');
-  const path = require('path');
-  const envPath = path.join(process.cwd(), '.env.production');
-  if (fs.existsSync(envPath)) {
-    const content = fs.readFileSync(envPath, 'utf-8');
-    content.split('\n').forEach((line: string) => {
-      const match = line.match(/^([^=]+)=(.*)$/);
-      if (match) {
-        const key = match[1].trim();
-        const val = match[2].trim();
-        // Remove quotes if present
-        const cleanVal = val.replace(/^["'](.*)["']$/, '$1');
-        if (!process.env[key]) {
-          process.env[key] = cleanVal;
-        }
-      }
-    });
-  }
+  const envModule = require('./env');
+  generatedEnv = envModule.generatedEnv || {};
 } catch (e) {
-  // Ignore
+  // env.ts might not exist locally
 }
+
+// Inject generated environment variables into process.env
+Object.entries(generatedEnv).forEach(([key, val]) => {
+  if (val && !process.env[key]) {
+    process.env[key] = val;
+  }
+});
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;

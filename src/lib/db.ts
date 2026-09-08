@@ -10,25 +10,38 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  let connectionString = process.env.DATABASE_URL || '';
-  // Force removal of sslmode from the connection string so `pg` doesn't override our custom ssl object
-  if (connectionString.includes('sslmode=')) {
-    connectionString = connectionString.replace(/([&?]sslmode=[^&]+)/g, '');
+  const dbUrl = process.env.DATABASE_URL || '';
+  
+  let host, port, user, password, database;
+  let isRemoteDb = false;
+
+  if (dbUrl) {
+    try {
+      const parsed = new URL(dbUrl);
+      host = parsed.hostname;
+      port = parseInt(parsed.port || '5432', 10);
+      user = parsed.username;
+      password = parsed.password;
+      database = parsed.pathname.slice(1);
+      
+      isRemoteDb = host !== 'localhost' && host !== '127.0.0.1';
+    } catch (err) {
+      console.warn("Could not parse DATABASE_URL", err);
+    }
   }
 
-  const isRemoteDb =
-    connectionString &&
-    !connectionString.includes("localhost") &&
-    !connectionString.includes("127.0.0.1");
-
   const pool = new Pool({
-    connectionString,
+    host,
+    port,
+    user,
+    password,
+    database,
     max: 10,
     connectionTimeoutMillis: 15000,
     idleTimeoutMillis: 60000,
     keepAlive: true,
     keepAliveInitialDelayMillis: 10000,
-    // AWS RDS uses self-signed certs. If we don't pass this, or if sslmode overrides it, we fail.
+    // AWS RDS requires SSL but uses self-signed certs. By parsing manually we guarantee `pg` respects this.
     ...(isRemoteDb ? { ssl: { rejectUnauthorized: false } } : {}),
   });
   // An idle client fails on the pool, not on a query, so nothing awaits it.

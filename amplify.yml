@@ -29,6 +29,8 @@ frontend:
         - npm run build
     postBuild:
       commands:
+        - cp .env.production .next/standalone/
+        - cp .env.production .next/
         - rm -rf .next/cache
         - rm -rf .next/dev
         - rm -rf .next/types

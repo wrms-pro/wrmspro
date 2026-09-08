@@ -9,6 +9,7 @@ import { isDemoMode } from './demo'
 import { isCloudMode } from './features'
 import { shouldBootstrapSuperAdmin } from './superadmin-bootstrap'
 import { logger } from './logger'
+import { generatedEnv } from './env'
 
 const log = logger.child({ component: 'auth' })
 
@@ -16,6 +17,7 @@ const baseURL = process.env.NEXT_PUBLIC_APP_URL
 const isProduction = baseURL?.startsWith('https://')
 
 export const auth = betterAuth({
+  secret: process.env.BETTER_AUTH_SECRET || generatedEnv.BETTER_AUTH_SECRET,
   baseURL,
   basePath: '/api/public/auth',
   trustedOrigins: baseURL ? [baseURL] : [],
@@ -24,8 +26,8 @@ export const auth = betterAuth({
   }),
   socialProviders: {
     google: {
-      clientId: process.env.GOOGLE_CLIENT_ID as string,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+      clientId: (process.env.GOOGLE_CLIENT_ID || generatedEnv.GOOGLE_CLIENT_ID) as string,
+      clientSecret: (process.env.GOOGLE_CLIENT_SECRET || generatedEnv.GOOGLE_CLIENT_SECRET) as string,
     },
   },
   emailVerification: {

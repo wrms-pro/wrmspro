@@ -19,7 +19,7 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  let connectionString = process.env.DATABASE_URL || '';
+  let connectionString = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
   if (connectionString.includes('sslmode=')) {
     connectionString = connectionString.replace(/([&?]sslmode=[^&]+)/g, '');
   }

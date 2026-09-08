@@ -17,7 +17,7 @@
  * `check:tenancy`, which only reads Prisma model calls, so it is called out
  * here: `organizationId` is in the WHERE clause and is never interpolated.
  */
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 
 /** Numbering starts at 1001, so an organisation with none yet gets 1001. */

@@ -1,6 +1,6 @@
 'use server'
 
-import { Prisma } from '@/generated/prisma/client'
+import { Prisma } from '@prisma/client'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction } from '@/lib/permissions'

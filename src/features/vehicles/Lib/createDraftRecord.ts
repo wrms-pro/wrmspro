@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { highestInvoiceNumber, nextNumberAfter } from '@/lib/document-numbers'
 
 /** Enough retries to step past a burst of concurrent drafts, not a spin. */

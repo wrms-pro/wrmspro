@@ -20,7 +20,7 @@
  * Money is accumulated as `Money`, never with `+=`. A single rounding error is
  * a cent; a year of invoices is a discrepancy someone has to explain.
  */
-import { Prisma } from '@/generated/prisma/client'
+import { Prisma } from '@prisma/client'
 import { withTenant } from '@/lib/tenant-db'
 import { Money } from '@/lib/money'
 import { type DecimalLike, factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'

@@ -4,7 +4,7 @@ import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { createLaborPresetSchema, updateLaborPresetSchema } from '../Schema/laborPresetSchema'
 import { revalidatePath } from 'next/cache'
-import { Prisma } from '@/generated/prisma/client'
+import { Prisma } from '@prisma/client'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
 export async function getLaborPresetsPaginated(params: {

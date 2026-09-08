@@ -1,5 +1,5 @@
 import 'server-only'
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'

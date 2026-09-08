@@ -37,7 +37,7 @@
  * thrown.
  */
 import { AsyncLocalStorage } from 'node:async_hooks'
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { logger } from '@/lib/logger'
 

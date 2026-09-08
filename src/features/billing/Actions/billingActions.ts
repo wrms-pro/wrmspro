@@ -3,7 +3,7 @@
 import { withTenant } from "@/lib/tenant-db";
 import { withAuth } from "@/lib/with-auth";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@prisma/client";
 import { effectiveDateSql } from "@/lib/date-sort";
 import { NOT_VOIDED_SQL } from "@/features/invoices/Lib/invoiceStatus";
 

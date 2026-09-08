@@ -1,5 +1,5 @@
 import 'server-only'
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { AI_KEYS } from '@/features/ai/Schema/aiSettingsSchema'
 import { localeNames, type Locale } from '@/i18n/config'

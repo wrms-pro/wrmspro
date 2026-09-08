@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   },
   allowedDevOrigins: ['10.0.0.217', '192.168.30.111'],
   experimental: {
+    serverComponentsExternalPackages: ['pg', '@prisma/adapter-pg', 'bcrypt'],
     proxyClientMaxBodySize: '2gb',
     // Pinned to Next's own default rather than left to it.
     //

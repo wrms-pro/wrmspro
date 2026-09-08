@@ -1,4 +1,4 @@
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { db as prisma } from '@/lib/db'
 import { SETTING_KEYS } from '../Schema/settingsSchema'
 import { HINT_FOR_SETTING, hintsToArm, parseHintIds } from './featureHints'

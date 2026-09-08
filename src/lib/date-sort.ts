@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@prisma/client";
 
 /**
  * SQL ORDER BY expression for the date a work order/invoice is presented

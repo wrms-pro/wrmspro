@@ -52,7 +52,7 @@
  * loser gets an error rather than a duplicate. Quotes carry nothing at all --
  * `prisma/manual/quote-number-unique.sql` is the missing half. See ADR-011.
  */
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { resolveInvoicePrefix } from '@/lib/invoice-utils'
 

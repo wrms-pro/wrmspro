@@ -8,7 +8,7 @@ import {
   adjustStockSchema,
 } from '../Schema/inventorySchema'
 import { onInventoryChanged } from '../Lib/onInventoryChanged'
-import { Prisma } from '@/generated/prisma/client'
+import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { normalizeBarcode, withBarcodeConflictMessage } from '../Lib/barcode'

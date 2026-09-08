@@ -1,4 +1,4 @@
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { toSafeDate } from '@/lib/invoice-utils'
 import { PermissionSubject } from '@/lib/permissions'

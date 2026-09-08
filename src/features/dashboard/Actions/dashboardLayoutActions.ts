@@ -1,7 +1,7 @@
 'use server'
 
 import { db } from '@/lib/db'
-import { Prisma } from '@/generated/prisma/client'
+import { Prisma } from '@prisma/client'
 import { getCachedSession } from '@/lib/cached-session'
 import { withTenant } from '@/lib/tenant-db'
 import { normalizeLayout } from '../dashboard-grid-config'

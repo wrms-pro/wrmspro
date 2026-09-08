@@ -1,4 +1,4 @@
-import type { Prisma } from '@/generated/prisma/client'
+import type { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
 import { columnFromMoney, moneyFromColumn } from '@/lib/money-prisma'

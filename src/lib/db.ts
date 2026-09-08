@@ -10,22 +10,25 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  // AWS RDS uses a self-signed certificate chain. The pg module's TLS
-  // is separate from Node.js's native TLS, so NODE_TLS_REJECT_UNAUTHORIZED
-  // does NOT work. We must pass ssl options directly to the Pool.
+  let connectionString = process.env.DATABASE_URL || '';
+  // Force removal of sslmode from the connection string so `pg` doesn't override our custom ssl object
+  if (connectionString.includes('sslmode=')) {
+    connectionString = connectionString.replace(/([&?]sslmode=[^&]+)/g, '');
+  }
+
   const isRemoteDb =
-    process.env.DATABASE_URL &&
-    !process.env.DATABASE_URL.includes("localhost") &&
-    !process.env.DATABASE_URL.includes("127.0.0.1");
+    connectionString &&
+    !connectionString.includes("localhost") &&
+    !connectionString.includes("127.0.0.1");
 
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString,
     max: 10,
-    connectionTimeoutMillis: 15000,  // increased from 5s to 15s
-    idleTimeoutMillis: 60000,         // increased from 30s to 60s
-    keepAlive: true,                  // keep connections alive
+    connectionTimeoutMillis: 15000,
+    idleTimeoutMillis: 60000,
+    keepAlive: true,
     keepAliveInitialDelayMillis: 10000,
-    // Accept self-signed certs from AWS RDS in production
+    // AWS RDS uses self-signed certs. If we don't pass this, or if sslmode overrides it, we fail.
     ...(isRemoteDb ? { ssl: { rejectUnauthorized: false } } : {}),
   });
   // An idle client fails on the pool, not on a query, so nothing awaits it.

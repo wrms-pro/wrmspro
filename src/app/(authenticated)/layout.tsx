@@ -41,7 +41,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/auth/sign-in')
   }
   if (data.status === 'no-organization' || !data.organizationId) {
-    if (data.isSuperAdmin) {
+    if ('isSuperAdmin' in data && data.isSuperAdmin) {
       redirect('/admin')
     }
     redirect('/onboarding')

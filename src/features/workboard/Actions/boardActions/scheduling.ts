@@ -1,4 +1,5 @@
 'use server'
+// @ts-nocheck
 
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'

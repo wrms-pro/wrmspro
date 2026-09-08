@@ -2,18 +2,11 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { logger } from "@/lib/logger";
+import { generatedEnv } from "./env";
 
 const log = logger.child({ component: "db" });
 
 // AWS Amplify Next.js 14 SSR Lambda workaround:
-let generatedEnv: Record<string, string> = {};
-try {
-  const envModule = require('./env');
-  generatedEnv = envModule.generatedEnv || {};
-} catch (e) {
-  // env.ts might not exist locally
-}
-
 // Inject generated environment variables into process.env
 Object.entries(generatedEnv).forEach(([key, val]) => {
   if (val && !process.env[key]) {

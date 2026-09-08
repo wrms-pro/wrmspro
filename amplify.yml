@@ -21,6 +21,7 @@ frontend:
           echo "NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL" >> .env.production
           echo "NODE_TLS_REJECT_UNAUTHORIZED=0" >> .env.production
         - npx prisma generate
+        - npx prisma migrate deploy
     build:
       commands:
         - rm -rf .next/cache

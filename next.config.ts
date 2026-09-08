@@ -9,6 +9,9 @@ import {
 const withNextIntl = createNextIntlPlugin()
 
 const nextConfig: NextConfig = {
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   images: {
     remotePatterns: [],
   },

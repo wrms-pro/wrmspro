@@ -35,13 +35,13 @@ export async function GET() {
 
   try {
     await db.$queryRaw`SELECT 1`
-  } catch {
+  } catch (err: any) {
     // Deliberately no error detail in the body. This endpoint is reachable
     // without authentication, and a connection string or a Postgres error can
     // name the host and the database. The cause goes to the logs, which is
     // where whoever is on call is already looking.
     return NextResponse.json(
-      { status: 'unhealthy', database: 'unreachable' },
+      { status: 'unhealthy', database: 'unreachable', error: err?.message, stack: err?.stack },
       { status: 503, headers: { 'cache-control': 'no-store' } }
     )
   }

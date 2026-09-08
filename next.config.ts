@@ -9,7 +9,6 @@ import {
 const withNextIntl = createNextIntlPlugin()
 
 const nextConfig: NextConfig = {
-  output: 'standalone',
   images: {
     remotePatterns: [],
   },

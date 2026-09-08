@@ -1,0 +1,45 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm install --no-audit --no-fund --legacy-peer-deps
+        - |
+          echo "DATABASE_URL=$DATABASE_URL" >> .env.production
+          echo "NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL" >> .env.production
+          echo "BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET" >> .env.production
+          echo "GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" >> .env.production
+          echo "GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET" >> .env.production
+          echo "STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY" >> .env.production
+          echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET" >> .env.production
+          echo "STRIPE_STARTER_PRICE_ID=$STRIPE_STARTER_PRICE_ID" >> .env.production
+          echo "STRIPE_SMALL_PRICE_ID=$STRIPE_SMALL_PRICE_ID" >> .env.production
+          echo "STRIPE_TEAM_PRICE_ID=$STRIPE_TEAM_PRICE_ID" >> .env.production
+          echo "STRIPE_LARGE_PRICE_ID=$STRIPE_LARGE_PRICE_ID" >> .env.production
+          echo "STRIPE_EXTRA_USER_PRICE_ID=$STRIPE_EXTRA_USER_PRICE_ID" >> .env.production
+          echo "STRIPE_SMS_PRICE_ID=$STRIPE_SMS_PRICE_ID" >> .env.production
+          echo "S3_BUCKET_NAME=$S3_BUCKET_NAME" >> .env.production
+          echo "S3_REGION=$S3_REGION" >> .env.production
+          echo "STORAGE_DRIVER=$STORAGE_DRIVER" >> .env.production
+          echo "NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY" >> .env.production
+          echo "TURNSTILE_SECRET_KEY=$TURNSTILE_SECRET_KEY" >> .env.production
+        - npx prisma generate
+    build:
+      commands:
+        - npm run build
+    postBuild:
+      commands:
+        - rm -rf .next/cache
+        - rm -rf .next/dev
+        - rm -rf .next/types
+        - rm -rf .next/diagnostics
+        - rm -rf .next/trace
+        - rm -rf .next/trace-build
+        - find .next -name "*.map" -type f -delete
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

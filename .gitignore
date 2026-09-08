@@ -51,4 +51,4 @@ next-env.d.ts
 # Build logs
 *.log
 build*.log
-amplify.yml
+

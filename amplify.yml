@@ -29,6 +29,9 @@ frontend:
       commands:
         - rm -rf .next/cache
         - rm -rf .next/standalone
+        - rm -rf tsconfig.tsbuildinfo
+        - rm -rf src/generated/prisma
+        - npx prisma generate
         - npm run build
     postBuild:
       commands:
@@ -45,6 +48,3 @@ frontend:
     baseDirectory: .next
     files:
       - '**/*'
-  cache:
-    paths:
-      - node_modules/**/*

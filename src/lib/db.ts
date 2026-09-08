@@ -29,8 +29,24 @@ function createPrismaClient() {
     !connectionString.includes("localhost") &&
     !connectionString.includes("127.0.0.1");
 
+  // Force parse the connection string to guarantee PG uses the correct host
+  let parsedUrl: URL | undefined;
+  try {
+    if (connectionString) {
+      parsedUrl = new URL(connectionString);
+    }
+  } catch (e) {
+    console.error("Failed to parse connection string:", e);
+  }
+
   const pool = new Pool({
-    connectionString,
+    ...(parsedUrl ? {
+      user: parsedUrl.username,
+      password: parsedUrl.password,
+      host: parsedUrl.hostname,
+      port: parseInt(parsedUrl.port || "5432", 10),
+      database: parsedUrl.pathname.replace(/^\//, ''),
+    } : { connectionString }),
     max: 10,
     connectionTimeoutMillis: 15000,
     idleTimeoutMillis: 60000,

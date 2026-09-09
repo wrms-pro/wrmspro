@@ -4,47 +4,7 @@ frontend:
     preBuild:
       commands:
         - npm install --no-audit --no-fund --legacy-peer-deps
-        - |
-          echo "export const generatedEnv: Record<string, string> = {" > src/lib/env.ts
-          echo "  DATABASE_URL: '$DATABASE_URL'," >> src/lib/env.ts
-          echo "  NEXT_PUBLIC_APP_URL: '$NEXT_PUBLIC_APP_URL'," >> src/lib/env.ts
-          echo "  BETTER_AUTH_SECRET: '$BETTER_AUTH_SECRET'," >> src/lib/env.ts
-          echo "  GOOGLE_CLIENT_ID: '$GOOGLE_CLIENT_ID'," >> src/lib/env.ts
-          echo "  GOOGLE_CLIENT_SECRET: '$GOOGLE_CLIENT_SECRET'," >> src/lib/env.ts
-          echo "  STRIPE_SECRET_KEY: '$STRIPE_SECRET_KEY'," >> src/lib/env.ts
-          echo "  STRIPE_WEBHOOK_SECRET: '$STRIPE_WEBHOOK_SECRET'," >> src/lib/env.ts
-          echo "  STRIPE_STARTER_PRICE_ID: '$STRIPE_STARTER_PRICE_ID'," >> src/lib/env.ts
-          echo "  STRIPE_SMALL_PRICE_ID: '$STRIPE_SMALL_PRICE_ID'," >> src/lib/env.ts
-          echo "  STRIPE_TEAM_PRICE_ID: '$STRIPE_TEAM_PRICE_ID'," >> src/lib/env.ts
-          echo "  STRIPE_LARGE_PRICE_ID: '$STRIPE_LARGE_PRICE_ID'," >> src/lib/env.ts
-          echo "  STRIPE_EXTRA_USER_PRICE_ID: '$STRIPE_EXTRA_USER_PRICE_ID'," >> src/lib/env.ts
-          echo "  STRIPE_SMS_PRICE_ID: '$STRIPE_SMS_PRICE_ID'," >> src/lib/env.ts
-          echo "  S3_BUCKET_NAME: '$S3_BUCKET_NAME'," >> src/lib/env.ts
-          echo "  S3_REGION: '$S3_REGION'," >> src/lib/env.ts
-          echo "  STORAGE_DRIVER: '$STORAGE_DRIVER'," >> src/lib/env.ts
-          echo "  NEXT_PUBLIC_TURNSTILE_SITE_KEY: '$NEXT_PUBLIC_TURNSTILE_SITE_KEY'," >> src/lib/env.ts
-          echo "  TURNSTILE_SECRET_KEY: '$TURNSTILE_SECRET_KEY'," >> src/lib/env.ts
-          echo "  NODE_TLS_REJECT_UNAUTHORIZED: '0'," >> src/lib/env.ts
-          echo "};" >> src/lib/env.ts
-          echo "DATABASE_URL=$DATABASE_URL" >> .env.production
-          echo "NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL" >> .env.production
-          echo "BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET" >> .env.production
-          echo "GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" >> .env.production
-          echo "GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET" >> .env.production
-          echo "STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY" >> .env.production
-          echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET" >> .env.production
-          echo "STRIPE_STARTER_PRICE_ID=$STRIPE_STARTER_PRICE_ID" >> .env.production
-          echo "STRIPE_SMALL_PRICE_ID=$STRIPE_SMALL_PRICE_ID" >> .env.production
-          echo "STRIPE_TEAM_PRICE_ID=$STRIPE_TEAM_PRICE_ID" >> .env.production
-          echo "STRIPE_LARGE_PRICE_ID=$STRIPE_LARGE_PRICE_ID" >> .env.production
-          echo "STRIPE_EXTRA_USER_PRICE_ID=$STRIPE_EXTRA_USER_PRICE_ID" >> .env.production
-          echo "STRIPE_SMS_PRICE_ID=$STRIPE_SMS_PRICE_ID" >> .env.production
-          echo "S3_BUCKET_NAME=$S3_BUCKET_NAME" >> .env.production
-          echo "S3_REGION=$S3_REGION" >> .env.production
-          echo "STORAGE_DRIVER=$STORAGE_DRIVER" >> .env.production
-          echo "NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY" >> .env.production
-          echo "TURNSTILE_SECRET_KEY=$TURNSTILE_SECRET_KEY" >> .env.production
-          echo "NODE_TLS_REJECT_UNAUTHORIZED=0" >> .env.production
+        - node scripts/generate-env.js
         - npx prisma generate
         - npx prisma migrate deploy
     build:

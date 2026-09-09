@@ -1,16 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { logger } from "@/lib/logger";
-import { generatedEnv } from "./env";
 
 const log = logger.child({ component: "db" });
-
-// AWS Amplify Next.js 14 SSR Lambda workaround:
-// Inject generated environment variables into process.env
-Object.entries(generatedEnv).forEach(([key, val]) => {
-  if (val && !process.env[key]) {
-    process.env[key] = val;
-  }
-});
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -18,7 +9,7 @@ const globalForPrisma = globalThis as unknown as {
 
 function createPrismaClient() {
   console.log('Initializing Prisma Client with Pg Adapter');
-  let url = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
+  let url = process.env.DATABASE_URL || '';
   
   if (url && url.includes('sslmode=')) {
     url = url.replace(/([&?]sslmode=[^&]+)/g, '');

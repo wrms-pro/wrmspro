@@ -1,10 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { absoluteUrl } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: "Terms of Service | WRMS Pro",
-  description: "Terms of Service for WRMS Pro workshop management platform",
+  // No "| WRMS Pro" here: the root layout title template already appends
+  // it, and hardcoding it too rendered "Terms of Service | WRMS Pro | WRMS Pro".
+  title: "Terms of Service",
+  description:
+    "The terms governing use of WRMS Pro workshop management software, including accounts, billing, data ownership and acceptable use.",
+  alternates: { canonical: absoluteUrl("/terms") },
+  openGraph: {
+    type: "website",
+    url: absoluteUrl("/terms"),
+    title: "Terms of Service | WRMS Pro",
+  },
 };
 
 export default function TermsOfServicePage() {

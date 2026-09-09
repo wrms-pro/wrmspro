@@ -1,6 +1,6 @@
 ---
-title: What belongs on a workshop invoice, and why disputes start when it is missing
-description: The line items that stop an invoice being argued over, what Australian tax invoices legally require, and the three omissions that cause most payment delays in an automotive workshop.
+title: What belongs on a workshop invoice
+description: The line items that stop an invoice being argued over, what Australian tax invoices require, and the three omissions that delay payment.
 publishedAt: 2026-09-10
 author: WRMS Pro
 tags: invoicing, getting paid, workshop admin

@@ -2,10 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthLogo } from "@/components/auth-logo";
 import { Button } from "@/components/ui/button";
+import { absoluteUrl } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | WRMS Pro",
-  description: "Privacy Policy for WRMS Pro workshop management platform",
+  // See terms/page.tsx: the root title template supplies the suffix.
+  title: "Privacy Policy",
+  description:
+    "How WRMS Pro collects, stores and protects workshop and customer data, and what rights you have over it.",
+  alternates: { canonical: absoluteUrl("/privacy") },
+  openGraph: {
+    type: "website",
+    url: absoluteUrl("/privacy"),
+    title: "Privacy Policy | WRMS Pro",
+  },
 };
 
 export default function PrivacyPolicyPage() {

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { AppCard } from "@/components/app-card";
+import { Slider } from "@/components/ui/slider";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,18 +28,19 @@ import {
   X,
   AlertTriangle,
   Users,
-  MessageSquare,
+  CalendarDays,
+  Zap,
 } from "lucide-react";
 import { cancelSubscription, resumeSubscription } from "@/features/subscription/Actions/subscriptionActions";
 import type { PlanFeatures } from "@/lib/features";
 
 type ValidPlan = "starter" | "small" | "team" | "large";
 
-const PLAN_DATA: Record<ValidPlan, { label: string; price: number; users: number; color: string }> = {
-  starter: { label: "Starter", price: 85,  users: 1,  color: "bg-slate-600 hover:bg-slate-700" },
-  small:   { label: "Small",   price: 115, users: 3,  color: "bg-info hover:bg-info" },
-  team:    { label: "Team",    price: 150, users: 6,  color: "bg-violet-600 hover:bg-violet-700" },
-  large:   { label: "Large",   price: 250, users: 15, color: "bg-warning hover:bg-warning" },
+const PLAN_DATA: Record<ValidPlan, { label: string; price: number; users: number; color: string; highlight: string }> = {
+  starter: { label: "Starter", price: 85,  users: 1,  color: "border-slate-200 dark:border-slate-800", highlight: "bg-slate-100 dark:bg-slate-800" },
+  small:   { label: "Small",   price: 115, users: 3,  color: "border-sky-500/30", highlight: "bg-sky-500/10 text-sky-500" },
+  team:    { label: "Team",    price: 150, users: 6,  color: "border-brand", highlight: "bg-brand text-brand-foreground" },
+  large:   { label: "Enterprise", price: 250, users: 15, color: "border-warning/50", highlight: "bg-warning/10 text-warning" },
 };
 
 type Props = {
@@ -76,26 +77,31 @@ export function SubscriptionSettings({
   const [cancelLoading, setCancelLoading] = useState(false);
   const [resumeLoading, setResumeLoading] = useState(false);
   const [billingLoading, setBillingLoading] = useState(false);
-  const [extraUsersInput, setExtraUsersInput] = useState("0");
+  
+  // Interactive extra users slider
+  const [extraUsers, setExtraUsers] = useState<number[]>([0]);
 
   const isPaid = plan in PLAN_DATA;
   const isCanceling = cancelAtPeriodEnd && status === "active";
   const isPastDue = status === "past_due";
   const isTrialing = status === "trialing";
 
-  const demoDaysRemaining =
-    isDemo && currentPeriodEnd
-      ? Math.max(0, Math.ceil((new Date(currentPeriodEnd).getTime() - Date.now()) / 86_400_000))
-      : null;
+  const daysRemaining = currentPeriodEnd
+    ? Math.max(0, Math.ceil((new Date(currentPeriodEnd).getTime() - Date.now()) / 86_400_000))
+    : 0;
+
+  const isExpiringSoon = daysRemaining <= 3;
+  const progressPercent = currentPeriodEnd && currentPeriodStart 
+    ? Math.min(100, Math.max(0, ((Date.now() - new Date(currentPeriodStart).getTime()) / (new Date(currentPeriodEnd).getTime() - new Date(currentPeriodStart).getTime())) * 100))
+    : 0;
 
   const handleCheckout = async (selectedPlan: ValidPlan) => {
     setCheckoutLoading(selectedPlan);
     try {
-      const extraUsers = Math.max(0, parseInt(extraUsersInput || "0", 10) || 0);
       const res = await fetch("/api/protected/subscription/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: selectedPlan, extraUsers }),
+        body: JSON.stringify({ plan: selectedPlan, extraUsers: extraUsers[0] }),
       });
       const data = await res.json();
       if (data.url) {
@@ -151,253 +157,201 @@ export function SubscriptionSettings({
     }
   };
 
-  const formatDate = (iso: string | null) => {
-    if (!iso) return "—";
-    return new Date(iso).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" });
-  };
-
-  const intervalLabel = planInterval === "month" ? t("subscription.perMonth") : t("subscription.perYear");
-
-  const planMeta = PLAN_DATA[plan as ValidPlan];
-
-  const planBadge = planMeta ? (
-    <Badge className={planMeta.color}>{planMeta.label}</Badge>
-  ) : (
-    <Badge variant="secondary">{t("subscription.planFree")}</Badge>
-  );
-
-  const statusBadge = isPastDue ? (
-    <Badge variant="destructive">{t("subscription.statusPastDue")}</Badge>
-  ) : isTrialing ? (
-    <Badge variant="outline" className="border-info text-info">14-day Trial</Badge>
-  ) : isCanceling ? (
-    <Badge variant="outline" className="border-warning text-warning">{t("subscription.statusCanceling")}</Badge>
-  ) : status === "active" ? (
-    <Badge variant="outline" className="border-success text-success">{t("subscription.statusActive")}</Badge>
-  ) : null;
-
-  const featureRows: { label: string; type: "usage" | "boolean"; value: boolean | string }[] = [
-    {
-      label: t("subscription.featureCustomers"),
-      type: "usage",
-      value: features.maxCustomers >= 999999
-        ? t("subscription.usageUnlimited", { used: String(usage.customers) })
-        : t("subscription.usageOf", { used: String(usage.customers), limit: String(features.maxCustomers) }),
-    },
-    {
-      label: t("subscription.featureTeamMembers"),
-      type: "usage",
-      value: features.maxUsers >= 999999
-        ? t("subscription.usageUnlimited", { used: String(usage.members) })
-        : t("subscription.usageOf", { used: String(usage.members), limit: String(features.maxUsers) }),
-    },
-    { label: t("subscription.featureSmtp"),            type: "boolean", value: features.smtp },
-    { label: t("subscription.featureApi"),             type: "boolean", value: features.api },
-    { label: t("subscription.featurePayments") + " / Invoicing", type: "boolean", value: features.payments },
-    { label: t("subscription.featureCustomFields"),    type: "boolean", value: features.customFields },
-    { label: t("subscription.featureSms"),             type: "boolean", value: features.sms },
-    { label: t("subscription.featureCustomerPortal"),  type: "boolean", value: features.customerPortal },
-    { label: t("subscription.featureCustomTemplates"), type: "boolean", value: features.customTemplates },
-    { label: t("subscription.featureBrandingRemoved"), type: "boolean", value: features.brandingRemoved },
-  ];
-
   return (
-    <div className="space-y-6">
-      {/* Current Plan */}
-      <AppCard
-        title={
-          <span className="flex items-center gap-2">
-            <Shield className="h-5 w-5" /> {t("subscription.title")}
-          </span>
-        }
-        description={t("subscription.description")}
-        contentClassName="space-y-4"
-      >
-        <div className="flex items-center gap-3">
-          <Label>{t("subscription.currentPlan")}:</Label>
-          {planBadge}
-          {isDemo ? (
-            <Badge variant="outline" className="border-warning text-warning">{t("subscription.demoBadge")}</Badge>
-          ) : statusBadge}
+    <div className="space-y-10 max-w-6xl mx-auto pb-12">
+      
+      {/* License Status Header */}
+      <div className="relative overflow-hidden rounded-3xl border border-border/50 bg-card p-8 shadow-sm">
+        <div className="absolute top-0 right-0 p-8 opacity-10">
+          <Shield className="w-48 h-48" />
         </div>
-
-        {isDemo && currentPeriodEnd && (
-          <div className="text-sm text-warning">
-            {t("subscription.demoExpiresIn", { days: demoDaysRemaining ?? 0, date: formatDate(currentPeriodEnd) })}
+        <div className="relative z-10">
+          <h2 className="text-3xl font-bold tracking-tight mb-2">License & Billing</h2>
+          <div className="flex items-center gap-3 mb-6">
+            <Badge variant={isPastDue ? "destructive" : isTrialing ? "secondary" : "default"} className="text-sm px-3 py-1">
+              {isPastDue ? "PAYMENT FAILED" : isDemo ? "DEMO MODE" : isTrialing ? "7-DAY TRIAL" : isCanceling ? "CANCELED" : "ACTIVE"}
+            </Badge>
+            {isPaid && <span className="text-muted-foreground font-medium">{PLAN_DATA[plan as ValidPlan]?.label} Plan</span>}
           </div>
-        )}
 
-        {isPaid && !isDemo && planPrice > 0 && (
-          <div className="text-sm text-muted-foreground">${planPrice}/{intervalLabel}</div>
-        )}
-
-        {isPaid && !isDemo && currentPeriodStart && currentPeriodEnd && (
-          <div className="flex flex-col gap-1 text-sm">
-            <div className="flex items-center gap-2">
-              <span className="text-muted-foreground">{t("subscription.billingPeriod")}:</span>
-              <span>{t("subscription.billingPeriodDates", { start: formatDate(currentPeriodStart), end: formatDate(currentPeriodEnd) })}</span>
-            </div>
-            {!isCanceling && (
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">{t("subscription.nextRenewal")}:</span>
-                <span>{formatDate(currentPeriodEnd)}</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {isPastDue && (
-          <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3">
-            <AlertTriangle className="h-4 w-4 text-destructive-text shrink-0" />
-            <p className="text-sm text-destructive-text">{t("subscription.pastDueWarning")}</p>
-          </div>
-        )}
-
-        {plan === "free" && !isDemo && (
-          <div className="flex items-center gap-2 rounded-md border border-destructive bg-destructive/15 p-4 shadow-sm">
-            <Shield className="h-5 w-5 text-destructive-text shrink-0" />
-            <div className="flex flex-col">
-              <p className="text-sm font-bold text-destructive-text">Your trial has expired.</p>
-              <p className="text-xs text-destructive-text/90">Please select a plan below to unlock your account and restore access to your workshop data.</p>
-            </div>
-          </div>
-        )}
-
-        {isCanceling && currentPeriodEnd && (
-          <div className="flex items-center gap-2 rounded-md border border-warning/50 bg-warning/10 p-3">
-            <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
-            <p className="text-sm text-warning">
-              {t("subscription.cancelingWarning", { date: formatDate(currentPeriodEnd) })}
-            </p>
-          </div>
-        )}
-      </AppCard>
-
-      {/* Plan Features */}
-      <AppCard title={t("subscription.featuresTitle")} description={t("subscription.featuresDescription")}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {featureRows.map((row) => (
-            <div key={row.label} className="flex items-center justify-between rounded-md border px-3 py-2">
-              <span className="text-sm">{row.label}</span>
-              {row.type === "usage" ? (
-                <span className="text-sm text-muted-foreground">{row.value as string}</span>
-              ) : row.value ? (
-                <div className="flex items-center gap-1 text-success">
-                  <Check className="h-4 w-4" />
-                  <span className="text-xs">{t("subscription.included")}</span>
+          {currentPeriodEnd && (
+            <div className="max-w-2xl mt-8">
+              <div className="flex justify-between items-end mb-2">
+                <div>
+                  <div className="text-sm font-medium text-muted-foreground uppercase tracking-wider">License Expiry</div>
+                  <div className={`text-2xl font-bold ${isExpiringSoon ? 'text-destructive' : ''}`}>
+                    {daysRemaining} Days Remaining
+                  </div>
                 </div>
-              ) : (
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <X className="h-4 w-4" />
-                  <span className="text-xs">{t("subscription.notIncluded")}</span>
+                <div className="text-sm text-muted-foreground">
+                  Renews {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(currentPeriodEnd))}
+                </div>
+              </div>
+              <div className="h-3 w-full bg-secondary rounded-full overflow-hidden">
+                <div 
+                  className={`h-full transition-all duration-1000 ${isExpiringSoon ? 'bg-destructive animate-pulse' : 'bg-brand'}`}
+                  style={{ width: \`\${progressPercent}%\` }}
+                />
+              </div>
+              
+              {isExpiringSoon && isTrialing && (
+                <div className="mt-4 flex items-center gap-2 text-destructive text-sm font-medium bg-destructive/10 p-3 rounded-lg">
+                  <AlertTriangle className="h-4 w-4" />
+                  Your trial is expiring soon. Upgrade now to prevent disruption to your workshop operations.
                 </div>
               )}
             </div>
-          ))}
-        </div>
-      </AppCard>
+          )}
 
-      {/* Manage Subscription */}
-      {isPaid && !isDemo && (
-        <AppCard title={t("subscription.manageTitle")} contentClassName="flex flex-wrap gap-3">
           {hasStripeCustomer && (
-            <Button variant="outline" onClick={handleBillingPortal} disabled={billingLoading}>
-              {billingLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
-              {t("subscription.manageBilling")}
-            </Button>
+            <div className="mt-8 flex items-center gap-4">
+              <Button onClick={handleBillingPortal} disabled={billingLoading} variant="outline" className="h-11">
+                {billingLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
+                Manage Payment Methods & Invoices
+              </Button>
+              
+              {isCanceling ? (
+                <Button onClick={handleResume} disabled={resumeLoading} variant="default" className="h-11">
+                  {resumeLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  Resume Subscription
+                </Button>
+              ) : isPaid ? (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" className="h-11 text-muted-foreground hover:text-destructive">
+                      Cancel Subscription
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will cancel your WRMS Pro subscription at the end of your billing cycle. You will lose access to all premium features and your workshop data will be locked.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Keep Subscription</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleCancel} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        {cancelLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                        Cancel Subscription
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              ) : null}
+            </div>
           )}
-          {isCanceling ? (
-            <Button variant="default" onClick={handleResume} disabled={resumeLoading}>
-              {resumeLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t("subscription.resumeSubscription")}
-            </Button>
-          ) : (
-            status === "active" && !cancelAtPeriodEnd && (
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive">{t("subscription.cancelSubscription")}</Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{t("subscription.cancelDialogTitle")}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {t("subscription.cancelDialogDescription", { date: formatDate(currentPeriodEnd) })}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{t("subscription.cancelDialogCancel")}</AlertDialogCancel>
-                    <AlertDialogAction variant="destructive" onClick={handleCancel} disabled={cancelLoading}>
-                      {cancelLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      {t("subscription.cancelDialogConfirm")}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )
-          )}
-        </AppCard>
-      )}
+        </div>
+      </div>
 
-      {/* Upgrade / Subscribe — shown for free and demo users */}
-      {(plan === "free" || isDemo) && (
-        <AppCard
-          title="Choose Your Plan"
-          description="All plans include a 7-day free trial · + $15/m per extra user · + $0.10 per SMS"
-        >
-          {/* Extra users selector */}
-          <div className="flex items-center gap-3 mb-6 p-3 rounded-md bg-muted/50 border">
-            <Users className="h-4 w-4 text-muted-foreground shrink-0" />
-            <span className="text-sm">Extra users/employees needed beyond plan limit?</span>
-            <Input
-              type="number"
-              min="0"
-              max="100"
-              value={extraUsersInput}
-              onChange={(e) => setExtraUsersInput(e.target.value)}
-              className="w-20 h-8"
-            />
-            <span className="text-sm text-muted-foreground">× $15/m</span>
-          </div>
+      {/* Pricing Cards */}
+      <div>
+        <div className="mb-8">
+          <h3 className="text-2xl font-bold">Upgrade Your Workshop</h3>
+          <p className="text-muted-foreground">Select the plan that fits your team size and operational needs.</p>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {(Object.entries(PLAN_DATA) as [ValidPlan, typeof PLAN_DATA[ValidPlan]][]).map(([key, meta]) => (
-              <div
-                key={key}
-                className="flex flex-col items-center rounded-lg border p-5 gap-3 hover:border-brand/50 transition-colors"
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {(Object.entries(PLAN_DATA) as [ValidPlan, typeof PLAN_DATA[ValidPlan]][]).map(([key, p]) => {
+            const isActive = plan === key;
+            const extraPrice = extraUsers[0] * 15;
+            const totalMonthly = p.price + extraPrice;
+            
+            return (
+              <div 
+                key={key} 
+                className={\`relative flex flex-col rounded-3xl border-2 p-6 transition-all duration-300 \${p.color} \${isActive ? 'shadow-lg shadow-brand/10 scale-[1.02]' : 'hover:border-foreground/20'}\`}
               >
-                <div className="text-center">
-                  <div className="text-lg font-bold">{meta.label}</div>
-                  <div className="text-2xl font-black mt-1">${meta.price}<span className="text-sm font-normal text-muted-foreground">/mo + GST</span></div>
-                </div>
-                <div className="text-center space-y-1 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1.5 justify-center">
-                    <Users className="h-3.5 w-3.5" />
-                    {meta.users} user{meta.users > 1 ? "s" : ""}
+                {isActive && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-brand px-4 py-1 text-xs font-bold text-brand-foreground uppercase tracking-wider shadow-md">
+                    Current Plan
                   </div>
-                  <div className="flex items-center gap-1.5 justify-center">
-                    <MessageSquare className="h-3.5 w-3.5" />
-                    $0.10 / SMS
+                )}
+                
+                <div className="mb-6">
+                  <div className={\`inline-flex rounded-full px-3 py-1 text-sm font-semibold mb-4 \${p.highlight}\`}>
+                    {p.label}
                   </div>
-                  <div className="text-xs text-success font-medium mt-1">7-day free trial</div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-4xl font-extrabold">${totalMonthly}</span>
+                    <span className="text-muted-foreground">/mo</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-2">Billed monthly. Cancel anytime.</p>
                 </div>
-                <Button
-                  className={`w-full text-white ${meta.color}`}
-                  size="sm"
+
+                <div className="flex-1 space-y-4 mb-8">
+                  <div className="flex items-center gap-3 text-sm">
+                    <div className="rounded-full bg-emerald-500/10 p-1"><Check className="h-3 w-3 text-emerald-500" /></div>
+                    <strong>{p.users + extraUsers[0]}</strong> User Accounts
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <div className="rounded-full bg-emerald-500/10 p-1"><Check className="h-3 w-3 text-emerald-500" /></div>
+                    Unlimited Invoices & Quotes
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <div className="rounded-full bg-emerald-500/10 p-1"><Check className="h-3 w-3 text-emerald-500" /></div>
+                    Digital Vehicle Inspections
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <div className="rounded-full bg-emerald-500/10 p-1"><Check className="h-3 w-3 text-emerald-500" /></div>
+                    Inventory Management
+                  </div>
+                  {key !== 'starter' && (
+                    <div className="flex items-center gap-3 text-sm font-medium">
+                      <div className="rounded-full bg-brand/10 p-1"><Zap className="h-3 w-3 text-brand" /></div>
+                      Advanced Roles & Permissions
+                    </div>
+                  )}
+                </div>
+
+                <Button 
+                  size="lg"
+                  className={\`w-full h-12 rounded-xl text-base font-semibold \${isActive ? '' : 'bg-foreground text-background hover:bg-foreground/90'}\`}
+                  disabled={isActive || checkoutLoading !== null}
                   onClick={() => handleCheckout(key)}
-                  disabled={checkoutLoading !== null}
+                  variant={isActive ? "outline" : "default"}
                 >
-                  {checkoutLoading === key ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Sign Up
+                  {checkoutLoading === key ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
+                  {isActive ? "Manage Plan" : "Upgrade Now"}
                 </Button>
               </div>
-            ))}
-          </div>
+            );
+          })}
+        </div>
+      </div>
 
-          <p className="text-xs text-muted-foreground mt-4 text-center">
-            Full support from our team · Cancel anytime · Prices are in AUD + GST
+      {/* Add-ons Section */}
+      <div className="rounded-3xl border border-border/50 bg-muted/20 p-8">
+        <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
+          <Users className="h-5 w-5 text-brand" /> 
+          Need More Users?
+        </h3>
+        <div className="max-w-xl">
+          <p className="text-muted-foreground mb-6">
+            If your workshop is growing, you can instantly add extra user licenses to any plan for <strong>$15/user/month</strong>.
           </p>
-        </AppCard>
-      )}
+          <div className="space-y-8">
+            <div>
+              <div className="flex justify-between mb-4">
+                <Label className="text-base font-semibold">Extra Users: {extraUsers[0]}</Label>
+                <span className="font-bold text-brand">+${extraUsers[0] * 15}/mo</span>
+              </div>
+              <Slider 
+                value={extraUsers} 
+                onValueChange={setExtraUsers} 
+                max={20} 
+                step={1}
+                className="py-4"
+              />
+            </div>
+            <div className="bg-brand/10 p-4 rounded-xl flex items-center gap-4 text-sm text-brand font-medium">
+              <Check className="h-5 w-5" />
+              Adjust the slider above to see the new total price reflected instantly on the pricing cards.
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   );
 }

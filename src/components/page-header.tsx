@@ -28,14 +28,14 @@ function SearchTrigger() {
   return (
     <button
       type="button"
-      className="hidden h-8 w-56 cursor-pointer items-center gap-2 rounded-md border bg-muted/50 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted sm:flex"
+      className="hidden h-9 w-64 cursor-pointer items-center gap-2 rounded-lg border border-border/50 bg-muted/40 px-3 text-sm text-muted-foreground transition-all duration-200 hover:bg-muted/80 hover:border-brand/40 hover:text-foreground hover:shadow-[0_2px_10px_rgba(var(--brand-rgb),0.05)] sm:flex"
       onClick={() => {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))
       }}
     >
-      <Search className="h-3.5 w-3.5" />
-      <span className="flex-1 text-left">{t('search')}</span>
-      <kbd className="rounded border bg-background px-1.5 py-0.5 text-[10px] font-medium">
+      <Search className="h-4 w-4" />
+      <span className="flex-1 text-left font-medium">{t('search')}</span>
+      <kbd className="rounded-md border border-border/50 bg-background/80 px-2 py-0.5 text-[10px] font-bold text-muted-foreground shadow-sm">
         {t('shortcut')}
       </kbd>
     </button>
@@ -212,8 +212,8 @@ export function PageHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 bg-background px-4">
-        <SidebarTrigger className="-ml-1" />
+      <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-3 bg-background/80 backdrop-blur-2xl border-b border-border/40 px-6 transition-all">
+        <SidebarTrigger className="-ml-2 hover:bg-brand/10 hover:text-brand-text transition-colors" />
         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
         <Breadcrumb>
           <BreadcrumbList>

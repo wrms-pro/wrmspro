@@ -332,7 +332,7 @@ export function SubscriptionSettings({
       {(plan === "free" || isDemo) && (
         <AppCard
           title="Choose Your Plan"
-          description="All plans include a 14-day free trial · + $15/m per extra user · + $0.10 per SMS"
+          description="All plans include a 7-day free trial · + $15/m per extra user · + $0.10 per SMS"
         >
           {/* Extra users selector */}
           <div className="flex items-center gap-3 mb-6 p-3 rounded-md bg-muted/50 border">
@@ -368,7 +368,7 @@ export function SubscriptionSettings({
                     <MessageSquare className="h-3.5 w-3.5" />
                     $0.10 / SMS
                   </div>
-                  <div className="text-xs text-success font-medium mt-1">14-day free trial</div>
+                  <div className="text-xs text-success font-medium mt-1">7-day free trial</div>
                 </div>
                 <Button
                   className={`w-full text-white ${meta.color}`}

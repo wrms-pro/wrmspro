@@ -14,7 +14,7 @@ const pricingTiers = [
     monthlyPrice: 85,
     annualPrice: 68,
     features: [
-      "14 days free trial",
+      "7 day free trial",
       "1 User/Employee included",
       "+ $15/mo per extra user",
       "10¢ per SMS notification",
@@ -35,7 +35,7 @@ const pricingTiers = [
     monthlyPrice: 115,
     annualPrice: 92,
     features: [
-      "14 days free trial",
+      "7 day free trial",
       "3 Users/Employees included",
       "+ $15/mo per extra user",
       "10¢ per SMS notification",
@@ -56,7 +56,7 @@ const pricingTiers = [
     annualPrice: 120,
     popular: true,
     features: [
-      "14 days free trial",
+      "7 day free trial",
       "6 Users/Employees included",
       "+ $15/mo per extra user",
       "10¢ per SMS notification",
@@ -76,7 +76,7 @@ const pricingTiers = [
     monthlyPrice: 250,
     annualPrice: 200,
     features: [
-      "14 days free trial",
+      "7 day free trial",
       "15 Users/Employees included",
       "+ $15/mo per extra user",
       "10¢ per SMS notification",

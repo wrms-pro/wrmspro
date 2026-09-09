@@ -6,6 +6,7 @@ import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { isDemoMode } from "@/lib/demo";
 import { apiError } from "@/lib/api-error";
 import { showableStripeError } from "@/lib/stripe-errors";
+import { TRIAL_DAYS } from "@/lib/features";
 
 const VALID_PLANS = ["starter", "small", "team", "large"] as const;
 type ValidPlan = (typeof VALID_PLANS)[number];
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
       line_items: lineItems,
       allow_promotion_codes: true,
       subscription_data: {
-        trial_period_days: 14,
+        trial_period_days: TRIAL_DAYS,
         metadata: {
           plan,
           extraUsers: String(extraUsers),

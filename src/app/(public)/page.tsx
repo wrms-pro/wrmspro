@@ -213,13 +213,13 @@ export default function LandingPage() {
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-xs font-medium text-muted-foreground sm:text-sm">
-              <span className="size-1.5 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden="true" />
+            <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-4 py-2 text-xs font-semibold text-brand-text sm:text-sm shadow-[0_0_15px_rgba(var(--brand-rgb),0.2)]">
+              <span className="size-2 rounded-full bg-brand motion-safe:animate-ping" aria-hidden="true" />
               Workshop repair management, built for the bay
             </p>
 
             <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
-              Run your workshop <span className="text-brand-text">with precision.</span>
+              Run your workshop <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand to-orange-400">with precision.</span>
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -227,14 +227,14 @@ export default function LandingPage() {
               so the job sheet, the front desk and the invoice never disagree.
             </p>
 
-            <div className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-              <Button asChild size="lg" className="h-12 bg-brand px-7 text-base text-brand-foreground hover:bg-brand/90">
+            <div className="mt-10 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center">
+              <Button asChild size="lg" className="h-14 rounded-full bg-brand px-8 text-base font-semibold text-brand-foreground shadow-lg shadow-brand/30 hover:shadow-brand/50 hover:-translate-y-0.5 transition-all duration-300">
                 <Link href="/auth/sign-up">Create an account</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 px-7 text-base">
+              <Button asChild size="lg" variant="outline" className="h-14 rounded-full px-8 text-base font-semibold hover:bg-muted transition-all duration-300">
                 <Link href="/auth/sign-in?demo=1">
                   Explore the demo
-                  <ChevronRight className="ml-1.5 size-4" aria-hidden="true" />
+                  <ChevronRight className="ml-1.5 size-5" aria-hidden="true" />
                 </Link>
               </Button>
             </div>
@@ -250,9 +250,11 @@ export default function LandingPage() {
                 { icon: Package, label: 'Parts and stock' },
                 { icon: CalendarDays, label: 'Scheduling' },
               ].map(({ icon: Icon, label }) => (
-                <li key={label} className="flex flex-col items-center gap-2">
-                  <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
-                  <span className="text-sm font-medium">{label}</span>
+                <li key={label} className="group flex flex-col items-center gap-3 p-4 rounded-2xl transition-all duration-300 hover:bg-card/50 hover:shadow-lg border border-transparent hover:border-border/50 cursor-default">
+                  <div className="p-3 rounded-full bg-secondary group-hover:bg-brand/10 transition-colors">
+                    <Icon className="size-6 text-muted-foreground group-hover:text-brand-text transition-colors" aria-hidden="true" />
+                  </div>
+                  <span className="text-sm font-semibold">{label}</span>
                 </li>
               ))}
             </ul>
@@ -278,15 +280,18 @@ export default function LandingPage() {
               <article
                 key={title}
                 className={[
-                  'group rounded-2xl border border-border bg-card p-7 transition-colors hover:border-brand/40',
+                  'group relative overflow-hidden rounded-3xl border border-border/50 bg-card/40 backdrop-blur-sm p-8 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand/10 hover:border-brand/40',
                   wide ? 'lg:col-span-2' : '',
                 ].join(' ')}
               >
-                <span className="mb-5 inline-flex size-11 items-center justify-center rounded-xl bg-secondary text-foreground transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="mb-2 text-lg font-semibold">{title}</h3>
-                <p className="text-pretty leading-relaxed text-muted-foreground">{body}</p>
+                <div className="absolute inset-0 bg-gradient-to-br from-brand/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="relative z-10">
+                  <span className="mb-6 inline-flex size-14 items-center justify-center rounded-2xl bg-secondary/80 text-foreground transition-all duration-500 group-hover:bg-brand group-hover:text-brand-foreground group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(var(--brand-rgb),0.4)]">
+                    <Icon className="size-6" aria-hidden="true" />
+                  </span>
+                  <h3 className="mb-3 text-xl font-bold tracking-tight">{title}</h3>
+                  <p className="text-pretty leading-relaxed text-muted-foreground">{body}</p>
+                </div>
               </article>
             ))}
           </div>
@@ -308,12 +313,12 @@ export default function LandingPage() {
 
               <ul className="mt-10 space-y-8">
                 {CAPABILITIES.map(({ icon: Icon, title, body }) => (
-                  <li key={title} className="flex gap-5">
-                    <span className="mt-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-brand-text">
-                      <Icon className="size-5" aria-hidden="true" />
+                  <li key={title} className="group flex gap-6 p-4 -ml-4 rounded-2xl transition-colors hover:bg-card/40 border border-transparent hover:border-border/50">
+                    <span className="mt-1 inline-flex size-14 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand/5 text-brand-text transition-all duration-300 group-hover:bg-brand group-hover:text-brand-foreground group-hover:shadow-lg group-hover:shadow-brand/20">
+                      <Icon className="size-6" aria-hidden="true" />
                     </span>
                     <div>
-                      <h3 className="mb-1.5 font-semibold">{title}</h3>
+                      <h3 className="mb-2 text-lg font-bold">{title}</h3>
                       <p className="text-pretty leading-relaxed text-muted-foreground">{body}</p>
                     </div>
                   </li>
@@ -321,15 +326,15 @@ export default function LandingPage() {
               </ul>
             </div>
 
-            <div className="relative">
-              <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-brand/10 blur-3xl" />
-              <div className="overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-2xl">
+            <div className="relative group">
+              <div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-[3rem] bg-brand/20 blur-3xl transition-all duration-700 group-hover:bg-brand/30 group-hover:blur-2xl" />
+              <div className="overflow-hidden rounded-3xl border border-border/60 bg-card p-2 shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]">
                 <Image
                   src="/hero-mockup.jpg"
                   alt="The WRMS Pro dashboard showing open work orders and workshop activity"
                   width={1920}
                   height={1080}
-                  className="h-auto w-full rounded-xl object-cover"
+                  className="h-auto w-full rounded-2xl object-cover ring-1 ring-border/20"
                   sizes="(min-width: 1024px) 44rem, 100vw"
                 />
               </div>
@@ -346,8 +351,8 @@ export default function LandingPage() {
           </h2>
           <dl className="space-y-4">
             {FAQS.map(({ q, a }) => (
-              <div key={q} className="rounded-xl border border-border bg-card p-6">
-                <dt className="mb-2 font-semibold">{q}</dt>
+              <div key={q} className="group rounded-2xl border border-border/50 bg-card/40 p-8 transition-all duration-300 hover:bg-card/80 hover:shadow-md hover:border-border">
+                <dt className="mb-3 text-lg font-bold text-foreground group-hover:text-brand-text transition-colors">{q}</dt>
                 <dd className="text-pretty leading-relaxed text-muted-foreground">{a}</dd>
               </div>
             ))}
@@ -358,23 +363,23 @@ export default function LandingPage() {
       {/* ── Closing call to action ─────────────────────────────────── */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-16 text-center sm:px-16">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-card px-6 py-20 text-center sm:px-16 border border-brand/20 shadow-2xl shadow-brand/10">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-15 [background:radial-gradient(60%_100%_at_50%_0%,var(--brand)_0%,transparent_75%)]"
+              className="pointer-events-none absolute inset-0 opacity-20 bg-gradient-to-br from-brand/40 via-transparent to-transparent"
             />
-            <div className="relative">
-              <h2 className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+            <div className="relative z-10">
+              <h2 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
                 Ready to get the paperwork off the bench?
               </h2>
-              <p className="mx-auto mt-5 max-w-xl text-pretty text-muted-foreground sm:text-lg">
+              <p className="mx-auto mt-6 max-w-2xl text-pretty text-muted-foreground sm:text-xl">
                 Set up your workshop, import your customers, and raise your first
                 job today.
               </p>
-              <Button asChild size="lg" className="mt-9 h-12 bg-brand px-8 text-base text-brand-foreground hover:bg-brand/90">
+              <Button asChild size="lg" className="mt-10 h-14 rounded-full bg-brand px-10 text-lg font-bold text-brand-foreground shadow-xl shadow-brand/20 hover:shadow-brand/40 hover:scale-105 transition-all duration-300">
                 <Link href="/auth/sign-up">
                   Create an account
-                  <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+                  <ArrowRight className="ml-2 size-5" aria-hidden="true" />
                 </Link>
               </Button>
             </div>

@@ -7,10 +7,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        // Matches the AppCard shell (edge + layered shadow) so untitled
-        // utility cards — empty states, wrappers — sit in the same family.
-        // Headers, chips and hairlines come from AppCard, not from here.
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border border-card-edge py-6 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_32px_-16px_rgb(0_0_0/0.18)] transition-all duration-300 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.25)] hover:border-brand/20",
+        "bg-card/70 backdrop-blur-3xl text-card-foreground flex flex-col gap-6 rounded-2xl border border-border/40 py-6 shadow-[0_4px_24px_-8px_rgb(0_0_0/0.25)] transition-all duration-500 ease-out hover:shadow-[0_12px_40px_-12px_rgba(var(--brand-rgb),0.15)] hover:border-brand/40 hover:-translate-y-1",
         className
       )}
       {...props}

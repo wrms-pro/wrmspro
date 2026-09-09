@@ -50,14 +50,12 @@ export function AppCard({
     <div
       data-slot="card"
       className={cn(
-        'group/card relative flex flex-col overflow-hidden rounded-xl border border-card-edge bg-card text-card-foreground',
+        'group/card relative flex flex-col overflow-hidden rounded-2xl border border-border/40 bg-card/70 backdrop-blur-3xl text-card-foreground',
         // Two shadows instead of one: a crisp 1px seat and a soft, low drop.
-        // Reads as depth rather than the flat grey smudge of shadow-sm.
-        'shadow-[0_1px_2px_rgb(0_0_0/0.05),0_12px_32px_-16px_rgb(0_0_0/0.18)]',
+        'shadow-[0_4px_24px_-8px_rgb(0_0_0/0.25)]',
         // Hover: the whole card wakes one step — deeper drop, edge leaning
-        // primary. Deliberately smaller than the tiles' hover so containers
-        // never read as buttons.
-        'transition-[border-color,box-shadow,transform] duration-300 hover:border-brand/30 hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]',
+        // primary.
+        'transition-all duration-500 ease-out hover:border-brand/40 hover:-translate-y-1 hover:shadow-[0_12px_40px_-12px_rgba(var(--brand-rgb),0.15)]',
         // The sheen: a radial glow centred on the icon chip rather than a flat
         // band, so the header reads as lit by the chip. A second, brighter
         // pass fades in on hover — gradients can't transition, opacity can.
@@ -71,15 +69,15 @@ export function AppCard({
       <div className="relative shrink-0">
         <div className="flex items-start gap-3 px-5 pb-3 pt-4">
           {Icon && (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-b from-brand/12 to-brand/4 text-brand-text ring-1 ring-inset ring-brand/20 shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
-              <Icon className="h-4 w-4" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand/20 to-brand/5 text-brand-text ring-1 ring-inset ring-brand/30 shadow-[inset_0_2px_4px_rgba(255_255_255/0.1),0_4px_12px_rgba(var(--brand-rgb),0.1)] transition-transform duration-300 group-hover/card:scale-110">
+              <Icon className="h-5 w-5 drop-shadow-sm" />
             </div>
           )}
           <div className="min-w-0 flex-1 self-center">
-            <h3 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <h3 className="flex items-center gap-2 text-base font-bold tracking-tight">
               <span className="truncate">{title}</span>
               {badge != null && (
-                <span className="shrink-0 rounded-full bg-brand/10 px-1.5 py-px text-[11px] font-semibold tabular-nums text-brand-text ring-1 ring-inset ring-brand/15">
+                <span className="shrink-0 rounded-full bg-brand/15 px-2 py-0.5 text-xs font-bold tabular-nums text-brand-text ring-1 ring-inset ring-brand/25 shadow-sm">
                   {badge}
                 </span>
               )}
@@ -98,13 +96,13 @@ export function AppCard({
           <div className="absolute inset-0 bg-linear-to-r from-brand/70 via-brand/15 to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
         </div>
       </div>
-      <div data-slot="app-card-content" className={cn('min-h-0 flex-1 p-5 pt-4', contentClassName)}>
+      <div data-slot="app-card-content" className={cn('min-h-0 flex-1 p-5 pt-4 text-sm', contentClassName)}>
         {children}
       </div>
       {footer && (
         <div
           data-slot="app-card-footer"
-          className="shrink-0 border-t border-card-edge/60 bg-muted/30 px-5 py-2.5 text-xs text-muted-foreground"
+          className="shrink-0 border-t border-border/30 bg-muted/20 px-5 py-3 text-xs font-medium text-muted-foreground/80 backdrop-blur-md transition-colors group-hover/card:bg-muted/30"
         >
           {footer}
         </div>

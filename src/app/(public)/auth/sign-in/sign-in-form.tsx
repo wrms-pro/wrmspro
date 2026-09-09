@@ -138,14 +138,16 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
   }
 
   return (
-    <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-2xl">
-      <div className="mb-8 text-center">
-        <div className="mb-4 inline-flex items-center gap-2">
-          <AuthLogo alt={tc('brandName')} />
+    <div className="relative z-10 w-full max-w-md">
+      <div className="absolute -inset-2 rounded-3xl bg-gradient-to-br from-brand/20 via-brand/5 to-transparent opacity-50 blur-2xl -z-10" />
+      <div className="relative rounded-3xl border border-border/50 bg-card/60 backdrop-blur-2xl p-8 shadow-2xl shadow-brand/10">
+        <div className="mb-8 text-center">
+          <div className="mb-4 inline-flex items-center gap-2">
+            <AuthLogo alt={tc('brandName')} />
+          </div>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t('title')}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t('description')}</p>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
-      </div>
 
       {error && (
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive-text">
@@ -166,23 +168,23 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         <div className="mb-6">
           <Button
             type="button"
-            className="h-11 w-full"
+            className="h-12 w-full rounded-xl shadow-md transition-all hover:scale-[1.02]"
             disabled={loading}
             onClick={handleDemoSignIn}
           >
             {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlayCircle className="mr-2 h-4 w-4" />}
             Try the demo
           </Button>
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            Or sign in manually with <code className="rounded bg-muted px-1">{DEMO_EMAIL}</code> / <code className="rounded bg-muted px-1">{DEMO_PASSWORD}</code>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Or sign in manually with <code className="rounded-md bg-secondary/50 px-1.5 py-0.5 border border-border/50">{DEMO_EMAIL}</code> / <code className="rounded-md bg-secondary/50 px-1.5 py-0.5 border border-border/50">{DEMO_PASSWORD}</code>
           </p>
-          <Separator className="my-6" />
+          <Separator className="my-6 opacity-50" />
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="email">{tc('form.email')}</Label>
+          <Label htmlFor="email" className="font-semibold">{tc('form.email')}</Label>
           <Input
             id="email"
             type="email"
@@ -191,12 +193,20 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
             onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="username webauthn"
-            className="h-11 bg-background/50"
+            className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="password">{tc('form.password')}</Label>
+          <div className="flex justify-between items-center">
+            <Label htmlFor="password" className="font-semibold">{tc('form.password')}</Label>
+            <Link
+              href="/auth/forgot-password"
+              className="text-xs font-medium text-brand hover:text-brand-text transition-colors"
+            >
+              {t('forgotPassword')}
+            </Link>
+          </div>
           <Input
             ref={passwordRef}
             id="password"
@@ -205,16 +215,8 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="h-11 bg-background/50"
+            className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl"
           />
-          <div className="flex justify-end">
-            <Link
-              href="/auth/forgot-password"
-              className="text-xs text-muted-foreground hover:underline"
-            >
-              {t('forgotPassword')}
-            </Link>
-          </div>
         </div>
 
         {turnstileSiteKey && (
@@ -229,7 +231,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
 
         <Button
           type="submit"
-          className="h-11 w-full bg-brand text-brand-foreground hover:bg-brand/90"
+          className="h-12 w-full rounded-xl bg-brand text-brand-foreground font-bold shadow-lg shadow-brand/20 hover:shadow-brand/40 hover:-translate-y-0.5 transition-all duration-300"
           disabled={loading || (!!turnstileSiteKey && !turnstileToken)}
         >
           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
@@ -279,6 +281,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
           {tc('terms.termsOfService')}
         </Link>
       </p>
+      </div>
     </div>
   )
 }

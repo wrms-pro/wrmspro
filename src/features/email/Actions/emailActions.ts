@@ -2,6 +2,7 @@
 
 import { db } from '@/lib/db'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
+import { wrapEmail, emailButton } from '@/lib/email-layout'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { renderToBuffer } from '@react-pdf/renderer'
@@ -130,17 +131,20 @@ export async function sendQuoteEmail(input: {
         from,
         to: recipientEmail,
         subject: `Quote ${quoteNum} - ${quote.title}`,
-        html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Quote ${quoteNum}</h2>
-        <p>Please find your quote attached.</p>
-        ${message ? `<p>${message}</p>` : ''}
-        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-        <p style="color: #666; font-size: 14px;">
-          ${fromName}${settings['workshop.phone'] ? ` · ${settings['workshop.phone']}` : ''}
-        </p>
-      </div>
-    `,
+        html: wrapEmail(
+          `
+            <h2>Quote ${quoteNum}</h2>
+            <p>Please find your quote attached.</p>
+            ${message ? `<p>${message}</p>` : ''}
+          `,
+          {
+            headerText: 'Your Quote is Ready',
+            primaryColor: template.primaryColor,
+            workshopName: fromName,
+            workshopPhone: settings['workshop.phone'],
+            previewText: `Quote ${quoteNum} from ${fromName} is attached.`,
+          }
+        ),
         attachments: [
           {
             filename: `${quoteNum}.pdf`,
@@ -197,15 +201,16 @@ export async function sendNotificationEmail(input: {
       from,
       to: input.recipientEmail,
       subject: input.subject,
-      html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <p style="white-space: pre-line;">${input.body}</p>
-        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-        <p style="color: #666; font-size: 14px;">
-          ${fromName}${settings['workshop.phone'] ? ` · ${settings['workshop.phone']}` : ''}
-        </p>
-      </div>
-    `,
+      html: wrapEmail(
+        `<p style="white-space: pre-line;">${input.body}</p>`,
+        {
+          headerText: input.subject,
+          primaryColor: settings['invoice.primaryColor'] || undefined,
+          workshopName: fromName,
+          workshopPhone: settings['workshop.phone'],
+          previewText: input.subject,
+        }
+      ),
     })
 
     return { sent: true }
@@ -292,18 +297,21 @@ export async function sendInvoiceEmail(input: {
         from,
         to: recipientEmail,
         subject: `Invoice ${invoiceNum} - ${record.title}`,
-        html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Invoice ${invoiceNum}</h2>
-        <p>Please find your invoice attached.</p>
-        ${message ? `<p>${message}</p>` : ''}
-        ${publicLink ? `<p><a href="${publicLink}" style="color: #2563eb;">View Invoice Online</a></p>` : ''}
-        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-        <p style="color: #666; font-size: 14px;">
-          ${fromName}${settings['workshop.phone'] ? ` · ${settings['workshop.phone']}` : ''}
-        </p>
-      </div>
-    `,
+        html: wrapEmail(
+          `
+            <h2>Invoice ${invoiceNum}</h2>
+            <p>Please find your invoice attached.</p>
+            ${message ? `<p>${message}</p>` : ''}
+            ${publicLink ? `<p style="margin-top: 24px; text-align: center;">${emailButton('View Invoice Online', publicLink)}</p>` : ''}
+          `,
+          {
+            headerText: 'Your Invoice is Ready',
+            primaryColor: invoiceTemplate.primaryColor,
+            workshopName: fromName,
+            workshopPhone: settings['workshop.phone'],
+            previewText: `Invoice ${invoiceNum} from ${fromName} is attached.`,
+          }
+        ),
         attachments: [
           {
             filename: `${invoiceNum}.pdf`,
@@ -427,18 +435,21 @@ export async function sendInspectionEmail(input: {
         from,
         to: recipientEmail,
         subject: `Vehicle Inspection - ${vehicleName}`,
-        html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Vehicle Inspection Report</h2>
-        <p>Please find the inspection report for your ${vehicleName} attached.</p>
-        ${message ? `<p>${message}</p>` : ''}
-        ${publicLink ? `<p><a href="${publicLink}" style="color: #2563eb;">View Inspection Online</a></p>` : ''}
-        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
-        <p style="color: #666; font-size: 14px;">
-          ${fromName}${settings['workshop.phone'] ? ` · ${settings['workshop.phone']}` : ''}
-        </p>
-      </div>
-    `,
+        html: wrapEmail(
+          `
+            <h2>Vehicle Inspection Report</h2>
+            <p>Please find the inspection report for your ${vehicleName} attached.</p>
+            ${message ? `<p>${message}</p>` : ''}
+            ${publicLink ? `<p style="margin-top: 24px; text-align: center;">${emailButton('View Inspection Online', publicLink)}</p>` : ''}
+          `,
+          {
+            headerText: 'Inspection Complete',
+            primaryColor: template.primaryColor,
+            workshopName: fromName,
+            workshopPhone: settings['workshop.phone'],
+            previewText: `Inspection report for your ${vehicleName}.`,
+          }
+        ),
         attachments: [
           {
             filename: fileName,

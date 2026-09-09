@@ -6,6 +6,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { sendInvitationSchema } from '../Schema/teamSchema'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
+import { wrapEmail, emailButton } from '@/lib/email-layout'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { demoGuard } from '@/lib/demo'
@@ -96,24 +97,28 @@ export async function sendInvitation(input: unknown) {
           from,
           to: data.email,
           subject: `You've been invited to join ${membership.organization.name} on WRMS Pro`,
-          html: `
-          <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
-            <h2>Team Invitation</h2>
-            <p>You've been invited to join <strong>${membership.organization.name}</strong> on WRMS Pro as a <strong>${roleLabel}</strong>.</p>
-            <p>Click the button below to create your account and join the team:</p>
-            <div style="margin: 24px 0;">
-              <a href="${signupUrl}" style="display: inline-block; padding: 12px 24px; background-color: #171717; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
-                Accept Invitation
-              </a>
-            </div>
-            <p style="color: #6b7280; font-size: 14px;">This invitation expires in 7 days.</p>
-            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
-            <p style="color: #6b7280; font-size: 12px;">
-              If the button doesn't work, copy and paste this URL into your browser:<br/>
-              <a href="${signupUrl}" style="color: #6b7280;">${signupUrl}</a>
-            </p>
-          </div>
-        `,
+          html: wrapEmail(
+            `
+              <h2>Team Invitation</h2>
+              <p>You've been invited to join <strong>${membership.organization.name}</strong> on WRMS Pro as a <strong>${roleLabel}</strong>.</p>
+              <p>Click the button below to create your account and join the team:</p>
+              <div style="text-align: center;">
+                ${emailButton('Accept Invitation', signupUrl)}
+              </div>
+              <p style="color: #6b7280; font-size: 14px;">This invitation expires in 7 days.</p>
+              <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
+              <p style="color: #6b7280; font-size: 12px;">
+                If the button doesn't work, copy and paste this URL into your browser:<br/>
+                <a href="${signupUrl}" style="color: #6b7280;">${signupUrl}</a>
+              </p>
+            `,
+            {
+              headerText: 'You have a new invite',
+              workshopName: membership.organization.name,
+              previewText: `You've been invited to join ${membership.organization.name} as a ${roleLabel}.`,
+              hideFooter: true, // The workshop footer might not be relevant for a raw invite
+            }
+          ),
         })
       } catch (emailError) {
         // Roll back the invitation record so the admin can retry

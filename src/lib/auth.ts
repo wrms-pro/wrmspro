@@ -10,6 +10,7 @@ import { isCloudMode } from './features'
 import { shouldBootstrapSuperAdmin } from './superadmin-bootstrap'
 import { logger } from './logger'
 import { generatedEnv } from './env'
+import { wrapEmail, emailButton } from '@/lib/email-layout'
 
 const log = logger.child({ component: 'auth' })
 
@@ -114,15 +115,13 @@ export const auth = betterAuth({
           from,
           to: user.email,
           subject: 'Verify your WRMS Pro email',
-          html: `
-            <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+          html: wrapEmail(
+            `
               <h2>Email Verification</h2>
               <p>Hi${user.name ? ` ${user.name}` : ''},</p>
               <p>Please verify your email address by clicking the button below:</p>
-              <div style="margin: 24px 0;">
-                <a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: #171717; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
-                  Verify Email
-                </a>
+              <div style="text-align: center;">
+                ${emailButton('Verify Email', url)}
               </div>
               <p style="color: #6b7280; font-size: 14px;">If you didn't create an account, you can safely ignore this email.</p>
               <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
@@ -130,8 +129,13 @@ export const auth = betterAuth({
                 If the button doesn't work, copy and paste this URL into your browser:<br/>
                 <a href="${url}" style="color: #6b7280;">${url}</a>
               </p>
-            </div>
-          `,
+            `,
+            {
+              headerText: 'Welcome to WRMS Pro',
+              previewText: 'Please verify your email address to get started.',
+              hideFooter: true,
+            }
+          ),
         })
       } catch (error) {
         log.error('Could not send verification email', { err: error })
@@ -148,15 +152,13 @@ export const auth = betterAuth({
         from,
         to: user.email,
         subject: 'Reset your WRMS Pro password',
-        html: `
-          <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+        html: wrapEmail(
+          `
             <h2>Password Reset</h2>
             <p>Hi${user.name ? ` ${user.name}` : ''},</p>
             <p>We received a request to reset your password. Click the button below to set a new password:</p>
-            <div style="margin: 24px 0;">
-              <a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: #171717; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
-                Reset Password
-              </a>
+            <div style="text-align: center;">
+              ${emailButton('Reset Password', url)}
             </div>
             <p style="color: #6b7280; font-size: 14px;">If you didn't request this, you can safely ignore this email.</p>
             <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 16px 0;" />
@@ -164,8 +166,13 @@ export const auth = betterAuth({
               This link will expire shortly. If it doesn't work, copy and paste this URL into your browser:<br/>
               <a href="${url}" style="color: #6b7280;">${url}</a>
             </p>
-          </div>
-        `,
+          `,
+          {
+            headerText: 'Password Reset',
+            previewText: 'Reset your WRMS Pro password.',
+            hideFooter: true,
+          }
+        ),
       })
     },
   },

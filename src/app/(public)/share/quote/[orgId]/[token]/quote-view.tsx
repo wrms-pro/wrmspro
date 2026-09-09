@@ -403,12 +403,12 @@ export function QuoteView({
                         <span
                           className={`${extraClass || ''} inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                             status === 'accepted'
-                              ? 'bg-success text-success dark:bg-success/30 dark:text-success'
+                              ? 'bg-success/10 text-success/30 dark:text-success'
                               : status === 'rejected'
                                 ? 'bg-destructive text-destructive-text dark:bg-destructive/30 dark:text-destructive-text'
                                 : status === 'changes_requested'
-                                  ? 'bg-warning text-warning dark:bg-warning/30 dark:text-warning'
-                                  : 'bg-info text-info dark:bg-info/30 dark:text-info'
+                                  ? 'bg-warning/10 text-warning/30 dark:text-warning'
+                                  : 'bg-info/10 text-info/30 dark:text-info'
                           }`}
                         >
                           {statusLabels[status] || status}

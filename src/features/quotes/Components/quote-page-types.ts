@@ -85,7 +85,7 @@ export const statusColors: Record<string, string> = {
   draft: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
   sent: 'bg-info/10 text-info border-info/20',
   accepted: 'bg-success/10 text-success border-success/20',
-  rejected: 'bg-destructive/10 text-destructive border-destructive/20',
+  rejected: 'bg-destructive/10 text-destructive-text border-destructive/20',
   expired: 'bg-warning/10 text-warning border-warning/20',
   converted: 'bg-purple-500/10 text-purple-500 border-purple-500/20',
   changes_requested: 'bg-warning/10 text-warning border-warning/20',

@@ -36,8 +36,8 @@ import {
 
 const COST_COLORS: Record<AiModel["cost"], string> = {
   high: "bg-destructive text-destructive-text dark:bg-destructive/30 dark:text-destructive-text",
-  medium: "bg-warning text-warning dark:bg-warning/30 dark:text-warning",
-  low: "bg-success text-success dark:bg-success/30 dark:text-success",
+  medium: "bg-warning/10 text-warning/30 dark:text-warning",
+  low: "bg-success/10 text-success/30 dark:text-success",
 };
 
 export function AiSettingsForm({

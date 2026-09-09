@@ -20,17 +20,17 @@ export const PORTAL_BACKGROUND_TEMPLATES: PortalBackgroundTemplate[] = [
   {
     id: 'sunrise',
     labelKey: 'sunrise',
-    className: 'bg-gradient-to-br from-warning via-warning to-destructive',
+    className: 'bg-gradient-to-br from-orange-100 via-amber-50 to-rose-100',
   },
   {
     id: 'ocean',
     labelKey: 'ocean',
-    className: 'bg-gradient-to-br from-info via-info to-info',
+    className: 'bg-gradient-to-br from-sky-100 via-blue-50 to-cyan-100',
   },
   {
     id: 'forest',
     labelKey: 'forest',
-    className: 'bg-gradient-to-br from-success via-success to-success',
+    className: 'bg-gradient-to-br from-emerald-100 via-green-50 to-teal-100',
   },
   {
     id: 'slate',
@@ -40,7 +40,7 @@ export const PORTAL_BACKGROUND_TEMPLATES: PortalBackgroundTemplate[] = [
   {
     id: 'sand',
     labelKey: 'sand',
-    className: 'bg-gradient-to-br from-warning via-stone-100 to-warning',
+    className: 'bg-gradient-to-br from-amber-50 via-stone-100 to-yellow-50',
   },
 ]
 

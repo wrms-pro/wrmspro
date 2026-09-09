@@ -253,9 +253,9 @@ export default function BillingClient({
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
       case "paid":
-        return <Badge className="bg-success text-success hover:bg-success">{t("history.statusPaid")}</Badge>;
+        return <Badge className="bg-success/10 text-success hover:bg-success">{t("history.statusPaid")}</Badge>;
       case "partial":
-        return <Badge className="bg-warning text-warning hover:bg-warning">{t("history.statusPartial")}</Badge>;
+        return <Badge className="bg-warning/10 text-warning hover:bg-warning">{t("history.statusPartial")}</Badge>;
       case "unpaid":
         return <Badge className="bg-destructive text-destructive-text hover:bg-destructive">{t("history.statusUnpaid")}</Badge>;
       default:

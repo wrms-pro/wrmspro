@@ -8,8 +8,8 @@ import { BANNER_PRIORITY, useBannerSlot } from './banner-slot'
 import { getLiveBroadcast, subscribe } from './broadcast-store'
 
 const STYLES = {
-  info: 'bg-info text-info',
-  warning: 'bg-warning text-warning',
+  info: 'bg-info/10 text-info',
+  warning: 'bg-warning/10 text-warning',
   critical: 'bg-destructive text-white',
 } as const
 

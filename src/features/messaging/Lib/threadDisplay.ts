@@ -18,7 +18,7 @@ const AVATAR_TINTS = [
   'bg-success/15 text-success dark:text-success',
   'bg-violet-500/15 text-violet-700 dark:text-violet-300',
   'bg-warning/15 text-warning dark:text-warning',
-  'bg-destructive/15 text-destructive dark:text-destructive',
+  'bg-destructive/15 text-destructive-text dark:text-destructive-text',
   'bg-info/15 text-info dark:text-info',
 ]
 

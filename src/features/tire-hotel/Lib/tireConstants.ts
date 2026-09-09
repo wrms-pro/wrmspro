@@ -54,7 +54,7 @@ export const CONDITION_TOKENS: Record<TireCondition, { badge: string; bar: strin
       dot: 'bg-warning',
     },
     replace: {
-      badge: 'bg-destructive/10 text-destructive border-destructive/20',
+      badge: 'bg-destructive/10 text-destructive-text border-destructive/20',
       bar: 'bg-destructive',
       dot: 'bg-destructive',
     },
@@ -99,7 +99,7 @@ export const OCCUPANCY_TOKENS: Record<
   comfortable: { bar: 'bg-success', text: 'text-success', ring: 'ring-success/30' },
   tight: { bar: 'bg-warning', text: 'text-warning', ring: 'ring-warning/40' },
   full: { bar: 'bg-warning', text: 'text-warning', ring: 'ring-warning/40' },
-  over: { bar: 'bg-destructive', text: 'text-destructive', ring: 'ring-destructive/50' },
+  over: { bar: 'bg-destructive', text: 'text-destructive-text', ring: 'ring-destructive/50' },
 }
 
 // --- Unit conversion -------------------------------------------------------

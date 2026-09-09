@@ -40,23 +40,8 @@ function createPrismaClient() {
     console.warn('Could not load .env.production dynamically:', e);
   }
 
-  let connectionString = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
-  if (connectionString.includes('sslmode=')) {
-    connectionString = connectionString.replace(/([&?]sslmode=[^&]+)/g, '');
-  }
-
-  const isRemoteDb =
-    connectionString &&
-    !connectionString.includes("localhost") &&
-    !connectionString.includes("127.0.0.1");
-
   console.log('Using native Prisma Client with direct URL connection');
   return new PrismaClient({
-    datasources: {
-      db: {
-        url: connectionString
-      }
-    },
     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
 }

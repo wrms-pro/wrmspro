@@ -42,7 +42,8 @@ function createPrismaClient() {
 
   const pool = new Pool({
     connectionString: url,
-    ...(url && !url.includes('localhost') && !url.includes('127.0.0.1') ? { ssl: { rejectUnauthorized: false } } : {})
+    ssl: url.includes('localhost') || url.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
+    connectionTimeoutMillis: 5000,
   });
   
   const adapter = new PrismaPg(pool);
@@ -55,8 +56,14 @@ function createPrismaClient() {
 
 export const db = new Proxy({} as PrismaClient, {
   get(target, prop) {
-    if (!globalForPrisma.prisma) {
-      globalForPrisma.prisma = createPrismaClient();
+    const currentUrl = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
+    if (!globalForPrisma.prisma || (globalForPrisma as any)._cachedUrl !== currentUrl) {
+      if (currentUrl) {
+        globalForPrisma.prisma = createPrismaClient();
+        (globalForPrisma as any)._cachedUrl = currentUrl;
+      } else if (!globalForPrisma.prisma) {
+        globalForPrisma.prisma = createPrismaClient();
+      }
     }
     return (globalForPrisma.prisma as any)[prop];
   }

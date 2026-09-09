@@ -54,6 +54,13 @@ export async function createPublicBooking(input: PublicBookingInput) {
     }
 
     return await withTenant(orgId, async (tx) => {
+      // Get a user to attribute these creations to (public bookings are system generated)
+      const member = await tx.organizationMember.findFirst({
+        where: { organizationId: orgId }
+      });
+      if (!member) throw new Error("No organization members found to attribute booking");
+      const userId = member.userId;
+
       // 1. Find or Create Customer
       let customer = await tx.customer.findFirst({
         where: {
@@ -69,6 +76,7 @@ export async function createPublicBooking(input: PublicBookingInput) {
         customer = await tx.customer.create({
           data: {
             organizationId: orgId,
+            userId: userId,
             name: customerName.trim(),
             email: email.trim().toLowerCase() || null,
             phone: contactNumber.trim() || null,
@@ -92,6 +100,7 @@ export async function createPublicBooking(input: PublicBookingInput) {
         matchedVehicle = await tx.vehicle.create({
           data: {
             organizationId: orgId,
+            userId: userId,
             customerId: customer.id,
             make: vehicle.make.trim(),
             model: vehicle.model.trim(),
@@ -121,18 +130,26 @@ Notes: ${notes || 'None'}
       });
 
       // 5. Notify the shop
-      await notify.inApp(orgId, {
+      await notify({
         title: "New Public Booking",
         message: `${customer.name} just booked a service for their ${matchedVehicle.make} ${matchedVehicle.model}`,
-        link: `/workboard/service-requests`
+        entityUrl: `/workboard/service-requests`,
+        organizationId: orgId,
+        type: 'booking',
+        entityType: 'ServiceRequest',
+        entityId: serviceRequest.id,
       });
 
       // Send email alert (non-blocking)
-      sendServiceRequestAlert(orgId, {
-        requestId: serviceRequest.id,
+      sendServiceRequestAlert({
+        organizationId: orgId,
+        customerId: customer.id,
         customerName: customer.name,
-        vehicleString: `${matchedVehicle.year} ${matchedVehicle.make} ${matchedVehicle.model}`,
+        customerEmail: customer.email,
+        customerPhone: customer.phone,
+        vehicleLabel: `${matchedVehicle.year} ${matchedVehicle.make} ${matchedVehicle.model}`,
         description: fullDescription,
+        preferredDate: serviceRequest.preferredDate,
       }).catch((e) => log.error("Failed to send service request alert email", { error: e.message }));
 
       return { success: true, requestId: serviceRequest.id };

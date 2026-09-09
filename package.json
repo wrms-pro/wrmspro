@@ -29,7 +29,9 @@
     "rls:policies": "node scripts/generate-rls-policies.ts",
     "verify:rls": "npx tsx scripts/verify-rls.ts",
     "verify:reports": "npx tsx scripts/verify-report-aggregates.ts",
-    "check:env": "npx tsx scripts/verify-env.ts"
+    "check:env": "npx tsx scripts/verify-env.ts",
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "blog:new": "node scripts/new-post.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1127.0",

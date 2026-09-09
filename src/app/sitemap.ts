@@ -1,0 +1,46 @@
+import type { MetadataRoute } from 'next'
+import { SITE_URL, absoluteUrl } from '@/lib/seo'
+import { getPosts } from '@/lib/blog'
+
+/**
+ * Only pages a stranger can open and that are worth a search result.
+ *
+ * Deliberately absent:
+ * - /auth/* -- sign-in and sign-up pages carry no information for a searcher,
+ *   and indexing them competes with the pages that do.
+ * - /share/* and /portal/* -- these are per-customer links containing someone
+ *   else's invoice or vehicle history. robots.ts already disallows the share
+ *   routes; listing them in a sitemap would undo that.
+ * - Every authenticated route, which a crawler cannot reach anyway.
+ *
+ * `lastModified` is real: for posts it comes from the file's own frontmatter
+ * rather than the build clock, so it does not claim every page changed on
+ * every deploy.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getPosts()
+  const newestPost = posts[0]?.updatedAt ?? posts[0]?.publishedAt
+
+  const staticRoutes: MetadataRoute.Sitemap = [
+    { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
+    { url: absoluteUrl('/pricing'), changeFrequency: 'monthly', priority: 0.9 },
+    {
+      url: absoluteUrl('/blog'),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      ...(newestPost ? { lastModified: new Date(newestPost) } : {}),
+    },
+    { url: absoluteUrl('/contact'), changeFrequency: 'yearly', priority: 0.5 },
+    { url: absoluteUrl('/terms'), changeFrequency: 'yearly', priority: 0.3 },
+    { url: absoluteUrl('/privacy'), changeFrequency: 'yearly', priority: 0.3 },
+  ]
+
+  const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: absoluteUrl(`/blog/${post.slug}`),
+    lastModified: new Date(post.updatedAt ?? post.publishedAt),
+    changeFrequency: 'yearly',
+    priority: 0.7,
+  }))
+
+  return [...staticRoutes, ...postRoutes]
+}

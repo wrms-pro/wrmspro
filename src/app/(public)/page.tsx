@@ -1,7 +1,19 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  absoluteUrl,
+  faqSchema,
+  jsonLd,
+  organizationSchema,
+  softwareSchema,
+  websiteSchema,
+} from '@/lib/seo'
 import {
   ArrowRight, Shield, BarChart3, Wrench, Users, Package,
   CalendarDays, Smartphone, ChevronRight, ClipboardList, Receipt,
@@ -88,6 +100,7 @@ const FOOTER_SECTIONS = [
     links: [
       { label: 'Features', href: '#features' },
       { label: 'Pricing', href: '/pricing' },
+      { label: 'Blog', href: '/blog' },
       { label: 'Customer portal', href: '/portal' },
     ],
   },
@@ -108,12 +121,52 @@ const FOOTER_SECTIONS = [
   },
 ]
 
+/**
+ * The home page had no metadata of its own, so it inherited the root title
+ * and description -- which meant the one page most likely to rank described
+ * itself in the same words as every authenticated screen behind the login.
+ */
+export const metadata: Metadata = {
+  title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: absoluteUrl('/') },
+  openGraph: {
+    type: 'website',
+    url: absoluteUrl('/'),
+    title: `${SITE_NAME} - ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+  },
+}
+
 const FOCUS_LINK =
   'rounded-md transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-brand/25">
+      {/*
+        Organization, WebSite and SoftwareApplication describe the entity;
+        FAQPage is built from the same FAQS array the page renders, so the
+        markup can never drift from the visible answers. Google treats markup
+        that does not match the page as a violation, which is exactly what
+        hand-maintaining a second copy invites.
+      */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(softwareSchema()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(FAQS)) }}
+      />
       {/* ── Navigation ─────────────────────────────────────────────── */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -128,6 +181,7 @@ export default function LandingPage() {
           <div className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
             <Link href="#features" className={FOCUS_LINK}>Features</Link>
             <Link href="#workflow" className={FOCUS_LINK}>How it works</Link>
+            <Link href="/blog" className={FOCUS_LINK}>Blog</Link>
             <Link href="/pricing" className={FOCUS_LINK}>Pricing</Link>
           </div>
 

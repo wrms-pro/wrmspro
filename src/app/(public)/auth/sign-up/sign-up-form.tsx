@@ -163,7 +163,7 @@ export function SignUpForm({
         
         <div className="relative z-10 p-12 text-center max-w-lg">
           <div className="mb-8 flex justify-center">
-             <div className="h-16 w-16 rounded-2xl bg-brand/10 flex items-center justify-center border border-brand/20">
+             <div className="h-16 px-6 rounded-2xl bg-brand/10 flex items-center justify-center border border-brand/20">
                <AuthLogo alt={tc('brandName')} />
              </div>
           </div>

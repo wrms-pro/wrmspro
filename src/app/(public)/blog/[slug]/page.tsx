@@ -1,0 +1,166 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { AuthLogo } from '@/components/auth-logo'
+import { getPost, getPosts } from '@/lib/blog'
+import {
+  SITE_NAME,
+  absoluteUrl,
+  articleSchema,
+  breadcrumbSchema,
+  jsonLd,
+} from '@/lib/seo'
+
+export async function generateStaticParams() {
+  const posts = await getPosts()
+  return posts.map((post) => ({ slug: post.slug }))
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const post = await getPost(slug)
+  if (!post) return { title: 'Article not found' }
+
+  const url = absoluteUrl(`/blog/${post.slug}`)
+  return {
+    title: post.title,
+    description: post.description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'article',
+      title: post.title,
+      description: post.description,
+      url,
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt ?? post.publishedAt,
+      authors: [post.author],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.description,
+    },
+  }
+}
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-AU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
+  const post = await getPost(slug)
+  if (!post) notFound()
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema(post)) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            breadcrumbSchema([
+              { name: 'Home', path: '/' },
+              { name: 'Blog', path: '/blog' },
+              { name: post.title, path: `/blog/${post.slug}` },
+            ])
+          ),
+        }}
+      />
+
+      <header className="border-b border-border">
+        <nav className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
+          <Link
+            href="/"
+            aria-label={`${SITE_NAME} home`}
+            className="flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          >
+            <AuthLogo alt={SITE_NAME} />
+          </Link>
+          <Link
+            href="/blog"
+            className="rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          >
+            All articles
+          </Link>
+        </nav>
+      </header>
+
+      <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+        <article>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+            <span aria-hidden="true">·</span>
+            <span>{post.readingMinutes} min read</span>
+            {post.updatedAt && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Updated {formatDate(post.updatedAt)}</span>
+              </>
+            )}
+          </div>
+
+          <h1 className="mt-4 text-balance text-3xl font-extrabold tracking-tight sm:text-5xl">
+            {post.title}
+          </h1>
+          <p className="mt-5 text-pretty text-lg leading-relaxed text-muted-foreground">
+            {post.description}
+          </p>
+
+          {/*
+            Typography is set here rather than with a prose plugin, which is
+            not installed. Headings step down from the h1 above so the document
+            outline stays in order -- a jumbled outline is one of the few
+            content-structure problems a crawler will actually notice.
+          */}
+          <div
+            className="mt-12 space-y-6 leading-relaxed
+              [&_a]:text-brand-text [&_a]:underline [&_a]:underline-offset-4
+              [&_blockquote]:border-l-2 [&_blockquote]:border-brand [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground
+              [&_code]:rounded [&_code]:bg-secondary [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-sm
+              [&_h2]:mt-12 [&_h2]:text-balance [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight
+              [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold
+              [&_li]:leading-relaxed
+              [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6
+              [&_p]:text-pretty
+              [&_table]:w-full [&_table]:text-left [&_td]:border-t [&_td]:border-border [&_td]:py-2
+              [&_th]:border-b [&_th]:border-border [&_th]:py-2 [&_th]:font-semibold
+              [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+          >
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+          </div>
+        </article>
+
+        <aside className="mt-16 rounded-2xl border border-border bg-card p-8">
+          <h2 className="text-lg font-semibold">Run your workshop on WRMS Pro</h2>
+          <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">
+            Work orders, invoicing, parts and scheduling in one place.
+          </p>
+          <Link
+            href="/auth/sign-up"
+            className="mt-5 inline-flex h-11 items-center rounded-md bg-brand px-6 font-medium text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            Create an account
+          </Link>
+        </aside>
+      </main>
+    </div>
+  )
+}

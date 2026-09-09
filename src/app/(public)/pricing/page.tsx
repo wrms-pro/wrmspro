@@ -11,53 +11,80 @@ const pricingTiers = [
   {
     name: "Starter",
     description: "Perfect for independent mechanics and small shops.",
-    monthlyPrice: 49,
-    annualPrice: 39,
+    monthlyPrice: 85,
+    annualPrice: 68,
     features: [
-      "Up to 2 users",
-      "100 work orders / month",
-      "Basic inventory tracking",
-      "Customer management",
-      "Standard email support"
+      "14 days free trial",
+      "1 User/Employee included",
+      "+ $15/mo per extra user",
+      "10¢ per SMS notification",
+      "Full support from our team",
+      "Core Workshop Features",
+      "Unlimited Work Orders & Invoicing",
+      "Basic Inventory Tracking"
     ],
     missingFeatures: [
       "Customer portal",
-      "Advanced analytics",
+      "Automated reminders",
       "API access"
     ]
   },
   {
-    name: "Professional",
-    description: "Ideal for growing workshops with a dedicated team.",
-    monthlyPrice: 99,
-    annualPrice: 79,
+    name: "Small",
+    description: "Ideal for small, growing garages with a few bays.",
+    monthlyPrice: 115,
+    annualPrice: 92,
+    features: [
+      "14 days free trial",
+      "3 Users/Employees included",
+      "+ $15/mo per extra user",
+      "10¢ per SMS notification",
+      "Full support from our team",
+      "Everything in Starter, plus:",
+      "Customer Portal Access",
+      "Team Scheduling & Calendars"
+    ],
+    missingFeatures: [
+      "Automated reminders",
+      "API access"
+    ]
+  },
+  {
+    name: "Team",
+    description: "For established workshops with a dedicated team of technicians.",
+    monthlyPrice: 150,
+    annualPrice: 120,
     popular: true,
     features: [
-      "Up to 10 users",
-      "Unlimited work orders",
-      "Advanced inventory control",
-      "Customer portal access",
-      "Automated SMS reminders",
-      "Advanced analytics dashboard",
-      "Priority email & chat support"
+      "14 days free trial",
+      "6 Users/Employees included",
+      "+ $15/mo per extra user",
+      "10¢ per SMS notification",
+      "Full support from our team",
+      "Everything in Small, plus:",
+      "Automated SMS Reminders",
+      "Advanced Inventory Control",
+      "Technician Time Tracking"
     ],
     missingFeatures: [
       "API access"
     ]
   },
   {
-    name: "Enterprise",
-    description: "For multi-location service centers needing custom solutions.",
-    monthlyPrice: 249,
-    annualPrice: 199,
+    name: "Large",
+    description: "For high-volume service centers and multi-location franchises.",
+    monthlyPrice: 250,
+    annualPrice: 200,
     features: [
-      "Unlimited users",
-      "Unlimited locations",
-      "Dedicated account manager",
-      "Custom integrations",
-      "Full API access",
-      "White-labeled customer portal",
-      "24/7 phone support"
+      "14 days free trial",
+      "15 Users/Employees included",
+      "+ $15/mo per extra user",
+      "10¢ per SMS notification",
+      "Priority support from our team",
+      "Everything in Team, plus:",
+      "Multi-location Support",
+      "Custom API Integrations",
+      "Dedicated Account Manager"
     ],
     missingFeatures: []
   }
@@ -133,7 +160,7 @@ export default function PricingPage() {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
             {pricingTiers.map((tier, i) => (
               <div
                 key={tier.name}

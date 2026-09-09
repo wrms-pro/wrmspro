@@ -13,14 +13,52 @@ import { generatedEnv } from './env'
 
 const log = logger.child({ component: 'auth' })
 
-const baseURL = process.env.NEXT_PUBLIC_APP_URL || generatedEnv.NEXT_PUBLIC_APP_URL
+const rawBaseURL = process.env.NEXT_PUBLIC_APP_URL || generatedEnv.NEXT_PUBLIC_APP_URL
+
+// An origin never carries a trailing slash, and Better Auth compares every
+// entry of `trustedOrigins` against the request's origin with `===` -- see
+// `matchesOriginPattern` in better-auth/dist/auth/trusted-origins.mjs.
+// NEXT_PUBLIC_APP_URL is set to 'https://wrmspro.com.au/', so unnormalised it
+// matched no origin at all, not even the apex domain it names.
+const baseURL = rawBaseURL?.replace(/\/+$/, '')
 const isProduction = baseURL?.startsWith('https://')
+
+/**
+ * Trust both spellings of the host, because the deployment serves one and
+ * names the other.
+ *
+ * NEXT_PUBLIC_APP_URL is the apex (wrmspro.com.au) while the site is actually
+ * served on www -- the apex 302s there -- so every browser request arrives
+ * with `Origin: https://www.wrmspro.com.au` and was rejected.
+ *
+ * Better Auth validates the origin only for requests carrying cookies, which
+ * is why an unauthenticated probe of the same endpoint returns 200 while a
+ * real sign-in returns 403 INVALID_ORIGIN. The failure is invisible to
+ * anything that is not a browser with a session, so it is worth stating here
+ * rather than rediscovering it from the logs a second time.
+ *
+ * Deriving both spellings from whichever one is configured keeps the check
+ * working on either host, and survives someone moving NEXT_PUBLIC_APP_URL
+ * between them.
+ */
+function originVariants(url: string | undefined): string[] {
+  if (!url) return []
+  try {
+    const { protocol, host } = new URL(url)
+    const apex = host.replace(/^www\./, '')
+    return [`${protocol}//${apex}`, `${protocol}//www.${apex}`]
+  } catch {
+    return [url]
+  }
+}
+
+const trustedOrigins = originVariants(baseURL)
 
 export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET || generatedEnv.BETTER_AUTH_SECRET,
   baseURL,
   basePath: '/api/public/auth',
-  trustedOrigins: baseURL ? [baseURL] : [],
+  trustedOrigins,
   database: prismaAdapter(db, {
     provider: 'postgresql',
   }),
@@ -223,9 +261,12 @@ export const auth = betterAuth({
   plugins: [
     twoFactor({ issuer: 'WRMS Pro' }),
     passkey({
-      rpID: baseURL ? new URL(baseURL).hostname : 'localhost',
+      // The relying-party id has to be a registrable suffix of the origin, so
+      // the apex covers both wrmspro.com.au and www.wrmspro.com.au. The
+      // origin itself is compared exactly, hence both spellings.
+      rpID: baseURL ? new URL(baseURL).hostname.replace(/^www\./, '') : 'localhost',
       rpName: 'WRMS Pro',
-      origin: baseURL || 'http://localhost:3000',
+      origin: trustedOrigins.length ? trustedOrigins : 'http://localhost:3000',
     }),
     nextCookies(), // Must be last plugin
   ],

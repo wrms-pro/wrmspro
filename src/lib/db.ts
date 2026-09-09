@@ -52,13 +52,13 @@ function createPrismaClient() {
 
   const pool = new Pool({
     connectionString: url,
-    ssl: { rejectUnauthorized: false }
+    ...(url && !url.includes('localhost') && !url.includes('127.0.0.1') ? { ssl: { rejectUnauthorized: false } } : {})
   });
   
   const adapter = new PrismaPg(pool);
 
   return new PrismaClient({
-    adapter,
+    adapter, datasources: { db: { url } },
     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
 }

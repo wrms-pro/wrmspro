@@ -9,6 +9,7 @@ import {
 const withNextIntl = createNextIntlPlugin()
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -37,6 +38,16 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '1mb',
     },
+  },
+  outputFileTracingExcludes: {
+    '*': [
+      'node_modules/@prisma/engines/**/*.node',
+      'node_modules/.prisma/client/**/*.node',
+      'node_modules/@prisma/client/runtime/*mysql*',
+      'node_modules/@prisma/client/runtime/*sqlite*',
+      'node_modules/@prisma/client/runtime/*sqlserver*',
+      'node_modules/@prisma/client/runtime/*cockroachdb*',
+    ],
   },
   async headers() {
     const isProduction = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https://') ?? false

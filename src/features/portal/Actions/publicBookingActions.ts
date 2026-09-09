@@ -43,7 +43,7 @@ export async function createPublicBooking(input: PublicBookingInput) {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
         },
-        body: \`secret=\${secretKey}&response=\${turnstileToken}\`,
+        body: `secret=${secretKey}&response=${turnstileToken}`,
       });
 
       const outcome = await verifyRes.json();
@@ -102,11 +102,11 @@ export async function createPublicBooking(input: PublicBookingInput) {
       }
 
       // 3. Construct Description
-      const fullDescription = \`[PUBLIC BOOKING]
-Services Requested: \${services}
-Time: \${preferredTime}
-Notes: \${notes || 'None'}
-\`;
+      const fullDescription = `[PUBLIC BOOKING]
+Services Requested: ${services}
+Time: ${preferredTime}
+Notes: ${notes || 'None'}
+`;
 
       // 4. Create Service Request
       const serviceRequest = await tx.serviceRequest.create({
@@ -123,15 +123,15 @@ Notes: \${notes || 'None'}
       // 5. Notify the shop
       await notify.inApp(orgId, {
         title: "New Public Booking",
-        message: \`\${customer.name} just booked a service for their \${matchedVehicle.make} \${matchedVehicle.model}\`,
-        link: \`/workboard/service-requests\`
+        message: `${customer.name} just booked a service for their ${matchedVehicle.make} ${matchedVehicle.model}`,
+        link: `/workboard/service-requests`
       });
 
       // Send email alert (non-blocking)
       sendServiceRequestAlert(orgId, {
         requestId: serviceRequest.id,
         customerName: customer.name,
-        vehicleString: \`\${matchedVehicle.year} \${matchedVehicle.make} \${matchedVehicle.model}\`,
+        vehicleString: `${matchedVehicle.year} ${matchedVehicle.make} ${matchedVehicle.model}`,
         description: fullDescription,
       }).catch((e) => log.error("Failed to send service request alert email", { error: e.message }));
 

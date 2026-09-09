@@ -190,7 +190,7 @@ export function SubscriptionSettings({
               <div className="h-3 w-full bg-secondary rounded-full overflow-hidden">
                 <div 
                   className={`h-full transition-all duration-1000 ${isExpiringSoon ? 'bg-destructive animate-pulse' : 'bg-brand'}`}
-                  style={{ width: \`\${progressPercent}%\` }}
+                  style={{ width: `${progressPercent}%` }}
                 />
               </div>
               
@@ -260,7 +260,7 @@ export function SubscriptionSettings({
             return (
               <div 
                 key={key} 
-                className={\`relative flex flex-col rounded-3xl border-2 p-6 transition-all duration-300 \${p.color} \${isActive ? 'shadow-lg shadow-brand/10 scale-[1.02]' : 'hover:border-foreground/20'}\`}
+                className={`relative flex flex-col rounded-3xl border-2 p-6 transition-all duration-300 ${p.color} ${isActive ? 'shadow-lg shadow-brand/10 scale-[1.02]' : 'hover:border-foreground/20'}`}
               >
                 {isActive && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-brand px-4 py-1 text-xs font-bold text-brand-foreground uppercase tracking-wider shadow-md">
@@ -269,7 +269,7 @@ export function SubscriptionSettings({
                 )}
                 
                 <div className="mb-6">
-                  <div className={\`inline-flex rounded-full px-3 py-1 text-sm font-semibold mb-4 \${p.highlight}\`}>
+                  <div className={`inline-flex rounded-full px-3 py-1 text-sm font-semibold mb-4 ${p.highlight}`}>
                     {p.label}
                   </div>
                   <div className="flex items-baseline gap-1">
@@ -306,7 +306,7 @@ export function SubscriptionSettings({
 
                 <Button 
                   size="lg"
-                  className={\`w-full h-12 rounded-xl text-base font-semibold \${isActive ? '' : 'bg-foreground text-background hover:bg-foreground/90'}\`}
+                  className={`w-full h-12 rounded-xl text-base font-semibold ${isActive ? '' : 'bg-foreground text-background hover:bg-foreground/90'}`}
                   disabled={isActive || checkoutLoading !== null}
                   onClick={() => handleCheckout(key)}
                   variant={isActive ? "outline" : "default"}

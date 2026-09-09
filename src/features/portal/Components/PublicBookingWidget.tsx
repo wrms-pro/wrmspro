@@ -107,7 +107,7 @@ export function PublicBookingWidget({ orgId, orgName, turnstileSiteKey }: Props)
       <div className="mb-8 border-b pb-4">
         <h2 className="text-2xl font-bold tracking-tight">Book Your Vehicle Service</h2>
         <p className="text-muted-foreground mt-1">
-          {orgName ? \`Schedule an appointment with \${orgName}.\` : "Select a time and provide your details below."}
+          {orgName ? `Schedule an appointment with ${orgName}.` : "Select a time and provide your details below."}
         </p>
       </div>
 

@@ -2,7 +2,25 @@ import { cache } from 'react'
 import { db } from './db'
 import { withTenant } from './tenant-db'
 
+/**
+ * How long a new workshop gets before it has to pay. One definition, used by
+ * the Stripe checkout trial and by the trial a new organisation is given, so
+ * the two cannot drift apart.
+ */
+export const TRIAL_DAYS = 7
+
 export type Plan = 'free' | 'starter' | 'small' | 'team' | 'large' | 'white-label'
+
+/**
+ * 'free' is not a tier anyone can stay on. It is the state an organisation is
+ * in before it has paid and after its trial has lapsed: the application still
+ * loads, so the owner can reach billing and subscribe, and everything that
+ * would let them keep operating for nothing is off.
+ *
+ * The key is still called 'free' because it is written to the license.plan
+ * setting and read back by the subscription cron and the webhook; renaming it
+ * would mean migrating rows that already exist to gain nothing.
+ */
 
 export type PlanFeatures = {
   maxOrganizations: number
@@ -31,11 +49,11 @@ export type PlanFeatures = {
 export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
   free: {
     maxOrganizations: 1,
-    maxCustomers: 5,
+    maxCustomers: 0,
     maxUsers: 1,
-    templates: 2,
+    templates: 0,
     customTemplates: false,
-    reports: true,
+    reports: false,
     smtp: false,
     api: false,
     payments: false,
@@ -45,11 +63,11 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     whatsapp: false,
     brandingRemoved: false,
     customPlatformName: false,
-    maxImagesPerService: 5,
-    maxDiagnosticsPerService: 5,
-    maxDocumentsPerService: 5,
+    maxImagesPerService: 0,
+    maxDiagnosticsPerService: 0,
+    maxDocumentsPerService: 0,
     customerPortal: false,
-    ai: true,
+    ai: false,
     tireHotel: false,
   },
   starter: {
@@ -184,6 +202,8 @@ export type SubscriptionForPlan = {
   currentPeriodEnd: Date | null
   plan: { name: string }
   extraUsers: number
+  /** Absent on a local trial, which is what separates the two grace rules below. */
+  stripeSubscriptionId?: string | null
 }
 
 /**
@@ -211,7 +231,11 @@ export function planForSubscription(
   // Defense-in-depth: if the billing period has ended and grace has elapsed,
   // treat as expired even if status hasn't been updated yet (missed webhook).
   if (subscription.currentPeriodEnd) {
-    const graceDeadline = new Date(subscription.currentPeriodEnd.getTime() + SUBSCRIPTION_GRACE_MS)
+    // Grace exists so a renewal Stripe is still retrying does not lock a
+    // paying customer out. A trial has no renewal in flight, so extending it
+    // by three days would just turn a seven-day trial into a ten-day one.
+    const grace = subscription.status === 'trialing' ? 0 : SUBSCRIPTION_GRACE_MS
+    const graceDeadline = new Date(subscription.currentPeriodEnd.getTime() + grace)
     if (now > graceDeadline) return 'free'
   }
 

@@ -16,8 +16,13 @@ import {
 } from '@/lib/seo'
 import {
   ArrowRight, Shield, BarChart3, Wrench, Users, Package,
-  CalendarDays, Smartphone, ChevronRight, ClipboardList, Receipt,
+  CalendarDays, Smartphone, ChevronRight, ClipboardList, Receipt, Menu,
 } from 'lucide-react'
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 
 /**
  * Colour discipline on this page: surfaces are ink, type is foreground or
@@ -52,7 +57,7 @@ const FEATURES = [
     icon: BarChart3,
     title: 'Reporting that answers real questions',
     body:
-      'Revenue by period, technician efficiency, stock turnover and job profitability -- the numbers you want when deciding whether to hire or to buy.',
+      'Revenue by period, technician efficiency, stock turnover and job profitability — the numbers you want when deciding whether to hire or to buy.',
     wide: true,
   },
 ]
@@ -180,21 +185,42 @@ export default function LandingPage() {
 
           <div className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
             <Link href="#features" className={FOCUS_LINK}>Features</Link>
-            <Link href="#workflow" className={FOCUS_LINK}>How it works</Link>
-            <Link href="/blog" className={FOCUS_LINK}>Blog</Link>
+            <Link href="#workflow" className={FOCUS_LINK}>Workflow</Link>
             <Link href="/pricing" className={FOCUS_LINK}>Pricing</Link>
+            <Link href="/blog" className={FOCUS_LINK}>Blog</Link>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link href="/auth/sign-in">Sign in</Link>
             </Button>
-            <Button asChild size="sm" className="bg-brand text-brand-foreground hover:bg-brand/90">
+            <Button asChild size="sm" className="hidden sm:inline-flex bg-brand text-brand-foreground hover:bg-brand/90">
               <Link href="/auth/sign-up">
                 Get started
                 <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
               </Link>
             </Button>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden">
+                  <Menu className="size-5" />
+                  <span className="sr-only">Toggle menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[80vw] sm:w-[350px] p-6">
+                <div className="flex flex-col gap-6 mt-6">
+                  <Link href="#features" className="text-lg font-medium">Features</Link>
+                  <Link href="#workflow" className="text-lg font-medium">Workflow</Link>
+                  <Link href="/pricing" className="text-lg font-medium">Pricing</Link>
+                  <Link href="/blog" className="text-lg font-medium">Blog</Link>
+                  <div className="h-px bg-border my-2" />
+                  <Link href="/auth/sign-in" className="text-lg font-medium text-muted-foreground">Sign in</Link>
+                  <Button asChild className="w-full justify-center bg-brand text-brand-foreground">
+                    <Link href="/auth/sign-up">Get started</Link>
+                  </Button>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </nav>
       </header>
@@ -326,17 +352,63 @@ export default function LandingPage() {
               </ul>
             </div>
 
-            <div className="relative group">
+            <div className="relative group lg:mt-0 mt-12 hidden sm:block">
               <div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-[3rem] bg-brand/20 blur-3xl transition-all duration-700 group-hover:bg-brand/30 group-hover:blur-2xl" />
-              <div className="overflow-hidden rounded-3xl border border-border/60 bg-card p-2 shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]">
-                <Image
-                  src="/hero-mockup.jpg"
-                  alt="The WRMS Pro dashboard showing open work orders and workshop activity"
-                  width={1920}
-                  height={1080}
-                  className="h-auto w-full rounded-2xl object-cover ring-1 ring-border/20"
-                  sizes="(min-width: 1024px) 44rem, 100vw"
-                />
+              <div className="overflow-hidden rounded-2xl border border-border/60 bg-background p-3 shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]">
+                <div className="rounded-xl overflow-hidden border border-border/40 bg-card aspect-[16/10] flex flex-col">
+                  {/* Fake UI Header */}
+                  <div className="h-12 border-b border-border/50 flex items-center px-4 gap-4 bg-muted/30">
+                    <div className="flex gap-1.5">
+                      <div className="size-3 rounded-full bg-red-500/80" />
+                      <div className="size-3 rounded-full bg-yellow-500/80" />
+                      <div className="size-3 rounded-full bg-green-500/80" />
+                    </div>
+                    <div className="h-6 w-48 bg-background rounded-md border border-border/50 flex items-center px-2">
+                      <div className="h-2 w-24 bg-muted-foreground/30 rounded-full" />
+                    </div>
+                  </div>
+                  {/* Fake UI Body */}
+                  <div className="flex-1 p-6 flex gap-6 bg-gradient-to-br from-background to-muted/20">
+                    <div className="w-1/3 flex flex-col gap-4">
+                      <div className="h-8 w-32 bg-brand/10 rounded-lg flex items-center px-3">
+                        <div className="h-3 w-16 bg-brand/60 rounded-full" />
+                      </div>
+                      <div className="flex-1 bg-background rounded-xl border border-border/50 p-4 space-y-4">
+                        <div className="h-4 w-3/4 bg-muted rounded-full" />
+                        <div className="h-4 w-1/2 bg-muted rounded-full" />
+                        <div className="h-4 w-5/6 bg-muted rounded-full" />
+                      </div>
+                    </div>
+                    <div className="flex-1 flex flex-col gap-4">
+                      <div className="flex gap-4">
+                        <div className="h-24 flex-1 bg-background rounded-xl border border-border/50 p-4 flex flex-col justify-between">
+                          <div className="h-3 w-20 bg-muted rounded-full" />
+                          <div className="h-6 w-16 bg-foreground/80 rounded-full" />
+                        </div>
+                        <div className="h-24 flex-1 bg-background rounded-xl border border-border/50 p-4 flex flex-col justify-between">
+                          <div className="h-3 w-20 bg-muted rounded-full" />
+                          <div className="h-6 w-24 bg-brand/80 rounded-full" />
+                        </div>
+                      </div>
+                      <div className="flex-1 bg-background rounded-xl border border-border/50 p-4">
+                        <div className="space-y-4">
+                          <div className="h-10 border-b border-border/50 flex items-center justify-between">
+                            <div className="h-3 w-32 bg-muted rounded-full" />
+                            <div className="h-5 w-16 bg-emerald-500/20 rounded-full" />
+                          </div>
+                          <div className="h-10 border-b border-border/50 flex items-center justify-between">
+                            <div className="h-3 w-40 bg-muted rounded-full" />
+                            <div className="h-5 w-16 bg-amber-500/20 rounded-full" />
+                          </div>
+                          <div className="h-10 border-b border-border/50 flex items-center justify-between">
+                            <div className="h-3 w-24 bg-muted rounded-full" />
+                            <div className="h-5 w-16 bg-emerald-500/20 rounded-full" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -19,6 +19,19 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const dotenv = require('dotenv');
+    const envPath = path.join(process.cwd(), '.env.production');
+    if (fs.existsSync(envPath)) {
+      dotenv.config({ path: envPath });
+      console.log('Successfully loaded .env.production at runtime');
+    }
+  } catch (e) {
+    console.warn('Could not load .env.production dynamically:', e);
+  }
+
   let connectionString = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
   if (connectionString.includes('sslmode=')) {
     connectionString = connectionString.replace(/([&?]sslmode=[^&]+)/g, '');

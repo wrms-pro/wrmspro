@@ -19,12 +19,18 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  console.log('Initializing Prisma Client with Pg Adapter');
   let url = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
   
   if (!url) {
     console.error('[FATAL] DATABASE_URL is missing or empty in createPrismaClient!');
     throw new Error('[FATAL] DATABASE_URL is missing or empty!');
+  }
+  
+  try {
+    const u = new URL(url);
+    console.log(`[DB] Initializing Prisma with Pg Adapter -> host: ${u.hostname}, port: ${u.port || 5432}, db: ${u.pathname}`);
+  } catch (e) {
+    console.log('[DB] Initializing Prisma with Pg Adapter');
   }
   
   if (url.includes('sslmode=')) {

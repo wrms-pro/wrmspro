@@ -19,7 +19,7 @@ function hashPassword(password: string): string {
 import { Pool } from "pg";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-const prisma = new PrismaClient();
+import { db as prisma } from "../src/lib/db";
 
 const USER_ID = "IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU";
 const ORG_ID = "cmmh0vczm0000oiyan37vuyqf";
@@ -118,7 +118,7 @@ async function provisionDemoAccount() {
 
   // Owner user (idempotent — safe to re-run)
   await prisma.user.upsert({
-    where: { id: USER_ID },
+    where: { email: DEMO_EMAIL },
     create: {
       id: USER_ID,
       email: DEMO_EMAIL,
@@ -126,7 +126,7 @@ async function provisionDemoAccount() {
       emailVerified: true,
       termsAcceptedAt: new Date(),
     },
-    update: { email: DEMO_EMAIL, name: "Demo Owner" },
+    update: { id: USER_ID, name: "Demo Owner" },
   });
 
   // Credential account — wipe + recreate so the password always matches env

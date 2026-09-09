@@ -19,10 +19,10 @@ export function AuthLogo({ alt }: { alt: string }) {
 
   return (
     <Image
-      src="/wrms_logo_new.jpg"
+      src="/wrms_pro_logo.png"
       alt={alt}
-      width={48}
-      height={48}
+      width={1447}
+      height={231}
       className="h-11 w-auto mix-blend-multiply dark:invert dark:grayscale dark:brightness-200 dark:contrast-200 dark:mix-blend-screen"
       priority
     />

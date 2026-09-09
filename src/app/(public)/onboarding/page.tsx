@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { OnboardingForm } from "@/features/onboarding/Components/OnboardingForm";
+import { OnboardingWizard } from "@/features/onboarding/Components/OnboardingWizard";
 
 export default async function OnboardingPage({
   searchParams,
@@ -33,7 +33,7 @@ export default async function OnboardingPage({
         <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-brand/10 blur-3xl" />
         <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-brand/5 blur-3xl" />
       </div>
-      <OnboardingForm redirectTo={redirectTo} />
+      <OnboardingWizard redirectTo={redirectTo} userName={session.user.name || ""} />
     </div>
   );
 }

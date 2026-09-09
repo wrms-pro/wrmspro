@@ -40,8 +40,25 @@ function createPrismaClient() {
     console.warn('Could not load .env.production dynamically:', e);
   }
 
-  console.log('Using native Prisma Client with direct URL connection');
+  console.log('Initializing Prisma Client with Pg Adapter');
+  let url = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
+  
+  if (url && url.includes('sslmode=')) {
+    url = url.replace(/([&?]sslmode=[^&]+)/g, '');
+  }
+
+  const { Pool } = require('pg');
+  const { PrismaPg } = require('@prisma/adapter-pg');
+
+  const pool = new Pool({
+    connectionString: url,
+    ssl: { rejectUnauthorized: false }
+  });
+  
+  const adapter = new PrismaPg(pool);
+
   return new PrismaClient({
+    adapter,
     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
 }

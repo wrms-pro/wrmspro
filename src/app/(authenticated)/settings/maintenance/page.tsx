@@ -2,6 +2,8 @@ import { getSettings } from "@/features/settings/Actions/settingsActions";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { MaintenanceSettings } from "./maintenance-settings";
 
+export const dynamic = 'force-dynamic';
+
 export default async function MaintenanceSettingsPage() {
   const result = await getSettings([
     SETTING_KEYS.PREDICTED_MAINTENANCE_ENABLED,

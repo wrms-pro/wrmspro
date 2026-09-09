@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
 import { isCloudMode, getMaxOrganizations } from "@/lib/features";
+import { startTrial } from "@/lib/trial";
 import { demoGuard } from "@/lib/demo";
 import { createOrganizationSchema } from "../Schema/teamSchema";
 import { revalidatePath } from "next/cache";
@@ -19,11 +20,12 @@ export async function createNewOrganization(input: unknown) {
       const ownedCount = await db.organizationMember.count({
         where: { userId, role: "owner" },
       });
-      const maxOrgs = await getMaxOrganizations(userId);
+      // STRICT SAAS REQUIREMENT: 1 company maximum per user.
+      const maxOrgs = 1;
 
       if (ownedCount >= maxOrgs) {
         throw new Error(
-          `You have reached the maximum number of organizations (${maxOrgs}) for your plan. Upgrade to create more.`,
+          `You have reached the maximum number of organizations (${maxOrgs}). Multiple companies per account are not permitted.`,
         );
       }
     }
@@ -40,6 +42,8 @@ export async function createNewOrganization(input: unknown) {
           role: "owner",
         },
       });
+
+      await startTrial(tx, created.id);
 
       return created;
     });

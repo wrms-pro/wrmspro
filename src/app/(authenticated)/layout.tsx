@@ -9,7 +9,7 @@ import { ConfirmProvider } from '@/components/confirm-dialog'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { parseHintIds } from '@/features/settings/Lib/featureHints'
-import { getFeatures, isCloudMode } from '@/lib/features'
+import { getFeatures, isCloudMode, planForSubscription } from '@/lib/features'
 import { WhiteLabelCtaProvider } from '@/components/white-label-cta-context'
 import { DateSettingsProvider } from '@/components/date-settings-context'
 import { UpdateBanner } from '@/components/update-banner'
@@ -56,6 +56,28 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   const features = await getFeatures(data.organizationId)
+  
+  // STRICT SAAS REQUIREMENT: No free tier. Redirect to billing if trial expired/no active sub.
+  if (isCloudMode()) {
+    const headersList = await headers()
+    const pathname = headersList.get('x-pathname') || ''
+    
+    // Only enforce lockout if they aren't already trying to manage their billing/account
+    if (!pathname.startsWith('/settings') && !pathname.startsWith('/auth')) {
+      const subscription = await withTenant(data.organizationId, (tx) =>
+        tx.subscription.findUnique({
+          where: { organizationId: data.organizationId },
+          include: { plan: true },
+        })
+      )
+      
+      const currentPlan = planForSubscription(subscription)
+      if (currentPlan === 'free') {
+        redirect('/settings/billing')
+      }
+    }
+  }
+
   const showWhiteLabelCta = !isCloudMode() && !features.brandingRemoved && !isDemoMode
   // Cloud only, and off until a platform admin turns it on. Resolved here so
   // the widget's code never reaches a self-hosted install's page.

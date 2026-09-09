@@ -193,7 +193,7 @@ export function SubscriptionSettings({
     },
     { label: t("subscription.featureSmtp"),            type: "boolean", value: features.smtp },
     { label: t("subscription.featureApi"),             type: "boolean", value: features.api },
-    { label: t("subscription.featurePayments"),        type: "boolean", value: features.payments },
+    { label: t("subscription.featurePayments") + " / Invoicing", type: "boolean", value: features.payments },
     { label: t("subscription.featureCustomFields"),    type: "boolean", value: features.customFields },
     { label: t("subscription.featureSms"),             type: "boolean", value: features.sms },
     { label: t("subscription.featureCustomerPortal"),  type: "boolean", value: features.customerPortal },
@@ -250,6 +250,16 @@ export function SubscriptionSettings({
           <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3">
             <AlertTriangle className="h-4 w-4 text-destructive-text shrink-0" />
             <p className="text-sm text-destructive-text">{t("subscription.pastDueWarning")}</p>
+          </div>
+        )}
+
+        {plan === "free" && !isDemo && (
+          <div className="flex items-center gap-2 rounded-md border border-destructive bg-destructive/15 p-4 shadow-sm">
+            <Shield className="h-5 w-5 text-destructive-text shrink-0" />
+            <div className="flex flex-col">
+              <p className="text-sm font-bold text-destructive-text">Your trial has expired.</p>
+              <p className="text-xs text-destructive-text/90">Please select a plan below to unlock your account and restore access to your workshop data.</p>
+            </div>
           </div>
         )}
 

@@ -12,6 +12,7 @@ import {
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getFeatures, getMaxOrganizations, isCloudMode, FeatureGatedError } from '@/lib/features'
+import { startTrial } from '@/lib/trial'
 import { demoGuard } from '@/lib/demo'
 
 export async function getOrganization() {
@@ -95,17 +96,23 @@ export async function createOrganization(input: unknown) {
       // A plain transaction, not withTenant: the organisation does not exist
       // until the first statement in it, so there is nothing to declare.
       const org = await db.$transaction(async (tx) => {
-        const created = await db.organization.create({
+        // tx, not db. These two ran on the pool rather than in the transaction
+        // that wraps them, so a failure between them left an organisation with
+        // no owner: invisible to everyone, deleted by nothing, and still
+        // counted against the plan's organisation limit.
+        const created = await tx.organization.create({
           data: { name: data.name },
         })
 
-        await db.organizationMember.create({
+        await tx.organizationMember.create({
           data: {
             userId,
             organizationId: created.id,
             role: 'owner',
           },
         })
+
+        await startTrial(tx, created.id)
 
         return created
       })

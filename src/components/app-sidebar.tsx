@@ -393,11 +393,15 @@ export function AppSidebar({
                     {org.id === activeOrg?.id && <Check className="ml-auto size-4" />}
                   </DropdownMenuItem>
                 ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => setShowCreateOrg(true)} className="gap-2">
-                  <Plus className="size-4" />
-                  <span>{t('sidebar.addNewCompany')}</span>
-                </DropdownMenuItem>
+                {organizations.length === 0 && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setShowCreateOrg(true)} className="gap-2">
+                      <Plus className="size-4" />
+                      <span>{t('sidebar.addNewCompany')}</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
             {isAdminOrOwner && <NotificationBell />}

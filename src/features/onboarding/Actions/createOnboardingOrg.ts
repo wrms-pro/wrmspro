@@ -18,6 +18,7 @@ import {
 } from "../Lib/onboardingKeys";
 import type { ActionResult } from "@/lib/with-auth";
 import { logger } from "@/lib/logger";
+import { startTrial } from "@/lib/trial";
 
 const log = logger.child({ component: "onboarding" });
 
@@ -57,6 +58,10 @@ export async function createOnboardingOrg(
           role: "owner",
         },
       });
+      // In the same transaction as the organisation: there is no free tier, so
+      // an organisation without a subscription row would read as the locked
+      // plan and the owner would be shut out of the workshop they just made.
+      await startTrial(tx, created.id);
       return created;
     });
 

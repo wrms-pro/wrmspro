@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { logger } from "@/lib/logger";
 import { generatedEnv } from "./env";
 
@@ -20,33 +21,50 @@ const globalForPrisma = globalThis as unknown as {
 
 function createPrismaClient() {
   let url = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
-  
+
   if (!url) {
     console.error('[FATAL] DATABASE_URL is missing or empty in createPrismaClient!');
     throw new Error('[FATAL] DATABASE_URL is missing or empty!');
   }
-  
+
   try {
     const u = new URL(url);
     console.log(`[DB] Initializing Prisma with Pg Adapter -> host: ${u.hostname}, port: ${u.port || 5432}, db: ${u.pathname}`);
   } catch (e) {
     console.log('[DB] Initializing Prisma with Pg Adapter');
   }
-  
+
   if (url.includes('sslmode=')) {
     url = url.replace(/([&?]sslmode=[^&]+)/g, '');
   }
 
-  const { Pool } = require('pg');
-  const { PrismaPg } = require('@prisma/adapter-pg');
+  const isLocal = url.includes('localhost') || url.includes('127.0.0.1');
 
-  const pool = new Pool({
+  // Hand PrismaPg a PoolConfig, never a `pg.Pool` instance.
+  //
+  // PrismaPg decides what it was handed with `poolOrConfig instanceof pg.Pool`,
+  // resolved against the copy of `pg` the adapter loaded itself. That check is
+  // an identity test, not a shape test, and it is why this only ever broke in
+  // production: locally there is one `pg` and it passes. In the Amplify
+  // standalone bundle the compiled server chunk and /var/task/node_modules
+  // resolve `pg` separately, so a Pool constructed here is not an `instanceof`
+  // the adapter's Pool. The check then falls through to the config branch and
+  // the Pool object is read as a PoolConfig -- where there is no host, no
+  // connectionString and no ssl to find -- so pg applies its own defaults and
+  // dials 127.0.0.1:5432.
+  //
+  // That is the whole of "Can't reach database server at 127.0.0.1:5432". It
+  // happens with a correct DATABASE_URL sitting in process.env, which is why
+  // bundling the environment harder and re-binding the cached client never
+  // moved it, and why a direct pg.Pool query to the same URL succeeds.
+  //
+  // Passing config removes the dependency on module identity entirely: the
+  // adapter builds the pool with its own `pg`, from values it can read.
+  const adapter = new PrismaPg({
     connectionString: url,
-    ssl: url.includes('localhost') || url.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
+    ssl: isLocal ? false : { rejectUnauthorized: false },
     connectionTimeoutMillis: 5000,
   });
-  
-  const adapter = new PrismaPg(pool);
 
   return new PrismaClient({
     adapter,
@@ -68,4 +86,3 @@ export const db = new Proxy({} as PrismaClient, {
     return (globalForPrisma.prisma as any)[prop];
   }
 });
-

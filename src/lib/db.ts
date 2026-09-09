@@ -1,7 +1,18 @@
 import { PrismaClient } from "@prisma/client";
 import { logger } from "@/lib/logger";
+import { generatedEnv } from "./env";
 
 const log = logger.child({ component: "db" });
+
+// AWS Amplify Next.js SSR Lambda workaround:
+// Ensure process.env is populated immediately upon module import
+if (typeof process !== 'undefined' && process.env) {
+  for (const [key, val] of Object.entries(generatedEnv)) {
+    if (val && !process.env[key]) {
+      process.env[key] = val;
+    }
+  }
+}
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -9,9 +20,14 @@ const globalForPrisma = globalThis as unknown as {
 
 function createPrismaClient() {
   console.log('Initializing Prisma Client with Pg Adapter');
-  let url = process.env.DATABASE_URL || '';
+  let url = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
   
-  if (url && url.includes('sslmode=')) {
+  if (!url) {
+    console.error('[FATAL] DATABASE_URL is missing or empty in createPrismaClient!');
+    throw new Error('[FATAL] DATABASE_URL is missing or empty!');
+  }
+  
+  if (url.includes('sslmode=')) {
     url = url.replace(/([&?]sslmode=[^&]+)/g, '');
   }
 
@@ -39,3 +55,4 @@ export const db = new Proxy({} as PrismaClient, {
     return (globalForPrisma.prisma as any)[prop];
   }
 });
+

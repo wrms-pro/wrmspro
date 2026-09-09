@@ -13,7 +13,7 @@ import { generatedEnv } from './env'
 
 const log = logger.child({ component: 'auth' })
 
-const baseURL = process.env.NEXT_PUBLIC_APP_URL
+const baseURL = process.env.NEXT_PUBLIC_APP_URL || generatedEnv.NEXT_PUBLIC_APP_URL
 const isProduction = baseURL?.startsWith('https://')
 
 export const auth = betterAuth({

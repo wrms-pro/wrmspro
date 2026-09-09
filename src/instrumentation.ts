@@ -1,5 +1,6 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
+    await import('./lib/env')
     // Says so, once, if row-level security policies exist on a connection that
     // bypasses them. Nothing about a running application looks different in
     // that state -- the queries return the rows they always did -- so without

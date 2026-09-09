@@ -107,7 +107,7 @@ export function TireJobsCard({
               <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <Link
                 href={`/quotes/${quote.id}`}
-                className="min-w-0 flex-1 truncate font-medium text-primary hover:underline"
+                className="min-w-0 flex-1 truncate font-medium text-brand-text hover:underline"
               >
                 {quote.quoteNumber ?? t('job.quote')}
               </Link>
@@ -140,7 +140,7 @@ export function TireJobsCard({
                     ? `/vehicles/${order.vehicleId}/service/${order.id}`
                     : `/sales/${order.id}`
                 }
-                className="min-w-0 flex-1 truncate font-medium text-primary hover:underline"
+                className="min-w-0 flex-1 truncate font-medium text-brand-text hover:underline"
               >
                 {order.invoiceNumber ?? t('job.workOrder')}
               </Link>

@@ -665,8 +665,8 @@ export function VehicleDetailClient({
               <img src={vehicle.imageUrl} alt="" className="h-full w-full object-cover" />
             </button>
           ) : (
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
-              <Car className="h-5 w-5 text-primary" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10">
+              <Car className="h-5 w-5 text-brand-text" />
             </div>
           )}
           <div className="min-w-0 flex-1">
@@ -1597,12 +1597,12 @@ export function VehicleDetailClient({
                           onClick={() => handleToggleReminder(r.id)}
                           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                             r.isCompleted
-                              ? 'border-primary bg-primary/10'
-                              : 'border-primary/50 hover:bg-primary/10'
+                              ? 'border-brand bg-brand/10'
+                              : 'border-brand/50 hover:bg-brand/10'
                           }`}
                           aria-label={r.title}
                         >
-                          {r.isCompleted && <CheckCircle2 className="h-5 w-5 text-primary" />}
+                          {r.isCompleted && <CheckCircle2 className="h-5 w-5 text-brand-text" />}
                         </button>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
@@ -1694,7 +1694,7 @@ export function VehicleDetailClient({
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              {selectedNote?.isPinned && <Pin className="h-4 w-4 text-primary" />}
+              {selectedNote?.isPinned && <Pin className="h-4 w-4 text-brand-text" />}
               {selectedNote?.title}
             </DialogTitle>
             <p className="text-xs text-muted-foreground">

@@ -60,7 +60,7 @@ export function WeekCardGrid({
               key={`head-${day}`}
               className={cn(
                 'sticky top-0 z-20 bg-background px-2 py-1 text-center text-xs font-medium',
-                isToday ? 'text-primary' : 'text-muted-foreground'
+                isToday ? 'text-brand-text' : 'text-muted-foreground'
               )}
             >
               {t(`days.${DAY_KEYS[date.getDay()]}`)} {date.getDate()}
@@ -155,7 +155,7 @@ function DayCell({
       className={cn(
         'flex min-h-[84px] flex-col gap-1 bg-background p-1.5 transition-colors',
         isToday && 'bg-primary/[0.04]',
-        isOver && 'bg-primary/10'
+        isOver && 'bg-brand/10'
       )}
     >
       {jobs.map((job) => (

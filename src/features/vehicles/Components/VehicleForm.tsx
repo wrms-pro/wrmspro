@@ -320,7 +320,7 @@ export function VehicleForm({
                 <Label>{t('photo')}</Label>
                 <div
                   {...interactiveRow(() => fileRef.current?.click())}
-                  className="group relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/50 hover:bg-muted/50"
+                  className="group relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-brand/50 hover:bg-muted/50"
                 >
                   {preview ? (
                     <>

@@ -36,7 +36,7 @@ function ToolbarButton({
       className={cn(
         "inline-flex h-7 w-7 items-center justify-center rounded-md text-sm transition-colors",
         isActive
-          ? "bg-primary/15 text-primary"
+          ? "bg-brand/15 text-brand-text"
           : "text-muted-foreground hover:bg-muted hover:text-foreground"
       )}
     >

@@ -46,7 +46,7 @@ export function TemplateVariablePicker({
               // The same token may legitimately fill two blanks, so position is
               // part of what identifies a chip.
               key={`${token}-${index}`}
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 py-1 pl-2 pr-1 text-xs font-medium text-primary"
+              className="inline-flex items-center gap-1.5 rounded-md bg-brand/10 py-1 pl-2 pr-1 text-xs font-medium text-brand-text"
             >
               <span className="font-mono text-[11px] opacity-60">{`{{${index + 1}}}`}</span>
               {token}
@@ -69,7 +69,7 @@ export function TemplateVariablePicker({
             key={token}
             type="button"
             onClick={() => commit([...selected, token])}
-            className="inline-flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs transition-colors hover:border-primary hover:text-primary"
+            className="inline-flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs transition-colors hover:border-brand hover:text-brand-text"
           >
             <Plus className="h-3 w-3" />
             {token}

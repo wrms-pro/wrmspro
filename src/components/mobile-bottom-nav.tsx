@@ -132,7 +132,7 @@ export function MobileBottomNav({
                 href={href}
                 className={cn(
                   'flex flex-col items-center gap-0.5 py-2 text-[10px]',
-                  isActive ? 'text-primary' : 'text-muted-foreground'
+                  isActive ? 'text-brand-text' : 'text-muted-foreground'
                 )}
               >
                 <Icon className="h-5 w-5" />
@@ -145,7 +145,7 @@ export function MobileBottomNav({
             onClick={(e) => { e.currentTarget.blur(); setDrawerOpen(true) }}
             className={cn(
               'flex flex-col items-center gap-0.5 py-2 text-[10px]',
-              isMoreActive ? 'text-primary' : 'text-muted-foreground'
+              isMoreActive ? 'text-brand-text' : 'text-muted-foreground'
             )}
           >
             <Menu className="h-5 w-5" />
@@ -167,7 +167,7 @@ export function MobileBottomNav({
                 setDrawerOpen(false)
                 setTimeout(() => setScannerOpen(true), 200)
               }}
-              className="flex w-full items-center gap-3 rounded-lg bg-primary/5 px-4 py-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+              className="flex w-full items-center gap-3 rounded-lg bg-brand/5 px-4 py-3 text-sm font-medium text-brand-text transition-colors hover:bg-brand/10"
             >
               <ScanBarcode className="h-5 w-5" />
               {tScan('scanParts')}
@@ -187,7 +187,7 @@ export function MobileBottomNav({
                       className={cn(
                         'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
                         isActive
-                          ? 'bg-primary/10 text-primary'
+                          ? 'bg-brand/10 text-brand-text'
                           : 'text-muted-foreground hover:bg-accent'
                       )}
                     >
@@ -213,7 +213,7 @@ export function MobileBottomNav({
                       className={cn(
                         'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
                         isActive
-                          ? 'bg-primary/10 text-primary'
+                          ? 'bg-brand/10 text-brand-text'
                           : 'text-muted-foreground hover:bg-accent'
                       )}
                     >
@@ -235,7 +235,7 @@ export function MobileBottomNav({
                 className={cn(
                   'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
                   pathname.startsWith('/settings')
-                    ? 'bg-primary/10 text-primary'
+                    ? 'bg-brand/10 text-brand-text'
                     : 'text-muted-foreground hover:bg-accent'
                 )}
               >
@@ -249,7 +249,7 @@ export function MobileBottomNav({
                   className={cn(
                     'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
                     pathname.startsWith('/admin')
-                      ? 'bg-primary/10 text-primary'
+                      ? 'bg-brand/10 text-brand-text'
                       : 'text-muted-foreground hover:bg-accent'
                   )}
                 >
@@ -279,8 +279,8 @@ export function MobileBottomNav({
           {scannedPart ? (
             <div className="px-4">
               <div className="flex items-center gap-3 rounded-lg border p-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <Package className="h-5 w-5 text-primary" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10">
+                  <Package className="h-5 w-5 text-brand-text" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium truncate">{scannedPart.name}</p>

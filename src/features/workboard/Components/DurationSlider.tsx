@@ -44,7 +44,7 @@ export function DurationPicker({ value, onChange, className }: DurationPickerPro
             className={cn(
               "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
               value === hours
-                ? "border-primary bg-primary text-primary-foreground"
+                ? "border-brand bg-primary text-primary-foreground"
                 : "border-border bg-background text-foreground hover:bg-muted",
             )}
           >

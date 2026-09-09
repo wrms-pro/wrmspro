@@ -120,7 +120,7 @@ export function QuoteRequestDialog({
             <button
               type="button"
               onClick={toggleAll}
-              className="text-xs text-primary hover:underline"
+              className="text-xs text-brand-text hover:underline"
             >
               {selectedIds.size === issueItems.length ? t('deselectAll') : t('selectAll')}
             </button>

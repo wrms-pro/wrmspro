@@ -884,7 +884,7 @@ export function InspectionPageClient({
             </p>
             <Link
               href="/settings/templates?tab=inspections"
-              className="text-primary focus-visible:ring-ring mt-3 inline-flex items-center gap-1.5 rounded-md text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
+              className="text-brand-text focus-visible:ring-ring mt-3 inline-flex items-center gap-1.5 rounded-md text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none"
             >
               <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
               {t("manageInspectionTemplates")}

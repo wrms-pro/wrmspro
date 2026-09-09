@@ -57,7 +57,7 @@ export function AppCard({
         // Hover: the whole card wakes one step — deeper drop, edge leaning
         // primary. Deliberately smaller than the tiles' hover so containers
         // never read as buttons.
-        'transition-[border-color,box-shadow,transform] duration-300 hover:border-primary/30 hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]',
+        'transition-[border-color,box-shadow,transform] duration-300 hover:border-brand/30 hover:-translate-y-1 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]',
         // The sheen: a radial glow centred on the icon chip rather than a flat
         // band, so the header reads as lit by the chip. A second, brighter
         // pass fades in on hover — gradients can't transition, opacity can.
@@ -71,7 +71,7 @@ export function AppCard({
       <div className="relative shrink-0">
         <div className="flex items-start gap-3 px-5 pb-3 pt-4">
           {Icon && (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-b from-primary/12 to-primary/4 text-primary ring-1 ring-inset ring-primary/20 shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-b from-brand/12 to-brand/4 text-brand-text ring-1 ring-inset ring-brand/20 shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]">
               <Icon className="h-4 w-4" />
             </div>
           )}
@@ -79,7 +79,7 @@ export function AppCard({
             <h3 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
               <span className="truncate">{title}</span>
               {badge != null && (
-                <span className="shrink-0 rounded-full bg-primary/10 px-1.5 py-px text-[11px] font-semibold tabular-nums text-primary ring-1 ring-inset ring-primary/15">
+                <span className="shrink-0 rounded-full bg-brand/10 px-1.5 py-px text-[11px] font-semibold tabular-nums text-brand-text ring-1 ring-inset ring-brand/15">
                   {badge}
                 </span>
               )}
@@ -94,8 +94,8 @@ export function AppCard({
         {/* Signature hairline: primary under the chip, gone by the far edge.
             The brighter copy fades in with the hover glow. */}
         <div className="relative h-px">
-          <div className="absolute inset-0 bg-linear-to-r from-primary/40 via-card-edge to-transparent" />
-          <div className="absolute inset-0 bg-linear-to-r from-primary/70 via-primary/15 to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
+          <div className="absolute inset-0 bg-linear-to-r from-brand/40 via-card-edge to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-r from-brand/70 via-brand/15 to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
         </div>
       </div>
       <div data-slot="app-card-content" className={cn('min-h-0 flex-1 p-5 pt-4', contentClassName)}>

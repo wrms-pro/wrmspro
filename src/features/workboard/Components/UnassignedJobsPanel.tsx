@@ -52,7 +52,7 @@ export function UnassignedJobsPanel() {
         // The sidebar is a desktop affordance: below md the board needs every
         // pixel of width it has, so the same list opens as a drawer instead.
         'hidden w-64 shrink-0 flex-col rounded-lg border bg-muted/30 transition-colors md:flex',
-        isOver && 'ring-2 ring-primary/50 bg-primary/5'
+        isOver && 'ring-2 ring-brand/50 bg-brand/5'
       )}
     >
       <div className="border-b p-3">

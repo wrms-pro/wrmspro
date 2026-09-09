@@ -97,8 +97,8 @@ export function CalendarDayCell({
           className={`
             relative flex flex-col items-center justify-start p-1 min-h-[80px] w-full rounded-md text-sm transition-colors
             ${isCurrentMonth ? "" : "text-muted-foreground/40"}
-            ${isToday && !isSelected ? "bg-primary/10" : ""}
-            ${isSelected ? "ring-2 ring-primary bg-primary/5" : "hover:bg-muted/50"}
+            ${isToday && !isSelected ? "bg-brand/10" : ""}
+            ${isSelected ? "ring-2 ring-brand bg-brand/5" : "hover:bg-muted/50"}
           `}
         >
           <span

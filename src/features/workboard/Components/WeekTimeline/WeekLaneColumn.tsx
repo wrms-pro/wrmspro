@@ -120,7 +120,7 @@ function WeekLaneColumnImpl({
             // week of columns still reads as five days at a glance.
             endsDay ? 'border-r-2 border-r-border' : 'border-r border-r-border/50',
             nowMinutes !== null && 'bg-primary/[0.03]',
-            isOver && 'bg-primary/10'
+            isOver && 'bg-brand/10'
           )}
           onContextMenu={(event) => {
             const rect = bodyRef.current?.getBoundingClientRect()
@@ -156,14 +156,14 @@ function WeekLaneColumnImpl({
           {dropGhost && (
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-0.5 z-20 flex items-start justify-center overflow-hidden rounded-md border-2 border-dashed border-primary bg-primary/15"
+              className="pointer-events-none absolute inset-x-0.5 z-20 flex items-start justify-center overflow-hidden rounded-md border-2 border-dashed border-brand bg-brand/15"
               style={{
                 top: `${percentForMinutes(dropGhost.startMins, timeWindow)}%`,
                 height: `${percentForSpan(dropGhost.endMins - dropGhost.startMins, timeWindow)}%`,
                 minHeight: MIN_BLOCK_HEIGHT,
               }}
             >
-              <span className="truncate px-1 text-[10px] font-semibold tabular-nums text-primary">
+              <span className="truncate px-1 text-[10px] font-semibold tabular-nums text-brand-text">
                 {formatClock(dropGhost.startMins, timeFormat)}
               </span>
             </div>

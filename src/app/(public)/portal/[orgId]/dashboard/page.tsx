@@ -142,7 +142,7 @@ export default async function PortalDashboardPage({
                         {inv.publicToken && (
                           <Link
                             href={`/share/invoice/${orgId}/${inv.publicToken}`}
-                            className="text-xs font-medium text-primary hover:underline"
+                            className="text-xs font-medium text-brand-text hover:underline"
                           >
                             {t('view')}
                           </Link>
@@ -150,7 +150,7 @@ export default async function PortalDashboardPage({
                         <a
                           href={`/portal/${orgId}/invoices/${inv.id}/pdf`}
                           download
-                          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-brand-text hover:underline"
                           aria-label={tInvoices('download')}
                         >
                           <Download className="h-3.5 w-3.5" />
@@ -200,7 +200,7 @@ export default async function PortalDashboardPage({
                         {q.publicToken && (
                           <Link
                             href={`/share/quote/${orgId}/${q.publicToken}`}
-                            className="text-xs font-medium text-primary hover:underline"
+                            className="text-xs font-medium text-brand-text hover:underline"
                           >
                             {t('view')}
                           </Link>
@@ -300,15 +300,15 @@ function QuickAction({
       href={href}
       className={
         primary
-          ? 'group flex items-center gap-3 rounded-lg border-2 border-primary/40 bg-primary/5 p-4 transition-all hover:border-primary hover:bg-primary/10'
-          : 'group flex items-center gap-3 rounded-lg border bg-card p-4 transition-all hover:border-primary/40 hover:shadow-sm'
+          ? 'group flex items-center gap-3 rounded-lg border-2 border-brand/40 bg-brand/5 p-4 transition-all hover:border-brand hover:bg-brand/10'
+          : 'group flex items-center gap-3 rounded-lg border bg-card p-4 transition-all hover:border-brand/40 hover:shadow-sm'
       }
     >
       <span
         className={
           primary
             ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground'
-            : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'
+            : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-text'
         }
       >
         {icon}
@@ -336,7 +336,7 @@ function KpiTile({
   return (
     <Link
       href={href}
-      className="group flex items-center justify-between gap-3 rounded-lg border bg-card p-3 transition-colors hover:border-primary/40"
+      className="group flex items-center justify-between gap-3 rounded-lg border bg-card p-3 transition-colors hover:border-brand/40"
     >
       <div className="min-w-0">
         <p className="truncate text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -344,7 +344,7 @@ function KpiTile({
         </p>
         <p className="text-2xl font-bold tabular-nums">{value}</p>
       </div>
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand-text">
         {icon}
       </span>
     </Link>

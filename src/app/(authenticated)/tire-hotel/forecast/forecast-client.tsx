@@ -191,7 +191,7 @@ function SetRow({
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
       <Link
         href={`/tire-hotel/${set.id}`}
-        className="min-w-0 flex-1 truncate font-medium text-primary hover:underline"
+        className="min-w-0 flex-1 truncate font-medium text-brand-text hover:underline"
       >
         {set.customer?.name ?? set.reference ?? set.id}
       </Link>

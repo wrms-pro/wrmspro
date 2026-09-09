@@ -397,7 +397,7 @@ export function WeekTimeline({
                   key={`day-${day}`}
                   className={cn(
                     'sticky top-0 z-40 border-b border-r bg-background px-2 py-1 text-center text-xs font-medium',
-                    isToday && 'text-primary'
+                    isToday && 'text-brand-text'
                   )}
                   style={{
                     gridColumn: `span ${lanes.length}`,

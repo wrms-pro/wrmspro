@@ -107,7 +107,7 @@ export function TelegramConversationPanel({
         </>
       ) : loadingConversation ? (
         <div className="flex flex-1 items-center justify-center">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
         </div>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center text-muted-foreground">

@@ -158,12 +158,12 @@ export function SignUpForm({
       {/* Left side: Premium Branding */}
       <div className="hidden lg:flex w-1/2 relative bg-card border-r border-border/40 items-center justify-center overflow-hidden">
         <div className="absolute inset-0 grid-bg opacity-20" />
-        <div className="absolute -top-[20%] -left-[10%] h-[70%] w-[70%] rounded-full bg-primary/20 blur-[120px] mix-blend-screen animate-pulse" />
+        <div className="absolute -top-[20%] -left-[10%] h-[70%] w-[70%] rounded-full bg-brand/20 blur-[120px] mix-blend-screen animate-pulse" />
         <div className="absolute bottom-[10%] -right-[10%] h-[60%] w-[60%] rounded-full bg-chart-3/20 blur-[120px] mix-blend-screen" />
         
         <div className="relative z-10 p-12 text-center max-w-lg">
           <div className="mb-8 flex justify-center">
-             <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
+             <div className="h-16 w-16 rounded-2xl bg-brand/10 flex items-center justify-center border border-brand/20">
                <AuthLogo alt={tc('brandName')} />
              </div>
           </div>
@@ -174,7 +174,7 @@ export function SignUpForm({
 
       {/* Right side: Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative overflow-hidden">
-        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-primary/10 blur-[100px]" />
+        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-brand/10 blur-[100px]" />
         
         <div className="w-full max-w-md relative z-10">
           <div className="mb-8 text-center lg:text-left">
@@ -263,7 +263,7 @@ export function SignUpForm({
                 <Link
                   href="/terms"
                   target="_blank"
-                  className="font-medium text-primary hover:underline"
+                  className="font-medium text-brand-text hover:underline"
                 >
                   {tc('terms.termsOfService')}
                 </Link>
@@ -312,7 +312,7 @@ export function SignUpForm({
 
           <p className="mt-8 text-center text-sm text-muted-foreground">
             {t('alreadyHaveAccount')}{' '}
-            <Link href="/auth/sign-in" className="font-semibold text-primary hover:underline">
+            <Link href="/auth/sign-in" className="font-semibold text-brand-text hover:underline">
               {tc('buttons.signIn')}
             </Link>
           </p>

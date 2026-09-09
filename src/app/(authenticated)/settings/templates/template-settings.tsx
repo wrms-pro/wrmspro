@@ -103,8 +103,8 @@ function TemplateTab({
                   onClick={() => applyPreset(preset.id)}
                   className={`group relative rounded-lg border-2 p-3 text-left transition-all hover:shadow-md ${
                     isSelected
-                      ? "border-primary shadow-sm"
-                      : "border-border hover:border-primary/50"
+                      ? "border-brand shadow-sm"
+                      : "border-border hover:border-brand/50"
                   }`}
                 >
                   {isSelected && (
@@ -398,7 +398,7 @@ function SmsTemplateTab({
                         navigator.clipboard.writeText(v);
                         toast.success(`Copied ${v}`);
                       }}
-                      className="cursor-pointer rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-primary/10 hover:text-foreground"
+                      className="cursor-pointer rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:bg-brand/10 hover:text-foreground"
                       title={`Click to copy ${v}`}
                     >
                       {v}

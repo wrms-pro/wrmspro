@@ -123,7 +123,7 @@ function ServiceRequestAlertCard({ settings }: { settings: Record<string, string
 
             <p className="text-xs text-muted-foreground">
               {t("alerts.serviceRequest.emailSetupHint")}{" "}
-              <Link href="/settings/email" className="text-primary hover:underline">
+              <Link href="/settings/email" className="text-brand-text hover:underline">
                 {t("alerts.serviceRequest.emailSetupLink")}
               </Link>
             </p>
@@ -262,7 +262,7 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
                   to work it out. */}
               {Number(defaultThreshold) === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  <Link href="/inventory" className="text-primary hover:underline">
+                  <Link href="/inventory" className="text-brand-text hover:underline">
                     {t("alerts.lowStock.configurePerPart")}
                   </Link>
                 </p>

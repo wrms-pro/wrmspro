@@ -511,7 +511,7 @@ export function TireSetClient({
                 <Field label={t('checkIn.customer')}>
                   <Link
                     href={`/customers/${set.customer.id}`}
-                    className="text-primary hover:underline"
+                    className="text-brand-text hover:underline"
                   >
                     {set.customer.name}
                   </Link>
@@ -519,7 +519,7 @@ export function TireSetClient({
               )}
               {set.customer?.phone && (
                 <Field label={t('detail.phone')}>
-                  <a href={`tel:${set.customer.phone}`} className="text-primary hover:underline">
+                  <a href={`tel:${set.customer.phone}`} className="text-brand-text hover:underline">
                     {set.customer.phone}
                   </a>
                 </Field>
@@ -528,7 +528,7 @@ export function TireSetClient({
                 <Field label={t('checkIn.vehicle')}>
                   <Link
                     href={`/vehicles/${set.vehicle.id}`}
-                    className="flex items-center gap-1.5 text-primary hover:underline"
+                    className="flex items-center gap-1.5 text-brand-text hover:underline"
                   >
                     <Car className="h-3.5 w-3.5" />
                     {set.vehicle.licensePlate ?? `${set.vehicle.make} ${set.vehicle.model}`}

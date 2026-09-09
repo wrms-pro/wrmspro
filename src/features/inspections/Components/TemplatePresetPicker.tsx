@@ -52,7 +52,7 @@ function PresetCard({
         alreadyAdded
           ? "cursor-default opacity-55"
           : selected
-            ? "border-primary bg-primary/5 ring-primary/30 ring-1"
+            ? "border-brand bg-brand/5 ring-brand/30 ring-1"
             : "hover:border-muted-foreground/40 hover:bg-muted/40"
       }`}
     >
@@ -61,7 +61,7 @@ function PresetCard({
         {alreadyAdded ? (
           <span className="text-muted-foreground shrink-0 text-[11px]">{t("inYourList")}</span>
         ) : (
-          selected && <Check className="text-primary h-4 w-4 shrink-0" aria-hidden="true" />
+          selected && <Check className="text-brand-text h-4 w-4 shrink-0" aria-hidden="true" />
         )}
       </div>
       <p className="text-muted-foreground mt-1.5 flex-1 text-xs leading-relaxed">

@@ -150,7 +150,7 @@ function StepperIndicator({ className, children, ...props }: React.ComponentProp
         // for what is not. Colour never carries the meaning alone, since a
         // finished step also shows a check.
         'data-[state=inactive]:border-border data-[state=inactive]:text-muted-foreground',
-        'data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:ring-4 data-[state=active]:ring-primary/20',
+        'data-[state=active]:border-brand data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:ring-4 data-[state=active]:ring-brand/20',
         'data-[state=completed]:border-emerald-600/70 data-[state=completed]:bg-transparent data-[state=completed]:text-emerald-600',
         'dark:data-[state=completed]:border-emerald-400/60 dark:data-[state=completed]:text-emerald-400',
         // Outstanding: a full-strength outline and dark text, which is what

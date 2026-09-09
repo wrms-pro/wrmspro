@@ -3,13 +3,14 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { signIn, authClient } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Fingerprint, Loader2, PlayCircle, XCircle } from 'lucide-react'
+import { Loader2, PlayCircle, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
 import { Turnstile } from '@marsidev/react-turnstile'
 
@@ -137,7 +138,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
   }
 
   return (
-    <div className="glass relative z-10 w-full max-w-md rounded-2xl p-8 shadow-2xl">
+    <div className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-2xl">
       <div className="mb-8 text-center">
         <div className="mb-4 inline-flex items-center gap-2">
           <AuthLogo alt={tc('brandName')} />
@@ -175,11 +176,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
           <p className="mt-2 text-center text-xs text-muted-foreground">
             Or sign in manually with <code className="rounded bg-muted px-1">{DEMO_EMAIL}</code> / <code className="rounded bg-muted px-1">{DEMO_PASSWORD}</code>
           </p>
-          <div className="relative my-4">
-            <div className="absolute inset-0 flex items-center">
-              <Separator className="w-full" />
-            </div>
-          </div>
+          <Separator className="my-6" />
         </div>
       )}
 
@@ -230,7 +227,11 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
           </div>
         )}
 
-        <Button type="submit" className="h-11 w-full" disabled={loading || (!!turnstileSiteKey && !turnstileToken)}>
+        <Button
+          type="submit"
+          className="h-11 w-full bg-brand text-brand-foreground hover:bg-brand/90"
+          disabled={loading || (!!turnstileSiteKey && !turnstileToken)}
+        >
           {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           {tc('buttons.signIn')}
         </Button>
@@ -265,7 +266,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
           {t('noAccount')}{' '}
           <Link
             href={`/auth/sign-up${searchParams.get('redirect') ? `?redirect=${encodeURIComponent(searchParams.get('redirect')!)}` : ''}`}
-            className="font-medium text-primary hover:underline"
+            className="font-medium text-brand-text hover:underline"
           >
             {t('createOne')}
           </Link>
@@ -274,7 +275,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {t('termsAgreement')}{' '}
-        <Link href="/terms" target="_blank" className="text-primary hover:underline">
+        <Link href="/terms" target="_blank" className="text-brand-text hover:underline">
           {tc('terms.termsOfService')}
         </Link>
       </p>
@@ -287,15 +288,18 @@ export function SignInForm({ registrationDisabled, demoMode = false }: { registr
     <div className="min-h-screen w-full flex bg-background">
       {/* Left side: Premium Branding */}
       <div className="hidden lg:flex w-1/2 relative bg-card border-r border-border/40 items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 grid-bg opacity-20" />
-        <div className="absolute -top-[20%] -left-[10%] h-[70%] w-[70%] rounded-full bg-primary/20 blur-[120px] mix-blend-screen animate-pulse" />
-        <div className="absolute bottom-[10%] -right-[10%] h-[60%] w-[60%] rounded-full bg-chart-3/20 blur-[120px] mix-blend-screen" />
-        
-        <div className="relative z-10 p-12 text-center max-w-lg">
+        <div className="absolute inset-0 grid-bg opacity-20" aria-hidden="true" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-2/3 opacity-20 [background:radial-gradient(55%_60%_at_50%_0%,var(--brand)_0%,transparent_70%)]"
+        />
+
+        <div className="relative z-10 max-w-lg p-12 text-center">
           <div className="mb-8 flex justify-center">
-             <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20">
-               <Fingerprint className="h-8 w-8 text-primary" />
-             </div>
+            <span className="inline-flex size-16 items-center justify-center rounded-2xl border border-border bg-background/60">
+              <Image src="/wrms_app_logo.png" alt="" aria-hidden="true" width={460} height={460} className="size-9 dark:hidden" />
+              <Image src="/wrms_app_logo_dark.png" alt="" aria-hidden="true" width={460} height={460} className="hidden size-9 dark:block" />
+            </span>
           </div>
           <h2 className="text-4xl font-bold tracking-tight mb-4">Welcome back to WRMS Pro</h2>
           <p className="text-lg text-muted-foreground">The most powerful self-hosted workshop management platform. Everything you need to scale your business.</p>
@@ -304,7 +308,7 @@ export function SignInForm({ registrationDisabled, demoMode = false }: { registr
 
       {/* Right side: Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative overflow-hidden">
-        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-primary/10 blur-[100px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-40 size-96 rounded-full bg-brand/10 blur-[100px]" />
         
         <div className="w-full max-w-md relative z-10">
           <Suspense fallback={<div className="h-[500px] w-full rounded-2xl glass animate-pulse" />}>

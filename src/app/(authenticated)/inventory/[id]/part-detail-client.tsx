@@ -217,7 +217,7 @@ export function PartDetailClient({
                             ? `/vehicles/${m.vehicleId}/service/${m.serviceRecordId}`
                             : `/sales/${m.serviceRecordId}`
                         }
-                        className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-brand-text hover:underline"
                       >
                         {m.label}
                         <ArrowUpRight className="h-3 w-3" />
@@ -309,7 +309,7 @@ export function PartDetailClient({
                               ? `/vehicles/${m.vehicleId}/service/${m.serviceRecordId}`
                               : `/sales/${m.serviceRecordId}`
                           }
-                          className="inline-flex items-center gap-1 text-primary hover:underline"
+                          className="inline-flex items-center gap-1 text-brand-text hover:underline"
                         >
                           {m.label}
                           <ArrowUpRight className="h-3 w-3" />

@@ -11,7 +11,7 @@ import { AuthLogo } from '@/components/auth-logo'
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-background selection:bg-primary/30 text-foreground overflow-hidden">
+    <div className="min-h-screen bg-background selection:bg-brand/30 text-foreground overflow-hidden">
       {/* Navigation */}
       <nav className="fixed top-0 z-50 w-full glass-panel border-b border-border/40 transition-all">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -24,10 +24,10 @@ export default function ContactPage() {
             <Link href="/contact" className="text-foreground font-semibold">Contact</Link>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/auth/sign-in" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/auth/sign-in" className="text-sm font-medium hover:text-brand-text transition-colors">
               Sign In
             </Link>
-            <Button asChild className="rounded-full shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all">
+            <Button asChild className="rounded-full shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all">
               <Link href="/auth/sign-up">
                 Get Started
               </Link>
@@ -37,7 +37,7 @@ export default function ContactPage() {
       </nav>
 
       <main className="pt-32 pb-24 relative z-10">
-        <div className="absolute top-0 right-0 h-[600px] w-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none -translate-y-1/2 translate-x-1/3" />
+        <div className="absolute top-0 right-0 h-[600px] w-[600px] bg-brand/10 rounded-full blur-[120px] pointer-events-none -translate-y-1/2 translate-x-1/3" />
         <div className="absolute bottom-0 left-0 h-[500px] w-[500px] bg-chart-4/10 rounded-full blur-[100px] pointer-events-none translate-y-1/2 -translate-x-1/3" />
         
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
@@ -45,7 +45,7 @@ export default function ContactPage() {
             <div 
               
               
-              className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-6"
+              className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-brand/10 text-brand-text mb-6"
             >
               <MessageSquare className="h-8 w-8" />
             </div>
@@ -80,13 +80,13 @@ export default function ContactPage() {
                 
                 <div className="space-y-8">
                   <div className="flex gap-5">
-                    <div className="flex-shrink-0 h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                    <div className="flex-shrink-0 h-12 w-12 rounded-xl bg-brand/10 flex items-center justify-center text-brand-text">
                       <Mail className="h-6 w-6" />
                     </div>
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Email Us</h4>
                       <p className="text-muted-foreground mb-1">Our friendly team is here to help.</p>
-                      <a href="mailto:support@wrmspro.com" className="text-primary font-medium hover:underline">support@wrmspro.com</a>
+                      <a href="mailto:support@wrmspro.com" className="text-brand-text font-medium hover:underline">support@wrmspro.com</a>
                     </div>
                   </div>
                   
@@ -108,7 +108,7 @@ export default function ContactPage() {
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Call Us</h4>
                       <p className="text-muted-foreground mb-1">Mon-Fri from 8am to 5pm.</p>
-                      <a href="tel:+15550000000" className="text-foreground font-medium hover:text-primary transition-colors">+1 (555) 000-0000</a>
+                      <a href="tel:+15550000000" className="text-foreground font-medium hover:text-brand-text transition-colors">+1 (555) 000-0000</a>
                     </div>
                   </div>
                   
@@ -131,7 +131,7 @@ export default function ContactPage() {
               
               
             >
-              <div className="glass p-8 rounded-3xl border-primary/20 shadow-2xl shadow-primary/5">
+              <div className="glass p-8 rounded-3xl border-brand/20 shadow-2xl shadow-brand/5">
                 <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
                   <div className="grid grid-cols-2 gap-6">
                     <div className="space-y-2">
@@ -163,7 +163,7 @@ export default function ContactPage() {
                     />
                   </div>
                   
-                  <Button type="button" className="w-full h-12 rounded-xl shadow-lg shadow-primary/20">
+                  <Button type="button" className="w-full h-12 rounded-xl shadow-lg shadow-brand/20">
                     Send Message <Send className="ml-2 h-4 w-4" />
                   </Button>
                   
@@ -185,9 +185,9 @@ export default function ContactPage() {
               <AuthLogo alt="WRMS Pro" />
             </div>
             <div className="flex gap-6 text-sm text-muted-foreground font-medium">
-              <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>
-              <Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
-              <Link href="/contact" className="hover:text-primary transition-colors">Contact</Link>
+              <Link href="/terms" className="hover:text-brand-text transition-colors">Terms</Link>
+              <Link href="/privacy" className="hover:text-brand-text transition-colors">Privacy</Link>
+              <Link href="/contact" className="hover:text-brand-text transition-colors">Contact</Link>
             </div>
             <span className="text-sm text-muted-foreground">© 2026 WRMS Pro. All rights reserved.</span>
           </div>

@@ -18,6 +18,9 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-text: var(--brand-text);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -53,149 +56,165 @@
    green for done, clean type hierarchy for scan-ability.
    ════════════════════════════════════════════════════════════════════════ */
 
-/* ── Default (Dark): Masterpiece Deep Slate ── */
+/* ── Default (Dark): logo ink. --card is exactly #121B22, the logo navy ── */
 :root {
   --radius: 0.5rem;
 
   /* Backgrounds: ultra-deep slate, almost black but with blue depth */
-  --background: oklch(0.13 0.015 255);
-  --foreground: oklch(0.98 0.005 255);
+  --background: oklch(0.165 0.018 242);
+  --foreground: oklch(0.970 0.006 242);
 
   /* Cards: noticeably elevated, deep surface */
-  --card: oklch(0.16 0.015 255);
-  --card-foreground: oklch(0.98 0.005 255);
-  --popover: oklch(0.16 0.015 255);
-  --popover-foreground: oklch(0.98 0.005 255);
+  --card: oklch(0.217 0.019 242);
+  --card-foreground: oklch(0.970 0.006 242);
+  --popover: oklch(0.217 0.019 242);
+  --popover-foreground: oklch(0.970 0.006 242);
 
-  /* Primary: Vibrant Royal Blue for actions */
-  --primary: oklch(0.62 0.20 255);
-  --primary-foreground: oklch(0.98 0 0);
+  /* Primary: the logo ink. Red is the accent, not the default action -- so
+     Save and Delete can never be mistaken for one another. */
+  --primary: oklch(0.970 0.006 242);
+  --primary-foreground: oklch(0.190 0.020 242);
 
   /* Secondary: Soft, muted surface for badges/secondary actions */
-  --secondary: oklch(0.20 0.015 255);
-  --secondary-foreground: oklch(0.90 0.010 255);
+  --secondary: oklch(0.245 0.016 242);
+  --secondary-foreground: oklch(0.90 0.010 242);
 
   /* Muted: for supporting text */
-  --muted: oklch(0.20 0.015 255);
-  --muted-foreground: oklch(0.65 0.015 255);
+  --muted: oklch(0.245 0.016 242);
+  --muted-foreground: oklch(0.680 0.014 242);
 
   /* Accent: Hover states */
-  --accent: oklch(0.24 0.020 255);
-  --accent-foreground: oklch(0.98 0.005 255);
+  --accent: oklch(0.285 0.020 242);
+  --accent-foreground: oklch(0.98 0.005 242);
 
-  /* Destructive: Refined red */
-  --destructive: oklch(0.55 0.20 25);
-  --destructive-foreground: oklch(0.98 0 0);
+  /* Destructive: the brand red, which is why primary is not red */
+  --destructive: oklch(0.585 0.215 28.3);
+  --destructive-foreground: oklch(0.99 0 0);
 
   /* Borders: delicate separation */
-  --border: oklch(0.22 0.015 255);
-  --input: oklch(0.22 0.015 255);
-  --ring: oklch(0.62 0.20 255);
+  --border: oklch(0.285 0.016 242);
+  --input: oklch(0.285 0.016 242);
+  --ring: oklch(0.585 0.215 28.3);
 
   /* Status chart colors */
-  --chart-1: oklch(0.62 0.20 255);   /* blue */
+  --chart-1: oklch(0.585 0.215 28.3);   /* blue */
   --chart-2: oklch(0.65 0.16 165);   /* emerald */
   --chart-3: oklch(0.70 0.16 60);    /* amber */
   --chart-4: oklch(0.65 0.18 300);   /* violet */
   --chart-5: oklch(0.60 0.22 25);    /* rose */
 
   /* Sidebar */
-  --sidebar: oklch(0.14 0.015 255);
-  --sidebar-foreground: oklch(0.95 0.010 255);
-  --sidebar-primary: oklch(0.62 0.20 255);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.18 0.015 255);
-  --sidebar-accent-foreground: oklch(0.98 0.005 255);
-  --sidebar-border: oklch(0.22 0.015 255);
-  --sidebar-ring: oklch(0.62 0.20 255);
+  --sidebar: oklch(0.185 0.018 242);
+  --sidebar-foreground: oklch(0.95 0.010 242);
+  --sidebar-primary: oklch(0.585 0.215 28.3);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.245 0.018 242);
+  --sidebar-accent-foreground: oklch(0.98 0.005 242);
+  --sidebar-border: oklch(0.285 0.016 242);
+  --sidebar-ring: oklch(0.585 0.215 28.3);
+
+  /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
+  --brand: oklch(0.585 0.215 28.3);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-text: oklch(0.640 0.208 28.3);
 }
 
 /* ── Light mode: Creamy, warm, elegant ── */
 .light {
   /* Background: A soft, creamy off-white that reduces eye strain */
-  --background: oklch(0.985 0.005 85);
-  --foreground: oklch(0.20 0.020 255);
+  --background: oklch(0.988 0.003 242);
+  --foreground: oklch(0.210 0.020 242);
 
   /* Cards: Pure white to stand out from the creamy background */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.20 0.020 255);
+  --card-foreground: oklch(0.210 0.020 242);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.20 0.020 255);
+  --popover-foreground: oklch(0.210 0.020 242);
 
-  /* Primary: Deep, refined blue */
-  --primary: oklch(0.48 0.18 255);
+  /* Primary: the logo ink */
+  --primary: oklch(0.270 0.025 85);
   --primary-foreground: oklch(0.99 0 0);
 
   /* Secondary: Soft beige/gray for muted elements */
   --secondary: oklch(0.95 0.008 85);
-  --secondary-foreground: oklch(0.30 0.015 255);
+  --secondary-foreground: oklch(0.30 0.015 242);
 
   /* Muted: Soft backgrounds and tertiary text */
   --muted: oklch(0.96 0.006 85);
-  --muted-foreground: oklch(0.50 0.010 255);
+  --muted-foreground: oklch(0.505 0.014 242);
 
   /* Accent: Hover states */
   --accent: oklch(0.93 0.012 85);
-  --accent-foreground: oklch(0.25 0.020 255);
+  --accent-foreground: oklch(0.25 0.020 242);
 
-  --destructive: oklch(0.55 0.22 27);
+  --destructive: oklch(0.531 0.214 28.3);
   --destructive-foreground: oklch(0.99 0 0);
 
   /* Borders: Very subtle separation */
-  --border: oklch(0.90 0.010 85);
-  --input: oklch(0.90 0.010 85);
-  --ring: oklch(0.48 0.18 255);
+  --border: oklch(0.900 0.008 242);
+  --input: oklch(0.900 0.008 242);
+  --ring: oklch(0.531 0.214 28.3);
 
-  --chart-1: oklch(0.48 0.18 255);
+  --chart-1: oklch(0.531 0.214 28.3);
   --chart-2: oklch(0.55 0.15 165);
   --chart-3: oklch(0.65 0.18 60);
   --chart-4: oklch(0.55 0.18 300);
   --chart-5: oklch(0.55 0.20 25);
 
   --sidebar: oklch(0.97 0.005 85);
-  --sidebar-foreground: oklch(0.20 0.020 255);
-  --sidebar-primary: oklch(0.48 0.18 255);
+  --sidebar-foreground: oklch(0.20 0.020 242);
+  --sidebar-primary: oklch(0.531 0.214 28.3);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.94 0.010 85);
-  --sidebar-accent-foreground: oklch(0.25 0.020 255);
+  --sidebar-accent-foreground: oklch(0.25 0.020 242);
   --sidebar-border: oklch(0.90 0.010 85);
-  --sidebar-ring: oklch(0.48 0.18 255);
+  --sidebar-ring: oklch(0.531 0.214 28.3);
+
+  /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
+  --brand: oklch(0.531 0.214 28.3);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-text: oklch(0.470 0.200 28.3);
 }
 
 /* Legacy .dark maps to the same deep-slate default */
 .dark {
-  --background: oklch(0.13 0.015 255);
-  --foreground: oklch(0.98 0.005 255);
-  --card: oklch(0.16 0.015 255);
-  --card-foreground: oklch(0.98 0.005 255);
-  --popover: oklch(0.16 0.015 255);
-  --popover-foreground: oklch(0.98 0.005 255);
-  --primary: oklch(0.62 0.20 255);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.20 0.015 255);
-  --secondary-foreground: oklch(0.90 0.010 255);
-  --muted: oklch(0.20 0.015 255);
-  --muted-foreground: oklch(0.65 0.015 255);
-  --accent: oklch(0.24 0.020 255);
-  --accent-foreground: oklch(0.98 0.005 255);
-  --destructive: oklch(0.55 0.20 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.22 0.015 255);
-  --input: oklch(0.22 0.015 255);
-  --ring: oklch(0.62 0.20 255);
-  --chart-1: oklch(0.62 0.20 255);
+  --background: oklch(0.13 0.015 242);
+  --foreground: oklch(0.98 0.005 242);
+  --card: oklch(0.16 0.015 242);
+  --card-foreground: oklch(0.98 0.005 242);
+  --popover: oklch(0.16 0.015 242);
+  --popover-foreground: oklch(0.98 0.005 242);
+  --primary: oklch(0.970 0.006 242);
+  --primary-foreground: oklch(0.190 0.020 242);
+  --secondary: oklch(0.20 0.015 242);
+  --secondary-foreground: oklch(0.90 0.010 242);
+  --muted: oklch(0.20 0.015 242);
+  --muted-foreground: oklch(0.65 0.015 242);
+  --accent: oklch(0.24 0.020 242);
+  --accent-foreground: oklch(0.98 0.005 242);
+  --destructive: oklch(0.585 0.215 28.3);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.285 0.016 242);
+  --input: oklch(0.285 0.016 242);
+  --ring: oklch(0.585 0.215 28.3);
+  --chart-1: oklch(0.585 0.215 28.3);
   --chart-2: oklch(0.65 0.16 165);
   --chart-3: oklch(0.70 0.16 60);
   --chart-4: oklch(0.65 0.18 300);
   --chart-5: oklch(0.60 0.22 25);
-  --sidebar: oklch(0.14 0.015 255);
-  --sidebar-foreground: oklch(0.95 0.010 255);
-  --sidebar-primary: oklch(0.62 0.20 255);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.18 0.015 255);
-  --sidebar-accent-foreground: oklch(0.98 0.005 255);
-  --sidebar-border: oklch(0.22 0.015 255);
-  --sidebar-ring: oklch(0.62 0.20 255);
+  --sidebar: oklch(0.14 0.015 242);
+  --sidebar-foreground: oklch(0.95 0.010 242);
+  --sidebar-primary: oklch(0.585 0.215 28.3);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.18 0.015 242);
+  --sidebar-accent-foreground: oklch(0.98 0.005 242);
+  --sidebar-border: oklch(0.22 0.015 242);
+  --sidebar-ring: oklch(0.585 0.215 28.3);
+
+  /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
+  --brand: oklch(0.585 0.215 28.3);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-text: oklch(0.640 0.208 28.3);
 }
 
 /* ── Theme Presets ─────────────────────────────────────────────────────── */
@@ -208,7 +227,7 @@
   --card-foreground: oklch(0.20 0.01 250);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.20 0.01 250);
-  --primary: oklch(0.52 0.13 250);
+  --primary: oklch(0.270 0.025 250);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.95 0.005 250);
   --secondary-foreground: oklch(0.30 0.012 250);
@@ -216,24 +235,29 @@
   --muted-foreground: oklch(0.50 0.015 250);
   --accent: oklch(0.93 0.02 250);
   --accent-foreground: oklch(0.26 0.02 250);
-  --destructive: oklch(0.55 0.22 27);
+  --destructive: oklch(0.531 0.214 28.3);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.91 0.006 250);
   --input: oklch(0.91 0.006 250);
-  --ring: oklch(0.52 0.13 250);
-  --chart-1: oklch(0.52 0.13 250);
+  --ring: oklch(0.531 0.214 28.3);
+  --chart-1: oklch(0.531 0.214 28.3);
   --chart-2: oklch(0.62 0.12 190);
   --chart-3: oklch(0.72 0.15 75);
   --chart-4: oklch(0.55 0.14 300);
   --chart-5: oklch(0.58 0.16 20);
   --sidebar: oklch(0.965 0.004 250);
   --sidebar-foreground: oklch(0.20 0.01 250);
-  --sidebar-primary: oklch(0.52 0.13 250);
+  --sidebar-primary: oklch(0.531 0.214 28.3);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.93 0.02 250);
   --sidebar-accent-foreground: oklch(0.26 0.02 250);
   --sidebar-border: oklch(0.91 0.006 250);
-  --sidebar-ring: oklch(0.52 0.13 250);
+  --sidebar-ring: oklch(0.531 0.214 28.3);
+
+  /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
+  --brand: oklch(0.531 0.214 28.3);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-text: oklch(0.470 0.200 28.3);
 }
 
 /* Ocean: cool blue paper + marine blue */
@@ -244,32 +268,37 @@
   --card-foreground: oklch(0.20 0.03 235);
   --popover: oklch(0.995 0.006 220);
   --popover-foreground: oklch(0.20 0.03 235);
-  --primary: oklch(0.52 0.12 215);
-  --primary-foreground: oklch(0.99 0.005 220);
+  --primary: oklch(0.270 0.025 220);
+  --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.93 0.025 215);
   --secondary-foreground: oklch(0.28 0.04 230);
   --muted: oklch(0.95 0.015 215);
   --muted-foreground: oklch(0.50 0.035 225);
   --accent: oklch(0.91 0.045 205);
   --accent-foreground: oklch(0.26 0.05 230);
-  --destructive: oklch(0.55 0.22 27);
+  --destructive: oklch(0.531 0.214 28.3);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.90 0.025 215);
   --input: oklch(0.90 0.025 215);
-  --ring: oklch(0.52 0.12 215);
-  --chart-1: oklch(0.52 0.12 215);
+  --ring: oklch(0.531 0.214 28.3);
+  --chart-1: oklch(0.531 0.214 28.3);
   --chart-2: oklch(0.65 0.13 175);
   --chart-3: oklch(0.60 0.14 260);
   --chart-4: oklch(0.70 0.13 90);
   --chart-5: oklch(0.58 0.16 340);
   --sidebar: oklch(0.96 0.018 215);
   --sidebar-foreground: oklch(0.20 0.03 235);
-  --sidebar-primary: oklch(0.52 0.12 215);
-  --sidebar-primary-foreground: oklch(0.99 0.005 220);
+  --sidebar-primary: oklch(0.531 0.214 28.3);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.91 0.045 205);
   --sidebar-accent-foreground: oklch(0.26 0.05 230);
   --sidebar-border: oklch(0.90 0.025 215);
-  --sidebar-ring: oklch(0.52 0.12 215);
+  --sidebar-ring: oklch(0.531 0.214 28.3);
+
+  /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
+  --brand: oklch(0.531 0.214 28.3);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-text: oklch(0.470 0.200 28.3);
 }
 
 /* Forest: soft sage + deep green */
@@ -280,32 +309,37 @@
   --card-foreground: oklch(0.20 0.02 150);
   --popover: oklch(0.995 0.004 140);
   --popover-foreground: oklch(0.20 0.02 150);
-  --primary: oklch(0.50 0.12 150);
-  --primary-foreground: oklch(0.98 0.01 140);
+  --primary: oklch(0.270 0.025 140);
+  --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.93 0.02 145);
   --secondary-foreground: oklch(0.28 0.03 150);
   --muted: oklch(0.95 0.012 145);
   --muted-foreground: oklch(0.50 0.025 150);
   --accent: oklch(0.92 0.04 145);
   --accent-foreground: oklch(0.26 0.04 150);
-  --destructive: oklch(0.55 0.22 27);
+  --destructive: oklch(0.531 0.214 28.3);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.90 0.02 145);
   --input: oklch(0.90 0.02 145);
-  --ring: oklch(0.50 0.12 150);
-  --chart-1: oklch(0.50 0.12 150);
+  --ring: oklch(0.531 0.214 28.3);
+  --chart-1: oklch(0.531 0.214 28.3);
   --chart-2: oklch(0.62 0.13 100);
   --chart-3: oklch(0.60 0.14 200);
   --chart-4: oklch(0.68 0.15 65);
   --chart-5: oklch(0.55 0.15 25);
   --sidebar: oklch(0.96 0.014 145);
   --sidebar-foreground: oklch(0.20 0.02 150);
-  --sidebar-primary: oklch(0.50 0.12 150);
-  --sidebar-primary-foreground: oklch(0.98 0.01 140);
+  --sidebar-primary: oklch(0.531 0.214 28.3);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.92 0.04 145);
   --sidebar-accent-foreground: oklch(0.26 0.04 150);
   --sidebar-border: oklch(0.90 0.02 145);
-  --sidebar-ring: oklch(0.50 0.12 150);
+  --sidebar-ring: oklch(0.531 0.214 28.3);
+
+  /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
+  --brand: oklch(0.531 0.214 28.3);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-text: oklch(0.470 0.200 28.3);
 }
 
 /* Midnight: deep navy + sky blue */
@@ -316,32 +350,37 @@
   --card-foreground: oklch(0.93 0.015 250);
   --popover: oklch(0.16 0.026 263);
   --popover-foreground: oklch(0.93 0.015 250);
-  --primary: oklch(0.70 0.16 245);
-  --primary-foreground: oklch(0.15 0.04 260);
+  --primary: oklch(0.970 0.006 265);
+  --primary-foreground: oklch(0.190 0.020 265);
   --secondary: oklch(0.23 0.030 262);
   --secondary-foreground: oklch(0.90 0.015 250);
   --muted: oklch(0.20 0.025 262);
   --muted-foreground: oklch(0.58 0.030 252);
   --accent: oklch(0.26 0.042 258);
   --accent-foreground: oklch(0.92 0.02 250);
-  --destructive: oklch(0.55 0.22 27);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.585 0.215 28.3);
+  --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.26 0.032 260);
   --input: oklch(0.26 0.032 260);
-  --ring: oklch(0.70 0.16 245);
-  --chart-1: oklch(0.70 0.16 245);
+  --ring: oklch(0.585 0.215 28.3);
+  --chart-1: oklch(0.585 0.215 28.3);
   --chart-2: oklch(0.72 0.13 190);
   --chart-3: oklch(0.70 0.14 300);
   --chart-4: oklch(0.78 0.14 85);
   --chart-5: oklch(0.68 0.16 350);
   --sidebar: oklch(0.15 0.026 264);
   --sidebar-foreground: oklch(0.93 0.015 250);
-  --sidebar-primary: oklch(0.70 0.16 245);
-  --sidebar-primary-foreground: oklch(0.15 0.04 260);
+  --sidebar-primary: oklch(0.585 0.215 28.3);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.26 0.042 258);
   --sidebar-accent-foreground: oklch(0.92 0.02 250);
   --sidebar-border: oklch(0.26 0.032 260);
-  --sidebar-ring: oklch(0.70 0.16 245);
+  --sidebar-ring: oklch(0.585 0.215 28.3);
+
+  /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
+  --brand: oklch(0.585 0.215 28.3);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-text: oklch(0.640 0.208 28.3);
 }
 
 /* Carbon: true black + mint */
@@ -352,32 +391,37 @@
   --card-foreground: oklch(0.95 0 0);
   --popover: oklch(0.13 0 0);
   --popover-foreground: oklch(0.95 0 0);
-  --primary: oklch(0.72 0.15 165);
-  --primary-foreground: oklch(0.16 0.02 165);
+  --primary: oklch(0.970 0.006 0);
+  --primary-foreground: oklch(0.190 0.020 0);
   --secondary: oklch(0.20 0 0);
   --secondary-foreground: oklch(0.92 0 0);
   --muted: oklch(0.17 0 0);
   --muted-foreground: oklch(0.62 0 0);
   --accent: oklch(0.22 0.02 165);
   --accent-foreground: oklch(0.95 0 0);
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.585 0.215 28.3);
+  --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.22 0 0);
   --input: oklch(0.22 0 0);
-  --ring: oklch(0.72 0.15 165);
-  --chart-1: oklch(0.72 0.15 165);
+  --ring: oklch(0.585 0.215 28.3);
+  --chart-1: oklch(0.585 0.215 28.3);
   --chart-2: oklch(0.70 0.13 220);
   --chart-3: oklch(0.75 0.15 90);
   --chart-4: oklch(0.65 0.15 300);
   --chart-5: oklch(0.62 0.18 20);
   --sidebar: oklch(0.12 0 0);
   --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.72 0.15 165);
-  --sidebar-primary-foreground: oklch(0.16 0.02 165);
+  --sidebar-primary: oklch(0.585 0.215 28.3);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.22 0.02 165);
   --sidebar-accent-foreground: oklch(0.95 0 0);
   --sidebar-border: oklch(0.22 0 0);
-  --sidebar-ring: oklch(0.72 0.15 165);
+  --sidebar-ring: oklch(0.585 0.215 28.3);
+
+  /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
+  --brand: oklch(0.585 0.215 28.3);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-text: oklch(0.640 0.208 28.3);
 }
 
 /* Card edge: visible hairline in every theme */

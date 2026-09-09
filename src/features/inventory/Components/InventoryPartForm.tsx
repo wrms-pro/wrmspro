@@ -483,7 +483,7 @@ export function InventoryPartForm({
                   {/* Add more */}
                   <div
                     className={`flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted transition-colors ${
-                      dragOver ? 'border-primary bg-primary/5' : 'border-muted-foreground/25'
+                      dragOver ? 'border-brand bg-brand/5' : 'border-muted-foreground/25'
                     }`}
                     onDragOver={(e) => {
                       e.preventDefault()
@@ -503,7 +503,7 @@ export function InventoryPartForm({
               ) : (
                 <div
                   className={`flex h-36 w-full cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed bg-muted transition-colors sm:h-44 ${
-                    dragOver ? 'border-primary bg-primary/5' : 'border-muted-foreground/25'
+                    dragOver ? 'border-brand bg-brand/5' : 'border-muted-foreground/25'
                   }`}
                   onDragOver={(e) => {
                     e.preventDefault()

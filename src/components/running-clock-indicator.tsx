@@ -75,7 +75,7 @@ export function RunningClockIndicator() {
       href={
         entry.serviceRecord?.id ? `/work-orders?job=${entry.serviceRecord.id}` : '/work-orders'
       }
-      className="flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-2 py-1.5 text-xs text-primary transition-colors hover:bg-primary/15"
+      className="flex items-center gap-2 rounded-md border border-brand/30 bg-brand/10 px-2 py-1.5 text-xs text-brand-text transition-colors hover:bg-brand/15"
     >
       <span className="relative flex h-2 w-2 shrink-0" aria-hidden>
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60 motion-reduce:animate-none" />

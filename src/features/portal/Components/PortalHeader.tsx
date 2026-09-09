@@ -62,7 +62,7 @@ export function PortalHeader({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={orgLogo} alt={orgName} className="h-8 w-8 rounded object-contain" />
           ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-primary/10 text-sm font-bold text-primary">
+            <div className="flex h-8 w-8 items-center justify-center rounded bg-brand/10 text-sm font-bold text-brand-text">
               {orgName.charAt(0)}
             </div>
           )}
@@ -127,7 +127,7 @@ export function PortalHeader({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={orgLogo} alt={orgName} className="h-8 w-8 rounded object-contain" />
                   ) : (
-                    <div className="flex h-8 w-8 items-center justify-center rounded bg-primary/10 text-sm font-bold text-primary">
+                    <div className="flex h-8 w-8 items-center justify-center rounded bg-brand/10 text-sm font-bold text-brand-text">
                       {orgName.charAt(0)}
                     </div>
                   )}
@@ -145,7 +145,7 @@ export function PortalHeader({
                       className={cn(
                         'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors',
                         isActive(item.href)
-                          ? 'bg-primary/10 font-medium text-primary'
+                          ? 'bg-brand/10 font-medium text-brand-text'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       )}
                     >
@@ -159,7 +159,7 @@ export function PortalHeader({
                     className={cn(
                       'mt-1 flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors',
                       isActive('request-service')
-                        ? 'bg-primary/10 font-medium text-primary'
+                        ? 'bg-brand/10 font-medium text-brand-text'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     )}
                   >

@@ -220,8 +220,8 @@ export function AiChatPage() {
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-6">
               <div className="flex flex-col items-center gap-2 text-center">
-                <div className="rounded-full bg-primary/10 p-3">
-                  <Sparkles className="h-8 w-8 text-primary" />
+                <div className="rounded-full bg-brand/10 p-3">
+                  <Sparkles className="h-8 w-8 text-brand-text" />
                 </div>
                 <h2 className="text-lg font-semibold">{t("title")}</h2>
                 <p className="max-w-md text-sm text-muted-foreground">
@@ -246,8 +246,8 @@ export function AiChatPage() {
               {messages.map((msg, i) => (
                 <div key={i} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
                   {msg.role === "assistant" && (
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/10">
+                      <Sparkles className="h-3.5 w-3.5 text-brand-text" />
                     </div>
                   )}
                   <Card
@@ -279,14 +279,14 @@ export function AiChatPage() {
                                       e.preventDefault();
                                       router.push(href);
                                     }}
-                                    className="text-primary underline underline-offset-2 hover:text-primary/80"
+                                    className="text-brand-text underline underline-offset-2 hover:text-brand-text/80"
                                   >
                                     {children}
                                   </a>
                                 );
                               }
                               return (
-                                <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
+                                <a href={href} target="_blank" rel="noopener noreferrer" className="text-brand-text underline underline-offset-2">
                                   {children}
                                 </a>
                               );
@@ -307,8 +307,8 @@ export function AiChatPage() {
               ))}
               {loading && (
                 <div className="flex gap-3">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/10">
+                    <Sparkles className="h-3.5 w-3.5 text-brand-text" />
                   </div>
                   <Card className="bg-card px-4 py-3">
                     <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />

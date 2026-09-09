@@ -189,7 +189,7 @@ export function SettingsNav({
                     className={cn(
                       'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors',
                       isActive
-                        ? 'bg-primary/10 text-primary font-medium'
+                        ? 'bg-brand/10 text-brand-text font-medium'
                         : isLocked
                           ? 'text-muted-foreground/50 hover:bg-muted/50 hover:text-muted-foreground'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'

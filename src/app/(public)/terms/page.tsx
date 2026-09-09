@@ -342,7 +342,7 @@ export default function TermsOfServicePage() {
           </p>
           <Link
             href="/auth/sign-up"
-            className="mt-2 inline-block text-sm font-medium text-primary hover:underline"
+            className="mt-2 inline-block text-sm font-medium text-brand-text hover:underline"
           >
             Back to Sign Up
           </Link>

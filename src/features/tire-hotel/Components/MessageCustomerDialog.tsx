@@ -177,11 +177,11 @@ export function MessageCustomerDialog({
                           !configured
                             ? 'cursor-not-allowed text-muted-foreground opacity-50'
                             : isOn
-                              ? 'border-primary/40 bg-primary/10'
+                              ? 'border-brand/40 bg-brand/10'
                               : 'text-muted-foreground hover:bg-muted/60'
                         )}
                       >
-                        {Icon && <Icon className={cn('h-4 w-4', isOn && 'text-primary')} />}
+                        {Icon && <Icon className={cn('h-4 w-4', isOn && 'text-brand-text')} />}
                         {t(`messaging.channels.${value}`)}
                         {/* An address the workshop does not hold is a different
                           problem from a channel it has not configured, so the

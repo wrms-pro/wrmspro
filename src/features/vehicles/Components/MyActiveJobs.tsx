@@ -600,8 +600,8 @@ export function MyActiveJobs({
           {scannedPart && (
             <div className="px-4">
               <div className="flex items-center gap-3 rounded-lg border p-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <Package className="h-5 w-5 text-primary" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10">
+                  <Package className="h-5 w-5 text-brand-text" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium truncate">{scannedPart.name}</p>

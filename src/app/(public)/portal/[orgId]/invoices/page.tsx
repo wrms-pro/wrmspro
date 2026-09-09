@@ -102,7 +102,7 @@ export default async function PortalInvoicesPage({
                     {inv.publicToken && (
                       <Link
                         href={`/share/invoice/${orgId}/${inv.publicToken}`}
-                        className="text-sm text-primary hover:underline"
+                        className="text-sm text-brand-text hover:underline"
                       >
                         {t('view')}
                       </Link>
@@ -110,7 +110,7 @@ export default async function PortalInvoicesPage({
                     <a
                       href={`/portal/${orgId}/invoices/${inv.id}/pdf`}
                       download
-                      className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                      className="inline-flex items-center gap-1 text-sm text-brand-text hover:underline"
                     >
                       <Download className="h-4 w-4" />
                       {t('download')}
@@ -167,7 +167,7 @@ export default async function PortalInvoicesPage({
                           {inv.publicToken && (
                             <Link
                               href={`/share/invoice/${orgId}/${inv.publicToken}`}
-                              className="text-sm text-primary hover:underline"
+                              className="text-sm text-brand-text hover:underline"
                             >
                               {t('view')}
                             </Link>
@@ -175,7 +175,7 @@ export default async function PortalInvoicesPage({
                           <a
                             href={`/portal/${orgId}/invoices/${inv.id}/pdf`}
                             download
-                            className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                            className="inline-flex items-center gap-1 text-sm text-brand-text hover:underline"
                           >
                             <Download className="h-4 w-4" />
                             {t('download')}

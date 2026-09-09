@@ -199,11 +199,11 @@ export function RemindersPageClient({ reminders, vehicles, unitSystem }: Reminde
                           onClick={() => handleToggle(r.id)}
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                             r.isCompleted
-                              ? 'border-primary bg-primary/10'
-                              : 'border-muted-foreground/40 hover:border-primary'
+                              ? 'border-brand bg-brand/10'
+                              : 'border-muted-foreground/40 hover:border-brand'
                           }`}
                         >
-                          {r.isCompleted && <CheckCircle2 className="h-4 w-4 text-primary" />}
+                          {r.isCompleted && <CheckCircle2 className="h-4 w-4 text-brand-text" />}
                         </button>
                         <div className="flex-1 min-w-0 flex flex-wrap items-center gap-x-3 gap-y-0.5">
                           <span

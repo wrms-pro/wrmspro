@@ -353,7 +353,7 @@ export function SubscriptionSettings({
             {(Object.entries(PLAN_DATA) as [ValidPlan, typeof PLAN_DATA[ValidPlan]][]).map(([key, meta]) => (
               <div
                 key={key}
-                className="flex flex-col items-center rounded-lg border p-5 gap-3 hover:border-primary/50 transition-colors"
+                className="flex flex-col items-center rounded-lg border p-5 gap-3 hover:border-brand/50 transition-colors"
               >
                 <div className="text-center">
                   <div className="text-lg font-bold">{meta.label}</div>

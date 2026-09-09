@@ -354,7 +354,7 @@ export function InspectionCertificateCard({
                   <button
                     type="button"
                     onClick={() => setTestLocation(workshopAddress)}
-                    className="text-primary inline-flex items-center gap-1 hover:underline"
+                    className="text-brand-text inline-flex items-center gap-1 hover:underline"
                   >
                     <RotateCcw className="h-3 w-3" aria-hidden="true" />
                     {t("useWorkshopAddress")}
@@ -363,14 +363,14 @@ export function InspectionCertificateCard({
               ) : workshopAddress ? (
                 <>
                   <span>{t("fromSettings")}</span>
-                  <Link href="/settings/workshop" className="text-primary hover:underline">
+                  <Link href="/settings/workshop" className="text-brand-text hover:underline">
                     {t("change")}
                   </Link>
                 </>
               ) : (
                 <>
                   <span>{t("noWorkshopAddress")}</span>
-                  <Link href="/settings/workshop" className="text-primary hover:underline">
+                  <Link href="/settings/workshop" className="text-brand-text hover:underline">
                     {t("addOne")}
                   </Link>
                 </>
@@ -406,7 +406,7 @@ export function InspectionCertificateCard({
                       onClick={() => setNextTestDue(addInterval(testDate, interval.months))}
                       className={`focus-visible:ring-ring rounded-full border px-2.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none ${
                         selected
-                          ? "bg-primary text-primary-foreground border-primary"
+                          ? "bg-primary text-primary-foreground border-brand"
                           : "bg-background hover:bg-muted"
                       }`}
                     >

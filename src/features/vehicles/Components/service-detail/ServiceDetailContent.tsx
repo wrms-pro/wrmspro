@@ -63,7 +63,7 @@ export function ServiceDetailContent({ leftColumn, rightColumn }: ServiceDetailC
         </div>
 
         <div
-          className="relative cursor-col-resize bg-border transition-colors hover:bg-primary/30"
+          className="relative cursor-col-resize bg-border transition-colors hover:bg-brand/30"
           onMouseDown={() => setIsDragging(true)}
         >
           <div className="absolute top-1/2 left-1/2 flex h-8 w-4 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-sm border bg-background shadow-sm">

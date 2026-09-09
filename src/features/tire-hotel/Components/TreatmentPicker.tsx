@@ -57,11 +57,11 @@ export function TreatmentPicker({
               'flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors',
               'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
               isOn
-                ? 'border-primary/40 bg-primary/10 text-foreground'
+                ? 'border-brand/40 bg-brand/10 text-foreground'
                 : 'text-muted-foreground hover:bg-muted/60'
             )}
           >
-            <Icon className={cn('h-4 w-4 shrink-0', isOn && 'text-primary')} />
+            <Icon className={cn('h-4 w-4 shrink-0', isOn && 'text-brand-text')} />
             <span className="min-w-0 truncate">{t(`treatments.types.${type}`)}</span>
           </button>
         )

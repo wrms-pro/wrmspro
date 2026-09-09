@@ -122,7 +122,7 @@ export function PrintLabelsDialog({
                       className={cn(
                         'flex items-center gap-3 rounded-lg border p-3 text-left transition-colors',
                         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
-                        isOn ? 'border-primary/50 bg-primary/5' : 'hover:bg-muted/60'
+                        isOn ? 'border-brand/50 bg-brand/5' : 'hover:bg-muted/60'
                       )}
                     >
                       <span className="min-w-0 flex-1">
@@ -136,7 +136,7 @@ export function PrintLabelsDialog({
                             : ''}
                         </span>
                       </span>
-                      {isOn && <Check className="h-4 w-4 shrink-0 text-primary" />}
+                      {isOn && <Check className="h-4 w-4 shrink-0 text-brand-text" />}
                     </button>
                   )
                 })}

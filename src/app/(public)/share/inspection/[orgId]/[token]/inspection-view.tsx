@@ -578,7 +578,7 @@ export function InspectionView({
         {portalUrl && (
           <p className="text-center text-xs text-gray-500">
             {tc("portalMessage")}{" "}
-            <a href={portalUrl} className="text-primary font-medium hover:underline">
+            <a href={portalUrl} className="text-brand-text font-medium hover:underline">
               {tc("customerPortal")}
             </a>
           </p>

@@ -134,7 +134,7 @@ export default async function PortalVehicleDetailPage({
                         {sr.publicToken && (
                           <Link
                             href={`/share/invoice/${orgId}/${sr.publicToken}`}
-                            className="text-xs text-primary hover:underline"
+                            className="text-xs text-brand-text hover:underline"
                           >
                             {t('view')}
                           </Link>
@@ -142,7 +142,7 @@ export default async function PortalVehicleDetailPage({
                         <a
                           href={`/portal/${orgId}/invoices/${sr.id}/pdf`}
                           download
-                          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                          className="inline-flex items-center gap-1 text-xs text-brand-text hover:underline"
                         >
                           <Download className="h-3.5 w-3.5" />
                           {tInvoices('download')}
@@ -207,7 +207,7 @@ export default async function PortalVehicleDetailPage({
                           {insp.publicToken && (
                             <Link
                               href={`/share/inspection/${orgId}/${insp.publicToken}`}
-                              className="text-xs text-primary hover:underline"
+                              className="text-xs text-brand-text hover:underline"
                             >
                               {t('view')}
                             </Link>

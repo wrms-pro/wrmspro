@@ -134,7 +134,7 @@ export function NotesTable({
                 onClick={() => onSelectNote(n)}
               >
                 <div className="flex items-center gap-1.5">
-                  {n.isPinned && <Pin className="h-3.5 w-3.5 shrink-0 text-primary" />}
+                  {n.isPinned && <Pin className="h-3.5 w-3.5 shrink-0 text-brand-text" />}
                   <span className="truncate font-medium">{n.title}</span>
                 </div>
                 <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
@@ -200,7 +200,7 @@ export function NotesTable({
                   <ContextMenuTrigger asChild>
                     <TableRow className="cursor-pointer" {...interactiveRow(() => onSelectNote(n))}>
                       <TableCell className="w-[30px] px-2">
-                        {n.isPinned && <Pin className="h-3.5 w-3.5 text-primary" />}
+                        {n.isPinned && <Pin className="h-3.5 w-3.5 text-brand-text" />}
                       </TableCell>
                       <TableCell className="font-medium">{n.title}</TableCell>
                       <TableCell className="hidden max-w-0 sm:table-cell">

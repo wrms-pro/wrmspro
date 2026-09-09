@@ -320,7 +320,7 @@ export function ImportCustomersDialog({
         {step === "upload" && (
           <div
             className={`flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-10 transition-colors ${
-              dragOver ? "border-primary bg-primary/5" : "border-muted-foreground/25"
+              dragOver ? "border-brand bg-brand/5" : "border-muted-foreground/25"
             }`}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}

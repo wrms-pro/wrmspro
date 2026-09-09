@@ -62,7 +62,7 @@ export function PortalDirectory({ workshops }: { workshops: PortalDirectoryEntry
                   href={`/portal/${workshop.slug}/auth/login`}
                   className="group block focus:outline-none"
                 >
-                  <Card className="h-full transition-all group-hover:border-primary/40 group-hover:shadow-md group-focus-visible:ring-2 group-focus-visible:ring-ring">
+                  <Card className="h-full transition-all group-hover:border-brand/40 group-hover:shadow-md group-focus-visible:ring-2 group-focus-visible:ring-ring">
                     <CardContent className="flex items-center gap-4">
                       {workshop.logo ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -72,7 +72,7 @@ export function PortalDirectory({ workshops }: { workshops: PortalDirectoryEntry
                           className="h-14 w-14 shrink-0 rounded-lg object-contain"
                         />
                       ) : (
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xl font-bold text-primary">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-xl font-bold text-brand-text">
                           {workshop.name.charAt(0).toUpperCase()}
                         </div>
                       )}
@@ -83,7 +83,7 @@ export function PortalDirectory({ workshops }: { workshops: PortalDirectoryEntry
                             {workshop.address}
                           </p>
                         )}
-                        <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                        <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-text">
                           {t('openPortal')}
                           <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                         </span>

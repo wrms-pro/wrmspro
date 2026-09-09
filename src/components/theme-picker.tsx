@@ -65,8 +65,8 @@ export function ThemePicker() {
             onClick={() => setTheme(option.id)}
             className={cn(
               'group relative rounded-lg border p-2 text-left transition-colors',
-              'hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              selected ? 'border-primary ring-2 ring-primary/40' : 'border-border'
+              'hover:border-brand/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              selected ? 'border-brand ring-2 ring-brand/40' : 'border-border'
             )}
           >
             {option.swatch ? (
@@ -78,7 +78,7 @@ export function ThemePicker() {
             )}
             <span className="mt-2 flex items-center justify-between gap-2">
               <span className="text-sm font-medium">{option.label}</span>
-              {selected && <Check className="h-4 w-4 shrink-0 text-primary" />}
+              {selected && <Check className="h-4 w-4 shrink-0 text-brand-text" />}
             </span>
           </button>
         )

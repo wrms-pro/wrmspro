@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-background selection:bg-primary/30 text-foreground">
+    <div className="min-h-screen bg-background selection:bg-brand/30 text-foreground">
       {/* Navigation */}
       <nav className="fixed top-0 z-50 w-full glass-panel border-b border-border/40 transition-all">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -23,10 +23,10 @@ export default function PrivacyPolicyPage() {
             <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/auth/sign-in" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/auth/sign-in" className="text-sm font-medium hover:text-brand-text transition-colors">
               Sign In
             </Link>
-            <Button asChild className="rounded-full shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all">
+            <Button asChild className="rounded-full shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all">
               <Link href="/auth/sign-up">
                 Get Started
               </Link>
@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           {/* Content */}
-          <div className="prose prose-slate dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-primary hover:prose-a:text-primary/80 prose-p:leading-relaxed prose-li:leading-relaxed">
+          <div className="prose prose-slate dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-brand-text hover:prose-a:text-brand-text/80 prose-p:leading-relaxed prose-li:leading-relaxed">
             <h2>1. Introduction</h2>
             <p>
               Welcome to WRMS Pro ("we," "our," or "us"). We respect your privacy and are committed to protecting your personal data. 
@@ -120,9 +120,9 @@ export default function PrivacyPolicyPage() {
               <AuthLogo alt="WRMS Pro" />
             </div>
             <div className="flex gap-6 text-sm text-muted-foreground font-medium">
-              <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>
+              <Link href="/terms" className="hover:text-brand-text transition-colors">Terms</Link>
               <Link href="/privacy" className="hover:text-foreground font-semibold transition-colors">Privacy</Link>
-              <Link href="/contact" className="hover:text-primary transition-colors">Contact</Link>
+              <Link href="/contact" className="hover:text-brand-text transition-colors">Contact</Link>
             </div>
             <span className="text-sm text-muted-foreground">© 2026 WRMS Pro. All rights reserved.</span>
           </div>

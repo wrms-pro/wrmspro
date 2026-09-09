@@ -132,7 +132,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         app begins against the browser chrome. */}
           <div
             aria-hidden
-            className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-linear-to-r from-primary via-primary/35 to-transparent"
+            className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-linear-to-r from-brand via-brand/35 to-transparent"
           />
           {/* Watches for a notice posted while this page is already open. Here
               rather than beside the banner because the socket authenticates on

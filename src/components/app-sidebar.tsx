@@ -261,7 +261,7 @@ export function AppSidebar({
             isActive={isActive}
             // Marked while the card is up, so it is obvious which of a dozen
             // links the card is talking about.
-            className={cn(highlighted && 'ring-2 ring-primary ring-offset-1 ring-offset-sidebar')}
+            className={cn(highlighted && 'ring-2 ring-brand ring-offset-1 ring-offset-sidebar')}
           >
             <Link href={item.url} className="font-medium" onClick={closeMobileSidebar}>
               <item.icon className="size-4" />
@@ -336,17 +336,34 @@ export function AppSidebar({
                   className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 >
                   <div className="flex aspect-square size-12 items-center justify-center overflow-hidden rounded-lg">
-                    <Image
-                      src={companyLogo || '/wrms_app_logo.png'}
-                      alt={activeOrg?.name ?? 'Company'}
-                      width={38}
-                      height={38}
-                      unoptimized
-                      className={cn(
-                        "h-auto w-auto object-contain",
-                        !companyLogo && "mix-blend-multiply dark:invert dark:grayscale dark:brightness-200 dark:contrast-200 dark:mix-blend-screen"
-                      )}
-                    />
+                    {companyLogo ? (
+                      <Image
+                        src={companyLogo}
+                        alt={activeOrg?.name ?? 'Company'}
+                        width={38}
+                        height={38}
+                        unoptimized
+                        className="h-auto w-auto object-contain"
+                      />
+                    ) : (
+                      <>
+                        <Image
+                          src="/wrms_app_logo.png"
+                          alt={activeOrg?.name ?? 'Company'}
+                          width={460}
+                          height={460}
+                          className="size-9 object-contain dark:hidden"
+                        />
+                        <Image
+                          src="/wrms_app_logo_dark.png"
+                          alt=""
+                          aria-hidden="true"
+                          width={460}
+                          height={460}
+                          className="hidden size-9 object-contain dark:block"
+                        />
+                      </>
+                    )}
                   </div>
                   <div className="flex flex-col gap-0.5 leading-none">
                     <span className="font-semibold">

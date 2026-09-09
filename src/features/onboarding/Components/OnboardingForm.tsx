@@ -41,8 +41,8 @@ export function OnboardingForm({ redirectTo }: { redirectTo?: string }) {
   return (
     <div className="glass relative z-10 w-full max-w-md rounded-2xl p-8 shadow-2xl">
       <div className="mb-8 text-center">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2">
-          <Gauge className="h-5 w-5 text-primary" />
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-brand/10 px-4 py-2">
+          <Gauge className="h-5 w-5 text-brand-text" />
           <span className="gradient-text text-sm font-bold tracking-wider uppercase">
             WRMS Pro
           </span>

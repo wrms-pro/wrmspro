@@ -344,7 +344,7 @@ export function QuotePageClient({
               onClick={() => state.setActiveTab(key)}
               className={`flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
                 state.activeTab === key
-                  ? 'border-primary text-primary'
+                  ? 'border-brand text-brand-text'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               }`}
             >

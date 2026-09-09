@@ -89,7 +89,7 @@ export function WeekJobBlock({
           statusBlockColor(job.status),
           continuesBefore && 'rounded-t-none border-t-dashed',
           continuesAfter && 'rounded-b-none border-b-dashed',
-          isDragging ? 'z-20 opacity-90 ring-2 ring-primary' : 'z-10',
+          isDragging ? 'z-20 opacity-90 ring-2 ring-brand' : 'z-10',
           readOnly
             ? 'cursor-default'
             : continuesBefore

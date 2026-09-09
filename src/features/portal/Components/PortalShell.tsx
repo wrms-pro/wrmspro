@@ -96,7 +96,7 @@ export async function PortalShell({
       {/* Same top hairline as the app: primary fading out to the right. */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-linear-to-r from-primary via-primary/35 to-transparent"
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-linear-to-r from-brand via-brand/35 to-transparent"
       />
       <PortalHeader
         orgId={orgParam}

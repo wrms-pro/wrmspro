@@ -261,7 +261,7 @@ export function SupportBubble() {
             setIsOpen(true);
           }}
           style={{ left: position.x, top: position.y, width: TRIGGER_SIZE, height: TRIGGER_SIZE }}
-          className={`fixed z-50 flex touch-none items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 ring-1 ring-inset ring-white/15 transition-[box-shadow,transform] hover:shadow-xl hover:shadow-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+          className={`fixed z-50 flex touch-none items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-brand/25 ring-1 ring-inset ring-white/15 transition-[box-shadow,transform] hover:shadow-xl hover:shadow-brand/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
             dragging ? "scale-105 cursor-grabbing" : "cursor-grab hover:-translate-y-0.5"
           }`}
           aria-label={t("open")}
@@ -292,7 +292,7 @@ export function SupportBubble() {
             >
               <GripVertical className="h-4 w-4" />
             </span>
-            <Headset className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.75} />
+            <Headset className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={1.75} />
             <span className="flex-1 truncate text-sm font-medium">{t("title")}</span>
             <button
               type="button"

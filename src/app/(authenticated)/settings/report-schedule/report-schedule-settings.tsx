@@ -319,7 +319,7 @@ function ScheduleForm({
           {REPORT_SECTIONS.map((section) => (
             <label
               key={section}
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 text-sm transition-colors hover:bg-muted/50 has-[[data-state=checked]]:border-primary/50 has-[[data-state=checked]]:bg-primary/5"
+              className="flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 text-sm transition-colors hover:bg-muted/50 has-[[data-state=checked]]:border-brand/50 has-[[data-state=checked]]:bg-brand/5"
             >
               <Checkbox
                 checked={sections.includes(section)}

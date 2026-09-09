@@ -185,8 +185,8 @@ export function CustomerDetailClient({
         </Link>
 
         <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
-            <Users className="h-7 w-7 text-primary" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10">
+            <Users className="h-7 w-7 text-brand-text" />
           </div>
           <div className="flex-1">
             <h1 className="flex items-baseline gap-2 text-2xl font-bold">
@@ -290,7 +290,7 @@ export function CustomerDetailClient({
             className={cn(
               'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
               activeTab === 'vehicles'
-                ? 'border-primary text-primary'
+                ? 'border-brand text-brand-text'
                 : 'border-transparent text-muted-foreground hover:text-foreground'
             )}
           >
@@ -304,7 +304,7 @@ export function CustomerDetailClient({
               className={cn(
                 'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
                 activeTab === 'sms'
-                  ? 'border-primary text-primary'
+                  ? 'border-brand text-brand-text'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
@@ -319,7 +319,7 @@ export function CustomerDetailClient({
               className={cn(
                 'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
                 activeTab === 'whatsapp'
-                  ? 'border-primary text-primary'
+                  ? 'border-brand text-brand-text'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
@@ -334,7 +334,7 @@ export function CustomerDetailClient({
               className={cn(
                 'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
                 activeTab === 'telegram'
-                  ? 'border-primary text-primary'
+                  ? 'border-brand text-brand-text'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >
@@ -349,7 +349,7 @@ export function CustomerDetailClient({
               className={cn(
                 'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
                 activeTab === 'requests'
-                  ? 'border-primary text-primary'
+                  ? 'border-brand text-brand-text'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
               )}
             >

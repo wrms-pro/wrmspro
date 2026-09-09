@@ -356,7 +356,7 @@ export function InventoryClient({
         <p>{t('empty.noReorderPoints')}</p>
         <Link
           href="/settings/alerts"
-          className="inline-flex items-center gap-1 text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-brand-text hover:underline"
         >
           {t('empty.configureReorderPoints')}
           <ExternalLink className="h-3 w-3" />

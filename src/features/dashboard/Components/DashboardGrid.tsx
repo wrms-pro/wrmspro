@@ -203,7 +203,7 @@ export function DashboardGrid({
               {editing && (
                 // Wiggle-mode overlay: makes the whole tile the drag surface
                 // and shields the card's own links/buttons while rearranging
-                <div className="absolute inset-0 z-10 cursor-grab rounded-xl ring-2 ring-primary/40 transition-shadow hover:ring-primary active:cursor-grabbing" />
+                <div className="absolute inset-0 z-10 cursor-grab rounded-xl ring-2 ring-brand/40 transition-shadow hover:ring-brand active:cursor-grabbing" />
               )}
             </div>
           ))}

@@ -9,8 +9,8 @@ export function PortalDirectLink() {
   return (
     <div className="min-h-svh bg-muted/30">
       <div className="mx-auto max-w-xl px-4 py-24 sm:px-6 sm:py-32 text-center">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <Link2 className="h-8 w-8 text-primary" />
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
+          <Link2 className="h-8 w-8 text-brand-text" />
         </div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('title')}</h1>
         <p className="mt-3 text-base text-muted-foreground sm:text-lg">{t('description')}</p>

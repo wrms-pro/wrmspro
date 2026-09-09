@@ -251,7 +251,7 @@ export function AccountSettings({
         <CardContent className="pt-6">
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16">
-              <AvatarFallback className="bg-primary/10 text-xl font-bold text-primary">
+              <AvatarFallback className="bg-brand/10 text-xl font-bold text-brand-text">
                 {initials}
               </AvatarFallback>
             </Avatar>

@@ -420,7 +420,7 @@ export function DataSettings({
             <AppCard
               icon={ShieldCheck}
               title={t('data.backupStatus.title')}
-              className="gap-2 border border-primary/30 shadow-sm"
+              className="gap-2 border border-brand/30 shadow-sm"
               contentClassName="space-y-2"
             >
               <p className="text-sm text-muted-foreground">{t('data.backupStatus.description')}</p>
@@ -469,7 +469,7 @@ export function DataSettings({
                 <button
                   type="button"
                   onClick={toggleAll}
-                  className="text-xs text-primary hover:underline"
+                  className="text-xs text-brand-text hover:underline"
                 >
                   {allChecked ? t('data.deselectAll') : t('data.selectAll')}
                 </button>
@@ -529,7 +529,7 @@ export function DataSettings({
                 type="file"
                 accept=".json,.zip"
                 onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20"
+                className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-md file:border-0 file:bg-brand/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-text hover:file:bg-brand/20"
               />
               <p className="text-xs text-muted-foreground">{t('data.importFileHint')}</p>
               <Button
@@ -552,7 +552,7 @@ export function DataSettings({
             <button
               type="button"
               onClick={() => setLubelogOpen(true)}
-              className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-all hover:border-primary/50 hover:shadow-md"
+              className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-all hover:border-brand/50 hover:shadow-md"
             >
               <Image
                 src="/images/import/lubelog.png"
@@ -568,7 +568,7 @@ export function DataSettings({
             <button
               type="button"
               onClick={() => setInvoiceNinjaOpen(true)}
-              className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-all hover:border-primary/50 hover:shadow-md"
+              className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-all hover:border-brand/50 hover:shadow-md"
             >
               <Image
                 src="/images/import/invoice_ninja.png"
@@ -653,7 +653,7 @@ export function DataSettings({
                 type="file"
                 accept=".zip"
                 onChange={(e) => setLubelogFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20"
+                className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-md file:border-0 file:bg-brand/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-text hover:file:bg-brand/20"
               />
               <p className="text-xs text-muted-foreground">{t('data.lubelogFileHint')}</p>
             </div>
@@ -1072,7 +1072,7 @@ export function DataSettings({
                 type="file"
                 accept=".zip"
                 onChange={(e) => setInvoiceNinjaFile(e.target.files?.[0] ?? null)}
-                className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-md file:border-0 file:bg-primary/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary hover:file:bg-primary/20"
+                className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-md file:border-0 file:bg-brand/10 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-text hover:file:bg-brand/20"
               />
               <p className="text-xs text-muted-foreground">{t('data.invoiceNinjaFileHint')}</p>
             </div>

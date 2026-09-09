@@ -39,7 +39,7 @@ export function StatTile({
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         warning
           ? 'border-amber-500/30 bg-amber-50 hover:border-amber-500/50 dark:bg-amber-950/40'
-          : 'border-card-edge hover:border-primary/30 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]'
+          : 'border-card-edge hover:border-brand/30 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]'
       )}
     >
       <div
@@ -47,7 +47,7 @@ export function StatTile({
           'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-b ring-1 ring-inset shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]',
           warning
             ? 'from-amber-500/18 to-amber-500/6 text-amber-600 ring-amber-500/25 dark:text-amber-500'
-            : 'from-primary/12 to-primary/4 text-primary ring-primary/20'
+            : 'from-brand/12 to-brand/4 text-brand-text ring-brand/20'
         )}
       >
         <Icon className="h-4 w-4" />

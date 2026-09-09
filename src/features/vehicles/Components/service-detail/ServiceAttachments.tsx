@@ -198,7 +198,7 @@ export function ServiceAttachments({
                     onClick={() => setActiveVideo(a)}
                     className="flex h-8 w-8 items-center justify-center rounded bg-muted/50 transition-colors hover:bg-muted"
                   >
-                    <Play className="h-4 w-4 text-primary" />
+                    <Play className="h-4 w-4 text-brand-text" />
                   </button>
                   <button
                     type="button"

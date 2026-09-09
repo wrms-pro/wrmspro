@@ -251,7 +251,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
 
               <p className="text-xs text-muted-foreground">
                 {t('tireHotel.setupHint')}{' '}
-                <Link href="/tire-hotel/storage" className="text-primary hover:underline">
+                <Link href="/tire-hotel/storage" className="text-brand-text hover:underline">
                   {t('tireHotel.setupLink')}
                 </Link>
               </p>

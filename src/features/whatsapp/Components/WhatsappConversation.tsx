@@ -251,7 +251,7 @@ export function WhatsappConversation({
                   {!windowState.hasTemplate && (
                     <Link
                       href="/settings/providers?tab=whatsapp"
-                      className="ml-1 font-medium text-primary hover:underline"
+                      className="ml-1 font-medium text-brand-text hover:underline"
                     >
                       {t('windowBlockedAction')}
                     </Link>

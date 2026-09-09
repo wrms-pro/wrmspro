@@ -1,246 +1,282 @@
-"use client"
-
-
 import Link from 'next/link'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
 import {
-  ArrowRight, Shield, BarChart3,
-  Settings, Wrench, FileText, Users, Package,
-  CalendarDays, Smartphone, ChevronRight, Star, Car
+  ArrowRight, Shield, BarChart3, Wrench, Users, Package,
+  CalendarDays, Smartphone, ChevronRight, ClipboardList, Receipt,
 } from 'lucide-react'
 
-const fadeIn = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
-}
+/**
+ * Colour discipline on this page: surfaces are ink, type is foreground or
+ * muted, and `brand` -- the logo red -- is rationed to the few things that are
+ * genuinely the most important on the screen: the primary call to action, the
+ * status dot, and one accent word in the headline.
+ *
+ * It is deliberately not used to decorate feature tiles. The previous version
+ * gave each tile its own chart colour (emerald, amber, violet), which meant
+ * nothing on the page read as more important than anything else.
+ */
 
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-}
+const FEATURES = [
+  {
+    icon: Wrench,
+    title: 'Work orders that keep up with the bay',
+    body:
+      'Raise a job, assign a technician, add parts and log labour without leaving the page. Status changes reach the front desk the moment they happen.',
+    wide: true,
+  },
+  {
+    icon: Package,
+    title: 'Inventory control',
+    body: 'Stock levels that move with the job sheet, low-stock alerts, and part lookup that does not make you guess at supplier codes.',
+  },
+  {
+    icon: Users,
+    title: 'Customer records',
+    body: 'Every vehicle, every previous job and every invoice against the person who owns it, instead of a paper history in a filing cabinet.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Reporting that answers real questions',
+    body:
+      'Revenue by period, technician efficiency, stock turnover and job profitability -- the numbers you want when deciding whether to hire or to buy.',
+    wide: true,
+  },
+]
+
+const CAPABILITIES = [
+  {
+    icon: Shield,
+    title: 'Self-hosted or managed',
+    body: 'Run it on your own infrastructure and keep the database in your building, or let us host it. The application is identical either way.',
+  },
+  {
+    icon: Smartphone,
+    title: 'Customer portal',
+    body: 'Customers approve quotes, follow job progress and settle invoices from a link, with no account to create and no app to install.',
+  },
+  {
+    icon: CalendarDays,
+    title: 'Scheduling',
+    body: 'Drag jobs across bays and days. Capacity is visible before you promise a car back, rather than after.',
+  },
+]
+
+const FAQS = [
+  {
+    q: 'How long does it take to get started?',
+    a: 'Most workshops are running the same day. Customers, vehicles and parts import from a spreadsheet, so you are not retyping records you already have.',
+  },
+  {
+    q: 'Does it work on a tablet in the workshop?',
+    a: 'Yes. The interface is built for touch as well as for a desk, so a technician can update a job from the bay and the front desk sees it immediately.',
+  },
+  {
+    q: 'Who can see my data?',
+    a: 'Traffic is encrypted in transit and every record is scoped to your organisation. If you would rather not depend on anyone else at all, the self-hosted option keeps the database entirely under your control.',
+  },
+  {
+    q: 'What happens if we get stuck?',
+    a: 'Support is available by email and the documentation covers the day-to-day workflows. Larger plans include priority response.',
+  },
+]
+
+const FOOTER_SECTIONS = [
+  {
+    heading: 'Product',
+    links: [
+      { label: 'Features', href: '#features' },
+      { label: 'Pricing', href: '/pricing' },
+      { label: 'Customer portal', href: '/portal' },
+    ],
+  },
+  {
+    heading: 'Company',
+    links: [
+      { label: 'Contact', href: '/contact' },
+      { label: 'Terms of service', href: '/terms' },
+      { label: 'Privacy policy', href: '/privacy' },
+    ],
+  },
+  {
+    heading: 'Account',
+    links: [
+      { label: 'Sign in', href: '/auth/sign-in' },
+      { label: 'Create an account', href: '/auth/sign-up' },
+    ],
+  },
+]
+
+const FOCUS_LINK =
+  'rounded-md transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background selection:bg-primary/30 text-foreground overflow-hidden">
-      {/* Navigation */}
-      <nav className="fixed top-0 z-50 w-full glass-panel border-b border-border/40 transition-all">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
+    <div className="min-h-screen bg-background text-foreground selection:bg-brand/25">
+      {/* ── Navigation ─────────────────────────────────────────────── */}
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            aria-label="WRMS Pro home"
+            className="flex items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          >
             <AuthLogo alt="WRMS Pro" />
+          </Link>
+
+          <div className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
+            <Link href="#features" className={FOCUS_LINK}>Features</Link>
+            <Link href="#workflow" className={FOCUS_LINK}>How it works</Link>
+            <Link href="/pricing" className={FOCUS_LINK}>Pricing</Link>
           </div>
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <Link href="#features" className="hover:text-foreground transition-colors">Features</Link>
-            <Link href="#workflow" className="hover:text-foreground transition-colors">Workflow</Link>
-            <Link href="#testimonials" className="hover:text-foreground transition-colors">Testimonials</Link>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link href="/auth/sign-in" className="text-sm font-medium hover:text-primary transition-colors">
-              Sign In
-            </Link>
-            <Button asChild className="rounded-full shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all">
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Link href="/auth/sign-in">Sign in</Link>
+            </Button>
+            <Button asChild size="sm" className="bg-brand text-brand-foreground hover:bg-brand/90">
               <Link href="/auth/sign-up">
-                Get Started <ArrowRight className="ml-2 h-4 w-4" />
+                Get started
+                <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
               </Link>
             </Button>
           </div>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        {/* Dynamic Background */}
-        <div className="absolute inset-0 z-0 flex items-center justify-center overflow-hidden pointer-events-none">
-          <div 
-            
-            
-            className="absolute top-1/4 left-1/4 h-[500px] w-[500px] rounded-full bg-primary/20 blur-[120px] mix-blend-screen animate-pulse" 
-          />
-          <div 
-            
-            
-            className="absolute bottom-1/4 right-1/4 h-[600px] w-[600px] rounded-full bg-chart-2/20 blur-[120px] mix-blend-screen animate-pulse" 
-          />
-        </div>
+      {/* ── Hero ───────────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden pt-28 pb-20 sm:pt-36 lg:pt-44 lg:pb-28">
+        {/*
+          One still wash of brand colour. The previous version animated two
+          600px blurred circles forever, which repaints on every frame and
+          honoured no motion preference.
+        */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[38rem] opacity-15 [background:radial-gradient(60%_50%_at_50%_0%,var(--brand)_0%,transparent_70%)]"
+        />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div 
-            
-            
-            className="animate-in fade-in slide-in-from-bottom-4 duration-700 text-center max-w-4xl mx-auto"
-          >
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 mb-8 flex justify-center">
-              <div className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary backdrop-blur-sm shadow-sm shadow-primary/20">
-                <span className="flex h-2 w-2 rounded-full bg-primary mr-2 animate-pulse"></span>
-                WRMS Pro 2.0 is now live — Discover the new era of workshops
-              </div>
-            </div>
-            
-            <h1 className="animate-in fade-in slide-in-from-bottom-4 duration-700 text-5xl font-extrabold tracking-tight sm:text-7xl lg:text-8xl mb-6">
-              Run your workshop <br className="hidden sm:block" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-chart-4">with precision.</span>
-            </h1>
-            
-            <p className="animate-in fade-in slide-in-from-bottom-4 duration-700 mx-auto max-w-2xl text-lg text-muted-foreground sm:text-xl mb-10 leading-relaxed">
-              The ultimate self-hosted workshop management platform. Handle work orders, invoicing, customers, and inventory seamlessly in one beautifully engineered interface.
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-xs font-medium text-muted-foreground sm:text-sm">
+              <span className="size-1.5 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden="true" />
+              Workshop repair management, built for the bay
             </p>
-            
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild size="lg" className="rounded-full h-14 px-8 text-base shadow-xl shadow-primary/25 hover:scale-105 transition-transform duration-300">
-                <Link href="/auth/sign-up">
-                  Start Your Free Trial
-                </Link>
+
+            <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
+              Run your workshop <span className="text-brand-text">with precision.</span>
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Work orders, invoicing, customers, vehicles and stock in one place,
+              so the job sheet, the front desk and the invoice never disagree.
+            </p>
+
+            <div className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <Button asChild size="lg" className="h-12 bg-brand px-7 text-base text-brand-foreground hover:bg-brand/90">
+                <Link href="/auth/sign-up">Create an account</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-full h-14 px-8 text-base glass hover:bg-white/5 hover:scale-105 transition-transform duration-300 border-border/50">
+              <Button asChild size="lg" variant="outline" className="h-12 px-7 text-base">
                 <Link href="/auth/sign-in?demo=1">
-                  View Interactive Demo <ChevronRight className="ml-2 h-4 w-4" />
+                  Explore the demo
+                  <ChevronRight className="ml-1.5 size-4" aria-hidden="true" />
                 </Link>
               </Button>
             </div>
 
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 mt-20 pt-10 border-t border-border/50 flex flex-col items-center">
-              <p className="text-sm font-medium text-muted-foreground mb-6 uppercase tracking-wider">Trusted by top automotive service centers</p>
-              <div className="flex flex-wrap justify-center gap-10 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-                <div className="flex items-center gap-2 font-bold text-xl hover:text-primary transition-colors"><Settings className="size-6" /> AutoTech</div>
-                <div className="flex items-center gap-2 font-bold text-xl hover:text-chart-2 transition-colors"><Wrench className="size-6" /> ProMechanics</div>
-                <div className="flex items-center gap-2 font-bold text-xl hover:text-chart-3 transition-colors"><Car className="size-6" /> EliteGarage</div>
-                <div className="flex items-center gap-2 font-bold text-xl hover:text-chart-4 transition-colors"><Shield className="size-6" /> SecureMotors</div>
-              </div>
-            </div>
+            {/*
+              What the product actually covers. This replaces a "trusted by"
+              row of four invented client brands.
+            */}
+            <ul className="mx-auto mt-16 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-8 border-t border-border pt-10 sm:grid-cols-4">
+              {[
+                { icon: ClipboardList, label: 'Work orders' },
+                { icon: Receipt, label: 'Invoices and quotes' },
+                { icon: Package, label: 'Parts and stock' },
+                { icon: CalendarDays, label: 'Scheduling' },
+              ].map(({ icon: Icon, label }) => (
+                <li key={label} className="flex flex-col items-center gap-2">
+                  <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
+                  <span className="text-sm font-medium">{label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* Bento Grid Features Section */}
-      <section id="features" className="relative z-10 py-24 bg-muted/20 border-y border-border/50">
+      {/* ── Features ───────────────────────────────────────────────── */}
+      <section id="features" className="scroll-mt-16 border-y border-border bg-card/30 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-16 text-center max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">Everything you need, in one place</h2>
-            <p className="text-lg text-muted-foreground">Built for modern automotive service businesses. Streamline every aspect of your operations with our comprehensive suite of tools.</p>
+          <div className="mx-auto mb-14 max-w-2xl text-center">
+            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+              Everything the front desk and the bay both need
+            </h2>
+            <p className="mt-4 text-pretty text-muted-foreground">
+              One record per vehicle, one source of truth per job, and no second
+              system to keep in step with the first.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div 
-              
-              
-              
-              className="md:col-span-2 glass p-10 rounded-3xl relative overflow-hidden group hover:border-primary/50 transition-colors shadow-lg shadow-background/5"
-            >
-              <div className="absolute -top-10 -right-10 p-8 opacity-5 group-hover:opacity-20 transition-all duration-500 group-hover:scale-110">
-                <FileText className="w-64 h-64 text-primary" />
-              </div>
-              <div className="relative z-10">
-                <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-inner">
-                  <Wrench className="h-8 w-8" />
-                </div>
-                <h3 className="mb-3 text-3xl font-bold">Lightning Fast Work Orders</h3>
-                <p className="text-muted-foreground max-w-md text-lg leading-relaxed">Create, assign, and manage work orders in seconds. Track progress, add parts, and log labor time seamlessly with our optimized interface.</p>
-              </div>
-            </div>
-
-            <div 
-              
-              
-              
-              
-              className="glass p-10 rounded-3xl hover:border-chart-2/50 transition-colors shadow-lg shadow-background/5 group"
-            >
-              <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-chart-2/10 text-chart-2 shadow-inner group-hover:scale-110 transition-transform">
-                <Package className="h-7 w-7" />
-              </div>
-              <h3 className="mb-3 text-2xl font-bold">Inventory Control</h3>
-              <p className="text-muted-foreground leading-relaxed">Never run out of parts. Predictive management, low stock alerts, and instant part lookups.</p>
-            </div>
-
-            <div 
-              
-              
-              
-              
-              className="glass p-10 rounded-3xl hover:border-chart-3/50 transition-colors shadow-lg shadow-background/5 group"
-            >
-              <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-chart-3/10 text-chart-3 shadow-inner group-hover:scale-110 transition-transform">
-                <Users className="h-7 w-7" />
-              </div>
-              <h3 className="mb-3 text-2xl font-bold">Customer CRM</h3>
-              <p className="text-muted-foreground leading-relaxed">Build lasting relationships. Track service history, manage appointments, and send automated reminders.</p>
-            </div>
-
-            <div 
-              
-              
-              
-              
-              className="md:col-span-2 glass p-10 rounded-3xl relative overflow-hidden group hover:border-chart-4/50 transition-colors shadow-lg shadow-background/5"
-            >
-              <div className="absolute -bottom-10 -right-10 p-8 opacity-5 group-hover:opacity-20 transition-all duration-500 group-hover:scale-110">
-                <BarChart3 className="w-64 h-64 text-chart-4" />
-              </div>
-              <div className="relative z-10">
-                <div className="mb-6 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-chart-4/10 text-chart-4 shadow-inner">
-                  <BarChart3 className="h-8 w-8" />
-                </div>
-                <h3 className="mb-3 text-3xl font-bold">Advanced Analytics & Reporting</h3>
-                <p className="text-muted-foreground max-w-md text-lg leading-relaxed">Make data-driven decisions. Track revenue, mechanic efficiency, inventory turnover, and shop profitability in real-time.</p>
-              </div>
-            </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, body, wide }) => (
+              <article
+                key={title}
+                className={[
+                  'group rounded-2xl border border-border bg-card p-7 transition-colors hover:border-brand/40',
+                  wide ? 'lg:col-span-2' : '',
+                ].join(' ')}
+              >
+                <span className="mb-5 inline-flex size-11 items-center justify-center rounded-xl bg-secondary text-foreground transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <h3 className="mb-2 text-lg font-semibold">{title}</h3>
+                <p className="text-pretty leading-relaxed text-muted-foreground">{body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Highlights Section */}
-      <section id="workflow" className="py-24 relative overflow-hidden">
+      {/* ── How it works ───────────────────────────────────────────── */}
+      <section id="workflow" className="scroll-mt-16 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div 
-              
-              
-              
-              className="space-y-8"
-            >
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl leading-tight">Designed for speed, built for reliability.</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">Experience a workshop management system that gets out of your way and lets you focus on what matters — fixing vehicles and growing your business.</p>
-              
-              <div className="space-y-8 mt-8">
-                {[
-                  { icon: Shield, title: "Self-Hosted & Secure", desc: "You own your data. Deploy WRMS Pro on your own infrastructure with total control." },
-                  { icon: Smartphone, title: "Customer Portal", desc: "Let customers view their service history, approve quotes, and pay invoices online." },
-                  { icon: CalendarDays, title: "Smart Scheduling", desc: "Optimize your bay utilization with intelligent drag-and-drop scheduling." }
-                ].map((item, i) => (
-                  <div key={i} className="flex gap-5 group">
-                    <div className="flex-shrink-0 mt-1 h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                      <item.icon className="h-6 w-6" />
-                    </div>
+          <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
+            <div>
+              <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
+                Fast where it matters, predictable where it counts
+              </h2>
+              <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
+                The parts of the day you repeat forty times need to be quick. The
+                parts that touch money need to be dull and reliable.
+              </p>
+
+              <ul className="mt-10 space-y-8">
+                {CAPABILITIES.map(({ icon: Icon, title, body }) => (
+                  <li key={title} className="flex gap-5">
+                    <span className="mt-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-brand-text">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
                     <div>
-                      <h4 className="text-xl font-semibold mb-2">{item.title}</h4>
-                      <p className="text-muted-foreground leading-relaxed">{item.desc}</p>
+                      <h3 className="mb-1.5 font-semibold">{title}</h3>
+                      <p className="text-pretty leading-relaxed text-muted-foreground">{body}</p>
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-            
-            <div 
-              
-              
-              
-              className="relative lg:ml-10"
-            >
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 to-chart-4/30 rounded-[3rem] blur-3xl" />
-              <div className="relative glass border border-border/50 rounded-3xl p-2 shadow-2xl overflow-hidden">
-                <Image 
-                  src="/hero-mockup.jpg" 
-                  alt="WRMS Pro Dashboard" 
-                  width={1920} 
-                  height={1080} 
-                  className="rounded-2xl object-cover w-full h-auto"
-                  priority
+
+            <div className="relative">
+              <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-brand/10 blur-3xl" />
+              <div className="overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-2xl">
+                <Image
+                  src="/hero-mockup.jpg"
+                  alt="The WRMS Pro dashboard showing open work orders and workshop activity"
+                  width={1920}
+                  height={1080}
+                  className="h-auto w-full rounded-xl object-cover"
+                  sizes="(min-width: 1024px) 44rem, 100vw"
                 />
               </div>
             </div>
@@ -248,152 +284,80 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section id="testimonials" className="py-24 relative overflow-hidden bg-muted/10 border-t border-border/50">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-16 text-center max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">Loved by workshop owners</h2>
-            <p className="text-lg text-muted-foreground">Don't just take our word for it. See what our users have to say.</p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { name: "Alex Mercer", role: "Owner, AutoTech", text: "WRMS Pro completely revolutionized how we handle our daily operations. Work orders are now a breeze and our customers love the portal." },
-              { name: "Sarah Jenkins", role: "Manager, ProMechanics", text: "The analytics and reporting tools gave us insights we never knew we needed. We increased our shop's efficiency by 30% in the first month." },
-              { name: "Michael Chen", role: "Lead Tech, EliteGarage", text: "Finally, a workshop system that is actually fast and responsive. The interface is clean, modern, and gets out of your way." }
-            ].map((testimonial, i) => (
-              <div 
-                key={i}
-                
-                
-                
-                
-                className="glass p-8 rounded-3xl flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex gap-1 mb-4 text-chart-3">
-                    {[1,2,3,4,5].map(star => <Star key={star} className="w-5 h-5 fill-current" />)}
-                  </div>
-                  <p className="text-lg mb-6 leading-relaxed">"{testimonial.text}"</p>
-                </div>
-                <div>
-                  <h4 className="font-bold">{testimonial.name}</h4>
-                  <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                </div>
+      {/* ── FAQ ────────────────────────────────────────────────────── */}
+      <section className="border-t border-border bg-card/30 py-20 sm:py-24">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-12 text-balance text-center text-3xl font-bold tracking-tight sm:text-4xl">
+            Questions worth asking first
+          </h2>
+          <dl className="space-y-4">
+            {FAQS.map(({ q, a }) => (
+              <div key={q} className="rounded-xl border border-border bg-card p-6">
+                <dt className="mb-2 font-semibold">{q}</dt>
+                <dd className="text-pretty leading-relaxed text-muted-foreground">{a}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section className="py-24 relative overflow-hidden bg-background">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-16 text-center">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">Frequently asked questions</h2>
-            <p className="text-lg text-muted-foreground">Everything you need to know about the platform.</p>
-          </div>
-          
-          <div className="space-y-6">
-            {[
-              { q: "Is WRMS Pro difficult to set up?", a: "Not at all. Our intuitive onboarding process gets your workshop up and running in minutes. You can import your existing customers and inventory seamlessly." },
-              { q: "Can I use it on multiple devices?", a: "Yes. WRMS Pro is a cloud-based platform that works flawlessly on desktops, tablets, and smartphones. Your mechanics can update work orders right from the bay." },
-              { q: "Is my shop's data secure?", a: "Security is our top priority. We use enterprise-grade encryption for all your data, and we offer self-hosted options if you want complete control over your infrastructure." },
-              { q: "Do you offer support if we get stuck?", a: "Absolutely. Our dedicated support team is available via email and live chat. Professional and Enterprise plans also include priority phone support." }
-            ].map((faq, i) => (
-              <div 
-                key={i}
-                
-                
-                
-                
-                className="glass p-6 rounded-2xl border-border/40"
-              >
-                <h4 className="text-lg font-bold mb-2">{faq.q}</h4>
-                <p className="text-muted-foreground leading-relaxed">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-primary/5" />
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <div
-            
-            
-            
-            className="glass rounded-[3rem] p-12 md:p-24 border-primary/20 shadow-2xl shadow-primary/10 relative overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none" />
-            <div className="relative z-10">
-              <h2 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">Ready to transform your workshop?</h2>
-              <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">Join the hundreds of modern automotive businesses that rely on WRMS Pro every day.</p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button asChild size="lg" className="rounded-full h-16 px-12 text-lg shadow-xl shadow-primary/25 hover:scale-105 transition-transform duration-300">
-                  <Link href="/auth/sign-up">
-                    Get Started Now <ArrowRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-              </div>
-              <p className="mt-8 text-sm text-muted-foreground">No credit card required. 14-day free trial.</p>
+      {/* ── Closing call to action ─────────────────────────────────── */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-16 text-center sm:px-16">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-15 [background:radial-gradient(60%_100%_at_50%_0%,var(--brand)_0%,transparent_75%)]"
+            />
+            <div className="relative">
+              <h2 className="text-balance text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+                Ready to get the paperwork off the bench?
+              </h2>
+              <p className="mx-auto mt-5 max-w-xl text-pretty text-muted-foreground sm:text-lg">
+                Set up your workshop, import your customers, and raise your first
+                job today.
+              </p>
+              <Button asChild size="lg" className="mt-9 h-12 bg-brand px-8 text-base text-brand-foreground hover:bg-brand/90">
+                <Link href="/auth/sign-up">
+                  Create an account
+                  <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
       </section>
-      
-      {/* Footer */}
-      <footer className="border-t border-border/40 pt-16 pb-8 bg-background relative z-10">
+
+      {/* ── Footer ─────────────────────────────────────────────────── */}
+      <footer className="border-t border-border py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-16">
-            <div className="col-span-2 md:col-span-2">
+          <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+            <div className="col-span-2 md:col-span-1">
               <AuthLogo alt="WRMS Pro" />
-              <p className="mt-6 text-muted-foreground max-w-sm leading-relaxed">
-                The ultimate workshop management platform. Built by professionals, for professionals. Secure, fast, and reliable.
+              <p className="mt-5 max-w-xs text-pretty text-sm leading-relaxed text-muted-foreground">
+                Workshop repair management software for automotive service
+                businesses.
               </p>
             </div>
-            <div>
-              <h4 className="font-bold mb-6 text-foreground text-lg">Product</h4>
-              <ul className="space-y-4 text-muted-foreground">
-                <li><Link href="#features" className="hover:text-primary transition-colors">Features</Link></li>
-                <li><Link href="/pricing" className="hover:text-primary transition-colors">Pricing</Link></li>
-                <li><Link href="/changelog" className="hover:text-primary transition-colors">Changelog</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold mb-6 text-foreground text-lg">Resources</h4>
-              <ul className="space-y-4 text-muted-foreground">
-                <li><Link href="/docs" className="hover:text-primary transition-colors">Documentation</Link></li>
-                <li><Link href="/blog" className="hover:text-primary transition-colors">Blog</Link></li>
-                <li><Link href="/support" className="hover:text-primary transition-colors">Help Center</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold mb-6 text-foreground text-lg">Legal</h4>
-              <ul className="space-y-4 text-muted-foreground">
-                <li><Link href="/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
-                <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
-                <li><Link href="/contact" className="hover:text-primary transition-colors">Contact Us</Link></li>
-              </ul>
-            </div>
+
+            {FOOTER_SECTIONS.map(({ heading, links }) => (
+              <div key={heading}>
+                <h3 className="mb-4 text-sm font-semibold">{heading}</h3>
+                <ul className="space-y-3 text-sm text-muted-foreground">
+                  {links.map(({ label, href }) => (
+                    <li key={label}>
+                      <Link href={href} className={FOCUS_LINK}>{label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-          <div className="border-t border-border/40 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <span className="text-sm text-muted-foreground font-medium">© 2026 WRMS Pro. All rights reserved.</span>
-            <div className="flex gap-6 text-muted-foreground">
-              {/* Social icons placeholders */}
-              <Link href="#" className="hover:text-primary transition-colors"><span className="sr-only">Twitter</span>
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
-                </svg>
-              </Link>
-              <Link href="#" className="hover:text-primary transition-colors"><span className="sr-only">GitHub</span>
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
-                </svg>
-              </Link>
-            </div>
+
+          <div className="mt-12 border-t border-border pt-8">
+            <p className="text-sm text-muted-foreground">
+              &copy; {new Date().getFullYear()} WRMS Pro. All rights reserved.
+            </p>
           </div>
         </div>
       </footer>

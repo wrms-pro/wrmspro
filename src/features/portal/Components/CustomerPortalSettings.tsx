@@ -274,7 +274,7 @@ export function CustomerPortalSettings({
                   <Bell className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   <p className="text-xs text-muted-foreground">
                     {t('portal.serviceRequestAlertsHint')}{' '}
-                    <Link href="/settings/alerts" className="text-primary hover:underline">
+                    <Link href="/settings/alerts" className="text-brand-text hover:underline">
                       {t('portal.serviceRequestAlertsLink')}
                     </Link>
                   </p>
@@ -306,7 +306,7 @@ export function CustomerPortalSettings({
                     className={cn(
                       'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
                       backgroundType === opt.id
-                        ? 'border-primary bg-primary/10 text-primary'
+                        ? 'border-brand bg-brand/10 text-brand-text'
                         : 'border-input bg-background hover:bg-muted'
                     )}
                   >
@@ -330,8 +330,8 @@ export function CustomerPortalSettings({
                           className={cn(
                             'group relative h-24 overflow-hidden rounded-lg border-2 transition-all',
                             selected
-                              ? 'border-primary ring-2 ring-primary/30'
-                              : 'border-input hover:border-primary/50'
+                              ? 'border-brand ring-2 ring-brand/30'
+                              : 'border-input hover:border-brand/50'
                           )}
                           aria-pressed={selected}
                         >

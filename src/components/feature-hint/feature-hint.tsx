@@ -82,9 +82,9 @@ export function FeatureHint({
         onEscapeKeyDown={() => dismiss()}
         aria-labelledby={`${id}-hint-title`}
         aria-describedby={`${id}-hint-body`}
-        className="w-auto max-w-xs border-primary/30 p-0 shadow-lg"
+        className="w-auto max-w-xs border-brand/30 p-0 shadow-lg"
       >
-        <PopoverArrow className="fill-popover stroke-primary/30" width={12} height={6} />
+        <PopoverArrow className="fill-popover stroke-brand/30" width={12} height={6} />
         {/* Announced without moving focus, so a screen reader user hears it
             without being pulled out of what they were doing. */}
         <div aria-live="polite" className="flex items-center gap-3 py-2 pr-2 pl-3">

@@ -48,8 +48,8 @@ export default function VerifyTwoFactorPage() {
   return (
     <div className="grid-bg flex min-h-screen items-center justify-center p-4">
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-primary/10 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
+        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-brand/10 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-brand/5 blur-3xl" />
       </div>
 
       <div className="glass relative z-10 w-full max-w-md rounded-2xl p-8 shadow-2xl">
@@ -57,8 +57,8 @@ export default function VerifyTwoFactorPage() {
           <div className="mb-4 inline-flex items-center gap-2">
             <AuthLogo alt={tc('brandName')} />
           </div>
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            <Shield className="h-6 w-6 text-primary" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10">
+            <Shield className="h-6 w-6 text-brand-text" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -117,7 +117,7 @@ export default function VerifyTwoFactorPage() {
               setCode('')
               setError('')
             }}
-            className="text-sm font-medium text-primary hover:underline"
+            className="text-sm font-medium text-brand-text hover:underline"
           >
             {useBackupCode ? t('useAuthenticator') : t('useBackupCode')}
           </button>

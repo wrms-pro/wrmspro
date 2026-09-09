@@ -92,8 +92,8 @@ export function TireSetBanner({
   return (
     <div className="rounded-lg border bg-muted/30 px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10">
-          <Disc3 className="h-4 w-4 text-primary" />
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand/10">
+          <Disc3 className="h-4 w-4 text-brand-text" />
         </div>
 
         {/* The shelf is the whole point of the strip, so it is the only thing
@@ -152,7 +152,7 @@ export function TireSetBanner({
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <Link
             href={`/tire-hotel/${set.id}`}
-            className="flex items-center gap-0.5 text-xs text-primary hover:underline"
+            className="flex items-center gap-0.5 text-xs text-brand-text hover:underline"
           >
             {t('job.openSet')}
             <ChevronRight className="h-3.5 w-3.5" />

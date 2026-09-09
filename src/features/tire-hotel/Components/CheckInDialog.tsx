@@ -335,7 +335,7 @@ export function CheckInDialog({
                         className={cn(
                           'flex w-full min-w-0 items-center gap-2 px-2.5 py-1.5 text-left transition-colors',
                           'focus-visible:ring-ring focus-visible:ring-inset focus-visible:ring-2 focus-visible:outline-none',
-                          isOn ? 'bg-primary/5' : 'hover:bg-muted/60'
+                          isOn ? 'bg-brand/5' : 'hover:bg-muted/60'
                         )}
                       >
                         <span className="min-w-0 flex-1">
@@ -363,7 +363,7 @@ export function CheckInDialog({
                           </span>
                         </span>
                         <span className="w-3.5 shrink-0">
-                          {isOn && <Check className="size-3.5 text-primary" />}
+                          {isOn && <Check className="size-3.5 text-brand-text" />}
                         </span>
                       </button>
                     )

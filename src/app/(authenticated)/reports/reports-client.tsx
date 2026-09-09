@@ -1834,7 +1834,7 @@ export default function ReportsClient({
                               {row.workedHours.toFixed(1)}
                               {row.hasRunningClock && (
                                 <span
-                                  className="ml-1 text-primary"
+                                  className="ml-1 text-brand-text"
                                   title="A clock is still running, so this figure is still moving"
                                 >
                                   +
@@ -2082,7 +2082,7 @@ export default function ReportsClient({
                               {row.avgWorkedHours.toFixed(1)}
                               {row.hasRunningClock && (
                                 <span
-                                  className="ml-1 text-primary"
+                                  className="ml-1 text-brand-text"
                                   title="A clock is still running, so this figure is still moving"
                                 >
                                   +

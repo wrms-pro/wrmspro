@@ -914,7 +914,7 @@ export function DashboardClient({
                                   ? 'bg-red-500/10'
                                   : isDueSoon
                                     ? 'bg-amber-500/10'
-                                    : 'bg-primary/10'
+                                    : 'bg-brand/10'
                               }`}
                             >
                               {isOverdue ? (
@@ -922,7 +922,7 @@ export function DashboardClient({
                               ) : isDueSoon ? (
                                 <Clock className="h-4 w-4 text-amber-500" />
                               ) : (
-                                <Bell className="h-4 w-4 text-primary" />
+                                <Bell className="h-4 w-4 text-brand-text" />
                               )}
                             </div>
                             <div className="min-w-0">
@@ -996,8 +996,8 @@ export function DashboardClient({
                         )}
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                            <MessageSquare className="h-4 w-4 text-primary" />
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand/10">
+                            <MessageSquare className="h-4 w-4 text-brand-text" />
                           </div>
                           <div className="min-w-0">
                             <p className="font-medium text-sm truncate">{thread.customerName}</p>
@@ -1037,10 +1037,10 @@ export function DashboardClient({
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${n.read ? 'bg-muted' : 'bg-primary/10'}`}
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${n.read ? 'bg-muted' : 'bg-brand/10'}`}
                           >
                             <BellRing
-                              className={`h-4 w-4 ${n.read ? 'text-muted-foreground' : 'text-primary'}`}
+                              className={`h-4 w-4 ${n.read ? 'text-muted-foreground' : 'text-brand-text'}`}
                             />
                           </div>
                           <div className="min-w-0">
@@ -1322,8 +1322,8 @@ export function DashboardClient({
                               router.push(`/inspections/${req.inspection.id}`)
                             )}
                           >
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                              <FileText className="h-4 w-4 text-primary" />
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand/10">
+                              <FileText className="h-4 w-4 text-brand-text" />
                             </div>
                             <div className="min-w-0">
                               <p className="font-medium text-sm truncate">
@@ -1339,7 +1339,7 @@ export function DashboardClient({
                             </div>
                           </div>
                           <div className="shrink-0 ml-3 flex items-center gap-1.5">
-                            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px]">
+                            <Badge className="bg-brand/10 text-brand-text border-brand/20 text-[10px]">
                               {t('quoteRequests.pending')}
                             </Badge>
                             <Button

@@ -1296,7 +1296,7 @@ export function QuoteView({
         <div className="mt-3 border-t pt-3 text-center">
           <p className="text-xs text-muted-foreground">
             {tc('portalMessage')}{' '}
-            <a href={portalUrl} className="font-medium text-primary hover:underline">
+            <a href={portalUrl} className="font-medium text-brand-text hover:underline">
               {tc('customerPortal')}
             </a>
           </p>

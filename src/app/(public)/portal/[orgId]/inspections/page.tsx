@@ -98,7 +98,7 @@ export default async function PortalInspectionsPage({
                   {insp.publicToken && (
                     <Link
                       href={`/share/inspection/${orgId}/${insp.publicToken}`}
-                      className="mt-3 inline-block text-sm text-primary hover:underline"
+                      className="mt-3 inline-block text-sm text-brand-text hover:underline"
                     >
                       {t('view')}
                     </Link>
@@ -179,7 +179,7 @@ export default async function PortalInspectionsPage({
                         {insp.publicToken && (
                           <Link
                             href={`/share/inspection/${orgId}/${insp.publicToken}`}
-                            className="text-sm text-primary hover:underline"
+                            className="text-sm text-brand-text hover:underline"
                           >
                             {t('view')}
                           </Link>

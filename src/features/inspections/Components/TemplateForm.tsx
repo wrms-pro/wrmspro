@@ -284,7 +284,7 @@ function CheckRow({
     <li
       ref={setNodeRef}
       style={style}
-      className={`bg-background rounded-md border ${isDragging ? "ring-primary/40 shadow-lg ring-2" : ""}`}
+      className={`bg-background rounded-md border ${isDragging ? "ring-brand/40 shadow-lg ring-2" : ""}`}
     >
       <div className="flex items-center gap-1.5 p-1.5">
         <DragHandle
@@ -560,7 +560,7 @@ function SectionCard({
       ref={setNodeRef}
       style={style}
       aria-labelledby={`${fieldId}-name`}
-      className={`bg-card rounded-lg border ${isDragging ? "ring-primary/40 shadow-lg ring-2" : ""}`}
+      className={`bg-card rounded-lg border ${isDragging ? "ring-brand/40 shadow-lg ring-2" : ""}`}
     >
       <header className="flex items-start gap-1.5 border-b p-3">
         <DragHandle label={t("reorderSection", { name: section.name || String(index + 1) })} {...handleProps} />

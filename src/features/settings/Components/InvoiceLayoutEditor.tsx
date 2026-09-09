@@ -385,7 +385,7 @@ function WidthToggle({
       className={cn(
         "flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-medium transition-colors",
         isHalf
-          ? "border-primary/30 bg-primary/10 text-primary"
+          ? "border-brand/30 bg-brand/10 text-brand-text"
           : "border-transparent bg-muted text-muted-foreground hover:bg-muted/80",
       )}
     >

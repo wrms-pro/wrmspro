@@ -145,13 +145,13 @@ export function GettingStartedCard({ data }: { data: OnboardingChecklistData }) 
                 <div className="flex min-w-0 items-center gap-3">
                   <div
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                      done ? "bg-emerald-500/10" : "bg-primary/10"
+                      done ? "bg-emerald-500/10" : "bg-brand/10"
                     }`}
                   >
                     {done ? (
                       <Check className="h-4 w-4 text-emerald-500" />
                     ) : (
-                      <Icon className="h-4 w-4 text-primary" />
+                      <Icon className="h-4 w-4 text-brand-text" />
                     )}
                   </div>
                   <div className="min-w-0">

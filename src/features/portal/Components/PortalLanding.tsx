@@ -87,7 +87,7 @@ export async function PortalLanding({
               className="mb-5 h-20 w-20 rounded-xl object-contain sm:h-24 sm:w-24"
             />
           ) : (
-            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-xl bg-primary/10 text-3xl font-bold text-primary sm:h-24 sm:w-24">
+            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-xl bg-brand/10 text-3xl font-bold text-brand-text sm:h-24 sm:w-24">
               {orgName.charAt(0).toUpperCase()}
             </div>
           )}
@@ -115,7 +115,7 @@ export async function PortalLanding({
                         href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-text hover:underline"
                       >
                         {t('directions')}
                         <ExternalLink className="h-3 w-3" />
@@ -180,7 +180,7 @@ function ContactRow({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-text">
         {icon}
       </span>
       <div className="min-w-0 flex-1">

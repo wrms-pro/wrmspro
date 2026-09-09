@@ -219,7 +219,7 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4 hover:no-underline"
+      className="inline-flex items-center gap-1 text-sm font-medium text-brand-text underline underline-offset-4 hover:no-underline"
     >
       {label}
       <ExternalLink className="h-3 w-3" />

@@ -41,12 +41,25 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingExcludes: {
     '*': [
-      'node_modules/@prisma/engines/**/*.node',
-      'node_modules/.prisma/client/**/*.node',
+      // Exclude ALL heavy rust engines, regardless of .node or Linux executable extensions
+      'node_modules/@prisma/engines/**/*',
+      'node_modules/.prisma/client/*.node',
+      'node_modules/.prisma/client/libquery_engine-*',
+      'node_modules/.prisma/client/query_engine-*',
+      'node_modules/.prisma/client/schema-engine-*',
+
+      // Exclude unused WASM compilers
       'node_modules/@prisma/client/runtime/*mysql*',
       'node_modules/@prisma/client/runtime/*sqlite*',
       'node_modules/@prisma/client/runtime/*sqlserver*',
       'node_modules/@prisma/client/runtime/*cockroachdb*',
+
+      // Keep existing exclusions
+      'node_modules/typescript/**/*',
+      'node_modules/prettier/**/*',
+      'node_modules/eslint/**/*',
+      'node_modules/@swc/core/**/*',
+      'node_modules/@next/swc-*/**/*',
     ],
   },
   async headers() {

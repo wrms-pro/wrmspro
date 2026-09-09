@@ -82,8 +82,8 @@ const statusTabs = [
 ] as const
 
 const statusColors: Record<string, string> = {
-  in_progress: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  completed: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+  in_progress: 'bg-info/10 text-info border-info/20',
+  completed: 'bg-success/10 text-success border-success/20',
 }
 
 /**

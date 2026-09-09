@@ -121,13 +121,13 @@ export function NotesSection({
             <TabsTrigger value="public" className="text-xs">
               {t('public')}
               {publicHasContent && (
-                <span aria-hidden className="ml-1.5 h-1.5 w-1.5 rounded-full bg-sky-500" />
+                <span aria-hidden className="ml-1.5 h-1.5 w-1.5 rounded-full bg-info" />
               )}
             </TabsTrigger>
             <TabsTrigger value="internal" className="text-xs">
               {t('internal')}
               {internalHasContent && (
-                <span aria-hidden className="ml-1.5 h-1.5 w-1.5 rounded-full bg-orange-500" />
+                <span aria-hidden className="ml-1.5 h-1.5 w-1.5 rounded-full bg-warning" />
               )}
             </TabsTrigger>
           </TabsList>
@@ -179,7 +179,7 @@ export function NotesSection({
             <AlertDialogDescription>{t('aiDialogDescription')}</AlertDialogDescription>
           </AlertDialogHeader>
           {notesHaveContent && (
-            <p className="text-sm text-amber-600 dark:text-amber-400">
+            <p className="text-sm text-warning dark:text-warning">
               {t('aiOverwriteDescription')}
             </p>
           )}

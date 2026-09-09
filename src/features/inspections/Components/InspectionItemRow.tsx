@@ -568,7 +568,7 @@ export function InspectionItemRow({
             }`}
           />
           {notesRequired && (
-            <p id={`${fieldId}-notes-error`} className="text-destructive text-xs">
+            <p id={`${fieldId}-notes-error`} className="text-destructive-text text-xs">
               {t("notesRequired")}
             </p>
           )}
@@ -590,7 +590,7 @@ export function InspectionItemRow({
       )}
 
       {needsPhoto && (
-        <p id={`${fieldId}-photo-error`} className="text-destructive mt-2 text-xs">
+        <p id={`${fieldId}-photo-error`} className="text-destructive-text mt-2 text-xs">
           {t("photoRequired")}
         </p>
       )}

@@ -253,11 +253,11 @@ export default function BillingClient({
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
       case "paid":
-        return <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">{t("history.statusPaid")}</Badge>;
+        return <Badge className="bg-success text-success hover:bg-success">{t("history.statusPaid")}</Badge>;
       case "partial":
-        return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">{t("history.statusPartial")}</Badge>;
+        return <Badge className="bg-warning text-warning hover:bg-warning">{t("history.statusPartial")}</Badge>;
       case "unpaid":
-        return <Badge className="bg-red-100 text-red-800 hover:bg-red-100">{t("history.statusUnpaid")}</Badge>;
+        return <Badge className="bg-destructive text-destructive-text hover:bg-destructive">{t("history.statusUnpaid")}</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -266,11 +266,11 @@ export default function BillingClient({
   const getBalanceColor = (status: string) => {
     switch (status.toLowerCase()) {
       case "paid":
-        return "text-emerald-600";
+        return "text-success";
       case "partial":
-        return "text-amber-600";
+        return "text-warning";
       case "unpaid":
-        return "text-red-600";
+        return "text-destructive-text";
       default:
         return "";
     }
@@ -291,8 +291,8 @@ export default function BillingClient({
       <div className="hidden gap-3 md:grid md:grid-cols-3">
         <Card>
           <CardContent className="flex items-center gap-3 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500/10">
-              <DollarSign className="h-4 w-4 text-blue-600" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-info/10">
+              <DollarSign className="h-4 w-4 text-info" />
             </div>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{t("history.totalRevenue")}</p>
@@ -305,8 +305,8 @@ export default function BillingClient({
 
         <Card>
           <CardContent className="flex items-center gap-3 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10">
-              <TrendingUp className="h-4 w-4 text-emerald-600" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/10">
+              <TrendingUp className="h-4 w-4 text-success" />
             </div>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{t("history.collected")}</p>
@@ -319,8 +319,8 @@ export default function BillingClient({
 
         <Card>
           <CardContent className="flex items-center gap-3 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-500/10">
-              <AlertCircle className="h-4 w-4 text-red-600" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-destructive/10">
+              <AlertCircle className="h-4 w-4 text-destructive-text" />
             </div>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{t("history.outstanding")}</p>

@@ -399,7 +399,7 @@ export default function RecurringInvoicesClient({
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-9 w-9 text-destructive"
+                        className="h-9 w-9 text-destructive-text"
                         onClick={() => handleDelete(inv.id)}
                         disabled={isPending}
                         aria-label={t('recurring.delete')}
@@ -507,7 +507,7 @@ export default function RecurringInvoicesClient({
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  className="h-7 w-7 text-destructive"
+                                  className="h-7 w-7 text-destructive-text"
                                   onClick={() => handleDelete(inv.id)}
                                   disabled={isPending}
                                   aria-label={t('recurring.delete')}

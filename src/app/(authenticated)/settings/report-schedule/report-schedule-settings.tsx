@@ -150,7 +150,7 @@ function RecipientPicker({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-6 w-6 shrink-0 p-0 text-muted-foreground hover:text-destructive"
+                className="h-6 w-6 shrink-0 p-0 text-muted-foreground hover:text-destructive-text"
                 onClick={() => onRemove(member.id)}
                 aria-label={tCommon('shared.close')}
               >
@@ -555,7 +555,7 @@ function ScheduleCard({
           <Button
             variant="ghost"
             size="sm"
-            className="h-7 text-xs text-destructive hover:text-destructive"
+            className="h-7 text-xs text-destructive-text hover:text-destructive-text"
             onClick={handleDelete}
             disabled={isPending || deleting}
           >

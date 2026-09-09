@@ -212,11 +212,11 @@ export function PartNameSuggestions({
                 {t('suggestions.inStock', { quantity: formatQuantity(part.quantity, part.unit) })}
               </span>
             ) : part.quantity === 0 ? (
-              <span className="font-medium text-amber-600 dark:text-amber-500">
+              <span className="font-medium text-warning dark:text-warning">
                 {t('suggestions.outOfStock')}
               </span>
             ) : (
-              <span className="font-medium text-red-600 dark:text-red-500">
+              <span className="font-medium text-destructive-text dark:text-destructive-text">
                 {t('suggestions.onBackorder', {
                   count: formatQuantity(Math.abs(part.quantity), part.unit),
                 })}

@@ -171,7 +171,7 @@ export function PasskeySettings() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-destructive hover:text-destructive"
+                      className="h-8 w-8 text-destructive-text hover:text-destructive-text"
                       disabled={deletingId === pk.id}
                       onClick={() => {
                         setPassKeyToDelete(pk)

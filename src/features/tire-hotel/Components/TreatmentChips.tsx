@@ -32,7 +32,7 @@ export function TreatmentChips({
   if (pending.length === 0) {
     return (
       <span
-        className={cn('flex items-center gap-1 text-xs text-emerald-600', className)}
+        className={cn('flex items-center gap-1 text-xs text-success', className)}
         title={t('treatments.allComplete')}
       >
         <Check className="h-3.5 w-3.5" />
@@ -50,11 +50,11 @@ export function TreatmentChips({
       {pending.slice(0, 3).map((treatment) => {
         const Icon = TREATMENT_ICON_MAP[treatment.type as TreatmentType]
         return Icon ? (
-          <Icon key={treatment.type} className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+          <Icon key={treatment.type} className="h-3.5 w-3.5 shrink-0 text-warning" />
         ) : null
       })}
       {pending.length > 3 && (
-        <span className="text-[10px] font-medium text-amber-600 tabular-nums">
+        <span className="text-[10px] font-medium text-warning tabular-nums">
           +{pending.length - 3}
         </span>
       )}

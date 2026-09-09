@@ -324,7 +324,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
                 )}
               />
               {countryCodeInvalid ? (
-                <p className="text-xs text-destructive">
+                <p className="text-xs text-destructive-text">
                   {t('localization.defaultCountryCodeInvalid')}
                 </p>
               ) : (

@@ -68,7 +68,7 @@ export function InvoiceDetailsSection({
           className={cn(
             'h-7 text-xs',
             paymentStatus === 'paid' &&
-              'border-green-300 bg-green-50 text-green-700 hover:bg-green-100 hover:text-green-800'
+              'border-success bg-success text-success hover:bg-success hover:text-success'
           )}
           onClick={onTogglePaid}
           disabled={paymentLoading}

@@ -242,7 +242,7 @@ export function TireAttachmentsCard({
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-7 w-7 shrink-0 self-start p-0 text-muted-foreground hover:text-destructive"
+                  className="h-7 w-7 shrink-0 self-start p-0 text-muted-foreground hover:text-destructive-text"
                   onClick={() => handleDelete(file)}
                   disabled={busyId === file.id}
                   aria-label={t('common.delete')}

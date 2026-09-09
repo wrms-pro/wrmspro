@@ -58,7 +58,7 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
           type="button"
           className={`shrink-0 rounded-md border px-2 text-[10px] font-medium transition-all ${
             isService
-              ? 'border-blue-500/30 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 hover:border-blue-500/50'
+              ? 'border-info/30 bg-info/10 text-info hover:bg-info/20 hover:border-info/50'
               : 'border-muted text-muted-foreground hover:bg-muted hover:text-foreground hover:border-foreground/20'
           }`}
           onClick={() => onUpdate(index, 'pricingType', isService ? 'hourly' : 'service')}
@@ -101,7 +101,7 @@ const QuoteLaborRow = memo(function QuoteLaborRow({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-9 w-9 text-muted-foreground hover:text-destructive"
+              className="h-9 w-9 text-muted-foreground hover:text-destructive-text"
               onClick={() => onDelete(index)}
               aria-label={tDeleteRow}
             >

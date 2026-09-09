@@ -80,8 +80,8 @@ interface StatusReportListProps {
 
 const STATUS_VARIANT: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
-  published: "bg-blue-500/10 text-blue-600",
-  sent: "bg-green-500/10 text-green-600",
+  published: "bg-info/10 text-info",
+  sent: "bg-success/10 text-success",
   viewed: "bg-purple-500/10 text-purple-600",
 };
 
@@ -201,7 +201,7 @@ export function StatusReportList({
                       {t(report.status as "draft" | "published" | "sent" | "viewed")}
                     </Badge>
                     {report.customerFeedback && (
-                      <Badge variant="outline" className="bg-green-500/10 text-[10px] text-green-600">
+                      <Badge variant="outline" className="bg-success/10 text-[10px] text-success">
                         <MessageCircle className="mr-1 h-3 w-3" />
                         {t("hasComment")}
                       </Badge>
@@ -246,7 +246,7 @@ export function StatusReportList({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-9 w-9 text-destructive hover:text-destructive"
+                    className="h-9 w-9 text-destructive-text hover:text-destructive-text"
                     onClick={() => setDeleteReportId(report.id)}
                     aria-label={t("delete")}
                   >
@@ -296,7 +296,7 @@ export function StatusReportList({
                     </TableCell>
                     <TableCell className="py-2 hidden md:table-cell">
                       {report.customerFeedback ? (
-                        <Badge variant="outline" className="text-[10px] bg-green-500/10 text-green-600">
+                        <Badge variant="outline" className="text-[10px] bg-success/10 text-success">
                           <MessageCircle className="h-3 w-3 mr-1" />
                           {t("hasComment")}
                         </Badge>
@@ -323,7 +323,7 @@ export function StatusReportList({
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-7 px-2 text-destructive hover:text-destructive"
+                          className="h-7 px-2 text-destructive-text hover:text-destructive-text"
                           onClick={() => setDeleteReportId(report.id)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -427,7 +427,7 @@ export function StatusReportList({
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">{t("feedback")}</p>
                   {detailReport.customerFeedback ? (
-                    <div className="rounded-md border border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30 p-3">
+                    <div className="rounded-md border border-success bg-success dark:border-success dark:bg-success/30 p-3">
                       <p className="text-sm whitespace-pre-wrap">{detailReport.customerFeedback}</p>
                       {detailReport.feedbackAt && (
                         <p className="mt-2 text-xs text-muted-foreground">{fmtDate(detailReport.feedbackAt)}</p>

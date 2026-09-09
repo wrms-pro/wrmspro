@@ -245,12 +245,12 @@ export function LaborPresetsClient({
                       {t('table.itemCount')}: {preset._count.items}
                     </span>
                     {totalHours > 0 && (
-                      <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600">
+                      <span className="inline-flex items-center rounded-md border border-success/30 bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success">
                         {totalHours} {t('table.hrs')}
                       </span>
                     )}
                     {totalUnits > 0 && (
-                      <span className="inline-flex items-center rounded-md border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-medium text-blue-600">
+                      <span className="inline-flex items-center rounded-md border border-info/30 bg-info/10 px-1.5 py-0.5 text-[10px] font-medium text-info">
                         {totalUnits} {t('table.units')}
                       </span>
                     )}
@@ -273,7 +273,7 @@ export function LaborPresetsClient({
                       {t('actions.edit')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      className="text-destructive"
+                      className="text-destructive-text"
                       onClick={() => handleDelete(preset.id, preset.name)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
@@ -351,12 +351,12 @@ export function LaborPresetsClient({
                           return (
                             <div className="flex gap-1.5">
                               {totalHours > 0 && (
-                                <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium border-emerald-500/30 bg-emerald-500/10 text-emerald-600">
+                                <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium border-success/30 bg-success/10 text-success">
                                   {totalHours} {t('table.hrs')}
                                 </span>
                               )}
                               {totalUnits > 0 && (
-                                <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium border-blue-500/30 bg-blue-500/10 text-blue-600">
+                                <span className="inline-flex items-center rounded-md border px-1.5 py-0.5 text-[10px] font-medium border-info/30 bg-info/10 text-info">
                                   {totalUnits} {t('table.units')}
                                 </span>
                               )}
@@ -382,7 +382,7 @@ export function LaborPresetsClient({
                               {t('actions.edit')}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className="text-destructive-text"
                               onClick={() => handleDelete(preset.id, preset.name)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />

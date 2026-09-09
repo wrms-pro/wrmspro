@@ -302,7 +302,7 @@ export default function CalendarClient({
                     checked={showServices}
                     onCheckedChange={(v) => setShowServices(!!v)}
                   />
-                  <div className="h-2 w-2 rounded-full bg-blue-500" />
+                  <div className="h-2 w-2 rounded-full bg-info" />
                   <span className="text-muted-foreground">{t('filters.services')}</span>
                   <span className="font-medium tabular-nums">{counts.services}</span>
                 </label>
@@ -311,7 +311,7 @@ export default function CalendarClient({
                     checked={showReminders}
                     onCheckedChange={(v) => setShowReminders(!!v)}
                   />
-                  <div className="h-2 w-2 rounded-full bg-amber-500" />
+                  <div className="h-2 w-2 rounded-full bg-warning" />
                   <span className="text-muted-foreground">{t('filters.reminders')}</span>
                   <span className="font-medium tabular-nums">{counts.reminders}</span>
                 </label>
@@ -329,7 +329,7 @@ export default function CalendarClient({
                     checked={showMessages}
                     onCheckedChange={(v) => setShowMessages(!!v)}
                   />
-                  <div className="h-2 w-2 rounded-full bg-sky-500" />
+                  <div className="h-2 w-2 rounded-full bg-info" />
                   <span className="text-muted-foreground">{t('filters.messages')}</span>
                   <span className="font-medium tabular-nums">{counts.messages}</span>
                 </label>

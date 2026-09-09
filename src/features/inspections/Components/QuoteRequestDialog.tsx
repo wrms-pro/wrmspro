@@ -149,11 +149,11 @@ export function QuoteRequestDialog({
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium">{item.name}</span>
                         {item.condition === 'fail' ? (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-red-600 bg-red-100 rounded-full px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-destructive-text bg-destructive rounded-full px-1.5 py-0.5">
                             <X className="h-2.5 w-2.5" /> {t('fail')}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-600 bg-amber-100 rounded-full px-1.5 py-0.5">
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-warning bg-warning rounded-full px-1.5 py-0.5">
                             <AlertTriangle className="h-2.5 w-2.5" /> {t('attention')}
                           </span>
                         )}

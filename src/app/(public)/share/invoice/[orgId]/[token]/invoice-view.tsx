@@ -551,10 +551,10 @@ export function InvoiceView({
 
       {/* Payment Success Banner */}
       {paymentSuccess && (
-        <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center shadow-sm dark:border-emerald-800 dark:bg-emerald-900/20">
-          <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/40">
+        <div className="mb-6 rounded-xl border border-success bg-success p-5 text-center shadow-sm dark:border-success dark:bg-success/20">
+          <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-success dark:bg-success/40">
             <svg
-              className="h-5 w-5 text-emerald-600"
+              className="h-5 w-5 text-success"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -563,10 +563,10 @@ export function InvoiceView({
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <p className="text-lg font-semibold text-emerald-700 dark:text-emerald-400">
+          <p className="text-lg font-semibold text-success dark:text-success">
             {t('paymentReceived')}
           </p>
-          <p className="text-sm text-emerald-600 dark:text-emerald-500">
+          <p className="text-sm text-success dark:text-success">
             {t('paymentApplied', {
               amount: formatCurrency(paymentSuccess.amount, currencyCode, currencyFormat),
             })}
@@ -577,7 +577,7 @@ export function InvoiceView({
       {/* Verifying Banner */}
       {verifying && (
         <div className="mb-6 flex items-center justify-center gap-2 rounded-xl border bg-gray-50 p-5 shadow-sm dark:bg-gray-800">
-          <Loader2 className="h-5 w-5 animate-spin text-amber-600" />
+          <Loader2 className="h-5 w-5 animate-spin text-warning" />
           <span className="font-medium">{t('verifyingPayment')}</span>
         </div>
       )}
@@ -587,7 +587,7 @@ export function InvoiceView({
           with no way to settle it and no explanation. */}
       {isVoided && (
         <div
-          className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+          className="mb-6 rounded-xl border border-warning bg-warning px-5 py-4 text-sm text-warning dark:border-warning dark:bg-warning dark:text-warning"
           role="status"
         >
           {t('invoiceCancelled')}
@@ -597,7 +597,7 @@ export function InvoiceView({
       {/* Pay Invoice Banner — top of page */}
       {showPaymentSection && !verifying && (
         <div className="mb-6 overflow-hidden rounded-xl border shadow-sm">
-          <div className="bg-linear-to-r from-amber-500 to-amber-600 px-5 py-3">
+          <div className="bg-linear-to-r from-warning to-warning px-5 py-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-white">
                 <CreditCard className="h-4 w-4" />
@@ -620,7 +620,7 @@ export function InvoiceView({
                   }}
                   className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                     !customAmount
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
+                      ? 'bg-warning text-warning dark:bg-warning/30 dark:text-warning'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400'
                   }`}
                 >
@@ -631,7 +631,7 @@ export function InvoiceView({
                   onClick={() => setCustomAmount(true)}
                   className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                     customAmount
-                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400'
+                      ? 'bg-warning text-warning dark:bg-warning/30 dark:text-warning'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400'
                   }`}
                 >
@@ -654,13 +654,13 @@ export function InvoiceView({
                     max={balanceDue}
                     value={paymentAmount}
                     onChange={(e) => setPaymentAmount(e.target.value)}
-                    className="w-full max-w-50 rounded-lg border bg-white px-3 py-2 text-lg font-semibold tabular-nums focus:border-amber-500 focus:ring-1 focus:ring-amber-500 focus:outline-none dark:bg-gray-800"
+                    className="w-full max-w-50 rounded-lg border bg-white px-3 py-2 text-lg font-semibold tabular-nums focus:border-warning focus:ring-1 focus:ring-warning focus:outline-none dark:bg-gray-800"
                   />
                 </div>
               )}
             </div>
 
-            {paymentError && <p className="mb-3 text-sm text-red-600">{paymentError}</p>}
+            {paymentError && <p className="mb-3 text-sm text-destructive-text">{paymentError}</p>}
 
             {/* Provider buttons */}
             <div className="flex flex-wrap gap-3">
@@ -668,7 +668,7 @@ export function InvoiceView({
                 <button
                   onClick={() => handlePayment('stripe')}
                   disabled={paymentLoading !== null}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50 sm:flex-none"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-info px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-info disabled:opacity-50 sm:flex-none"
                 >
                   {paymentLoading === 'stripe' ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -1350,7 +1350,7 @@ export function InvoiceView({
                               ? t('discountPercent', { percent: record.discountValue })
                               : t('discount')}
                           </span>
-                          <span className="text-red-500">
+                          <span className="text-destructive-text">
                             {formatCurrency(-displayDiscountAmount, currencyCode, currencyFormat)}
                           </span>
                         </div>
@@ -1380,22 +1380,22 @@ export function InvoiceView({
                       </div>
                       {totalPaid > 0 && (
                         <>
-                          <div className="flex justify-between text-sm text-emerald-600">
+                          <div className="flex justify-between text-sm text-success">
                             <span>{t('paid')}</span>
                             <span>{formatCurrency(-totalPaid, currencyCode, currencyFormat)}</span>
                           </div>
                           {balanceDue <= 0 ? (
-                            <div className="rounded-lg bg-emerald-50 px-4 py-3 dark:bg-emerald-900/20">
-                              <div className="flex items-center justify-between gap-2 text-lg font-bold text-emerald-600">
+                            <div className="rounded-lg bg-success px-4 py-3 dark:bg-success/20">
+                              <div className="flex items-center justify-between gap-2 text-lg font-bold text-success">
                                 <span className="whitespace-nowrap">{t('balanceDue')}</span>
                                 <span className="whitespace-nowrap">{t('paidInFull')}</span>
                               </div>
                             </div>
                           ) : (
-                            <div className="rounded-lg bg-amber-50 px-4 py-3 ring-2 ring-amber-400 dark:bg-amber-900/20 dark:ring-amber-600">
+                            <div className="rounded-lg bg-warning px-4 py-3 ring-2 ring-warning dark:bg-warning/20 dark:ring-warning">
                               <div className="flex items-center justify-between gap-2 text-lg font-bold">
                                 <span className="whitespace-nowrap">{t('amountDue')}</span>
-                                <span className="text-amber-700 dark:text-amber-400">
+                                <span className="text-warning dark:text-warning">
                                   {formatCurrency(balanceDue, currencyCode, currencyFormat)}
                                 </span>
                               </div>
@@ -1529,10 +1529,10 @@ export function InvoiceView({
                           {findings.map((f, i) => {
                             const severityColor =
                               f.severity === 'urgent'
-                                ? 'text-red-600 dark:text-red-400'
+                                ? 'text-destructive-text dark:text-destructive-text'
                                 : f.severity === 'needs_work'
-                                  ? 'text-amber-600 dark:text-amber-400'
-                                  : 'text-blue-600 dark:text-blue-400'
+                                  ? 'text-warning dark:text-warning'
+                                  : 'text-info dark:text-info'
                             const severityLabel =
                               f.severity === 'urgent'
                                 ? t('findingSeverityUrgent', { defaultValue: 'Urgent' })
@@ -1775,7 +1775,7 @@ export function InvoiceView({
                       className="flex items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800"
                     >
                       {att.fileType === 'application/pdf' ? (
-                        <FileText className="h-5 w-5 shrink-0 text-red-500" />
+                        <FileText className="h-5 w-5 shrink-0 text-destructive-text" />
                       ) : (
                         <Paperclip className="h-5 w-5 shrink-0 text-gray-400" />
                       )}

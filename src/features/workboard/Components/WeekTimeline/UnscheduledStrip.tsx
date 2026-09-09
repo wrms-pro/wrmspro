@@ -70,9 +70,9 @@ function UnscheduledChip({
       )}
     >
       {job.type === 'serviceRecord' ? (
-        <Wrench className="h-3 w-3 shrink-0 text-blue-500" />
+        <Wrench className="h-3 w-3 shrink-0 text-info" />
       ) : (
-        <ClipboardCheck className="h-3 w-3 shrink-0 text-green-500" />
+        <ClipboardCheck className="h-3 w-3 shrink-0 text-success" />
       )}
       <span className="truncate font-medium">{job.title}</span>
       {vehicleLabel && <span className="truncate text-muted-foreground">{vehicleLabel}</span>}

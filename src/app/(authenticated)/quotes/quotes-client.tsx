@@ -70,10 +70,10 @@ const statusTabs = [
 
 const statusColors: Record<string, string> = {
   draft: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
-  sent: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  accepted: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-  rejected: 'bg-red-500/10 text-red-500 border-red-500/20',
-  expired: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+  sent: 'bg-info/10 text-info border-info/20',
+  accepted: 'bg-success/10 text-success border-success/20',
+  rejected: 'bg-destructive/10 text-destructive-text border-destructive/20',
+  expired: 'bg-warning/10 text-warning border-warning/20',
   converted: 'bg-purple-500/10 text-purple-500 border-purple-500/20',
 }
 

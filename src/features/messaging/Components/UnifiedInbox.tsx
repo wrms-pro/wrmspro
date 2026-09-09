@@ -389,7 +389,7 @@ export function UnifiedInbox({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem
-                      className="text-destructive"
+                      className="text-destructive-text"
                       onClick={() => setDeleteTarget(selected)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />

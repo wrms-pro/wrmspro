@@ -161,7 +161,7 @@ export function TireSetBanner({
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+              className="h-7 w-7 text-muted-foreground hover:text-destructive-text"
               onClick={handleUnlink}
               disabled={unlinking}
               aria-label={t('job.unlink')}
@@ -180,7 +180,7 @@ export function TireSetBanner({
       {/* Discovered at the car, this is a second trip. Inline rather than in
           a panel of its own, which would double the height of the strip. */}
       {outstanding.length > 0 && (
-        <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-600">
+        <p className="mt-2 flex items-start gap-1.5 text-xs text-warning">
           <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" />
           <span className="min-w-0">
             {t('job.prepPending', {

@@ -64,13 +64,13 @@ export function AdminUserDetails({ user }: { user: UserDetails }) {
               {user.name}
               {user.emailVerified && (
                 <span title={t('users.emailVerified')}>
-                  <BadgeCheck className="h-4 w-4 text-blue-500" />
+                  <BadgeCheck className="h-4 w-4 text-info" />
                 </span>
               )}
               {online && (
                 <span className="relative flex h-2 w-2" title={t('users.online')}>
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
                 </span>
               )}
             </CardTitle>

@@ -430,8 +430,8 @@ export function WorkBoardPresenter({
                 <span
                   className={cn(
                     'flex h-4 w-4 items-center justify-center',
-                    store.connection === 'open' && 'text-green-600',
-                    store.connection === 'closed' && 'animate-pulse text-red-500',
+                    store.connection === 'open' && 'text-success',
+                    store.connection === 'closed' && 'animate-pulse text-destructive-text',
                     store.connection === 'connecting' && 'text-muted-foreground'
                   )}
                 >

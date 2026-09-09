@@ -392,7 +392,7 @@ function SummaryStat({ label, value, accent }: { label: string; value: number; a
       <p
         className={cn(
           'mt-0.5 text-2xl font-semibold tabular-nums',
-          accent && 'text-emerald-600 dark:text-emerald-500'
+          accent && 'text-success dark:text-success'
         )}
       >
         {value}

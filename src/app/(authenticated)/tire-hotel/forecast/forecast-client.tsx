@@ -169,7 +169,7 @@ function Figure({ label, value, tone }: { label: string; value: number; tone?: '
     <div className="rounded-lg border p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p
-        className={cn('text-2xl font-semibold tabular-nums', tone === 'amber' && 'text-amber-600')}
+        className={cn('text-2xl font-semibold tabular-nums', tone === 'amber' && 'text-warning')}
       >
         {value}
       </p>
@@ -206,7 +206,7 @@ function SetRow({
       {row.verdict === 'now' ? (
         <Badge
           variant="outline"
-          className="shrink-0 border-amber-500/20 bg-amber-500/10 text-[10px] text-amber-600"
+          className="shrink-0 border-warning/20 bg-warning/10 text-[10px] text-warning"
         >
           {t('forecast.now')}
         </Badge>

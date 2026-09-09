@@ -81,7 +81,7 @@ export function TelegramConversationPanel({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
-                  className="text-destructive"
+                  className="text-destructive-text"
                   onClick={() => {
                     const thread = threads.find(
                       (th) => th.customerId === selectedCustomerId,

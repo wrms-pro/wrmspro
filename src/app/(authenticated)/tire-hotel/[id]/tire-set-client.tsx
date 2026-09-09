@@ -340,7 +340,7 @@ export function TireSetClient({
               size="sm"
               onClick={handleDelete}
               disabled={deleting}
-              className="text-destructive hover:text-destructive"
+              className="text-destructive-text hover:text-destructive-text"
             >
               {deleting ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
@@ -389,10 +389,10 @@ export function TireSetClient({
             {/* A worn set going back on a car is worth a word, and this is
                 the moment the shop can act on it. */}
             {grade === 'replace' && (
-              <div className="flex gap-2.5 rounded-lg border border-red-500/30 bg-red-500/5 p-3">
-                <TriangleAlert className="h-4 w-4 shrink-0 text-red-600" />
+              <div className="flex gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+                <TriangleAlert className="h-4 w-4 shrink-0 text-destructive-text" />
                 <p className="min-w-0 text-sm">
-                  <span className="font-medium text-red-700 dark:text-red-500">
+                  <span className="font-medium text-destructive-text dark:text-destructive-text">
                     {t('detail.belowLimit', { count: lowPositions.length })}
                   </span>{' '}
                   <span className="text-muted-foreground">{t('detail.belowLimitHint')}</span>{' '}
@@ -686,7 +686,7 @@ function MeasurementHistory({
                       {/* The change since the visit before, which is the part a
                         customer actually reacts to. */}
                       {typeof worn === 'number' && worn > 0 && (
-                        <span className="ml-2 text-xs text-amber-600">
+                        <span className="ml-2 text-xs text-warning">
                           {t('wear.since', { value: formatTread(worn) })}
                         </span>
                       )}

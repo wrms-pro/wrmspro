@@ -104,9 +104,9 @@ export function JobDetailPopover({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {isServiceRecord ? (
-              <Wrench className="h-4 w-4 shrink-0 text-blue-500" />
+              <Wrench className="h-4 w-4 shrink-0 text-info" />
             ) : (
-              <ClipboardCheck className="h-4 w-4 shrink-0 text-green-500" />
+              <ClipboardCheck className="h-4 w-4 shrink-0 text-success" />
             )}
             {liveJob.title}
           </DialogTitle>

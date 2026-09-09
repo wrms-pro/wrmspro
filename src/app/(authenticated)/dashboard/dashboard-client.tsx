@@ -269,9 +269,9 @@ interface DashboardObservation {
 }
 
 const observationSeverityColors: Record<string, string> = {
-  urgent: 'bg-red-500/10 text-red-500 border-red-500/20',
-  needs_work: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-  monitor: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+  urgent: 'bg-destructive/10 text-destructive-text border-destructive/20',
+  needs_work: 'bg-warning/10 text-warning border-warning/20',
+  monitor: 'bg-info/10 text-info border-info/20',
 }
 
 export function DashboardClient({
@@ -740,13 +740,13 @@ export function DashboardClient({
                           <div className="flex items-center gap-3 min-w-0">
                             <div
                               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                                v.status === 'overdue' ? 'bg-red-500/10' : 'bg-amber-500/10'
+                                v.status === 'overdue' ? 'bg-destructive/10' : 'bg-warning/10'
                               }`}
                             >
                               {v.status === 'overdue' ? (
-                                <AlertTriangle className="h-4 w-4 text-red-500" />
+                                <AlertTriangle className="h-4 w-4 text-destructive-text" />
                               ) : (
-                                <Clock className="h-4 w-4 text-amber-500" />
+                                <Clock className="h-4 w-4 text-warning" />
                               )}
                             </div>
                             <div className="min-w-0">
@@ -775,7 +775,7 @@ export function DashboardClient({
                                 {t('maintenance.overdue')}
                               </Badge>
                             ) : (
-                              <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px]">
+                              <Badge className="bg-warning/15 text-warning border-warning/20 text-[10px]">
                                 {t('maintenance.approaching')}
                               </Badge>
                             )}
@@ -911,16 +911,16 @@ export function DashboardClient({
                             <div
                               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                                 isOverdue
-                                  ? 'bg-red-500/10'
+                                  ? 'bg-destructive/10'
                                   : isDueSoon
-                                    ? 'bg-amber-500/10'
+                                    ? 'bg-warning/10'
                                     : 'bg-brand/10'
                               }`}
                             >
                               {isOverdue ? (
-                                <AlertTriangle className="h-4 w-4 text-red-500" />
+                                <AlertTriangle className="h-4 w-4 text-destructive-text" />
                               ) : isDueSoon ? (
-                                <Clock className="h-4 w-4 text-amber-500" />
+                                <Clock className="h-4 w-4 text-warning" />
                               ) : (
                                 <Bell className="h-4 w-4 text-brand-text" />
                               )}
@@ -941,7 +941,7 @@ export function DashboardClient({
                               </Badge>
                             )}
                             {isDueSoon && (
-                              <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px]">
+                              <Badge className="bg-warning/15 text-warning border-warning/20 text-[10px]">
                                 {t('reminders.dueSoon')}
                               </Badge>
                             )}
@@ -1100,8 +1100,8 @@ export function DashboardClient({
                           {...interactiveRow(() => router.push(`/inspections/${insp.id}`))}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
-                              <ClipboardCheck className="h-4 w-4 text-blue-500" />
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info/10">
+                              <ClipboardCheck className="h-4 w-4 text-info" />
                             </div>
                             <div className="min-w-0">
                               <p className="font-medium text-sm truncate">
@@ -1118,20 +1118,20 @@ export function DashboardClient({
                             {total > 0 && (
                               <div className="hidden sm:flex h-2 w-20 overflow-hidden rounded-full bg-gray-200">
                                 <div
-                                  className="bg-emerald-500"
+                                  className="bg-success"
                                   style={{ width: `${(pass / total) * 100}%` }}
                                 />
                                 <div
-                                  className="bg-red-500"
+                                  className="bg-destructive"
                                   style={{ width: `${(fail / total) * 100}%` }}
                                 />
                                 <div
-                                  className="bg-amber-500"
+                                  className="bg-warning"
                                   style={{ width: `${(attention / total) * 100}%` }}
                                 />
                               </div>
                             )}
-                            <Badge className="bg-blue-500/15 text-blue-600 border-blue-500/20 text-[10px]">
+                            <Badge className="bg-info/15 text-info border-info/20 text-[10px]">
                               {t('inspections.inProgress')}
                             </Badge>
                           </div>
@@ -1151,8 +1151,8 @@ export function DashboardClient({
                           {...interactiveRow(() => router.push(`/inspections/${insp.id}`))}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
-                              <Check className="h-4 w-4 text-emerald-500" />
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-success/10">
+                              <Check className="h-4 w-4 text-success" />
                             </div>
                             <div className="min-w-0">
                               <p className="font-medium text-sm truncate">
@@ -1168,20 +1168,20 @@ export function DashboardClient({
                             {total > 0 && (
                               <div className="hidden sm:flex h-2 w-20 overflow-hidden rounded-full bg-gray-200">
                                 <div
-                                  className="bg-emerald-500"
+                                  className="bg-success"
                                   style={{ width: `${(pass / total) * 100}%` }}
                                 />
                                 <div
-                                  className="bg-red-500"
+                                  className="bg-destructive"
                                   style={{ width: `${(fail / total) * 100}%` }}
                                 />
                                 <div
-                                  className="bg-amber-500"
+                                  className="bg-warning"
                                   style={{ width: `${(attention / total) * 100}%` }}
                                 />
                               </div>
                             )}
-                            <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/20 text-[10px]">
+                            <Badge className="bg-success/15 text-success border-success/20 text-[10px]">
                               {t('inspections.completed')}
                             </Badge>
                           </div>
@@ -1442,13 +1442,13 @@ export function DashboardClient({
                         >
                           <div
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                              resp.status === 'accepted' ? 'bg-emerald-500/10' : 'bg-orange-500/10'
+                              resp.status === 'accepted' ? 'bg-success/10' : 'bg-warning/10'
                             }`}
                           >
                             {resp.status === 'accepted' ? (
-                              <Check className="h-4 w-4 text-emerald-500" />
+                              <Check className="h-4 w-4 text-success" />
                             ) : (
-                              <FileText className="h-4 w-4 text-orange-500" />
+                              <FileText className="h-4 w-4 text-warning" />
                             )}
                           </div>
                           <div className="min-w-0">
@@ -1471,11 +1471,11 @@ export function DashboardClient({
                         </div>
                         <div className="shrink-0 ml-3 flex flex-wrap items-center gap-1.5 max-w-[50%] justify-end sm:max-w-none sm:flex-nowrap">
                           {resp.status === 'accepted' ? (
-                            <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 text-[10px]">
+                            <Badge className="bg-success/10 text-success border-success/20 text-[10px]">
                               {t('quoteResponses.accepted')}
                             </Badge>
                           ) : (
-                            <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20 text-[10px]">
+                            <Badge className="bg-warning/10 text-warning border-warning/20 text-[10px]">
                               {t('quoteResponses.changesRequested')}
                             </Badge>
                           )}
@@ -2143,8 +2143,8 @@ export function DashboardClient({
                     className={
                       tireHotelSummary.capacity > 0 &&
                       tireHotelSummary.used / tireHotelSummary.capacity >= 0.9
-                        ? 'h-full bg-amber-500'
-                        : 'h-full bg-emerald-500'
+                        ? 'h-full bg-warning'
+                        : 'h-full bg-success'
                     }
                     style={{
                       width: `${

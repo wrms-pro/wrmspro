@@ -10,9 +10,9 @@ import { withTenant } from '@/lib/tenant-db'
 import { getWarrantyStatus, type WarrantyStatus } from '@/lib/warranty'
 
 const warrantyBadgeStyles: Record<WarrantyStatus, string> = {
-  active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  expiring: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  expired: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  active: 'bg-success text-success dark:bg-success/30 dark:text-success',
+  expiring: 'bg-warning text-warning dark:bg-warning/30 dark:text-warning',
+  expired: 'bg-destructive text-destructive-text dark:bg-destructive/30 dark:text-destructive-text',
   none: 'bg-muted text-muted-foreground',
 }
 
@@ -186,17 +186,17 @@ export default async function PortalVehicleDetailPage({
                           </p>
                           <div className="mt-1 flex gap-2">
                             {conditions.good && (
-                              <span className="text-xs text-green-600">
+                              <span className="text-xs text-success">
                                 {t('good', { count: conditions.good })}
                               </span>
                             )}
                             {conditions.fair && (
-                              <span className="text-xs text-yellow-600">
+                              <span className="text-xs text-warning">
                                 {t('fair', { count: conditions.fair })}
                               </span>
                             )}
                             {conditions.poor && (
-                              <span className="text-xs text-red-600">
+                              <span className="text-xs text-destructive-text">
                                 {t('poor', { count: conditions.poor })}
                               </span>
                             )}

@@ -74,7 +74,7 @@ export function WarrantySection({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-6 px-2 text-xs text-muted-foreground hover:text-destructive"
+            className="h-6 px-2 text-xs text-muted-foreground hover:text-destructive-text"
             onClick={() => {
               onWarrantyMonthsChange(null)
               onWarrantyMileageChange(null)

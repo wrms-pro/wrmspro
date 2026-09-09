@@ -1048,7 +1048,7 @@ export default function ReportsClient({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-green-500" />
+                        <div className="h-2 w-2 rounded-full bg-success" />
                         <span className="text-sm text-muted-foreground">
                           {t('revenue.partsNetProfit')}
                         </span>
@@ -1059,7 +1059,7 @@ export default function ReportsClient({
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-blue-500" />
+                        <div className="h-2 w-2 rounded-full bg-info" />
                         <span className="text-sm text-muted-foreground">
                           {t('revenue.laborRevenue')}
                         </span>
@@ -1165,8 +1165,8 @@ export default function ReportsClient({
                 <div className="grid gap-3 grid-cols-2 lg:grid-cols-3">
                   <Card>
                     <CardContent className="flex items-center gap-3 p-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-red-500/10">
-                        <AlertTriangle className="h-4 w-4 text-red-500" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-destructive/10">
+                        <AlertTriangle className="h-4 w-4 text-destructive-text" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">
@@ -1181,8 +1181,8 @@ export default function ReportsClient({
                   </Card>
                   <Card>
                     <CardContent className="flex items-center gap-3 p-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-500/10">
-                        <DollarSign className="h-4 w-4 text-amber-500" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/10">
+                        <DollarSign className="h-4 w-4 text-warning" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">
@@ -1199,8 +1199,8 @@ export default function ReportsClient({
                   </Card>
                   <Card>
                     <CardContent className="flex items-center gap-3 p-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-orange-500/10">
-                        <Clock className="h-4 w-4 text-orange-500" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/10">
+                        <Clock className="h-4 w-4 text-warning" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">
@@ -1212,8 +1212,8 @@ export default function ReportsClient({
                   </Card>
                   <Card>
                     <CardContent className="flex items-center gap-3 p-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-red-500/10">
-                        <Clock className="h-4 w-4 text-red-500" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-destructive/10">
+                        <Clock className="h-4 w-4 text-destructive-text" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">
@@ -1225,8 +1225,8 @@ export default function ReportsClient({
                   </Card>
                   <Card>
                     <CardContent className="flex items-center gap-3 p-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-red-600/10">
-                        <Clock className="h-4 w-4 text-red-600" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-destructive/10">
+                        <Clock className="h-4 w-4 text-destructive-text" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">
@@ -1328,7 +1328,7 @@ export default function ReportsClient({
                               <TableCell className="text-sm hidden lg:table-cell">
                                 {inv.vehicleInfo}
                               </TableCell>
-                              <TableCell className="text-right text-sm font-medium text-red-600 dark:text-red-400">
+                              <TableCell className="text-right text-sm font-medium text-destructive-text dark:text-destructive-text">
                                 {fmtCurrency(inv.amountDue)}
                               </TableCell>
                               <TableCell className="text-right text-sm hidden sm:table-cell">
@@ -1355,7 +1355,7 @@ export default function ReportsClient({
                                     inv.daysPastDue > 60
                                       ? ''
                                       : inv.daysPastDue > 30
-                                        ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+                                        ? 'border-warning text-warning dark:text-warning'
                                         : ''
                                   }
                                 >
@@ -1385,8 +1385,8 @@ export default function ReportsClient({
                 <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
                   <Card>
                     <CardContent className="flex items-center gap-3 p-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-500/10">
-                        <Receipt className="h-4 w-4 text-amber-500" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/10">
+                        <Receipt className="h-4 w-4 text-warning" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">
@@ -1400,8 +1400,8 @@ export default function ReportsClient({
                   </Card>
                   <Card>
                     <CardContent className="flex items-center gap-3 p-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10">
-                        <DollarSign className="h-4 w-4 text-blue-500" />
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/10">
+                        <DollarSign className="h-4 w-4 text-info" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-muted-foreground">{t('tax.taxableRevenue')}</p>
@@ -1511,8 +1511,8 @@ export default function ReportsClient({
             <div className="grid gap-3 grid-cols-1 max-w-xs">
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10">
-                    <BarChart3 className="h-4 w-4 text-blue-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/10">
+                    <BarChart3 className="h-4 w-4 text-info" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('services.totalServices')}</p>
@@ -1548,8 +1548,8 @@ export default function ReportsClient({
             <div className="grid gap-3 grid-cols-2 max-w-lg">
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10">
-                    <Users className="h-4 w-4 text-blue-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/10">
+                    <Users className="h-4 w-4 text-info" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('customers.total')}</p>
@@ -1559,8 +1559,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/10">
-                    <Users className="h-4 w-4 text-emerald-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                    <Users className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('customers.active')}</p>
@@ -1620,8 +1620,8 @@ export default function ReportsClient({
             <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10">
-                    <Package className="h-4 w-4 text-blue-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/10">
+                    <Package className="h-4 w-4 text-info" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('inventory.parts')}</p>
@@ -1631,8 +1631,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/10">
-                    <Package className="h-4 w-4 text-emerald-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                    <Package className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('inventory.items')}</p>
@@ -1642,8 +1642,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-500/10">
-                    <DollarSign className="h-4 w-4 text-amber-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/10">
+                    <DollarSign className="h-4 w-4 text-warning" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('inventory.costValue')}</p>
@@ -1668,8 +1668,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/10">
-                    <TrendingUp className="h-4 w-4 text-emerald-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                    <TrendingUp className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">
@@ -1747,8 +1747,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/10">
-                    <DollarSign className="h-4 w-4 text-emerald-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                    <DollarSign className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('technicians.totalRevenue')}</p>
@@ -1858,7 +1858,7 @@ export default function ReportsClient({
                               // Over capacity is not an error to hide. Someone
                               // who clocked ten hours against an eight-hour day
                               // did, and that is the number worth seeing.
-                              className={row.utilisationPercent > 100 ? 'text-destructive' : ''}
+                              className={row.utilisationPercent > 100 ? 'text-destructive-text' : ''}
                               title={t('technicians.utilisationOver', {
                                 days: row.daysWorked ?? 0,
                               })}
@@ -1885,8 +1885,8 @@ export default function ReportsClient({
             <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10">
-                    <Cog className="h-4 w-4 text-blue-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/10">
+                    <Cog className="h-4 w-4 text-info" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('parts.partsUsed')}</p>
@@ -1896,8 +1896,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/10">
-                    <DollarSign className="h-4 w-4 text-emerald-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                    <DollarSign className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('parts.partsRevenue')}</p>
@@ -1909,8 +1909,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-orange-500/10">
-                    <Package className="h-4 w-4 text-orange-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/10">
+                    <Package className="h-4 w-4 text-warning" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('parts.partsCost')}</p>
@@ -1922,8 +1922,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-green-500/10">
-                    <TrendingUp className="h-4 w-4 text-green-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                    <TrendingUp className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('parts.netProfit')}</p>
@@ -1995,8 +1995,8 @@ export default function ReportsClient({
             <div className="grid gap-3 grid-cols-2 max-w-lg">
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10">
-                    <BarChart3 className="h-4 w-4 text-blue-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/10">
+                    <BarChart3 className="h-4 w-4 text-info" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('jobAnalytics.totalJobs')}</p>
@@ -2006,8 +2006,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/10">
-                    <DollarSign className="h-4 w-4 text-emerald-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                    <DollarSign className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('jobAnalytics.avgJobValue')}</p>
@@ -2116,8 +2116,8 @@ export default function ReportsClient({
             <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-500/10">
-                    <UserCheck className="h-4 w-4 text-emerald-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10">
+                    <UserCheck className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('retention.returning')}</p>
@@ -2127,8 +2127,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10">
-                    <Users className="h-4 w-4 text-blue-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/10">
+                    <Users className="h-4 w-4 text-info" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('retention.new')}</p>
@@ -2149,8 +2149,8 @@ export default function ReportsClient({
               </Card>
               <Card>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-500/10">
-                    <CalendarDays className="h-4 w-4 text-amber-500" />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-warning/10">
+                    <CalendarDays className="h-4 w-4 text-warning" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground">{t('retention.avgDaysBetween')}</p>
@@ -2249,8 +2249,8 @@ export default function ReportsClient({
               <CardContent className="p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-blue-500/10">
-                      <Car className="h-4 w-4 text-blue-500" />
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-info/10">
+                      <Car className="h-4 w-4 text-info" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-base font-semibold">
@@ -2323,7 +2323,7 @@ export default function ReportsClient({
                         <div className="flex items-center gap-2">
                           <div className="h-2 flex-1 rounded-full bg-muted overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-blue-500"
+                              className="h-full rounded-full bg-info"
                               style={{ width: `${pct}%` }}
                             />
                           </div>

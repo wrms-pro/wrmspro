@@ -101,7 +101,7 @@ export function GettingStartedCard({ data }: { data: OnboardingChecklistData }) 
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 shrink-0 text-xs text-muted-foreground hover:text-destructive"
+              className="h-7 shrink-0 text-xs text-muted-foreground hover:text-destructive-text"
               onClick={handleRemoveSampleData}
               disabled={removing}
             >
@@ -118,8 +118,8 @@ export function GettingStartedCard({ data }: { data: OnboardingChecklistData }) 
     >
       {data.allDone ? (
         <div className="flex flex-col items-center gap-3 px-5 py-6 text-center sm:flex-row sm:text-left">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10">
-            <PartyPopper className="h-5 w-5 text-emerald-500" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success/10">
+            <PartyPopper className="h-5 w-5 text-success" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">{t("allDoneTitle")}</p>
@@ -145,11 +145,11 @@ export function GettingStartedCard({ data }: { data: OnboardingChecklistData }) 
                 <div className="flex min-w-0 items-center gap-3">
                   <div
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                      done ? "bg-emerald-500/10" : "bg-brand/10"
+                      done ? "bg-success/10" : "bg-brand/10"
                     }`}
                   >
                     {done ? (
-                      <Check className="h-4 w-4 text-emerald-500" />
+                      <Check className="h-4 w-4 text-success" />
                     ) : (
                       <Icon className="h-4 w-4 text-brand-text" />
                     )}

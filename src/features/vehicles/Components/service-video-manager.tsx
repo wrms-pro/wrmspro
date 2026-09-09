@@ -198,7 +198,7 @@ export function ServiceVideoManager({ serviceRecordId, initialVideos }: ServiceV
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                    className="h-7 w-7 text-muted-foreground hover:text-destructive-text"
                     onClick={() => handleDelete(video.id)}
                     aria-label={t('header.delete')}
                   >

@@ -59,9 +59,9 @@ const STATUS_ICON: Record<string, typeof Wrench> = {
 }
 
 const STATUS_COLOR: Record<string, string> = {
-  'in-progress': 'bg-blue-500/10 text-blue-600',
-  pending: 'bg-amber-500/10 text-amber-600',
-  'waiting-parts': 'bg-orange-500/10 text-orange-600',
+  'in-progress': 'bg-info/10 text-info',
+  pending: 'bg-warning/10 text-warning',
+  'waiting-parts': 'bg-warning/10 text-warning',
 }
 
 export function MyActiveJobs({

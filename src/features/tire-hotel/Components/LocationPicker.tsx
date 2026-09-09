@@ -158,7 +158,7 @@ export function LocationPicker({
       {/* Standing answer to "is there room", so nobody has to open the picker
           to find out the building is full. */}
       {fits.length === 0 ? (
-        <p className="flex items-center gap-1.5 text-xs text-amber-600">
+        <p className="flex items-center gap-1.5 text-xs text-warning">
           <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
           {t('checkIn.nothingFits', { quantity })}
         </p>

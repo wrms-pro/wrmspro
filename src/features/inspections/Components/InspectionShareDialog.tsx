@@ -161,7 +161,7 @@ export function InspectionShareDialog({
                 <Input value={shareUrl} readOnly aria-label={t("title")} className="font-mono text-xs" />
                 <Button size="icon" variant="outline" onClick={handleCopy} aria-label={t("copyLink")}>
                   {copied ? (
-                    <Check className="h-4 w-4 text-emerald-500" />
+                    <Check className="h-4 w-4 text-success" />
                   ) : (
                     <Copy className="h-4 w-4" />
                   )}
@@ -221,7 +221,7 @@ export function InspectionShareDialog({
 
               <Button
                 variant="outline"
-                className="w-full text-destructive"
+                className="w-full text-destructive-text"
                 onClick={handleRevoke}
                 disabled={isPending}
               >

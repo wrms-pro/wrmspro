@@ -151,7 +151,7 @@ const QuotePartRow = memo(function QuotePartRow({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-9 w-9 text-muted-foreground hover:text-destructive"
+          className="h-9 w-9 text-muted-foreground hover:text-destructive-text"
           onClick={() => onDelete(index)}
           aria-label={tDeleteRow}
         >
@@ -280,7 +280,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
                 Number(p.unitCost) > 0 ||
                 Number(p.unitPrice) > 0 ||
                 Number(p.total) > 0)
-          ) && <p className="text-xs text-destructive">{t('parts.nameMissingHint')}</p>}
+          ) && <p className="text-xs text-destructive-text">{t('parts.nameMissingHint')}</p>}
           <div className="flex justify-end pt-1 text-sm">
             <span className="font-medium">
               {t('parts.subtotal', { amount: formatCurrency(partsSubtotal, currencyCode) })}

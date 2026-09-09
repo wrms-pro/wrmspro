@@ -150,7 +150,7 @@ export function PartDetailClient({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-lg border bg-card px-3 py-2">
           <p className="text-[11px] text-muted-foreground">{t('table.inStock')}</p>
-          <p className={`text-lg font-bold ${isLow ? 'text-destructive' : ''}`}>
+          <p className={`text-lg font-bold ${isLow ? 'text-destructive-text' : ''}`}>
             {formatQuantity(part.quantity, part.unit)}
             {isLow && (
               <Badge variant="destructive" className="ml-2 px-1.5 py-0 text-[10px]">
@@ -235,8 +235,8 @@ export function PartDetailClient({
                       variant="outline"
                       className={
                         m.delta < 0
-                          ? 'border-destructive/40 text-destructive'
-                          : 'border-green-500/40 text-green-600'
+                          ? 'border-destructive/40 text-destructive-text'
+                          : 'border-success/40 text-success'
                       }
                     >
                       {m.delta > 0
@@ -289,8 +289,8 @@ export function PartDetailClient({
                         variant="outline"
                         className={
                           m.delta < 0
-                            ? 'border-destructive/40 text-destructive'
-                            : 'border-green-500/40 text-green-600'
+                            ? 'border-destructive/40 text-destructive-text'
+                            : 'border-success/40 text-success'
                         }
                       >
                         {m.delta > 0

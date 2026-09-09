@@ -576,7 +576,7 @@ export function InventoryClient({
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      className="text-destructive"
+                      className="text-destructive-text"
                       onClick={() => handleDelete(part.id, part.name)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
@@ -831,7 +831,7 @@ export function InventoryClient({
                                 </Link>
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                className="text-destructive"
+                                className="text-destructive-text"
                                 onClick={() => handleDelete(part.id, part.name)}
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />

@@ -14,12 +14,12 @@ export function initials(name: string): string {
 }
 
 const AVATAR_TINTS = [
-  'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-  'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  'bg-info/15 text-info dark:text-info',
+  'bg-success/15 text-success dark:text-success',
   'bg-violet-500/15 text-violet-700 dark:text-violet-300',
-  'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  'bg-rose-500/15 text-rose-700 dark:text-rose-300',
-  'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  'bg-warning/15 text-warning dark:text-warning',
+  'bg-destructive/15 text-destructive dark:text-destructive',
+  'bg-info/15 text-info dark:text-info',
 ]
 
 /** Stable per-name tint, so the same customer always looks the same. */

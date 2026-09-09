@@ -211,7 +211,7 @@ function NowLine({ minutes, window: timeWindow }: { minutes: number; window: Tim
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 z-20 h-px bg-red-500"
+      className="pointer-events-none absolute inset-x-0 z-20 h-px bg-destructive"
       style={{ top: `${percentForMinutes(minutes, timeWindow)}%` }}
     />
   )

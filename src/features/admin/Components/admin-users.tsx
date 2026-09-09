@@ -60,8 +60,8 @@ function OnlineDot({ lastSeen }: { lastSeen: string | null }) {
   if (!isOnline) return null
   return (
     <span className="relative flex h-2 w-2" title="Online">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
     </span>
   )
 }
@@ -236,7 +236,7 @@ export function AdminUsers({
                   <span className="truncate">{user.email}</span>
                   {user.emailVerified && (
                     <span title={t('users.emailVerified')}>
-                      <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-blue-500" />
+                      <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-info" />
                     </span>
                   )}
                 </span>
@@ -249,7 +249,7 @@ export function AdminUsers({
                   Date.now() - new Date(user.lastSeen).getTime() < 5 * 60 * 1000 ? (
                     <span className="flex items-center gap-1.5">
                       <OnlineDot lastSeen={user.lastSeen} />
-                      <span className="text-green-600 dark:text-green-400">
+                      <span className="text-success dark:text-success">
                         {t('users.online')}
                       </span>
                     </span>
@@ -286,7 +286,7 @@ export function AdminUsers({
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => handleDeleteUser(user)}
-                    className="text-destructive focus:text-destructive"
+                    className="text-destructive-text focus:text-destructive-text"
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
                     {t('users.deleteUser')}
@@ -377,7 +377,7 @@ export function AdminUsers({
                       {user.email}
                       {user.emailVerified && (
                         <span title={t('users.emailVerified')}>
-                          <BadgeCheck className="h-4 w-4 text-blue-500" />
+                          <BadgeCheck className="h-4 w-4 text-info" />
                         </span>
                       )}
                     </span>
@@ -399,7 +399,7 @@ export function AdminUsers({
                     Date.now() - new Date(user.lastSeen).getTime() < 5 * 60 * 1000 ? (
                       <span className="flex items-center gap-1.5">
                         <OnlineDot lastSeen={user.lastSeen} />
-                        <span className="text-sm text-green-600 dark:text-green-400">
+                        <span className="text-sm text-success dark:text-success">
                           {t('users.online')}
                         </span>
                       </span>
@@ -438,7 +438,7 @@ export function AdminUsers({
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleDeleteUser(user)}
-                          className="text-destructive focus:text-destructive"
+                          className="text-destructive-text focus:text-destructive-text"
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
                           {t('users.deleteUser')}

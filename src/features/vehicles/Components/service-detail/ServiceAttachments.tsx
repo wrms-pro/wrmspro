@@ -22,8 +22,8 @@ import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 
 function getFileIcon(type: string) {
-  if (type === 'application/pdf') return <FileText className="h-5 w-5 text-red-500" />
-  if (type.startsWith('image/')) return <ImageIcon className="h-5 w-5 text-blue-500" />
+  if (type === 'application/pdf') return <FileText className="h-5 w-5 text-destructive-text" />
+  if (type.startsWith('image/')) return <ImageIcon className="h-5 w-5 text-info" />
   return <Paperclip className="h-5 w-5 text-muted-foreground" />
 }
 
@@ -67,7 +67,7 @@ function AttachmentRow({
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+              className="h-6 w-6 text-muted-foreground hover:text-destructive-text"
               disabled={deleting}
               onClick={() => onDelete(attachment.id)}
               aria-label={tDelete}
@@ -159,7 +159,7 @@ export function ServiceAttachments({
                           <Button
                             variant="secondary"
                             size="icon"
-                            className="h-5 w-5 hover:text-destructive"
+                            className="h-5 w-5 hover:text-destructive-text"
                             disabled={deletingAttachment === attachment.id}
                             onClick={() => onDeleteAttachment(attachment.id)}
                             aria-label={tDelete}
@@ -226,7 +226,7 @@ export function ServiceAttachments({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                          className="h-6 w-6 text-muted-foreground hover:text-destructive-text"
                           disabled={deletingAttachment === a.id}
                           onClick={() => onDeleteAttachment(a.id)}
                           aria-label={tDelete}

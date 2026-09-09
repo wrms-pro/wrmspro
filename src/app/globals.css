@@ -18,6 +18,13 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-text: var(--brand-text);
@@ -117,6 +124,17 @@
   --brand: oklch(0.585 0.215 28.3);
   --brand-foreground: oklch(0.99 0 0);
   --brand-text: oklch(0.640 0.208 28.3);
+
+  /* Status. Semantic, so a chip means the same thing in every theme -- the
+     hardcoded emerald/amber/blue utilities these replace did not change at
+     all between the light and dark palettes. */
+  --success: oklch(0.760 0.150 155);
+  --success-foreground: oklch(0.190 0.020 242);
+  --warning: oklch(0.820 0.140 80);
+  --warning-foreground: oklch(0.190 0.020 242);
+  --info: oklch(0.740 0.120 235);
+  --info-foreground: oklch(0.190 0.020 242);
+  --destructive-text: oklch(0.640 0.208 28.3);
 }
 
 /* ── Light mode: Creamy, warm, elegant ── */
@@ -174,6 +192,17 @@
   --brand: oklch(0.531 0.214 28.3);
   --brand-foreground: oklch(0.99 0 0);
   --brand-text: oklch(0.470 0.200 28.3);
+
+  /* Status. Semantic, so a chip means the same thing in every theme -- the
+     hardcoded emerald/amber/blue utilities these replace did not change at
+     all between the light and dark palettes. */
+  --success: oklch(0.480 0.130 155);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.520 0.120 70);
+  --warning-foreground: oklch(0.99 0 0);
+  --info: oklch(0.500 0.140 245);
+  --info-foreground: oklch(0.99 0 0);
+  --destructive-text: oklch(0.470 0.200 28.3);
 }
 
 /* Legacy .dark maps to the same deep-slate default */
@@ -215,6 +244,17 @@
   --brand: oklch(0.585 0.215 28.3);
   --brand-foreground: oklch(0.99 0 0);
   --brand-text: oklch(0.640 0.208 28.3);
+
+  /* Status. Semantic, so a chip means the same thing in every theme -- the
+     hardcoded emerald/amber/blue utilities these replace did not change at
+     all between the light and dark palettes. */
+  --success: oklch(0.760 0.150 155);
+  --success-foreground: oklch(0.190 0.020 242);
+  --warning: oklch(0.820 0.140 80);
+  --warning-foreground: oklch(0.190 0.020 242);
+  --info: oklch(0.740 0.120 235);
+  --info-foreground: oklch(0.190 0.020 242);
+  --destructive-text: oklch(0.640 0.208 28.3);
 }
 
 /* ── Theme Presets ─────────────────────────────────────────────────────── */
@@ -258,6 +298,17 @@
   --brand: oklch(0.531 0.214 28.3);
   --brand-foreground: oklch(0.99 0 0);
   --brand-text: oklch(0.470 0.200 28.3);
+
+  /* Status. Semantic, so a chip means the same thing in every theme -- the
+     hardcoded emerald/amber/blue utilities these replace did not change at
+     all between the light and dark palettes. */
+  --success: oklch(0.480 0.130 155);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.520 0.120 70);
+  --warning-foreground: oklch(0.99 0 0);
+  --info: oklch(0.500 0.140 245);
+  --info-foreground: oklch(0.99 0 0);
+  --destructive-text: oklch(0.470 0.200 28.3);
 }
 
 /* Ocean: cool blue paper + marine blue */
@@ -299,6 +350,17 @@
   --brand: oklch(0.531 0.214 28.3);
   --brand-foreground: oklch(0.99 0 0);
   --brand-text: oklch(0.470 0.200 28.3);
+
+  /* Status. Semantic, so a chip means the same thing in every theme -- the
+     hardcoded emerald/amber/blue utilities these replace did not change at
+     all between the light and dark palettes. */
+  --success: oklch(0.480 0.130 155);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.520 0.120 70);
+  --warning-foreground: oklch(0.99 0 0);
+  --info: oklch(0.500 0.140 245);
+  --info-foreground: oklch(0.99 0 0);
+  --destructive-text: oklch(0.470 0.200 28.3);
 }
 
 /* Forest: soft sage + deep green */
@@ -340,6 +402,17 @@
   --brand: oklch(0.531 0.214 28.3);
   --brand-foreground: oklch(0.99 0 0);
   --brand-text: oklch(0.470 0.200 28.3);
+
+  /* Status. Semantic, so a chip means the same thing in every theme -- the
+     hardcoded emerald/amber/blue utilities these replace did not change at
+     all between the light and dark palettes. */
+  --success: oklch(0.480 0.130 155);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.520 0.120 70);
+  --warning-foreground: oklch(0.99 0 0);
+  --info: oklch(0.500 0.140 245);
+  --info-foreground: oklch(0.99 0 0);
+  --destructive-text: oklch(0.470 0.200 28.3);
 }
 
 /* Midnight: deep navy + sky blue */
@@ -381,6 +454,17 @@
   --brand: oklch(0.585 0.215 28.3);
   --brand-foreground: oklch(0.99 0 0);
   --brand-text: oklch(0.640 0.208 28.3);
+
+  /* Status. Semantic, so a chip means the same thing in every theme -- the
+     hardcoded emerald/amber/blue utilities these replace did not change at
+     all between the light and dark palettes. */
+  --success: oklch(0.760 0.150 155);
+  --success-foreground: oklch(0.190 0.020 242);
+  --warning: oklch(0.820 0.140 80);
+  --warning-foreground: oklch(0.190 0.020 242);
+  --info: oklch(0.740 0.120 235);
+  --info-foreground: oklch(0.190 0.020 242);
+  --destructive-text: oklch(0.640 0.208 28.3);
 }
 
 /* Carbon: true black + mint */
@@ -422,6 +506,17 @@
   --brand: oklch(0.585 0.215 28.3);
   --brand-foreground: oklch(0.99 0 0);
   --brand-text: oklch(0.640 0.208 28.3);
+
+  /* Status. Semantic, so a chip means the same thing in every theme -- the
+     hardcoded emerald/amber/blue utilities these replace did not change at
+     all between the light and dark palettes. */
+  --success: oklch(0.760 0.150 155);
+  --success-foreground: oklch(0.190 0.020 242);
+  --warning: oklch(0.820 0.140 80);
+  --warning-foreground: oklch(0.190 0.020 242);
+  --info: oklch(0.740 0.120 235);
+  --info-foreground: oklch(0.190 0.020 242);
+  --destructive-text: oklch(0.640 0.208 28.3);
 }
 
 /* Card edge: visible hairline in every theme */

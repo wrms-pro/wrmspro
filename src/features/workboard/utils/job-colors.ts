@@ -8,11 +8,11 @@
  */
 
 const STATUS_BLOCK_COLORS: Record<string, string> = {
-  pending: 'bg-yellow-400/80 text-yellow-950 dark:bg-yellow-600/70 dark:text-yellow-50',
-  scheduled: 'bg-sky-400/80 text-sky-950 dark:bg-sky-600/70 dark:text-sky-50',
-  'in-progress': 'bg-blue-400/80 text-blue-950 dark:bg-blue-600/70 dark:text-blue-50',
-  'waiting-parts': 'bg-orange-400/80 text-orange-950 dark:bg-orange-600/70 dark:text-orange-50',
-  completed: 'bg-emerald-400/80 text-emerald-950 dark:bg-emerald-600/70 dark:text-emerald-50',
+  pending: 'bg-warning/80 text-warning dark:bg-warning/70 dark:text-warning',
+  scheduled: 'bg-info/80 text-info dark:bg-info/70 dark:text-info',
+  'in-progress': 'bg-info/80 text-info dark:bg-info/70 dark:text-info',
+  'waiting-parts': 'bg-warning/80 text-warning dark:bg-warning/70 dark:text-warning',
+  completed: 'bg-success/80 text-success dark:bg-success/70 dark:text-success',
   cancelled: 'bg-slate-300/80 text-slate-700 dark:bg-slate-700/70 dark:text-slate-200',
 }
 

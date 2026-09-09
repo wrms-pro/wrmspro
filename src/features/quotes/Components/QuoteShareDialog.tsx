@@ -149,7 +149,7 @@ export function QuoteShareDialog({
                   aria-label={t('shareDialog.copyLink')}
                 >
                   {copied ? (
-                    <Check className="h-4 w-4 text-emerald-500" />
+                    <Check className="h-4 w-4 text-success" />
                   ) : (
                     <Copy className="h-4 w-4" />
                   )}
@@ -212,7 +212,7 @@ export function QuoteShareDialog({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-destructive hover:text-destructive"
+                className="text-destructive-text hover:text-destructive-text"
                 onClick={handleRevoke}
               >
                 {t('shareDialog.revokeLink')}

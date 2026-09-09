@@ -17,11 +17,11 @@ export function DemoBanner({ isDemo }: { isDemo: boolean }) {
   if (!isDemo || !mine) return null;
 
   return (
-    <div className="bg-amber-500 text-center text-xs font-medium text-amber-950 py-1.5 px-4">
+    <div className="bg-warning text-center text-xs font-medium text-warning py-1.5 px-4">
       Demo instance — data resets every few hours. Outgoing email, SMS, Telegram and team invites are disabled.{" "}
       <a
         href="https://wrms-pro.com/docs/installation"
-        className="underline underline-offset-2 hover:text-amber-900"
+        className="underline underline-offset-2 hover:text-warning"
       >
         {t("installOwn")} →
       </a>

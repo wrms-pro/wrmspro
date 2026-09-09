@@ -162,7 +162,7 @@ export function LaborPresetPickerDialog({
                         {preset.parts.map((part, i) => (
                           <div
                             key={`part-${i}`}
-                            className="flex items-center justify-between text-xs text-muted-foreground py-0.5 pl-2 border-l-2 border-blue-400/50"
+                            className="flex items-center justify-between text-xs text-muted-foreground py-0.5 pl-2 border-l-2 border-info/50"
                           >
                             <span className="truncate">
                               {part.name}

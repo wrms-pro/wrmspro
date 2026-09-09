@@ -403,12 +403,12 @@ export function QuoteView({
                         <span
                           className={`${extraClass || ''} inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                             status === 'accepted'
-                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                              ? 'bg-success text-success dark:bg-success/30 dark:text-success'
                               : status === 'rejected'
-                                ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                                ? 'bg-destructive text-destructive-text dark:bg-destructive/30 dark:text-destructive-text'
                                 : status === 'changes_requested'
-                                  ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
-                                  : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                                  ? 'bg-warning text-warning dark:bg-warning/30 dark:text-warning'
+                                  : 'bg-info text-info dark:bg-info/30 dark:text-info'
                           }`}
                         >
                           {statusLabels[status] || status}
@@ -1064,7 +1064,7 @@ export function QuoteView({
                                   ? t('discountPercent', { percent: quote.discountValue })
                                   : t('discount')}
                               </span>
-                              <span className="text-red-500">
+                              <span className="text-destructive-text">
                                 {formatCurrency(-disc, currencyCode, currencyFormat)}
                               </span>
                             </div>
@@ -1163,7 +1163,7 @@ export function QuoteView({
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 rounded-md border p-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
-                  <FileText className="h-4 w-4 shrink-0 text-red-500" />
+                  <FileText className="h-4 w-4 shrink-0 text-destructive-text" />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">
                     {att.fileName}
                   </span>
@@ -1178,7 +1178,7 @@ export function QuoteView({
             buttons were and leaving the customer wondering. */}
         {expired && (status === 'draft' || status === 'sent') && (
           <div
-            className="mt-8 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
+            className="mt-8 rounded-lg border border-warning bg-warning p-4 text-sm text-warning dark:border-warning dark:bg-warning dark:text-warning"
             role="status"
           >
             {t('quoteExpired', { date: validUntilDate ?? '' })}
@@ -1221,7 +1221,7 @@ export function QuoteView({
               value={changeMessage}
               onChange={(e) => setChangeMessage(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+              className="w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-info focus:ring-1 focus:ring-info dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
               placeholder={t('changePlaceholder')}
             />
             <div className="mt-3 flex gap-3 justify-end">
@@ -1253,28 +1253,28 @@ export function QuoteView({
         )}
 
         {status === 'accepted' && (
-          <div className="mt-8 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-900/20">
+          <div className="mt-8 rounded-lg border border-success bg-success p-4 dark:border-success dark:bg-success/20">
             <div className="flex items-center gap-2">
-              <Check className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <p className="font-medium text-emerald-700 dark:text-emerald-400">
+              <Check className="h-5 w-5 text-success dark:text-success" />
+              <p className="font-medium text-success dark:text-success">
                 {t('quoteAccepted')}
               </p>
             </div>
-            <p className="mt-1 text-sm text-emerald-600 dark:text-emerald-500">
+            <p className="mt-1 text-sm text-success dark:text-success">
               {t('quoteAcceptedMessage')}
             </p>
           </div>
         )}
 
         {status === 'changes_requested' && (
-          <div className="mt-8 rounded-lg border border-orange-200 bg-orange-50 p-4 dark:border-orange-800 dark:bg-orange-900/20">
+          <div className="mt-8 rounded-lg border border-warning bg-warning p-4 dark:border-warning dark:bg-warning/20">
             <div className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-              <p className="font-medium text-orange-700 dark:text-orange-400">
+              <MessageSquare className="h-5 w-5 text-warning dark:text-warning" />
+              <p className="font-medium text-warning dark:text-warning">
                 {t('changesRequested')}
               </p>
             </div>
-            <p className="mt-1 text-sm text-orange-600 dark:text-orange-500">
+            <p className="mt-1 text-sm text-warning dark:text-warning">
               {t('changesRequestedMessage')}
             </p>
           </div>

@@ -172,7 +172,7 @@ export function PresetPartsEditor({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                className="h-9 w-9 text-muted-foreground hover:text-destructive-text"
                 onClick={() => removePart(i)}
                 aria-label={t('actions.delete')}
               >

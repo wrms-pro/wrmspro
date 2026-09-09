@@ -116,7 +116,7 @@ export function CompanySettings({ settings, organizationName }: { settings: Reco
                 {t('company.upload')}
               </Button>
               {logoUrl && (
-                <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={handleRemoveLogo}>
+                <Button type="button" variant="ghost" size="sm" className="text-destructive-text hover:text-destructive-text" onClick={handleRemoveLogo}>
                   <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                   {t('company.remove')}
                 </Button>

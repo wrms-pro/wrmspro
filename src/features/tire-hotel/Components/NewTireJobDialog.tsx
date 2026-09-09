@@ -215,7 +215,7 @@ export function NewTireJobDialog({
     return (
       <span className="block truncate text-[11px] text-muted-foreground">
         {row.partNumber ? `${row.partNumber} · ` : ''}
-        <span className={cn(!covered && 'text-amber-600')}>
+        <span className={cn(!covered && 'text-warning')}>
           {covered
             ? t('job.inStock', { count: Number(row.quantity) })
             : t('job.shortStock', { count: Number(row.quantity) })}
@@ -223,7 +223,7 @@ export function NewTireJobDialog({
         {/* Selling a size other than the one on the shelf is allowed, it just
             should not happen by accident. Said in the meta line rather than
             as a pill, so a long part name still has somewhere to go. */}
-        {row.fits === false && <span className="text-amber-600"> · {t('job.otherSize')}</span>}
+        {row.fits === false && <span className="text-warning"> · {t('job.otherSize')}</span>}
       </span>
     )
   }

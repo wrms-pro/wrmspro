@@ -204,7 +204,7 @@ export function AiChatPage() {
                     className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
                     title={t("deleteChat")}
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
+                    <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive-text" />
                   </button>
                 </div>
               ))}

@@ -161,7 +161,7 @@ function TemplateCard({
               {t("export")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive" onClick={onDelete}>
+            <DropdownMenuItem className="text-destructive-text" onClick={onDelete}>
               <Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />
               {t("delete")}
             </DropdownMenuItem>

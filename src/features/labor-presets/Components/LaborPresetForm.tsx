@@ -95,7 +95,7 @@ function PricingTypeToggle({
       type="button"
       className={`shrink-0 rounded-md border px-2 text-[10px] font-medium transition-colors ${
         value === 'service'
-          ? 'border-blue-500/30 bg-blue-500/10 text-blue-600'
+          ? 'border-info/30 bg-info/10 text-info'
           : 'border-muted text-muted-foreground hover:text-foreground'
       }`}
       onClick={() => onChange(value === 'service' ? 'hourly' : 'service')}
@@ -447,7 +447,7 @@ export function LaborPresetForm({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                      className="h-9 w-9 text-muted-foreground hover:text-destructive-text"
                       onClick={() => removeSingleItem(i)}
                       disabled={singleItems.length <= 1}
                       aria-label={t('actions.delete')}
@@ -557,7 +557,7 @@ export function LaborPresetForm({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 text-muted-foreground hover:text-destructive"
+                      className="h-9 w-9 text-muted-foreground hover:text-destructive-text"
                       onClick={() => removeItem(i)}
                       disabled={items.length <= 1}
                       aria-label={t('actions.delete')}

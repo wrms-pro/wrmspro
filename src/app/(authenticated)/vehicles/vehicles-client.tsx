@@ -399,7 +399,7 @@ export function VehiclesClient({
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
-                      className="text-destructive"
+                      className="text-destructive-text"
                       onClick={() => handleDelete(v.id, `${v.year} ${v.make} ${v.model}`)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
@@ -547,7 +547,7 @@ export function VehiclesClient({
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuItem
-                                className="text-destructive"
+                                className="text-destructive-text"
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   handleDelete(v.id, `${v.year} ${v.make} ${v.model}`)
@@ -718,7 +718,7 @@ export function VehiclesClient({
                               </DropdownMenuItem>
                             )}
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className="text-destructive-text"
                               onClick={(e) => {
                                 e.preventDefault()
                                 handleDelete(v.id, `${v.year} ${v.make} ${v.model}`)

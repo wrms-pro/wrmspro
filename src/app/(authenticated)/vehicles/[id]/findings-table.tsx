@@ -58,9 +58,9 @@ interface FindingsTableProps {
 }
 
 const severityColors: Record<string, string> = {
-  urgent: 'bg-red-500/10 text-red-500 border-red-500/20',
-  needs_work: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-  monitor: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+  urgent: 'bg-destructive/10 text-destructive-text border-destructive/20',
+  needs_work: 'bg-warning/10 text-warning border-warning/20',
+  monitor: 'bg-info/10 text-info border-info/20',
 }
 
 export function FindingsTable({
@@ -202,7 +202,7 @@ export function FindingsTable({
                   {f.serviceRecord && (
                     <Link
                       href={`/vehicles/${vehicleId}/service/${f.serviceRecord.id}`}
-                      className="mt-1.5 inline-flex items-center gap-1 text-xs text-blue-600 underline decoration-blue-600/30 dark:text-blue-400 dark:decoration-blue-400/30"
+                      className="mt-1.5 inline-flex items-center gap-1 text-xs text-info underline decoration-info/30 dark:text-info dark:decoration-info/30"
                     >
                       <ExternalLink className="h-3 w-3" />
                       {t('discoveredIn')}: {f.serviceRecord.title}
@@ -226,7 +226,7 @@ export function FindingsTable({
                       {t('edit')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      className="text-destructive"
+                      className="text-destructive-text"
                       onClick={() => onDeleteFinding(f.id)}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
@@ -304,7 +304,7 @@ export function FindingsTable({
                             {f.serviceRecord && (
                               <Link
                                 href={`/vehicles/${vehicleId}/service/${f.serviceRecord.id}`}
-                                className="inline-flex items-center gap-1 text-blue-600 underline decoration-blue-600/30 hover:decoration-blue-600 dark:text-blue-400 dark:decoration-blue-400/30 dark:hover:decoration-blue-400"
+                                className="inline-flex items-center gap-1 text-info underline decoration-info/30 hover:decoration-info dark:text-info dark:decoration-info/30 dark:hover:decoration-info"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <ExternalLink className="h-3 w-3" />
@@ -335,7 +335,7 @@ export function FindingsTable({
                               {t('edit')}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className="text-destructive-text"
                               onClick={() => onDeleteFinding(f.id)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />

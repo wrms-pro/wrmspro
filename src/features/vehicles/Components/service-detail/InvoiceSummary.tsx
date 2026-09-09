@@ -81,7 +81,7 @@ export function InvoiceSummary({
               {t('discount')}
               {discountType === 'percentage' ? ` (${discountValue}%)` : ''}
             </span>
-            <span className="text-destructive">
+            <span className="text-destructive-text">
               {formatCurrency(-displayDiscountAmount, currencyCode)}
             </span>
           </div>
@@ -99,14 +99,14 @@ export function InvoiceSummary({
         </div>
         {hasPayments && (
           <>
-            <div className="flex justify-between text-sm text-emerald-600">
+            <div className="flex justify-between text-sm text-success">
               <span>{t('paid')}</span>
               <span>{formatCurrency(-totalPaid, currencyCode)}</span>
             </div>
             <Separator />
             <div className="flex justify-between font-bold">
               <span>{t('balanceDue')}</span>
-              <span className={balanceDue <= 0 ? 'text-emerald-600' : ''}>
+              <span className={balanceDue <= 0 ? 'text-success' : ''}>
                 {balanceDue <= 0 ? t('paidBadge') : formatCurrency(balanceDue, currencyCode)}
               </span>
             </div>

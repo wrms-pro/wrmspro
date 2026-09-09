@@ -244,7 +244,7 @@ export function CustomerDetailClient({
                   </div>
                 )}
                 {customer.taxExempt && (
-                  <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                  <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning dark:text-warning">
                     {t('taxExemptBadge')}
                   </span>
                 )}

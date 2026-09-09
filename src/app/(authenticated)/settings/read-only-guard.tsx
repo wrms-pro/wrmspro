@@ -10,9 +10,9 @@ export function ReadOnlyBanner() {
   if (canEdit) return null;
 
   return (
-    <div className="mb-4 flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3">
-      <Lock className="h-4 w-4 text-amber-600 shrink-0" />
-      <p className="text-sm text-amber-600">
+    <div className="mb-4 flex items-center gap-2 rounded-lg border border-warning/20 bg-warning/5 p-3">
+      <Lock className="h-4 w-4 text-warning shrink-0" />
+      <p className="text-sm text-warning">
         {t("readOnly.banner")}
       </p>
     </div>

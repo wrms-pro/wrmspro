@@ -141,10 +141,10 @@ export function CheckOutDialog({
               rather than left for someone to notice. It warns and does not
               block: the shop may have good reason to release them anyway. */}
           {outstanding.length > 0 && (
-            <div className="flex gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
-              <TriangleAlert className="h-4 w-4 shrink-0 text-amber-600" />
+            <div className="flex gap-2.5 rounded-lg border border-warning/30 bg-warning/5 p-3">
+              <TriangleAlert className="h-4 w-4 shrink-0 text-warning" />
               <div className="min-w-0 text-sm">
-                <p className="font-medium text-amber-700 dark:text-amber-500">
+                <p className="font-medium text-warning dark:text-warning">
                   {t('checkOut.prepPending', { count: outstanding.length })}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -173,7 +173,7 @@ export function CheckOutDialog({
                 <p
                   className={cn(
                     'text-xs font-medium',
-                    worst === 'replace' ? 'text-red-600' : 'text-amber-600'
+                    worst === 'replace' ? 'text-destructive-text' : 'text-warning'
                   )}
                 >
                   {t(`checkOut.conditionLead.${worst}`)}

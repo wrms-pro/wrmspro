@@ -119,7 +119,7 @@ function SortableLaborRow({
             type="button"
             className={`shrink-0 rounded-md border px-2 text-[10px] font-medium transition-all ${
               isService
-                ? 'border-blue-500/30 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 hover:border-blue-500/50'
+                ? 'border-info/30 bg-info/10 text-info hover:bg-info/20 hover:border-info/50'
                 : 'border-muted text-muted-foreground hover:bg-muted hover:text-foreground hover:border-foreground/20'
             }`}
             onClick={() => updateLabor(index, 'pricingType', isService ? 'hourly' : 'service')}
@@ -159,7 +159,7 @@ function SortableLaborRow({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive-text"
             onClick={onDelete}
             aria-label={t('deleteRow')}
           >
@@ -278,7 +278,7 @@ export function LaborEditor({
                   title={t('addFinding')}
                 >
                   <AlertTriangle className="size-4" />
-                  <span className="absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-medium text-white">
+                  <span className="absolute -right-1.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-1 text-[10px] font-medium text-white">
                     {openObservationsCount}
                   </span>
                 </Button>

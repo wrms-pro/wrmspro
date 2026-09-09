@@ -43,9 +43,9 @@ import { useTranslations } from 'next-intl'
 import { useServiceType } from '@/components/service-type-context'
 
 const warrantyBadgeStyles: Record<WarrantyStatus, string> = {
-  active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  expiring: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  expired: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  active: 'bg-success text-success dark:bg-success/30 dark:text-success',
+  expiring: 'bg-warning text-warning dark:bg-warning/30 dark:text-warning',
+  expired: 'bg-destructive text-destructive-text dark:bg-destructive/30 dark:text-destructive-text',
   none: 'bg-muted text-muted-foreground',
 }
 

@@ -123,7 +123,7 @@ export function TreadEntry({
               <p className="mt-1 pl-[5.5rem] text-[11px] text-muted-foreground">
                 {t('tread.lastTime', { value: display(before) })}
                 {worn !== null && (
-                  <span className="ml-1.5 text-amber-600">
+                  <span className="ml-1.5 text-warning">
                     {t('tread.worn', { value: display(worn) })}
                   </span>
                 )}

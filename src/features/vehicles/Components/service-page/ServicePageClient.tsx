@@ -551,7 +551,7 @@ export function ServicePageClient({
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
+              <AlertTriangle className="h-5 w-5 text-warning" />
               {t('page.datesExpiredTitle')}
             </DialogTitle>
             <DialogDescription>{t('page.datesExpiredDescription')}</DialogDescription>

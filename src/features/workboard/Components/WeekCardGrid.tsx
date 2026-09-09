@@ -183,7 +183,7 @@ function DayCell({
             <div
               className={cn(
                 'h-full rounded-full',
-                pct > 100 ? 'bg-red-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500'
+                pct > 100 ? 'bg-destructive' : pct >= 75 ? 'bg-warning' : 'bg-success'
               )}
               style={{ width: `${Math.min(pct, 100)}%` }}
             />
@@ -191,7 +191,7 @@ function DayCell({
           <p
             className={cn(
               'text-center text-[10px] font-medium tabular-nums',
-              pct > 100 ? 'text-red-500' : 'text-muted-foreground'
+              pct > 100 ? 'text-destructive-text' : 'text-muted-foreground'
             )}
           >
             {formatDuration(booked)}
@@ -215,9 +215,9 @@ function StaticJobCard({ job }: { job: WorkBoardJob }) {
     <div className="rounded-md border bg-card p-1.5 text-xs shadow-sm">
       <div className="flex items-center gap-1">
         {job.type === 'serviceRecord' ? (
-          <Wrench className="h-3 w-3 shrink-0 text-blue-500" />
+          <Wrench className="h-3 w-3 shrink-0 text-info" />
         ) : (
-          <ClipboardCheck className="h-3 w-3 shrink-0 text-green-500" />
+          <ClipboardCheck className="h-3 w-3 shrink-0 text-success" />
         )}
         <span className="truncate font-medium">{job.title}</span>
       </div>

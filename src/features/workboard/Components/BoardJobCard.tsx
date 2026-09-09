@@ -52,9 +52,9 @@ export function BoardJobCard({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1">
           {isServiceRecord ? (
-            <Wrench className="h-3 w-3 shrink-0 text-blue-500" />
+            <Wrench className="h-3 w-3 shrink-0 text-info" />
           ) : (
-            <ClipboardCheck className="h-3 w-3 shrink-0 text-green-500" />
+            <ClipboardCheck className="h-3 w-3 shrink-0 text-success" />
           )}
           <span className="truncate font-medium">{job.title}</span>
         </div>
@@ -71,7 +71,7 @@ export function BoardJobCard({
             </span>
           )}
           {durationMins != null && durationMins > 0 && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-blue-500/10 px-1 py-0.5 text-[10px] text-blue-600 dark:text-blue-400">
+            <span className="inline-flex items-center gap-0.5 rounded bg-info/10 px-1 py-0.5 text-[10px] text-info dark:text-info">
               <Clock className="h-2.5 w-2.5" />
               {formatDuration(durationMins)}
             </span>
@@ -134,9 +134,9 @@ export function UnassignedJobCard({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1">
           {isServiceRecord ? (
-            <Wrench className="h-3 w-3 shrink-0 text-blue-500" />
+            <Wrench className="h-3 w-3 shrink-0 text-info" />
           ) : (
-            <ClipboardCheck className="h-3 w-3 shrink-0 text-green-500" />
+            <ClipboardCheck className="h-3 w-3 shrink-0 text-success" />
           )}
           <span className="truncate font-medium">{title}</span>
         </div>

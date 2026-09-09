@@ -26,9 +26,9 @@ interface ServiceFindingsSectionProps {
 }
 
 const severityColors: Record<string, string> = {
-  urgent: 'bg-red-500/10 text-red-500 border-red-500/20',
-  needs_work: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-  monitor: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+  urgent: 'bg-destructive/10 text-destructive-text border-destructive/20',
+  needs_work: 'bg-warning/10 text-warning border-warning/20',
+  monitor: 'bg-info/10 text-info border-info/20',
 }
 
 export const ServiceFindingsSection = React.memo(function ServiceFindingsSection({
@@ -58,7 +58,7 @@ export const ServiceFindingsSection = React.memo(function ServiceFindingsSection
     <div className="rounded-lg border bg-card p-3">
       <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-amber-500" />
+          <AlertTriangle className="h-4 w-4 text-warning" />
           <h3 className="text-sm font-semibold">{t('sectionTitle')}</h3>
           {openCount > 0 && (
             <Badge variant="destructive" className="h-5 min-w-5 px-1 text-[10px]">
@@ -113,7 +113,7 @@ export const ServiceFindingsSection = React.memo(function ServiceFindingsSection
               <Button
                 size="icon"
                 variant="ghost"
-                className="h-6 w-6 text-destructive"
+                className="h-6 w-6 text-destructive-text"
                 disabled={loading === f.id}
                 onClick={() => handleDelete(f.id)}
                 aria-label={t('delete')}

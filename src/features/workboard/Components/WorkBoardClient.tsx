@@ -122,9 +122,9 @@ function DragChip({
     <div className="pointer-events-none max-w-[200px] translate-x-3 translate-y-3">
       <div className="flex items-center gap-1 rounded-md border bg-card/95 px-1.5 py-0.5 text-[11px] shadow-md backdrop-blur-sm">
         {isInspection ? (
-          <ClipboardCheck className="h-3 w-3 shrink-0 text-green-500" />
+          <ClipboardCheck className="h-3 w-3 shrink-0 text-success" />
         ) : (
-          <Wrench className="h-3 w-3 shrink-0 text-blue-500" />
+          <Wrench className="h-3 w-3 shrink-0 text-info" />
         )}
         <span className="truncate font-medium">{title}</span>
         {subtitle && <span className="truncate text-muted-foreground">{subtitle}</span>}

@@ -44,25 +44,25 @@ export type TireMovementType = (typeof TIRE_MOVEMENT_TYPES)[number]
 export const CONDITION_TOKENS: Record<TireCondition, { badge: string; bar: string; dot: string }> =
   {
     good: {
-      badge: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-      bar: 'bg-emerald-500',
-      dot: 'bg-emerald-500',
+      badge: 'bg-success/10 text-success border-success/20',
+      bar: 'bg-success',
+      dot: 'bg-success',
     },
     fair: {
-      badge: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-      bar: 'bg-amber-500',
-      dot: 'bg-amber-500',
+      badge: 'bg-warning/10 text-warning border-warning/20',
+      bar: 'bg-warning',
+      dot: 'bg-warning',
     },
     replace: {
-      badge: 'bg-red-500/10 text-red-600 border-red-500/20',
-      bar: 'bg-red-500',
-      dot: 'bg-red-500',
+      badge: 'bg-destructive/10 text-destructive border-destructive/20',
+      bar: 'bg-destructive',
+      dot: 'bg-destructive',
     },
   }
 
 export const STATUS_TOKENS: Record<TireSetStatus, string> = {
-  stored: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  released: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+  stored: 'bg-info/10 text-info border-info/20',
+  released: 'bg-success/10 text-success border-success/20',
   disposed: 'bg-muted text-muted-foreground border-border',
 }
 
@@ -96,10 +96,10 @@ export const OCCUPANCY_TOKENS: Record<
   { bar: string; text: string; ring: string }
 > = {
   empty: { bar: 'bg-muted-foreground/20', text: 'text-muted-foreground', ring: 'ring-border' },
-  comfortable: { bar: 'bg-emerald-500', text: 'text-emerald-600', ring: 'ring-emerald-500/30' },
-  tight: { bar: 'bg-amber-500', text: 'text-amber-600', ring: 'ring-amber-500/40' },
-  full: { bar: 'bg-orange-500', text: 'text-orange-600', ring: 'ring-orange-500/40' },
-  over: { bar: 'bg-red-500', text: 'text-red-600', ring: 'ring-red-500/50' },
+  comfortable: { bar: 'bg-success', text: 'text-success', ring: 'ring-success/30' },
+  tight: { bar: 'bg-warning', text: 'text-warning', ring: 'ring-warning/40' },
+  full: { bar: 'bg-warning', text: 'text-warning', ring: 'ring-warning/40' },
+  over: { bar: 'bg-destructive', text: 'text-destructive', ring: 'ring-destructive/50' },
 }
 
 // --- Unit conversion -------------------------------------------------------

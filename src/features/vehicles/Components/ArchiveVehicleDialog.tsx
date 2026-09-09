@@ -83,7 +83,7 @@ export function ArchiveVehicleDialog({
             {tc('cancel')}
           </Button>
           <Button
-            className="bg-amber-600 text-white hover:bg-amber-700"
+            className="bg-warning text-white hover:bg-warning"
             onClick={handleArchive}
             disabled={loading}
           >

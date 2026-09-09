@@ -342,7 +342,7 @@ function CheckRow({
           type="button"
           variant="ghost"
           size="icon"
-          className="text-muted-foreground hover:text-destructive h-9 w-9 shrink-0"
+          className="text-muted-foreground hover:text-destructive-text h-9 w-9 shrink-0"
           onClick={onDelete}
           disabled={!canDelete}
           aria-label={t("removeCheck", { name: item.name || String(index + 1) })}
@@ -593,7 +593,7 @@ function SectionCard({
           type="button"
           variant="ghost"
           size="icon"
-          className="text-muted-foreground hover:text-destructive h-9 w-9 shrink-0"
+          className="text-muted-foreground hover:text-destructive-text h-9 w-9 shrink-0"
           onClick={onDelete}
           disabled={!canDelete}
           aria-label={t("removeSection", { name: section.name || String(index + 1) })}

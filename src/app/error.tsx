@@ -28,10 +28,10 @@ export default function Error({
 
       <div className="glass relative z-10 w-full max-w-md rounded-2xl p-8 text-center shadow-2xl">
         <div className="mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-destructive/10">
-          <Wrench className="h-10 w-10 text-destructive" strokeWidth={1.5} />
+          <Wrench className="h-10 w-10 text-destructive-text" strokeWidth={1.5} />
         </div>
 
-        <p className="mb-2 font-mono text-6xl font-bold tracking-tighter text-destructive">500</p>
+        <p className="mb-2 font-mono text-6xl font-bold tracking-tighter text-destructive-text">500</p>
         <h1 className="text-xl font-semibold tracking-tight">{t("errorPage.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {t("errorPage.description")}

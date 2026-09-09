@@ -147,9 +147,9 @@ export function StatusReportView({
               Your Feedback
             </h2>
             {submitted ? (
-              <div className="flex items-start gap-3 rounded-lg bg-green-50 p-4">
-                <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
-                <p className="font-medium text-green-800">Thank you for your feedback!</p>
+              <div className="flex items-start gap-3 rounded-lg bg-success p-4">
+                <CheckCircle className="h-5 w-5 text-success mt-0.5 shrink-0" />
+                <p className="font-medium text-success">Thank you for your feedback!</p>
               </div>
             ) : (
               <div className="space-y-3">

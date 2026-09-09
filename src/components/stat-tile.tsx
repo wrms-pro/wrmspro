@@ -38,7 +38,7 @@ export function StatTile({
         'transition-[border-color,box-shadow] duration-300',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         warning
-          ? 'border-amber-500/30 bg-amber-50 hover:border-amber-500/50 dark:bg-amber-950/40'
+          ? 'border-warning/30 bg-warning hover:border-warning/50 dark:bg-warning/40'
           : 'border-card-edge hover:border-brand/30 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]'
       )}
     >
@@ -46,7 +46,7 @@ export function StatTile({
         className={cn(
           'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-b ring-1 ring-inset shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]',
           warning
-            ? 'from-amber-500/18 to-amber-500/6 text-amber-600 ring-amber-500/25 dark:text-amber-500'
+            ? 'from-warning/18 to-warning/6 text-warning ring-warning/25 dark:text-warning'
             : 'from-brand/12 to-brand/4 text-brand-text ring-brand/20'
         )}
       >
@@ -56,7 +56,7 @@ export function StatTile({
         <p
           className={cn(
             'truncate text-[11px] font-medium',
-            warning ? 'text-amber-700 dark:text-amber-500' : 'text-muted-foreground'
+            warning ? 'text-warning dark:text-warning' : 'text-muted-foreground'
           )}
         >
           {label}
@@ -64,7 +64,7 @@ export function StatTile({
         <p
           className={cn(
             'text-2xl font-semibold leading-tight tabular-nums',
-            warning && 'text-amber-700 dark:text-amber-500'
+            warning && 'text-warning dark:text-warning'
           )}
         >
           {value}
@@ -75,7 +75,7 @@ export function StatTile({
         className={cn(
           'ml-auto h-4 w-4 shrink-0 opacity-0 transition-opacity duration-200',
           'group-hover/tile:opacity-100 group-focus-visible/tile:opacity-100',
-          warning ? 'text-amber-600/70' : 'text-muted-foreground'
+          warning ? 'text-warning/70' : 'text-muted-foreground'
         )}
       />
     </Link>

@@ -51,7 +51,7 @@ export function WhatsappMessageBubble({
         <button
           type="button"
           onClick={() => onDelete(message)}
-          className="mr-2 self-center text-muted-foreground transition-opacity hover:text-destructive [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+          className="mr-2 self-center text-muted-foreground transition-opacity hover:text-destructive-text [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
           title={t('delete')}
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -106,7 +106,7 @@ export function WhatsappMessageBubble({
         </div>
 
         {failed && message.errorMessage && (
-          <p className="flex items-start gap-1.5 text-[11px] text-destructive">
+          <p className="flex items-start gap-1.5 text-[11px] text-destructive-text">
             <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
             {message.errorMessage}
           </p>
@@ -117,7 +117,7 @@ export function WhatsappMessageBubble({
         <button
           type="button"
           onClick={() => onDelete(message)}
-          className="ml-2 self-center text-muted-foreground transition-opacity hover:text-destructive [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+          className="ml-2 self-center text-muted-foreground transition-opacity hover:text-destructive-text [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
           title={t('delete')}
         >
           <Trash2 className="h-3.5 w-3.5" />

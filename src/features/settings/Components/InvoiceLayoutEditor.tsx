@@ -203,7 +203,7 @@ function SortableField({
           <button
             type="button"
             onClick={() => onRemove(sectionId, field.id)}
-            className="shrink-0 text-muted-foreground hover:text-destructive"
+            className="shrink-0 text-muted-foreground hover:text-destructive-text"
           >
             <X className="h-3.5 w-3.5" />
           </button>

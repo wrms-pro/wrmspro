@@ -8,9 +8,9 @@ import { BANNER_PRIORITY, useBannerSlot } from './banner-slot'
 import { getLiveBroadcast, subscribe } from './broadcast-store'
 
 const STYLES = {
-  info: 'bg-sky-500 text-sky-950',
-  warning: 'bg-amber-500 text-amber-950',
-  critical: 'bg-red-600 text-white',
+  info: 'bg-info text-info',
+  warning: 'bg-warning text-warning',
+  critical: 'bg-destructive text-white',
 } as const
 
 const ICONS = {

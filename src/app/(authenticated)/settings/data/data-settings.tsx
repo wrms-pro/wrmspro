@@ -415,7 +415,7 @@ export function DataSettings({
           // Hourly schedule: green while fresh, amber once a couple of runs were
           // missed, red when a whole day has passed.
           const dot =
-            ageHours < 3 ? 'bg-emerald-500' : ageHours < 26 ? 'bg-amber-500' : 'bg-red-500'
+            ageHours < 3 ? 'bg-success' : ageHours < 26 ? 'bg-warning' : 'bg-destructive'
           return (
             <AppCard
               icon={ShieldCheck}
@@ -517,7 +517,7 @@ export function DataSettings({
             className="lg:col-span-5"
             contentClassName="space-y-4"
           >
-            <div className="flex items-start gap-2 rounded-md bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
+            <div className="flex items-start gap-2 rounded-md bg-warning/10 p-3 text-sm text-warning dark:text-warning">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 {t.rich('data.importWarning', { bold: (chunks) => <strong>{chunks}</strong> })}
@@ -631,7 +631,7 @@ export function DataSettings({
               </ol>
             </div>
 
-            <div className="flex items-start gap-2 rounded-md bg-blue-500/10 p-3 text-sm text-blue-700 dark:text-blue-400">
+            <div className="flex items-start gap-2 rounded-md bg-info/10 p-3 text-sm text-info dark:text-info">
               <FileArchive className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 {t.rich('data.lubelogAddNote', { bold: (chunks) => <strong>{chunks}</strong> })}
@@ -674,8 +674,8 @@ export function DataSettings({
       {/* Danger Zone */}
       <Card className="border-destructive/30 shadow-sm">
         <CardHeader className="flex flex-row items-center gap-3 pb-4">
-          <AlertTriangle className="h-5 w-5 text-destructive" />
-          <CardTitle className="text-lg text-destructive">{t('account.dangerZone')}</CardTitle>
+          <AlertTriangle className="h-5 w-5 text-destructive-text" />
+          <CardTitle className="text-lg text-destructive-text">{t('account.dangerZone')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-start justify-between gap-4">
@@ -687,7 +687,7 @@ export function DataSettings({
             </div>
             <Button
               variant="outline"
-              className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="border-destructive/30 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
               onClick={() => {
                 setContentConfirmText('')
                 setContentSelections({
@@ -760,14 +760,14 @@ export function DataSettings({
       <Dialog open={workshopDialogOpen} onOpenChange={setWorkshopDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-destructive">
+            <DialogTitle className="text-destructive-text">
               {t('account.deleteWorkshopDialogTitle')}
             </DialogTitle>
             <DialogDescription>{t('account.deleteWorkshopDialogDescription')}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-              <p className="text-sm font-medium text-destructive">
+              <p className="text-sm font-medium text-destructive-text">
                 {t.rich('account.deleteWorkshopConfirmPrompt', {
                   name: workshopName,
                   bold: (chunks) => <span className="font-mono font-bold">{chunks}</span>,
@@ -809,14 +809,14 @@ export function DataSettings({
       <Dialog open={accountDialogOpen} onOpenChange={setAccountDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-destructive">
+            <DialogTitle className="text-destructive-text">
               {t('account.deleteAccountDialogTitle')}
             </DialogTitle>
             <DialogDescription>{t('account.deleteAccountDialogDescription')}</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-              <p className="text-sm font-medium text-destructive">
+              <p className="text-sm font-medium text-destructive-text">
                 {t.rich('account.deleteAccountConfirmPrompt', {
                   bold: (chunks) => <span className="font-mono font-bold">{chunks}</span>,
                 })}
@@ -857,7 +857,7 @@ export function DataSettings({
       <Dialog open={contentDialogOpen} onOpenChange={setContentDialogOpen}>
         <DialogContent className="sm:max-w-[640px]">
           <DialogHeader>
-            <DialogTitle className="text-destructive">
+            <DialogTitle className="text-destructive-text">
               {t('account.deleteContentDialogTitle')}
             </DialogTitle>
             <DialogDescription>{t('account.deleteContentDialogDescription')}</DialogDescription>
@@ -956,7 +956,7 @@ export function DataSettings({
             {selectedContentCount > 0 && (
               <>
                 <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-                  <p className="text-sm font-medium text-destructive">
+                  <p className="text-sm font-medium text-destructive-text">
                     {t.rich('account.deleteContentConfirmPrompt', {
                       bold: (chunks) => <span className="font-mono font-bold">{chunks}</span>,
                     })}
@@ -1046,7 +1046,7 @@ export function DataSettings({
               </ol>
             </div>
 
-            <div className="flex items-start gap-2 rounded-md bg-blue-500/10 p-3 text-sm text-blue-700 dark:text-blue-400">
+            <div className="flex items-start gap-2 rounded-md bg-info/10 p-3 text-sm text-info dark:text-info">
               <FileArchive className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 {t.rich('data.invoiceNinjaAddNote', {

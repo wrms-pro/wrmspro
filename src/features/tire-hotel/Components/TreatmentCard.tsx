@@ -158,9 +158,9 @@ export function TreatmentCard({
             return (
               <div
                 key={treatment.id}
-                className="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3"
+                className="flex items-center gap-3 rounded-lg border border-warning/30 bg-warning/5 p-3"
               >
-                {Icon && <Icon className="h-5 w-5 shrink-0 text-amber-600" />}
+                {Icon && <Icon className="h-5 w-5 shrink-0 text-warning" />}
                 <span className="min-w-0 flex-1 font-medium">
                   {t(`treatments.types.${treatment.type}`)}
                 </span>
@@ -224,7 +224,7 @@ export function TreatmentCard({
                   <Icon
                     className={cn(
                       'h-4 w-4 shrink-0',
-                      isDone ? 'text-emerald-600' : 'text-muted-foreground'
+                      isDone ? 'text-success' : 'text-muted-foreground'
                     )}
                   />
                 )}

@@ -62,7 +62,7 @@ export function SharedLinkCard({
             type="button"
             onClick={handleRevoke}
             disabled={revoking}
-            className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+            className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive-text disabled:opacity-50"
           >
             {revoking ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -84,7 +84,7 @@ export function SharedLinkCard({
           className="shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {copied ? (
-            <Check className="h-3.5 w-3.5 text-emerald-500" />
+            <Check className="h-3.5 w-3.5 text-success" />
           ) : (
             <Copy className="h-3.5 w-3.5" />
           )}
@@ -108,7 +108,7 @@ export function SharedLinkCard({
       <div className="flex items-center gap-1.5">
         <span
           className={`inline-block h-2 w-2 rounded-full ${
-            hasViews ? "bg-emerald-500" : "bg-gray-300 dark:bg-gray-600"
+            hasViews ? "bg-success" : "bg-gray-300 dark:bg-gray-600"
           }`}
         />
         {hasViews ? (

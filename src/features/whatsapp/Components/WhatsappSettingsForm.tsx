@@ -286,7 +286,7 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
                         className={
                           entry.done
                             ? 'hidden lg:block'
-                            : 'hidden font-medium text-amber-700 lg:block dark:text-amber-300'
+                            : 'hidden font-medium text-warning lg:block dark:text-warning'
                         }
                       >
                         {t(`steps.${entry.key}.title`)}
@@ -393,7 +393,7 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
                                 aria-invalid={isMissing}
                                 className={cn(
                                   field.secret && !isRevealed && !isStoredSecret && 'masked-value',
-                                  isMissing && 'border-amber-500'
+                                  isMissing && 'border-warning'
                                 )}
                                 onChange={(event) => setCredential(field.key, event.target.value)}
                                 // Clicking into a saved secret empties it, so
@@ -435,7 +435,7 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
                               )}
                             </div>
                             {isMissing ? (
-                              <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                              <p className="text-xs font-medium text-warning dark:text-warning">
                                 {t('fieldStillNeeded')}
                               </p>
                             ) : isStoredSecret ? (
@@ -477,7 +477,7 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
                           {t('register.action')}
                         </Button>
                       </div>
-                      <p className="text-xs text-amber-600">{t('register.limit')}</p>
+                      <p className="text-xs text-warning">{t('register.limit')}</p>
                     </div>
                   )}
 
@@ -513,7 +513,7 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
                         className={
                           initial.webhookSeenAt
                             ? 'rounded-lg border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground'
-                            : 'rounded-lg border border-dashed border-amber-500/60 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-400'
+                            : 'rounded-lg border border-dashed border-warning/60 bg-warning/10 p-3 text-xs text-warning dark:text-warning'
                         }
                       >
                         {initial.webhookSeenAt

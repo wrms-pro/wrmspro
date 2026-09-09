@@ -31,16 +31,16 @@ export type TireJobs = {
 
 const QUOTE_TOKENS: Record<string, string> = {
   draft: 'bg-muted text-muted-foreground border-border',
-  sent: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
-  accepted: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-  declined: 'bg-red-500/10 text-red-600 border-red-500/20',
+  sent: 'bg-info/10 text-info border-info/20',
+  accepted: 'bg-success/10 text-success border-success/20',
+  declined: 'bg-destructive/10 text-destructive-text border-destructive/20',
   expired: 'bg-muted text-muted-foreground border-border',
 }
 
 const JOB_TOKENS: Record<string, string> = {
-  pending: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-  in_progress: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
-  completed: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+  pending: 'bg-warning/10 text-warning border-warning/20',
+  in_progress: 'bg-info/10 text-info border-info/20',
+  completed: 'bg-success/10 text-success border-success/20',
 }
 
 /**

@@ -457,10 +457,10 @@ export function WeekTimeline({
                                 className={cn(
                                   'block h-full rounded-full',
                                   pct > 100
-                                    ? 'bg-red-500'
+                                    ? 'bg-destructive'
                                     : pct >= 75
-                                      ? 'bg-amber-500'
-                                      : 'bg-emerald-500'
+                                      ? 'bg-warning'
+                                      : 'bg-success'
                                 )}
                                 style={{ width: `${Math.min(pct, 100)}%` }}
                               />

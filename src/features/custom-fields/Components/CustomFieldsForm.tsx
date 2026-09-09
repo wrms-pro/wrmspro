@@ -135,10 +135,10 @@ export function CustomFieldsForm({
               {field.fieldType !== "checkbox" && (
                 <Label
                   htmlFor={`custom-field-${field.id}`}
-                  className={cn(hasError && "text-destructive")}
+                  className={cn(hasError && "text-destructive-text")}
                 >
                   {field.label}
-                  {field.required && <span className="text-destructive ml-1">*</span>}
+                  {field.required && <span className="text-destructive-text ml-1">*</span>}
                 </Label>
               )}
 
@@ -218,7 +218,7 @@ export function CustomFieldsForm({
               )}
 
               {hasError && (
-                <p className="text-xs text-destructive">{errors[field.id]}</p>
+                <p className="text-xs text-destructive-text">{errors[field.id]}</p>
               )}
             </div>
           );

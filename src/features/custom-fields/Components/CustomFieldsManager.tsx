@@ -232,7 +232,7 @@ export function CustomFieldsManager({
                     <span className="text-xs text-muted-foreground">
                       {fieldTypeLabels[field.fieldType] || field.fieldType}
                     </span>
-                    {field.required && <span className="text-xs text-amber-600">*</span>}
+                    {field.required && <span className="text-xs text-warning">*</span>}
                     {!field.isActive && (
                       <Badge variant="outline" className="h-4 px-1 text-[10px] text-gray-500">
                         {t('customFields.inactive')}
@@ -251,7 +251,7 @@ export function CustomFieldsManager({
                       <>
                         <span className="text-[11px] text-muted-foreground">·</span>
                         {sectionName ? (
-                          <span className="text-[11px] text-blue-600">{sectionName}</span>
+                          <span className="text-[11px] text-info">{sectionName}</span>
                         ) : (
                           <span className="text-[11px] text-muted-foreground italic">
                             unassigned
@@ -277,7 +277,7 @@ export function CustomFieldsManager({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                    className="h-7 w-7 text-muted-foreground hover:text-destructive-text"
                     onClick={() => handleDelete(field)}
                     aria-label={t('customFields.delete')}
                   >

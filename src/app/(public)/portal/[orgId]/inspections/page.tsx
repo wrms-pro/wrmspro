@@ -83,13 +83,13 @@ export default async function PortalInspectionsPage({
                   <p className="truncate text-xs text-muted-foreground">{insp.template.name}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
                     {conditions.good && (
-                      <span className="text-green-600">{t('good', { count: conditions.good })}</span>
+                      <span className="text-success">{t('good', { count: conditions.good })}</span>
                     )}
                     {conditions.fair && (
-                      <span className="text-yellow-600">{t('fair', { count: conditions.fair })}</span>
+                      <span className="text-warning">{t('fair', { count: conditions.fair })}</span>
                     )}
                     {conditions.poor && (
-                      <span className="text-red-600">{t('poor', { count: conditions.poor })}</span>
+                      <span className="text-destructive-text">{t('poor', { count: conditions.poor })}</span>
                     )}
                     <span className="text-muted-foreground">
                       {new Date(insp.createdAt).toLocaleDateString()}
@@ -159,17 +159,17 @@ export default async function PortalInspectionsPage({
                       <TableCell>
                         <div className="flex gap-2 text-xs">
                           {conditions.good && (
-                            <span className="text-green-600">
+                            <span className="text-success">
                               {t('good', { count: conditions.good })}
                             </span>
                           )}
                           {conditions.fair && (
-                            <span className="text-yellow-600">
+                            <span className="text-warning">
                               {t('fair', { count: conditions.fair })}
                             </span>
                           )}
                           {conditions.poor && (
-                            <span className="text-red-600">
+                            <span className="text-destructive-text">
                               {t('poor', { count: conditions.poor })}
                             </span>
                           )}

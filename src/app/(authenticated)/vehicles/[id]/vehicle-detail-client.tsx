@@ -230,10 +230,10 @@ interface QuoteRecord {
 
 const quoteStatusColors: Record<string, string> = {
   draft: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
-  sent: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  accepted: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-  rejected: 'bg-red-500/10 text-red-500 border-red-500/20',
-  expired: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+  sent: 'bg-info/10 text-info border-info/20',
+  accepted: 'bg-success/10 text-success border-success/20',
+  rejected: 'bg-destructive/10 text-destructive-text border-destructive/20',
+  expired: 'bg-warning/10 text-warning border-warning/20',
   converted: 'bg-purple-500/10 text-purple-500 border-purple-500/20',
 }
 
@@ -254,10 +254,10 @@ function InspectionProgress({
       <div className="flex h-2 w-16 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
         {total > 0 && (
           <>
-            <div className="bg-emerald-500" style={{ width: `${(passCount / total) * 100}%` }} />
-            <div className="bg-red-500" style={{ width: `${(failCount / total) * 100}%` }} />
+            <div className="bg-success" style={{ width: `${(passCount / total) * 100}%` }} />
+            <div className="bg-destructive" style={{ width: `${(failCount / total) * 100}%` }} />
             <div
-              className="bg-amber-500"
+              className="bg-warning"
               style={{ width: `${((inspected - passCount - failCount) / total) * 100}%` }}
             />
           </>
@@ -586,10 +586,10 @@ export function VehicleDetailClient({
     <div className="space-y-4">
       {/* Archived banner */}
       {vehicle.isArchived && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3">
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
-            <Archive className="h-4 w-4 text-amber-600" />
-            <span className="font-medium text-amber-600">{t('vehicleArchived')}</span>
+            <Archive className="h-4 w-4 text-warning" />
+            <span className="font-medium text-warning">{t('vehicleArchived')}</span>
             {vehicle.archiveReason && (
               <span className="text-muted-foreground">&mdash; {vehicle.archiveReason}</span>
             )}
@@ -645,7 +645,7 @@ export function VehicleDetailClient({
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className="text-destructive"
+                  className="text-destructive-text"
                   onClick={() => setShowDeleteDialog(true)}
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
@@ -815,7 +815,7 @@ export function VehicleDetailClient({
                   )}
                   {predictionData.status === 'approaching' && (
                     <>
-                      <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] ml-1">
+                      <Badge className="bg-warning/15 text-warning border-warning/20 text-[10px] ml-1">
                         {t('serviceSoon')}
                       </Badge>
                       <Button
@@ -926,7 +926,7 @@ export function VehicleDetailClient({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                  className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive-text"
                   onClick={() => handleClearAiMessage(AI_MESSAGE_TYPES.SUMMARY)}
                   aria-label={tShared('shared.close')}
                 >
@@ -960,9 +960,9 @@ export function VehicleDetailClient({
                 }
                 if (!summary) return null
                 const urgencyColor: Record<string, string> = {
-                  high: 'bg-red-500/10 text-red-600 border-red-500/20',
-                  medium: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-                  low: 'bg-green-500/10 text-green-600 border-green-500/20',
+                  high: 'bg-destructive/10 text-destructive-text border-destructive/20',
+                  medium: 'bg-warning/10 text-warning border-warning/20',
+                  low: 'bg-success/10 text-success border-success/20',
                 }
                 return (
                   <div className="space-y-4">
@@ -1057,7 +1057,7 @@ export function VehicleDetailClient({
         <Card className="py-0 gap-0 overflow-hidden">
           <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              <AlertTriangle className="h-4 w-4 text-warning" />
               <h3 className="text-sm font-semibold">
                 {t('commonIssuesTitle', { make: vehicle.make, model: vehicle.model })}
               </h3>
@@ -1088,7 +1088,7 @@ export function VehicleDetailClient({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                  className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive-text"
                   onClick={() => handleClearAiMessage(AI_MESSAGE_TYPES.COMMON_ISSUES)}
                   aria-label={tShared('shared.close')}
                 >
@@ -1122,14 +1122,14 @@ export function VehicleDetailClient({
                   )
                 }
                 const riskColor: Record<string, string> = {
-                  safety: 'bg-red-500/10 text-red-600 border-red-500/20',
-                  engine: 'bg-orange-500/10 text-orange-600 border-orange-500/20',
-                  transmission: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-                  electrical: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+                  safety: 'bg-destructive/10 text-destructive-text border-destructive/20',
+                  engine: 'bg-warning/10 text-warning border-warning/20',
+                  transmission: 'bg-warning/10 text-warning border-warning/20',
+                  electrical: 'bg-info/10 text-info border-info/20',
                   other: 'bg-gray-500/10 text-gray-600 border-gray-500/20',
                 }
                 const severityBarColor = (s: number) =>
-                  s >= 4 ? 'bg-red-500' : s >= 3 ? 'bg-amber-500' : 'bg-yellow-400'
+                  s >= 4 ? 'bg-destructive' : s >= 3 ? 'bg-warning' : 'bg-warning'
                 const severityLabel = (s: number) => {
                   if (s >= 5) return t('severityVeryCommon')
                   if (s >= 4) return t('severityCommon')
@@ -1421,7 +1421,7 @@ export function VehicleDetailClient({
                       </span>
                       <Badge
                         variant="outline"
-                        className={`shrink-0 text-xs ${insp.status === 'completed' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20'}`}
+                        className={`shrink-0 text-xs ${insp.status === 'completed' ? 'bg-success/10 text-success border-success/20' : 'bg-info/10 text-info border-info/20'}`}
                       >
                         {insp.status === 'completed' ? ti('completed') : ti('inProgress')}
                       </Badge>
@@ -1471,7 +1471,7 @@ export function VehicleDetailClient({
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className={`text-xs ${insp.status === 'completed' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : 'bg-blue-500/10 text-blue-500 border-blue-500/20'}`}
+                            className={`text-xs ${insp.status === 'completed' ? 'bg-success/10 text-success border-success/20' : 'bg-info/10 text-info border-info/20'}`}
                           >
                             {insp.status === 'completed' ? ti('completed') : ti('inProgress')}
                           </Badge>
@@ -1585,9 +1585,9 @@ export function VehicleDetailClient({
                     key={r.id}
                     className={`${
                       urgency === 'overdue'
-                        ? 'ring-1 ring-red-500/30'
+                        ? 'ring-1 ring-destructive/30'
                         : urgency === 'due-soon'
-                          ? 'ring-1 ring-amber-500/30'
+                          ? 'ring-1 ring-warning/30'
                           : ''
                     }`}
                   >
@@ -1618,7 +1618,7 @@ export function VehicleDetailClient({
                               </Badge>
                             )}
                             {urgency === 'due-soon' && (
-                              <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] px-1.5 py-0">
+                              <Badge className="bg-warning/15 text-warning border-warning/20 text-[10px] px-1.5 py-0">
                                 <Clock className="mr-0.5 h-3 w-3" />
                                 {tr('dueSoon')}
                               </Badge>
@@ -1656,7 +1656,7 @@ export function VehicleDetailClient({
                             {tc('edit')}
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            className="text-destructive"
+                            className="text-destructive-text"
                             onClick={() => handleDeleteReminder(r.id)}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />

@@ -70,7 +70,7 @@ export default async function PublicTermsPage({
               />
             )}
             {workshopName && (
-              <h1 className="text-xl font-bold text-amber-600 sm:text-2xl">
+              <h1 className="text-xl font-bold text-warning sm:text-2xl">
                 {workshopName}
               </h1>
             )}

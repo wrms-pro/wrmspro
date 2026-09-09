@@ -218,7 +218,7 @@ export function RemindersPageClient({ reminders, vehicles, unitSystem }: Reminde
                             </Badge>
                           )}
                           {urgency === 'due-soon' && (
-                            <Badge className="bg-amber-500/15 text-amber-600 border-amber-500/20 text-[10px] px-1.5 py-0 h-4">
+                            <Badge className="bg-warning/15 text-warning border-warning/20 text-[10px] px-1.5 py-0 h-4">
                               <Clock className="mr-0.5 h-2.5 w-2.5" />
                               {tv('dueSoon')}
                             </Badge>
@@ -267,7 +267,7 @@ export function RemindersPageClient({ reminders, vehicles, unitSystem }: Reminde
                               {tc('edit')}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-destructive"
+                              className="text-destructive-text"
                               onClick={() => handleDelete(r.id)}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />

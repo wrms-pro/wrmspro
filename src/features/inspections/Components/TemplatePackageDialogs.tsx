@@ -251,7 +251,7 @@ export function TemplateImportDialog({
           </Button>
 
           {error && (
-            <p className="text-destructive flex items-start gap-2 text-sm" role="alert">
+            <p className="text-destructive-text flex items-start gap-2 text-sm" role="alert">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               {error}
             </p>

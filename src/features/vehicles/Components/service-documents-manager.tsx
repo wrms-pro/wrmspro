@@ -37,8 +37,8 @@ function formatFileSize(bytes: number) {
 }
 
 function getFileIcon(type: string) {
-  if (type === 'application/pdf') return <FileText className="h-4 w-4 text-red-500" />
-  if (type.startsWith('image/')) return <ImageIcon className="h-4 w-4 text-blue-500" />
+  if (type === 'application/pdf') return <FileText className="h-4 w-4 text-destructive-text" />
+  if (type.startsWith('image/')) return <ImageIcon className="h-4 w-4 text-info" />
   return <Paperclip className="h-4 w-4 text-muted-foreground" />
 }
 
@@ -198,7 +198,7 @@ export function ServiceDocumentsManager({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+              className="h-7 w-7 text-muted-foreground hover:text-destructive-text"
               onClick={() => handleDelete(file.id)}
               aria-label={t('header.delete')}
             >

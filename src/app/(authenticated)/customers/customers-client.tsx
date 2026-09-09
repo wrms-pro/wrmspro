@@ -339,7 +339,7 @@ export function CustomersClient({
                     {tc("buttons.edit")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className="text-destructive"
+                    className="text-destructive-text"
                     onClick={() => handleDelete(c.id, c.name)}
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
@@ -467,7 +467,7 @@ export function CustomersClient({
                           {tc("buttons.edit")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          className="text-destructive"
+                          className="text-destructive-text"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDelete(c.id, c.name);

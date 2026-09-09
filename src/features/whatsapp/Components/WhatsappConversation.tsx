@@ -266,7 +266,7 @@ export function WhatsappConversation({
                 <button
                   type="button"
                   onClick={() => setAttachment(null)}
-                  className="text-muted-foreground hover:text-destructive"
+                  className="text-muted-foreground hover:text-destructive-text"
                   aria-label={t('removeAttachment')}
                 >
                   <X className="h-4 w-4" />

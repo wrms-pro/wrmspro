@@ -14,17 +14,17 @@ import type { MessagingChannel } from '../Actions/inboxActions'
 const STYLES: Record<MessagingChannel, { label: string; className: string; Icon: typeof Send }> = {
   sms: {
     label: 'SMS',
-    className: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+    className: 'bg-info/15 text-info dark:text-info',
     Icon: MessageSquare,
   },
   whatsapp: {
     label: 'WhatsApp',
-    className: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    className: 'bg-success/15 text-success dark:text-success',
     Icon: MessageCircle,
   },
   telegram: {
     label: 'Telegram',
-    className: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+    className: 'bg-info/15 text-info dark:text-info',
     Icon: Send,
   },
 }

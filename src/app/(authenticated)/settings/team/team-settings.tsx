@@ -99,8 +99,8 @@ const roleIcons: Record<string, React.ReactNode> = {
 }
 
 const roleColors: Record<string, string> = {
-  owner: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-  admin: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+  owner: 'bg-warning/10 text-warning border-warning/20',
+  admin: 'bg-info/10 text-info border-info/20',
   member: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
 }
 
@@ -440,7 +440,7 @@ export function TeamSettings({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive-text"
                     onClick={() => handleRemove(member)}
                     aria-label={t('team.removeMember')}
                   >
@@ -540,7 +540,7 @@ export function TeamSettings({
                 <div className="flex items-center gap-2">
                   <Badge
                     variant="outline"
-                    className="text-xs bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+                    className="text-xs bg-warning/10 text-warning border-warning/20"
                   >
                     {t('team.pending')}
                   </Badge>
@@ -561,7 +561,7 @@ export function TeamSettings({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive-text"
                     onClick={() => handleCancelInvitation(invitation)}
                     aria-label={t('team.cancelInvite')}
                   >
@@ -735,7 +735,7 @@ export function TeamSettings({
                       {role.isAdmin && (
                         <Badge
                           variant="outline"
-                          className="text-xs bg-blue-500/10 text-blue-500 border-blue-500/20"
+                          className="text-xs bg-info/10 text-info border-info/20"
                         >
                           {t('team.admin')}
                         </Badge>
@@ -766,7 +766,7 @@ export function TeamSettings({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                      className="h-8 w-8 text-muted-foreground hover:text-destructive-text"
                       onClick={() => handleDeleteRole(role)}
                       aria-label={t('team.deleteRole')}
                     >

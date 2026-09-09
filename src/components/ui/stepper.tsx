@@ -151,13 +151,13 @@ function StepperIndicator({ className, children, ...props }: React.ComponentProp
         // finished step also shows a check.
         'data-[state=inactive]:border-border data-[state=inactive]:text-muted-foreground',
         'data-[state=active]:border-brand data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:ring-4 data-[state=active]:ring-brand/20',
-        'data-[state=completed]:border-emerald-600/70 data-[state=completed]:bg-transparent data-[state=completed]:text-emerald-600',
-        'dark:data-[state=completed]:border-emerald-400/60 dark:data-[state=completed]:text-emerald-400',
+        'data-[state=completed]:border-success/70 data-[state=completed]:bg-transparent data-[state=completed]:text-success',
+        'dark:data-[state=completed]:border-success/60 dark:data-[state=completed]:text-success',
         // Outstanding: a full-strength outline and dark text, which is what
         // the old tenth-opacity tint was missing. Amber suits it, as long as
         // it is not competing with a solid amber button for attention.
-        'data-[attention]:data-[state=inactive]:border-amber-500 data-[attention]:data-[state=inactive]:bg-amber-500/10 data-[attention]:data-[state=inactive]:text-amber-800',
-        'dark:data-[attention]:data-[state=inactive]:text-amber-300',
+        'data-[attention]:data-[state=inactive]:border-warning data-[attention]:data-[state=inactive]:bg-warning/10 data-[attention]:data-[state=inactive]:text-warning',
+        'dark:data-[attention]:data-[state=inactive]:text-warning',
         className
       )}
       {...props}
@@ -196,7 +196,7 @@ function StepperSeparator({ className, ...props }: React.ComponentProps<'div'>) 
       data-slot="stepper-separator"
       data-state={state}
       className={cn(
-        'bg-border data-[state=completed]:bg-emerald-600/30 dark:data-[state=completed]:bg-emerald-400/30',
+        'bg-border data-[state=completed]:bg-success/30 dark:data-[state=completed]:bg-success/30',
         'group-data-[orientation=horizontal]/stepper:h-px group-data-[orientation=horizontal]/stepper:flex-1',
         'group-data-[orientation=vertical]/stepper:ms-4 group-data-[orientation=vertical]/stepper:h-full group-data-[orientation=vertical]/stepper:w-px',
         className

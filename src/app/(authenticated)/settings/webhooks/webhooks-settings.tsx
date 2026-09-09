@@ -328,7 +328,7 @@ function WebhookRow({
     <Card>
       <CardContent className="space-y-4 p-4">
         {webhook.autoDisabled && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning dark:text-warning">
             <div className="flex items-center gap-2">
               <PauseCircle className="h-4 w-4 shrink-0" />
               <span>{t("autoDisabledBanner")}</span>
@@ -347,13 +347,13 @@ function WebhookRow({
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-medium truncate">{webhook.name}</p>
               {status === "ok" && (
-                <Badge variant="outline" className="border-emerald-500/30 text-emerald-600">
+                <Badge variant="outline" className="border-success/30 text-success">
                   <ShieldCheck className="mr-1 h-3 w-3" />
                   {t("statusOk")}
                 </Badge>
               )}
               {status === "failing" && (
-                <Badge variant="outline" className="border-red-500/30 text-red-600">
+                <Badge variant="outline" className="border-destructive/30 text-destructive-text">
                   <AlertCircle className="mr-1 h-3 w-3" />
                   {t("statusFailing", { count: webhook.failureCount })}
                 </Badge>
@@ -362,7 +362,7 @@ function WebhookRow({
                 <Badge variant="secondary">{t("paused")}</Badge>
               )}
               {status === "auto_disabled" && (
-                <Badge variant="outline" className="border-amber-500/30 text-amber-600">
+                <Badge variant="outline" className="border-warning/30 text-warning">
                   <PauseCircle className="mr-1 h-3 w-3" />
                   {t("autoDisabled")}
                 </Badge>
@@ -381,7 +381,7 @@ function WebhookRow({
                 title={t("copyUrl")}
               >
                 {urlCopied ? (
-                  <Check className="h-3 w-3 text-emerald-600" />
+                  <Check className="h-3 w-3 text-success" />
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
@@ -474,7 +474,7 @@ function WebhookRow({
                   size="sm"
                   onClick={() => setConfirmDelete(true)}
                   disabled={isPending}
-                  className="text-red-600 hover:text-red-700"
+                  className="text-destructive-text hover:text-destructive-text"
                   aria-label={tCommon("buttons.delete")}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -791,7 +791,7 @@ function SecretBlock({ value }: { value: string }) {
       <div className="flex items-center gap-2 rounded-md border bg-muted/40 p-3">
         <code className="flex-1 break-all font-mono text-xs">{value}</code>
         <Button size="sm" variant="ghost" onClick={copy}>
-          {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+          {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{t("secretCopyHint")}</p>
@@ -966,7 +966,7 @@ function DeliveriesSheet({
                     )}
                   </div>
                   {d.errorMessage && (
-                    <p className="mt-1 break-all font-mono text-xs text-red-600">
+                    <p className="mt-1 break-all font-mono text-xs text-destructive-text">
                       {d.errorMessage}
                     </p>
                   )}
@@ -1066,7 +1066,7 @@ function DeliveryPayloadDialog({
                 </Label>
                 <Button size="sm" variant="ghost" onClick={copyPayload}>
                   {copied ? (
-                    <Check className="h-3 w-3 text-emerald-600" />
+                    <Check className="h-3 w-3 text-success" />
                   ) : (
                     <Copy className="h-3 w-3" />
                   )}
@@ -1090,7 +1090,7 @@ function DeliveryPayloadDialog({
                     </p>
                   )}
                   {data.errorMessage && (
-                    <p className="break-all font-mono text-xs text-red-600">
+                    <p className="break-all font-mono text-xs text-destructive-text">
                       {data.errorMessage}
                     </p>
                   )}
@@ -1169,7 +1169,7 @@ function EventsReference() {
                       </Label>
                       <Button size="sm" variant="ghost" onClick={() => copy(i, envelope)}>
                         {copiedIdx === i ? (
-                          <Check className="h-3 w-3 text-emerald-600" />
+                          <Check className="h-3 w-3 text-success" />
                         ) : (
                           <Copy className="h-3 w-3" />
                         )}

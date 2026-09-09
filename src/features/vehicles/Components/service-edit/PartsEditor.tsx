@@ -221,7 +221,7 @@ function SortablePartRow({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive-text"
             onClick={onDelete}
             aria-label={t('deleteRow')}
           >
@@ -452,7 +452,7 @@ export function PartsEditor({
           {partItems.some(
             (p) =>
               !p.name.trim() && (p.partNumber || Number(p.unitCost) > 0 || Number(p.unitPrice) > 0)
-          ) && <p className="text-xs text-destructive">{t('nameMissingHint')}</p>}
+          ) && <p className="text-xs text-destructive-text">{t('nameMissingHint')}</p>}
           <div className="flex justify-end pt-1 text-sm">
             <span className="font-medium">
               {t('subtotal', { amount: formatCurrency(partsSubtotal, currencyCode) })}

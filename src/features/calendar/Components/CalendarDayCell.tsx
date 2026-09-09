@@ -21,10 +21,10 @@ import type { CalendarEvent } from "../Actions/calendarActions";
 function getEventDotColor(event: CalendarEvent) {
   if (event.type === "service") {
     switch (event.status) {
-      case "completed": return "bg-emerald-500";
-      case "in_progress": case "in-progress": return "bg-blue-500";
-      case "waiting-parts": return "bg-orange-500";
-      default: return "bg-amber-500";
+      case "completed": return "bg-success";
+      case "in_progress": case "in-progress": return "bg-info";
+      case "waiting-parts": return "bg-warning";
+      default: return "bg-warning";
     }
   }
   if (event.type === "quote") {
@@ -32,15 +32,15 @@ function getEventDotColor(event: CalendarEvent) {
   }
   if (event.type === "message") {
     switch (event.status) {
-      case "sent": return "bg-teal-500";
-      case "failed": return "bg-red-500";
-      default: return "bg-sky-500";
+      case "sent": return "bg-success";
+      case "failed": return "bg-destructive";
+      default: return "bg-info";
     }
   }
   // reminder
   switch (event.status) {
-    case "completed": return "bg-emerald-500";
-    case "overdue": return "bg-red-500";
+    case "completed": return "bg-success";
+    case "overdue": return "bg-destructive";
     default: return "bg-slate-400";
   }
 }
@@ -126,8 +126,8 @@ export function CalendarDayCell({
               )}
               {/* Mobile: show dots */}
               <div className="flex sm:hidden gap-0.5 justify-center flex-wrap">
-                {serviceCount > 0 && <div className="flex items-center gap-0.5"><div className="h-1.5 w-1.5 rounded-full bg-blue-500" />{serviceCount > 1 && <span className="text-[8px] text-muted-foreground">{serviceCount}</span>}</div>}
-                {reminderCount > 0 && <div className="flex items-center gap-0.5"><div className="h-1.5 w-1.5 rounded-full bg-amber-500" />{reminderCount > 1 && <span className="text-[8px] text-muted-foreground">{reminderCount}</span>}</div>}
+                {serviceCount > 0 && <div className="flex items-center gap-0.5"><div className="h-1.5 w-1.5 rounded-full bg-info" />{serviceCount > 1 && <span className="text-[8px] text-muted-foreground">{serviceCount}</span>}</div>}
+                {reminderCount > 0 && <div className="flex items-center gap-0.5"><div className="h-1.5 w-1.5 rounded-full bg-warning" />{reminderCount > 1 && <span className="text-[8px] text-muted-foreground">{reminderCount}</span>}</div>}
                 {quoteCount > 0 && <div className="flex items-center gap-0.5"><div className="h-1.5 w-1.5 rounded-full bg-violet-500" />{quoteCount > 1 && <span className="text-[8px] text-muted-foreground">{quoteCount}</span>}</div>}
               </div>
             </div>
@@ -191,10 +191,10 @@ export function CalendarDayCell({
 function getEventBgColor(event: CalendarEvent) {
   if (event.type === "service") {
     switch (event.status) {
-      case "completed": return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
-      case "in_progress": case "in-progress": return "bg-blue-500/10 text-blue-700 dark:text-blue-400";
-      case "waiting-parts": return "bg-orange-500/10 text-orange-700 dark:text-orange-400";
-      default: return "bg-amber-500/10 text-amber-700 dark:text-amber-400";
+      case "completed": return "bg-success/10 text-success dark:text-success";
+      case "in_progress": case "in-progress": return "bg-info/10 text-info dark:text-info";
+      case "waiting-parts": return "bg-warning/10 text-warning dark:text-warning";
+      default: return "bg-warning/10 text-warning dark:text-warning";
     }
   }
   if (event.type === "quote") {
@@ -202,11 +202,11 @@ function getEventBgColor(event: CalendarEvent) {
   }
   if (event.type === "message") {
     return event.status === "failed"
-      ? "bg-red-500/10 text-red-700 dark:text-red-400"
-      : "bg-sky-500/10 text-sky-700 dark:text-sky-400";
+      ? "bg-destructive/10 text-destructive-text dark:text-destructive-text"
+      : "bg-info/10 text-info dark:text-info";
   }
   switch (event.status) {
-    case "overdue": return "bg-red-500/10 text-red-700 dark:text-red-400";
+    case "overdue": return "bg-destructive/10 text-destructive-text dark:text-destructive-text";
     default: return "bg-slate-500/10 text-slate-600 dark:text-slate-400";
   }
 }

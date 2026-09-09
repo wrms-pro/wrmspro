@@ -300,13 +300,13 @@ export function AccountSettings({
               {emailVerificationRequired && (
                 <div className="flex items-center gap-2">
                   {emailVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success dark:text-success">
                       <BadgeCheck className="h-3 w-3" />
                       {t('account.emailVerified')}
                     </span>
                   ) : (
                     <>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 px-2 py-0.5 text-xs font-medium text-orange-700 dark:text-orange-400">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning dark:text-warning">
                         {t('account.emailNotVerified')}
                       </span>
                       <Button
@@ -403,9 +403,9 @@ export function AccountSettings({
       >
           {twoFactorEnabled ? (
             <>
-              <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 px-4 py-3">
-                <Shield className="h-5 w-5 text-emerald-500" />
-                <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
+              <div className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-3">
+                <Shield className="h-5 w-5 text-success" />
+                <span className="text-sm font-medium text-success dark:text-success">
                   {t('account.twoFactorEnabled')}
                 </span>
               </div>
@@ -553,7 +553,7 @@ export function AccountSettings({
             <>
               <DialogHeader>
                 <DialogTitle>{t('account.backupCodesTitle')}</DialogTitle>
-                <DialogDescription className="text-amber-700 dark:text-amber-400">
+                <DialogDescription className="text-warning dark:text-warning">
                   {t('account.backupCodesDescription')}
                 </DialogDescription>
               </DialogHeader>

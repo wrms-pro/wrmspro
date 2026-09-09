@@ -402,7 +402,7 @@ export function SupportBubble() {
                         </span>
                         <button
                           type="button"
-                          className="shrink-0 text-muted-foreground hover:text-destructive"
+                          className="shrink-0 text-muted-foreground hover:text-destructive-text"
                           onClick={() => setFiles(files.filter((_, i) => i !== index))}
                           aria-label={t("removeAttachment")}
                         >
@@ -420,7 +420,7 @@ export function SupportBubble() {
                   </ul>
                 )}
 
-                {error && <p className="text-sm text-destructive">{error}</p>}
+                {error && <p className="text-sm text-destructive-text">{error}</p>}
 
                 <Button type="submit" className="w-full" disabled={status === "sending"}>
                   {status === "sending" ? (

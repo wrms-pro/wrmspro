@@ -104,7 +104,7 @@ export default function VerifyEmailPage() {
         <div className="space-y-4">
           {sent && cooldown > 0 ? (
             <div className="space-y-2">
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-center text-sm text-emerald-700 dark:text-emerald-400">
+              <div className="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-center text-sm text-success dark:text-success">
                 {t('resent')}
               </div>
               <p className="text-center text-xs text-muted-foreground">

@@ -50,18 +50,18 @@ const icons: Record<ModalType, React.ReactNode> = {
  * makes it look like WRMS Pro rather than a library default.
  */
 const chip: Record<ModalType, string> = {
-  error: 'from-red-500/12 to-red-500/4 text-red-600 ring-red-500/25 dark:text-red-400',
+  error: 'from-destructive/12 to-destructive/4 text-destructive-text ring-destructive/25 dark:text-destructive-text',
   success:
-    'from-emerald-500/12 to-emerald-500/4 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400',
-  info: 'from-blue-500/12 to-blue-500/4 text-blue-600 ring-blue-500/25 dark:text-blue-400',
-  warning: 'from-amber-500/12 to-amber-500/4 text-amber-600 ring-amber-500/25 dark:text-amber-400',
+    'from-success/12 to-success/4 text-success ring-success/25 dark:text-success',
+  info: 'from-info/12 to-info/4 text-info ring-info/25 dark:text-info',
+  warning: 'from-warning/12 to-warning/4 text-warning ring-warning/25 dark:text-warning',
 }
 
 const hairline: Record<ModalType, string> = {
-  error: 'from-red-500/40',
-  success: 'from-emerald-500/40',
-  info: 'from-blue-500/40',
-  warning: 'from-amber-500/40',
+  error: 'from-destructive/40',
+  success: 'from-success/40',
+  info: 'from-info/40',
+  warning: 'from-warning/40',
 }
 
 const sheen: Record<ModalType, string> = {

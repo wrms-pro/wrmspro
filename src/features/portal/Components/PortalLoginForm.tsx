@@ -33,7 +33,7 @@ export function PortalLoginForm({
       </CardHeader>
       <CardContent>
         {error && (
-          <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
+          <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive-text">
             {error}
           </div>
         )}
@@ -79,8 +79,8 @@ function EmailLoginForm({ orgId }: { orgId: string }) {
   if (sent) {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-500/10">
-          <Mail className="h-6 w-6 text-green-600" />
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
+          <Mail className="h-6 w-6 text-success" />
         </div>
         <h3 className="text-lg font-semibold">{t('checkEmail')}</h3>
         <p className="mt-2 text-sm text-muted-foreground">{t('checkEmailDescription')}</p>
@@ -211,7 +211,7 @@ function SmsLoginForm({
           />
         </div>
         {verifyError && (
-          <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-2 text-center text-sm text-destructive">
+          <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-2 text-center text-sm text-destructive-text">
             {verifyError}
           </div>
         )}

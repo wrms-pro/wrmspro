@@ -7,10 +7,10 @@ import { jobOverlapsDate } from '../utils/datetime'
 import { useTranslations } from 'next-intl'
 
 const STATUS_COLUMNS = [
-  { key: 'pending', i18nKey: 'pending', color: 'bg-yellow-500' },
-  { key: 'in-progress', i18nKey: 'inProgress', color: 'bg-orange-500' },
-  { key: 'waiting-parts', i18nKey: 'waitingParts', color: 'bg-red-500' },
-  { key: 'completed', i18nKey: 'completed', color: 'bg-emerald-500' },
+  { key: 'pending', i18nKey: 'pending', color: 'bg-warning' },
+  { key: 'in-progress', i18nKey: 'inProgress', color: 'bg-warning' },
+  { key: 'waiting-parts', i18nKey: 'waitingParts', color: 'bg-destructive' },
+  { key: 'completed', i18nKey: 'completed', color: 'bg-success' },
 ] as const
 
 function KanbanCard({ job }: { job: WorkBoardJob }) {
@@ -20,9 +20,9 @@ function KanbanCard({ job }: { job: WorkBoardJob }) {
     <div className="rounded-lg border bg-card p-2.5 shadow-sm">
       <div className="flex items-center gap-1.5">
         {isServiceRecord ? (
-          <Wrench className="h-4 w-4 shrink-0 text-blue-500" />
+          <Wrench className="h-4 w-4 shrink-0 text-info" />
         ) : (
-          <ClipboardCheck className="h-4 w-4 shrink-0 text-green-500" />
+          <ClipboardCheck className="h-4 w-4 shrink-0 text-success" />
         )}
         <span className="truncate text-sm font-semibold">{job.title}</span>
       </div>

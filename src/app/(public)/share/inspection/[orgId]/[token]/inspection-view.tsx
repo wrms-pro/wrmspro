@@ -417,16 +417,16 @@ export function InspectionView({
 
       {/* Quote available */}
       {quoteShareUrl && (
-        <div className="mb-6 flex items-center gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-4 dark:bg-emerald-950/30">
+        <div className="mb-6 flex items-center gap-3 rounded-lg border border-success bg-success p-4 dark:bg-success/30">
           <FileText
-            className="h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300"
+            className="h-5 w-5 shrink-0 text-success dark:text-success"
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-emerald-900 dark:text-emerald-100">
+            <p className="text-sm font-medium text-success dark:text-success">
               {t("quoteAvailable")}
             </p>
-            <p className="mt-0.5 text-xs text-emerald-800/80 dark:text-emerald-200/80">
+            <p className="mt-0.5 text-xs text-success/80 dark:text-success/80">
               {t("quoteAvailableDescription")}
             </p>
           </div>
@@ -454,7 +454,7 @@ export function InspectionView({
               {isCancelling ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
               )}
               {t("quoteRequested")}
               <span className="text-muted-foreground">{t("quoteRequestedCancel")}</span>

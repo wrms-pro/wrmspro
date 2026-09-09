@@ -266,10 +266,10 @@ export function PageHeader() {
         <div
           className={`flex items-center gap-2 px-4 py-2 text-sm ${
             daysUntilExpiry <= 0
-              ? 'bg-destructive/10 text-destructive border-b border-destructive/20'
+              ? 'bg-destructive/10 text-destructive-text border-b border-destructive/20'
               : daysUntilExpiry <= 3
-                ? 'bg-red-500/10 text-red-600 border-b border-red-500/20'
-                : 'bg-amber-500/10 text-amber-600 border-b border-amber-500/20'
+                ? 'bg-destructive/10 text-destructive-text border-b border-destructive/20'
+                : 'bg-warning/10 text-warning border-b border-warning/20'
           }`}
         >
           <AlertTriangle className="h-4 w-4 shrink-0" />

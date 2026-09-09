@@ -36,7 +36,7 @@ export function TelegramMessageBubble({
         <button
           type="button"
           onClick={() => onDelete(msg)}
-          className="mr-2 self-center text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+          className="mr-2 self-center text-muted-foreground opacity-0 transition-opacity hover:text-destructive-text group-hover:opacity-100"
           title={deleteLabel}
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -71,7 +71,7 @@ export function TelegramMessageBubble({
         <button
           type="button"
           onClick={() => onDelete(msg)}
-          className="ml-2 self-center text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
+          className="ml-2 self-center text-muted-foreground opacity-0 transition-opacity hover:text-destructive-text group-hover:opacity-100"
           title={deleteLabel}
         >
           <Trash2 className="h-3.5 w-3.5" />

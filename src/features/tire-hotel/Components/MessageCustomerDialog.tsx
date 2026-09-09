@@ -187,7 +187,7 @@ export function MessageCustomerDialog({
                           problem from a channel it has not configured, so the
                           row stays selectable and says which it is. */}
                         {configured && !reachable && (
-                          <span className="text-[10px] text-amber-600">
+                          <span className="text-[10px] text-warning">
                             {t('messaging.noAddress')}
                           </span>
                         )}
@@ -243,7 +243,7 @@ export function MessageCustomerDialog({
                     <span
                       className={cn(
                         'text-xs tabular-nums',
-                        overLimit ? 'text-amber-600' : 'text-muted-foreground'
+                        overLimit ? 'text-warning' : 'text-muted-foreground'
                       )}
                     >
                       {body.length}/{SMS_SOFT_LIMIT}
@@ -257,7 +257,7 @@ export function MessageCustomerDialog({
                   rows={6}
                 />
                 {overLimit && (
-                  <p className="flex items-center gap-1.5 text-xs text-amber-600">
+                  <p className="flex items-center gap-1.5 text-xs text-warning">
                     <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
                     {t('messaging.smsLong')}
                   </p>

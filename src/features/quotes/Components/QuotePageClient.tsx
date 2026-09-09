@@ -244,12 +244,12 @@ export function QuotePageClient({
           </Link>
           <div className="flex shrink-0 items-center gap-2">
             {state.hasUnsavedChanges && (
-              <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+              <span className="text-xs font-medium text-warning dark:text-warning">
                 {t('page.unsavedChanges')}
               </span>
             )}
             {state.showSaved && !state.hasUnsavedChanges && (
-              <span className="text-xs font-medium text-green-600 dark:text-green-400">
+              <span className="text-xs font-medium text-success dark:text-success">
                 {t('page.saved')}
               </span>
             )}
@@ -319,7 +319,7 @@ export function QuotePageClient({
               <Button
                 variant="outline"
                 size="sm"
-                className="text-destructive hover:bg-destructive/10"
+                className="text-destructive-text hover:bg-destructive/10"
                 onClick={state.handleDelete}
               >
                 <Trash2 className="mr-1 h-3.5 w-3.5" />

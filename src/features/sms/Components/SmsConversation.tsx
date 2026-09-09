@@ -272,7 +272,7 @@ export function SmsConversation({
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(msg)}
-                  className="mr-2 self-center opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                  className="mr-2 self-center opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive-text"
                   title={t('deleteMessage')}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -307,7 +307,7 @@ export function SmsConversation({
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(msg)}
-                  className="ml-2 self-center opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                  className="ml-2 self-center opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive-text"
                   title={t('deleteMessage')}
                 >
                   <Trash2 className="h-3.5 w-3.5" />

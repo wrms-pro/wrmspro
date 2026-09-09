@@ -263,16 +263,16 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
           <div
             className={`rounded-lg border p-3 space-y-2 ${
               state.status === 'changes_requested'
-                ? 'border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-900/20'
-                : 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/20'
+                ? 'border-warning bg-warning dark:border-warning dark:bg-warning/20'
+                : 'border-success bg-success dark:border-success dark:bg-success/20'
             }`}
           >
             <div className="flex items-center justify-between">
               <h3
                 className={`flex items-center gap-1.5 text-sm font-semibold ${
                   state.status === 'changes_requested'
-                    ? 'text-orange-700 dark:text-orange-400'
-                    : 'text-emerald-700 dark:text-emerald-400'
+                    ? 'text-warning dark:text-warning'
+                    : 'text-success dark:text-success'
                 }`}
               >
                 <MessageSquare className="h-3.5 w-3.5" />
@@ -283,8 +283,8 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
               <span
                 className={`text-[10px] ${
                   state.status === 'changes_requested'
-                    ? 'text-orange-500 dark:text-orange-500'
-                    : 'text-emerald-500 dark:text-emerald-500'
+                    ? 'text-warning dark:text-warning'
+                    : 'text-success dark:text-success'
                 }`}
               >
                 {new Date(quote.updatedAt).toLocaleDateString(undefined, {
@@ -301,8 +301,8 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
             <p
               className={`text-sm ${
                 state.status === 'changes_requested'
-                  ? 'text-orange-600 dark:text-orange-400'
-                  : 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-warning dark:text-warning'
+                  : 'text-success dark:text-success'
               }`}
             >
               &ldquo;{quote.customerMessage}&rdquo;
@@ -399,7 +399,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                   )}
                 </div>
                 {displayDiscountAmount > 0 && (
-                  <span className="text-destructive">
+                  <span className="text-destructive-text">
                     {formatCurrency(-displayDiscountAmount, currencyCode)}
                   </span>
                 )}

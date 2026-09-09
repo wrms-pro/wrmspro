@@ -1,13 +1,13 @@
 export const typeColors: Record<string, string> = {
-  maintenance: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-  repair: "bg-red-500/10 text-red-500 border-red-500/20",
-  upgrade: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
-  inspection: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+  maintenance: "bg-info/10 text-info border-info/20",
+  repair: "bg-destructive/10 text-destructive border-destructive/20",
+  upgrade: "bg-success/10 text-success border-success/20",
+  inspection: "bg-warning/10 text-warning border-warning/20",
 };
 
 export const statusColors: Record<string, string> = {
-  pending: "bg-yellow-500/10 text-yellow-600 border-yellow-500/20",
-  "in-progress": "bg-blue-500/10 text-blue-500 border-blue-500/20",
-  "waiting-parts": "bg-orange-500/10 text-orange-500 border-orange-500/20",
-  completed: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
+  pending: "bg-warning/10 text-warning border-warning/20",
+  "in-progress": "bg-info/10 text-info border-info/20",
+  "waiting-parts": "bg-warning/10 text-warning border-warning/20",
+  completed: "bg-success/10 text-success border-success/20",
 };

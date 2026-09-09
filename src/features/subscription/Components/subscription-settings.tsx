@@ -37,9 +37,9 @@ type ValidPlan = "starter" | "small" | "team" | "large";
 
 const PLAN_DATA: Record<ValidPlan, { label: string; price: number; users: number; color: string }> = {
   starter: { label: "Starter", price: 85,  users: 1,  color: "bg-slate-600 hover:bg-slate-700" },
-  small:   { label: "Small",   price: 115, users: 3,  color: "bg-blue-600 hover:bg-blue-700" },
+  small:   { label: "Small",   price: 115, users: 3,  color: "bg-info hover:bg-info" },
   team:    { label: "Team",    price: 150, users: 6,  color: "bg-violet-600 hover:bg-violet-700" },
-  large:   { label: "Large",   price: 250, users: 15, color: "bg-orange-600 hover:bg-orange-700" },
+  large:   { label: "Large",   price: 250, users: 15, color: "bg-warning hover:bg-warning" },
 };
 
 type Props = {
@@ -169,11 +169,11 @@ export function SubscriptionSettings({
   const statusBadge = isPastDue ? (
     <Badge variant="destructive">{t("subscription.statusPastDue")}</Badge>
   ) : isTrialing ? (
-    <Badge variant="outline" className="border-blue-500 text-blue-600">14-day Trial</Badge>
+    <Badge variant="outline" className="border-info text-info">14-day Trial</Badge>
   ) : isCanceling ? (
-    <Badge variant="outline" className="border-yellow-500 text-yellow-600">{t("subscription.statusCanceling")}</Badge>
+    <Badge variant="outline" className="border-warning text-warning">{t("subscription.statusCanceling")}</Badge>
   ) : status === "active" ? (
-    <Badge variant="outline" className="border-green-500 text-green-600">{t("subscription.statusActive")}</Badge>
+    <Badge variant="outline" className="border-success text-success">{t("subscription.statusActive")}</Badge>
   ) : null;
 
   const featureRows: { label: string; type: "usage" | "boolean"; value: boolean | string }[] = [
@@ -217,12 +217,12 @@ export function SubscriptionSettings({
           <Label>{t("subscription.currentPlan")}:</Label>
           {planBadge}
           {isDemo ? (
-            <Badge variant="outline" className="border-amber-500 text-amber-600">{t("subscription.demoBadge")}</Badge>
+            <Badge variant="outline" className="border-warning text-warning">{t("subscription.demoBadge")}</Badge>
           ) : statusBadge}
         </div>
 
         {isDemo && currentPeriodEnd && (
-          <div className="text-sm text-amber-600">
+          <div className="text-sm text-warning">
             {t("subscription.demoExpiresIn", { days: demoDaysRemaining ?? 0, date: formatDate(currentPeriodEnd) })}
           </div>
         )}
@@ -248,15 +248,15 @@ export function SubscriptionSettings({
 
         {isPastDue && (
           <div className="flex items-center gap-2 rounded-md border border-destructive/50 bg-destructive/10 p-3">
-            <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />
-            <p className="text-sm text-destructive">{t("subscription.pastDueWarning")}</p>
+            <AlertTriangle className="h-4 w-4 text-destructive-text shrink-0" />
+            <p className="text-sm text-destructive-text">{t("subscription.pastDueWarning")}</p>
           </div>
         )}
 
         {isCanceling && currentPeriodEnd && (
-          <div className="flex items-center gap-2 rounded-md border border-yellow-500/50 bg-yellow-500/10 p-3">
-            <AlertTriangle className="h-4 w-4 text-yellow-600 shrink-0" />
-            <p className="text-sm text-yellow-600">
+          <div className="flex items-center gap-2 rounded-md border border-warning/50 bg-warning/10 p-3">
+            <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
+            <p className="text-sm text-warning">
               {t("subscription.cancelingWarning", { date: formatDate(currentPeriodEnd) })}
             </p>
           </div>
@@ -272,7 +272,7 @@ export function SubscriptionSettings({
               {row.type === "usage" ? (
                 <span className="text-sm text-muted-foreground">{row.value as string}</span>
               ) : row.value ? (
-                <div className="flex items-center gap-1 text-green-600">
+                <div className="flex items-center gap-1 text-success">
                   <Check className="h-4 w-4" />
                   <span className="text-xs">{t("subscription.included")}</span>
                 </div>
@@ -368,7 +368,7 @@ export function SubscriptionSettings({
                     <MessageSquare className="h-3.5 w-3.5" />
                     $0.10 / SMS
                   </div>
-                  <div className="text-xs text-green-600 font-medium mt-1">14-day free trial</div>
+                  <div className="text-xs text-success font-medium mt-1">14-day free trial</div>
                 </div>
                 <Button
                   className={`w-full text-white ${meta.color}`}

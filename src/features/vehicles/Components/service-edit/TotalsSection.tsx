@@ -113,7 +113,7 @@ export function TotalsSection({
             {discountType === 'percentage' && <span className="text-muted-foreground">%</span>}
           </div>
           {displayDiscountAmount > 0 && (
-            <span className="text-destructive">
+            <span className="text-destructive-text">
               {formatCurrency(-displayDiscountAmount, currencyCode)}
             </span>
           )}

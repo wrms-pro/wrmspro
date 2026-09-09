@@ -96,12 +96,12 @@ export function UnifiedServiceHeader({
           {activeTab === 'details' && (
             <>
               {hasUnsavedChanges && (
-                <span className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                <span className="text-xs font-medium text-warning dark:text-warning">
                   {t('unsavedChanges')}
                 </span>
               )}
               {showSaved && !hasUnsavedChanges && (
-                <span className="text-xs font-medium text-green-600 dark:text-green-400">
+                <span className="text-xs font-medium text-success dark:text-success">
                   {t('saved')}
                 </span>
               )}
@@ -135,7 +135,7 @@ export function UnifiedServiceHeader({
             <IconActionButton
               label={t('delete')}
               icon={Trash2}
-              className="text-destructive hover:bg-destructive/10"
+              className="text-destructive-text hover:bg-destructive/10"
               onClick={onDelete}
             />
           </ButtonGroup>

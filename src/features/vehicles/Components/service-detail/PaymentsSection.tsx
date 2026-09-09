@@ -232,7 +232,7 @@ export function PaymentsSection({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                              className="h-6 w-6 text-muted-foreground hover:text-destructive-text"
                               disabled={deletingPayment === payment.id}
                               onClick={() => onDeletePayment(payment.id)}
                               aria-label={tc('delete')}

@@ -115,7 +115,7 @@ function ServiceRequestAlertCard({ settings }: { settings: Record<string, string
                 {t("alerts.serviceRequest.recipientsHint")}
               </p>
               {invalid.length > 0 && (
-                <p className="text-xs text-destructive">
+                <p className="text-xs text-destructive-text">
                   {t("alerts.serviceRequest.invalidRecipients", { list: invalid.join(", ") })}
                 </p>
               )}

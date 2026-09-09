@@ -87,8 +87,8 @@ export function treatmentProgress(treatments: TreatmentLike[]): {
 }
 
 export const TREATMENT_STATUS_TOKENS: Record<TreatmentStatus, string> = {
-  pending: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-  done: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+  pending: 'bg-warning/10 text-warning border-warning/20',
+  done: 'bg-success/10 text-success border-success/20',
   skipped: 'bg-muted text-muted-foreground border-border',
 }
 

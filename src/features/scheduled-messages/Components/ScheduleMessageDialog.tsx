@@ -243,7 +243,7 @@ export function ScheduleMessageDialog({
           </div>
 
           {channel === 'whatsapp' && whatsappTemplateReady === false && (
-            <p className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-xs text-amber-700">
+            <p className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-xs text-warning">
               {t('whatsappNeedsTemplate')}
             </p>
           )}

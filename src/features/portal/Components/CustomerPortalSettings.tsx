@@ -392,7 +392,7 @@ export function CustomerPortalSettings({
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="text-destructive hover:text-destructive"
+                          className="text-destructive-text hover:text-destructive-text"
                           onClick={handleBackgroundRemove}
                         >
                           <Trash2 className="mr-1.5 h-3.5 w-3.5" />

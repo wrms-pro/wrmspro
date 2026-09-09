@@ -1,14 +1,14 @@
 import type { TireSetBannerData } from '@/features/tire-hotel/Components/TireSetBanner'
 
 export const statusColors: Record<string, string> = {
-  pending: 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20',
-  'in-progress': 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-  completed: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+  pending: 'bg-warning/10 text-warning border-warning/20',
+  'in-progress': 'bg-info/10 text-info border-info/20',
+  completed: 'bg-success/10 text-success border-success/20',
 }
 
 export const paymentStatusColors: Record<string, string> = {
-  paid: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-  partial: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
+  paid: 'bg-success/10 text-success border-success/20',
+  partial: 'bg-warning/10 text-warning border-warning/20',
   unpaid: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
 }
 

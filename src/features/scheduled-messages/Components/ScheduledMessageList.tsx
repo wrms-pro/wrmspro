@@ -51,13 +51,13 @@ const STATUS_FILTERS: StatusFilter[] = ["upcoming", "sent", "failed", "cancelled
 function statusBadgeClass(status: string) {
   switch (status) {
     case "sent":
-      return "text-teal-600 border-teal-300";
+      return "text-success border-success";
     case "failed":
-      return "text-red-600 border-red-300";
+      return "text-destructive-text border-destructive";
     case "cancelled":
       return "text-muted-foreground";
     default:
-      return "text-sky-600 border-sky-300";
+      return "text-info border-info";
   }
 }
 
@@ -176,13 +176,13 @@ export function ScheduledMessageList({
                   <div
                     className={cn(
                       "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-                      message.status === "failed" ? "bg-red-500/10" : "bg-sky-500/10",
+                      message.status === "failed" ? "bg-destructive/10" : "bg-info/10",
                     )}
                   >
                     <Icon
                       className={cn(
                         "h-4 w-4",
-                        message.status === "failed" ? "text-red-600" : "text-sky-600",
+                        message.status === "failed" ? "text-destructive-text" : "text-info",
                       )}
                     />
                   </div>
@@ -222,7 +222,7 @@ export function ScheduledMessageList({
                     </div>
 
                     {message.errorMessage && (
-                      <p className="mt-1 flex items-start gap-1 text-xs text-red-600">
+                      <p className="mt-1 flex items-start gap-1 text-xs text-destructive-text">
                         <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
                         {message.errorMessage}
                       </p>
@@ -269,7 +269,7 @@ export function ScheduledMessageList({
                         </>
                       )}
                       <DropdownMenuItem
-                        className="text-destructive"
+                        className="text-destructive-text"
                         onClick={() => setDeleteTarget(message)}
                       >
                         <Trash2 className="mr-2 h-4 w-4" />

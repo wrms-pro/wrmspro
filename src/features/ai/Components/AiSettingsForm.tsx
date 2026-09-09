@@ -35,9 +35,9 @@ import {
 } from "@/app/(authenticated)/settings/read-only-guard";
 
 const COST_COLORS: Record<AiModel["cost"], string> = {
-  high: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-  medium: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  low: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
+  high: "bg-destructive text-destructive-text dark:bg-destructive/30 dark:text-destructive-text",
+  medium: "bg-warning text-warning dark:bg-warning/30 dark:text-warning",
+  low: "bg-success text-success dark:bg-success/30 dark:text-success",
 };
 
 export function AiSettingsForm({

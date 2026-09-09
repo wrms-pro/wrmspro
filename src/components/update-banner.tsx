@@ -51,21 +51,21 @@ export function UpdateBanner({
   };
 
   return (
-    <div className="relative bg-amber-500 px-8 py-1.5 text-center text-xs font-medium text-amber-950">
+    <div className="relative bg-warning px-8 py-1.5 text-center text-xs font-medium text-warning">
       {t("updated", { version: currentVersion })}{" "}
       <a
         href={releaseNotesUrl}
         target="_blank"
         rel="noopener noreferrer"
         onClick={acknowledge}
-        className="underline underline-offset-2 hover:text-amber-900"
+        className="underline underline-offset-2 hover:text-warning"
       >
         {t("whatsNew")} →
       </a>
       <button
         type="button"
         onClick={acknowledge}
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-amber-950/70 transition-colors hover:text-amber-950"
+        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-warning/70 transition-colors hover:text-warning"
       >
         <X className="h-3.5 w-3.5" />
         <span className="sr-only">{t("dismiss")}</span>

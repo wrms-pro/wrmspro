@@ -364,7 +364,7 @@ export function ImportCustomersDialog({
                     variant={showDupsOnly ? "default" : "outline"}
                     size="sm"
                     className={`h-7 text-xs gap-1.5 ${
-                      !showDupsOnly ? "text-amber-600 border-amber-500/40 hover:bg-amber-50 dark:hover:bg-amber-950/30" : ""
+                      !showDupsOnly ? "text-warning border-warning/40 hover:bg-warning dark:hover:bg-warning/30" : ""
                     }`}
                     onClick={() => setShowDupsOnly((v) => !v)}
                   >
@@ -379,12 +379,12 @@ export function ImportCustomersDialog({
             </div>
 
             {dupCount > 0 && (
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/20 px-3 py-2 text-sm">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-warning/30 bg-warning dark:bg-warning/20 px-3 py-2 text-sm">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
-                  <div className="text-amber-900 dark:text-amber-200">
+                  <AlertTriangle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
+                  <div className="text-warning dark:text-warning">
                     <p>{t("duplicatesBanner", { count: dupCount })}</p>
-                    <p className="text-xs text-amber-800/70 dark:text-amber-300/60 mt-0.5">
+                    <p className="text-xs text-warning/70 dark:text-warning/60 mt-0.5">
                       {t("duplicatesHint")}
                     </p>
                   </div>
@@ -468,14 +468,14 @@ export function ImportCustomersDialog({
                                       {t("actionSkip")}
                                     </Badge>
                                   ) : (
-                                    <Badge variant="outline" className="text-blue-600 border-blue-500/30 cursor-pointer hover:border-blue-500/60 text-xs gap-1">
+                                    <Badge variant="outline" className="text-info border-info/30 cursor-pointer hover:border-info/60 text-xs gap-1">
                                       <Merge className="h-3 w-3" />
                                       {t("actionMerge")}
                                     </Badge>
                                   )}
                                 </button>
                               ) : (
-                                <Badge variant="outline" className="text-emerald-600 border-emerald-500/30 text-xs">
+                                <Badge variant="outline" className="text-success border-success/30 text-xs">
                                   {t("actionNew")}
                                 </Badge>
                               )}
@@ -484,7 +484,7 @@ export function ImportCustomersDialog({
                               <button
                                 type="button"
                                 onClick={() => removeRow(i)}
-                                className="text-muted-foreground hover:text-destructive"
+                                className="text-muted-foreground hover:text-destructive-text"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -520,8 +520,8 @@ export function ImportCustomersDialog({
         {step === "result" && result && (
           <div className="space-y-4">
             <div className="flex items-center gap-3 rounded-lg border p-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10">
-                <Check className="h-5 w-5 text-emerald-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-success/10">
+                <Check className="h-5 w-5 text-success" />
               </div>
               <div>
                 <p className="font-medium">{t("importComplete")}</p>
@@ -535,7 +535,7 @@ export function ImportCustomersDialog({
 
             {result.errors.length > 0 && (
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm text-amber-600">
+                <div className="flex items-center gap-2 text-sm text-warning">
                   <AlertTriangle className="h-4 w-4" />
                   {t("skippedRows", { count: result.errors.length })}
                 </div>

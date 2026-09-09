@@ -46,6 +46,13 @@ export const metadata: Metadata = {
   other: {
     'mobile-web-app-capable': 'yes',
   },
+  // Google Search Console. The HTML file at
+  // public/google005968f06e1c2505.html covers the same check; Google asks
+  // that whichever method verified the property stays in place afterwards,
+  // so both are kept.
+  verification: {
+    google: 'HsKXeVp7b-P83ROZ_Q9lvBXa3fv-2O4pIkwmC0PRGEY',
+  },
   title: {
     default: 'WRMS Pro - Workshop Management Platform',
     template: '%s | WRMS Pro',

@@ -24,6 +24,8 @@
   "form": {
     "email": "Эл. почта",
     "password": "Пароль",
+    "showPassword": "Показать пароль",
+    "hidePassword": "Скрыть пароль",
     "emailPlaceholder": "you@example.com",
     "name": "Имя",
     "phone": "Телефон",
@@ -107,5 +109,9 @@
     "videoPlayer": "Видеоплеер",
     "hours": "Часы",
     "minutes": "Минуты"
+  },
+  "connection": {
+    "offline": "Нет подключения к интернету. Проверьте соединение.",
+    "restored": "Соединение восстановлено"
   }
 }

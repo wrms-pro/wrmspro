@@ -3,6 +3,7 @@
   "description": "Ieškokite transporto priemonių, klientų, darbų ir nustatymų",
   "placeholder": "Ieškoti pagal vardą, numerį, telefoną, VIN, sąskaitą…",
   "noResults": "Rezultatų nėra.",
+  "searchFailed": "Paieška šiuo metu neveikia. Bandykite dar kartą po akimirkos.",
   "recentCustomers": "Naujausi klientai",
   "services": "Serviso įrašai",
   "toClose": "kad uždarytumėte"

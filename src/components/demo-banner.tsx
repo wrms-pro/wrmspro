@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { docsUrl } from '@/lib/external-links'
 import { BANNER_PRIORITY, useBannerSlot } from "./banner-slot";
 
 /**
@@ -17,11 +18,11 @@ export function DemoBanner({ isDemo }: { isDemo: boolean }) {
   if (!isDemo || !mine) return null;
 
   return (
-    <div className="bg-warning text-center text-xs font-medium text-warning py-1.5 px-4">
+    <div className="bg-warning text-center text-xs font-medium text-warning-foreground py-1.5 px-4">
       Demo instance — data resets every few hours. Outgoing email, SMS, Telegram and team invites are disabled.{" "}
       <a
-        href="https://wrms-pro.com/docs/installation"
-        className="underline underline-offset-2 hover:text-warning"
+        href={docsUrl('/docs/installation')}
+        className="underline underline-offset-2 hover:opacity-80"
       >
         {t("installOwn")} →
       </a>

@@ -72,7 +72,14 @@
     "customerNumberAuto": "Oto",
     "sectionContact": "İletişim",
     "sectionBilling": "Faturalama",
-    "addScannedVehicle": "{vehicle} aracını ekle"
+    "addScannedVehicle": "{vehicle} aracını ekle",
+    "createAnyway": "Yine de oluştur",
+    "validation": {
+      "nameRequired": "Ad zorunludur",
+      "nameNeedsLetter": "En az bir harf içeren bir ad girin",
+      "email": "Geçerli bir e-posta adresi girin, ör. ad@ornek.com",
+      "phone": "Geçerli bir telefon numarası girin — yalnızca rakam, isteğe bağlı + ile"
+    }
   },
   "serviceRequests": {
     "statusNew": "Yeni",

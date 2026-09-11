@@ -72,7 +72,14 @@
     "customerNumberAuto": "Autom.",
     "sectionContact": "Kontaktai",
     "sectionBilling": "Atsiskaitymas",
-    "addScannedVehicle": "Pridėti transporto priemonę {vehicle}"
+    "addScannedVehicle": "Pridėti transporto priemonę {vehicle}",
+    "createAnyway": "Vis tiek sukurti",
+    "validation": {
+      "nameRequired": "Vardas privalomas",
+      "nameNeedsLetter": "Įveskite vardą, kuriame yra bent viena raidė",
+      "email": "Įveskite galiojantį el. pašto adresą, pvz. vardas@pavyzdys.lt",
+      "phone": "Įveskite galiojantį telefono numerį – tik skaitmenys, gali prasidėti +"
+    }
   },
   "serviceRequests": {
     "statusNew": "Nauja",

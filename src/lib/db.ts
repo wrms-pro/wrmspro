@@ -23,15 +23,21 @@ function createPrismaClient() {
   let url = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
 
   if (!url) {
-    console.error('[FATAL] DATABASE_URL is missing or empty in createPrismaClient!');
+    log.error('DATABASE_URL is missing or empty in createPrismaClient');
     throw new Error('[FATAL] DATABASE_URL is missing or empty!');
   }
 
   try {
     const u = new URL(url);
-    console.log(`[DB] Initializing Prisma with Pg Adapter -> host: ${u.hostname}, port: ${u.port || 5432}, db: ${u.pathname}`);
-  } catch (e) {
-    console.log('[DB] Initializing Prisma with Pg Adapter');
+    log.info('initialising prisma with the pg adapter', {
+      host: u.hostname,
+      port: u.port || '5432',
+      database: u.pathname.replace(/^\//, ''),
+    });
+  } catch {
+    // An unparseable URL is not worth failing on here -- the connection
+    // attempt below will say so far more precisely.
+    log.info('initialising prisma with the pg adapter');
   }
 
   if (url.includes('sslmode=')) {

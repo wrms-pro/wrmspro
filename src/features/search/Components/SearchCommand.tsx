@@ -13,6 +13,7 @@ import {
   CommandItem,
 } from '@/components/ui/command'
 import {
+  AlertTriangle,
   Bell,
   Car,
   ClipboardCheck,
@@ -224,6 +225,7 @@ export function SearchCommand() {
     tireSets: [],
   })
   const [loading, setLoading] = useState(false)
+  const [searchError, setSearchError] = useState(false)
   const [recentCustomers, setRecentCustomers] = useState<RecentCustomer[]>([])
   const recentFetchedRef = useRef(false)
   const debouncedQuery = useDebounce(query, 300)
@@ -273,14 +275,36 @@ export function SearchCommand() {
 
     let cancelled = false
     setLoading(true)
+    setSearchError(false)
 
-    globalSearch(debouncedQuery).then((res) => {
-      if (cancelled) return
-      if (res.success && res.data) {
-        setResults(serialiseDecimals(res.data))
-      }
-      setLoading(false)
-    })
+    globalSearch(debouncedQuery)
+      .then((res) => {
+        if (cancelled) return
+        if (res.success && res.data) {
+          setResults(serialiseDecimals(res.data))
+        } else {
+          // Say so. Silently keeping the last results -- or showing only the
+          // client-side settings list, which never fails -- is how a broken
+          // search passes for a working one.
+          setSearchError(true)
+          setResults({
+            vehicles: [],
+            customers: [],
+            services: [],
+            parts: [],
+            quotes: [],
+            reminders: [],
+            inspections: [],
+            tireSets: [],
+          })
+        }
+        setLoading(false)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setSearchError(true)
+        setLoading(false)
+      })
 
     return () => {
       cancelled = true
@@ -341,7 +365,20 @@ export function SearchCommand() {
     >
       <CommandInput placeholder={t('placeholder')} value={query} onValueChange={setQuery} />
       <CommandList className="min-h-[300px]">
-        {!loading && hasQuery && !hasResults && matchedSettings.length === 0 && (
+        {/* Ahead of the empty state: "we could not search" and "nothing
+            matched" are different answers, and only one of them means the
+            operator should try a different word. */}
+        {searchError && !loading && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 px-4 py-3 text-sm text-warning"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{t('searchFailed')}</span>
+          </div>
+        )}
+
+        {!loading && !searchError && hasQuery && !hasResults && matchedSettings.length === 0 && (
           <CommandEmpty>{t('noResults')}</CommandEmpty>
         )}
 

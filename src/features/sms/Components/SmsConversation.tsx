@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useTransition, useRef, useEffect, useCallback } from 'react'
+import { formatTime } from '@/lib/format'
+import { useDateSettings } from '@/components/date-settings-context'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -63,6 +65,7 @@ export function SmsConversation({
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor)
   const [newMessage, setNewMessage] = useState('')
   const [mounted, setMounted] = useState(false)
+  const { timeFormat } = useDateSettings()
   const [deleteTarget, setDeleteTarget] = useState<Message | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [retryingId, setRetryingId] = useState<string | null>(null)
@@ -257,10 +260,7 @@ export function SmsConversation({
         {messages.map((msg) => {
           const isOutbound = msg.direction === 'outbound'
           const time = mounted
-            ? new Date(msg.createdAt).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })
+            ? formatTime(msg.createdAt, timeFormat)
             : ''
           return (
             <div

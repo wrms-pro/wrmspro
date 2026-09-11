@@ -1,15 +1,22 @@
 import { z } from "zod";
+import {
+  nameField,
+  optionalCustomerNumberField,
+  optionalEmailField,
+  optionalNameField,
+  optionalPhoneField,
+} from "@/lib/field-validation";
 
 export const createCustomerSchema = z.object({
-  customerNumber: z.string().max(20).optional(),
-  name: z.string().min(1, "Name is required"),
-  email: z.string().email("Invalid email").optional().or(z.literal("")),
-  phone: z.string().optional(),
-  address: z.string().optional(),
-  company: z.string().optional(),
-  taxId: z.string().optional(),
+  customerNumber: optionalCustomerNumberField(),
+  name: nameField(),
+  email: optionalEmailField(),
+  phone: optionalPhoneField(),
+  address: z.string().trim().max(300).optional(),
+  company: optionalNameField(),
+  taxId: z.string().trim().max(50).optional(),
   taxExempt: z.boolean().optional(),
-  notes: z.string().optional(),
+  notes: z.string().max(5000).optional(),
 });
 
 export const updateCustomerSchema = createCustomerSchema.partial().extend({

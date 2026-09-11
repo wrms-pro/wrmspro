@@ -38,9 +38,22 @@ export async function POST(request: Request) {
     const plan = body.plan as string;
     const prorationDate = body.prorationDate as number | undefined;
 
-    if (plan !== "enterprise") {
+    /**
+     * The top tier is keyed `large` and labelled "Enterprise".
+     *
+     * The rename reached the implementation below -- it resolves
+     * `config.largePriceId` -- and stopped at this guard, which still demanded
+     * the old key. So the endpoint rejected the only name a current client
+     * would send and accepted one that no longer exists in PLAN_FEATURES.
+     *
+     * Both are accepted rather than swapping one for the other: nothing in
+     * this repository calls this route, which means any caller is outside it
+     * and would break on a straight rename. `enterprise` is a legacy alias
+     * and can go once the callers are known.
+     */
+    if (plan !== "large" && plan !== "enterprise") {
       return NextResponse.json(
-        { error: "Can only upgrade to enterprise" },
+        { error: "Can only upgrade to the large plan" },
         { status: 400 },
       );
     }

@@ -3,6 +3,7 @@
   "description": "Zoek naar voertuigen, klanten, werkorders en instellingen",
   "placeholder": "Zoek op naam, kenteken, telefoon, VIN, factuur…",
   "noResults": "Geen resultaten.",
+  "searchFailed": "Zoeken is momenteel niet beschikbaar. Probeer het zo meteen opnieuw.",
   "recentCustomers": "Recente klanten",
   "services": "Serviceregistraties",
   "toClose": "om te sluiten"

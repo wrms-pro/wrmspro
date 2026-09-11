@@ -27,6 +27,10 @@
         "title": "Team",
         "description": "Medlemmer og roller"
       },
+      "roles": {
+        "title": "Roller og tillatelser",
+        "description": "Egendefinerte organisasjonsroller"
+      },
       "invoice": {
         "title": "Faktura og tilbud",
         "description": "Fakturainnstillinger, layout og egendefinerte felter"

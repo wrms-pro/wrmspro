@@ -229,11 +229,29 @@ describe('getStorage', () => {
   })
 
   it('refuses an unimplemented driver rather than silently using local', () => {
-    // A deployment that asked for S3 and quietly got local disk would look
-    // healthy and lose files on the next container replacement.
+    // A deployment that asked for object storage and quietly got local disk
+    // would look healthy and lose files on the next container replacement.
+    //
+    // The driver named here has to be one that genuinely is not implemented.
+    // This used to say 's3', from when S3 was the unimplemented case; now that
+    // it exists, that spelling reached the S3 constructor and threw about a
+    // missing bucket instead -- a passing-looking failure for the wrong
+    // reason, and no longer a test of the fallthrough at all.
+    setStorage(undefined)
+    process.env.STORAGE_DRIVER = 'gcs'
+    expect(() => getStorage()).toThrow(/not implemented/)
+    delete process.env.STORAGE_DRIVER
+  })
+
+  it('refuses S3 that is configured without a bucket', () => {
+    // The other half of the same worry: a driver that exists but was handed
+    // nothing to write to must fail at construction, not at the first upload.
     setStorage(undefined)
     process.env.STORAGE_DRIVER = 's3'
-    expect(() => getStorage()).toThrow(/not implemented/)
+    const bucket = process.env.S3_BUCKET_NAME
+    delete process.env.S3_BUCKET_NAME
+    expect(() => getStorage()).toThrow(/S3_BUCKET_NAME/)
+    if (bucket !== undefined) process.env.S3_BUCKET_NAME = bucket
     delete process.env.STORAGE_DRIVER
   })
 })

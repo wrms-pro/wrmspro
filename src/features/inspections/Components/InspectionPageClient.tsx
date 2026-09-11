@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { docsUrl } from '@/lib/external-links'
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useFormatDate } from "@/lib/use-format-date";
@@ -867,7 +868,7 @@ export function InspectionPageClient({
                 {t("template")}
               </h2>
               <a
-                href="https://wrms-pro.com/docs/features/inspections"
+                href={docsUrl('/docs/features/inspections')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-muted-foreground hover:text-foreground focus-visible:ring-ring shrink-0 rounded text-[11px] transition-colors focus-visible:ring-2 focus-visible:outline-none"

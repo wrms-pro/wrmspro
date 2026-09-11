@@ -26,7 +26,19 @@ type PublicBookingInput = {
   turnstileToken?: string;
 }
 
-export async function createPublicBooking(input: PublicBookingInput) {
+/**
+ * Discriminated on the `success` literal so that a caller's `if (result.success)`
+ * narrows to the branch actually carrying `requestId` or `error`. Left to
+ * inference, TypeScript widens both literals to `boolean`, the union stops
+ * discriminating, and neither field is reachable from either branch.
+ */
+type PublicBookingResult =
+  | { success: true; requestId: string }
+  | { success: false; error: string }
+
+export async function createPublicBooking(
+  input: PublicBookingInput
+): Promise<PublicBookingResult> {
   try {
     const { 
       orgId, customerName, contactNumber, email, 
@@ -53,7 +65,7 @@ export async function createPublicBooking(input: PublicBookingInput) {
       }
     }
 
-    return await withTenant(orgId, async (tx) => {
+    return await withTenant<PublicBookingResult>(orgId, async (tx) => {
       // Get a user to attribute these creations to (public bookings are system generated)
       const member = await tx.organizationMember.findFirst({
         where: { organizationId: orgId }

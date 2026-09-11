@@ -1,0 +1,191 @@
+2026-09-09T22:32:42.404Z [INFO]: # Build environment configured with Standard build compute type: 8GiB Memory, 4vCPUs, 128GB Disk Space
+2026-09-09T22:32:43.192Z [INFO]: # Cloning repository: git@github.com:wrms-pro/wrmspro.git
+2026-09-09T22:32:44.979Z [INFO]: 
+2026-09-09T22:32:44.980Z [INFO]: Cloning into 'wrmspro'...
+2026-09-09T22:32:44.980Z [INFO]: # Switching to commit: bceab8ae5d4f4fb3a49f1752f0406da18392a926
+2026-09-09T22:32:45.064Z [INFO]: Note: switching to 'bceab8ae5d4f4fb3a49f1752f0406da18392a926'.
+                                 You are in 'detached HEAD' state. You can look around, make experimental
+                                 changes and commit them, and you can discard any commits you make in this
+                                 state without impacting any branches by switching back to a branch.
+                                 If you want to create a new branch to retain commits you create, you may
+                                 do so (now or later) by using -c with the switch command. Example:
+                                 git switch -c <new-branch-name>
+                                 Or undo this operation with:
+                                 git switch -
+                                 Turn off this advice by setting config variable advice.detachedHead to false
+                                 HEAD is now at bceab8a feat: final investor UI polish (mobile nav, branding fix, copy edits)
+2026-09-09T22:32:45.110Z [INFO]: Successfully cleaned up Git credentials
+2026-09-09T22:32:45.110Z [INFO]: # Checking for Git submodules at: /codebuild/output/src1458699804/src/wrmspro/.gitmodules
+2026-09-09T22:32:45.119Z [INFO]: # Retrieving environment cache...
+2026-09-09T22:32:45.156Z [WARNING]: ! Unable to write cache: {"code":"ERR_BAD_REQUEST","message":"Request failed with status code 404"})}
+2026-09-09T22:32:45.156Z [INFO]: ---- Setting Up SSM Secrets ----
+2026-09-09T22:32:45.156Z [INFO]: SSM params {"Path":"/amplify/d3shghjn35n2dr/main/","WithDecryption":true}
+2026-09-09T22:32:45.201Z [WARNING]: !Failed to set up process.env.secrets
+2026-09-09T22:32:45.969Z [INFO]: # No package override configuration found.
+2026-09-09T22:32:46.071Z [INFO]: # Retrieving cache...
+2026-09-09T22:32:46.072Z [INFO]: # Retrieved cache
+2026-09-09T22:32:49.907Z [INFO]: ## Starting Backend Build
+                                 ## Checking for associated backend environment...
+                                 ## No backend environment association found, continuing...
+                                 ## Completed Backend Build
+2026-09-09T22:32:49.912Z [INFO]: {"backendDuration": 0}
+                                 ## Starting Frontend Build
+                                 # Starting phase: preBuild
+                                 # Executing command: npm install --no-audit --no-fund --legacy-peer-deps
+2026-09-09T22:33:08.515Z [WARNING]: npm warn EBADENGINE Unsupported engine {
+                                    npm warn EBADENGINE   package: 'jsdom@30.0.1',
+                                    npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+                                    npm warn EBADENGINE   current: { node: 'v22.18.0', npm: '10.9.3' }
+                                    npm warn EBADENGINE }
+2026-09-09T22:33:08.523Z [WARNING]: npm warn EBADENGINE Unsupported engine {
+                                    npm warn EBADENGINE   package: 'undici@8.10.0',
+                                    npm warn EBADENGINE   required: { node: '>=22.19.0' },
+                                    npm warn EBADENGINE   current: { node: 'v22.18.0', npm: '10.9.3' }
+                                    npm warn EBADENGINE }
+2026-09-09T22:33:53.536Z [INFO]: > wrms-pro@0.1.0 prepare
+                                 > next-ws patch --yes
+2026-09-09T22:33:53.657Z [INFO]: [next-ws] Next.js v16.3.1 is not officially supported, a maximum of v16.3.0 is recommended.
+2026-09-09T22:33:53.657Z [INFO]: [next-ws] Proceeding with the latest patch
+                                 [next-ws] If you encounter any issues please report them at https://github.com/k0d13/next-ws/issues
+                                 [next-ws] Patching Next.js v16.3.1 with '>=15.0.0 <=16.3.0'
+2026-09-09T22:33:53.658Z [INFO]: [?25l
+2026-09-09T22:33:54.063Z [INFO]: [1G
+2026-09-09T22:33:54.064Z [INFO]: [next-ws] ⠋ Add WebSocket server setup script to NextNodeServer constructor
+2026-09-09T22:33:54.067Z [INFO]: [1G
+2026-09-09T22:33:54.068Z [INFO]: [2K
+2026-09-09T22:33:54.068Z [INFO]: [next-ws] ✔ Add WebSocket server setup script to NextNodeServer constructor
+2026-09-09T22:33:54.068Z [INFO]: [?25h
+2026-09-09T22:33:54.068Z [INFO]: [?25l
+2026-09-09T22:33:54.205Z [INFO]: [1G
+2026-09-09T22:33:54.206Z [INFO]: [next-ws] ⠋ Prevent Next.js from immediately closing WebSocket connections
+2026-09-09T22:33:54.209Z [INFO]: [1G[2K
+2026-09-09T22:33:54.209Z [INFO]: [next-ws] ✔ Prevent Next.js from immediately closing WebSocket connections
+                                 [?25h
+2026-09-09T22:33:54.209Z [INFO]: [?25l
+2026-09-09T22:33:54.261Z [INFO]: [1G[2K
+2026-09-09T22:33:54.261Z [INFO]: [next-ws] ✔ Add UPGRADE as allowed export from route modules
+                                 [?25h[?25l
+2026-09-09T22:33:54.295Z [INFO]: [1G[2K
+2026-09-09T22:33:54.295Z [INFO]: [next-ws] ✔ Add WebSocket contextual headers resolution to request headers
+                                 [?25h
+2026-09-09T22:33:54.295Z [INFO]: [?25l
+2026-09-09T22:33:54.323Z [INFO]: [1G[2K
+2026-09-09T22:33:54.324Z [INFO]: [next-ws] ✔ Add WebSocket contextual cookies resolution to request cookies
+                                 [?25h[next-ws] Saving patch trace file...
+2026-09-09T22:33:54.324Z [INFO]: [next-ws] All done!
+2026-09-09T22:33:54.340Z [INFO]: added 1166 packages in 60s
+2026-09-09T22:33:54.375Z [INFO]: # Executing command: node scripts/generate-env.js
+2026-09-09T22:33:54.411Z [INFO]: ◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+2026-09-09T22:33:54.412Z [INFO]: [SUCCESS] DATABASE_URL validation passed:
+                                 - present: true
+                                 - protocol: postgresql
+                                 - hostname: <redacted> (length: 52)
+2026-09-09T22:33:54.412Z [INFO]: - port: 5432
+2026-09-09T22:33:54.412Z [INFO]: [SUCCESS] Successfully generated .env.production with required variables.
+2026-09-09T22:33:54.417Z [INFO]: [SUCCESS] Successfully generated src/lib/env.ts with required variables.
+2026-09-09T22:33:54.419Z [INFO]: # Executing command: npx prisma generate
+2026-09-09T22:33:56.432Z [WARNING]: Loaded Prisma config from prisma.config.ts.
+2026-09-09T22:33:56.647Z [WARNING]: Prisma schema loaded from prisma/schema.prisma.
+2026-09-09T22:33:58.482Z [INFO]: ✔ Generated Prisma Client (v7.9.1) to ./node_modules/@prisma/client in 1.09s
+                                 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+2026-09-09T22:33:58.515Z [INFO]: # Executing command: npx prisma migrate deploy
+2026-09-09T22:33:59.930Z [WARNING]: Loaded Prisma config from prisma.config.ts.
+2026-09-09T22:34:00.156Z [WARNING]: Prisma schema loaded from prisma/schema.prisma.
+2026-09-09T22:34:00.168Z [INFO]: Datasource "db": PostgreSQL database "postgres", schema "public" at "wrms-pro-db.cyvuq28umn4l.us-east-1.rds.amazonaws.com:5432"
+2026-09-09T22:34:01.746Z [INFO]: 56 migrations found in prisma/migrations
+2026-09-09T22:34:03.745Z [INFO]: 
+2026-09-09T22:34:03.750Z [INFO]: No pending migrations to apply.
+2026-09-09T22:34:03.751Z [WARNING]: ┌─────────────────────────────────────────────────────────┐
+                                    │  Update available 7.9.1 -> 8.0.0-rc.13                  │
+                                    │                                                         │
+                                    │  This is a major update - please follow the guide at    │
+                                    │  https://pris.ly/d/major-version-upgrade                │
+                                    │                                                         │
+                                    │  Run the following to update                            │
+                                    │    npm i --save-dev prisma@latest                       │
+                                    │    npm i @prisma/client@latest                          │
+                                    └─────────────────────────────────────────────────────────┘
+2026-09-09T22:34:03.879Z [INFO]: # Completed phase: preBuild
+                                 # Starting phase: build
+                                 # Executing command: rm -rf .next/cache
+2026-09-09T22:34:03.881Z [INFO]: # Executing command: rm -rf .next/standalone
+2026-09-09T22:34:03.882Z [INFO]: # Executing command: rm -rf tsconfig.tsbuildinfo
+2026-09-09T22:34:03.884Z [INFO]: # Executing command: rm -rf src/generated/prisma
+2026-09-09T22:34:03.885Z [INFO]: # Executing command: npx prisma generate
+2026-09-09T22:34:05.247Z [WARNING]: Loaded Prisma config from prisma.config.ts.
+2026-09-09T22:34:05.490Z [WARNING]: Prisma schema loaded from prisma/schema.prisma.
+2026-09-09T22:34:07.233Z [INFO]: ✔ Generated Prisma Client (v7.9.1) to ./node_modules/@prisma/client in 1.04s
+                                 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+2026-09-09T22:34:07.266Z [INFO]: # Executing command: npm run build
+2026-09-09T22:34:07.371Z [INFO]: > wrms-pro@0.1.0 build
+                                 > next build
+2026-09-09T22:34:07.767Z [INFO]: ▲ Next.js 16.3.1 (Turbopack)
+2026-09-09T22:34:07.767Z [INFO]: - Environments: .env.production
+2026-09-09T22:34:07.854Z [INFO]: ✓ Running next.config.ts took 87ms
+2026-09-09T22:34:07.854Z [INFO]: ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+2026-09-09T22:34:07.858Z [INFO]: Attention: Next.js now collects completely anonymous telemetry regarding usage.
+2026-09-09T22:34:07.858Z [INFO]: This information is used to shape Next.js' roadmap and prioritize features.
+                                 You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+                                 https://nextjs.org/telemetry
+2026-09-09T22:34:07.874Z [INFO]: - Experiments (use with caution):
+2026-09-09T22:34:07.874Z [INFO]: · proxyClientMaxBodySize: "2gb"
+                                 · serverActions
+2026-09-09T22:34:07.878Z [WARNING]: ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+                                    To migrate automatically, run:
+                                    npx @next/codemod@canary middleware-to-proxy .
+                                    Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+2026-09-09T22:34:07.926Z [WARNING]: (node:1397) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+                                    (Use `node --trace-warnings ...` to show where the warning was created)
+2026-09-09T22:34:07.982Z [INFO]: Creating an optimized production build ...
+2026-09-09T22:35:17.272Z [WARNING]: 
+2026-09-09T22:35:17.279Z [WARNING]: > Build error occurred
+                                    Error: Turbopack build failed with 3 errors:
+                                    ./src/features/onboarding/Actions/createOnboardingOrg.ts:21:1
+                                    Error: Module not found: Can't resolve '@/lib/trial'
+                                    [90m19 |[0m [36mimport[0m [36mtype[0m { [33mActionResult[0m } [36mfrom[0m [32m"@/lib/with-auth"[0m;
+                                    [90m20 |[0m [36mimport[0m { logger } [36mfrom[0m [32m"@/lib/logger"[0m;
+                                    [31m[1m>[0m [90m21 |[0m [36mimport[0m { startTrial } [36mfrom[0m [32m"@/lib/trial"[0m;
+                                    [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m22 |[0m
+                                    [90m23 |[0m [36mconst[0m log = logger.child({ component: [32m"onboarding"[0m });
+                                    [90m24 |[0m
+                                    Import map: aliased to relative './src/lib/trial' inside of [project]/
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    ./src/features/team/Actions/createNewOrganization.ts:7:1
+                                    Error: Module not found: Can't resolve '@/lib/trial'
+                                    [90m 5 |[0m [36mimport[0m { withAuth } [36mfrom[0m [32m"@/lib/with-auth"[0m;
+                                    [90m 6 |[0m [36mimport[0m { isCloudMode, getMaxOrganizations } [36mfrom[0m [32m"@/lib/features"[0m;
+                                    [31m[1m>[0m [90m 7 |[0m [36mimport[0m { startTrial } [36mfrom[0m [32m"@/lib/trial"[0m;
+                                    [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m 8 |[0m [36mimport[0m { demoGuard } [36mfrom[0m [32m"@/lib/demo"[0m;
+                                    [90m 9 |[0m [36mimport[0m { createOrganizationSchema } [36mfrom[0m [32m"../Schema/teamSchema"[0m;
+                                    [90m10 |[0m [36mimport[0m { revalidatePath } [36mfrom[0m [32m"next/cache"[0m;
+                                    Import map: aliased to relative './src/lib/trial' inside of [project]/
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    ./src/features/team/Actions/teamActions.ts:15:1
+                                    Error: Module not found: Can't resolve '@/lib/trial'
+                                    [90m13 |[0m [36mimport[0m { [33mPermissionAction[0m, [33mPermissionSubject[0m } [36mfrom[0m [32m'@/lib/permissions'[0m
+                                    [90m14 |[0m [36mimport[0m { getFeatures, getMaxOrganizations, isCloudMode, [33mFeatureGatedError[0m } [36mfrom[0m [32m'@/lib/fe...[0m
+                                    [31m[1m>[0m [90m15 |[0m [36mimport[0m { startTrial } [36mfrom[0m [32m'@/lib/trial'[0m
+                                    [90m   |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m16 |[0m [36mimport[0m { demoGuard } [36mfrom[0m [32m'@/lib/demo'[0m
+                                    [90m17 |[0m
+                                    [90m18 |[0m [36mexport[0m [36masync[0m [36mfunction[0m getOrganization() {
+                                    Import map: aliased to relative './src/lib/trial' inside of [project]/
+                                    Import trace:
+                                    Server Component:
+                                    ./src/features/team/Actions/teamActions.ts
+                                    ./src/app/(authenticated)/settings/team/page.tsx
+                                    https://nextjs.org/docs/messages/module-not-found
+                                    at <unknown> (./src/features/onboarding/Actions/createOnboardingOrg.ts:21:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+                                    at <unknown> (./src/features/team/Actions/createNewOrganization.ts:7:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+                                    at <unknown> (./src/features/team/Actions/teamActions.ts:15:1)
+                                    at <unknown> (https://nextjs.org/docs/messages/module-not-found)
+2026-09-09T22:35:17.447Z [ERROR]: !!! Build failed
+2026-09-09T22:35:17.447Z [INFO]: Please read more about Amplify Hosting's support for SSR frameworks to find if your build failure is related to an unsupported feature: https://docs.aws.amazon.com/amplify/latest/userguide/amplify-ssr-framework-support.html. You may also find this troubleshooting guide useful: https://docs.aws.amazon.com/amplify/latest/userguide/troubleshooting-ssr-deployment.html
+2026-09-09T22:35:17.447Z [ERROR]: !!! Error: Command failed with exit code 1
+2026-09-09T22:35:17.447Z [INFO]: # Starting environment caching...
+2026-09-09T22:35:17.447Z [INFO]: # Environment caching completed
+

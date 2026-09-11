@@ -3,6 +3,7 @@
   "description": "Fahrzeuge, Kunden, Aufträge und Einstellungen durchsuchen",
   "placeholder": "Nach Name, Kennzeichen, Telefon, FIN, Rechnung suchen…",
   "noResults": "Keine Treffer.",
+  "searchFailed": "Die Suche ist derzeit nicht verfügbar. Bitte versuchen Sie es gleich erneut.",
   "recentCustomers": "Zuletzt genutzte Kunden",
   "services": "Serviceeinträge",
   "toClose": "zum Schließen"

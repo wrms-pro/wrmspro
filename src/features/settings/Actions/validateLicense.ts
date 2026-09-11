@@ -1,6 +1,7 @@
 'use server'
 
 import { withAuth } from '@/lib/with-auth'
+import { licenseValidateUrl } from '@/lib/external-links'
 import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '../Schema/settingsSchema'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -24,7 +25,7 @@ export async function validateLicense(licenseKey: string) {
 
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_WRMS_PRO_COM_URL || 'https://wrms-pro.com'}/api/license/validate`,
+          licenseValidateUrl(),
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

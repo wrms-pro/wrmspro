@@ -42,6 +42,7 @@ export function CustomerCombobox({
   const [search, setSearch] = useState('')
   const [options, setOptions] = useState<CustomerOption[]>([])
   const [searching, setSearching] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
   const [selected, setSelected] = useState<CustomerOption | null>(initialCustomer ?? null)
@@ -57,6 +58,12 @@ export function CustomerCombobox({
     }
 
     const result = await searchCustomers(query || undefined, PAGE_SIZE, offset)
+
+    // A failed lookup used to leave the list exactly as it was and say
+    // nothing, so a permissions or connection failure was indistinguishable
+    // from "this workshop has no customers" -- the same confusion that made
+    // global search look like it only covered settings.
+    setLoadFailed(!result.success)
 
     if (result.success && result.data) {
       if (append) {
@@ -133,7 +140,9 @@ export function CustomerCombobox({
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               </div>
             )}
-            <CommandEmpty>No customers found.</CommandEmpty>
+            <CommandEmpty>
+              {loadFailed ? 'Could not load customers. Please try again.' : 'No customers found.'}
+            </CommandEmpty>
             <CommandGroup>
               <CommandItem
                 onSelect={() => {

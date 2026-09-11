@@ -72,7 +72,14 @@
     "customerNumberAuto": "Auto",
     "sectionContact": "Kontakt",
     "sectionBilling": "Fakturering",
-    "addScannedVehicle": "Legg til kjøretøyet {vehicle}"
+    "addScannedVehicle": "Legg til kjøretøyet {vehicle}",
+    "createAnyway": "Opprett likevel",
+    "validation": {
+      "nameRequired": "Navn er påkrevd",
+      "nameNeedsLetter": "Skriv inn et navn som inneholder minst én bokstav",
+      "email": "Skriv inn en gyldig e-postadresse, f.eks. navn@eksempel.no",
+      "phone": "Skriv inn et gyldig telefonnummer – kun siffer, eventuelt med +"
+    }
   },
   "serviceRequests": {
     "statusNew": "Ny",

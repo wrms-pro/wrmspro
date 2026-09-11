@@ -76,6 +76,11 @@ const NO_CHECK_NEEDED: Record<string, string> = {
     'Public inspection share link. The token in the URL is the authorization.',
   'inspections/Actions/quoteRequestActions.ts::cancelQuoteRequest':
     'Public inspection share link. The token in the URL is the authorization.',
+  'portal/Actions/publicBookingActions.ts::createPublicBooking':
+    'Public booking widget on a workshop site. The caller is a member of the '
+    + 'public, so there is no membership to check a permission against. Reached '
+    + 'only for an organisation that has switched the portal on, and gated by '
+    + 'a Cloudflare Turnstile token verified inside the action.',
 
   // --- looked at, judged acceptable, worth revisiting ---
   'onboarding/Actions/checklistActions.ts::removeSampleData':

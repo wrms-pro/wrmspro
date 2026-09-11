@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'health' })
 
 /**
  * Liveness and readiness, for a load balancer.
@@ -35,13 +38,21 @@ export async function GET() {
 
   try {
     await db.$queryRaw`SELECT 1`
-  } catch (err: any) {
+  } catch (err) {
     // Deliberately no error detail in the body. This endpoint is reachable
     // without authentication, and a connection string or a Postgres error can
     // name the host and the database. The cause goes to the logs, which is
     // where whoever is on call is already looking.
+    //
+    // That is what the comment said while the body carried `error` and
+    // `stack` anyway, so a database outage published the Postgres message --
+    // host, port, database, usually the user -- and a full stack trace to
+    // anyone polling the endpoint. The words were right; the object was not.
+    log.error('health check failed', {
+      err: err instanceof Error ? { name: err.name, message: err.message, stack: err.stack } : err,
+    })
     return NextResponse.json(
-      { status: 'unhealthy', database: 'unreachable', error: err?.message, stack: err?.stack },
+      { status: 'unhealthy', database: 'unreachable' },
       { status: 503, headers: { 'cache-control': 'no-store' } }
     )
   }

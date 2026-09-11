@@ -5,6 +5,7 @@ import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
+import { readableSubjects } from '@/lib/readable-subjects'
 
 export async function getRecentCustomers() {
   return withAuth(
@@ -34,7 +35,7 @@ export async function getRecentCustomers() {
 
 export async function globalSearch(query: string) {
   return withAuth(
-    async ({ organizationId }) =>
+    async ({ organizationId, userId, role }) =>
       withTenant(organizationId, async (tx) => {
         if (!query || query.trim().length < 2) {
           return {
@@ -79,7 +80,17 @@ export async function globalSearch(query: string) {
         // Tire sets are looked up at the desk by plate, customer or shelf code —
         // "where are the Hansen tires" is the question, and the answer is a shelf.
         // Only searched when the module is on, so a shop without it pays nothing.
-        const tireHotelOn = await isTireHotelEnabled(organizationId)
+        /**
+         * What this user may actually read, section by section.
+         *
+         * The action is gated on READ of DASHBOARD alone (see below) while it
+         * queries eight other subjects. A role holding dashboard but not, say,
+         * quotes was handed quote rows it should not see; the set below is
+         * what each section is filtered against before returning.
+         */
+        const can = await readableSubjects(userId, role)
+
+        const tireHotelOn = can.has('tire_hotel') && (await isTireHotelEnabled(organizationId))
 
         const [vehicles, customers, services, parts, quotes, reminders, inspections, tireSets] =
           await Promise.all([
@@ -346,12 +357,31 @@ export async function globalSearch(query: string) {
               : Promise.resolve([]),
           ])
 
-        return { vehicles, customers, services, parts, quotes, reminders, inspections, tireSets }
+        // Filtered on the way out rather than skipped on the way in: the
+        // queries are already parallel and bounded by `take`, and a single
+        // exit point cannot drift out of step with the tuple above.
+        return {
+          vehicles: can.has('vehicles') ? vehicles : [],
+          customers: can.has('customers') ? customers : [],
+          services: can.has('services') ? services : [],
+          parts: can.has('inventory') ? parts : [],
+          quotes: can.has('quotes') ? quotes : [],
+          reminders: can.has('vehicles') ? reminders : [],
+          inspections: can.has('inspections') ? inspections : [],
+          tireSets,
+        }
       }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.DASHBOARD },
-      ],
+      /**
+       * No blanket subject gate.
+       *
+       * This required READ on DASHBOARD, which is not what the palette
+       * searches -- a role without that one subject got an empty result set
+       * and, because the client showed no error, an apparently working search
+       * that only ever listed settings pages. Authentication is the bar for
+       * opening the palette; what comes back is scoped per section against
+       * `readableSubjects`, so a user still only sees what they may read.
+       */
     }
   )
 }

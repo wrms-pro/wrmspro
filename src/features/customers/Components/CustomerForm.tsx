@@ -23,7 +23,8 @@ import { createCustomer, updateCustomer } from '../Actions/customerActions'
 import { createVehicle } from '@/features/vehicles/Actions/vehicleActions'
 import { ScanDocumentButton } from '@/features/vehicles/Components/ScanDocumentButton'
 import type { VehicleDocumentScan } from '@/features/vehicles/Actions/aiAnalyzeVehicleDocument'
-import { Loader2 } from 'lucide-react'
+import { AlertTriangle, Loader2 } from 'lucide-react'
+import { hasLetter, isValidEmail, isValidPhone } from '@/lib/field-validation'
 
 interface CustomerFormProps {
   open: boolean
@@ -61,6 +62,8 @@ export function CustomerForm({
   const modal = useGlassModal()
   const tv = useTranslations('vehicles.form')
   const [loading, setLoading] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [duplicate, setDuplicate] = useState<string | null>(null)
   const [taxExempt, setTaxExempt] = useState(customer?.taxExempt ?? false)
   const formRef = useRef<HTMLFormElement>(null)
   /** Vehicle details from a scanned document, offered once the customer exists. */
@@ -90,11 +93,46 @@ export function CustomerForm({
     [data.year, data.make, data.model].filter(Boolean).join(' ') +
     (data.licensePlate ? ` (${data.licensePlate})` : '')
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setLoading(true)
+  /**
+   * Check the fields the operator can get wrong before a round trip.
+   *
+   * These mirror `@/lib/field-validation`, which is what the server enforces;
+   * the server stays the authority and this only shortens the feedback loop.
+   * Native `type="email"` is not enough on its own -- the HTML spec does not
+   * require a dot in the domain, so the browser accepts `sakjfa@jkf` happily.
+   */
+  const collectFieldErrors = (form: FormData): Record<string, string> => {
+    const errors: Record<string, string> = {}
+    const name = ((form.get('name') as string) || '').trim()
+    const email = ((form.get('email') as string) || '').trim()
+    const phone = ((form.get('phone') as string) || '').trim()
+    const company = ((form.get('company') as string) || '').trim()
 
-    const formData = new FormData(e.currentTarget)
+    if (!name) errors.name = t('validation.nameRequired')
+    else if (!hasLetter(name)) errors.name = t('validation.nameNeedsLetter')
+    if (email && !isValidEmail(email)) errors.email = t('validation.email')
+    if (phone && !isValidPhone(phone)) errors.phone = t('validation.phone')
+    if (company && !hasLetter(company)) errors.company = t('validation.nameNeedsLetter')
+    return errors
+  }
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, allowDuplicate = false) => {
+    e.preventDefault()
+
+    const rawForm = new FormData(e.currentTarget)
+    const found = collectFieldErrors(rawForm)
+    setFieldErrors(found)
+    if (Object.keys(found).length > 0) {
+      // Put the caret on the first thing that needs fixing.
+      const first = Object.keys(found)[0]
+      ;(e.currentTarget.elements.namedItem(first) as HTMLInputElement | null)?.focus()
+      return
+    }
+
+    setLoading(true)
+    setDuplicate(null)
+
+    const formData = rawForm
     const data = {
       name: formData.get('name') as string,
       customerNumber: (formData.get('customerNumber') as string) || undefined,
@@ -109,7 +147,7 @@ export function CustomerForm({
 
     const result = customer
       ? await updateCustomer({ ...data, id: customer.id })
-      : await createCustomer(data)
+      : await createCustomer({ ...data, allowDuplicate })
 
     if (result.success) {
       toast.success(customer ? t('customerUpdated') : t('customerCreated'))
@@ -146,6 +184,10 @@ export function CustomerForm({
         onCreated({ id: created.id, name: created.name, company: created.company ?? null })
       }
       router.refresh()
+    } else if (result.code === 'CONFLICT' && result.error) {
+      // Not a failure so much as a question. Keep the form open, keep every
+      // field as typed, and let the operator decide.
+      setDuplicate(result.error)
     } else {
       modal.open('error', tc('errors.error'), result.error || t('saveError'))
     }
@@ -202,7 +244,12 @@ export function CustomerForm({
                   placeholder={t('namePlaceholder')}
                   defaultValue={customer?.name ?? defaults?.name ?? ''}
                   required
+                  aria-invalid={!!fieldErrors.name}
+                  onChange={() => fieldErrors.name && setFieldErrors((p) => ({ ...p, name: '' }))}
                 />
+                {fieldErrors.name && (
+                  <p className="text-xs font-medium text-destructive-text">{fieldErrors.name}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="customerNumber">{t('customerNumber')}</Label>
@@ -225,7 +272,12 @@ export function CustomerForm({
                   type="email"
                   placeholder={t('emailPlaceholder')}
                   defaultValue={customer?.email ?? ''}
+                  aria-invalid={!!fieldErrors.email}
+                  onChange={() => fieldErrors.email && setFieldErrors((p) => ({ ...p, email: '' }))}
                 />
+                {fieldErrors.email && (
+                  <p className="text-xs font-medium text-destructive-text">{fieldErrors.email}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="phone">{tc('form.phone')}</Label>
@@ -234,7 +286,14 @@ export function CustomerForm({
                   name="phone"
                   placeholder={t('phonePlaceholder')}
                   defaultValue={customer?.phone ?? ''}
+                  inputMode="tel"
+                  autoComplete="tel"
+                  aria-invalid={!!fieldErrors.phone}
+                  onChange={() => fieldErrors.phone && setFieldErrors((p) => ({ ...p, phone: '' }))}
                 />
+                {fieldErrors.phone && (
+                  <p className="text-xs font-medium text-destructive-text">{fieldErrors.phone}</p>
+                )}
               </div>
             </div>
 
@@ -262,7 +321,12 @@ export function CustomerForm({
                 name="company"
                 placeholder={t('companyPlaceholder')}
                 defaultValue={customer?.company ?? ''}
+                aria-invalid={!!fieldErrors.company}
+                onChange={() => fieldErrors.company && setFieldErrors((p) => ({ ...p, company: '' }))}
               />
+              {fieldErrors.company && (
+                <p className="text-xs font-medium text-destructive-text">{fieldErrors.company}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -296,10 +360,39 @@ export function CustomerForm({
             />
           </div>
 
+          {duplicate && (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm md:col-span-2"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+              <p className="text-foreground">{duplicate}</p>
+            </div>
+          )}
+
           <div className="flex justify-end gap-3 border-t pt-4 md:col-span-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {tc('buttons.cancel')}
             </Button>
+            {duplicate && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={loading}
+                onClick={() => {
+                  const form = formRef.current
+                  if (!form) return
+                  // Re-run the same submit, this time telling the server the
+                  // operator has seen the match and meant it.
+                  handleSubmit(
+                    { preventDefault() {}, currentTarget: form } as unknown as React.FormEvent<HTMLFormElement>,
+                    true
+                  )
+                }}
+              >
+                {t('createAnyway')}
+              </Button>
+            )}
             <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {customer ? tc('buttons.saveChanges') : t('addTitle')}

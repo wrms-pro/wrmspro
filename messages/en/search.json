@@ -3,6 +3,7 @@
   "description": "Search for vehicles, customers, services and settings",
   "placeholder": "Search by name, plate, phone, VIN, invoice…",
   "noResults": "No results found.",
+  "searchFailed": "Search is unavailable right now. Please try again in a moment.",
   "recentCustomers": "Recent customers",
   "services": "Service records",
   "toClose": "to close"

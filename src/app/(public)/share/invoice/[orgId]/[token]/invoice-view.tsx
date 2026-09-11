@@ -587,7 +587,7 @@ export function InvoiceView({
           with no way to settle it and no explanation. */}
       {isVoided && (
         <div
-          className="mb-6 rounded-xl border border-warning bg-warning px-5 py-4 text-sm text-warning dark:border-warning dark:bg-warning dark:text-warning"
+          className="mb-6 rounded-xl border border-warning/30 bg-warning/10 px-5 py-4 text-sm text-warning"
           role="status"
         >
           {t('invoiceCancelled')}
@@ -668,7 +668,7 @@ export function InvoiceView({
                 <button
                   onClick={() => handlePayment('stripe')}
                   disabled={paymentLoading !== null}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-info px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-info disabled:opacity-50 sm:flex-none"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-info px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-info/90 disabled:opacity-50 sm:flex-none"
                 >
                   {paymentLoading === 'stripe' ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

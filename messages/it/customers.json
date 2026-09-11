@@ -72,7 +72,14 @@
     "customerNumberAuto": "Auto",
     "sectionContact": "Contatto",
     "sectionBilling": "Fatturazione",
-    "addScannedVehicle": "Aggiungi il veicolo {vehicle}"
+    "addScannedVehicle": "Aggiungi il veicolo {vehicle}",
+    "createAnyway": "Crea comunque",
+    "validation": {
+      "nameRequired": "Il nome è obbligatorio",
+      "nameNeedsLetter": "Inserisci un nome che contenga almeno una lettera",
+      "email": "Inserisci un indirizzo email valido, es. nome@esempio.it",
+      "phone": "Inserisci un numero valido: solo cifre, eventualmente con +"
+    }
   },
   "serviceRequests": {
     "statusNew": "Nuova",

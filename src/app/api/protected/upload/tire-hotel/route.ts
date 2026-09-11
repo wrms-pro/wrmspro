@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { checkUploadSize, validateUpload } from '@/lib/uploads'
-import { writeFile, mkdir, stat } from 'fs/promises'
-import path from 'path'
+import { getStorage, storageUrl } from '@/lib/storage'
 import crypto from 'crypto'
 
 /**
@@ -47,19 +46,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: check.error }, { status: check.status })
   }
 
-  const filename = `${crypto.randomUUID()}.${check.extension}`
-  const uploadDir = path.join(process.cwd(), 'data', 'uploads', ctx.organizationId, 'tire-hotel')
-
-  await mkdir(uploadDir, { recursive: true })
-  const finalPath = path.join(uploadDir, filename)
-  await writeFile(finalPath, bytes)
-  const written = await stat(finalPath)
+  /**
+   * Through the storage driver, not `fs.writeFile`.
+   *
+   * This route wrote straight to `data/uploads/...` on local disk while
+   * `api/protected/files/[...path]` reads through `getStorage()`. With
+   * STORAGE_DRIVER=s3 the two never met: the upload reported success, the URL
+   * was saved, and every request for it 404'd against a bucket that had never
+   * been written to -- an upload that "worked" and an image that was always
+   * broken. On Lambda it fails a second way, because the container's disk is
+   * discarded at the end of the invocation.
+   */
+  const key = {
+    organizationId: ctx.organizationId,
+    category: 'tire-hotel',
+    filename: `${crypto.randomUUID()}.${check.extension}`,
+  }
+  await getStorage().put(key, bytes)
 
   return NextResponse.json({
-    url: `/api/protected/files/${ctx.organizationId}/tire-hotel/${filename}`,
+    url: storageUrl(key),
     fileName: file.name,
     // The sniffed type, not the declared one.
     fileType: check.mime,
-    fileSize: written.size,
+    fileSize: bytes.length,
   })
 }

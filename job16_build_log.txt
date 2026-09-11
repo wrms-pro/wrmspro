@@ -1,0 +1,222 @@
+2026-09-09T05:38:28.869Z [INFO]: # Build environment configured with Standard build compute type: 8GiB Memory, 4vCPUs, 128GB Disk Space
+2026-09-09T05:38:29.532Z [INFO]: # Cloning repository: git@github.com:wrms-pro/wrmspro.git
+2026-09-09T05:38:31.136Z [INFO]: 
+2026-09-09T05:38:31.136Z [INFO]: Cloning into 'wrmspro'...
+2026-09-09T05:38:31.137Z [INFO]: # Switching to commit: 2e66ecdfc954184447ada6fe04a9b62c9ff7afc7
+2026-09-09T05:38:31.223Z [INFO]: Note: switching to '2e66ecdfc954184447ada6fe04a9b62c9ff7afc7'.
+                                 You are in 'detached HEAD' state. You can look around, make experimental
+                                 changes and commit them, and you can discard any commits you make in this
+                                 state without impacting any branches by switching back to a branch.
+                                 If you want to create a new branch to retain commits you create, you may
+                                 do so (now or later) by using -c with the switch command. Example:
+                                 git switch -c <new-branch-name>
+                                 Or undo this operation with:
+                                 git switch -
+                                 Turn off this advice by setting config variable advice.detachedHead to false
+                                 HEAD is now at 2e66ecd fix: remove invalid datasources property and rely entirely on process.env.DATABASE_URL for native Prisma Client
+2026-09-09T05:38:31.260Z [INFO]: Successfully cleaned up Git credentials
+2026-09-09T05:38:31.260Z [INFO]: # Checking for Git submodules at: /codebuild/output/src1568256401/src/wrmspro/.gitmodules
+2026-09-09T05:38:31.269Z [INFO]: # Retrieving environment cache...
+2026-09-09T05:38:31.309Z [WARNING]: ! Unable to write cache: {"code":"ERR_BAD_REQUEST","message":"Request failed with status code 404"})}
+2026-09-09T05:38:31.310Z [INFO]: ---- Setting Up SSM Secrets ----
+2026-09-09T05:38:31.310Z [INFO]: SSM params {"Path":"/amplify/d3shghjn35n2dr/main/","WithDecryption":true}
+2026-09-09T05:38:31.362Z [WARNING]: !Failed to set up process.env.secrets
+2026-09-09T05:38:32.251Z [INFO]: # No package override configuration found.
+2026-09-09T05:38:32.385Z [INFO]: # Retrieving cache...
+2026-09-09T05:38:32.385Z [INFO]: # Retrieved cache
+2026-09-09T05:38:36.884Z [INFO]: ## Starting Backend Build
+                                 ## Checking for associated backend environment...
+                                 ## No backend environment association found, continuing...
+2026-09-09T05:38:36.890Z [INFO]: ## Completed Backend Build
+                                 {"backendDuration": 0}
+                                 ## Starting Frontend Build
+                                 # Starting phase: preBuild
+                                 # Executing command: npm install --no-audit --no-fund --legacy-peer-deps
+2026-09-09T05:38:54.795Z [WARNING]: npm warn EBADENGINE Unsupported engine {
+                                    npm warn EBADENGINE   package: 'jsdom@30.0.1',
+                                    npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+                                    npm warn EBADENGINE   current: { node: 'v22.18.0', npm: '10.9.3' }
+                                    npm warn EBADENGINE }
+2026-09-09T05:38:54.804Z [WARNING]: npm warn EBADENGINE Unsupported engine {
+                                    npm warn EBADENGINE   package: 'undici@8.10.0',
+                                    npm warn EBADENGINE   required: { node: '>=22.19.0' },
+                                    npm warn EBADENGINE   current: { node: 'v22.18.0', npm: '10.9.3' }
+                                    npm warn EBADENGINE }
+2026-09-09T05:39:32.594Z [INFO]: > wrms-pro@0.1.0 prepare
+                                 > next-ws patch --yes
+2026-09-09T05:39:32.719Z [INFO]: [next-ws] Next.js v16.3.1 is not officially supported, a maximum of v16.3.0 is recommended.
+2026-09-09T05:39:32.720Z [INFO]: [next-ws] Proceeding with the latest patch
+                                 [next-ws] If you encounter any issues please report them at https://github.com/k0d13/next-ws/issues
+2026-09-09T05:39:32.720Z [INFO]: [next-ws] Patching Next.js v16.3.1 with '>=15.0.0 <=16.3.0'
+2026-09-09T05:39:32.720Z [INFO]: [?25l
+2026-09-09T05:39:33.129Z [INFO]: [1G
+2026-09-09T05:39:33.129Z [INFO]: [next-ws] ⠋ Add WebSocket server setup script to NextNodeServer constructor
+2026-09-09T05:39:33.131Z [INFO]: [1G
+2026-09-09T05:39:33.131Z [INFO]: [2K
+2026-09-09T05:39:33.131Z [INFO]: [next-ws] ✔ Add WebSocket server setup script to NextNodeServer constructor
+2026-09-09T05:39:33.132Z [INFO]: [?25h
+2026-09-09T05:39:33.132Z [INFO]: [?25l
+2026-09-09T05:39:33.283Z [INFO]: [1G
+2026-09-09T05:39:33.284Z [INFO]: [next-ws] ⠋ Prevent Next.js from immediately closing WebSocket connections
+2026-09-09T05:39:33.286Z [INFO]: [1G[2K
+2026-09-09T05:39:33.286Z [INFO]: [next-ws] ✔ Prevent Next.js from immediately closing WebSocket connections
+                                 [?25h[?25l
+2026-09-09T05:39:33.337Z [INFO]: [1G[2K
+2026-09-09T05:39:33.337Z [INFO]: [next-ws] ✔ Add UPGRADE as allowed export from route modules
+                                 [?25h[?25l
+2026-09-09T05:39:33.366Z [INFO]: [1G[2K
+2026-09-09T05:39:33.367Z [INFO]: [next-ws] ✔ Add WebSocket contextual headers resolution to request headers
+                                 [?25h[?25l
+2026-09-09T05:39:33.393Z [INFO]: [1G[2K
+2026-09-09T05:39:33.394Z [INFO]: [next-ws] ✔ Add WebSocket contextual cookies resolution to request cookies
+                                 [?25h[next-ws] Saving patch trace file...
+2026-09-09T05:39:33.394Z [INFO]: [next-ws] All done!
+2026-09-09T05:39:33.410Z [INFO]: added 1167 packages in 51s
+2026-09-09T05:39:33.443Z [INFO]: # Executing command: echo "export const generatedEnv: Record<string, string> = {" > src/lib/env.ts
+                                 echo "  DATABASE_URL: '$DATABASE_URL'," >> src/lib/env.ts
+                                 echo "  NEXT_PUBLIC_APP_URL: '$NEXT_PUBLIC_APP_URL'," >> src/lib/env.ts
+                                 echo "  BETTER_AUTH_SECRET: '$BETTER_AUTH_SECRET'," >> src/lib/env.ts
+                                 echo "  GOOGLE_CLIENT_ID: '$GOOGLE_CLIENT_ID'," >> src/lib/env.ts
+                                 echo "  GOOGLE_CLIENT_SECRET: '$GOOGLE_CLIENT_SECRET'," >> src/lib/env.ts
+                                 echo "  STRIPE_SECRET_KEY: '$STRIPE_SECRET_KEY'," >> src/lib/env.ts
+                                 echo "  STRIPE_WEBHOOK_SECRET: '$STRIPE_WEBHOOK_SECRET'," >> src/lib/env.ts
+                                 echo "  S3_BUCKET_NAME: '$S3_BUCKET_NAME'," >> src/lib/env.ts
+                                 echo "  S3_REGION: '$S3_REGION'," >> src/lib/env.ts
+                                 echo "  STORAGE_DRIVER: '$STORAGE_DRIVER'," >> src/lib/env.ts
+                                 echo "};" >> src/lib/env.ts
+                                 echo "DATABASE_URL=$DATABASE_URL" >> .env.production
+                                 echo "NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL" >> .env.production
+                                 echo "NODE_TLS_REJECT_UNAUTHORIZED=0" >> .env.production
+2026-09-09T05:39:33.443Z [INFO]: # Executing command: npx prisma generate
+2026-09-09T05:39:35.365Z [WARNING]: Loaded Prisma config from prisma.config.ts.
+2026-09-09T05:39:35.579Z [WARNING]: Prisma schema loaded from prisma/schema.prisma.
+2026-09-09T05:39:37.346Z [INFO]: ✔ Generated Prisma Client (v7.9.1) to ./node_modules/@prisma/client in 1.13s
+                                 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+2026-09-09T05:39:37.376Z [INFO]: # Executing command: npx prisma migrate deploy
+2026-09-09T05:39:38.851Z [WARNING]: Loaded Prisma config from prisma.config.ts.
+2026-09-09T05:39:39.098Z [WARNING]: Prisma schema loaded from prisma/schema.prisma.
+2026-09-09T05:39:39.111Z [INFO]: Datasource "db": PostgreSQL database "postgres", schema "public" at "wrms-pro-db.cyvuq28umn4l.us-east-1.rds.amazonaws.com:5432"
+2026-09-09T05:39:40.642Z [INFO]: 56 migrations found in prisma/migrations
+2026-09-09T05:39:40.647Z [INFO]: 
+2026-09-09T05:39:42.514Z [INFO]: 
+2026-09-09T05:39:42.515Z [WARNING]: ┌─────────────────────────────────────────────────────────┐
+                                    │  Update available 7.9.1 -> 8.0.0-rc.13                  │
+                                    │                                                         │
+                                    │  This is a major update - please follow the guide at    │
+                                    │  https://pris.ly/d/major-version-upgrade                │
+                                    │                                                         │
+                                    │  Run the following to update                            │
+                                    │    npm i --save-dev prisma@latest                       │
+                                    │    npm i @prisma/client@latest                          │
+                                    └─────────────────────────────────────────────────────────┘
+2026-09-09T05:39:42.516Z [INFO]: No pending migrations to apply.
+2026-09-09T05:39:42.642Z [INFO]: # Completed phase: preBuild
+                                 # Starting phase: build
+                                 # Executing command: rm -rf .next/cache
+2026-09-09T05:39:42.644Z [INFO]: # Executing command: rm -rf .next/standalone
+2026-09-09T05:39:42.645Z [INFO]: # Executing command: rm -rf tsconfig.tsbuildinfo
+2026-09-09T05:39:42.647Z [INFO]: # Executing command: rm -rf src/generated/prisma
+2026-09-09T05:39:42.648Z [INFO]: # Executing command: npx prisma generate
+2026-09-09T05:39:44.092Z [WARNING]: Loaded Prisma config from prisma.config.ts.
+2026-09-09T05:39:44.330Z [WARNING]: Prisma schema loaded from prisma/schema.prisma.
+2026-09-09T05:39:46.123Z [INFO]: ✔ Generated Prisma Client (v7.9.1) to ./node_modules/@prisma/client in 1.09s
+                                 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+2026-09-09T05:39:46.153Z [INFO]: # Executing command: npm run build
+2026-09-09T05:39:46.260Z [INFO]: > wrms-pro@0.1.0 build
+                                 > next build
+2026-09-09T05:39:46.664Z [INFO]: ▲ Next.js 16.3.1 (Turbopack)
+2026-09-09T05:39:46.664Z [INFO]: - Environments: .env.production
+2026-09-09T05:39:46.723Z [INFO]: ✓ Running next.config.ts took 58ms
+2026-09-09T05:39:46.723Z [INFO]: ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+2026-09-09T05:39:46.729Z [INFO]: Attention: Next.js now collects completely anonymous telemetry regarding usage.
+2026-09-09T05:39:46.729Z [INFO]: This information is used to shape Next.js' roadmap and prioritize features.
+                                 You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+                                 https://nextjs.org/telemetry
+2026-09-09T05:39:46.749Z [INFO]: - Experiments (use with caution):
+2026-09-09T05:39:46.749Z [INFO]: · proxyClientMaxBodySize: "2gb"
+                                 · serverActions
+2026-09-09T05:39:46.758Z [WARNING]: ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+                                    To migrate automatically, run:
+                                    npx @next/codemod@canary middleware-to-proxy .
+                                    Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+2026-09-09T05:39:46.837Z [WARNING]: (node:1390) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+                                    (Use `node --trace-warnings ...` to show where the warning was created)
+2026-09-09T05:39:46.851Z [INFO]: Creating an optimized production build ...
+2026-09-09T05:40:49.804Z [WARNING]: (node:1390) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+                                    (Use `node --trace-warnings ...` to show where the warning was created)
+2026-09-09T05:40:50.041Z [INFO]: ✓ Compiled successfully in 63s
+2026-09-09T05:40:50.048Z [INFO]: Skipping validation of types
+2026-09-09T05:40:50.061Z [INFO]: Finished TypeScript config validation in 13ms ...
+2026-09-09T05:40:50.065Z [INFO]: Collecting page data using 3 workers ...
+2026-09-09T05:40:55.107Z [INFO]: ◇ injected env (0) from .env.production // tip: ⌘ suppress logs { quiet: true }
+2026-09-09T05:40:55.114Z [INFO]: ◇ injected env (0) from .env.production // tip: ⌘ override existing { override: true }
+                                 Successfully loaded .env.production from: /codebuild/output/src1568256401/src/wrmspro/.env.production
+                                 Successfully loaded .env.production from: /codebuild/output/src1568256401/src/wrmspro/.env.production
+                                 Using native Prisma Client with direct URL connection
+                                 Using native Prisma Client with direct URL connection
+                                 ◇ injected env (0) from .env.production // tip: ⌘ enable debugging { debug: true }
+                                 Successfully loaded .env.production from: /codebuild/output/src1568256401/src/wrmspro/.env.production
+                                 Using native Prisma Client with direct URL connection
+2026-09-09T05:40:55.500Z [WARNING]: Error: Failed to collect configuration for /portal/[orgId]/auth/verify
+                                    at ignore-listed frames {
+                                    [cause]: Error [PrismaClientConstructorValidationError]: Using engine type "client" requires either "adapter" or "accelerateUrl" to be provided to PrismaClient constructor.
+                                    Read more at https://pris.ly/d/client-constructor
+                                    at <unknown> (src/lib/db.ts:44:10)
+                                    at module evaluation (src/lib/db.ts:47:1)
+                                    at module evaluation (src/lib/tenant-db.ts:41:1)
+                                    42 |
+                                    43 |   console.log('Using native Prisma Client with direct URL connection');
+                                    > 44 |   return new PrismaClient({
+                                    |          ^
+                                    45 |     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
+                                    46 |   });
+                                    47 | }
+                                    }
+2026-09-09T05:40:55.509Z [WARNING]: Turbopack build encountered 1 warning:
+                                    ./src/lib/db.ts:33:11
+                                    Warning: Dynamic filesystem access causes tracing of the whole project
+                                    [90m31 |[0m
+                                    [90m32 |[0m     [36mfor[0m ([36mconst[0m envPath [36mof[0m possiblePaths) {
+                                    [33m[1m>[0m [90m33 |[0m       [36mif[0m (fs.existsSync(envPath)) {
+                                    [90m   |[0m           [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+                                    [90m34 |[0m         dotenv.config({ path: envPath });
+                                    [90m35 |[0m         console.log([32m'Successfully loaded .env.production from:'[0m, envPath);
+                                    [90m36 |[0m         [36mbreak[0m;
+                                    Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+                                    This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+                                    This can slow down deployments or lead to failures when size limits are exceeded.
+                                    To resolve this, you can
+                                    - make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+                                    - only use them in development, or
+                                    - opt out by adding an ignore comment to the highlighted call: fs.existsSync(/*turbopackIgnore: true*/ ...), or
+                                    - remove them.
+                                    Import traces:
+                                    #1 [App Route]:
+                                    ./src/lib/db.ts
+                                    ./src/app/api/public/confirm-email-change/route.ts
+                                    #2 [Server Component]:
+                                    ./src/lib/db.ts
+                                    ./src/app/(authenticated)/layout.tsx
+                                    #3 [Server Component]:
+                                    ./src/lib/db.ts
+                                    ./src/features/team/Actions/acceptInvitation.ts
+                                    #4 [App Route]:
+                                    ./src/lib/db.ts
+                                    ./src/lib/safe-path.ts
+                                    ./src/app/api/protected/backup/import-lubelog/route.ts
+                                    #5 [Instrumentation]:
+                                    ./src/lib/db.ts
+                                    ./src/lib/tenant-db.ts
+                                    ./src/instrumentation.ts
+2026-09-09T05:40:55.713Z [WARNING]: 
+2026-09-09T05:40:55.714Z [WARNING]: > Build error occurred
+2026-09-09T05:40:55.718Z [WARNING]: Error: Failed to collect page data for /portal/[orgId]/auth/verify
+                                    at ignore-listed frames {
+                                    type: 'Error'
+                                    }
+2026-09-09T05:40:55.948Z [ERROR]: !!! Build failed
+2026-09-09T05:40:55.949Z [INFO]: Please read more about Amplify Hosting's support for SSR frameworks to find if your build failure is related to an unsupported feature: https://docs.aws.amazon.com/amplify/latest/userguide/amplify-ssr-framework-support.html. You may also find this troubleshooting guide useful: https://docs.aws.amazon.com/amplify/latest/userguide/troubleshooting-ssr-deployment.html
+2026-09-09T05:40:55.949Z [ERROR]: !!! Error: Command failed with exit code 1
+2026-09-09T05:40:55.949Z [INFO]: # Starting environment caching...
+2026-09-09T05:40:55.950Z [INFO]: # Environment caching completed
+

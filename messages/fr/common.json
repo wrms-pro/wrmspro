@@ -24,6 +24,8 @@
   "form": {
     "email": "Adresse e-mail",
     "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
     "emailPlaceholder": "you@example.com",
     "name": "Nom",
     "phone": "Téléphone",
@@ -107,5 +109,9 @@
     "videoPlayer": "Lecteur vidéo",
     "hours": "Heures",
     "minutes": "Minutes"
+  },
+  "connection": {
+    "offline": "Vous êtes hors ligne. Vérifiez votre connexion Internet.",
+    "restored": "De nouveau en ligne"
   }
 }

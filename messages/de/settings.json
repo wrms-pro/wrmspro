@@ -27,6 +27,10 @@
         "title": "Team",
         "description": "Mitglieder & Rollen"
       },
+      "roles": {
+        "title": "Rollen & Berechtigungen",
+        "description": "Benutzerdefinierte Organisationsrollen"
+      },
       "invoice": {
         "title": "Rechnung & Angebote",
         "description": "Rechnungseinstellungen, Layout & benutzerdefinierte Felder"

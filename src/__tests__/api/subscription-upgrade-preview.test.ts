@@ -192,7 +192,7 @@ describe("POST /api/protected/subscription/upgrade-preview", () => {
         customer: "cus_123",
         subscription: "sub_123",
         subscription_details: expect.objectContaining({
-          items: [{ id: "si_item_1", price: "price_enterprise" }],
+          items: [{ id: "si_item_1", price: "price_large" }],
         }),
       }),
     );

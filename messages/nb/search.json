@@ -3,6 +3,7 @@
   "description": "Søk etter kjøretøy, kunder, jobber og innstillinger",
   "placeholder": "Søk på navn, skilt, telefon, VIN, faktura…",
   "noResults": "Ingen treff.",
+  "searchFailed": "Søk er utilgjengelig akkurat nå. Prøv igjen om et øyeblikk.",
   "recentCustomers": "Nylige kunder",
   "services": "Servicehistorikk",
   "toClose": "for å lukke"

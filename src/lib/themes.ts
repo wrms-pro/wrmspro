@@ -1,15 +1,33 @@
 /**
  * Theme registry.
  *
- * Every theme is a set of CSS custom properties declared in globals.css. The
- * two base themes (`light`, `dark`) live on `:root` / `.dark`; the presets add
- * a `theme-<id>` class on top of their base mode class, so a dark preset is
- * applied as `class="dark theme-midnight"`. Keeping the mode class means the
- * `dark:` Tailwind variant and the `.dark`-scoped utilities keep working for
- * every preset.
+ * Every theme is a set of CSS custom properties declared in globals.css.
+ * `light` and `dark` are the only two on offer, and they live on `:root` /
+ * `.dark`, so the `dark:` Tailwind variant and the `.dark`-scoped utilities
+ * work directly off the class this module puts on <html>.
+ *
+ * Five tinted presets used to sit alongside them. They were never finished --
+ * only the two base themes were kept in step with the design tokens -- so a
+ * preset could leave text unreadable on a surface it had not accounted for.
+ * Offering a choice that is not maintained is worse than not offering it.
  */
 
-export type ThemeId = 'light' | 'dark' | 'graphite' | 'ocean' | 'forest' | 'midnight' | 'carbon'
+export type ThemeId = 'light' | 'dark'
+
+/**
+ * Preset ids this app used to ship (graphite, ocean, forest, midnight,
+ * carbon). They are no longer offered, but a returning browser can still have
+ * one in localStorage and a stale `theme-*` class on <html>, so they are kept
+ * here purely so `applyTheme` knows to strip them. `isThemeId` rejects them,
+ * which is what quietly migrates an old preference onto the default.
+ */
+const RETIRED_THEME_CLASSES = [
+  'theme-graphite',
+  'theme-ocean',
+  'theme-forest',
+  'theme-midnight',
+  'theme-carbon',
+]
 
 /** What the user picks: a theme, or "follow the OS". */
 export type ThemePreference = ThemeId | 'system'
@@ -32,31 +50,6 @@ export const THEMES: ThemeDefinition[] = [
     mode: 'dark',
     swatch: ['oklch(0.12 0.01 70)', 'oklch(0.24 0.03 75)', 'oklch(0.78 0.16 80)'],
   },
-  {
-    id: 'graphite',
-    mode: 'light',
-    swatch: ['oklch(0.98 0.002 250)', 'oklch(0.93 0.02 250)', 'oklch(0.52 0.13 250)'],
-  },
-  {
-    id: 'ocean',
-    mode: 'light',
-    swatch: ['oklch(0.98 0.012 220)', 'oklch(0.91 0.045 205)', 'oklch(0.52 0.12 215)'],
-  },
-  {
-    id: 'forest',
-    mode: 'light',
-    swatch: ['oklch(0.98 0.008 140)', 'oklch(0.92 0.04 145)', 'oklch(0.5 0.12 150)'],
-  },
-  {
-    id: 'midnight',
-    mode: 'dark',
-    swatch: ['oklch(0.16 0.03 260)', 'oklch(0.3 0.05 255)', 'oklch(0.7 0.14 245)'],
-  },
-  {
-    id: 'carbon',
-    mode: 'dark',
-    swatch: ['oklch(0.15 0 0)', 'oklch(0.28 0.02 165)', 'oklch(0.72 0.15 165)'],
-  },
 ]
 
 export const THEME_IDS = THEMES.map((t) => t.id)
@@ -64,10 +57,20 @@ export const THEME_IDS = THEMES.map((t) => t.id)
 /** Storage key shared with the pre-hydration script in the root layout. */
 export const THEME_STORAGE_KEY = 'WRMS Pro-theme'
 
-export const DEFAULT_THEME: ThemeId = 'dark'
+/**
+ * Light. A workshop tablet is used in daylight, and a first-time visitor
+ * should not have to find the toggle before the app looks like the rest of
+ * the web. Dark stays one click away and is remembered once chosen.
+ */
+export const DEFAULT_THEME: ThemeId = 'light'
 
 /** Every class this module may put on <html>, so we can clear them in one go. */
-export const ALL_THEME_CLASSES = ['light', 'dark', ...THEMES.map((t) => `theme-${t.id}`)]
+export const ALL_THEME_CLASSES = [
+  'light',
+  'dark',
+  ...THEMES.map((t) => `theme-${t.id}`),
+  ...RETIRED_THEME_CLASSES,
+]
 
 export function isThemeId(value: string | null | undefined): value is ThemeId {
   return !!value && (THEME_IDS as string[]).includes(value)
@@ -78,7 +81,7 @@ export function isThemePreference(value: string | null | undefined): value is Th
 }
 
 export function getThemeMode(id: ThemeId): 'light' | 'dark' {
-  return THEMES.find((t) => t.id === id)?.mode ?? 'dark'
+  return THEMES.find((t) => t.id === id)?.mode ?? DEFAULT_THEME
 }
 
 /** The classes that make up a theme: its mode, plus a preset class when needed. */

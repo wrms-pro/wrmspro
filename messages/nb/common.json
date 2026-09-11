@@ -24,6 +24,8 @@
   "form": {
     "email": "E-post",
     "password": "Passord",
+    "showPassword": "Vis passord",
+    "hidePassword": "Skjul passord",
     "emailPlaceholder": "you@example.com",
     "name": "Navn",
     "phone": "Telefon",
@@ -107,5 +109,9 @@
     "videoPlayer": "Videospiller",
     "hours": "Timer",
     "minutes": "Minutter"
+  },
+  "connection": {
+    "offline": "Du er frakoblet. Sjekk internettforbindelsen.",
+    "restored": "Tilkoblet igjen"
   }
 }

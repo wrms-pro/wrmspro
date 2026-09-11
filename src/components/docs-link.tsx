@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { docsUrl } from '@/lib/external-links'
 import { BookOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -32,7 +33,7 @@ export function DocsLink({
   if (variant === 'header') {
     return (
       <a
-        href={`https://wrms-pro.com${href}`}
+        href={docsUrl(href)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
@@ -49,7 +50,7 @@ export function DocsLink({
 
   return (
     <a
-      href={`https://wrms-pro.com${href}`}
+      href={docsUrl(href)}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(

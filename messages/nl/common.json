@@ -24,6 +24,8 @@
   "form": {
     "email": "E-mail",
     "password": "Wachtwoord",
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen",
     "emailPlaceholder": "you@example.com",
     "name": "Naam",
     "phone": "Telefoon",
@@ -107,5 +109,9 @@
     "videoPlayer": "Videospeler",
     "hours": "Uren",
     "minutes": "Minuten"
+  },
+  "connection": {
+    "offline": "U bent offline. Controleer uw internetverbinding.",
+    "restored": "Weer online"
   }
 }

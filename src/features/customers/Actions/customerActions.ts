@@ -10,9 +10,69 @@ import { getFeatures, FeatureGatedError } from '@/lib/features'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
 import { nextCustomerNumber } from '@/features/customers/Lib/customerNumber'
+import { ConflictError } from '@/lib/errors'
+import { normalisePhone } from '@/lib/field-validation'
 import { logger } from '@/lib/logger'
 
 const log = logger.child({ component: 'customers' })
+
+type DuplicateMatch = { id: string; name: string; customerNumber: string | null; field: 'email' | 'phone' }
+
+/**
+ * Look for a customer who is probably the same person.
+ *
+ * Only the customer *number* was unique before this, so the same human could
+ * be entered any number of times and the records would quietly diverge --
+ * two service histories, two balances, and no way to tell which is current.
+ *
+ * Email is compared exactly (the schema lower-cases it). Phone is compared on
+ * digits only, because "+61 412 345 678", "0412 345 678" and "(04) 1234 5678"
+ * are one number to a human and three strings to Postgres.
+ *
+ * This reports rather than forbids. Two people at one address genuinely do
+ * share a landline, and a fleet's vehicles genuinely do share a billing
+ * address, so the operator is told what already exists and may proceed --
+ * see `allowDuplicate`. Silently refusing would send them to a support queue.
+ */
+async function findDuplicateCustomer(
+  tx: { $queryRaw: <T>(q: TemplateStringsArray, ...v: unknown[]) => Promise<T> },
+  organizationId: string,
+  email: string | null,
+  phone: string | null,
+  excludeId?: string
+): Promise<DuplicateMatch | null> {
+  const digits = normalisePhone(phone)
+  if (!email && !digits) return null
+
+  const rows = await tx.$queryRaw<
+    { id: string; name: string; customerNumber: string | null; matchedEmail: boolean }[]
+  >`
+    SELECT id, name, "customerNumber",
+           (${email}::text IS NOT NULL AND lower(email) = ${email}::text) AS "matchedEmail"
+      FROM "customers"
+     WHERE "organizationId" = ${organizationId}
+       AND (${excludeId}::text IS NULL OR id <> ${excludeId}::text)
+       AND (
+             (${email}::text IS NOT NULL AND lower(email) = ${email}::text)
+          OR (${digits}::text <> '' AND regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') = ${digits}::text)
+           )
+     LIMIT 1
+  `
+  const hit = rows[0]
+  if (!hit) return null
+  return {
+    id: hit.id,
+    name: hit.name,
+    customerNumber: hit.customerNumber,
+    field: hit.matchedEmail ? 'email' : 'phone',
+  }
+}
+
+function duplicateMessage(match: DuplicateMatch): string {
+  const label = match.customerNumber ? `${match.name} (#${match.customerNumber})` : match.name
+  const what = match.field === 'email' ? 'email address' : 'phone number'
+  return `A customer with this ${what} already exists: ${label}. Open that record, or choose "Create anyway" to add a separate one.`
+}
 
 export async function getCustomer(customerId: string) {
   return withAuth(
@@ -55,7 +115,9 @@ export async function createCustomer(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
       const features = await getFeatures(organizationId)
-      const data = createCustomerSchema.parse(input)
+      const { allowDuplicate, ...data } = createCustomerSchema
+        .extend({ allowDuplicate: z.boolean().optional() })
+        .parse(input)
 
       const customer = await withTenant(organizationId, async (tx) => {
       const count = await tx.customer.count({ where: { organizationId } })
@@ -64,6 +126,16 @@ export async function createCustomer(input: unknown) {
           'maxCustomers',
           'Customer limit reached. Upgrade your plan to add more customers.'
         )
+      }
+
+      if (!allowDuplicate) {
+        const match = await findDuplicateCustomer(
+          tx,
+          organizationId,
+          data.email?.trim().toLowerCase() || null,
+          data.phone || null
+        )
+        if (match) throw new ConflictError(duplicateMessage(match))
       }
 
       // Auto-assign the next sequential number when none was provided; the

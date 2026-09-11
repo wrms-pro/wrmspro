@@ -31,6 +31,12 @@ const UNLIMITED: Record<string, string> = {
     'single short-lived signed link, and the media is loaded by the recipient once',
   'api/public/portal/[orgId]/auth/logout/route.ts':
     'destroys the callers own session; there is nothing to gain by repeating it',
+  '(public)/blog/rss.xml/route.ts':
+    'force-static, so it is built once at deploy time from markdown on disk and ' +
+    'served from the edge cache -- there is no per-request server work to limit. ' +
+    'Adding rateLimit() would mean taking a Request, which forces the route ' +
+    'dynamic and turns a free static asset into a server invocation per hit: ' +
+    'worse for both cost and the denial-of-service case the limit exists for.',
 }
 
 function publicRoutes(): { name: string; source: string }[] {

@@ -16,9 +16,24 @@ export async function middleware(request: NextRequest) {
      request.nextUrl.pathname.endsWith('/api/public/auth/sign-up/email'))
   ) {
     const secret = process.env.TURNSTILE_SECRET_KEY
+    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
-    // If Turnstile is enabled in the environment, enforce it
-    if (secret) {
+    /**
+     * Enforce only when Turnstile is configured on *both* sides.
+     *
+     * The sign-in and sign-up forms render the widget on
+     * NEXT_PUBLIC_TURNSTILE_SITE_KEY, while this check ran on
+     * TURNSTILE_SECRET_KEY alone. An environment holding the secret but not
+     * the site key therefore demanded a token no client could produce, and
+     * every email sign-in and sign-up failed with an opaque 400 -- a total
+     * auth outage from one missing variable.
+     *
+     * Failing open on a half-configured environment gives away nothing an
+     * attacker could not already take: setting these needs env access, and
+     * anyone with that can clear the secret just as easily. The outage is the
+     * more expensive failure, so both halves must agree before this bites.
+     */
+    if (secret && siteKey) {
       const token = request.headers.get('x-turnstile-token')
       
       if (!token) {

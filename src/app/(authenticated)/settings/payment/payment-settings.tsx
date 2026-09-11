@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { docsUrl } from '@/lib/external-links'
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AppCard } from "@/components/app-card";
@@ -106,7 +107,7 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
         title={t('payment.detailsTitle')}
         action={
           <a
-            href="https://wrms-pro.com/docs/configuration/payment-providers"
+            href={docsUrl('/docs/configuration/payment-providers')}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"

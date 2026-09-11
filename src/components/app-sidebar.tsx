@@ -480,7 +480,10 @@ export function AppSidebar({
             </SidebarMenu>
           </SidebarGroup>
         )}
-        <SidebarInstallButton />
+        <SidebarInstallButton
+          helpHref={canAccess('settings') ? '/settings/install' : undefined}
+          onNavigate={closeMobileSidebar}
+        />
         <FullscreenToggle />
       </SidebarContent>
       <SidebarFooter>

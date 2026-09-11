@@ -15,6 +15,7 @@ import { isDemoMode } from '@/lib/demo'
 import { DemoBanner } from '@/components/demo-banner'
 import { BroadcastBanner } from '@/components/broadcast-banner'
 import { BannerSlotProvider } from '@/components/banner-slot'
+import { ConnectionStatus } from '@/components/connection-status'
 import { getBroadcast, isCustomerFacingPath } from '@/lib/broadcast'
 import { headers } from 'next/headers'
 import Script from 'next/script'
@@ -121,7 +122,20 @@ export default async function RootLayout({
           id="theme-script"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var M={light:'light',dark:'dark',graphite:'light',ocean:'light',forest:'light',midnight:'dark',carbon:'dark'};var t=localStorage.getItem('wrms-theme')||localStorage.getItem('WRMS Pro-theme')||'dark';if(t==='system'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}var m=M[t];if(!m){t='dark';m='dark'}c.add(m);if(t!==m){c.add('theme-'+t)}}catch(e){}})()`,
+            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var t=localStorage.getItem('wrms-theme')||localStorage.getItem('WRMS Pro-theme')||'light';if(t==='system'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}if(t!=='light'&&t!=='dark'){t='light'}c.add(t)}catch(e){c.add('light')}})()`,
+          }}
+        />
+        {/* Chrome fires `beforeinstallprompt` once, as soon as it has read the
+            manifest and the service worker -- routinely before React has
+            hydrated. A listener bound inside a component effect misses it, and
+            the install entry then never appears for the rest of the session.
+            This runs before anything else on the page and parks the event for
+            `useInstallPrompt` to pick up whenever it mounts. */}
+        <Script
+          id="pwa-install-capture"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var w=window;w.__wrmsInstall={prompt:null,installed:false};function n(){w.dispatchEvent(new Event('wrms:installstate'))}w.addEventListener('beforeinstallprompt',function(e){e.preventDefault();w.__wrmsInstall.prompt=e;n()});w.addEventListener('appinstalled',function(){w.__wrmsInstall.prompt=null;w.__wrmsInstall.installed=true;n()})})()`,
           }}
         />
       </head>
@@ -132,12 +146,13 @@ export default async function RootLayout({
           posthogHost={process.env.POSTHOG_HOST}
         >
           <NextIntlClientProvider messages={messages}>
-            <ThemeProvider defaultTheme="dark">
+            <ThemeProvider defaultTheme="light">
               <QueryProvider>
                 <TooltipProvider>
                   {/* One strip at a time. These used to render independently
                       in three layouts, so a notice and a new-version note
                       pushed the app down by two bars at once. */}
+                  <ConnectionStatus />
                   <BannerSlotProvider>
                     <BroadcastBanner broadcast={broadcast} />
                     <DemoBanner isDemo={isDemoMode} />

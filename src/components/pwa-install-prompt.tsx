@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Download, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,6 +16,13 @@ import { useTranslations } from 'next-intl'
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
+
+/** Filled in by the `pwa-install-capture` script in the root layout's head. */
+declare global {
+  interface Window {
+    __wrmsInstall?: { prompt: BeforeInstallPromptEvent | null; installed: boolean }
+  }
 }
 
 const DISMISS_KEY = 'pwa-install-dismissed'
@@ -41,6 +49,26 @@ function emit() {
 function bindListeners() {
   if (listenersBound || typeof window === 'undefined') return
   listenersBound = true
+
+  // The head script has been listening since before this bundle was parsed,
+  // so whatever the browser offered while React was still booting is already
+  // waiting on `window.__wrmsInstall`. Read it now and then follow along.
+  const sync = () => {
+    const captured = window.__wrmsInstall
+    if (!captured) return
+    if (captured.installed) {
+      promptEvent = null
+      installed = true
+    } else if (captured.prompt) {
+      promptEvent = captured.prompt
+    }
+    emit()
+  }
+  sync()
+  window.addEventListener('wrms:installstate', sync)
+
+  // Direct listeners as well, for any document rendered without the head
+  // script (tests, and the first render after a hot reload).
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault()
     promptEvent = e as BeforeInstallPromptEvent
@@ -51,6 +79,12 @@ function bindListeners() {
     installed = true
     emit()
   })
+}
+
+/** A used or revoked prompt must be cleared in both places, or `sync` restores it. */
+function clearPrompt() {
+  promptEvent = null
+  if (window.__wrmsInstall) window.__wrmsInstall.prompt = null
 }
 
 function isStandalone(): boolean {
@@ -95,7 +129,7 @@ export function useInstallPrompt() {
     if (!promptEvent) return false
     await promptEvent.prompt()
     const { outcome } = await promptEvent.userChoice
-    promptEvent = null
+    clearPrompt()
     if (outcome === 'accepted') installed = true
     emit()
     return outcome === 'accepted'
@@ -176,23 +210,51 @@ export function InstallBanner() {
   )
 }
 
-export function SidebarInstallButton() {
+/**
+ * The install entry in the sidebar.
+ *
+ * Deliberately not gated on `dismissed`: waving away the bottom banner is a
+ * "not now" about an interruption, and it used to take this menu item down
+ * with it for thirty days. A menu item is something the user goes looking
+ * for, so it stays until the app is actually installed.
+ *
+ * Only Chromium can install from a click. On iOS Safari -- and on any browser
+ * that has not offered a prompt -- `helpHref` points at the install settings
+ * page, which spells out the manual steps. Without a prompt and without that
+ * page (a member whose role cannot open settings) there is nothing to show.
+ */
+export function SidebarInstallButton({
+  helpHref,
+  onNavigate,
+}: {
+  helpHref?: string
+  onNavigate?: () => void
+}) {
   const t = useTranslations('common.shared')
-  const { canInstall, dismissed, isIOS, install, dismiss } = useInstallPrompt()
+  const { canInstall, installed, isIOS, install } = useInstallPrompt()
 
-  if (!canInstall || dismissed) return null
+  if (installed) return null
+
+  const promptable = canInstall && !isIOS
+  if (!promptable && !helpHref) return null
 
   return (
     <SidebarGroup>
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton
-            onClick={isIOS ? dismiss : install}
-            tooltip={isIOS ? t("iosInstallHint") : t("installApp")}
-          >
-            <Download className="size-4" />
-            <span className="font-medium">{t("installApp")}</span>
-          </SidebarMenuButton>
+          {promptable ? (
+            <SidebarMenuButton onClick={install} tooltip={t('installApp')}>
+              <Download className="size-4" />
+              <span className="font-medium">{t('installApp')}</span>
+            </SidebarMenuButton>
+          ) : (
+            <SidebarMenuButton asChild tooltip={isIOS ? t('iosInstallHint') : t('installApp')}>
+              <Link href={helpHref as string} onClick={onNavigate}>
+                <Download className="size-4" />
+                <span className="font-medium">{t('installApp')}</span>
+              </Link>
+            </SidebarMenuButton>
+          )}
         </SidebarMenuItem>
       </SidebarMenu>
     </SidebarGroup>

@@ -72,7 +72,14 @@
     "customerNumberAuto": "Auto",
     "sectionContact": "Contact",
     "sectionBilling": "Facturatie",
-    "addScannedVehicle": "Voertuig {vehicle} toevoegen"
+    "addScannedVehicle": "Voertuig {vehicle} toevoegen",
+    "createAnyway": "Toch aanmaken",
+    "validation": {
+      "nameRequired": "Naam is verplicht",
+      "nameNeedsLetter": "Voer een naam in met ten minste één letter",
+      "email": "Voer een geldig e-mailadres in, bijv. naam@voorbeeld.nl",
+      "phone": "Voer een geldig telefoonnummer in — alleen cijfers, eventueel met +"
+    }
   },
   "serviceRequests": {
     "statusNew": "Nieuw",

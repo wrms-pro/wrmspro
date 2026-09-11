@@ -72,7 +72,14 @@
     "customerNumberAuto": "Auto",
     "sectionContact": "Kontakt",
     "sectionBilling": "Rechnung",
-    "addScannedVehicle": "Fahrzeug {vehicle} anlegen"
+    "addScannedVehicle": "Fahrzeug {vehicle} anlegen",
+    "createAnyway": "Trotzdem anlegen",
+    "validation": {
+      "nameRequired": "Name ist erforderlich",
+      "nameNeedsLetter": "Geben Sie einen Namen mit mindestens einem Buchstaben ein",
+      "email": "Geben Sie eine gültige E-Mail-Adresse ein, z. B. name@beispiel.de",
+      "phone": "Geben Sie eine gültige Telefonnummer ein — nur Ziffern, optional mit +"
+    }
   },
   "serviceRequests": {
     "statusNew": "Neu",

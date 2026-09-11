@@ -56,6 +56,23 @@ type DraftLine = { description: string; quantity: string; unitCost: string }
 
 const EMPTY_LINE: DraftLine = { description: '', quantity: '1', unitCost: '0' }
 
+// Mirrors poLineSchema in purchaseOrderActions -- the server is the authority,
+// these only stop the operator typing past the limit in the first place.
+const MAX_QUANTITY = 1_000_000
+const MAX_UNIT_COST = 10_000_000
+
+/**
+ * A number input under the pointer steals the scroll wheel.
+ *
+ * Scrolling a long purchase order with the cursor over a quantity silently
+ * increments it -- the operator sees a figure they never typed and has no
+ * reason to suspect the page changed it. Blurring on wheel gives the scroll
+ * back to the dialog.
+ */
+function releaseWheel(e: React.WheelEvent<HTMLInputElement>) {
+  e.currentTarget.blur()
+}
+
 export function PurchaseOrdersClient({
   orders,
   total,
@@ -284,14 +301,16 @@ export function PurchaseOrdersClient({
 
             <div className="grid gap-2">
               <Label>{t('lines')}</Label>
-              <div className="rounded-md border">
-                <Table>
+              <div className="overflow-x-auto rounded-md border">
+                <Table className="min-w-[36rem]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t('description')}</TableHead>
                       <TableHead className="w-28 text-right">{t('quantity')}</TableHead>
-                      <TableHead className="w-32 text-right">{t('unitCost')}</TableHead>
-                      <TableHead className="w-32 text-right">{t('lineTotal')}</TableHead>
+                      <TableHead className="w-36 text-right">{t('unitCost')}</TableHead>
+                      <TableHead className="w-40 whitespace-nowrap text-right">
+                        {t('lineTotal')}
+                      </TableHead>
                       <TableHead className="w-10" />
                     </TableRow>
                   </TableHeader>
@@ -315,8 +334,14 @@ export function PurchaseOrdersClient({
                         <TableCell>
                           <Input
                             type="number"
-                            step="0.0001"
+                            // "any" rather than a fixed step: quantity is
+                            // Decimal(19,4), and a 0.0001 step makes the
+                            // browser reject perfectly good typed values.
+                            step="any"
                             min="0"
+                            max={MAX_QUANTITY}
+                            inputMode="decimal"
+                            onWheel={releaseWheel}
                             className="text-right"
                             aria-label={t('quantity')}
                             value={line.quantity}
@@ -332,8 +357,11 @@ export function PurchaseOrdersClient({
                         <TableCell>
                           <Input
                             type="number"
-                            step="0.0001"
+                            step="any"
                             min="0"
+                            max={MAX_UNIT_COST}
+                            inputMode="decimal"
+                            onWheel={releaseWheel}
                             className="text-right"
                             aria-label={t('unitCost')}
                             value={line.unitCost}
@@ -346,7 +374,7 @@ export function PurchaseOrdersClient({
                             }
                           />
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">
+                        <TableCell className="whitespace-nowrap text-right tabular-nums">
                           {formatCurrency(
                             (Number(line.quantity) || 0) * (Number(line.unitCost) || 0),
                             currencyCode
@@ -368,16 +396,17 @@ export function PurchaseOrdersClient({
                   </TableBody>
                 </Table>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <Button
                   variant="outline"
                   size="sm"
+                  className="shrink-0"
                   onClick={() => setLines([...lines, { ...EMPTY_LINE }])}
                 >
                   <Plus className="mr-2 h-4 w-4" />
                   {t('addLine')}
                 </Button>
-                <p className="text-sm text-muted-foreground">
+                <p className="min-w-0 break-words text-right text-sm text-muted-foreground">
                   {/* Indicative only. The stored total is recomputed server-side
                       with Money, and this is a double — it can differ in the
                       last cent and must never be what gets saved. */}

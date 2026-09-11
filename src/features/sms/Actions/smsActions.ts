@@ -20,7 +20,6 @@ export async function sendSmsToCustomer(input: {
     async ({ organizationId }) => {
       demoGuard()
       await requireFeature(organizationId, 'sms')
-      await requireFeature(organizationId, 'sms')
 
       // Three phases, and the split is load-bearing rather than tidiness.
       //

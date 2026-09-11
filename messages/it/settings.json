@@ -27,6 +27,10 @@
         "title": "Team",
         "description": "Membri e ruoli"
       },
+      "roles": {
+        "title": "Ruoli e autorizzazioni",
+        "description": "Ruoli personalizzati dell'organizzazione"
+      },
       "invoice": {
         "title": "Fatture e preventivi",
         "description": "Impostazioni fattura, layout e campi personalizzati"

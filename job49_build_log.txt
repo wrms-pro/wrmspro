@@ -1,0 +1,140 @@
+2026-09-08T15:11:40.783Z [INFO]: # Build environment configured with Standard build compute type: 8GiB Memory, 4vCPUs, 128GB Disk Space
+2026-09-08T15:11:42.557Z [INFO]: # Cloning repository: git@github.com:wrms-pro/wrmspro.git
+2026-09-08T15:11:44.217Z [INFO]: 
+2026-09-08T15:11:44.306Z [INFO]: Cloning into 'wrmspro'...
+2026-09-08T15:11:44.307Z [INFO]: # Checking for Git submodules at: /codebuild/output/src1043103268/src/wrmspro/.gitmodules
+2026-09-08T15:11:44.316Z [INFO]: # Retrieving environment cache...
+2026-09-08T15:11:44.355Z [WARNING]: ! Unable to write cache: {"code":"ERR_BAD_REQUEST","message":"Request failed with status code 404"})}
+2026-09-08T15:11:44.355Z [INFO]: ---- Setting Up SSM Secrets ----
+2026-09-08T15:11:44.355Z [INFO]: SSM params {"Path":"/amplify/d3shghjn35n2dr/main/","WithDecryption":true}
+2026-09-08T15:11:44.396Z [WARNING]: !Failed to set up process.env.secrets
+2026-09-08T15:11:45.179Z [INFO]: # No package override configuration found.
+2026-09-08T15:11:45.184Z [INFO]: # Retrieving cache...
+2026-09-08T15:11:59.914Z [INFO]: # Extracting cache...
+2026-09-08T15:12:20.347Z [INFO]: # Extraction completed
+2026-09-08T15:12:20.586Z [INFO]: # Retrieved cache
+2026-09-08T15:12:24.398Z [INFO]: ## Starting Backend Build
+                                 ## Checking for associated backend environment...
+                                 ## No backend environment association found, continuing...
+                                 ## Completed Backend Build
+2026-09-08T15:12:24.404Z [INFO]: {"backendDuration": 0}
+                                 ## Starting Frontend Build
+                                 # Starting phase: preBuild
+                                 # Executing command: npm install --no-audit --no-fund --legacy-peer-deps
+2026-09-08T15:12:42.164Z [WARNING]: npm warn EBADENGINE Unsupported engine {
+                                    npm warn EBADENGINE   package: 'jsdom@30.0.1',
+                                    npm warn EBADENGINE   required: { node: '^22.22.2 || ^24.15.0 || >=26.0.0' },
+                                    npm warn EBADENGINE   current: { node: 'v22.18.0', npm: '10.9.3' }
+                                    npm warn EBADENGINE }
+2026-09-08T15:12:42.171Z [WARNING]: npm warn EBADENGINE Unsupported engine {
+                                    npm warn EBADENGINE   package: 'undici@8.10.0',
+                                    npm warn EBADENGINE   required: { node: '>=22.19.0' },
+                                    npm warn EBADENGINE   current: { node: 'v22.18.0', npm: '10.9.3' }
+                                    npm warn EBADENGINE }
+2026-09-08T15:12:43.312Z [INFO]: > wrms-pro@0.1.0 prepare
+                                 > next-ws patch --yes
+2026-09-08T15:12:43.417Z [INFO]: [next-ws] Next.js v16.3.1 is not officially supported, a maximum of v16.3.0 is recommended.
+2026-09-08T15:12:43.418Z [INFO]: [next-ws] Proceeding with the latest patch
+                                 [next-ws] If you encounter any issues please report them at https://github.com/k0d13/next-ws/issues
+                                 [next-ws] Patching Next.js v16.3.1 with '>=15.0.0 <=16.3.0'
+2026-09-08T15:12:43.418Z [INFO]: [?25l
+2026-09-08T15:12:43.791Z [INFO]: [1G
+2026-09-08T15:12:43.791Z [INFO]: [next-ws] ⠋ Add WebSocket server setup script to NextNodeServer constructor
+2026-09-08T15:12:43.792Z [INFO]: [1G[2K
+2026-09-08T15:12:43.792Z [INFO]: [next-ws] ✔ Add WebSocket server setup script to NextNodeServer constructor
+                                 [?25h
+2026-09-08T15:12:43.792Z [INFO]: [?25l
+2026-09-08T15:12:43.925Z [INFO]: [1G[next-ws] ⠋ Prevent Next.js from immediately closing WebSocket connections
+2026-09-08T15:12:43.925Z [INFO]: [1G[2K[next-ws] ✔ Prevent Next.js from immediately closing WebSocket connections
+2026-09-08T15:12:43.926Z [INFO]: [?25h
+2026-09-08T15:12:43.926Z [INFO]: [?25l
+2026-09-08T15:12:43.965Z [INFO]: [1G[2K
+2026-09-08T15:12:43.965Z [INFO]: [next-ws] ✔ Add UPGRADE as allowed export from route modules
+                                 [?25h[?25l
+2026-09-08T15:12:43.995Z [INFO]: [1G[2K
+2026-09-08T15:12:43.995Z [INFO]: [next-ws] ✔ Add WebSocket contextual headers resolution to request headers
+                                 [?25h[?25l
+2026-09-08T15:12:44.020Z [INFO]: [1G[2K
+2026-09-08T15:12:44.020Z [INFO]: [next-ws] ✔ Add WebSocket contextual cookies resolution to request cookies
+                                 [?25h[next-ws] Saving patch trace file...
+2026-09-08T15:12:44.020Z [INFO]: [next-ws] All done!
+2026-09-08T15:12:44.029Z [INFO]: changed 9 packages in 15s
+2026-09-08T15:12:44.039Z [INFO]: # Executing command: echo "DATABASE_URL=$DATABASE_URL" >> .env.production
+                                 echo "NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL" >> .env.production
+                                 echo "BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET" >> .env.production
+                                 echo "GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" >> .env.production
+                                 echo "GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET" >> .env.production
+                                 echo "STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY" >> .env.production
+                                 echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET" >> .env.production
+                                 echo "STRIPE_STARTER_PRICE_ID=$STRIPE_STARTER_PRICE_ID" >> .env.production
+                                 echo "STRIPE_SMALL_PRICE_ID=$STRIPE_SMALL_PRICE_ID" >> .env.production
+                                 echo "STRIPE_TEAM_PRICE_ID=$STRIPE_TEAM_PRICE_ID" >> .env.production
+                                 echo "STRIPE_LARGE_PRICE_ID=$STRIPE_LARGE_PRICE_ID" >> .env.production
+                                 echo "STRIPE_EXTRA_USER_PRICE_ID=$STRIPE_EXTRA_USER_PRICE_ID" >> .env.production
+                                 echo "STRIPE_SMS_PRICE_ID=$STRIPE_SMS_PRICE_ID" >> .env.production
+                                 echo "S3_BUCKET_NAME=$S3_BUCKET_NAME" >> .env.production
+                                 echo "S3_REGION=$S3_REGION" >> .env.production
+                                 echo "STORAGE_DRIVER=$STORAGE_DRIVER" >> .env.production
+                                 echo "NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY" >> .env.production
+                                 echo "TURNSTILE_SECRET_KEY=$TURNSTILE_SECRET_KEY" >> .env.production
+                                 echo "NODE_TLS_REJECT_UNAUTHORIZED=0" >> .env.production
+2026-09-08T15:12:44.039Z [INFO]: # Executing command: npx prisma generate
+2026-09-08T15:12:46.080Z [WARNING]: Loaded Prisma config from prisma.config.ts.
+2026-09-08T15:12:46.205Z [WARNING]: Prisma schema loaded from prisma/schema.prisma.
+2026-09-08T15:12:47.942Z [INFO]: ✔ Generated Prisma Client (v7.9.1) to ./node_modules/@prisma/client in 1.00s
+                                 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+2026-09-08T15:12:47.971Z [INFO]: # Completed phase: preBuild
+                                 # Starting phase: build
+                                 # Executing command: rm -rf .next/cache
+2026-09-08T15:12:47.972Z [INFO]: # Executing command: rm -rf .next/standalone
+2026-09-08T15:12:47.974Z [INFO]: # Executing command: npm run build
+2026-09-08T15:12:48.071Z [INFO]: > wrms-pro@0.1.0 build
+                                 > next build
+2026-09-08T15:12:48.459Z [INFO]: ▲ Next.js 16.3.1 (Turbopack)
+2026-09-08T15:12:48.460Z [INFO]: - Environments: .env.production
+2026-09-08T15:12:48.516Z [INFO]: ✓ Running next.config.ts took 56ms
+2026-09-08T15:12:48.517Z [INFO]: ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+2026-09-08T15:12:48.522Z [INFO]: Attention: Next.js now collects completely anonymous telemetry regarding usage.
+2026-09-08T15:12:48.523Z [INFO]: This information is used to shape Next.js' roadmap and prioritize features.
+                                 You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+                                 https://nextjs.org/telemetry
+2026-09-08T15:12:48.539Z [INFO]: - Experiments (use with caution):
+2026-09-08T15:12:48.539Z [INFO]: · proxyClientMaxBodySize: "2gb"
+                                 · serverActions
+2026-09-08T15:12:48.548Z [WARNING]: ⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+                                    To migrate automatically, run:
+                                    npx @next/codemod@canary middleware-to-proxy .
+                                    Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+2026-09-08T15:12:48.632Z [WARNING]: (node:1251) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+                                    (Use `node --trace-warnings ...` to show where the warning was created)
+2026-09-08T15:12:48.634Z [INFO]: Creating an optimized production build ...
+2026-09-08T15:13:46.718Z [WARNING]: (node:1251) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
+                                    (Use `node --trace-warnings ...` to show where the warning was created)
+2026-09-08T15:13:46.964Z [INFO]: ✓ Compiled successfully in 58s
+2026-09-08T15:13:46.970Z [INFO]: Running TypeScript ...
+2026-09-08T15:14:45.503Z [INFO]: src/features/workboard/Actions/boardActions/assignments.ts(71,33): error TS2345: Argument of type '(sr: { id: string; title: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; } | null; customer: { ...; } | null; }) => WorkBoardJob' is not assignable to parameter of type '(value: { [x: string]: any; }, index: number, array: { [x: string]: any; }[]) => WorkBoardJob'.
+                                 Types of parameters 'sr' and 'value' are incompatible.
+                                 Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; title: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; } | null; customer: { ...; } | null; }': id, title, status, startDateTime, and 6 more.
+2026-09-08T15:14:45.509Z [INFO]: src/features/workboard/Actions/boardActions/assignments.ts(72,30): error TS2345: Argument of type '(insp: { id: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; }; template: { ...; }; }) => WorkBoardJob' is not assignable to parameter of type '(value: { [x: string]: any; }, index: number, array: { [x: string]: any; }[]) => WorkBoardJob'.
+                                 Types of parameters 'insp' and 'value' are incompatible.
+                                 Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { id: string; ... 4 more ...; customer: { ...; } | null; }; template: { ...; }; }': id, status, startDateTime, endDateTime, and 5 more.
+                                 src/features/workboard/Actions/boardActions/assignments.ts(165,36): error TS2345: Argument of type '{ [x: string]: any; }' is not assignable to parameter of type '{ id: string; title: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; } | null; customer: { ...; } | null; }'.
+                                 Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; title: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; } | null; customer: { ...; } | null; }': id, title, status, startDateTime, and 6 more.
+                                 src/features/workboard/Actions/boardActions/assignments.ts(178,33): error TS2345: Argument of type '{ [x: string]: any; }' is not assignable to parameter of type '{ id: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { id: string; ... 4 more ...; customer: { ...; } | null; }; template: { ...; }; }'.
+                                 Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { id: string; ... 4 more ...; customer: { ...; } | null; }; template: { ...; }; }': id, status, startDateTime, endDateTime, and 5 more.
+                                 src/features/workboard/Actions/boardActions/assignments.ts(227,36): error TS2345: Argument of type '{ [x: string]: any; }' is not assignable to parameter of type '{ id: string; title: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; } | null; customer: { ...; } | null; }'.
+                                 Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; title: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; } | null; customer: { ...; } | null; }': id, title, status, startDateTime, and 6 more.
+                                 src/features/workboard/Actions/boardActions/assignments.ts(243,33): error TS2345: Argument of type '{ [x: string]: any; }' is not assignable to parameter of type '{ id: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { id: string; ... 4 more ...; customer: { ...; } | null; }; template: { ...; }; }'.
+                                 Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { id: string; ... 4 more ...; customer: { ...; } | null; }; template: { ...; }; }': id, status, startDateTime, endDateTime, and 5 more.
+                                 src/features/workboard/Actions/boardActions/mappers.ts(8,60): error TS2307: Cannot find module '@/generated/prisma/models' or its corresponding type declarations.
+                                 src/features/workboard/Actions/boardActions/scheduling.ts(177,36): error TS2345: Argument of type '{ [x: string]: any; }' is not assignable to parameter of type '{ id: string; title: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; } | null; customer: { ...; } | null; }'.
+                                 Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; title: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { ...; } | null; customer: { ...; } | null; }': id, title, status, startDateTime, and 6 more.
+                                 src/features/workboard/Actions/boardActions/scheduling.ts(190,33): error TS2345: Argument of type '{ [x: string]: any; }' is not assignable to parameter of type '{ id: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { id: string; ... 4 more ...; customer: { ...; } | null; }; template: { ...; }; }'.
+                                 Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; status: string; startDateTime: Date | null; endDateTime: Date | null; technicianId: string | null; workBayId: string | null; sortOrder: number; vehicle: { id: string; ... 4 more ...; customer: { ...; } | null; }; template: { ...; }; }': id, status, startDateTime, endDateTime, and 5 more.
+2026-09-08T15:14:45.603Z [WARNING]: Failed to type check.
+2026-09-08T15:14:45.770Z [ERROR]: !!! Build failed
+2026-09-08T15:14:45.771Z [INFO]: Please read more about Amplify Hosting's support for SSR frameworks to find if your build failure is related to an unsupported feature: https://docs.aws.amazon.com/amplify/latest/userguide/amplify-ssr-framework-support.html. You may also find this troubleshooting guide useful: https://docs.aws.amazon.com/amplify/latest/userguide/troubleshooting-ssr-deployment.html
+2026-09-08T15:14:45.771Z [ERROR]: !!! Error: Command failed with exit code 1
+2026-09-08T15:14:45.771Z [INFO]: # Starting environment caching...
+2026-09-08T15:14:45.771Z [INFO]: # Environment caching completed
+

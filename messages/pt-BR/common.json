@@ -24,6 +24,8 @@
   "form": {
     "email": "E-mail",
     "password": "Senha",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
     "emailPlaceholder": "you@example.com",
     "name": "Nome",
     "phone": "Telefone",
@@ -107,5 +109,9 @@
     "videoPlayer": "Reprodutor de vídeo",
     "hours": "Horas",
     "minutes": "Minutos"
+  },
+  "connection": {
+    "offline": "Você está offline. Verifique sua conexão com a internet.",
+    "restored": "De volta online"
   }
 }

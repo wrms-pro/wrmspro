@@ -8,11 +8,32 @@ import { Money } from '@/lib/money'
 import { columnFromMoney, moneyFromColumn } from '@/lib/money-prisma'
 import { revalidatePath } from 'next/cache'
 
+/**
+ * Ceilings on a purchase-order line.
+ *
+ * `quantity`, `unitCost` and `lineTotal` are all Decimal(19,4), so a line
+ * total above ~1e15 is not merely implausible -- it overflows the column and
+ * the insert fails with a numeric-overflow the operator cannot act on. These
+ * caps sit well below that and are checked here, where the message can name
+ * the field, rather than surfacing as a database error.
+ *
+ * They are deliberately generous: a workshop really can order a 250,000 unit
+ * engine, and a validator that argues with a real order is worse than none.
+ */
+const MAX_QUANTITY = 1_000_000
+const MAX_UNIT_COST = 10_000_000
+
 const poLineSchema = z.object({
   id: z.string().optional(),
-  description: z.string().min(1),
-  quantity: z.coerce.number().min(0.0001),
-  unitCost: z.coerce.number().min(0),
+  description: z.string().min(1).max(500),
+  quantity: z.coerce
+    .number()
+    .min(0.0001, 'Quantity must be greater than zero')
+    .max(MAX_QUANTITY, `Quantity must be ${MAX_QUANTITY.toLocaleString('en-US')} or less`),
+  unitCost: z.coerce
+    .number()
+    .min(0, 'Unit cost cannot be negative')
+    .max(MAX_UNIT_COST, `Unit cost must be ${MAX_UNIT_COST.toLocaleString('en-US')} or less`),
   inventoryPartId: z.string().optional().nullable(),
 })
 

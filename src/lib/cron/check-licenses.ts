@@ -1,4 +1,5 @@
 import { CronJob } from 'cron'
+import { siteUrl } from '@/lib/external-links'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { forEachOrganization } from './for-each-organization'
@@ -10,7 +11,7 @@ import { withJobLease } from './job-lease'
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'check-licenses' })
 
-const WRMS_PRO_COM_URL = process.env.NEXT_PUBLIC_WRMS_PRO_COM_URL || 'https://wrms-pro.com'
+const WRMS_PRO_COM_URL = siteUrl()
 const EXPIRY_WARNING_DAYS = 14
 
 export async function revalidateOrganizationLicense(organizationId: string, licenseKey: string) {

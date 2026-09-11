@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { whiteLabelPurchaseUrl } from '@/lib/external-links'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -59,7 +60,7 @@ export function LicenseSettings({
           !licenseValid && !demoMode ? (
             <Button asChild variant="default" size="sm" className="shrink-0">
               <a
-                href={`${process.env.NEXT_PUBLIC_WRMS_PRO_COM_URL || 'https://wrms-pro.com'}/subscriptions/white-label`}
+                href={whiteLabelPurchaseUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
               >

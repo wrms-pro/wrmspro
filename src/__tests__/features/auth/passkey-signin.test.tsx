@@ -21,9 +21,12 @@ vi.mock('next/link', () => ({
 
 // Mock lucide-react icons
 vi.mock('lucide-react', () => ({
+  Eye: () => <svg data-testid="icon-eye" />,
+  EyeOff: () => <svg data-testid="icon-eye-off" />,
   Fingerprint: () => <svg data-testid="icon-fingerprint" />,
   Gauge: () => <svg data-testid="icon-gauge" />,
   Loader2: () => <svg data-testid="icon-loader" />,
+  PlayCircle: () => <svg data-testid="icon-play-circle" />,
   XCircle: () => <svg data-testid="icon-xcircle" />,
 }))
 

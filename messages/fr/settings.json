@@ -27,6 +27,10 @@
         "title": "Équipe",
         "description": "Membres et roles"
       },
+      "roles": {
+        "title": "Rôles et autorisations",
+        "description": "Rôles personnalisés de l'organisation"
+      },
       "invoice": {
         "title": "Factures et devis",
         "description": "Paramètres de facturation, mise en page et champs personnalises"

@@ -71,6 +71,21 @@ const ALLOWED: Record<string, string> = {
   // that excuses nothing is worse than none -- it reads as a known weak spot.
   '.sort((a, b) => b.totalRevenue - a.totalRevenue)': 'sort comparator',
 
+  // Whole-dollar plan prices on the pricing cards. PLAN_DATA holds 85, 115,
+  // 150 and 250, and the extra-user count comes from a slider, so this is
+  // integer arithmetic -- exact below 2^53 and never a fraction of a cent.
+  // Wrapping it in Money would look careful and change nothing.
+  'const totalMonthly = p.price + extraPrice;':
+    'whole-dollar plan prices and an integer seat count',
+
+  // Not a money value at all: the admin revenue chart invents five of its
+  // six months from the current total (see the `*= 1.2` mock growth rate
+  // just below it) and rounds each for display. Only the current month is
+  // real. Worth fixing, but as fabricated data on an admin dashboard -- not
+  // as float precision.
+  'let baseRev = Math.max(1000, stats.totalRevenue * 0.4);':
+    'seed for synthetic chart data, not a money value',
+
   // Averages and percentages for display. Dividing money by a count is not a
   // money value; it is a statistic, and it is rounded where it is rendered.
   '? (item.totalCost / vehicleData.summary.totalCost) * 100': 'share-of-total percentage',

@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import Link from 'next/link'
 import { BadgeCheck, Check, Copy, KeyRound, Loader2, Mail, Save, Shield, ShieldOff, User } from 'lucide-react'
-import { PasskeySettings } from '@/features/settings/Components/passkey-settings'
+
 import { QRCodeSVG } from 'qrcode.react'
 import { updateEmail, requestEmailChange } from '@/features/settings/Actions/accountActions'
 import { useCooldown } from '@/hooks/use-cooldown'
@@ -584,8 +584,7 @@ export function AccountSettings({
         </DialogContent>
       </Dialog>
 
-      {/* Passkeys */}
-      <PasskeySettings />
+
 
       {/* Account deletion moved to Settings -> Data, where all destructive
           data operations live together. */}

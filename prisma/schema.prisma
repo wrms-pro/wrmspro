@@ -7,61 +7,57 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  name          String
-  email         String   @unique
-  emailVerified Boolean  @default(false)
-  image         String?
-  isSuperAdmin  Boolean  @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  twoFactorEnabled Boolean   @default(false)
-  termsAcceptedAt  DateTime?
-  lastLogin        DateTime?
-  lastSeen         DateTime?
+  id                     String                  @id @default(cuid())
+  name                   String
+  email                  String                  @unique
+  emailVerified          Boolean                 @default(false)
+  image                  String?
+  isSuperAdmin           Boolean                 @default(false)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  twoFactorEnabled       Boolean                 @default(false)
+  termsAcceptedAt        DateTime?
+  lastLogin              DateTime?
+  lastSeen               DateTime?
   /// App version this user last saw/dismissed the update banner for.
   /// Null = never seeded (seeded silently on first load, no banner).
-  lastSeenVersion  String?
+  lastSeenVersion        String?
   /// Per-user dashboard grid layout (card positions/sizes/hidden set).
   /// Null = default layout. Shape validated in dashboardLayoutActions.
-  dashboardLayout  Json?
-
-  sessions               Session[]
+  dashboardLayout        Json?
   accounts               Account[]
-  vehicles               Vehicle[]
-  customers              Customer[]
   settings               AppSetting[]
-  inventoryParts         InventoryPart[]
-  quotes                 Quote[]
-  customFieldDefinitions CustomFieldDefinition[]
-  twoFactor              TwoFactor?
-  passkeys               Passkey[]
-  organizationMembers    OrganizationMember[]
-  dashboardWidgets       DashboardWidget[]
   auditLogs              AuditLog[]
-  technicians            Technician[]
+  customFieldDefinitions CustomFieldDefinition[]
+  customers              Customer[]
+  dashboardWidgets       DashboardWidget[]
+  inventoryParts         InventoryPart[]
+  organizationMembers    OrganizationMember[]
+  passkeys               Passkey[]
+  quotes                 Quote[]
+  sessions               Session[]
   stockMovements         StockMovement[]
-  tireWarehouses         TireWarehouse[]
-  tireSets               TireSet[]
-  tireSetAttachments     TireSetAttachment[]
+  technicians            Technician[]
   tireMeasurements       TireMeasurement[]
   tireMovements          TireMovement[]
+  tireSetAttachments     TireSetAttachment[]
+  tireSets               TireSet[]
   tireTreatments         TireTreatment[]
+  tireWarehouses         TireWarehouse[]
+  twoFactor              TwoFactor?
+  vehicles               Vehicle[]
 
   @@map("users")
 }
 
 model AppSetting {
-  id    String @id @default(cuid())
-  key   String
-  value String
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  id             String       @id @default(cuid())
+  key            String
+  value          String
+  userId         String
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, key])
   @@index([organizationId])
@@ -76,9 +72,8 @@ model Session {
   updatedAt DateTime @updatedAt
   ipAddress String?
   userAgent String?
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("sessions")
@@ -89,7 +84,6 @@ model Account {
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -99,6 +93,7 @@ model Account {
   password              String?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("accounts")
@@ -130,7 +125,6 @@ model Passkey {
   name         String?
   publicKey    String
   userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   credentialID String   @unique
   counter      Int
   deviceType   String
@@ -138,6 +132,7 @@ model Passkey {
   transports   String?
   aaguid       String?
   createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("passkeys")
@@ -157,133 +152,117 @@ model Vehicle {
   engineSize             String?
   engineCode             String?
   purchaseDate           DateTime?
-  purchasePrice        Decimal? @db.Decimal(19, 4)
+  purchasePrice          Decimal?             @db.Decimal(19, 4)
   imageUrl               String?
   isArchived             Boolean              @default(false)
   archiveReason          String?
   maintenanceDismissed   Boolean              @default(false)
   maintenanceDismissedAt DateTime?
-  aiMessages             AiGeneratedMessage[]
   createdAt              DateTime             @default(now())
   updatedAt              DateTime             @updatedAt
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
-
-  serviceRecords    ServiceRecord[]
-  notes             Note[]
-  fuelLogs          FuelLog[]
-  reminders         Reminder[]
-  quotes            Quote[]
-  recurringInvoices RecurringInvoice[]
-  inspections       Inspection[]
-  serviceRequests   ServiceRequest[]
-  findings          VehicleFinding[]
-  scheduledMessages ScheduledMessage[]
-  tireSets          TireSet[]
+  userId                 String
+  organizationId         String
+  customerId             String?
+  aiMessages             AiGeneratedMessage[]
+  fuelLogs               FuelLog[]
+  inspections            Inspection[]
+  notes                  Note[]
+  quotes                 Quote[]
+  recurringInvoices      RecurringInvoice[]
+  reminders              Reminder[]
+  scheduledMessages      ScheduledMessage[]
+  serviceRecords         ServiceRecord[]
+  serviceRequests        ServiceRequest[]
+  tireSets               TireSet[]
+  findings               VehicleFinding[]
+  customer               Customer?            @relation(fields: [customerId], references: [id])
+  organization           Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user                   User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@map("vehicles")
 }
 
 model ServiceRecord {
-  id              String    @id @default(cuid())
-  title           String
-  description     String?
-  type            String    @default("maintenance")
-  status          String    @default("completed")
-  cost          Decimal @default(0) @db.Decimal(19, 4)
-  mileage         Int?
-  serviceDate     DateTime  @default(now())
-  startDateTime   DateTime?
-  endDateTime     DateTime?
-  shopName        String?
-  techName        String?
-  parts           String?
-  laborHours    Decimal? @db.Decimal(19, 4)
-  diagnosticNotes String?
-  invoiceNotes    String?
-  subtotal      Decimal @default(0) @db.Decimal(19, 4)
-  taxRate       Decimal @default(0) @db.Decimal(19, 4)
-  taxAmount     Decimal @default(0) @db.Decimal(19, 4)
-  taxInclusive    Boolean   @default(false)
-  totalAmount   Decimal @default(0) @db.Decimal(19, 4)
-  invoiceNumber   String?
-  invoiceDate     DateTime?
-  invoiceDueDate  DateTime?
-  discountType    String?
-  discountValue   Decimal @default(0) @db.Decimal(19, 4)
-  discountAmount  Decimal @default(0) @db.Decimal(19, 4)
-  manuallyPaid    Boolean   @default(false)
-
-  // Warranty tracking
-  warrantyMonths    Int?
-  warrantyMileage   Int?
-  warrantyExpiresAt DateTime?
-  warrantyNotes     String?
-
-  publicToken  String?   @unique
-  sharedAt     DateTime?
-  viewCount    Int       @default(0)
-  lastViewedAt DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-
+  id                 String              @id @default(cuid())
+  title              String
+  description        String?
+  type               String              @default("maintenance")
+  status             String              @default("completed")
+  cost               Decimal             @default(0) @db.Decimal(19, 4)
+  mileage            Int?
+  serviceDate        DateTime            @default(now())
+  startDateTime      DateTime?
+  endDateTime        DateTime?
+  shopName           String?
+  techName           String?
+  parts              String?
+  laborHours         Decimal?            @db.Decimal(19, 4)
+  diagnosticNotes    String?
+  invoiceNotes       String?
+  subtotal           Decimal             @default(0) @db.Decimal(19, 4)
+  taxRate            Decimal             @default(0) @db.Decimal(19, 4)
+  taxAmount          Decimal             @default(0) @db.Decimal(19, 4)
+  taxInclusive       Boolean             @default(false)
+  totalAmount        Decimal             @default(0) @db.Decimal(19, 4)
+  invoiceNumber      String?
+  invoiceDate        DateTime?
+  invoiceDueDate     DateTime?
+  discountType       String?
+  discountValue      Decimal             @default(0) @db.Decimal(19, 4)
+  discountAmount     Decimal             @default(0) @db.Decimal(19, 4)
+  manuallyPaid       Boolean             @default(false)
+  warrantyMonths     Int?
+  warrantyMileage    Int?
+  warrantyExpiresAt  DateTime?
+  warrantyNotes      String?
+  publicToken        String?             @unique
+  sharedAt           DateTime?
+  viewCount          Int                 @default(0)
+  lastViewedAt       DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
   /// The stored set this job is about, when it came out of the tire hotel.
   /// Without it a tire-change work order says nothing about which tires, and
   /// the technician has to go and ask.
-  tireSetId String?
-  tireSet   TireSet? @relation(fields: [tireSetId], references: [id], onDelete: SetNull)
-
+  tireSetId          String?
   /// Null for parts-only / counter sales; such records use customerId
   /// (or neither, for anonymous walk-in sales)
-  vehicleId String?
-  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
+  vehicleId          String?
   /// Direct customer for records without a vehicle. Vehicle-linked records
   /// leave this null and resolve the customer through the vehicle, so
   /// reassigning a vehicle keeps invoices following the vehicle's customer.
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
-
+  customerId         String?
   /// Set when the job came straight from an inspection, so the inspection can
   /// show what was raised from it. SetNull: deleting the inspection must not
   /// take the job — and its invoice — with it.
-  inspectionId String?
-  inspection   Inspection? @relation(fields: [inspectionId], references: [id], onDelete: SetNull)
-
+  inspectionId       String?
   /// Denormalized from the vehicle historically; now the canonical scope so
   /// records exist without a vehicle. Nullable to mirror Vehicle.organizationId.
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  technicianId String?
-  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: SetNull)
-
+  organizationId     String
+  technicianId       String?
   /// Where in the shop the job is booked in: a lift, a ramp, an alignment
   /// stand. Independent of the technician, because a shop plans its bays and
   /// its people separately and the work board can lane by either.
-  workBayId String?
-  workBay   WorkBay? @relation(fields: [workBayId], references: [id], onDelete: SetNull)
-  sortOrder Int      @default(0)
-
-  partItems      ServicePart[]
-  laborItems     ServiceLabor[]
-  timeEntries    TimeEntry[]
-  attachments    ServiceAttachment[]
-  payments       Payment[]
-  invoice        Invoice?
-  statusReports  StatusReport[]
-  stockMovements StockMovement[]
-
-  discoveredFindings VehicleFinding[] @relation("FindingDiscoveredIn")
-  resolvedFindings   VehicleFinding[] @relation("FindingResolvedIn")
+  workBayId          String?
+  sortOrder          Int                 @default(0)
+  invoice            Invoice?
+  payments           Payment[]
+  attachments        ServiceAttachment[]
+  laborItems         ServiceLabor[]
+  partItems          ServicePart[]
+  customer           Customer?           @relation(fields: [customerId], references: [id])
+  inspection         Inspection?         @relation(fields: [inspectionId], references: [id])
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  technician         Technician?         @relation(fields: [technicianId], references: [id])
+  tireSet            TireSet?            @relation(fields: [tireSetId], references: [id])
+  vehicle            Vehicle?            @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  workBay            WorkBay?            @relation(fields: [workBayId], references: [id])
+  statusReports      StatusReport[]
+  stockMovements     StockMovement[]
+  timeEntries        TimeEntry[]
+  resolvedFindings   VehicleFinding[]    @relation("FindingResolvedIn")
+  discoveredFindings VehicleFinding[]    @relation("FindingDiscoveredIn")
 
   @@index([vehicleId])
   @@index([technicianId])
@@ -301,9 +280,8 @@ model Note {
   isPinned  Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
   vehicleId String
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
   @@index([vehicleId])
   @@map("notes")
@@ -313,47 +291,43 @@ model FuelLog {
   id             String   @id @default(cuid())
   date           DateTime @default(now())
   mileage        Int
-  gallons      Decimal @db.Decimal(19, 4)
-  pricePerGallon Decimal @db.Decimal(19, 4)
-  totalCost    Decimal @db.Decimal(19, 4)
+  gallons        Decimal  @db.Decimal(19, 4)
+  pricePerGallon Decimal  @db.Decimal(19, 4)
+  totalCost      Decimal  @db.Decimal(19, 4)
   isFillUp       Boolean  @default(true)
   station        String?
   notes          String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
-
-  vehicleId String
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  vehicleId      String
+  vehicle        Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
   @@index([vehicleId])
   @@map("fuel_logs")
 }
 
 model Reminder {
-  id          String    @id @default(cuid())
-  title       String
-  description String?
-  dueDate     DateTime?
-  dueMileage  Int?
-  isCompleted Boolean   @default(false)
+  id             String       @id @default(cuid())
+  title          String
+  description    String?
+  dueDate        DateTime?
+  dueMileage     Int?
+  isCompleted    Boolean      @default(false)
   /// Per-reminder notification channels, chosen when creating the reminder
-  notifyInApp Boolean   @default(true)
-  notifyEmail Boolean   @default(false)
+  notifyInApp    Boolean      @default(true)
+  notifyEmail    Boolean      @default(false)
   /// Set by the due-reminder cron once notified; cleared when dueDate changes
-  notifiedAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
+  notifiedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
   /// A reminder relates to a vehicle, a customer, or just the workshop
   /// (both null). organizationId is the canonical scope for all three.
-  vehicleId String?
-  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
-
+  vehicleId      String?
+  customerId     String?
   organizationId String
+  customer       Customer?    @relation(fields: [customerId], references: [id], onDelete: Cascade)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vehicle        Vehicle?     @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
   @@index([vehicleId])
   @@index([customerId])
@@ -362,23 +336,20 @@ model Reminder {
 }
 
 model VehicleFinding {
-  id          String   @id @default(cuid())
-  description String
-  severity    String   @default("needs_work")
-  status      String   @default("open")
-  notes       String?
-  imageUrls   String[] @default([])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  vehicleId String
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  serviceRecordId String?
-  serviceRecord   ServiceRecord? @relation("FindingDiscoveredIn", fields: [serviceRecordId], references: [id], onDelete: SetNull)
-
+  id                      String         @id @default(cuid())
+  description             String
+  severity                String         @default("needs_work")
+  status                  String         @default("open")
+  notes                   String?
+  imageUrls               String[]       @default([])
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+  vehicleId               String
+  serviceRecordId         String?
   resolvedServiceRecordId String?
-  resolvedServiceRecord   ServiceRecord? @relation("FindingResolvedIn", fields: [resolvedServiceRecordId], references: [id], onDelete: SetNull)
+  resolvedServiceRecord   ServiceRecord? @relation("FindingResolvedIn", fields: [resolvedServiceRecordId], references: [id])
+  serviceRecord           ServiceRecord? @relation("FindingDiscoveredIn", fields: [serviceRecordId], references: [id])
+  vehicle                 Vehicle        @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
   @@index([vehicleId])
   @@index([serviceRecordId])
@@ -386,47 +357,42 @@ model VehicleFinding {
 }
 
 model Customer {
-  id             String   @id @default(cuid())
+  id                String             @id @default(cuid())
   /// Human-facing customer number: auto-assigned sequentially on create,
   /// editable afterwards. Unique per organization (nulls allowed for
   /// legacy customers).
-  customerNumber String?
-  name           String
-  email          String?
-  phone          String?
-  address        String?
-  company        String?
-  taxId          String?
-  taxExempt      Boolean  @default(false)
-  notes          String?
-  telegramChatId String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  vehicles          Vehicle[]
-  quotes            Quote[]
-  smsMessages       SmsMessage[]
-  telegramMessages  TelegramMessage[]
-  whatsappMessages  WhatsappMessage[]
-  customerSessions  CustomerSession[]
-  scheduledMessages ScheduledMessage[]
-  serviceRequests   ServiceRequest[]
-
-  serviceRecords ServiceRecord[]
-  reminders      Reminder[]
-  tireSets       TireSet[]
-  invoices       Invoice[]
-
+  customerNumber    String?
+  name              String
+  email             String?
+  phone             String?
+  address           String?
+  company           String?
+  taxId             String?
+  taxExempt         Boolean            @default(false)
+  notes             String?
+  telegramChatId    String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  userId            String
+  organizationId    String
   /// Which price list this customer buys on. Null means the workshop's normal
   /// prices, which is what every customer had before price lists existed.
-  priceListId String?
-  priceList   PriceList? @relation(fields: [priceListId], references: [id], onDelete: SetNull)
+  priceListId       String?
+  customerSessions  CustomerSession[]
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  priceList         PriceList?         @relation(fields: [priceListId], references: [id])
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoices          Invoice[]
+  quotes            Quote[]
+  reminders         Reminder[]
+  scheduledMessages ScheduledMessage[]
+  serviceRecords    ServiceRecord[]
+  serviceRequests   ServiceRequest[]
+  smsMessages       SmsMessage[]
+  telegramMessages  TelegramMessage[]
+  tireSets          TireSet[]
+  vehicles          Vehicle[]
+  whatsappMessages  WhatsappMessage[]
 
   @@unique([organizationId, customerNumber])
   @@index([organizationId])
@@ -435,68 +401,56 @@ model Customer {
 }
 
 model Payment {
-  id         String   @id @default(cuid())
-  amount   Decimal @db.Decimal(19, 4)
-  date       DateTime @default(now())
-  method     String   @default("other")
-  note       String?
-  provider   String?
-  externalId String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
+  id              String        @id @default(cuid())
+  amount          Decimal       @db.Decimal(19, 4)
+  date            DateTime      @default(now())
+  method          String        @default("other")
+  note            String?
+  provider        String?
+  externalId      String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
   serviceRecordId String
-  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
-
   invoiceId       String?
-  invoice         Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  invoice         Invoice?      @relation(fields: [invoiceId], references: [id])
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
 
   @@index([serviceRecordId])
   @@index([invoiceId])
-  // Every payment-recording path checks `externalId` before inserting, to avoid
-  // recording a provider's payment twice. Without an index that check scans the
-  // whole table on every webhook delivery and every return-from-checkout.
-  //
-  // NOTE: this is an ordinary index, not a unique one. The uniqueness that would
-  // actually close the race lives in prisma/manual/payment-external-id-unique.sql,
-  // because creating it fails if duplicates already exist -- which is worth
-  // knowing about, but not during a deploy.
   @@index([externalId])
   @@map("payments")
 }
 
 model ServiceAttachment {
-  id               String   @id @default(cuid())
+  id               String        @id @default(cuid())
   fileName         String
   fileUrl          String
   fileType         String
   fileSize         Int
-  category         String   @default("diagnostic")
+  category         String        @default("diagnostic")
   description      String?
-  includeInInvoice Boolean  @default(true)
-  createdAt        DateTime @default(now())
-
-  serviceRecordId String
-  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  includeInInvoice Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  serviceRecordId  String
+  serviceRecord    ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
 
   @@index([serviceRecordId])
   @@map("service_attachments")
 }
 
 model ServicePart {
-  id              String  @id @default(cuid())
+  id              String        @id @default(cuid())
   partNumber      String?
   name            String
-  quantity      Decimal @default(1) @db.Decimal(19, 4)
+  quantity        Decimal       @default(1) @db.Decimal(19, 4)
   /// Unit of measure snapshotted from InventoryPart at pick time; null for
   /// free-text lines and legacy rows.
   unit            String?
-  unitPrice     Decimal @default(0) @db.Decimal(19, 4)
-  total         Decimal @default(0) @db.Decimal(19, 4)
-  unitCost      Decimal @default(0) @db.Decimal(19, 4)
-  markupPercent   Decimal @default(0) @db.Decimal(19, 4)
+  unitPrice       Decimal       @default(0) @db.Decimal(19, 4)
+  total           Decimal       @default(0) @db.Decimal(19, 4)
+  unitCost        Decimal       @default(0) @db.Decimal(19, 4)
+  markupPercent   Decimal       @default(0) @db.Decimal(19, 4)
   inventoryPartId String?
-
   serviceRecordId String
   serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
 
@@ -505,13 +459,12 @@ model ServicePart {
 }
 
 model ServiceLabor {
-  id          String @id @default(cuid())
-  description String
-  hours     Decimal @default(0) @db.Decimal(19, 4)
-  rate      Decimal @default(0) @db.Decimal(19, 4)
-  total     Decimal @default(0) @db.Decimal(19, 4)
-  pricingType String @default("hourly")
-
+  id              String        @id @default(cuid())
+  description     String
+  hours           Decimal       @default(0) @db.Decimal(19, 4)
+  rate            Decimal       @default(0) @db.Decimal(19, 4)
+  total           Decimal       @default(0) @db.Decimal(19, 4)
+  pricingType     String        @default("hourly")
   serviceRecordId String
   serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
 
@@ -528,9 +481,9 @@ model LaborPreset {
   updatedAt      DateTime          @updatedAt
   userId         String
   organizationId String
-  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   items          LaborPresetItem[]
   parts          LaborPresetPart[]
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@map("labor_presets")
@@ -539,8 +492,8 @@ model LaborPreset {
 model LaborPresetItem {
   id          String      @id @default(cuid())
   description String
-  hours     Decimal @default(0) @db.Decimal(19, 4)
-  rate      Decimal @default(0) @db.Decimal(19, 4)
+  hours       Decimal     @default(0) @db.Decimal(19, 4)
+  rate        Decimal     @default(0) @db.Decimal(19, 4)
   pricingType String      @default("hourly")
   sortOrder   Int         @default(0)
   presetId    String
@@ -551,68 +504,60 @@ model LaborPresetItem {
 }
 
 model LaborPresetPart {
-  id              String  @id @default(cuid())
+  id              String      @id @default(cuid())
   name            String
   partNumber      String?
-  quantity      Decimal @default(1) @db.Decimal(19, 4)
+  quantity        Decimal     @default(1) @db.Decimal(19, 4)
   /// Unit of measure snapshotted from InventoryPart at pick time.
   unit            String?
-  unitPrice     Decimal @default(0) @db.Decimal(19, 4)
+  unitPrice       Decimal     @default(0) @db.Decimal(19, 4)
   inventoryPartId String?
-  sortOrder       Int     @default(0)
-
-  presetId String
-  preset   LaborPreset @relation(fields: [presetId], references: [id], onDelete: Cascade)
+  sortOrder       Int         @default(0)
+  presetId        String
+  preset          LaborPreset @relation(fields: [presetId], references: [id], onDelete: Cascade)
 
   @@index([presetId])
   @@map("labor_preset_parts")
 }
 
 model InventoryPart {
-  id            String  @id @default(cuid())
-  partNumber    String?
-  barcode       String?
-  name          String
-  description   String?
-  category      String?
-  quantity    Decimal @default(0) @db.Decimal(19, 4)
-  minQuantity   Decimal @default(0) @db.Decimal(19, 4)
+  id                 String              @id @default(cuid())
+  partNumber         String?
+  barcode            String?
+  name               String
+  description        String?
+  category           String?
+  quantity           Decimal             @default(0) @db.Decimal(19, 4)
+  minQuantity        Decimal             @default(0) @db.Decimal(19, 4)
   /// Unit of measure for `quantity` (e.g. "pcs", "l", "kg"). Free text,
   /// snapshotted onto part lines at pick time so invoices keep the unit the
   /// part had when it was billed.
-  unit          String?
-  unitCost    Decimal @default(0) @db.Decimal(19, 4)
-  sellPrice   Decimal @default(0) @db.Decimal(19, 4)
-  imageUrl      String?
-  location      String?
-  isArchived    Boolean @default(false)
-
+  unit               String?
+  unitCost           Decimal             @default(0) @db.Decimal(19, 4)
+  sellPrice          Decimal             @default(0) @db.Decimal(19, 4)
+  imageUrl           String?
+  location           String?
+  isArchived         Boolean             @default(false)
   /// Set when a low-stock alert has been sent for the current dip below
   /// `minQuantity`, and cleared once stock climbs back above it. This
   /// hysteresis is what stops a part that sits at zero from re-alerting on
   /// every check — it alerts once per descent, not once per run.
-  lowStockAlertedAt DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
+  lowStockAlertedAt  DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  userId             String
+  organizationId     String
   /// Optional FK to a structured Supplier record. Replaces the previous four
   /// free-text fields (supplier, supplierPhone, supplierEmail, supplierUrl).
   /// Null = no supplier recorded, or legacy data not yet linked.
-  supplierId String?
-  supplier   Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
-
-  gallery            StoredImage[]       @relation("InventoryPartImages")
-  movements          StockMovement[]
+  supplierId         String?
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  supplier           Supplier?           @relation(fields: [supplierId], references: [id])
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  priceListItems     PriceListItem[]
   purchaseOrderLines PurchaseOrderLine[]
-
-  priceListItems PriceListItem[]
+  movements          StockMovement[]
+  gallery            StoredImage[]       @relation("InventoryPartImages")
 
   @@unique([organizationId, barcode])
   @@index([organizationId])
@@ -627,36 +572,29 @@ model InventoryPart {
 /// captured from the atomic `UPDATE ... RETURNING`, giving an exact running
 /// balance even under concurrent writes.
 model StockMovement {
-  id String @id @default(cuid())
-
+  id                 String         @id @default(cuid())
   /// Signed change in stock units (fractional allowed, e.g. 0.5 l).
   /// Negative = consumed, positive = restocked.
-  delta       Decimal @db.Decimal(19, 4)
+  delta              Decimal        @db.Decimal(19, 4)
   /// Part balance immediately after this movement was applied.
-  quantityAfter Decimal @db.Decimal(19, 4)
+  quantityAfter      Decimal        @db.Decimal(19, 4)
   /// Why the stock moved — see StockMovementReason in src/features/inventory/Lib/stockMovement.ts
-  reason        String
-  note          String?
-
-  inventoryPartId String
-  inventoryPart   InventoryPart @relation(fields: [inventoryPartId], references: [id], onDelete: Cascade)
-
+  reason             String
+  note               String?
+  inventoryPartId    String
   /// The job the part was used on. Kept on SetNull so history survives
   /// deletion of the service record — "where was this used" outlives the job.
-  serviceRecordId String?
-  serviceRecord   ServiceRecord? @relation(fields: [serviceRecordId], references: [id], onDelete: SetNull)
-
+  serviceRecordId    String?
   /// Denormalised so history still reads correctly after a service record is
   /// deleted and serviceRecordId goes null.
   serviceRecordLabel String?
-
-  userId String?
-  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
+  userId             String?
+  organizationId     String
+  createdAt          DateTime       @default(now())
+  inventoryPart      InventoryPart  @relation(fields: [inventoryPartId], references: [id], onDelete: Cascade)
+  organization       Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceRecord      ServiceRecord? @relation(fields: [serviceRecordId], references: [id])
+  user               User?          @relation(fields: [userId], references: [id])
 
   @@index([inventoryPartId, createdAt(sort: Desc)])
   @@index([organizationId, createdAt(sort: Desc)])
@@ -665,19 +603,17 @@ model StockMovement {
 }
 
 model StoredImage {
-  id          String   @id @default(cuid())
-  url         String
-  fileName    String?
-  description String?
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-
-  inventoryPartId String?
-  inventoryPart   InventoryPart? @relation("InventoryPartImages", fields: [inventoryPartId], references: [id], onDelete: Cascade)
-
+  id                String           @id @default(cuid())
+  url               String
+  fileName          String?
+  description       String?
+  sortOrder         Int              @default(0)
+  createdAt         DateTime         @default(now())
+  inventoryPartId   String?
   /// Condition photos taken when a tire is measured. Second parent on this
   /// model — an image belongs to exactly one of them.
   tireMeasurementId String?
+  inventoryPart     InventoryPart?   @relation("InventoryPartImages", fields: [inventoryPartId], references: [id], onDelete: Cascade)
   tireMeasurement   TireMeasurement? @relation("TireMeasurementImages", fields: [tireMeasurementId], references: [id], onDelete: Cascade)
 
   @@index([inventoryPartId])
@@ -686,54 +622,47 @@ model StoredImage {
 }
 
 model Quote {
-  id              String    @id @default(cuid())
+  id              String            @id @default(cuid())
   quoteNumber     String?
   title           String
   description     String?
-  status          String    @default("draft")
+  status          String            @default("draft")
   validUntil      DateTime?
-  subtotal      Decimal @default(0) @db.Decimal(19, 4)
-  taxRate       Decimal @default(0) @db.Decimal(19, 4)
-  taxAmount     Decimal @default(0) @db.Decimal(19, 4)
-  taxInclusive    Boolean   @default(false)
+  subtotal        Decimal           @default(0) @db.Decimal(19, 4)
+  taxRate         Decimal           @default(0) @db.Decimal(19, 4)
+  taxAmount       Decimal           @default(0) @db.Decimal(19, 4)
+  taxInclusive    Boolean           @default(false)
   discountType    String?
-  discountValue   Decimal @default(0) @db.Decimal(19, 4)
-  discountAmount  Decimal @default(0) @db.Decimal(19, 4)
-  totalAmount   Decimal @default(0) @db.Decimal(19, 4)
+  discountValue   Decimal           @default(0) @db.Decimal(19, 4)
+  discountAmount  Decimal           @default(0) @db.Decimal(19, 4)
+  totalAmount     Decimal           @default(0) @db.Decimal(19, 4)
   notes           String?
   publicToken     String?
   sharedAt        DateTime?
-  viewCount       Int       @default(0)
+  viewCount       Int               @default(0)
   lastViewedAt    DateTime?
   customerMessage String?
   convertedToId   String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
-
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  userId          String
+  organizationId  String
+  customerId      String?
   /// The stored set this quote is about, when it came out of the tire hotel.
   /// SetNull rather than Cascade: a quote already sent is a document the
   /// customer holds, and deleting the set must not erase it.
-  tireSetId String?
-  tireSet   TireSet? @relation(fields: [tireSetId], references: [id], onDelete: SetNull)
-
-  vehicleId String?
-  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
-
-  inspectionId String?
-  inspection   Inspection? @relation(fields: [inspectionId], references: [id], onDelete: SetNull)
-
-  partItems   QuotePart[]
-  laborItems  QuoteLabor[]
-  attachments QuoteAttachment[]
+  tireSetId       String?
+  vehicleId       String?
+  inspectionId    String?
+  attachments     QuoteAttachment[]
+  laborItems      QuoteLabor[]
+  partItems       QuotePart[]
+  customer        Customer?         @relation(fields: [customerId], references: [id])
+  inspection      Inspection?       @relation(fields: [inspectionId], references: [id])
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tireSet         TireSet?          @relation(fields: [tireSetId], references: [id])
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicle         Vehicle?          @relation(fields: [vehicleId], references: [id])
 
   @@index([organizationId])
   @@map("quotes")
@@ -749,36 +678,33 @@ model QuoteAttachment {
   description      String?
   includeInInvoice Boolean  @default(true)
   createdAt        DateTime @default(now())
-
-  quoteId String
-  quote   Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  quoteId          String
+  quote            Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
 
   @@index([quoteId])
   @@map("quote_attachments")
 }
 
 model QuotePart {
-  id            String  @id @default(cuid())
-  partNumber    String?
-  name          String
-  quantity    Decimal @default(1) @db.Decimal(19, 4)
+  id              String  @id @default(cuid())
+  partNumber      String?
+  name            String
+  quantity        Decimal @default(1) @db.Decimal(19, 4)
   /// Unit of measure snapshotted from InventoryPart at pick time; null for
   /// free-text lines and legacy rows.
-  unit          String?
+  unit            String?
   /// Internal purchase cost — never shown to customers (quote PDF/share
   /// render unitPrice only)
-  unitCost    Decimal @default(0) @db.Decimal(19, 4)
-  markupPercent Decimal @default(0) @db.Decimal(19, 4)
-  unitPrice   Decimal @default(0) @db.Decimal(19, 4)
-  total       Decimal @default(0) @db.Decimal(19, 4)
-  excluded      Boolean @default(false)
-
+  unitCost        Decimal @default(0) @db.Decimal(19, 4)
+  markupPercent   Decimal @default(0) @db.Decimal(19, 4)
+  unitPrice       Decimal @default(0) @db.Decimal(19, 4)
+  total           Decimal @default(0) @db.Decimal(19, 4)
+  excluded        Boolean @default(false)
   /// Optional link to the stocked part this line was picked from. Carried into
   /// ServicePart on conversion so the job deducts the right inventory item.
   inventoryPartId String?
-
-  quoteId String
-  quote   Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  quoteId         String
+  quote           Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
 
   @@index([quoteId])
   @@map("quote_parts")
@@ -787,39 +713,35 @@ model QuotePart {
 model QuoteLabor {
   id          String  @id @default(cuid())
   description String
-  hours     Decimal @default(0) @db.Decimal(19, 4)
-  rate      Decimal @default(0) @db.Decimal(19, 4)
-  total     Decimal @default(0) @db.Decimal(19, 4)
+  hours       Decimal @default(0) @db.Decimal(19, 4)
+  rate        Decimal @default(0) @db.Decimal(19, 4)
+  total       Decimal @default(0) @db.Decimal(19, 4)
   pricingType String  @default("hourly")
   excluded    Boolean @default(false)
-
-  quoteId String
-  quote   Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  quoteId     String
+  quote       Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
 
   @@index([quoteId])
   @@map("quote_labor")
 }
 
 model CustomFieldDefinition {
-  id         String   @id @default(cuid())
-  name       String
-  label      String
-  fieldType  String   @default("text")
-  options    String?
-  required   Boolean  @default(false)
-  entityType String
-  sortOrder  Int      @default(0)
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+  id             String             @id @default(cuid())
+  name           String
+  label          String
+  fieldType      String             @default("text")
+  options        String?
+  required       Boolean            @default(false)
+  entityType     String
+  sortOrder      Int                @default(0)
+  isActive       Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  userId         String
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  values CustomFieldValue[]
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  values         CustomFieldValue[]
 
   @@unique([organizationId, name, entityType])
   @@index([organizationId])
@@ -827,13 +749,12 @@ model CustomFieldDefinition {
 }
 
 model CustomFieldValue {
-  id         String @id @default(cuid())
+  id         String                @id @default(cuid())
   value      String
   entityId   String
   entityType String
-
-  fieldId String
-  field   CustomFieldDefinition @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  fieldId    String
+  field      CustomFieldDefinition @relation(fields: [fieldId], references: [id], onDelete: Cascade)
 
   @@unique([fieldId, entityId])
   @@index([fieldId])
@@ -848,90 +769,85 @@ model DashboardWidget {
   name           String
   config         Json
   userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   organizationId String
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, organizationId])
   @@map("dashboard_widgets")
 }
 
 model Organization {
-  id         String   @id @default(cuid())
-  name       String
-  portalSlug String?  @unique
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  members                OrganizationMember[]
-  roles                  Role[]
-  vehicles               Vehicle[]
-  serviceRecords         ServiceRecord[]
-  reminders              Reminder[]
-  customers              Customer[]
-  quotes                 Quote[]
-  inventoryParts         InventoryPart[]
-  laborPresets           LaborPreset[]
-  customFieldDefinitions CustomFieldDefinition[]
+  id                     String                  @id @default(cuid())
+  name                   String
+  portalSlug             String?                 @unique
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
   settings               AppSetting[]
-  subscription           Subscription?
-  invitations            TeamInvitation[]
-  inspectionTemplates    InspectionTemplate[]
-  smsMessages            SmsMessage[]
-  telegramMessages       TelegramMessage[]
-  whatsappMessages       WhatsappMessage[]
-  technicians            Technician[]
-  workBays               WorkBay[]
   auditLogs              AuditLog[]
-  statusReports          StatusReport[]
-  reportSchedules        ReportSchedule[]
-  scheduledMessages      ScheduledMessage[]
-  webhooks               Webhook[]
-  stockMovements         StockMovement[]
-  tireWarehouses         TireWarehouse[]
-  tireLocations          TireLocation[]
-  tireSets               TireSet[]
-  tireSetAttachments     TireSetAttachment[]
-  tireMovements          TireMovement[]
-  tireTreatments         TireTreatment[]
-  timeEntries            TimeEntry[]
+  customFieldDefinitions CustomFieldDefinition[]
+  customers              Customer[]
+  inspectionTemplates    InspectionTemplate[]
+  inventoryParts         InventoryPart[]
   invoices               Invoice[]
-  suppliers              Supplier[]
-  purchaseOrders         PurchaseOrder[]
+  laborPresets           LaborPreset[]
+  members                OrganizationMember[]
   priceLists             PriceList[]
+  purchaseOrders         PurchaseOrder[]
+  quotes                 Quote[]
+  reminders              Reminder[]
+  reportSchedules        ReportSchedule[]
+  roles                  Role[]
+  scheduledMessages      ScheduledMessage[]
+  serviceRecords         ServiceRecord[]
+  smsMessages            SmsMessage[]
+  statusReports          StatusReport[]
+  stockMovements         StockMovement[]
+  subscription           Subscription?
+  suppliers              Supplier[]
+  invitations            TeamInvitation[]
+  technicians            Technician[]
+  telegramMessages       TelegramMessage[]
+  timeEntries            TimeEntry[]
+  tireLocations          TireLocation[]
+  tireMovements          TireMovement[]
+  tireSetAttachments     TireSetAttachment[]
+  tireSets               TireSet[]
+  tireTreatments         TireTreatment[]
+  tireWarehouses         TireWarehouse[]
+  vehicles               Vehicle[]
+  webhooks               Webhook[]
+  whatsappMessages       WhatsappMessage[]
+  workBays               WorkBay[]
 
   @@map("organizations")
 }
 
 model OrganizationMember {
-  id   String @id @default(cuid())
-  role String @default("member")
-
+  id             String       @id @default(cuid())
+  role           String       @default("member")
   userId         String
-  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   organizationId String
+  roleId         String?
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  roleId     String?
-  customRole Role?   @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  customRole     Role?        @relation(fields: [roleId], references: [id])
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, organizationId])
   @@map("organization_members")
 }
 
 model Role {
-  id        String   @id @default(cuid())
-  name      String
-  isAdmin   Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  permissions     Permission[]
+  id              String               @id @default(cuid())
+  name            String
+  isAdmin         Boolean              @default(false)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  organizationId  String
   members         OrganizationMember[]
+  permissions     Permission[]
+  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   teamInvitations TeamInvitation[]
 
   @@unique([organizationId, name])
@@ -942,9 +858,8 @@ model Permission {
   id      String @id @default(cuid())
   action  String
   subject String
-
-  roleId String
-  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  roleId  String
+  role    Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@unique([roleId, action, subject])
   @@index([roleId])
@@ -964,87 +879,75 @@ model TeamInvitation {
   email          String
   role           String       @default("member")
   token          String       @unique
-  status         String       @default("pending") // pending | accepted | cancelled
+  status         String       @default("pending")
   expiresAt      DateTime
   createdAt      DateTime     @default(now())
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invitedById    String
-
-  roleId     String?
-  customRole Role?   @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  roleId         String?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customRole     Role?        @relation(fields: [roleId], references: [id])
 
   @@unique([email, organizationId])
   @@index([token])
   @@map("team_invitations")
 }
 
-// Stripe-ready models (implementation in follow-up)
-
 model SubscriptionPlan {
-  id            String   @id @default(cuid())
+  id            String         @id @default(cuid())
   name          String
-  stripePriceId String?  @unique
-  price       Decimal @default(0) @db.Decimal(19, 4)
-  interval      String   @default("month") // "month" | "year"
-  maxMembers    Int      @default(1)
-  features      String? // JSON feature flags
-  isActive      Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
+  stripePriceId String?        @unique
+  price         Decimal        @default(0) @db.Decimal(19, 4)
+  interval      String         @default("month")
+  maxMembers    Int            @default(1)
+  features      String?
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   subscriptions Subscription[]
 
   @@map("subscription_plans")
 }
 
 model Subscription {
-  id                   String    @id @default(cuid())
-  status               String    @default("active") // active | canceled | past_due | trialing
-  stripeSubscriptionId String?   @unique
+  id                   String           @id @default(cuid())
+  status               String           @default("active")
+  stripeSubscriptionId String?          @unique
   stripeCustomerId     String?
   currentPeriodStart   DateTime?
   currentPeriodEnd     DateTime?
-  cancelAtPeriodEnd    Boolean   @default(false)
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
-  extraUsers           Int       @default(0)
-
-  organizationId String       @unique
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  planId String
-  plan   SubscriptionPlan @relation(fields: [planId], references: [id])
+  cancelAtPeriodEnd    Boolean          @default(false)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  organizationId       String           @unique
+  planId               String
+  organization         Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan                 SubscriptionPlan @relation(fields: [planId], references: [id])
 
   @@map("subscriptions")
 }
 
 model RecurringInvoice {
-  id          String    @id @default(cuid())
-  title       String
-  description String?
-  frequency   String // "weekly" | "biweekly" | "monthly" | "quarterly" | "yearly"
-  nextRunDate DateTime
-  endDate     DateTime?
-  isActive    Boolean   @default(true)
-  lastRunAt   DateTime?
-  runCount    Int       @default(0)
-
-  // Template fields (copied to ServiceRecord on generation)
-  type         String  @default("maintenance")
-  cost       Decimal @default(0) @db.Decimal(19, 4)
-  taxRate    Decimal @default(0) @db.Decimal(19, 4)
-  taxInclusive Boolean @default(false)
-  invoiceNotes String?
-
-  vehicleId String
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  templateParts RecurringPart[]
+  id            String           @id @default(cuid())
+  title         String
+  description   String?
+  frequency     String
+  nextRunDate   DateTime
+  endDate       DateTime?
+  isActive      Boolean          @default(true)
+  lastRunAt     DateTime?
+  runCount      Int              @default(0)
+  type          String           @default("maintenance")
+  cost          Decimal          @default(0) @db.Decimal(19, 4)
+  taxRate       Decimal          @default(0) @db.Decimal(19, 4)
+  taxInclusive  Boolean          @default(false)
+  invoiceNotes  String?
+  vehicleId     String
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  vehicle       Vehicle          @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   templateLabor RecurringLabor[]
+  templateParts RecurringPart[]
 
   @@index([vehicleId])
   @@index([nextRunDate, isActive])
@@ -1052,12 +955,11 @@ model RecurringInvoice {
 }
 
 model RecurringPart {
-  id         String  @id @default(cuid())
-  name       String
-  partNumber String?
-  quantity   Decimal @default(1) @db.Decimal(19, 4)
-  unitPrice  Decimal @default(0) @db.Decimal(19, 4)
-
+  id                 String           @id @default(cuid())
+  name               String
+  partNumber         String?
+  quantity           Decimal          @default(1) @db.Decimal(19, 4)
+  unitPrice          Decimal          @default(0) @db.Decimal(19, 4)
   recurringInvoiceId String
   recurringInvoice   RecurringInvoice @relation(fields: [recurringInvoiceId], references: [id], onDelete: Cascade)
 
@@ -1065,12 +967,11 @@ model RecurringPart {
 }
 
 model RecurringLabor {
-  id          String @id @default(cuid())
-  description String
-  hours     Decimal @default(0) @db.Decimal(19, 4)
-  rate      Decimal @default(0) @db.Decimal(19, 4)
-  pricingType String @default("hourly")
-
+  id                 String           @id @default(cuid())
+  description        String
+  hours              Decimal          @default(0) @db.Decimal(19, 4)
+  rate               Decimal          @default(0) @db.Decimal(19, 4)
+  pricingType        String           @default("hourly")
   recurringInvoiceId String
   recurringInvoice   RecurringInvoice @relation(fields: [recurringInvoiceId], references: [id], onDelete: Cascade)
 
@@ -1078,21 +979,15 @@ model RecurringLabor {
 }
 
 model InspectionTemplate {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  isDefault   Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  // Regulatory profile. `country` is an ISO-3166 alpha-2 code (or null for a
-  // shop-specific checklist), `standard` names the regime the template follows
-  // (e.g. "eu-2014-45"), and `severityScale` picks which defect vocabulary the
-  // technician grades against — see Lib/conditions.ts.
-  country       String?
-  standard      String? @default("custom")
-  severityScale String  @default("eu")
-
+  id             String                      @id @default(cuid())
+  name           String
+  description    String?
+  isDefault      Boolean                     @default(false)
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+  country        String?
+  standard       String?                     @default("custom")
+  severityScale  String                      @default("eu")
   /// Provenance, for templates that came from a package rather than being
   /// written here. `packageId` is namespaced and stable across renames
   /// ("wrms/eu-roadworthiness"), which is what lets the library tell an
@@ -1101,12 +996,10 @@ model InspectionTemplate {
   packageVersion String?
   /// Where it came from: "builtin", "file" or "catalogue".
   packageSource  String?
-
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  sections    InspectionTemplateSection[]
-  inspections Inspection[]
+  sections       InspectionTemplateSection[]
+  organization   Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inspections    Inspection[]
 
   @@index([organizationId])
   @@index([organizationId, packageId])
@@ -1114,105 +1007,80 @@ model InspectionTemplate {
 }
 
 model InspectionTemplateSection {
-  id          String  @id @default(cuid())
+  id          String                   @id @default(cuid())
   name        String
   description String?
-  // Regulation reference for the section, e.g. "1" for Braking equipment in
-  // Directive 2014/45/EU Annex I.
   code        String?
-  sortOrder   Int     @default(0)
-
-  templateId String
-  template   InspectionTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-
-  items InspectionTemplateItem[]
+  sortOrder   Int                      @default(0)
+  templateId  String
+  items       InspectionTemplateItem[]
+  template    InspectionTemplate       @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
   @@index([templateId])
   @@map("inspection_template_sections")
 }
 
 model InspectionTemplateItem {
-  id          String  @id @default(cuid())
-  name        String
-  description String?
-  // Regulation reference for the check, e.g. "1.1.13".
-  code        String?
-  sortOrder   Int     @default(0)
-
-  // How the technician records the result: "condition" (defect grading only),
-  // "measurement" (numeric value in `unit`, graded against min/max),
-  // "text" (free text) or "choice" (one of `choices`).
-  inputType String   @default("condition")
-  unit      String?
-  minValue  Float?
-  maxValue  Float?
-  choices   String[] @default([])
-
-  required          Boolean  @default(false)
-  photoRequired     Boolean  @default(false)
-  // Defect severity applied when a measurement falls outside min/max.
+  id                String                    @id @default(cuid())
+  name              String
+  description       String?
+  code              String?
+  sortOrder         Int                       @default(0)
+  inputType         String                    @default("condition")
+  unit              String?
+  minValue          Float?
+  maxValue          Float?
+  choices           String[]                  @default([])
+  required          Boolean                   @default(false)
+  photoRequired     Boolean                   @default(false)
   defaultSeverity   String?
-  // Phrases this workshop wants offered when a defect is recorded against the
-  // check, on top of the built-in catalogue. See Lib/defectCatalogue.ts.
-  defectSuggestions String[] @default([])
-
-  sectionId String
-  section   InspectionTemplateSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  defectSuggestions String[]                  @default([])
+  sectionId         String
+  section           InspectionTemplateSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
   @@index([sectionId])
   @@map("inspection_template_items")
 }
 
 model Inspection {
-  id            String    @id @default(cuid())
-  status        String    @default("in_progress")
-  mileage       Int?
-  notes         String?
-  startDateTime DateTime?
-  endDateTime   DateTime?
-  publicToken   String?   @unique
-  completedAt   DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  vehicleId String
-  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  templateId String
-  template   InspectionTemplate @relation(fields: [templateId], references: [id])
-
-  technicianId String?
-  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: SetNull)
-
+  id                String                   @id @default(cuid())
+  status            String                   @default("in_progress")
+  mileage           Int?
+  notes             String?
+  startDateTime     DateTime?
+  endDateTime       DateTime?
+  publicToken       String?                  @unique
+  completedAt       DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  vehicleId         String
+  templateId        String
+  technicianId      String?
   /// See ServiceRecord.workBayId — an inspection occupies a bay just as a
   /// repair does, and the work board lanes both the same way.
-  workBayId String?
-  workBay   WorkBay? @relation(fields: [workBayId], references: [id], onDelete: SetNull)
-  sortOrder Int      @default(0)
-
-  // Roadworthiness certificate fields required by Directive 2014/45/EU Annex IV.
-  // `inspectorName` and `certificateNumber` are snapshots taken at completion so
-  // the issued certificate stays stable even if staff or settings change later.
+  workBayId         String?
+  sortOrder         Int                      @default(0)
   /// Snapshot of how this inspection was graded, taken when it was created.
   /// Read in preference to the template's current setting: a workshop that
   /// later switches a template to the EU scale must not relabel a certificate
   /// it already issued. Null on inspections that predate the snapshot; those
   /// fall back to the template, which the migration pinned to its old scale.
-  severityScale String?
-  country       String?
-
+  severityScale     String?
+  country           String?
   vehicleCategory   String?
   nextTestDue       DateTime?
   certificateNumber String?
   inspectorName     String?
   testLocation      String?
-
-  organizationId String
-
-  items          InspectionItem[]
-  quoteRequests  InspectionQuoteRequest[]
-  quotes         Quote[]
-  serviceRecords ServiceRecord[]
+  organizationId    String
+  items             InspectionItem[]
+  quoteRequests     InspectionQuoteRequest[]
+  technician        Technician?              @relation(fields: [technicianId], references: [id])
+  template          InspectionTemplate       @relation(fields: [templateId], references: [id])
+  vehicle           Vehicle                  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  workBay           WorkBay?                 @relation(fields: [workBayId], references: [id])
+  quotes            Quote[]
+  serviceRecords    ServiceRecord[]
 
   @@index([vehicleId])
   @@index([organizationId])
@@ -1222,50 +1090,43 @@ model Inspection {
 }
 
 model InspectionItem {
-  id        String   @id @default(cuid())
-  name      String
-  section   String
-  sortOrder Int      @default(0)
-  condition String   @default("not_inspected")
-  notes     String?
-  imageUrls String[] @default([])
-
-  // Copied from the template at creation so an inspection stays readable even
-  // after its template is edited or deleted.
+  id                String     @id @default(cuid())
+  name              String
+  section           String
+  sortOrder         Int        @default(0)
+  condition         String     @default("not_inspected")
+  notes             String?
+  imageUrls         String[]   @default([])
   description       String?
   code              String?
   sectionCode       String?
-  inputType         String   @default("condition")
+  inputType         String     @default("condition")
   unit              String?
   minValue          Float?
   maxValue          Float?
-  choices           String[] @default([])
-  required          Boolean  @default(false)
-  photoRequired     Boolean  @default(false)
+  choices           String[]   @default([])
+  required          Boolean    @default(false)
+  photoRequired     Boolean    @default(false)
   defaultSeverity   String?
-  defectSuggestions String[] @default([])
-
-  measuredValue Float?
-  textValue     String?
-
-  inspectionId String
-  inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  defectSuggestions String[]   @default([])
+  measuredValue     Float?
+  textValue         String?
+  inspectionId      String
+  inspection        Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
 
   @@index([inspectionId])
   @@map("inspection_items")
 }
 
 model InspectionQuoteRequest {
-  id              String   @id @default(cuid())
-  status          String   @default("pending")
+  id              String     @id @default(cuid())
+  status          String     @default("pending")
   message         String?
   selectedItemIds String[]
-  createdAt       DateTime @default(now())
-
-  inspectionId String
-  inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
-
-  organizationId String
+  createdAt       DateTime   @default(now())
+  inspectionId    String
+  organizationId  String
+  inspection      Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@index([inspectionId])
@@ -1290,24 +1151,22 @@ model Notification {
 }
 
 model SmsMessage {
-  id                String   @id @default(cuid())
-  direction         String // "inbound" | "outbound"
+  id                String       @id @default(cuid())
+  direction         String
   fromNumber        String
   toNumber          String
   body              String
-  status            String   @default("queued") // queued | sent | delivered | failed | received
+  status            String       @default("queued")
   providerMsgId     String?
   errorMessage      String?
   relatedEntityType String?
   relatedEntityId   String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organizationId    String
+  customerId        String?
+  customer          Customer?    @relation(fields: [customerId], references: [id])
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, customerId, createdAt(sort: Desc)])
   @@index([organizationId, createdAt(sort: Desc)])
@@ -1316,23 +1175,21 @@ model SmsMessage {
 }
 
 model TelegramMessage {
-  id                String   @id @default(cuid())
-  direction         String // "inbound" | "outbound"
-  chatId            String // Telegram chat ID
+  id                String       @id @default(cuid())
+  direction         String
+  chatId            String
   body              String
-  status            String   @default("queued") // queued | sent | delivered | failed | received
-  telegramMessageId String? // Telegram's message ID for tracking
+  status            String       @default("queued")
+  telegramMessageId String?
   errorMessage      String?
   relatedEntityType String?
   relatedEntityId   String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organizationId    String
+  customerId        String?
+  customer          Customer?    @relation(fields: [customerId], references: [id])
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, customerId, createdAt(sort: Desc)])
   @@index([organizationId, chatId, createdAt(sort: Desc)])
@@ -1345,41 +1202,32 @@ model TelegramMessage {
 /// provider without its history becoming unreadable, and a status callback
 /// arriving later has to find the row it belongs to.
 model WhatsappMessage {
-  id        String @id @default(cuid())
-  direction String // "inbound" | "outbound"
-  provider  String // "meta" | "twilio" | any adapter registered later
-
+  id                String       @id @default(cuid())
+  direction         String
+  provider          String
   /// E.164 without the "whatsapp:" prefix a provider may use on the wire.
-  fromNumber String
-  toNumber   String
-
-  body String?
-
+  fromNumber        String
+  toNumber          String
+  body              String?
   /// Media the message carried. Inbound URLs may need the provider's
   /// credentials to fetch, so they are not necessarily public.
-  mediaUrl      String?
-  mediaType     String? // image | document | video | audio | sticker
-  mediaFilename String?
-
+  mediaUrl          String?
+  mediaType         String?
+  mediaFilename     String?
   /// Set when the message had to go out as an approved template, which is the
   /// only thing WhatsApp allows outside the 24 hour service window.
-  templateName String?
-
-  status            String  @default("queued") // queued | sent | delivered | read | failed | received
+  templateName      String?
+  status            String       @default("queued")
   providerMessageId String?
   errorMessage      String?
-
   relatedEntityType String?
   relatedEntityId   String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  organizationId    String
+  customerId        String?
+  customer          Customer?    @relation(fields: [customerId], references: [id])
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, customerId, createdAt(sort: Desc)])
   @@index([organizationId, createdAt(sort: Desc)])
@@ -1388,26 +1236,22 @@ model WhatsappMessage {
 }
 
 model Technician {
-  id            String  @id @default(cuid())
-  name          String
-  color         String  @default("#3b82f6")
-  isActive      Boolean @default(true)
-  sortOrder     Int     @default(0)
-  dailyCapacity Int     @default(480)
-
-  userId String?
-  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-
+  id             String          @id @default(cuid())
+  name           String
+  color          String          @default("#3b82f6")
+  isActive       Boolean         @default(true)
+  sortOrder      Int             @default(0)
+  dailyCapacity  Int             @default(480)
+  userId         String?
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  serviceRecords ServiceRecord[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   inspections    Inspection[]
+  serviceRecords ServiceRecord[]
   statusReports  StatusReport[]
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?           @relation(fields: [userId], references: [id])
   timeEntries    TimeEntry[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
   @@index([organizationId])
   @@map("technicians")
@@ -1418,46 +1262,41 @@ model Technician {
 /// technician moves between them during a day. The work board can group its
 /// lanes by either, so both are first-class.
 model WorkBay {
-  id            String  @id @default(cuid())
-  name          String
-  color         String  @default("#64748b")
-  isActive      Boolean @default(true)
+  id             String          @id @default(cuid())
+  name           String
+  color          String          @default("#64748b")
+  isActive       Boolean         @default(true)
   /// Ordering on the board, left to right. Shops name bays by position
   /// ("Bay 1", "Lift 2") and expect them in that order, not alphabetically.
-  sortOrder     Int     @default(0)
+  sortOrder      Int             @default(0)
   /// Bookable minutes per day, mirroring Technician.dailyCapacity so the board
   /// can show utilisation for whichever lane grouping is on.
-  dailyCapacity Int     @default(480)
-
+  dailyCapacity  Int             @default(480)
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  serviceRecords ServiceRecord[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   inspections    Inspection[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  serviceRecords ServiceRecord[]
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@map("work_bays")
 }
 
 model AuditLog {
-  id        String   @id @default(cuid())
-  timestamp DateTime @default(now())
-  action    String
-  entity    String?
-  entityId  String?
-  message   String?
-  metadata  Json?
-  ip        String?
-  userAgent String?
-
-  userId String?
-  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
-
+  id             String        @id @default(cuid())
+  timestamp      DateTime      @default(now())
+  action         String
+  entity         String?
+  entityId       String?
+  message        String?
+  metadata       Json?
+  ip             String?
+  userAgent      String?
+  userId         String?
   organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  user           User?         @relation(fields: [userId], references: [id])
 
   @@index([organizationId, timestamp(sort: Desc)])
   @@index([userId, timestamp(sort: Desc)])
@@ -1466,14 +1305,13 @@ model AuditLog {
 }
 
 model CustomerSession {
-  id        String   @id @default(cuid())
-  token     String   @unique
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
+  id             String   @id @default(cuid())
+  token          String   @unique
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
   customerId     String
-  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   organizationId String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   @@index([token])
   @@index([customerId, organizationId])
@@ -1508,19 +1346,18 @@ model CustomerSmsCode {
 }
 
 model ServiceRequest {
-  id            String    @id @default(cuid())
-  description   String
-  preferredDate DateTime?
-  status        String    @default("pending")
-  adminNotes    String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
+  id             String    @id @default(cuid())
+  description    String
+  preferredDate  DateTime?
+  status         String    @default("pending")
+  adminNotes     String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
   customerId     String
-  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
   vehicleId      String
-  vehicle        Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   organizationId String
+  customer       Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  vehicle        Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, status])
   @@index([customerId])
@@ -1530,27 +1367,24 @@ model ServiceRequest {
 model AiGeneratedMessage {
   id        String   @id @default(cuid())
   vehicleId String
-  type      String // "summary" | "common_issues" | etc.
+  type      String
   content   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
   @@unique([vehicleId, type])
   @@map("ai_generated_messages")
 }
 
 model AiChat {
-  id        String   @id @default(cuid())
-  title     String   @default("New chat")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
+  id             String          @id @default(cuid())
+  title          String          @default("New chat")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   userId         String
   organizationId String
-
-  messages AiChatMessage[]
+  messages       AiChatMessage[]
 
   @@index([organizationId, userId, updatedAt(sort: Desc)])
   @@map("ai_chats")
@@ -1558,42 +1392,38 @@ model AiChat {
 
 model AiChatMessage {
   id        String   @id @default(cuid())
-  role      String // "user" | "assistant"
+  role      String
   content   String
   createdAt DateTime @default(now())
-
-  chatId String
-  chat   AiChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chatId    String
+  chat      AiChat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
 
   @@index([chatId, createdAt])
   @@map("ai_chat_messages")
 }
 
 model StatusReport {
-  id               String    @id @default(cuid())
+  id               String        @id @default(cuid())
   title            String?
-  message          String?   @db.Text
+  message          String?
   videoUrl         String?
   videoFileName    String?
-  publicToken      String    @unique
-  status           String    @default("draft") // draft | published | sent | viewed
-  sentVia          String? // email, sms, telegram (comma-separated)
+  publicToken      String        @unique
+  status           String        @default("draft")
+  sentVia          String?
   sentAt           DateTime?
   viewedAt         DateTime?
-  customerFeedback String?   @db.Text
+  customerFeedback String?
   feedbackAt       DateTime?
   expiresAt        DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-
-  serviceRecordId String
-  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  technicianId String?
-  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  serviceRecordId  String
+  organizationId   String
+  technicianId     String?
+  organization     Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceRecord    ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  technician       Technician?   @relation(fields: [technicianId], references: [id])
 
   @@index([serviceRecordId])
   @@index([organizationId])
@@ -1603,24 +1433,22 @@ model StatusReport {
 }
 
 model ReportSchedule {
-  id          String    @id @default(cuid())
-  name        String    @default("Scheduled Report")
-  frequency   String // "daily" | "weekly" | "monthly" etc.
-  dateRange   String    @default("last30d") // "last1d" | "last7d" | "last30d" | "ytd" | "allTime" etc.
-  sections    String // JSON array of section keys
-  recipients  String // JSON array of user IDs
-  nextRunDate DateTime
-  endDate     DateTime?
-  isActive    Boolean   @default(true)
-  lastRunAt   DateTime?
-  runCount    Int       @default(0)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
+  id             String       @id @default(cuid())
+  name           String       @default("Scheduled Report")
+  frequency      String
+  dateRange      String       @default("last30d")
+  sections       String
+  recipients     String
+  nextRunDate    DateTime
+  endDate        DateTime?
+  isActive       Boolean      @default(true)
+  lastRunAt      DateTime?
+  runCount       Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
   organizationId String
+  createdById    String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  createdById String
 
   @@index([organizationId])
   @@index([nextRunDate, isActive])
@@ -1631,37 +1459,30 @@ model ReportSchedule {
 /// whichever channel suits the customer. One-off by default; a frequency other
 /// than "once" reschedules itself after each send, the way ReportSchedule does.
 model ScheduledMessage {
-  id      String  @id @default(cuid())
-  channel String // "email" | "sms" | "telegram" | "in_app"
-  subject String? // email only
-  body    String
-
+  id             String       @id @default(cuid())
+  channel        String
+  subject        String?
+  body           String
   /// Where it goes when no customer is attached, or when the workshop typed an
   /// address by hand. Falls back to the customer's email/phone/chat id.
-  recipient String?
-
-  status       String    @default("scheduled") // scheduled | sent | failed | cancelled
-  sendAt       DateTime
-  frequency    String    @default("once") // once | daily | weekly | biweekly | monthly | yearly
-  endDate      DateTime?
-  lastRunAt    DateTime?
-  sentAt       DateTime?
-  runCount     Int       @default(0)
-  errorMessage String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
+  recipient      String?
+  status         String       @default("scheduled")
+  sendAt         DateTime
+  frequency      String       @default("once")
+  endDate        DateTime?
+  lastRunAt      DateTime?
+  sentAt         DateTime?
+  runCount       Int          @default(0)
+  errorMessage   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
   organizationId String
+  customerId     String?
+  vehicleId      String?
+  createdById    String
+  customer       Customer?    @relation(fields: [customerId], references: [id])
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
-
-  vehicleId String?
-  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
-
-  createdById String
+  vehicle        Vehicle?     @relation(fields: [vehicleId], references: [id])
 
   @@index([organizationId, sendAt])
   @@index([status, sendAt])
@@ -1669,26 +1490,23 @@ model ScheduledMessage {
 }
 
 model Webhook {
-  id              String    @id @default(cuid())
+  id              String            @id @default(cuid())
   name            String
   url             String
   secret          String
-  events          String // JSON array of event names; "*" matches all
-  isActive        Boolean   @default(true)
+  events          String
+  isActive        Boolean           @default(true)
   description     String?
   lastTriggeredAt DateTime?
   lastSuccessAt   DateTime?
   lastFailureAt   DateTime?
-  failureCount    Int       @default(0)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  createdById String
-
-  deliveries WebhookDelivery[]
+  failureCount    Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  organizationId  String
+  createdById     String
+  deliveries      WebhookDelivery[]
+  organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@index([organizationId, isActive])
@@ -1698,8 +1516,8 @@ model Webhook {
 model WebhookDelivery {
   id           String    @id @default(cuid())
   event        String
-  payload      String // JSON-stringified event payload as sent
-  status       String    @default("pending") // pending | success | failed | retrying
+  payload      String
+  status       String    @default("pending")
   statusCode   Int?
   responseBody String?
   errorMessage String?
@@ -1710,49 +1528,31 @@ model WebhookDelivery {
   durationMs   Int?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
-
-  webhookId String
-  webhook   Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  webhookId    String
+  webhook      Webhook   @relation(fields: [webhookId], references: [id], onDelete: Cascade)
 
   @@index([webhookId, createdAt(sort: Desc)])
   @@index([status, nextRetryAt])
   @@map("webhook_deliveries")
 }
 
-// ---------------------------------------------------------------------------
-// Tire hotel
-//
-// Seasonal tire storage. Opt-in per organization via the `tireHotel.enabled`
-// app setting — every model here stays empty and every route stays hidden
-// until a workshop switches it on.
-//
-// Capacity is counted in individual tires rather than sets, because a shelf
-// that holds eight 15" tires does not hold eight 21" tires, and customers
-// store anything from a single spare to a five-wheel set. Counting the real
-// unit is the only thing that stays true in every market.
-// ---------------------------------------------------------------------------
-
 /// A physical building or room holding tire storage. Most workshops have one;
 /// multi-site operators have several.
 model TireWarehouse {
-  id         String  @id @default(cuid())
-  name       String
-  address    String?
-  notes      String?
+  id             String         @id @default(cuid())
+  name           String
+  address        String?
+  notes          String?
   /// Preselected when checking tires in. Exactly one per organization.
-  isDefault  Boolean @default(false)
-  isArchived Boolean @default(false)
-
+  isDefault      Boolean        @default(false)
+  isArchived     Boolean        @default(false)
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  locations TireLocation[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userId         String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  locations      TireLocation[]
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
   @@map("tire_warehouses")
@@ -1763,36 +1563,28 @@ model TireWarehouse {
 /// free text rather than a fixed hierarchy — "Room B / Rack 4 / Shelf 2" and
 /// "Container 1 / -- / Pallet 7" both fit.
 model TireLocation {
-  id String @id @default(cuid())
-
+  id             String         @id @default(cuid())
   /// Short human code used on labels and when directing a technician,
   /// e.g. "B-04-2". Unique within a warehouse.
-  code String
-
-  zone     String?
-  rack     String?
-  shelf    String?
-  position String?
-
+  code           String
+  zone           String?
+  rack           String?
+  shelf          String?
+  position       String?
   /// How many individual tires fit here. The shelf overview divides stored
   /// tires by this to show how full the location is.
-  capacity Int @default(8)
-
-  notes      String?
-  isArchived Boolean @default(false)
-
-  warehouseId String
-  warehouse   TireWarehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
-
+  capacity       Int            @default(8)
+  notes          String?
+  isArchived     Boolean        @default(false)
+  warehouseId    String
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  tireSets  TireSet[]
-  movesFrom TireMovement[] @relation("TireMovementFrom")
-  movesTo   TireMovement[] @relation("TireMovementTo")
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  warehouse      TireWarehouse  @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  movesFrom      TireMovement[] @relation("TireMovementFrom")
+  movesTo        TireMovement[] @relation("TireMovementTo")
+  tireSets       TireSet[]
 
   @@unique([warehouseId, code])
   @@index([organizationId])
@@ -1803,18 +1595,15 @@ model TireLocation {
 /// A group of tires stored together for one vehicle. Usually four, but the
 /// count is explicit so a pair or a five-wheel set works the same way.
 model TireSet {
-  id String @id @default(cuid())
-
+  id             String              @id @default(cuid())
   /// Sequential per organization, shown to staff and printed on labels.
-  reference String?
-
+  reference      String?
   /// summer | winter | all_season | other — see TIRE_SEASONS in
   /// src/features/tire-hotel/Lib/tireConstants.ts
-  season  String  @default("summer")
+  season         String              @default("summer")
   /// Studded winter tires are legal in some markets and banned in others, so
   /// this is a flag on the season rather than a season of its own.
-  studded Boolean @default(false)
-
+  studded        Boolean             @default(false)
   brand          String?
   model          String?
   /// Free text so every regional notation fits: "225/45R17", "P225/45R17 94V",
@@ -1823,49 +1612,37 @@ model TireSet {
   /// DOT / TIN week-year code used to judge tire age.
   dotCode        String?
   loadSpeedIndex String?
-
   /// Mounted on rims, which changes both handling and what a shelf holds.
-  withRims Boolean @default(false)
-  rimType  String?
+  withRims       Boolean             @default(false)
+  rimType        String?
   /// Tire pressure monitoring sensors present — they need care on refit.
-  hasTpms  Boolean @default(false)
-
+  hasTpms        Boolean             @default(false)
   /// Individual tires in this set. Drives every capacity calculation.
-  quantity Int @default(4)
-
+  quantity       Int                 @default(4)
   /// stored | released | disposed — see TIRE_SET_STATUSES
-  status String @default("stored")
-
-  notes String?
-
+  status         String              @default("stored")
+  notes          String?
   /// Where it physically sits. Null once released to the customer.
-  locationId String?
-  location   TireLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
-
-  vehicleId String?
-  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
-
-  customerId String?
-  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
-
+  locationId     String?
+  vehicleId      String?
+  customerId     String?
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  checkedInAt  DateTime?
-  checkedOutAt DateTime?
-
-  measurements   TireMeasurement[]
-  movements      TireMovement[]
-  treatments     TireTreatment[]
-  attachments    TireSetAttachment[]
+  userId         String
+  checkedInAt    DateTime?
+  checkedOutAt   DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
   quotes         Quote[]
   serviceRecords ServiceRecord[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  measurements   TireMeasurement[]
+  movements      TireMovement[]
+  attachments    TireSetAttachment[]
+  customer       Customer?           @relation(fields: [customerId], references: [id])
+  location       TireLocation?       @relation(fields: [locationId], references: [id])
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicle        Vehicle?            @relation(fields: [vehicleId], references: [id])
+  treatments     TireTreatment[]
 
   @@unique([organizationId, reference])
   @@index([organizationId, status])
@@ -1886,32 +1663,25 @@ model TireSet {
 /// the same fields cannot lose anything in translation, and the invoice PDF
 /// already knows how to render one.
 model TireSetAttachment {
-  id       String @id @default(cuid())
-  fileName String
-  fileUrl  String
-  fileType String
-  fileSize Int
-
+  id               String       @id @default(cuid())
+  fileName         String
+  fileUrl          String
+  fileType         String
+  fileSize         Int
   /// What the technician wants said about it, e.g. "kerbing on the near side".
   /// Travels onto the invoice as the caption under the image.
-  description String?
-
+  description      String?
   /// Whether it should reach the customer's invoice when this set is billed.
   /// On by default: a photo taken at check-in is usually taken to be shown.
-  includeInInvoice Boolean @default(true)
-
-  sortOrder Int @default(0)
-
-  tireSetId String
-  tireSet   TireSet @relation(fields: [tireSetId], references: [id], onDelete: Cascade)
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  uploadedById String?
-  uploadedBy   User?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-
-  createdAt DateTime @default(now())
+  includeInInvoice Boolean      @default(true)
+  sortOrder        Int          @default(0)
+  tireSetId        String
+  organizationId   String
+  uploadedById     String?
+  createdAt        DateTime     @default(now())
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tireSet          TireSet      @relation(fields: [tireSetId], references: [id], onDelete: Cascade)
+  uploadedBy       User?        @relation(fields: [uploadedById], references: [id])
 
   @@index([tireSetId])
   @@index([organizationId])
@@ -1919,37 +1689,29 @@ model TireSetAttachment {
 }
 
 model TireMeasurement {
-  id String @id @default(cuid())
-
+  id           String        @id @default(cuid())
   /// front_left | front_right | rear_left | rear_right | spare | unspecified
-  position String @default("unspecified")
-
+  position     String        @default("unspecified")
   /// Always stored in millimetres. The UI converts to 32nds of an inch for
   /// workshops on imperial units, so one number means the same thing in
   /// every market.
   treadDepthMm Float?
   /// Always stored in bar. Converted to psi/kPa for display.
   pressureBar  Float?
-
   /// good | fair | replace — see TIRE_CONDITIONS
-  condition String  @default("good")
-  damage    String?
-  notes     String?
-
-  tireSetId String
-  tireSet   TireSet @relation(fields: [tireSetId], references: [id], onDelete: Cascade)
-
+  condition    String        @default("good")
+  damage       String?
+  notes        String?
+  tireSetId    String
   /// Groups the four readings taken during one check-in or inspection so the
   /// history reads as events rather than loose numbers.
-  movementId String?
-  movement   TireMovement? @relation(fields: [movementId], references: [id], onDelete: SetNull)
-
+  movementId   String?
   measuredById String?
-  measuredBy   User?   @relation(fields: [measuredById], references: [id], onDelete: SetNull)
-
-  images StoredImage[] @relation("TireMeasurementImages")
-
-  measuredAt DateTime @default(now())
+  measuredAt   DateTime      @default(now())
+  images       StoredImage[] @relation("TireMeasurementImages")
+  measuredBy   User?         @relation(fields: [measuredById], references: [id])
+  movement     TireMovement? @relation(fields: [movementId], references: [id])
+  tireSet      TireSet       @relation(fields: [tireSetId], references: [id], onDelete: Cascade)
 
   @@index([tireSetId, measuredAt(sort: Desc)])
   @@index([movementId])
@@ -1960,36 +1722,26 @@ model TireMeasurement {
 /// shelves, disposal. This is the storage audit trail — "where has this been
 /// and who touched it" has to outlive the set's current row.
 model TireMovement {
-  id String @id @default(cuid())
-
+  id             String            @id @default(cuid())
   /// check_in | check_out | relocate | dispose — see TIRE_MOVEMENT_TYPES
-  type String
-
+  type           String
   /// Denormalised location codes so history still reads correctly after a
   /// shelf is renamed or deleted.
-  fromCode String?
-  toCode   String?
-
+  fromCode       String?
+  toCode         String?
   fromLocationId String?
-  fromLocation   TireLocation? @relation("TireMovementFrom", fields: [fromLocationId], references: [id], onDelete: SetNull)
-
-  toLocationId String?
-  toLocation   TireLocation? @relation("TireMovementTo", fields: [toLocationId], references: [id], onDelete: SetNull)
-
-  note String?
-
-  tireSetId String
-  tireSet   TireSet @relation(fields: [tireSetId], references: [id], onDelete: Cascade)
-
+  toLocationId   String?
+  note           String?
+  tireSetId      String
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  performedById String?
-  performedBy   User?   @relation(fields: [performedById], references: [id], onDelete: SetNull)
-
-  measurements TireMeasurement[]
-
-  createdAt DateTime @default(now())
+  performedById  String?
+  createdAt      DateTime          @default(now())
+  measurements   TireMeasurement[]
+  fromLocation   TireLocation?     @relation("TireMovementFrom", fields: [fromLocationId], references: [id])
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  performedBy    User?             @relation(fields: [performedById], references: [id])
+  tireSet        TireSet           @relation(fields: [tireSetId], references: [id], onDelete: Cascade)
+  toLocation     TireLocation?     @relation("TireMovementTo", fields: [toLocationId], references: [id])
 
   @@index([tireSetId, createdAt(sort: Desc)])
   @@index([organizationId, createdAt(sort: Desc)])
@@ -2004,32 +1756,23 @@ model TireMovement {
 /// boolean cannot answer that once someone has started. Recording who
 /// finished it also settles the "was this washed?" conversation at pickup.
 model TireTreatment {
-  id String @id @default(cuid())
-
+  id             String       @id @default(cuid())
   /// wash_tires | wash_rims | balance | tpms_service | new_valves | repair
   /// — see TREATMENT_TYPES
-  type String
-
+  type           String
   /// pending | done | skipped — see TREATMENT_STATUSES
-  status String @default("pending")
-
-  notes String?
-
-  tireSetId String
-  tireSet   TireSet @relation(fields: [tireSetId], references: [id], onDelete: Cascade)
-
-  completedAt   DateTime?
-  completedById String?
-  completedBy   User?     @relation(fields: [completedById], references: [id], onDelete: SetNull)
-
+  status         String       @default("pending")
+  notes          String?
+  tireSetId      String
+  completedAt    DateTime?
+  completedById  String?
   organizationId String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  completedBy    User?        @relation(fields: [completedById], references: [id])
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tireSet        TireSet      @relation(fields: [tireSetId], references: [id], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  /// One row per kind of work per set: asking for a wash twice is the same
-  /// request, not two.
   @@unique([tireSetId, type])
   @@index([organizationId, status])
   @@map("tire_treatments")
@@ -2047,45 +1790,36 @@ model TireTreatment {
 /// is three rows -- two entries and a gap -- rather than one row edited twice,
 /// so the history is append-only and a correction never erases what happened.
 model TimeEntry {
-  id String @id @default(cuid())
-
+  id              String        @id @default(cuid())
   /// Null while the clock is running. See the partial unique index in the
   /// migration: a technician can only have one of these open at a time, and
   /// that is enforced by the database rather than by a check-then-write.
-  startedAt DateTime
-  endedAt   DateTime?
-
+  startedAt       DateTime
+  endedAt         DateTime?
   /// Why the clock stopped, drawn from the work order vocabulary in
   /// src/lib/work-order-status.ts. Distinguishes a technician taking a break
   /// from a job blocked on a customer -- the thing the old status set could
   /// not express, and the reason productivity reporting was impossible.
-  endReason String?
-
+  endReason       String?
   /// Minutes to bill, when that differs from the minutes worked: goodwill,
   /// warranty, a trainee taking twice as long. Null means bill what was
   /// actually worked. Stored rather than derived so the decision survives a
   /// later edit to the entry.
   billableMinutes Int?
-
-  note String?
-
+  note            String?
   serviceRecordId String
-  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
-
   /// SetNull rather than Cascade: a technician leaving must not delete the
   /// record of work they did, which is on invoices and in reports.
-  technicianId String?
-  technician   Technician? @relation(fields: [technicianId], references: [id], onDelete: SetNull)
-
+  technicianId    String?
   /// Denormalised so the entry still reads correctly after the technician row
   /// is gone, the same way StockMovement keeps serviceRecordLabel.
-  technicianName String?
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  technicianName  String?
+  organizationId  String
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  technician      Technician?   @relation(fields: [technicianId], references: [id])
 
   @@index([serviceRecordId, startedAt(sort: Desc)])
   @@index([technicianId, startedAt(sort: Desc)])
@@ -2135,13 +1869,11 @@ model RateLimitCounter {
   @@map("rate_limit_counters")
 }
 
-
 model Invoice {
-  id              String    @id @default(cuid())
+  id              String        @id @default(cuid())
   invoiceNumber   String?
   /// draft | issued | paid | void -- see src/features/invoices/Lib/invoiceStatus.ts
-  status          String    @default("draft")
-
+  status          String        @default("draft")
   /// Set when the invoice is voided. The number stays consumed on purpose: a
   /// gap in an invoice sequence is what an auditor asks about.
   voidedAt        DateTime?
@@ -2149,47 +1881,35 @@ model Invoice {
   /// Denormalised rather than a relation, so deleting a staff account neither
   /// takes the reason with it nor is blocked by it.
   voidedBy        String?
-
-  subtotal        Decimal   @default(0) @db.Decimal(19, 4)
-  taxRate         Decimal   @default(0) @db.Decimal(19, 4)
-  taxAmount       Decimal   @default(0) @db.Decimal(19, 4)
-  taxInclusive    Boolean   @default(false)
-  totalAmount     Decimal   @default(0) @db.Decimal(19, 4)
-
+  subtotal        Decimal       @default(0) @db.Decimal(19, 4)
+  taxRate         Decimal       @default(0) @db.Decimal(19, 4)
+  taxAmount       Decimal       @default(0) @db.Decimal(19, 4)
+  taxInclusive    Boolean       @default(false)
+  totalAmount     Decimal       @default(0) @db.Decimal(19, 4)
   invoiceDate     DateTime?
   invoiceDueDate  DateTime?
-
   discountType    String?
-  discountValue   Decimal   @default(0) @db.Decimal(19, 4)
-  discountAmount  Decimal   @default(0) @db.Decimal(19, 4)
-  manuallyPaid    Boolean   @default(false)
-
-  publicToken     String?   @unique
-  viewCount       Int       @default(0)
+  discountValue   Decimal       @default(0) @db.Decimal(19, 4)
+  discountAmount  Decimal       @default(0) @db.Decimal(19, 4)
+  manuallyPaid    Boolean       @default(false)
+  publicToken     String?       @unique
+  viewCount       Int           @default(0)
   lastViewedAt    DateTime?
-
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
   organizationId  String
-  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  serviceRecordId String    @unique
-  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
-
+  serviceRecordId String        @unique
   customerId      String?
-  customer        Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
-
+  customer        Customer?     @relation(fields: [customerId], references: [id])
+  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
   payments        Payment[]
 
+  @@unique([organizationId, invoiceNumber])
   @@index([organizationId])
   @@index([serviceRecordId])
   @@index([customerId])
-  // "What did we void this quarter" is a reporting question, not a scan of
-  // every invoice the workshop has ever raised.
   @@index([organizationId, voidedAt])
-  // Enforce unique invoice numbers within an organization
-  @@unique([organizationId, invoiceNumber])
   @@map("invoices")
 }
 
@@ -2201,64 +1921,54 @@ model Invoice {
 /// data is lost.
 ///
 model Supplier {
-  id          String   @id @default(cuid())
-  name        String
-  contactName String?
-  phone       String?
-  email       String?
-  website     String?
-  address     String?
-  notes       String?
-  isArchived  Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
+  id             String          @id @default(cuid())
+  name           String
+  contactName    String?
+  phone          String?
+  email          String?
+  website        String?
+  address        String?
+  notes          String?
+  isArchived     Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
   inventoryParts InventoryPart[]
   purchaseOrders PurchaseOrder[]
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  @@index([organizationId])
   @@unique([organizationId, name])
+  @@index([organizationId])
   @@map("suppliers")
 }
 
 /// A purchase order raised against a single supplier.
 ///
 /// Status flow: draft → sent → partial → received | cancelled
-///   draft      Created but not yet sent to the supplier.
-///   sent       Emailed / called to the supplier; awaiting delivery.
-///   partial    Some lines received, others still outstanding.
-///   received   All lines fully received (receivedQty == quantity on every line).
-///   cancelled  Abandoned before fulfilment.
+/// draft      Created but not yet sent to the supplier.
+/// sent       Emailed / called to the supplier; awaiting delivery.
+/// partial    Some lines received, others still outstanding.
+/// received   All lines fully received (receivedQty == quantity on every line).
+/// cancelled  Abandoned before fulfilment.
 model PurchaseOrder {
-  id       String  @id @default(cuid())
-  poNumber String?
-
+  id             String              @id @default(cuid())
+  poNumber       String?
   /// draft | sent | partial | received | cancelled
-  status String @default("draft")
-
-  notes String?
-
-  subtotal    Decimal @default(0) @db.Decimal(19, 4)
-  taxAmount   Decimal @default(0) @db.Decimal(19, 4)
-  totalAmount Decimal @default(0) @db.Decimal(19, 4)
-
-  orderedAt  DateTime?
-  expectedAt DateTime?
-  receivedAt DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  supplierId String
-  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-
+  status         String              @default("draft")
+  notes          String?
+  subtotal       Decimal             @default(0) @db.Decimal(19, 4)
+  taxAmount      Decimal             @default(0) @db.Decimal(19, 4)
+  totalAmount    Decimal             @default(0) @db.Decimal(19, 4)
+  orderedAt      DateTime?
+  expectedAt     DateTime?
+  receivedAt     DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  supplierId     String
   organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  lines PurchaseOrderLine[]
+  lines          PurchaseOrderLine[]
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  supplier       Supplier            @relation(fields: [supplierId], references: [id])
 
   @@index([organizationId])
   @@index([supplierId])
@@ -2272,20 +1982,17 @@ model PurchaseOrder {
 /// the PO moves to `received`. Both quantities are Decimal so bulk goods
 /// (e.g. litres of oil) work naturally.
 model PurchaseOrderLine {
-  id          String  @id @default(cuid())
-  description String
-
-  quantity    Decimal @db.Decimal(19, 4)
-  unitCost    Decimal @db.Decimal(19, 4)
-  lineTotal   Decimal @db.Decimal(19, 4)
-  receivedQty Decimal @default(0) @db.Decimal(19, 4)
-
+  id              String         @id @default(cuid())
+  description     String
+  quantity        Decimal        @db.Decimal(19, 4)
+  unitCost        Decimal        @db.Decimal(19, 4)
+  lineTotal       Decimal        @db.Decimal(19, 4)
+  receivedQty     Decimal        @default(0) @db.Decimal(19, 4)
   purchaseOrderId String
-  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
-
   /// When set, goods receipt automatically increments InventoryPart.quantity.
   inventoryPartId String?
-  inventoryPart   InventoryPart? @relation(fields: [inventoryPartId], references: [id], onDelete: SetNull)
+  inventoryPart   InventoryPart? @relation(fields: [inventoryPartId], references: [id])
+  purchaseOrder   PurchaseOrder  @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
 
   @@index([purchaseOrderId])
   @@index([inventoryPartId])
@@ -2304,30 +2011,24 @@ model PurchaseOrderLine {
 /// negotiated per agreement and shared: twenty fleet vehicles from one company
 /// are one set of terms, and changing it should be one edit.
 model PriceList {
-  id   String @id @default(cuid())
-  name String
-
+  id                   String          @id @default(cuid())
+  name                 String
   /// Percent off the price the workshop would otherwise charge. 10 means 10%
   /// off. Applied after the normal cost-plus-markup or sell-price resolution,
   /// and never to a part with a fixed price on this list -- a negotiated price
   /// is the whole agreement, not a starting point for a further discount.
-  partsDiscountPercent Decimal @default(0) @db.Decimal(19, 4)
-
+  partsDiscountPercent Decimal         @default(0) @db.Decimal(19, 4)
   /// Replaces the workshop's hourly labour rate when set. Null leaves labour
   /// at the normal rate, which is the common case: most agreements discount
   /// parts only.
-  laborRate Decimal? @db.Decimal(19, 4)
-
-  notes String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  customers Customer[]
-  items     PriceListItem[]
+  laborRate            Decimal?        @db.Decimal(19, 4)
+  notes                String?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  organizationId       String
+  customers            Customer[]
+  items                PriceListItem[]
+  organization         Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, name])
   @@index([organizationId])
@@ -2336,19 +2037,15 @@ model PriceList {
 
 /// A price this list names for one part, overriding everything else.
 model PriceListItem {
-  id String @id @default(cuid())
-
+  id              String        @id @default(cuid())
   /// What this part costs on this list. Not a discount -- an agreed figure.
-  unitPrice Decimal @db.Decimal(19, 4)
-
-  priceListId String
-  priceList   PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade)
-
+  unitPrice       Decimal       @db.Decimal(19, 4)
+  priceListId     String
   inventoryPartId String
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
   inventoryPart   InventoryPart @relation(fields: [inventoryPartId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  priceList       PriceList     @relation(fields: [priceListId], references: [id], onDelete: Cascade)
 
   @@unique([priceListId, inventoryPartId])
   @@index([inventoryPartId])

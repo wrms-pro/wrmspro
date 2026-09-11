@@ -102,7 +102,7 @@ function setupStripeResponses() {
       data: [
         {
           id: "si_item_1",
-          price: { id: "price_enterprise" },
+          price: { id: "price_large" },
           current_period_start: 1700000000,
           current_period_end: 1731536000,
         },
@@ -142,12 +142,24 @@ describe("POST /api/protected/subscription/upgrade", () => {
     expect(data.error).toBe("No organization found");
   });
 
-  it("returns 400 for invalid plan (not enterprise)", async () => {
+  it("returns 400 for invalid plan (not the large tier)", async () => {
     setupAuth();
     const res = await POST(makeRequest({ plan: "pro" }));
     expect(res.status).toBe(400);
     const data = await res.json();
-    expect(data.error).toBe("Can only upgrade to enterprise");
+    expect(data.error).toBe("Can only upgrade to the large plan");
+  });
+
+  it("accepts the legacy 'enterprise' spelling of the large tier", async () => {
+    // Kept working on purpose: nothing in this repository calls the endpoint,
+    // so any caller is outside it and a straight rename would break them.
+    setupAuth();
+    const res = await POST(makeRequest({ plan: "enterprise" }));
+    const data = await res.json();
+    // Asserting on the message, not the status: without a subscription set up
+    // this request fails later anyway, and a bare `not.toBe(400)` would pass
+    // or fail for reasons that have nothing to do with the plan name.
+    expect(data.error).not.toBe("Can only upgrade to the large plan");
   });
 
   it("returns 400 when no subscription exists", async () => {
@@ -173,20 +185,20 @@ describe("POST /api/protected/subscription/upgrade", () => {
     expect(data.error).toBe("Subscription is not active");
   });
 
-  it("returns 500 when enterprise price ID is not configured", async () => {
+  it("returns 500 when large plan price ID is not configured", async () => {
     setupAuth();
     setupActiveSubscription();
     mockGetStripeConfig.mockResolvedValue({
       secretKey: "sk_test",
       webhookSecret: "whsec_test",
-      starterPriceId: "price_starter", smallPriceId: "price_small", teamPriceId: "price_team", largePriceId: "price_large",
+      starterPriceId: "price_starter", smallPriceId: "price_small", teamPriceId: "price_team", largePriceId: "",
       extraUserPriceId: "", smsPriceId: "",
     });
 
-    const res = await POST(makeRequest({ plan: "enterprise" }));
+    const res = await POST(makeRequest({ plan: "large" }));
     expect(res.status).toBe(500);
     const data = await res.json();
-    expect(data.error).toBe("Enterprise price ID not configured");
+    expect(data.error).toBe("Large plan price ID not configured");
   });
 
   it("returns 400 when stripe subscription has no items", async () => {
@@ -221,7 +233,7 @@ describe("POST /api/protected/subscription/upgrade", () => {
     // Verify Stripe was called with correct proration and proration_date
     expect(mockSubscriptionsRetrieve).toHaveBeenCalledWith("sub_123");
     expect(mockSubscriptionsUpdate).toHaveBeenCalledWith("sub_123", {
-      items: [{ id: "si_item_1", price: "price_enterprise" }],
+      items: [{ id: "si_item_1", price: "price_large" }],
       proration_behavior: "always_invoice",
       proration_date: 1700000000,
       metadata: { plan: "enterprise", organizationId: "org-1" },
@@ -229,10 +241,10 @@ describe("POST /api/protected/subscription/upgrade", () => {
 
     // Verify DB plan upsert
     expect(mockUpsertPlan).toHaveBeenCalledWith({
-      where: { stripePriceId: "price_enterprise" },
+      where: { stripePriceId: "price_large" },
       create: {
         name: "Enterprise",
-        stripePriceId: "price_enterprise",
+        stripePriceId: "price_large",
         price: 140,
         interval: "year",
         maxMembers: 50,

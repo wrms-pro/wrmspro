@@ -1,4 +1,5 @@
 import { AppCard } from '@/components/app-card'
+import { docsUrl, releaseNotesUrl, siteUrl } from '@/lib/external-links'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { Separator } from '@/components/ui/separator'
@@ -7,13 +8,10 @@ import { ExternalLink, Info } from 'lucide-react'
 export default async function AboutSettingsPage() {
   const t = await getTranslations('settings')
   const version = process.env.APP_VERSION || 'development'
-  const releaseNotesUrl =
-    process.env.RELEASE_NOTES_URL || 'https://wrms-pro.com/releases'
-
   const links = [
-    { label: t('about.website'), href: 'https://wrms-pro.com/' },
-    { label: t('about.documentation'), href: 'https://wrms-pro.com/docs' },
-    { label: t('about.changelog'), href: releaseNotesUrl },
+    { label: t('about.website'), href: siteUrl() },
+    { label: t('about.documentation'), href: docsUrl() },
+    { label: t('about.changelog'), href: releaseNotesUrl() },
   ]
 
   return (

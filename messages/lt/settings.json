@@ -27,6 +27,10 @@
         "title": "Komanda",
         "description": "Nariai ir rolės"
       },
+      "roles": {
+        "title": "Rolės ir teisės",
+        "description": "Pasirinktinės organizacijos rolės"
+      },
       "invoice": {
         "title": "Sąskaitos ir pasiūlymai",
         "description": "Sąskaitų nustatymai, išdėstymas ir pasirinktiniai laukai"

@@ -72,7 +72,14 @@
     "customerNumberAuto": "Auto",
     "sectionContact": "Contact",
     "sectionBilling": "Billing",
-    "addScannedVehicle": "Add vehicle {vehicle}"
+    "addScannedVehicle": "Add vehicle {vehicle}",
+    "createAnyway": "Create anyway",
+    "validation": {
+      "nameRequired": "Name is required",
+      "nameNeedsLetter": "Enter a name that includes at least one letter",
+      "email": "Enter a valid email address, e.g. name@example.com",
+      "phone": "Enter a valid phone number — digits only, optionally starting with +"
+    }
   },
   "serviceRequests": {
     "statusNew": "New",

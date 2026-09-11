@@ -38,7 +38,7 @@ export function StatTile({
         'transition-[border-color,box-shadow] duration-300',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         warning
-          ? 'border-warning/30 bg-warning hover:border-warning/50 dark:bg-warning/40'
+          ? 'border-warning/30 bg-warning/10 hover:border-warning/40 dark:bg-warning/20'
           : 'border-card-edge hover:border-brand/30 hover:shadow-[0_1px_2px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.22)]'
       )}
     >
@@ -46,7 +46,7 @@ export function StatTile({
         className={cn(
           'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-b ring-1 ring-inset shadow-[inset_0_1px_0_rgb(255_255_255/0.15)]',
           warning
-            ? 'from-warning/18 to-warning/6 text-warning ring-warning/25 dark:text-warning'
+            ? 'from-warning/30 to-warning/10 text-warning ring-warning/30 dark:text-warning'
             : 'from-brand/12 to-brand/4 text-brand-text ring-brand/20'
         )}
       >

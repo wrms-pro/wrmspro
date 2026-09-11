@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { docsUrl } from '@/lib/external-links'
 import { useTranslations } from 'next-intl'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
@@ -220,7 +221,7 @@ export function ScheduleTimesSection({
           <h3 className="text-sm font-semibold">{t('title')}</h3>
         </div>
         <a
-          href="https://wrms-pro.com/docs/configuration/work-orders/technician-assignment"
+          href={docsUrl('/docs/configuration/work-orders/technician-assignment')}
           target="_blank"
           rel="noopener noreferrer"
           className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"

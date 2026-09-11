@@ -1,6 +1,8 @@
 'use client'
 
 import Image from 'next/image'
+import { formatTime } from '@/lib/format'
+import { useDateSettings } from '@/components/date-settings-context'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { AlertCircle, FileText, Trash2 } from 'lucide-react'
@@ -36,11 +38,12 @@ export function WhatsappMessageBubble({
   onDelete?: (message: WhatsappMessageView) => void
 }) {
   const t = useTranslations('whatsapp.messages')
+  const { timeFormat } = useDateSettings()
   const isOutbound = message.direction === 'outbound'
   const failed = message.status === 'failed'
 
   const time = mounted
-    ? new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    ? formatTime(message.createdAt, timeFormat)
     : ''
 
   const mediaSrc = isOutbound ? message.mediaUrl : `/api/protected/whatsapp/media/${message.id}`

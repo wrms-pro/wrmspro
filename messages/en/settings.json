@@ -27,6 +27,10 @@
         "title": "Team",
         "description": "Members & roles"
       },
+      "roles": {
+        "title": "Roles & Permissions",
+        "description": "Custom organizational roles"
+      },
       "invoice": {
         "title": "Invoice & Quotes",
         "description": "Invoice settings, layout & custom fields"

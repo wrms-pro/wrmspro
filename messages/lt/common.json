@@ -24,6 +24,8 @@
   "form": {
     "email": "El. paštas",
     "password": "Slaptažodis",
+    "showPassword": "Rodyti slaptažodį",
+    "hidePassword": "Slėpti slaptažodį",
     "emailPlaceholder": "you@example.com",
     "name": "Vardas",
     "phone": "Telefonas",
@@ -107,5 +109,9 @@
     "videoPlayer": "Vaizdo grotuvas",
     "hours": "Valandos",
     "minutes": "Minutės"
+  },
+  "connection": {
+    "offline": "Esate neprisijungę. Patikrinkite interneto ryšį.",
+    "restored": "Vėl prisijungta"
   }
 }

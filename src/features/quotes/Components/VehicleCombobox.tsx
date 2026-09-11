@@ -53,6 +53,7 @@ export function VehicleCombobox({
   const [search, setSearch] = useState('')
   const [options, setOptions] = useState<VehicleOption[]>([])
   const [searching, setSearching] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
   const [selected, setSelected] = useState<VehicleOption | null>(initialVehicle ?? null)
@@ -88,6 +89,9 @@ export function VehicleCombobox({
         offset,
         customerId || undefined
       )
+
+      // See CustomerCombobox: silence here reads as "no vehicles".
+      setLoadFailed(!result.success)
 
       let mapped: VehicleOption[] = []
       if (result.success && result.data) {
@@ -177,7 +181,9 @@ export function VehicleCombobox({
                 <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               </div>
             )}
-            <CommandEmpty>No vehicles found.</CommandEmpty>
+            <CommandEmpty>
+              {loadFailed ? 'Could not load vehicles. Please try again.' : 'No vehicles found.'}
+            </CommandEmpty>
             <CommandGroup>
               <CommandItem
                 onSelect={() => {

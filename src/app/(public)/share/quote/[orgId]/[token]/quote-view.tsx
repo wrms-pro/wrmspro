@@ -1178,7 +1178,7 @@ export function QuoteView({
             buttons were and leaving the customer wondering. */}
         {expired && (status === 'draft' || status === 'sent') && (
           <div
-            className="mt-8 rounded-lg border border-warning bg-warning p-4 text-sm text-warning dark:border-warning dark:bg-warning dark:text-warning"
+            className="mt-8 rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-warning"
             role="status"
           >
             {t('quoteExpired', { date: validUntilDate ?? '' })}

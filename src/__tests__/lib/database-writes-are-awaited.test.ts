@@ -67,7 +67,20 @@ for (const file of sourceFiles(ROOT)) {
     writes++
 
     let i = match.index - 1
-    while (i >= 0 && (source[i] === ' ' || source[i] === '\t' || source[i] === '\n')) i--
+    // A carriage return is skipped too. On a CRLF checkout the walk back
+    // from a write lands on it, and it is neither whitespace to this loop
+    // nor a continuation character, so every concise arrow body -- `(tx) =>`
+    // on one line, the write on the next -- was reported as floating. Ten
+    // false positives on Windows and none on Linux, which is the worst
+    // shape for a gate: noise where it runs, silence where it matters.
+    while (
+      i >= 0 &&
+      (source[i] === ' ' ||
+        source[i] === '\t' ||
+        source[i] === '\n' ||
+        source[i] === '\r')
+    )
+      i--
     const previous = i >= 0 ? source[i] : ';'
 
     const lineStart = source.lastIndexOf('\n', match.index) + 1

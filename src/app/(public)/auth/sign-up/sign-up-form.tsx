@@ -8,11 +8,11 @@ import { signUp, signIn } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Loader2, XCircle } from 'lucide-react'
+import { Eye, EyeOff, Loader2, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
 import { acceptInvitation } from '@/features/team/Actions/acceptInvitation'
 import { Separator } from '@/components/ui/separator'
-import { Turnstile } from '@marsidev/react-turnstile'
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 
 function GoogleIcon(props: React.ComponentProps<'svg'>) {
   return (
@@ -59,8 +59,16 @@ export function SignUpForm({
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   const termsRef = useRef<HTMLInputElement>(null)
+  const turnstileRef = useRef<TurnstileInstance>(null)
+
+  /** See the note in sign-in-form: a Turnstile token is single-use. */
+  const resetTurnstile = () => {
+    setTurnstileToken('')
+    turnstileRef.current?.reset()
+  }
   const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,6 +116,9 @@ export function SignUpForm({
         } else {
           setError(isDisabled ? t('errors.registrationDisabled') : message)
         }
+        // Correcting the email and pressing the button again would otherwise
+        // replay a spent token and fail for a reason the form cannot explain.
+        resetTurnstile()
       } else if (inviteToken) {
         const acceptResult = await acceptInvitation({ token: inviteToken })
         if (acceptResult.success) {
@@ -229,16 +240,28 @@ export function SignUpForm({
 
             <div className="space-y-2">
               <Label htmlFor="password">{tc('form.password')}</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder={t('passwordPlaceholder')}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={8}
-                className="h-12 bg-background/50 text-base"
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder={t('passwordPlaceholder')}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  className="h-12 bg-background/50 text-base pr-12"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  tabIndex={-1}
+                  aria-label={showPassword ? tc('form.hidePassword') : tc('form.showPassword')}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               <p className="text-xs text-muted-foreground">{t('passwordHint')}</p>
             </div>
 
@@ -273,8 +296,14 @@ export function SignUpForm({
             {turnstileSiteKey && (
               <div className="flex justify-center my-4">
                 <Turnstile
+                  ref={turnstileRef}
                   siteKey={turnstileSiteKey}
                   onSuccess={setTurnstileToken}
+                  onExpire={() => setTurnstileToken('')}
+                  onError={() => {
+                    setTurnstileToken('')
+                    setError(t('errors.securityCheckFailed'))
+                  }}
                   options={{ theme: 'auto' }}
                 />
               </div>

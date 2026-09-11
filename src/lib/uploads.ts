@@ -46,6 +46,13 @@ const SERVED_MIME_TYPES: Record<string, string> = {
   pdf: 'application/pdf',
   csv: 'text/csv',
   txt: 'text/plain',
+  // Office documents. Attachments only -- see ACTIVE_CONTENT_TYPES.
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  doc: 'application/msword',
+  xls: 'application/vnd.ms-excel',
+  ppt: 'application/vnd.ms-powerpoint',
   mp4: 'video/mp4',
   webm: 'video/webm',
   mov: 'video/quicktime',
@@ -56,7 +63,20 @@ const SERVED_MIME_TYPES: Record<string, string> = {
  * interpreted as markup. They are still served, but never in a way that lets a
  * browser treat them as a page on our origin.
  */
-const ACTIVE_CONTENT_TYPES = new Set(['svg', 'txt', 'csv', 'pdf'])
+const ACTIVE_CONTENT_TYPES = new Set([
+  'svg',
+  'txt',
+  'csv',
+  'pdf',
+  // An Office file is a container that can hold macros and external
+  // references. Nothing here should ever be handed to a browser inline.
+  'docx',
+  'xlsx',
+  'pptx',
+  'doc',
+  'xls',
+  'ppt',
+])
 
 /**
  * Magic-byte signatures, checked against the actual bytes rather than the
@@ -96,7 +116,78 @@ const SIGNATURES: Array<{ ext: string; mime: string; test: (b: Uint8Array) => bo
   },
   // EBML header; matroska and webm share it.
   { ext: 'webm', mime: 'video/webm', test: (b) => match(b, [0x1a, 0x45, 0xdf, 0xa3]) },
+  /**
+   * Legacy Office (.doc/.xls/.ppt) is an OLE2 compound file. All three share
+   * one signature and are told apart only by parsing the directory, which is
+   * not worth doing to pick a filename -- they are all served as attachments
+   * and none is ever rendered. `resolveOle2` uses the declared type to choose
+   * between them and defaults to .doc.
+   */
+  {
+    ext: 'doc',
+    mime: 'application/msword',
+    test: (b) => match(b, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
+  },
 ]
+
+/** OOXML and every other zip share `PK`. */
+const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04]
+
+/**
+ * Tell docx from xlsx from pptx -- and either from a plain zip.
+ *
+ * An OOXML package is a zip whose entries are named by part. The local file
+ * headers store those names in plain ASCII near the front of the file, so the
+ * package identifies itself in its own bytes: `word/`, `xl/` or `ppt/`. That
+ * keeps the module's rule intact -- the extension comes from the contents,
+ * never from `file.name` or `file.type`.
+ *
+ * A zip that is not an Office package returns null and is refused, so this is
+ * not a way to smuggle an arbitrary archive in under a document's name.
+ */
+function resolveOoxml(bytes: Uint8Array): { ext: string; mime: string } | null {
+  if (!match(bytes, ZIP_SIGNATURE)) return null
+  // The part names sit among the first entries; 64KB is far more than needed
+  // and bounds the scan for a large document.
+  const limit = Math.min(bytes.length, 64 * 1024)
+  if (containsAscii(bytes, 'word/', limit)) return { ext: 'docx', mime: SERVED_MIME_TYPES.docx }
+  if (containsAscii(bytes, 'xl/', limit)) return { ext: 'xlsx', mime: SERVED_MIME_TYPES.xlsx }
+  if (containsAscii(bytes, 'ppt/', limit)) return { ext: 'pptx', mime: SERVED_MIME_TYPES.pptx }
+  return null
+}
+
+/**
+ * Does `needle` appear as ASCII within the first `limit` bytes?
+ *
+ * Byte-wise on purpose. Decoding the window to a string first would mean
+ * `String.fromCharCode(...)` over tens of thousands of arguments, which
+ * overflows the call stack -- the existing `ascii` helper is only ever handed
+ * a few bytes and is safe for that, but not for a window this size.
+ */
+function containsAscii(bytes: Uint8Array, needle: string, limit: number): boolean {
+  const target = new Uint8Array(needle.length)
+  for (let i = 0; i < needle.length; i++) target[i] = needle.charCodeAt(i)
+  const end = Math.min(bytes.length, limit) - target.length
+  outer: for (let i = 0; i <= end; i++) {
+    for (let j = 0; j < target.length; j++) {
+      if (bytes[i + j] !== target[j]) continue outer
+    }
+    return true
+  }
+  return false
+}
+
+/** Which legacy Office format an OLE2 container claims to be. */
+function resolveOle2(declaredType: string): { ext: string; mime: string } {
+  const type = declaredType.split(';')[0].trim().toLowerCase()
+  if (type.includes('excel') || type.includes('ms-excel')) {
+    return { ext: 'xls', mime: SERVED_MIME_TYPES.xls }
+  }
+  if (type.includes('powerpoint')) {
+    return { ext: 'ppt', mime: SERVED_MIME_TYPES.ppt }
+  }
+  return { ext: 'doc', mime: SERVED_MIME_TYPES.doc }
+}
 
 function match(bytes: Uint8Array, signature: number[], offset = 0): boolean {
   if (bytes.length < offset + signature.length) return false
@@ -180,16 +271,31 @@ export function validateUpload(
   const oversized = checkUploadSize(file, policy.maxBytes)
   if (oversized) return oversized
 
+  // OOXML first: it is a zip, and a zip has no signature of its own in the
+  // table above, so an unqualified sniff would fall through to "unrecognised"
+  // and refuse every .docx and .xlsx.
+  const ooxml = resolveOoxml(bytes)
+  if (ooxml) {
+    if (!policy.allow.includes(ooxml.ext)) {
+      return { ok: false, error: `${ooxml.ext.toUpperCase()} files are not allowed here`, status: 400 }
+    }
+    return { ok: true, extension: ooxml.ext, mime: ooxml.mime }
+  }
+
   const sniffed = sniffFileType(bytes)
   if (sniffed) {
-    if (!policy.allow.includes(sniffed.ext)) {
+    // All three legacy Office formats share one OLE2 signature, so the sniff
+    // reports 'doc' and the declared type picks between them. Safe because
+    // every one of them is served as an attachment either way.
+    const resolved = sniffed.ext === 'doc' ? resolveOle2(file.type) : sniffed
+    if (!policy.allow.includes(resolved.ext)) {
       return {
         ok: false,
-        error: `${sniffed.ext.toUpperCase()} files are not allowed here`,
+        error: `${resolved.ext.toUpperCase()} files are not allowed here`,
         status: 400,
       }
     }
-    return { ok: true, extension: sniffed.ext, mime: sniffed.mime }
+    return { ok: true, extension: resolved.ext, mime: resolved.mime }
   }
 
   // No signature: only the text-shaped formats are legitimate, and only where

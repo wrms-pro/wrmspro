@@ -3,6 +3,7 @@
   "description": "Szukaj pojazdów, klientów, zleceń i ustawień",
   "placeholder": "Szukaj po nazwie, rejestracji, telefonie, VIN, fakturze…",
   "noResults": "Brak wyników.",
+  "searchFailed": "Wyszukiwanie jest chwilowo niedostępne. Spróbuj ponownie za moment.",
   "recentCustomers": "Ostatni klienci",
   "services": "Historia serwisowa",
   "toClose": "aby zamknąć"

@@ -111,7 +111,10 @@ function downloadFile(url: string, dest: string): Promise<void> {
   });
 }
 
-function img(cat: string, file: string) { return `/api/files/${ORG_ID}/${cat}/${file}`; }
+// `/api/protected/files/...` is the route that exists. `/api/files/...` is the
+// pre-restructure format -- `resolve-upload-path` still translates it for the
+// local driver, but nothing serves it, so every seeded image 404'd.
+function img(cat: string, file: string) { return `/api/protected/files/${ORG_ID}/${cat}/${file}`; }
 
 async function provisionDemoAccount() {
   console.log("Provisioning demo user + organization...");
@@ -252,6 +255,7 @@ async function cleanup() {
   await prisma.technician.deleteMany({ where: { organizationId: ORG_ID } });
   await prisma.smsMessage.deleteMany({ where: { organizationId: ORG_ID } });
   await prisma.quote.deleteMany({ where: { organizationId: ORG_ID } });
+  await prisma.supplier.deleteMany({ where: { organizationId: ORG_ID } });
   await prisma.serviceRecord.deleteMany({ where: { vehicle: { organizationId: ORG_ID } } });
   await prisma.fuelLog.deleteMany({ where: { vehicle: { organizationId: ORG_ID } } });
   await prisma.reminder.deleteMany({ where: { vehicle: { organizationId: ORG_ID } } });
@@ -925,7 +929,7 @@ async function seed() {
   };
 
   // Create service records for the board (assigned ones)
-  const boardServiceRecords = await Promise.all([
+  const boardServiceRecordsPromises = [
     // 0: Honda Civic AC
     sr({ vehicleId: vehicles[5].id, title: "Honda Civic - AC Compressor", description: "AC not blowing cold. Compressor clutch not engaging.", type: "repair", status: "pending", serviceDate: day(0), mileage: 45200, techName: "Jake Wilson", shopName: "Egeland Auto" },
       [{ name: "AC Compressor Assembly", partNumber: "HON-ACC-10G", quantity: 1, unitPrice: 480, total: 480 }, { name: "Refrigerant R-134a (2 cans)", partNumber: "REF-134A-2", quantity: 1, unitPrice: 45, total: 45 }],
@@ -1099,11 +1103,17 @@ async function seed() {
     sr({ vehicleId: vehicles[5].id, title: "Honda Civic - Tire Rotation + Check", description: "Rotate tires. Customer also reports slight vibration at highway speed.", type: "maintenance", status: "pending", serviceDate: day(0), mileage: 68500, techName: "Sofia Andersen", shopName: "Egeland Auto" },
       [],
       [{ description: "Tire rotation", hours: 0.5, rate: 95, total: 47.50 }, { description: "Wheel balance check (4 wheels)", hours: 0.5, rate: 95, total: 47.50 }, { description: "Road test for vibration", hours: 0.3, rate: 95, total: 28.50 }]),
-  ]);
+  ];
+
+  const boardServiceRecords = [];
+  for (const sr_entry of boardServiceRecordsPromises) {
+    boardServiceRecords.push(await sr_entry);
+  }
+  console.log(`  Created ${boardServiceRecords.length} board service records`);
 
   // Unassigned jobs (NOT on the board - will show in unassigned panel)
   console.log("\nCreating unassigned service records...");
-  const unassignedRecords = await Promise.all([
+  const unassignedRecordsPromises = [
     sr({ vehicleId: vehicles[0].id, title: "Toyota Camry - Check Engine Light", description: "P0171 - System Too Lean. Diagnose and repair. Customer reports rough idle.", type: "repair", status: "pending", mileage: 16200, shopName: "Egeland Auto" },
       [{ name: "MAF Sensor", partNumber: "TOY-MAF-CAM", quantity: 1, unitPrice: 145, total: 145 }, { name: "Air Filter", partNumber: "TOY-AF-CAM", quantity: 1, unitPrice: 18, total: 18 }],
       [{ description: "Diagnostic scan and smoke test", hours: 1.0, rate: 110, total: 110 }, { description: "MAF sensor replacement", hours: 0.5, rate: 110, total: 55 }],
@@ -1157,10 +1167,14 @@ async function seed() {
       [{ name: "Clutch Master Cylinder Fluid", partNumber: "SUB-CMF-DOT4", quantity: 1, unitPrice: 15, total: 15 }],
       [{ description: "Clutch pedal adjustment and bleed", hours: 0.5, rate: 110, total: 55 }, { description: "Clutch wear inspection via inspection port", hours: 0.5, rate: 110, total: 55 }],
       "Clutch engagement point higher than normal but disc still within spec. Bled hydraulic line - air found. Pedal feel improved. Monitor."),
-  ]);
+  ];
+  const unassignedRecords = [];
+  for (const p of unassignedRecordsPromises) {
+    unassignedRecords.push(await p);
+  }
   console.log(`  Created ${unassignedRecords.length} unassigned service records`);
 
-  const jobUpdates = await Promise.all([
+  const jobUpdatesPromises = [
     // ============ MONDAY (day 0) - 2026-03-09 - Primary showcase day ============
     // Jake Wilson [0]: Honda AC (8:00-11:30) + F-150 trans flush (12:30-15:00)
     prisma.serviceRecord.update({ where: { id: boardServiceRecords[0].id }, data: { technicianId: technicians[0].id, sortOrder: 0, startDateTime: dt(0, 8, 0), endDateTime: dt(0, 11, 30) } }),
@@ -1249,13 +1263,17 @@ async function seed() {
     prisma.serviceRecord.update({ where: { id: boardServiceRecords[31].id }, data: { technicianId: technicians[8].id, sortOrder: 0, startDateTime: dt(4, 8, 0), endDateTime: dt(4, 8, 45) } }),
     // Daniel [9]: Jeep steering stabilizer (8:00-10:00)
     prisma.serviceRecord.update({ where: { id: boardServiceRecords[20].id }, data: { technicianId: technicians[9].id, sortOrder: 0, startDateTime: dt(4, 8, 0), endDateTime: dt(4, 10, 0) } }),
-  ]);
+  ];
+  const jobUpdates = [];
+  for (const update of jobUpdatesPromises) {
+    jobUpdates.push(await update);
+  }
   console.log(`  Updated ${jobUpdates.length} service records with technician assignments and time slots`);
 
   // -- Assign the Demo Owner a few active jobs so the dashboard "My Active Jobs" populates --
   console.log("\nAssigning active jobs to the Demo Owner technician...");
   const demoOwnerTech = technicians[10]; // Demo Owner
-  const demoOwnerJobs = await Promise.all([
+  const demoOwnerJobsPromises = [
     // Tesla Model Y suspension (pending) — reassign from Sofia
     prisma.serviceRecord.update({ where: { id: boardServiceRecords[2].id }, data: { technicianId: demoOwnerTech.id } }),
     // F-150 exhaust leak repair (pending) — reassign from Jake
@@ -1266,7 +1284,11 @@ async function seed() {
     prisma.serviceRecord.update({ where: { id: unassignedRecords[11].id }, data: { technicianId: demoOwnerTech.id } }),
     // Porsche 911 Pre-Track Inspection (pending) — previously unassigned
     prisma.serviceRecord.update({ where: { id: unassignedRecords[2].id }, data: { technicianId: demoOwnerTech.id } }),
-  ]);
+  ];
+  const demoOwnerJobs = [];
+  for (const job of demoOwnerJobsPromises) {
+    demoOwnerJobs.push(await job);
+  }
   console.log(`  Assigned ${demoOwnerJobs.length} active jobs to ${demoOwnerTech.name}`);
 
   // -- Summary --

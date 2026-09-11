@@ -1,4 +1,4 @@
-import { passkey } from '@better-auth/passkey'
+
 import { betterAuth } from 'better-auth'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { nextCookies } from 'better-auth/next-js'
@@ -267,14 +267,6 @@ export const auth = betterAuth({
   },
   plugins: [
     twoFactor({ issuer: 'WRMS Pro' }),
-    passkey({
-      // The relying-party id has to be a registrable suffix of the origin, so
-      // the apex covers both wrmspro.com.au and www.wrmspro.com.au. The
-      // origin itself is compared exactly, hence both spellings.
-      rpID: baseURL ? new URL(baseURL).hostname.replace(/^www\./, '') : 'localhost',
-      rpName: 'WRMS Pro',
-      origin: trustedOrigins.length ? trustedOrigins : 'http://localhost:3000',
-    }),
     nextCookies(), // Must be last plugin
   ],
 })

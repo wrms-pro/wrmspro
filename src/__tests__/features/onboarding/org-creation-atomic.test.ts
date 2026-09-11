@@ -68,9 +68,22 @@ beforeEach(() => {
 
 describe('createOnboardingOrg', () => {
   it('creates the organisation and its owner in one transaction', async () => {
+    // The action also starts a trial inside the same transaction, which reads
+    // and writes subscription rows. Without them `tx.subscription` is
+    // undefined and the action fails on a mock gap rather than on anything
+    // this test is about -- which is what it was doing.
     const tx = {
       organization: { create: vi.fn(async () => ({ id: 'org-1' })) },
       organizationMember: { create: vi.fn(async () => ({ id: 'mem-1' })) },
+      appSetting: { create: vi.fn(async () => ({ id: 'set-1' })) },
+      subscription: {
+        findUnique: vi.fn(async () => null),
+        create: vi.fn(async () => ({ id: 'sub-1' })),
+      },
+      subscriptionPlan: {
+        findFirst: vi.fn(async () => ({ id: 'plan-1' })),
+        create: vi.fn(async () => ({ id: 'plan-1' })),
+      },
     }
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) => fn(tx))
 

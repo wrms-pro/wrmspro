@@ -1,0 +1,9 @@
+2026-09-09T14:10:28.028Z [INFO]: # Build environment configured with Standard build compute type: 8GiB Memory, 4vCPUs, 128GB Disk Space
+2026-09-09T14:10:28.753Z [INFO]: # Cloning repository: git@github.com:wrms-pro/wrmspro.git
+2026-09-09T14:10:30.510Z [INFO]: 
+2026-09-09T14:10:30.510Z [INFO]: Cloning into 'wrmspro'...
+2026-09-09T14:10:30.511Z [INFO]: # Checking for Git submodules at: /codebuild/output/src2461447374/src/wrmspro/.gitmodules
+2026-09-09T14:10:30.521Z [ERROR]: !!! CustomerError: Empty build spec provided.
+2026-09-09T14:10:30.521Z [INFO]: # Starting environment caching...
+2026-09-09T14:10:30.521Z [INFO]: # Environment caching completed
+

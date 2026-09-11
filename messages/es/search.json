@@ -3,6 +3,7 @@
   "description": "Busca vehículos, clientes, trabajos y ajustes",
   "placeholder": "Buscar por nombre, matrícula, teléfono, VIN, factura…",
   "noResults": "Sin resultados.",
+  "searchFailed": "La búsqueda no está disponible en este momento. Inténtelo de nuevo en unos instantes.",
   "recentCustomers": "Clientes recientes",
   "services": "Historial de servicio",
   "toClose": "para cerrar"

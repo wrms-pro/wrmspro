@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { checkUploadSize, validateUpload } from '@/lib/uploads'
-import { writeFile, mkdir, unlink, stat } from 'fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'fs/promises'
+import os from 'os'
 import path from 'path'
 import crypto from 'crypto'
+import { getStorage, storageUrl } from '@/lib/storage'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
 
@@ -80,38 +82,54 @@ export async function POST(request: NextRequest) {
   // reads the file, so mislabelling it would hand ffmpeg something it was not
   // told to expect.
   const isVideo = VIDEO_EXTENSIONS.includes(check.extension)
-  const filename = `${crypto.randomUUID()}.${isVideo ? 'mp4' : check.extension}`
-  const uploadDir = path.join(process.cwd(), 'data', 'uploads', ctx.organizationId, 'services')
 
-  await mkdir(uploadDir, { recursive: true })
-
-  const finalPath = path.join(uploadDir, filename)
-
-  if (isVideo) {
-    // Write original to temp file, compress, then clean up
-    const tempFilename = `${crypto.randomUUID()}_orig.${check.extension}`
-    const tempPath = path.join(uploadDir, tempFilename)
-    await writeFile(tempPath, bytes)
-
-    const compressed = await compressVideo(tempPath, finalPath)
-    await unlink(tempPath).catch(() => {
-      /* temp file cleanup */
-    })
-
-    if (!compressed) {
-      // Fallback: save original as-is
-      await writeFile(finalPath, bytes)
-    }
-  } else {
-    await writeFile(finalPath, bytes)
+  /**
+   * Stored through the driver, not written to `data/uploads` directly.
+   *
+   * This route wrote to local disk while `api/protected/files/[...path]`
+   * reads through `getStorage()`. Under STORAGE_DRIVER=s3 the upload reported
+   * success and every later request for the file 404'd against a bucket it
+   * had never been written to -- the attachment "uploaded" and then showed as
+   * a broken image forever. Serverless makes it worse again: the container's
+   * disk does not survive the invocation.
+   */
+  const key = {
+    organizationId: ctx.organizationId,
+    category: 'services',
+    filename: `${crypto.randomUUID()}.${isVideo ? 'mp4' : check.extension}`,
   }
 
-  const finalStat = await stat(finalPath)
+  let stored = bytes
+
+  if (isVideo) {
+    // ffmpeg needs real paths on both ends, so compression still happens on
+    // disk -- but in the OS temp directory, which is scratch space, rather
+    // than in the upload tree that used to double as the store. The result is
+    // read back and handed to the driver like anything else.
+    const workDir = await mkdtemp(path.join(os.tmpdir(), 'wrms-video-'))
+    try {
+      const inputPath = path.join(workDir, `input.${check.extension}`)
+      const outputPath = path.join(workDir, 'output.mp4')
+      await writeFile(inputPath, bytes)
+
+      if (await compressVideo(inputPath, outputPath)) {
+        stored = new Uint8Array(await readFile(outputPath))
+      }
+      // Compression failing is not an upload failing: the original is still a
+      // playable file, so it is stored as-is.
+    } finally {
+      await rm(workDir, { recursive: true, force: true }).catch(() => {
+        /* scratch directory cleanup */
+      })
+    }
+  }
+
+  await getStorage().put(key, stored)
 
   return NextResponse.json({
-    url: `/api/protected/files/${ctx.organizationId}/services/${filename}`,
+    url: storageUrl(key),
     fileName: file.name,
     fileType: isVideo ? 'video/mp4' : check.mime,
-    fileSize: finalStat.size,
+    fileSize: stored.length,
   })
 }

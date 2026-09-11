@@ -1,6 +1,8 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { formatTime } from '@/lib/format'
+import { useDateSettings } from '@/components/date-settings-context'
 import { Trash2 } from 'lucide-react'
 import type { TelegramMessage } from './TelegramMessagesClient'
 import { MessageText } from '@/features/messaging/Components/MessageText'
@@ -22,12 +24,10 @@ export function TelegramMessageBubble({
   onRetry?: (messageId: string) => void
   retryingId?: string | null
 }) {
+  const { timeFormat } = useDateSettings()
   const isOutbound = msg.direction === 'outbound'
   const time = mounted
-    ? new Date(msg.createdAt).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
+    ? formatTime(msg.createdAt, timeFormat)
     : ''
 
   return (

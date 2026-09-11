@@ -10,9 +10,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Loader2, PlayCircle, XCircle } from 'lucide-react'
+import { Eye, EyeOff, Fingerprint, Loader2, PlayCircle, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
-import { Turnstile } from '@marsidev/react-turnstile'
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 
 function GoogleIcon(props: React.ComponentProps<'svg'>) {
   return (
@@ -49,9 +49,25 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+
   const [turnstileToken, setTurnstileToken] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   const passwordRef = useRef<HTMLInputElement>(null)
+  const turnstileRef = useRef<TurnstileInstance>(null)
+
+  /**
+   * A Turnstile token is single-use and expires after about five minutes.
+   * The widget hands one over on mount and never volunteers another, so
+   * before this every attempt after the first replayed a spent token: the
+   * middleware's siteverify call rejected it and the user saw a failure with
+   * correct credentials. Any finished attempt therefore discards the token
+   * and asks the widget for a fresh one.
+   */
+  const resetTurnstile = () => {
+    setTurnstileToken('')
+    turnstileRef.current?.reset()
+  }
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -67,11 +83,12 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         return
       }
 
-      const result = await signIn.email({ email, password }, {
-        headers: {
-          'x-turnstile-token': turnstileToken
-        }
-      })
+      const result = turnstileToken
+        ? await signIn.email(
+            { email, password },
+            { headers: { 'x-turnstile-token': turnstileToken } }
+          )
+        : await signIn.email({ email, password })
       if (result.error) {
         if (result.error.status === 429) {
           setError(t('errors.tooManyAttempts'))
@@ -81,6 +98,9 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         // Clear password and refocus so the retry is one keystroke away
         setPassword('')
         passwordRef.current?.focus()
+        // The attempt consumed the token whether or not the password was
+        // right, so the next one needs a new challenge.
+        resetTurnstile()
       } else {
         const redirect = searchParams.get('redirect') || '/dashboard'
         router.push(redirect)
@@ -88,18 +108,28 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
       }
     } catch {
       setError(tc('errors.unexpected'))
+      resetTurnstile()
     } finally {
       setLoading(false)
     }
   }
 
+
   const handleDemoSignIn = async () => {
     setLoading(true)
     setError('')
     try {
-      const result = await signIn.email({ email: DEMO_EMAIL, password: DEMO_PASSWORD })
+      // The middleware gates every POST to sign-in/email on a Turnstile
+      // token, so the demo button has to present one too -- it was sending
+      // none, which made demo sign-in fail outright wherever Turnstile is
+      // configured.
+      const result = await signIn.email(
+        { email: DEMO_EMAIL, password: DEMO_PASSWORD },
+        { headers: { 'x-turnstile-token': turnstileToken } }
+      )
       if (result.error) {
         setError(result.error.message || tc('errors.unexpected'))
+        resetTurnstile()
         setLoading(false)
       } else {
         router.push('/dashboard')
@@ -126,11 +156,14 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
     setError('')
     try {
       const redirect = searchParams.get('redirect') || '/dashboard'
-      await signIn.social({
+      const result = await signIn.social({
         provider: 'google',
         callbackURL: redirect
       })
-    } catch {
+      if (result?.error) {
+        setError(result.error.message || 'Could not connect to Google')
+      }
+    } catch (err) {
       setError('Could not connect to Google')
     } finally {
       setGoogleLoading(false)
@@ -207,23 +240,47 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
               {t('forgotPassword')}
             </Link>
           </div>
-          <Input
-            ref={passwordRef}
-            id="password"
-            type="password"
-            placeholder={t('passwordPlaceholder')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl"
-          />
+          <div className="relative">
+            <Input
+              ref={passwordRef}
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder={t('passwordPlaceholder')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl pr-12"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              // Not in the tab order: a keyboard user tabbing from the password
+              // field wants the submit button, not this. It stays reachable by
+              // pointer and to screen readers via the label below.
+              tabIndex={-1}
+              aria-label={showPassword ? tc('form.hidePassword') : tc('form.showPassword')}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
 
         {turnstileSiteKey && (
           <div className="flex justify-center my-4">
             <Turnstile
+              ref={turnstileRef}
               siteKey={turnstileSiteKey}
               onSuccess={setTurnstileToken}
+              // A token that lapses while the form sits open must not stay in
+              // state -- submitting it would fail siteverify and look like a
+              // wrong password.
+              onExpire={() => setTurnstileToken('')}
+              onError={() => {
+                setTurnstileToken('')
+                setError(t('errors.securityCheckFailed'))
+              }}
               options={{ theme: 'auto' }}
             />
           </div>
@@ -248,10 +305,11 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         </div>
       </div>
 
+    
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full"
+        className="mt-3 h-11 w-full"
         disabled={googleLoading}
         onClick={handleGoogleSignIn}
       >

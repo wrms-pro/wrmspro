@@ -27,6 +27,10 @@
         "title": "Ekip",
         "description": "Üyeler & roller"
       },
+      "roles": {
+        "title": "Roller ve izinler",
+        "description": "Özel kuruluş rolleri"
+      },
       "invoice": {
         "title": "Faturalar ve teklifler",
         "description": "Fatura ayarlari, duzen ve ozel alanlar"

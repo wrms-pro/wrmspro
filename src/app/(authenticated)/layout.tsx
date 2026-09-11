@@ -1,8 +1,9 @@
-import { redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
+import { releaseNotesUrl } from '@/lib/external-links'
 import { AppSidebar } from '@/components/app-sidebar'
 import { FeatureHintProvider } from '@/components/feature-hint'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { SearchCommand } from '@/features/search/Components/SearchCommand'
 import { NotificationInitializer } from '@/features/notifications/Components/NotificationInitializer'
 import { ConfirmProvider } from '@/components/confirm-dialog'
@@ -170,7 +171,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               currentVersion={process.env.APP_VERSION || 'development'}
               lastSeenVersion={data.lastSeenVersion}
               releaseNotesUrl={
-                process.env.RELEASE_NOTES_URL || 'https://wrms-pro.com/releases'
+                releaseNotesUrl()
               }
             />
           )}

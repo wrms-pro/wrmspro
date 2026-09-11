@@ -3,6 +3,7 @@
   "description": "Busque veículos, clientes, serviços e configurações",
   "placeholder": "Buscar por nome, placa, telefone, chassi, nota…",
   "noResults": "Nenhum resultado.",
+  "searchFailed": "A busca está indisponível no momento. Tente novamente em instantes.",
   "recentCustomers": "Clientes recentes",
   "services": "Histórico de serviço",
   "toClose": "para fechar"

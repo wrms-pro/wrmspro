@@ -24,6 +24,8 @@
   "form": {
     "email": "Correo electrónico",
     "password": "Contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
     "emailPlaceholder": "you@example.com",
     "name": "Nombre",
     "phone": "Teléfono",
@@ -107,5 +109,9 @@
     "videoPlayer": "Reproductor de vídeo",
     "hours": "Horas",
     "minutes": "Minutos"
+  },
+  "connection": {
+    "offline": "Está sin conexión. Compruebe su conexión a Internet.",
+    "restored": "De nuevo en línea"
   }
 }

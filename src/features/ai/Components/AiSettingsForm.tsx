@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useEffect, useCallback } from "react";
+import { docsUrl } from '@/lib/external-links'
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -156,7 +157,7 @@ export function AiSettingsForm({
           description={t("ai.description")}
           action={
             <a
-              href="https://wrms-pro.com/docs/integrations/ai"
+              href={docsUrl('/docs/integrations/ai')}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"

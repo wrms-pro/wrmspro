@@ -27,6 +27,10 @@
         "title": "Zespol",
         "description": "Czlonkowie i role"
       },
+      "roles": {
+        "title": "Role i uprawnienia",
+        "description": "Niestandardowe role organizacji"
+      },
       "invoice": {
         "title": "Faktury i wyceny",
         "description": "Ustawienia faktur, uklad i pola niestandardowe"

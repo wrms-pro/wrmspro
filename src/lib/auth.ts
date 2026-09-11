@@ -47,6 +47,9 @@ function originVariants(url: string | undefined): string[] {
   try {
     const { protocol, host } = new URL(url)
     const apex = host.replace(/^www\./, '')
+    if (apex.startsWith('localhost') || apex.startsWith('127.0.0.1')) {
+      return [`${protocol}//${apex}`]
+    }
     return [`${protocol}//${apex}`, `${protocol}//www.${apex}`]
   } catch {
     return [url]

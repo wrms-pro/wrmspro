@@ -30,7 +30,7 @@ const RETIRED_THEME_CLASSES = [
 ]
 
 /** What the user picks: a theme, or "follow the OS". */
-export type ThemePreference = ThemeId | 'system'
+export type ThemePreference = ThemeId
 
 export interface ThemeDefinition {
   id: ThemeId
@@ -77,7 +77,7 @@ export function isThemeId(value: string | null | undefined): value is ThemeId {
 }
 
 export function isThemePreference(value: string | null | undefined): value is ThemePreference {
-  return value === 'system' || isThemeId(value)
+  return isThemeId(value)
 }
 
 export function getThemeMode(id: ThemeId): 'light' | 'dark' {

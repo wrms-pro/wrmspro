@@ -54,7 +54,7 @@ export type PurchaseOrderRow = {
 
 type DraftLine = { description: string; quantity: string; unitCost: string }
 
-const EMPTY_LINE: DraftLine = { description: '', quantity: '1', unitCost: '0' }
+const EMPTY_LINE: DraftLine = { description: '', quantity: '', unitCost: '' }
 
 // Mirrors poLineSchema in purchaseOrderActions -- the server is the authority,
 // these only stop the operator typing past the limit in the first place.

@@ -31,9 +31,7 @@ const ThemeContext = createContext<ThemeContextType>({
 })
 
 function resolvePreference(theme: ThemePreference): ThemeId {
-  if (theme !== 'system') return theme
-  if (typeof window === 'undefined') return DEFAULT_THEME
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return theme
 }
 
 export function ThemeProvider({
@@ -67,11 +65,6 @@ export function ThemeProvider({
 
     paint()
     localStorage.setItem(THEME_STORAGE_KEY, theme)
-
-    if (theme !== 'system') return
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    media.addEventListener('change', paint)
-    return () => media.removeEventListener('change', paint)
   }, [theme])
 
   return (

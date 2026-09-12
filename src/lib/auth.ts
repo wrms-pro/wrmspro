@@ -48,7 +48,8 @@ function originVariants(url: string | undefined): string[] {
     const { protocol, host } = new URL(url)
     const apex = host.replace(/^www\./, '')
     if (apex.startsWith('localhost') || apex.startsWith('127.0.0.1')) {
-      return [`${protocol}//${apex}`]
+      const port = host.split(':')[1] || '3000'
+      return [`${protocol}//localhost:${port}`, `${protocol}//127.0.0.1:${port}`]
     }
     return [`${protocol}//${apex}`, `${protocol}//www.${apex}`]
   } catch {
@@ -191,6 +192,7 @@ export const auth = betterAuth({
     useSecureCookies: isProduction,
     crossSubDomainCookies: {
       enabled: isProduction,
+      domain: isProduction ? (baseURL ? `.${new URL(baseURL).hostname.replace(/^www\./, '')}` : undefined) : undefined,
     },
     ipAddress: {
       // Client IP for per-user rate limiting. Cloud traffic arrives through

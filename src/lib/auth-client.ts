@@ -1,6 +1,6 @@
-
 import { createAuthClient } from "better-auth/react";
 import { twoFactorClient } from "better-auth/plugins/two-factor";
+import { passkeyClient } from "@better-auth/passkey/client";
 
 export const authClient = createAuthClient({
   basePath: "/api/public/auth",
@@ -10,6 +10,7 @@ export const authClient = createAuthClient({
         window.location.href = "/auth/verify-2fa";
       },
     }),
+    passkeyClient(),
   ],
 });
 

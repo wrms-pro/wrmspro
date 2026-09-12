@@ -550,7 +550,7 @@ export function DashboardClient({
             value={stats.pendingJobs}
             icon={Clock}
           />
-          {stats.isAdmin && (
+          {stats.isAdmin && stats.totalParts > 0 && (
             <StatTile
               href="/inventory"
               label={t('stats.totalParts')}

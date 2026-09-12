@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -86,6 +86,12 @@ function TemplateTab({
       });
     }
   };
+
+  const [debouncedValues, setDebouncedValues] = useState(values);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedValues(values), 300);
+    return () => clearTimeout(timer);
+  }, [values]);
 
   return (
     <>
@@ -273,7 +279,7 @@ function TemplateTab({
           <InvoiceLayoutPreview
             config={invoiceLayoutConfig ?? getDefaultInvoiceLayout()}
             documentType={documentType}
-            template={values}
+            template={debouncedValues}
             logoUrl={logoUrl}
           />
         </AppCard>

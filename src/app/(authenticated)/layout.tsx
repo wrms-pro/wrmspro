@@ -19,6 +19,7 @@ import { CurrencySettingsProvider } from '@/components/currency-settings-context
 import { getCachedMembership } from '@/lib/cached-session'
 import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { OnlineTracker } from '@/components/online-tracker'
+import { OfflineBanner } from '@/components/offline-banner'
 import { InstallBanner } from '@/components/pwa-install-prompt'
 import { MobileBottomNav } from '@/components/mobile-bottom-nav'
 import { SupportBubble } from '@/features/support/Components/SupportBubble'
@@ -216,6 +217,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                     <SearchCommand />
                     {isOwnerOrAdmin && <NotificationInitializer />}
                     <OnlineTracker />
+                    <OfflineBanner />
                     <InstallBanner />
                   </FeatureHintProvider>
                 </ConfirmProvider>

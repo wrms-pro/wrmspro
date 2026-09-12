@@ -25,7 +25,7 @@ const USER_ID = "IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU";
 const ORG_ID = "cmmh0vczm0000oiyan37vuyqf";
 const DEMO_EMAIL = process.env.DEMO_USER_EMAIL || "demo@wrms-pro.com";
 const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || "demo";
-const DEMO_ORG_NAME = process.env.DEMO_ORG_NAME || "Demo Auto Workshop";
+const DEMO_ORG_NAME = process.env.DEMO_ORG_NAME || "Hire Car Marketplace";
 const DATA_ROOT = process.env.DATA_ROOT || path.join(process.cwd(), "data");
 const UPLOAD_DIR = path.join(DATA_ROOT, "uploads", ORG_ID, "vehicles");
 // Image assets bundled with the repo — preferred over live URL downloads so
@@ -836,6 +836,27 @@ async function seed() {
   // Enable predicted maintenance feature setting
   console.log("\nEnabling predicted maintenance feature...");
   await Promise.all([
+    
+    prisma.appSetting.upsert({
+      where: { organizationId_key: { organizationId: ORG_ID, key: "workshop.address" } },
+      create: { organizationId: ORG_ID, key: "workshop.address", value: "100 George Street, Sydney NSW 2000, Australia", userId: USER_ID },
+      update: { value: "100 George Street, Sydney NSW 2000, Australia" },
+    }),
+    prisma.appSetting.upsert({
+      where: { organizationId_key: { organizationId: ORG_ID, key: "workshop.email" } },
+      create: { organizationId: ORG_ID, key: "workshop.email", value: "support@hirecarmarketplace.com.au", userId: USER_ID },
+      update: { value: "support@hirecarmarketplace.com.au" },
+    }),
+    prisma.appSetting.upsert({
+      where: { organizationId_key: { organizationId: ORG_ID, key: "workshop.phone" } },
+      create: { organizationId: ORG_ID, key: "workshop.phone", value: "0434 930 437", userId: USER_ID },
+      update: { value: "0434 930 437" },
+    }),
+    prisma.appSetting.upsert({
+      where: { organizationId_key: { organizationId: ORG_ID, key: "invoice.orgNumber" } },
+      create: { organizationId: ORG_ID, key: "invoice.orgNumber", value: "ABN 65 123 456 789", userId: USER_ID },
+      update: { value: "ABN 65 123 456 789" },
+    }),
     prisma.appSetting.upsert({
       where: { organizationId_key: { organizationId: ORG_ID, key: "maintenance.enabled" } },
       create: { organizationId: ORG_ID, key: "maintenance.enabled", value: "true", userId: USER_ID },

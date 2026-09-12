@@ -86,6 +86,159 @@ const roleColors: Record<string, string> = {
   member: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
 }
 
+
+function CreateOrgCard() {
+  const t = useTranslations('settings')
+  const modal = useGlassModal()
+  const [loading, setLoading] = useState(false)
+  const [orgName, setOrgName] = useState('')
+
+  const handleCreateOrg = async () => {
+    if (!orgName.trim()) return
+    setLoading(true)
+    const result = await createOrganization({ name: orgName })
+    if (result.success) {
+      toast.success(t('team.orgCreated'))
+    } else {
+      modal.open('error', 'Error', result.error || t('team.failedCreateOrg'))
+    }
+    setLoading(false)
+  }
+
+  return (
+    <AppCard icon={Users} title={t('team.createOrg')} contentClassName="space-y-4">
+      <p className="text-sm text-muted-foreground">{t('team.createOrgDescription')}</p>
+      <div className="flex items-end gap-3">
+        <div className="flex-1 space-y-2">
+          <Label>{t('team.orgName')}</Label>
+          <Input
+            placeholder={t('team.orgNamePlaceholder')}
+            value={orgName}
+            onChange={(e) => setOrgName(e.target.value)}
+          />
+        </div>
+        <Button onClick={handleCreateOrg} disabled={loading || !orgName.trim()}>
+          {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {t('team.create')}
+        </Button>
+      </div>
+    </AppCard>
+  )
+}
+
+function InviteMemberForm({ roles }: { roles: RoleData[] }) {
+  const t = useTranslations('settings')
+  const confirm = useConfirm()
+  const modal = useGlassModal()
+  const [loading, setLoading] = useState(false)
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviteRole, setInviteRole] = useState<string>('member')
+  const [inviteRoleId, setInviteRoleId] = useState<string | null>(null)
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!inviteEmail.trim()) return
+    setLoading(true)
+    const result = await inviteMember({
+      email: inviteEmail,
+      role: inviteRole,
+      roleId: inviteRoleId || undefined,
+    })
+    if (result.success) {
+      const data = result.data as { invited: boolean; userNotFound?: boolean }
+      if (data.userNotFound) {
+        const emailToInvite = inviteEmail
+        const roleToInvite = inviteRole
+        setLoading(false)
+        const ok = await confirm({
+          title: t('team.userNotFoundTitle'),
+          description: t('team.userNotFoundDescription', { email: emailToInvite }),
+          confirmLabel: t('team.sendInvitation'),
+        })
+        if (ok) {
+          setLoading(true)
+          const sendResult = await sendInvitation({
+            email: emailToInvite,
+            role: roleToInvite,
+            roleId: inviteRoleId || undefined,
+          })
+          if (sendResult.success) {
+            setInviteEmail('')
+            modal.open(
+              'success',
+              t('team.invitationSentTitle'),
+              t('team.invitationSentDescription', { email: emailToInvite })
+            )
+          } else {
+            modal.open('error', 'Error', sendResult.error || t('team.failedSendInvitation'))
+          }
+          setLoading(false)
+        }
+      } else {
+        setInviteEmail('')
+        modal.open('success', t('team.invite'), t('team.invited'))
+      }
+    } else {
+      modal.open('error', 'Error', result.error || t('team.failedInvite'))
+    }
+    setLoading(false)
+  }
+
+  return (
+    <form onSubmit={handleInvite} className="flex items-end gap-3 border-t pt-4">
+      <div className="flex-1 space-y-2">
+        <Label>{t('team.inviteByEmail')}</Label>
+        <Input
+          type="email"
+          placeholder={t('team.inviteEmailPlaceholder')}
+          value={inviteEmail}
+          onChange={(e) => setInviteEmail(e.target.value)}
+          required
+        />
+      </div>
+      <Select
+        value={inviteRoleId ? `custom:${inviteRoleId}` : inviteRole}
+        onValueChange={(v) => {
+          if (v.startsWith('custom:')) {
+            const id = v.replace('custom:', '')
+            setInviteRole('member')
+            setInviteRoleId(id)
+          } else {
+            setInviteRole(v)
+            setInviteRoleId(null)
+          }
+        }}
+      >
+        <SelectTrigger className="w-36">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="admin">{t('team.admin')}</SelectItem>
+          <SelectItem value="member">{t('team.member')}</SelectItem>
+          {roles.length > 0 && (
+            <>
+              <SelectSeparator />
+              {roles.map((r) => (
+                <SelectItem key={r.id} value={`custom:${r.id}`}>
+                  {r.name}
+                </SelectItem>
+              ))}
+            </>
+          )}
+        </SelectContent>
+      </Select>
+      <Button type="submit" disabled={loading || !inviteEmail.trim()}>
+        {loading ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <Plus className="mr-1 h-4 w-4" />
+        )}
+        {t('team.invite')}
+      </Button>
+    </form>
+  )
+}
+
 export function TeamSettings({
   organization,
   currentRole,
@@ -102,11 +255,6 @@ export function TeamSettings({
   const tPerm = useTranslations('permissions')
   const modal = useGlassModal()
   const confirm = useConfirm()
-  const [loading, setLoading] = useState(false)
-  const [orgName, setOrgName] = useState('')
-  const [inviteEmail, setInviteEmail] = useState('')
-  const [inviteRole, setInviteRole] = useState<string>('member')
-  const [inviteRoleId, setInviteRoleId] = useState<string | null>(null)
 
 
 
@@ -133,76 +281,11 @@ export function TeamSettings({
     const result = await assignRole({ memberId, role, roleId })
     if (result.success) {
       toast.success(t('team.roleAssigned'))
-      router.refresh()
     } else {
       modal.open('error', 'Error', result.error || t('team.failedAssignRole'))
     }
   }
 
-  const handleCreateOrg = async () => {
-    if (!orgName.trim()) return
-    setLoading(true)
-    const result = await createOrganization({ name: orgName })
-    if (result.success) {
-      toast.success(t('team.orgCreated'))
-      router.refresh()
-    } else {
-      modal.open('error', 'Error', result.error || t('team.failedCreateOrg'))
-    }
-    setLoading(false)
-  }
-
-  const handleInvite = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!inviteEmail.trim()) return
-    setLoading(true)
-    const result = await inviteMember({
-      email: inviteEmail,
-      role: inviteRole,
-      roleId: inviteRoleId || undefined,
-    })
-    if (result.success) {
-      const data = result.data as { invited: boolean; userNotFound?: boolean }
-      if (data.userNotFound) {
-        // User doesn't exist — ask to send invitation email
-        const emailToInvite = inviteEmail
-        const roleToInvite = inviteRole
-        setLoading(false)
-        const ok = await confirm({
-          title: t('team.userNotFoundTitle'),
-          description: t('team.userNotFoundDescription', { email: emailToInvite }),
-          confirmLabel: t('team.sendInvitation'),
-        })
-        if (ok) {
-          setLoading(true)
-          const sendResult = await sendInvitation({
-            email: emailToInvite,
-            role: roleToInvite,
-            roleId: inviteRoleId || undefined,
-          })
-          if (sendResult.success) {
-            setInviteEmail('')
-            router.refresh()
-            modal.open(
-              'success',
-              t('team.invitationSentTitle'),
-              t('team.invitationSentDescription', { email: emailToInvite })
-            )
-          } else {
-            modal.open('error', 'Error', sendResult.error || t('team.failedSendInvitation'))
-          }
-          setLoading(false)
-        }
-      } else {
-        setInviteEmail('')
-        router.refresh()
-        modal.open('success', t('team.invite'), t('team.invited'))
-      }
-    } else {
-      modal.open('error', 'Error', result.error || t('team.failedInvite'))
-    }
-    setLoading(false)
-  }
 
   const handleCancelInvitation = async (invitation: PendingInvitation) => {
     const ok = await confirm({
@@ -215,7 +298,6 @@ export function TeamSettings({
     const result = await cancelInvitation({ invitationId: invitation.id })
     if (result.success) {
       toast.success(t('team.invitationCancelled'))
-      router.refresh()
     } else {
       modal.open('error', 'Error', result.error || t('team.failedCancelInvitation'))
     }
@@ -232,7 +314,6 @@ export function TeamSettings({
     const result = await removeMember(member.id)
     if (result.success) {
       toast.success(t('team.memberRemoved'))
-      router.refresh()
     } else {
       modal.open('error', 'Error', result.error || t('team.failedRemoveMember'))
     }
@@ -246,23 +327,7 @@ export function TeamSettings({
           <p className="text-sm text-muted-foreground">{t('team.noOrgDescription')}</p>
         </div>
 
-        <AppCard icon={Users} title={t('team.createOrg')} contentClassName="space-y-4">
-          <p className="text-sm text-muted-foreground">{t('team.createOrgDescription')}</p>
-          <div className="flex items-end gap-3">
-            <div className="flex-1 space-y-2">
-              <Label>{t('team.orgName')}</Label>
-              <Input
-                placeholder={t('team.orgNamePlaceholder')}
-                value={orgName}
-                onChange={(e) => setOrgName(e.target.value)}
-              />
-            </div>
-            <Button onClick={handleCreateOrg} disabled={loading || !orgName.trim()}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('team.create')}
-            </Button>
-          </div>
-        </AppCard>
+        <CreateOrgCard />
       </div>
     )
   }
@@ -347,57 +412,7 @@ export function TeamSettings({
         </div>
 
         {isAdmin && (
-          <form onSubmit={handleInvite} className="flex items-end gap-3 border-t pt-4">
-            <div className="flex-1 space-y-2">
-              <Label>{t('team.inviteByEmail')}</Label>
-              <Input
-                type="email"
-                placeholder={t('team.inviteEmailPlaceholder')}
-                value={inviteEmail}
-                onChange={(e) => setInviteEmail(e.target.value)}
-                required
-              />
-            </div>
-            <Select
-              value={inviteRoleId ? `custom:${inviteRoleId}` : inviteRole}
-              onValueChange={(v) => {
-                if (v.startsWith('custom:')) {
-                  const id = v.replace('custom:', '')
-                  setInviteRole('member')
-                  setInviteRoleId(id)
-                } else {
-                  setInviteRole(v)
-                  setInviteRoleId(null)
-                }
-              }}
-            >
-              <SelectTrigger className="w-36">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="admin">{t('team.admin')}</SelectItem>
-                <SelectItem value="member">{t('team.member')}</SelectItem>
-                {roles.length > 0 && (
-                  <>
-                    <SelectSeparator />
-                    {roles.map((r) => (
-                      <SelectItem key={r.id} value={`custom:${r.id}`}>
-                        {r.name}
-                      </SelectItem>
-                    ))}
-                  </>
-                )}
-              </SelectContent>
-            </Select>
-            <Button type="submit" disabled={loading || !inviteEmail.trim()}>
-              {loading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="mr-1 h-4 w-4" />
-              )}
-              {t('team.invite')}
-            </Button>
-          </form>
+          <InviteMemberForm roles={roles} />
         )}
       </AppCard>
 

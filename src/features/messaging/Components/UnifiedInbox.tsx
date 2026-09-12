@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { formatTime } from '@/lib/format'
+import { useDateSettings } from '@/components/date-settings-context'
 import { cn } from '@/lib/utils'
 import {
   ArrowLeft,
@@ -96,6 +98,7 @@ export function UnifiedInbox({
 }) {
   const t = useTranslations('messaging.inbox')
   const tNav = useTranslations('navigation')
+  const { timeFormat } = useDateSettings()
   const [threads, setThreads] = useState(initialThreads)
   const [cursor, setCursor] = useState<string | null>(initialCursor)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -318,14 +321,20 @@ export function UnifiedInbox({
                         <span className="truncate text-sm font-medium">{thread.name}</span>
                         <ChannelBadge channel={thread.channel} />
                       </div>
-                      <p
-                        className={cn(
-                          'mt-0.5 truncate text-xs',
-                          isInbound ? 'text-foreground' : 'text-muted-foreground'
-                        )}
-                      >
-                        {thread.lastMessage}
-                      </p>
+                      <div className="mt-0.5 flex items-baseline justify-between gap-2">
+                        <p
+                          className={cn(
+                            'truncate text-xs',
+                            isInbound ? 'text-foreground' : 'text-muted-foreground'
+                          )}
+                        >
+                          {thread.lastMessage}
+                        </p>
+                        {/* e.g. 10:30 AM */}
+                        <span className="shrink-0 text-xs text-muted-foreground">
+                          {formatTime(thread.lastAt, timeFormat)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </button>

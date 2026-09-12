@@ -184,7 +184,7 @@ export function QuoteDocumentsManager({
             ref={inputRef}
             type="file"
             multiple
-            accept=".pdf,.csv,.txt"
+            accept=".pdf,.csv,.txt,.docx,.doc,.xlsx,.xls,.pptx,.ppt,.png,.jpg,.jpeg,.webp,.avif,.gif,.mp4,.webm,.mov"
             className="hidden"
             onChange={(e) => {
               if (e.target.files && e.target.files.length > 0) {

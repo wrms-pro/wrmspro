@@ -98,7 +98,7 @@ export default function PricingPage() {
       {/* Navigation */}
       <nav className="fixed top-0 z-50 w-full glass-panel border-b border-border/40 transition-all">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="WRMS Pro home">
+          <Link href="/" className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 relative z-50" aria-label="WRMS Pro home">
             <AuthLogo alt="WRMS Pro" />
           </Link>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
@@ -218,7 +218,7 @@ export default function PricingPage() {
       <footer className="border-t border-border/40 py-12 bg-background relative z-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <Link href="/" className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="WRMS Pro home">
+            <Link href="/" className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 relative z-50" aria-label="WRMS Pro home">
               <AuthLogo alt="WRMS Pro" />
             </Link>
             <div className="flex gap-6 text-sm text-muted-foreground font-medium">

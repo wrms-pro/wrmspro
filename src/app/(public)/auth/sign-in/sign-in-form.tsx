@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { signIn, authClient } from '@/lib/auth-client'
+import { signIn, authClient, useSession } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -78,7 +78,6 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
 
     try {
       if (turnstileSiteKey && !turnstileToken) {
-        setError(tc('errors.unexpected'))
         setLoading(false)
         return
       }
@@ -150,6 +149,15 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
     void handleDemoSignIn()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demoMode, searchParams])
+
+  const { data: session, isPending } = useSession()
+  useEffect(() => {
+    if (session?.user && !isPending) {
+      const redirect = searchParams.get('redirect') || '/dashboard'
+      router.push(redirect)
+      router.refresh()
+    }
+  }, [session, isPending, router, searchParams])
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true)
@@ -260,7 +268,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
               tabIndex={-1}
               aria-label={showPassword ? tc('form.hidePassword') : tc('form.showPassword')}
               aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 z-10"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>

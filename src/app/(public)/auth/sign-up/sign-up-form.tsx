@@ -1,10 +1,10 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { signUp, signIn } from '@/lib/auth-client'
+import { signUp, signIn, useSession } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -71,6 +71,14 @@ export function SignUpForm({
   }
   const router = useRouter()
 
+  const { data: session, isPending } = useSession()
+  useEffect(() => {
+    if (session?.user && !isPending) {
+      router.push(redirectTo || '/dashboard')
+      router.refresh()
+    }
+  }, [session, isPending, router, redirectTo])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -90,7 +98,6 @@ export function SignUpForm({
 
     try {
       if (turnstileSiteKey && !turnstileToken) {
-        setError(tc('errors.unexpected'))
         setLoading(false)
         return
       }
@@ -257,7 +264,7 @@ export function SignUpForm({
                   tabIndex={-1}
                   aria-label={showPassword ? tc('form.hidePassword') : tc('form.showPassword')}
                   aria-pressed={showPassword}
-                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 z-10"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>

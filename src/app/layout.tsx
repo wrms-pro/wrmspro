@@ -122,7 +122,7 @@ export default async function RootLayout({
           id="theme-script"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var t=localStorage.getItem('wrms-theme')||localStorage.getItem('WRMS Pro-theme')||'light';if(t==='system'){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}if(t!=='light'&&t!=='dark'){t='light'}c.add(t)}catch(e){c.add('light')}})()`,
+            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var t=localStorage.getItem('wrms-theme')||localStorage.getItem('WRMS Pro-theme')||'light';if(t!=='light'&&t!=='dark'){t='light'}c.add(t)}catch(e){c.add('light')}})()`,
           }}
         />
         {/* Chrome fires `beforeinstallprompt` once, as soon as it has read the

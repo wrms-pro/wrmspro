@@ -49,7 +49,6 @@ export function CompanySettings({ settings, organizationName }: { settings: Reco
       toast.error(renameResult.error || settingsResult.error || t('company.failedSave'));
       return;
     }
-    router.refresh();
     toast.success(t('company.settingsSaved'));
   };
   const handleLogoUpload = async (file: File) => {
@@ -68,7 +67,6 @@ export function CompanySettings({ settings, organizationName }: { settings: Reco
       const data = await res.json();
       await setSetting(SETTING_KEYS.COMPANY_LOGO, data.url);
       setLogoUrl(data.url);
-      router.refresh();
       toast.success(t('company.logoUpdated'), { id: toastId });
     } catch {
       toast.error(t('company.failedUploadLogo'), { id: toastId });
@@ -83,7 +81,6 @@ export function CompanySettings({ settings, organizationName }: { settings: Reco
     if (result.success) {
       setShowCreateOrg(false);
       setNewOrgName("");
-      router.refresh();
       toast.success(t('company.companyCreated'));
     } else if (result.error) {
       toast.error(result.error);
@@ -92,7 +89,6 @@ export function CompanySettings({ settings, organizationName }: { settings: Reco
   const handleRemoveLogo = async () => {
     await setSetting(SETTING_KEYS.COMPANY_LOGO, "");
     setLogoUrl("");
-    router.refresh();
   };
   return (
     <div className="space-y-4">

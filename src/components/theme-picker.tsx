@@ -45,7 +45,6 @@ export function ThemePicker() {
       label: t(`appearance.themes.${definition.id}`),
       swatch: definition.swatch,
     })),
-    { id: 'system', label: t('appearance.themes.system') },
   ]
 
   return (

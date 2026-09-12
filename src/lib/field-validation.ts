@@ -19,84 +19,87 @@ const PHONE_SEPARATORS = /[\s()\-‐-―]/g
 /**
  * Digits, optionally led by `+`. 7 is the shortest real national number and
  * E.164 caps the total at 15.
- *
- * Deliberately rejects letters and dots. A dot is never a phone separator in
- * any locale this app ships, and it is the tell-tale of a number that arrived
- * from a spreadsheet as a float ("61412345678" round-tripped as "6.14e10", or
- * a stray "1.5").
  */
 const PHONE_SHAPE = /^\+?\d{7,15}$/
 
-/** At least one letter, in any script -- so "12345" fails but "3M" passes. */
-const HAS_LETTER = /\p{L}/u
+/**
+ * Strict alphabetic regex for names to prevent numbers and special characters.
+ * Allows letters, spaces, hyphens, and apostrophes.
+ */
+const STRICT_NAME = /^[\p{L}\s\-']+$/u
 
 /**
- * Customer numbers are not necessarily numeric: `nextCustomerNumber` only
- * auto-assigns a digit run, and its SQL explicitly skips rows that do not
- * start with a digit, so hand-assigned codes like `ACME-001` are a supported
- * workflow. Constrain the character set instead of the type -- the point is
- * that the value stays safe to type, search and print on an invoice.
+ * Customer numbers are requested to be numeric only.
  */
-const CUSTOMER_NUMBER_SHAPE = /^[A-Za-z0-9][A-Za-z0-9\-_/]*$/
+const CUSTOMER_NUMBER_SHAPE = /^\d+$/
+
+/**
+ * Strict email regex to enforce a TLD.
+ */
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
  * A person or business name.
- *
- * Requires one letter and otherwise stays out of the way: apostrophes,
- * hyphens, accents and digits are all legitimate ("O'Brien", "Ford F-150
- * Restorations", "3M"). Only an entry with no letter at all -- "12345",
- * "..." -- is refused.
  */
-export function nameField(message = 'Enter a name that includes at least one letter') {
+export function nameField(message = 'Enter a valid name (letters only)') {
   return z
     .string()
     .trim()
     .min(1, 'Name is required')
     .max(120, 'Name must be 120 characters or fewer')
-    .refine((v) => HAS_LETTER.test(v), message)
+    .refine((v) => STRICT_NAME.test(v), message)
 }
 
 /** Same rule as {@link nameField}, but the field may be left empty. */
-export function optionalNameField(message = 'Enter a name that includes at least one letter') {
+export function optionalNameField(message = 'Enter a valid name (letters only)') {
   return z
     .string()
     .trim()
     .max(120, 'Must be 120 characters or fewer')
-    .refine((v) => v === '' || HAS_LETTER.test(v), message)
+    .refine((v) => v === '' || STRICT_NAME.test(v), message)
     .optional()
     .or(z.literal(''))
 }
 
 /**
  * An email address, or nothing.
- *
- * Zod 4's `.email()` already refuses a bare host ("someone@localhost"), which
- * the browser's own `type="email"` check happily accepts -- the HTML spec does
- * not require a dot in the domain. That gap is why an obviously broken address
- * could pass the form and only fail server-side.
+ * Enforces a TLD (rejects bare hosts like "user@localhost").
  */
 export function optionalEmailField(message = 'Enter a valid email address') {
-  return z.string().trim().toLowerCase().email(message).optional().or(z.literal(''))
+  return z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === '' || EMAIL_SHAPE.test(v.toLowerCase()),
+      message
+    )
+    .optional()
+    .or(z.literal(''))
 }
 
 /**
- * A phone number, or nothing. Stored as typed; only validated on shape, so
- * the operator's preferred spacing survives to the invoice.
+ * A phone number, or nothing.
  */
 export function optionalPhoneField(
-  message = 'Enter a valid phone number (digits, optionally starting with +)'
+  message = 'Enter a valid phone number (digits only, optionally starting with +)'
 ) {
   return z
     .string()
     .trim()
     .max(32, 'Phone number is too long')
-    .refine((v) => v === '' || PHONE_SHAPE.test(v.replace(PHONE_SEPARATORS, '')), message)
+    .refine((v) => {
+      if (v === '') return true
+      const cleaned = v.replace(PHONE_SEPARATORS, '')
+      // Check if it contains invalid characters like text or decimals before stripping
+      if (/[a-zA-Z.]/.test(v)) return false
+      return PHONE_SHAPE.test(cleaned)
+    }, message)
     .optional()
     .or(z.literal(''))
 }
 
 export function optionalCustomerNumberField(
-  message = 'Use letters, numbers, hyphens or underscores only'
+  message = 'Customer number must contain digits only'
 ) {
   return z
     .string()
@@ -126,10 +129,10 @@ export function isValidPhone(value: string): boolean {
 
 /** Client-side mirror of {@link optionalEmailField}. */
 export function isValidEmail(value: string): boolean {
-  return value.trim() === '' || z.string().email().safeParse(value.trim()).success
+  return value.trim() === '' || EMAIL_SHAPE.test(value.trim().toLowerCase())
 }
 
 /** Client-side mirror of the "must contain a letter" rule. */
 export function hasLetter(value: string): boolean {
-  return HAS_LETTER.test(value)
+  return STRICT_NAME.test(value)
 }

@@ -19,7 +19,7 @@ export default async function SignUpPage({
   // If already authenticated, redirect to the target or home
   const session = await auth.api.getSession({ headers: await headers() })
   if (session?.user?.id) {
-    redirect(redirectTo || '/')
+    redirect(redirectTo || '/dashboard')
   }
 
   // If there's an invite token, skip the registration-disabled check

@@ -190,10 +190,6 @@ export const auth = betterAuth({
   },
   advanced: {
     useSecureCookies: isProduction,
-    crossSubDomainCookies: {
-      enabled: isProduction,
-      domain: isProduction ? (baseURL ? `.${new URL(baseURL).hostname.replace(/^www\./, '')}` : undefined) : undefined,
-    },
     ipAddress: {
       // Client IP for per-user rate limiting. Cloud traffic arrives through
       // Cloudflare (cf-connecting-ip); staging and self-hosted installs hit

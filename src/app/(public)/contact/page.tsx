@@ -96,8 +96,8 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Visit Us</h4>
-                      <p className="text-muted-foreground mb-1">Come say hello at our office HQ.</p>
-                      <p className="text-foreground font-medium">100 Innovation Drive<br/>Tech District, CA 94103</p>
+                      <p className="text-muted-foreground mb-1">Come say hello at our HQ.</p>
+                      <p className="text-foreground font-medium">100 George Street<br/>Sydney NSW 2000, Australia</p>
                     </div>
                   </div>
                   
@@ -108,7 +108,7 @@ export default function ContactPage() {
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Call Us</h4>
                       <p className="text-muted-foreground mb-1">Mon-Fri from 8am to 5pm.</p>
-                      <a href="tel:+15550000000" className="text-foreground font-medium hover:text-brand-text transition-colors">+1 (555) 000-0000</a>
+                      <a href="tel:0434930437" className="text-foreground font-medium hover:text-brand-text transition-colors">0434 930 437</a>
                     </div>
                   </div>
                   

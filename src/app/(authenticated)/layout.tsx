@@ -1,4 +1,5 @@
-import { redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
+
 import { releaseNotesUrl } from '@/lib/external-links'
 import { AppSidebar } from '@/components/app-sidebar'
 import { FeatureHintProvider } from '@/components/feature-hint'
@@ -10,7 +11,7 @@ import { ConfirmProvider } from '@/components/confirm-dialog'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { parseHintIds } from '@/features/settings/Lib/featureHints'
-import { getFeatures, isCloudMode, planForSubscription } from '@/lib/features'
+import { getFeatures, isCloudMode, planForSubscription, PLAN_FEATURES } from '@/lib/features'
 import { WhiteLabelCtaProvider } from '@/components/white-label-cta-context'
 import { DateSettingsProvider } from '@/components/date-settings-context'
 import { UpdateBanner } from '@/components/update-banner'
@@ -39,14 +40,22 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // dashboard grid).
   const sidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false'
 
+  const headersList = await headers()
+  const pathname = headersList.get('x-pathname') || ''
+
   if (data.status === 'unauthenticated') {
     redirect('/auth/sign-in')
   }
   if (data.status === 'no-organization' || !data.organizationId) {
     if (data.status === 'ok' && data.isSuperAdmin) {
-      redirect('/admin')
+      if (!pathname.startsWith('/admin')) {
+        redirect('/admin')
+      }
+    } else {
+      if (!pathname.startsWith('/onboarding')) {
+        redirect('/onboarding')
+      }
     }
-    redirect('/onboarding')
   }
 
   // Check email verification requirement (super admins bypass this)
@@ -60,15 +69,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     }
   }
 
-  const features = await getFeatures(data.organizationId)
+  const features = data.organizationId ? await getFeatures(data.organizationId) : PLAN_FEATURES.free
   
   // STRICT SAAS REQUIREMENT: No free tier. Redirect to billing if trial expired/no active sub.
   if (isCloudMode()) {
-    const headersList = await headers()
-    const pathname = headersList.get('x-pathname') || ''
-    
     // Only enforce lockout if they aren't already trying to manage their billing/account
-    if (!pathname.startsWith('/settings') && !pathname.startsWith('/auth')) {
+    if (!pathname.startsWith('/settings') && !pathname.startsWith('/auth') && data.organizationId) {
       const subscription = await withTenant(data.organizationId, (tx) =>
         tx.subscription.findUnique({
           where: { organizationId: data.organizationId },
@@ -90,11 +96,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   // Tire hotel is opt-in, so the nav entry only exists once a workshop has
   // switched the module on.
-  const tireHotelEnabled = await isTireHotelEnabled(data.organizationId)
+  const tireHotelEnabled = data.organizationId ? await isTireHotelEnabled(data.organizationId) : false
 
   // Read here so the first paint already knows, and a hint that was dismissed
   // months ago never flashes up before the client can suppress it.
-  const hintRows = await withTenant(data.organizationId, (tx) =>
+  const hintRows = data.organizationId ? await withTenant(data.organizationId, (tx) =>
     tx.appSetting.findMany({
       where: {
         organizationId: data.organizationId,
@@ -102,7 +108,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       },
       select: { key: true, value: true },
     })
-  )
+  ) : []
   const hintValues = new Map(hintRows.map((row) => [row.key, row.value]))
   const seenHints = parseHintIds(hintValues.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
   const pendingHints = parseHintIds(hintValues.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
@@ -130,7 +136,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Check license expiry (only for admin/owner with white-label)
   let daysUntilExpiry: number | null = null
   let licenseExpiryDismissed = false
-  if (isOwnerOrAdmin && features.brandingRemoved) {
+  if (isOwnerOrAdmin && features.brandingRemoved && data.organizationId) {
     const expirySettings = await withTenant(data.organizationId, (tx) =>
       tx.appSetting.findMany({
         where: {

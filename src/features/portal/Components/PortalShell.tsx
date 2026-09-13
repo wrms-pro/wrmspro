@@ -92,7 +92,7 @@ export async function PortalShell({
   )
 
   return (
-    <div className="min-h-svh bg-muted/20">
+    <div className="flex min-h-svh flex-col bg-muted/20">
       {/* Same top hairline as the app: primary fading out to the right. */}
       <div
         aria-hidden
@@ -104,7 +104,14 @@ export async function PortalShell({
         orgLogo={logoSetting?.value ? `/api/public/logo/${orgParam}` : undefined}
         customerName={customer.name}
       />
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      
+      <footer className="mt-auto border-t border-border/40 bg-muted/10 py-6 text-center text-sm text-muted-foreground">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p>100 George Street, Sydney NSW 2000, Australia</p>
+          <p className="mt-1">Mon-Fri from 8am to 5pm | 0434 930 437 | <a href="mailto:support@wrmspro.com" className="hover:text-foreground transition-colors">support@wrmspro.com</a></p>
+        </div>
+      </footer>
     </div>
   )
 }

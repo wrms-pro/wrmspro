@@ -56,7 +56,7 @@ export async function PortalLanding({
   return (
     <div
       className={cn(
-        'relative min-h-svh',
+        'relative flex min-h-svh flex-col',
         useNone ? '' : useImage ? 'bg-muted/30' : templateClass || 'bg-muted/30'
       )}
     >
@@ -76,7 +76,7 @@ export async function PortalLanding({
           />
         </>
       )}
-      <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="relative mx-auto flex-1 w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         {/* Hero */}
         <header className="mb-10 flex flex-col items-center text-center sm:mb-14">
           {orgLogo ? (
@@ -165,6 +165,13 @@ export async function PortalLanding({
           </div>
         </div>
       </div>
+
+      <footer className="relative mt-auto border-t border-border/40 bg-background/40 py-6 text-center text-sm text-muted-foreground backdrop-blur-sm">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <p>100 George Street, Sydney NSW 2000, Australia</p>
+          <p className="mt-1">Mon-Fri from 8am to 5pm | 0434 930 437 | <a href="mailto:support@wrmspro.com" className="hover:text-foreground transition-colors">support@wrmspro.com</a></p>
+        </div>
+      </footer>
     </div>
   )
 }

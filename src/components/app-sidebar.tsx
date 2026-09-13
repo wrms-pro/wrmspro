@@ -410,7 +410,7 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         {/* Dashboard */}
-        {canAccess('dashboard') && (
+        {canAccess('dashboard') && activeOrgId && (
           <SidebarGroup>
             <SidebarMenu className="gap-2">
               <SidebarMenuItem>
@@ -426,7 +426,7 @@ export function AppSidebar({
         )}
 
         {/* Clients */}
-        {clientItems.length > 0 && (
+        {clientItems.length > 0 && activeOrgId && (
           <SidebarGroup>
             <SidebarGroupLabel>{t('sidebar.clients')}</SidebarGroupLabel>
             <SidebarMenu className="gap-2">{renderNavGroup(clientItems)}</SidebarMenu>
@@ -434,7 +434,7 @@ export function AppSidebar({
         )}
 
         {/* Workshop */}
-        {workshopItems.length > 0 && (
+        {workshopItems.length > 0 && activeOrgId && (
           <SidebarGroup>
             <SidebarGroupLabel>{t('sidebar.workshop')}</SidebarGroupLabel>
             <SidebarMenu className="gap-2">{renderNavGroup(workshopItems)}</SidebarMenu>
@@ -442,7 +442,7 @@ export function AppSidebar({
         )}
 
         {/* Business */}
-        {businessItems.length > 0 && (
+        {businessItems.length > 0 && activeOrgId && (
           <SidebarGroup>
             <SidebarGroupLabel>{t('sidebar.business')}</SidebarGroupLabel>
             <SidebarMenu className="gap-2">{renderNavGroup(businessItems)}</SidebarMenu>
@@ -450,7 +450,7 @@ export function AppSidebar({
         )}
 
         {/* Settings */}
-        {canAccess('settings') && (
+        {canAccess('settings') && activeOrgId && (
           <SidebarGroup>
             <SidebarMenu className="gap-2">
               <SidebarMenuItem>
@@ -519,7 +519,7 @@ export function AppSidebar({
                 align="end"
                 sideOffset={4}
               >
-                {canAccess('settings') && (
+                {canAccess('settings') && activeOrgId && (
                   <DropdownMenuItem asChild>
                     <Link href="/settings">
                       <Settings className="mr-2 size-4" />

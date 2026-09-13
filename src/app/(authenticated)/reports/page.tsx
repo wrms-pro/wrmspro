@@ -15,7 +15,7 @@ export default async function ReportsPage() {
   const data = await getLayoutData();
 
   if (data.status === "unauthenticated") redirect("/auth/sign-in");
-  if (data.status === "no-organization") redirect("/onboarding");
+  if (data.status === "no-organization" || !data.organizationId) redirect("/onboarding");
 
   // Check if user has reports access
   const isOwnerOrAdmin = data.role === "owner" || data.role === "admin" || data.role === "super_admin";

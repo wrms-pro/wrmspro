@@ -4,7 +4,9 @@ import {
   baseSecurityHeaders,
   contentSecurityPolicy,
   cspHeaderKey,
+  reportingEndpointsHeader,
 } from './src/lib/security-headers'
+import { MARKETING_CACHE_CONTROL, MARKETING_HEADER_SOURCES } from './src/lib/public-cache'
 
 const withNextIntl = createNextIntlPlugin()
 
@@ -83,8 +85,16 @@ const nextConfig: NextConfig = {
             key: cspHeaderKey(process.env.CSP_ENFORCE === 'true'),
             value: contentSecurityPolicy({ posthogHost: process.env.POSTHOG_HOST }),
           },
+          reportingEndpointsHeader(),
         ],
       },
+      // Marketing pages are the same for every visitor, so let CloudFront keep
+      // them. See src/lib/public-cache.ts for why this is safe and what it
+      // measured before.
+      ...MARKETING_HEADER_SOURCES.map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: MARKETING_CACHE_CONTROL }],
+      })),
       {
         source: '/share/status-report/:path*',
         headers: [

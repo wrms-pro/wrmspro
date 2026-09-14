@@ -1,7 +1,9 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import { Suspense } from 'react'
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
+import { ROOT_CLIENT_NAMESPACES, pickMessages } from '@/i18n/client-messages'
 import { Toaster } from '@/components/ui/sonner'
 
 import { ThemeProvider } from '@/components/theme-provider'
@@ -13,14 +15,10 @@ import { PostHogProvider } from '@/components/posthog-provider'
 import { isCloudMode } from '@/lib/features'
 import { isDemoMode } from '@/lib/demo'
 import { DemoBanner } from '@/components/demo-banner'
-import { BroadcastBanner } from '@/components/broadcast-banner'
 import { BannerSlotProvider } from '@/components/banner-slot'
 import { ConnectionStatus } from '@/components/connection-status'
-import { getBroadcast, isCustomerFacingPath } from '@/lib/broadcast'
-import { headers } from 'next/headers'
+import { NavigationProgress } from '@/components/navigation-progress'
 import Script from 'next/script'
-import 'react-grid-layout/css/styles.css'
-import 'react-resizable/css/styles.css'
 import './globals.css'
 
 const jakartaSans = Plus_Jakarta_Sans({
@@ -97,32 +95,47 @@ export const metadata: Metadata = {
   },
 }
 
+/**
+ * `viewportFit: 'cover'` is what makes `env(safe-area-inset-*)` non-zero on
+ * an iPhone. The mobile bottom nav and the toasts already pad by it; without
+ * this declaration both resolved to zero and sat under the home indicator.
+ *
+ * theme-color here is the light default; the ThemeProvider rewrites it when
+ * the theme changes, so the browser chrome follows the app rather than the OS.
+ */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#fbfbfc',
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   const locale = await getLocale()
-  const messages = await getMessages()
-  // Staff only, deliberately. This layout also wraps the invoice, quote and
-  // portal pages a workshop's own customers open, and those carry the
-  // workshop's branding, not ours. A white-label licence exists precisely so
-  // WRMS Pro does not appear on that paperwork, and a platform notice there
-  // would be both off-brand and none of the customer's business.
-  const pathname = (await headers()).get('x-pathname')
-  const broadcast = isCustomerFacingPath(pathname) ? null : await getBroadcast()
+  // Only what the shell's own client components read. Each route group
+  // provides the namespaces its pages need -- see src/i18n/client-messages.ts.
+  const messages = pickMessages(await getMessages(), ROOT_CLIENT_NAMESPACES)
+  // Nothing here reads the request beyond the locale, on purpose. The platform
+  // broadcast used to be fetched at this level, which put a database read and
+  // a headers() call on the path of every page in the app -- including the
+  // marketing pages, which are now cached at the edge and must not depend on
+  // anything per-request. The banner lives in the two layouts that want it:
+  // the authenticated app and the sign-in flow.
 
   return (
     <html lang={locale} translate="no" suppressHydrationWarning>
       <head>
         <meta name="google" content="notranslate" />
-        <meta name="theme-color" content="#09090b" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <Script
           id="theme-script"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var t=localStorage.getItem('wrms-theme')||localStorage.getItem('WRMS Pro-theme')||'light';if(t!=='light'&&t!=='dark'){t='light'}c.add(t)}catch(e){c.add('light')}})()`,
+            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var t=localStorage.getItem('WRMS Pro-theme')||localStorage.getItem('wrms-theme')||'light';if(t!=='light'&&t!=='dark'){t='light'}c.add(t)}catch(e){c.add('light')}})()`,
           }}
         />
         {/* Chrome fires `beforeinstallprompt` once, as soon as it has read the
@@ -153,8 +166,10 @@ export default async function RootLayout({
                       in three layouts, so a notice and a new-version note
                       pushed the app down by two bars at once. */}
                   <ConnectionStatus />
+                  <Suspense fallback={null}>
+                    <NavigationProgress />
+                  </Suspense>
                   <BannerSlotProvider>
-                    <BroadcastBanner broadcast={broadcast} />
                     <DemoBanner isDemo={isDemoMode} />
                     {children}
                   </BannerSlotProvider>

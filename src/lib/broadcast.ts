@@ -44,8 +44,13 @@ export type Broadcast = {
  * saying on the sign-in page too, and someone who cannot get in is exactly the
  * person who most needs to know why.
  *
- * Cached per request: this runs in the root layout, so it is on the path of
- * every page in the app, and it must stay a single indexed lookup that returns
+ * Rendered from the authenticated layout and the sign-in layout -- not the
+ * root layout, which also wraps the marketing pages (now cached at the edge)
+ * and the customer-facing portal and share pages, where a platform notice has
+ * no place. Placing it there makes `isCustomerFacingPath` a guard the tests
+ * keep honest rather than one the layout depends on.
+ *
+ * Cached per request, and it must stay a single indexed lookup that returns
  * nothing almost every time.
  */
 export const getBroadcast = cache(async (): Promise<Broadcast | null> => {

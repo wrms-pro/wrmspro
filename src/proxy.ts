@@ -1,10 +1,17 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { REQUEST_ID_HEADER } from '@/lib/request-id'
+import { CLIENT_IP_HEADER, resolveClientIp } from '@/lib/client-ip'
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-pathname', request.nextUrl.pathname)
+
+  // One trustworthy client address for rate limiting and audit, resolved
+  // once here. Always overwritten, so a client cannot supply its own.
+  requestHeaders.delete(CLIENT_IP_HEADER)
+  const clientIp = resolveClientIp(request.headers)
+  if (clientIp) requestHeaders.set(CLIENT_IP_HEADER, clientIp)
 
   const requestId = request.headers.get(REQUEST_ID_HEADER) ?? crypto.randomUUID()
   requestHeaders.set(REQUEST_ID_HEADER, requestId)
@@ -49,9 +56,8 @@ export async function middleware(request: NextRequest) {
         formData.append('response', token)
         
         // Pass the client's IP if available
-        const ip = request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]
-        if (ip) {
-          formData.append('remoteip', ip)
+        if (clientIp) {
+          formData.append('remoteip', clientIp)
         }
 
         const cfRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {

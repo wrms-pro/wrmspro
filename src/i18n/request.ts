@@ -7,6 +7,7 @@ import {
   resolveCustomerLocale,
 } from './locale-from-request'
 import { resolvePortalOrg } from '@/lib/portal-slug'
+import { isMarketingPath } from '@/lib/public-cache'
 
 export default getRequestConfig(async () => {
   const headerStore = await headers()
@@ -24,6 +25,10 @@ export default getRequestConfig(async () => {
     const org = await resolvePortalOrg(customerOrgParam)
     const orgId = org?.id ?? customerOrgParam
     locale = await resolveCustomerLocale(orgId, acceptLanguage)
+  } else if (isMarketingPath(pathname)) {
+    // Cached at the edge for everyone, so nothing about the requester may
+    // pick the language -- see src/lib/public-cache.ts. The copy is English.
+    locale = defaultLocale
   } else {
     const cookieStore = await cookies()
     const cookieLocale = cookieStore.get('locale')?.value

@@ -1,9 +1,15 @@
-'use client'
+import { NextIntlClientProvider } from 'next-intl'
+import { getMessages } from 'next-intl/server'
+import { ForceLightTheme } from '@/components/force-light-theme'
+import { pickMessages } from '@/i18n/client-messages'
 
-import { useForceLightTheme } from '@/hooks/use-force-light-theme'
+export default async function ShareLayout({ children }: { children: React.ReactNode }) {
+  const messages = await getMessages()
 
-export default function ShareLayout({ children }: { children: React.ReactNode }) {
-  useForceLightTheme()
-
-  return <>{children}</>
+  return (
+    // `inspections` is for the media lightbox on a shared inspection.
+    <NextIntlClientProvider messages={pickMessages(messages, ['common', 'share', 'inspections'])}>
+      <ForceLightTheme>{children}</ForceLightTheme>
+    </NextIntlClientProvider>
+  )
 }

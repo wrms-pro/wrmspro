@@ -68,10 +68,19 @@ export function contentSecurityPolicy(options: { posthogHost?: string } = {}): s
   // The analytics host is configurable per deployment, so the policy has to be
   // built from the same value the client is given rather than hardcoded.
   const analytics = normalizeOrigin(options.posthogHost) ?? 'https://us.i.posthog.com'
+  // posthog-js fetches its session-recorder and surveys code from the assets
+  // host that pairs with the ingestion host (us.i -> us-assets.i).
+  const analyticsAssets = analytics.replace('://us.i.', '://us-assets.i.').replace('://eu.i.', '://eu-assets.i.')
+
+  // Cloudflare Turnstile: the sign-in, sign-up and public booking forms load
+  // its script and it renders inside an iframe from this origin. The
+  // report-only policy flagged both on every sign-in page load; enforcing it
+  // as written would have taken the widget -- and with it sign-in -- down.
+  const turnstile = 'https://challenges.cloudflare.com'
 
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    `script-src 'self' 'unsafe-inline' ${turnstile} ${analyticsAssets}`,
     // Tailwind and the Next.js runtime both emit inline style attributes.
     "style-src 'self' 'unsafe-inline'",
     // data: for generated QR codes and embedded logos; blob: for client-side
@@ -79,14 +88,31 @@ export function contentSecurityPolicy(options: { posthogHost?: string } = {}): s
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     "media-src 'self' blob:",
-    `connect-src 'self' ${analytics}`,
+    `connect-src 'self' ${analytics} ${analyticsAssets}`,
+    `frame-src ${turnstile}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
     "worker-src 'self' blob:",
-    'upgrade-insecure-requests',
+    // Where violations go -- see src/app/api/public/csp-report/route.ts. Both
+    // spellings: `report-to` is the current one and needs the
+    // Reporting-Endpoints header below; `report-uri` is what older browsers
+    // still act on.
+    `report-uri ${CSP_REPORT_PATH}`,
+    `report-to ${CSP_REPORT_GROUP}`,
   ].join('; ')
+}
+
+/** The route CSP violation reports are posted to. */
+export const CSP_REPORT_PATH = '/api/public/csp-report'
+
+/** The Reporting API endpoint group name the `report-to` directive names. */
+export const CSP_REPORT_GROUP = 'csp'
+
+/** The header that binds CSP_REPORT_GROUP to CSP_REPORT_PATH for `report-to`. */
+export function reportingEndpointsHeader(): { key: string; value: string } {
+  return { key: 'Reporting-Endpoints', value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"` }
 }
 
 /**
@@ -97,9 +123,14 @@ export function contentSecurityPolicy(options: { posthogHost?: string } = {}): s
  * invisible until a page silently stops working. So this reports by default and
  * enforces only when explicitly switched on, per environment.
  *
- * Rollout: deploy report-only, watch the reports through a full release cycle
- * including PDFs, the portal and share links, fix what they surface, then set
- * CSP_ENFORCE=true.
+ * Rollout: deploy report-only, watch the reports (they arrive as
+ * "content security policy violation" warnings in the server log, from
+ * /api/public/csp-report) through a full release cycle including PDFs, the
+ * portal and share links, fix what they surface, then set CSP_ENFORCE=true.
+ *
+ * `upgrade-insecure-requests` is not in the policy: it is meaningless in
+ * report-only mode (browsers say so on every page) and HSTS already forces
+ * HTTPS.
  */
 export function cspHeaderKey(enforce: boolean): string {
   return enforce ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only'

@@ -99,6 +99,21 @@ describe('contentSecurityPolicy', () => {
     // that changes, it is a deliberate edit and not a silent one.
     expect(csp['script-src']).toContain("'unsafe-inline'")
   })
+
+  it('lets Cloudflare Turnstile load its script and render its frame', () => {
+    // The sign-in page loads the widget; a policy that blocks it blocks sign-in.
+    expect(csp['script-src']).toContain('https://challenges.cloudflare.com')
+    expect(csp['frame-src']).toContain('https://challenges.cloudflare.com')
+  })
+
+  it('names a reporting endpoint, so report-only mode reports to someone', () => {
+    expect(csp['report-uri']).toBe('/api/public/csp-report')
+    expect(csp['report-to']).toBe('csp')
+  })
+
+  it('does not carry upgrade-insecure-requests, which report-only mode ignores', () => {
+    expect(csp['upgrade-insecure-requests']).toBeUndefined()
+  })
 })
 
 describe('cspHeaderKey', () => {

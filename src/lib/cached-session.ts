@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { cookies, headers } from 'next/headers'
+import { unstable_rethrow } from 'next/navigation'
 import { auth } from './auth'
 import { db } from './db'
 import { pickDefaultMembership } from './active-organization'
@@ -11,9 +12,14 @@ export const getCachedSession = cache(async () => {
   try {
     return await auth.api.getSession({ headers: new Headers(await headers()) })
   } catch (error) {
-    // Rethrown: the caller still fails, this only makes the reason visible.
-    // Through the logger rather than console so the line carries fields and
-    // reaches wherever the rest of the server's output goes.
+    // Next signals "this route cannot be prerendered" by throwing from
+    // headers(); at build time that is the expected outcome for every page
+    // here, not a failure, and it was being written to the build log as one
+    // -- seventeen stack traces per build. Rethrown untouched.
+    unstable_rethrow(error)
+    // Anything else is rethrown too: the caller still fails, this only makes
+    // the reason visible. Through the logger rather than console so the line
+    // carries fields and reaches wherever the rest of the server's output goes.
     log.error('getSession failed', { err: error })
     throw error
   }

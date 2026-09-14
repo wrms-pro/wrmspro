@@ -247,14 +247,26 @@ export function planForSubscription(
   return 'free'
 }
 
+/**
+ * The organisation's subscription row, read once per request.
+ *
+ * Both getFeatures and the authenticated layout's paywall check need it, and
+ * they used to each open their own transaction for the same row on every
+ * navigation. React's cache() hands the second caller the first caller's
+ * promise, so concurrent callers share one round trip as well.
+ */
+export const getSubscriptionForOrg = cache(async (organizationId: string) =>
+  withTenant(organizationId, (tx) =>
+    tx.subscription.findUnique({
+      where: { organizationId },
+      include: { plan: true },
+    })
+  )
+)
+
 export const getFeatures = cache(async (organizationId: string): Promise<PlanFeatures> => {
   if (isCloudMode()) {
-    const subscription = await withTenant(organizationId, (tx) =>
-      tx.subscription.findUnique({
-        where: { organizationId },
-        include: { plan: true },
-      })
-    )
+    const subscription = await getSubscriptionForOrg(organizationId)
     const basePlan = PLAN_FEATURES[planForSubscription(subscription)]
     const extraUsers = subscription?.extraUsers ?? 0
     return {

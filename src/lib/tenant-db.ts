@@ -57,6 +57,16 @@ export const TENANT_SETTING = 'app.current_organization'
 const current = new AsyncLocalStorage<{
   organizationId: string
   tx: Prisma.TransactionClient
+  /**
+   * Cleared when the transaction commits or rolls back. AsyncLocalStorage
+   * follows the async context, and Next's `after()` runs its callbacks in the
+   * context that scheduled them -- so an audit write scheduled from inside a
+   * transaction would otherwise arrive here after that transaction had
+   * finished, find the store still set, and try to reuse a closed
+   * transaction. A closed enclosing transaction is treated as no enclosing
+   * transaction at all.
+   */
+  open: boolean
 }>()
 
 /**
@@ -104,7 +114,7 @@ export async function withTenant<T>(
   }
 
   const enclosing = current.getStore()
-  if (enclosing) {
+  if (enclosing?.open) {
     if (enclosing.organizationId !== organizationId) {
       throw new Error(
         `withTenant is already inside a transaction for ${enclosing.organizationId}; ` +
@@ -122,10 +132,26 @@ export async function withTenant<T>(
       // Parameterised on purpose -- see the note above. `true` is the is_local
       // flag: this is SET LOCAL, gone when the transaction ends.
       await tx.$executeRaw`SELECT set_config(${TENANT_SETTING}, ${organizationId}, true)`
-      return current.run({ organizationId, tx }, () => work(tx))
+      const store = { organizationId, tx, open: true }
+      try {
+        return await current.run(store, () => work(tx))
+      } finally {
+        store.open = false
+      }
     },
     { timeout: options?.timeout ?? 15_000, maxWait: options?.maxWait ?? 5_000 }
   )
+}
+
+/**
+ * The organisation of the enclosing `withTenant`, if this code is running
+ * inside one. Storage reads and deletes use it to refuse an object key that
+ * names a different workshop: a file URL is a database column a client can
+ * write, and the key inside it is the only thing that says whose file it is.
+ */
+export function currentTenantId(): string | null {
+  const store = current.getStore()
+  return store?.open ? store.organizationId : null
 }
 
 /** The Postgres setting that admits rows belonging to no organisation. */
@@ -175,7 +201,7 @@ export async function withPlatformScope<T>(
   options?: { timeout?: number; maxWait?: number }
 ): Promise<T> {
   const enclosing = current.getStore()
-  if (enclosing) {
+  if (enclosing?.open) {
     throw new Error(
       `withPlatformScope cannot run inside a transaction already serving ` +
         `${enclosing.organizationId}. One transaction, one scope.`

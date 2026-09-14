@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { getCachedSession, getCachedMembership } from "./cached-session";
+import { getCachedUserFlags } from "./cached-user";
 import { db } from "./db";
 import { withTenant } from "./tenant-db";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
@@ -25,16 +27,16 @@ type AuthResult =
       organizations: { id: string; name: string; role: string }[];
     };
 
-export async function getLayoutData(): Promise<AuthResult> {
+// Memoised for the request: the authenticated layout, the settings layout and
+// eleven settings pages each call this, and every one of them used to repeat
+// the three reads below -- six round trips a time.
+export const getLayoutData = cache(async (): Promise<AuthResult> => {
   const session = await getCachedSession();
   if (!session?.user?.id) return { status: "unauthenticated" };
 
   const [membership, user] = await Promise.all([
     getCachedMembership(session.user.id),
-    db.user.findUnique({
-      where: { id: session.user.id },
-      select: { isSuperAdmin: true, emailVerified: true, lastSeenVersion: true },
-    }),
+    getCachedUserFlags(session.user.id),
   ]);
 
   // User record deleted (e.g. admin removed the account) but session cookie still cached
@@ -100,4 +102,4 @@ export async function getLayoutData(): Promise<AuthResult> {
       role: m.role,
     })),
   };
-}
+});

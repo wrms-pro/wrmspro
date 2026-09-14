@@ -1,7 +1,9 @@
 import { ZodError } from 'zod'
 import { headers } from 'next/headers'
+import { unstable_rethrow } from 'next/navigation'
 import { getCachedSession, getCachedMembership } from './cached-session'
-import { db } from './db'
+import { getCachedUserFlags } from './cached-user'
+import { CLIENT_IP_HEADER } from './client-ip'
 import type { PermissionInput } from './permissions'
 import { resolveAuthorization } from './permissions'
 import { type ErrorCode, normalizeError } from './errors'
@@ -39,8 +41,10 @@ type WithAuthOptions<T = unknown> = {
 export async function getRequestMeta() {
   try {
     const h = await headers()
+    // Resolved by the proxy; the raw fallbacks are for a request it did not see.
     const forwarded = h.get('x-forwarded-for')
-    const ip = forwarded?.split(',')[0]?.trim() || h.get('x-real-ip') || null
+    const ip =
+      h.get(CLIENT_IP_HEADER) || forwarded?.split(',')[0]?.trim() || h.get('x-real-ip') || null
     const userAgent = h.get('user-agent') || null
     return { ip, userAgent }
   } catch {
@@ -59,14 +63,14 @@ export async function withAuth<T>(
       return { success: false, error: 'Unauthorized', code: 'AUTHORIZATION_ERROR' }
     }
 
-    const user = await db.user.findUnique({
-      where: { id: session.user.id },
-      select: { isSuperAdmin: true },
-    })
+    // Independent reads, and both memoised for the request: an action that
+    // follows another in the same render pays for neither.
+    const [user, membership] = await Promise.all([
+      getCachedUserFlags(session.user.id),
+      getCachedMembership(session.user.id),
+    ])
 
     const isSuperAdmin = user?.isSuperAdmin ?? false
-
-    const membership = await getCachedMembership(session.user.id)
 
     if (!membership?.organizationId) {
       return { success: false, error: 'No organization found', code: 'AUTHORIZATION_ERROR' }
@@ -132,6 +136,11 @@ export async function withAuth<T>(
 
     return { success: true, data }
   } catch (error) {
+    // redirect(), notFound() and "this route is dynamic" are Next's control
+    // flow, thrown through here on purpose. Turning them into a failed result
+    // would swallow a redirect and, at build time, log the prerender bail-out
+    // of every page as an application error.
+    unstable_rethrow(error)
     if (error instanceof ZodError) {
       const messages = error.issues.map((e) => {
         const field = e.path.join('.')

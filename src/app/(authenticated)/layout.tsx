@@ -1,4 +1,6 @@
 import { redirect } from 'next/navigation'
+import { NextIntlClientProvider } from 'next-intl'
+import { getMessages } from 'next-intl/server'
 
 import { releaseNotesUrl } from '@/lib/external-links'
 import { AppSidebar } from '@/components/app-sidebar'
@@ -11,7 +13,13 @@ import { ConfirmProvider } from '@/components/confirm-dialog'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { parseHintIds } from '@/features/settings/Lib/featureHints'
-import { getFeatures, isCloudMode, planForSubscription, PLAN_FEATURES } from '@/lib/features'
+import {
+  getFeatures,
+  getSubscriptionForOrg,
+  isCloudMode,
+  planForSubscription,
+  PLAN_FEATURES,
+} from '@/lib/features'
 import { WhiteLabelCtaProvider } from '@/components/white-label-cta-context'
 import { DateSettingsProvider } from '@/components/date-settings-context'
 import { UpdateBanner } from '@/components/update-banner'
@@ -20,7 +28,6 @@ import { CurrencySettingsProvider } from '@/components/currency-settings-context
 import { getCachedMembership } from '@/lib/cached-session'
 import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { OnlineTracker } from '@/components/online-tracker'
-import { OfflineBanner } from '@/components/offline-banner'
 import { InstallBanner } from '@/components/pwa-install-prompt'
 import { MobileBottomNav } from '@/components/mobile-bottom-nav'
 import { SupportBubble } from '@/features/support/Components/SupportBubble'
@@ -31,125 +38,157 @@ import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { isDemoMode } from '@/lib/demo'
 import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
+import { BroadcastBanner } from '@/components/broadcast-banner'
+import { getBroadcast } from '@/lib/broadcast'
+import { TimezoneBackfill } from '@/components/timezone-backfill'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const data = await getLayoutData()
+  const [data, cookieStore, headersList, messages] = await Promise.all([
+    getLayoutData(),
+    cookies(),
+    headers(),
+    // The app proper reads nearly every namespace from client components, and
+    // several build keys at runtime, so it gets the whole catalogue. The root
+    // layout ships only `common`; this is where the rest arrives.
+    getMessages(),
+  ])
   // Render the sidebar in its saved state from the first paint: without this
   // the server always renders it expanded, and collapsed-sidebar users get a
   // ~300px layout shift after hydration (which also mismeasured the
   // dashboard grid).
-  const sidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false'
-
-  const headersList = await headers()
+  const sidebarOpen = cookieStore.get('sidebar_state')?.value !== 'false'
   const pathname = headersList.get('x-pathname') || ''
 
   if (data.status === 'unauthenticated') {
     redirect('/auth/sign-in')
   }
-  if (data.status === 'no-organization' || !data.organizationId) {
-    if (data.status === 'ok' && data.isSuperAdmin) {
-      if (!pathname.startsWith('/admin')) {
-        redirect('/admin')
-      }
-    } else {
-      if (!pathname.startsWith('/onboarding')) {
-        redirect('/onboarding')
-      }
-    }
+  // A signed-in user with no workshop belongs in onboarding, which lives under
+  // (public) and so is never served by this layout -- there is nothing here
+  // for them to see. getLayoutData only returns this for non-super-admins.
+  if (data.status === 'no-organization') {
+    redirect('/onboarding')
+  }
+  // From here `data.status === 'ok'`. An empty organizationId now means a super
+  // admin with no workshop of their own: the admin area is theirs and nothing
+  // else is, so anything outside it goes there rather than to onboarding
+  // (which would send them straight back -- the loop this used to have).
+  if (!data.organizationId && !pathname.startsWith('/admin')) {
+    redirect('/admin')
   }
 
-  // Check email verification requirement (super admins bypass this)
-  if (!data.isSuperAdmin && !data.emailVerified) {
-    const verificationSetting = await db.systemSetting.findUnique({
-      where: { key: 'email.verificationRequired' },
-      select: { value: true },
-    })
-    if (verificationSetting?.value === 'true') {
-      redirect('/auth/verify-email')
-    }
-  }
+  // Null for that super admin on /admin.
+  const organizationId = data.organizationId || null
 
-  const features = data.organizationId ? await getFeatures(data.organizationId) : PLAN_FEATURES.free
-  
-  // STRICT SAAS REQUIREMENT: No free tier. Redirect to billing if trial expired/no active sub.
-  if (isCloudMode()) {
-    // Only enforce lockout if they aren't already trying to manage their billing/account
-    if (!pathname.startsWith('/settings') && !pathname.startsWith('/auth') && data.organizationId) {
-      const subscription = await withTenant(data.organizationId, (tx) =>
-        tx.subscription.findUnique({
-          where: { organizationId: data.organizationId },
-          include: { plan: true },
+  const isOwnerOrAdmin =
+    data.role === 'owner' || data.role === 'admin' || data.role === 'super_admin'
+
+  // STRICT SAAS REQUIREMENT: No free tier. Redirect to billing if trial
+  // expired/no active sub -- unless they are already trying to manage their
+  // billing/account.
+  const enforcePaywall =
+    isCloudMode() &&
+    !!organizationId &&
+    !pathname.startsWith('/settings') &&
+    !pathname.startsWith('/auth')
+
+  // Everything below is independent of everything else, so it goes to the
+  // database as one wave rather than a queue. This layout used to await nine
+  // reads in sequence on every navigation; from Lambda to RDS each one is a
+  // round trip, and several were transactions of their own.
+  //
+  // The workshop's settings are read in a single query: feature hints (so a
+  // hint dismissed months ago never flashes up before the client can suppress
+  // it) together with the licence keys the expiry banner needs.
+  const [
+    verificationSetting,
+    features,
+    subscription,
+    supportEnabled,
+    tireHotelEnabled,
+    tenantSettings,
+    membership,
+    broadcast,
+  ] = await Promise.all([
+    // Email verification is required only if the platform says so, and super
+    // admins bypass it.
+    !data.isSuperAdmin && !data.emailVerified
+      ? db.systemSetting.findUnique({
+          where: { key: 'email.verificationRequired' },
+          select: { value: true },
         })
-      )
-      
-      const currentPlan = planForSubscription(subscription)
-      if (currentPlan === 'free') {
-        redirect('/settings/billing')
-      }
-    }
+      : null,
+    organizationId ? getFeatures(organizationId) : PLAN_FEATURES.free,
+    // Shares a round trip with getFeatures via React's cache().
+    enforcePaywall && organizationId ? getSubscriptionForOrg(organizationId) : null,
+    // Cloud only, and off until a platform admin turns it on. Resolved here so
+    // the widget's code never reaches a self-hosted install's page.
+    isSupportEnabled(),
+    // Tire hotel is opt-in, so the nav entry only exists once a workshop has
+    // switched the module on.
+    organizationId ? isTireHotelEnabled(organizationId) : false,
+    organizationId
+      ? withTenant(organizationId, (tx) =>
+          tx.appSetting.findMany({
+            where: {
+              organizationId,
+              key: {
+                in: [
+                  SETTING_KEYS.FEATURE_HINTS_SEEN,
+                  SETTING_KEYS.FEATURE_HINTS_PENDING,
+                  'license.expiresAt',
+                  'license.valid',
+                  'license.expiryDismissed',
+                ],
+              },
+            },
+            select: { key: true, value: true },
+          })
+        )
+      : [],
+    // Only members need their permissions resolved for sidebar visibility;
+    // owners and admins see everything.
+    isOwnerOrAdmin ? null : getCachedMembership(data.userId),
+    getBroadcast(),
+  ])
+
+  if (verificationSetting?.value === 'true') {
+    redirect('/auth/verify-email')
+  }
+
+  if (enforcePaywall && planForSubscription(subscription) === 'free') {
+    // /settings/subscription is the upgrade page. This sent people to
+    // /settings/billing, which does not exist: a lapsed trial landed on a 404
+    // inside the settings shell with no way to the page that takes payment.
+    redirect('/settings/subscription')
   }
 
   const showWhiteLabelCta = !isCloudMode() && !features.brandingRemoved && !isDemoMode
-  // Cloud only, and off until a platform admin turns it on. Resolved here so
-  // the widget's code never reaches a self-hosted install's page.
-  const supportEnabled = await isSupportEnabled()
 
-  // Tire hotel is opt-in, so the nav entry only exists once a workshop has
-  // switched the module on.
-  const tireHotelEnabled = data.organizationId ? await isTireHotelEnabled(data.organizationId) : false
+  const settingValues = new Map(tenantSettings.map((row) => [row.key, row.value]))
+  const seenHints = parseHintIds(settingValues.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
+  const pendingHints = parseHintIds(settingValues.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
 
-  // Read here so the first paint already knows, and a hint that was dismissed
-  // months ago never flashes up before the client can suppress it.
-  const hintRows = data.organizationId ? await withTenant(data.organizationId, (tx) =>
-    tx.appSetting.findMany({
-      where: {
-        organizationId: data.organizationId,
-        key: { in: [SETTING_KEYS.FEATURE_HINTS_SEEN, SETTING_KEYS.FEATURE_HINTS_PENDING] },
-      },
-      select: { key: true, value: true },
-    })
-  ) : []
-  const hintValues = new Map(hintRows.map((row) => [row.key, row.value]))
-  const seenHints = parseHintIds(hintValues.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
-  const pendingHints = parseHintIds(hintValues.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
-
-  // Determine which subjects the user can access (for sidebar visibility)
-  const isOwnerOrAdmin =
-    data.role === 'owner' || data.role === 'admin' || data.role === 'super_admin'
+  // Determine which subjects the user can access (for sidebar visibility).
+  // Members without a custom role have full access.
   const allSubjects = Object.values(PermissionSubject)
   let visibleSubjects: string[] = allSubjects
-
-  if (!isOwnerOrAdmin) {
-    const membership = await getCachedMembership(data.userId)
-    // Members without a custom role have full access
-    if (membership?.roleId) {
-      const userPermissions = membership?.customRole?.permissions ?? []
-      visibleSubjects = allSubjects.filter((subject) =>
-        hasPermission(userPermissions, {
-          action: PermissionAction.READ,
-          subject: subject as PermissionSubject,
-        })
-      )
-    }
+  if (!isOwnerOrAdmin && membership?.roleId) {
+    const userPermissions = membership.customRole?.permissions ?? []
+    visibleSubjects = allSubjects.filter((subject) =>
+      hasPermission(userPermissions, {
+        action: PermissionAction.READ,
+        subject: subject as PermissionSubject,
+      })
+    )
   }
 
   // Check license expiry (only for admin/owner with white-label)
   let daysUntilExpiry: number | null = null
   let licenseExpiryDismissed = false
-  if (isOwnerOrAdmin && features.brandingRemoved && data.organizationId) {
-    const expirySettings = await withTenant(data.organizationId, (tx) =>
-      tx.appSetting.findMany({
-        where: {
-          organizationId: data.organizationId,
-          key: { in: ['license.expiresAt', 'license.valid', 'license.expiryDismissed'] },
-        },
-        select: { key: true, value: true },
-      })
-    )
-    const expiryMap = new Map(expirySettings.map((s) => [s.key, s.value]))
-    const expiresAt = expiryMap.get('license.expiresAt')
-    const isValid = expiryMap.get('license.valid')
-    licenseExpiryDismissed = expiryMap.get('license.expiryDismissed') === 'true'
+  if (isOwnerOrAdmin && features.brandingRemoved && organizationId) {
+    const expiresAt = settingValues.get('license.expiresAt')
+    const isValid = settingValues.get('license.valid')
+    licenseExpiryDismissed = settingValues.get('license.expiryDismissed') === 'true'
     if (expiresAt && isValid === 'true') {
       const diff = new Date(expiresAt).getTime() - Date.now()
       daysUntilExpiry = Math.ceil(diff / (1000 * 60 * 60 * 24))
@@ -157,6 +196,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   return (
+    <NextIntlClientProvider messages={messages}>
     <ServiceTypeProvider serviceType={data.serviceType}>
       <LicenseExpiryProvider daysUntilExpiry={daysUntilExpiry} dismissed={licenseExpiryDismissed}>
         <WhiteLabelCtaProvider show={showWhiteLabelCta}>
@@ -170,6 +210,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {/* Watches for a notice posted while this page is already open. Here
               rather than beside the banner because the socket authenticates on
               the session cookie, which the sign-in page does not have. */}
+          <BroadcastBanner broadcast={broadcast} />
           <BroadcastLive />
           {/* The demo banner already occupies the header, and demo image tags
         (demo-abc1234) are not versions a visitor should be notified about. */}
@@ -218,12 +259,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
                           Without it a page that wants to fill the window (the
                           work board's week timeline) stopped at its content and
                           left the rest of the screen blank. */}
-                      <div className="flex min-h-0 flex-1 flex-col pb-14 md:pb-0">{children}</div>
+                      {/* Clears the mobile bottom nav, including the home-indicator
+                          inset it sits on; pages that pin their own height use
+                          the same figure (see settings/layout.tsx). */}
+                      <div className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+                        {children}
+                      </div>
                     </SidebarInset>
                     <SearchCommand />
                     {isOwnerOrAdmin && <NotificationInitializer />}
                     <OnlineTracker />
-                    <OfflineBanner />
+                    {/* A workshop with no time zone gets the browser's, once. */}
+                    {organizationId && !data.timezone && <TimezoneBackfill />}
                     <InstallBanner />
                   </FeatureHintProvider>
                 </ConfirmProvider>
@@ -235,5 +282,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </WhiteLabelCtaProvider>
       </LicenseExpiryProvider>
     </ServiceTypeProvider>
+    </NextIntlClientProvider>
   )
 }

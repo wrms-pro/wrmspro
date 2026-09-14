@@ -70,6 +70,22 @@ function createPrismaClient() {
     connectionString: url,
     ssl: isLocal ? false : { rejectUnauthorized: false },
     connectionTimeoutMillis: 5000,
+    // Sized for the deployment, not left to pg's default of ten.
+    //
+    // On Amplify each Lambda container serves one request at a time, so a
+    // pool here only ever parallelises the work of a single request: the
+    // authenticated layout's wave of independent reads, plus whatever the
+    // page fans out. Five covers that. Ten did nothing more for latency and
+    // multiplied against every warm container -- eight of them would exhaust
+    // a db.t3.micro's ~85 connections on their own -- and a frozen container
+    // never fires its idle timer, so nothing gave them back.
+    //
+    // maxLifetime recycles a connection after five minutes even if it stays
+    // busy, which is what eventually releases the ones a thawed container has
+    // been holding since before it was frozen.
+    max: 5,
+    idleTimeoutMillis: 10_000,
+    maxLifetimeSeconds: 300,
   });
 
   return new PrismaClient({

@@ -39,6 +39,17 @@ export default async function DashboardPage() {
   // that cannot have a portal never runs it, and the card on the second.
   const portalAllowed = features?.customerPortal ?? false
 
+  // Every action below opens its own tenant transaction, and there are
+  // seventeen of them: fired together, they took eighteen connections from a
+  // pool of ten, so eight queued behind the rest on every dashboard load and
+  // the whole thing was three round trips of BEGIN / set_config / COMMIT per
+  // card before a single row came back. withTenant is reentrant -- a nested
+  // call reuses the enclosing transaction -- so declaring the tenant once here
+  // collapses that to one transaction on one connection. Prisma queues the
+  // queries on it; they are all small.
+  const runScoped = <T,>(work: () => Promise<T>) =>
+    auth ? withTenant(auth.organizationId, work) : work()
+
   const [
     result,
     settingsResult,
@@ -57,45 +68,48 @@ export default async function DashboardPage() {
     checklistResult,
     tireHotelResult,
     serviceRequestsResult,
-  ] = await Promise.all([
-    getDashboardStats(),
-    getSettings([
-      SETTING_KEYS.CURRENCY_CODE,
-      SETTING_KEYS.UNIT_SYSTEM,
-      SETTING_KEYS.PORTAL_ENABLED,
-    ]),
-    getUpcomingReminders(),
-    getVehiclesDueForService(),
-    getDismissedMaintenanceVehicles(),
-    getInspectionsPaginated({ status: 'in_progress', pageSize: 5 }),
-    getInspectionsPaginated({ status: 'completed', pageSize: 5 }),
-    getQuoteRequests(),
-    getQuoteResponses(),
-    smsEnabled ? getRecentSmsThreads(0, 5) : Promise.resolve(null),
-    getNotifications(),
-    getRecentAuditLogs(10),
-    getRecentObservations(),
-    getMyActiveJobs(),
-    getOnboardingChecklist(),
-    getTireHotelSummary(),
-    portalAllowed ? getPendingServiceRequests() : Promise.resolve(null),
-  ])
-
-  const [layoutUser, widgetRows] = auth
-    ? await Promise.all([
-        db.user.findUnique({
-          where: { id: auth.userId },
-          select: { dashboardLayout: true },
-        }),
-        withTenant(auth.organizationId, (tx) =>
-          tx.dashboardWidget.findMany({
-            where: { userId: auth.userId, organizationId: auth.organizationId },
-            select: { id: true, name: true, config: true },
-            orderBy: { createdAt: 'asc' },
+    layoutUser,
+    widgetRows,
+  ] = await runScoped(() =>
+    Promise.all([
+      getDashboardStats(),
+      getSettings([
+        SETTING_KEYS.CURRENCY_CODE,
+        SETTING_KEYS.UNIT_SYSTEM,
+        SETTING_KEYS.PORTAL_ENABLED,
+      ]),
+      getUpcomingReminders(),
+      getVehiclesDueForService(),
+      getDismissedMaintenanceVehicles(),
+      getInspectionsPaginated({ status: 'in_progress', pageSize: 5 }),
+      getInspectionsPaginated({ status: 'completed', pageSize: 5 }),
+      getQuoteRequests(),
+      getQuoteResponses(),
+      smsEnabled ? getRecentSmsThreads(0, 5) : Promise.resolve(null),
+      getNotifications(),
+      getRecentAuditLogs(10),
+      getRecentObservations(),
+      getMyActiveJobs(),
+      getOnboardingChecklist(),
+      getTireHotelSummary(),
+      portalAllowed ? getPendingServiceRequests() : Promise.resolve(null),
+      auth
+        ? db.user.findUnique({
+            where: { id: auth.userId },
+            select: { dashboardLayout: true },
           })
-        ),
-      ])
-    : [null, []]
+        : Promise.resolve(null),
+      auth
+        ? withTenant(auth.organizationId, (tx) =>
+            tx.dashboardWidget.findMany({
+              where: { userId: auth.userId, organizationId: auth.organizationId },
+              select: { id: true, name: true, config: true },
+              orderBy: { createdAt: 'asc' },
+            })
+          )
+        : Promise.resolve([]),
+    ])
+  )
 
   const customWidgets: CustomWidget[] = widgetRows.flatMap((w) => {
     const config = sanitizeConfig(w.config)

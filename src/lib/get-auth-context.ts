@@ -1,5 +1,5 @@
 import { getCachedSession, getCachedMembership } from "./cached-session";
-import { db } from "./db";
+import { getCachedUserFlags } from "./cached-user";
 import type { AuthContext } from "./with-auth";
 
 type AuthContextResult =
@@ -20,10 +20,7 @@ export async function getAuthContextDetailed(): Promise<AuthContextResult> {
 
   const [membership, user] = await Promise.all([
     getCachedMembership(session.user.id),
-    db.user.findUnique({
-      where: { id: session.user.id },
-      select: { isSuperAdmin: true },
-    }),
+    getCachedUserFlags(session.user.id),
   ]);
 
   const isSuperAdmin = user?.isSuperAdmin ?? false;

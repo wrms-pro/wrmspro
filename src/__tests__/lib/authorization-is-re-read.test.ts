@@ -9,7 +9,9 @@
  *   - `getCachedMembership` is React `cache()`, which is per-request. The
  *     role, the roleId and every permission row are read from the database on
  *     each server action.
- *   - `isSuperAdmin` is a fresh `db.user.findUnique` in `withAuth`, per call.
+ *   - `isSuperAdmin` comes from `getCachedUserFlags`, which is also React
+ *     `cache()` and so per-request: shared between the actions one render
+ *     runs, re-read on the next request.
  *   - Better Auth's `cookieCache` (`maxAge: 5 * 60`) caches the *session* — who
  *     is asking — not what they may do.
  *

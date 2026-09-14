@@ -1,5 +1,6 @@
 import type { AuditEvent } from "./audit";
 import { logAuditAfterResponse } from "./audit";
+import { unstable_rethrow } from "next/navigation";
 import { getCachedSession } from "./cached-session";
 import { db } from "./db";
 import { logger } from "./logger";
@@ -66,6 +67,8 @@ export async function withSuperAdmin<T>(
 
     return { success: true, data };
   } catch (error) {
+    // Next's own control flow (redirects, prerender bail-outs) passes through.
+    unstable_rethrow(error);
     const message =
       error instanceof Error ? error.message : "An unexpected error occurred";
     log.error("Super admin action failed", { reason: message });

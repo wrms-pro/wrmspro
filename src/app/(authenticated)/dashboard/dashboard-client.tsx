@@ -91,6 +91,7 @@ import { CustomCardDialog } from '@/features/dashboard/Components/CustomCardDial
 import { deleteDashboardWidget } from '@/features/dashboard/Actions/customCardActions'
 import { customCardId, type CustomWidget } from '@/features/dashboard/custom-cards/registry'
 import { useConfirm } from '@/components/confirm-dialog'
+import { useNow } from '@/hooks/use-now'
 import { GettingStartedCard } from '@/features/onboarding/Components/GettingStartedCard'
 import type { OnboardingChecklistData } from '@/features/onboarding/Actions/checklistActions'
 
@@ -439,10 +440,12 @@ export function DashboardClient({
     })
   }
 
+  // null until the client's clock is available -- see useNow for why.
+  const now = useNow()
   const formatRelativeTime = (date: string | Date) => {
-    const now = new Date()
+    if (now === null) return ''
     const d = new Date(date)
-    const diffMs = now.getTime() - d.getTime()
+    const diffMs = now - d.getTime()
     const diffMins = Math.floor(diffMs / 60000)
     const diffHours = Math.floor(diffMs / 3600000)
     const diffDays = Math.floor(diffMs / 86400000)
@@ -1116,7 +1119,7 @@ export function DashboardClient({
                           </div>
                           <div className="shrink-0 ml-3 flex items-center gap-2">
                             {total > 0 && (
-                              <div className="hidden sm:flex h-2 w-20 overflow-hidden rounded-full bg-gray-200">
+                              <div className="hidden sm:flex h-2 w-20 overflow-hidden rounded-full bg-muted">
                                 <div
                                   className="bg-success"
                                   style={{ width: `${(pass / total) * 100}%` }}
@@ -1166,7 +1169,7 @@ export function DashboardClient({
                           </div>
                           <div className="shrink-0 ml-3 flex items-center gap-2">
                             {total > 0 && (
-                              <div className="hidden sm:flex h-2 w-20 overflow-hidden rounded-full bg-gray-200">
+                              <div className="hidden sm:flex h-2 w-20 overflow-hidden rounded-full bg-muted">
                                 <div
                                   className="bg-success"
                                   style={{ width: `${(pass / total) * 100}%` }}

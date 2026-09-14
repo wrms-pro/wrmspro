@@ -20,6 +20,7 @@ import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from "../read-only-guard"
 export function PaymentSettings({ settings, orgId }: { settings: Record<string, string>; orgId: string }) {
   const router = useRouter();
   const t = useTranslations('settings');
+  const tc = useTranslations('common');
   const [saving, setSaving] = useState(false);
 
   // Existing fields
@@ -68,7 +69,13 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
     if (vippsEnabled) providers.push("vipps");
     if (paypalEnabled) providers.push("paypal");
 
-    await setSettings({
+    // setSettings reports failure in its result rather than by throwing, and
+    // that result used to be ignored: a save the server refused showed the
+    // success toast anyway, and a request that failed outright left the
+    // button spinning.
+    let result: Awaited<ReturnType<typeof setSettings>>
+    try {
+      result = await setSettings({
       [SETTING_KEYS.INVOICE_BANK_ACCOUNT]: bankAccount,
       [SETTING_KEYS.INVOICE_PAYMENT_TERMS]: paymentTerms,
       [SETTING_KEYS.PAYMENT_TERMS_OF_SALE]: termsOfSale,
@@ -85,9 +92,18 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
       [SETTING_KEYS.PAYMENT_PAYPAL_CLIENT_ID]: paypalClientId,
       [SETTING_KEYS.PAYMENT_PAYPAL_CLIENT_SECRET]: paypalClientSecret,
       [SETTING_KEYS.PAYMENT_PAYPAL_USE_SANDBOX]: paypalSandbox ? "true" : "false",
-    });
+      });
+    } catch {
+      setSaving(false);
+      toast.error(tc('errors.unexpected'));
+      return;
+    }
 
     setSaving(false);
+    if (!result.success) {
+      toast.error(result.error || tc('errors.unexpected'));
+      return;
+    }
     router.refresh();
     toast.success(t('payment.saved'));
   };

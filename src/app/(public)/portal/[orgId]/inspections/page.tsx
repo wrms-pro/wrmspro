@@ -12,6 +12,7 @@ import {
 import { ClipboardCheck } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { getPortalDateFormatter } from '@/features/portal/Lib/portalDates'
 
 export default async function PortalInspectionsPage({
   params,
@@ -19,6 +20,7 @@ export default async function PortalInspectionsPage({
   params: Promise<{ orgId: string }>;
 }) {
   const { orgId } = await params;
+  const formatPortalDate = await getPortalDateFormatter(orgId)
   const t = await getTranslations('portal.inspections');
   const result = await getPortalInspections();
 
@@ -92,7 +94,7 @@ export default async function PortalInspectionsPage({
                       <span className="text-destructive-text">{t('poor', { count: conditions.poor })}</span>
                     )}
                     <span className="text-muted-foreground">
-                      {new Date(insp.createdAt).toLocaleDateString()}
+                      {formatPortalDate(insp.createdAt)}
                     </span>
                   </div>
                   {insp.publicToken && (
@@ -154,7 +156,7 @@ export default async function PortalInspectionsPage({
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        {new Date(insp.createdAt).toLocaleDateString()}
+                        {formatPortalDate(insp.createdAt)}
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-2 text-xs">

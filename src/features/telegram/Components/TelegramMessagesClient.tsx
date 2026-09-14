@@ -20,6 +20,7 @@ import { getRecentTelegramThreads } from '../Actions/telegramThreadActions'
 import { TelegramThreadList } from './TelegramThreadList'
 import { TelegramConversationPanel } from './TelegramConversationPanel'
 import { useNotificationStore } from '@/features/notifications/store/notificationStore'
+import { useNow } from '@/hooks/use-now'
 
 export interface TelegramThread {
   customerId: string
@@ -41,8 +42,9 @@ export interface TelegramMessage {
 
 const PAGE_SIZE = 50
 
-function formatRelativeTime(date: string | Date) {
-  const diffMs = Date.now() - new Date(date).getTime()
+function formatRelativeTime(date: string | Date, now: number | null) {
+  if (now === null) return ''
+  const diffMs = now - new Date(date).getTime()
   const mins = Math.floor(diffMs / 60000)
   if (mins < 1) return 'now'
   if (mins < 60) return `${mins}m`
@@ -63,6 +65,7 @@ export function TelegramMessagesClient({
   const searchParams = useSearchParams()
   const router = useRouter()
   const t = useTranslations('telegramMessages.threads')
+  const now = useNow()
   const tc = useTranslations('common.buttons')
   const [threads, setThreads] = useState<TelegramThread[]>(initialThreads)
   const [hasMore, setHasMore] = useState(initialHasMore)
@@ -191,7 +194,7 @@ export function TelegramMessagesClient({
         isLoadingMore={isLoadingMore}
         onSelectThread={handleSelectThread}
         onLoadMore={handleLoadMore}
-        formatRelativeTime={formatRelativeTime}
+        formatRelativeTime={(date) => formatRelativeTime(date, now)}
         t={t}
       />
       <TelegramConversationPanel

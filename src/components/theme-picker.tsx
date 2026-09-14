@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Check, Monitor } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -28,12 +27,9 @@ function ThemeSwatch({ colors }: { colors: [string, string, string] }) {
  */
 export function ThemePicker() {
   const t = useTranslations('settings')
-  const { theme, setTheme } = useTheme()
-
-  // The stored preference is only known on the client, so wait for mount
-  // before marking a card as selected (avoids a hydration mismatch).
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  // The stored preference is only known on the client; `hydrated` says when
+  // it has been read, so no card is marked selected before that.
+  const { theme, setTheme, hydrated: mounted } = useTheme()
 
   const options: Array<{
     id: ThemePreference

@@ -12,6 +12,7 @@ import {
 import { FileQuestion } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { getPortalDateFormatter } from '@/features/portal/Lib/portalDates'
 
 export default async function PortalQuotesPage({
   params,
@@ -19,6 +20,7 @@ export default async function PortalQuotesPage({
   params: Promise<{ orgId: string }>;
 }) {
   const { orgId } = await params;
+  const formatPortalDate = await getPortalDateFormatter(orgId)
   const t = await getTranslations('portal.quotes');
   const result = await getPortalQuotes();
 
@@ -78,7 +80,7 @@ export default async function PortalQuotesPage({
                   )}
                   {q.validUntil && (
                     <span>
-                      {t('validUntil')}: {new Date(q.validUntil).toLocaleDateString()}
+                      {t('validUntil')}: {formatPortalDate(q.validUntil)}
                     </span>
                   )}
                 </div>
@@ -132,7 +134,7 @@ export default async function PortalQuotesPage({
                     <TableCell>${q.totalAmount.toFixed(2)}</TableCell>
                     <TableCell>
                       {q.validUntil
-                        ? new Date(q.validUntil).toLocaleDateString()
+                        ? formatPortalDate(q.validUntil)
                         : "-"}
                     </TableCell>
                     <TableCell>

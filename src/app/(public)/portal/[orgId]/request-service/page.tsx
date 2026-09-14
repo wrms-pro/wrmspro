@@ -7,6 +7,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { AppCard } from "@/components/app-card";
 import { getTranslations } from "next-intl/server";
+import { getPortalDateFormatter } from '@/features/portal/Lib/portalDates'
 
 export default async function PortalRequestServicePage({
   params,
@@ -14,6 +15,7 @@ export default async function PortalRequestServicePage({
   params: Promise<{ orgId: string }>;
 }) {
   const { orgId } = await params;
+  const formatPortalDate = await getPortalDateFormatter(orgId)
   const t = await getTranslations('portal.requestService');
   const [vehiclesResult, requestsResult] = await Promise.all([
     getPortalVehicles(),
@@ -81,9 +83,9 @@ export default async function PortalRequestServicePage({
                         {req.description}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {new Date(req.createdAt).toLocaleDateString()}
+                        {formatPortalDate(req.createdAt)}
                         {req.preferredDate &&
-                          ` - ${t('preferred', { date: new Date(req.preferredDate).toLocaleDateString() })}`}
+                          ` - ${t('preferred', { date: formatPortalDate(req.preferredDate) })}`}
                       </p>
                       {req.adminNotes && (
                         <p className="mt-1 text-xs text-muted-foreground">

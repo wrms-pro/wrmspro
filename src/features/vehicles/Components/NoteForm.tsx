@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useGlassModal } from '@/components/glass-modal'
 import { toast } from 'sonner'
 import { createNote, updateNote } from '../Actions/noteActions'
-import { RichTextEditor } from '@/components/ui/rich-text-editor'
+import { RichTextEditor } from '@/components/ui/rich-text-editor.lazy'
 import { Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -29,6 +29,7 @@ export function NoteForm({ vehicleId, open, onOpenChange, note }: NoteFormProps)
   const router = useRouter()
   const modal = useGlassModal()
   const t = useTranslations('vehicles.notes')
+  const tErr = useTranslations('common.errors')
   const tc = useTranslations('common.buttons')
   const [loading, setLoading] = useState(false)
   const [title, setTitle] = useState('')
@@ -46,25 +47,31 @@ export function NoteForm({ vehicleId, open, onOpenChange, note }: NoteFormProps)
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!title.trim() || !content.trim() || content === '<p></p>') {
-      modal.open('error', 'Error', t('titleRequired'))
+      modal.open('error', tErr('error'), t('titleRequired'))
       return
     }
 
     setLoading(true)
 
-    const result = isEditing
-      ? await updateNote({ id: note.id, title, content })
-      : await createNote({ vehicleId, title, content })
+    // A thrown error (the network dropping mid-request, say) used to skip
+    // setLoading(false) and leave the form disabled for good.
+    try {
+      const result = isEditing
+        ? await updateNote({ id: note.id, title, content })
+        : await createNote({ vehicleId, title, content })
 
-    if (result.success) {
-      toast.success(isEditing ? t('noteUpdated') : t('noteCreated'))
-      onOpenChange(false)
-      router.refresh()
-    } else {
-      modal.open('error', 'Error', result.error || t('saveError'))
+      if (result.success) {
+        toast.success(isEditing ? t('noteUpdated') : t('noteCreated'))
+        onOpenChange(false)
+        router.refresh()
+      } else {
+        modal.open('error', tErr('error'), result.error || t('saveError'))
+      }
+    } catch {
+      modal.open('error', tErr('error'), t('saveError'))
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (

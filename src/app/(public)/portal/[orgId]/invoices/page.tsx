@@ -14,6 +14,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { Money } from '@/lib/money'
 import { moneyFromColumn } from '@/lib/money-prisma'
+import { getPortalDateFormatter } from '@/features/portal/Lib/portalDates'
 
 export default async function PortalInvoicesPage({
   params,
@@ -21,6 +22,7 @@ export default async function PortalInvoicesPage({
   params: Promise<{ orgId: string }>
 }) {
   const { orgId } = await params
+  const formatPortalDate = await getPortalDateFormatter(orgId)
   const t = await getTranslations('portal.invoices')
   const result = await getPortalInvoices()
 
@@ -95,7 +97,7 @@ export default async function PortalInvoicesPage({
                       </span>
                     )}
                     <span>
-                      {new Date(inv.startDateTime ?? inv.serviceDate).toLocaleDateString()}
+                      {formatPortalDate(inv.startDateTime ?? inv.serviceDate)}
                     </span>
                   </div>
                   <div className="mt-3 flex items-center gap-4">
@@ -146,7 +148,7 @@ export default async function PortalInvoicesPage({
                         {inv.vehicle?.make} {inv.vehicle?.model}
                       </TableCell>
                       <TableCell>
-                        {new Date(inv.startDateTime ?? inv.serviceDate).toLocaleDateString()}
+                        {formatPortalDate(inv.startDateTime ?? inv.serviceDate)}
                       </TableCell>
                       <TableCell>${inv.totalAmount.toFixed(2)}</TableCell>
                       <TableCell>

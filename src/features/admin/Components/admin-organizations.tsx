@@ -27,6 +27,8 @@ import {
 import { DataTablePagination } from "@/components/data-table-pagination";
 import { Loader2, MoreHorizontal, Search, Trash2 } from "lucide-react";
 import { deleteOrganization } from "../Actions/deleteOrganization";
+import { useDateSettings } from "@/components/date-settings-context";
+import { formatDate } from "@/lib/format";
 
 type OrgRow = {
   id: string;
@@ -54,6 +56,7 @@ export function AdminOrganizations({
   data: PaginatedData;
   search: string;
 }) {
+  const { dateFormat, timezone } = useDateSettings()
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -166,7 +169,7 @@ export function AdminOrganizations({
                     {t("organizations.members")}: {org.memberCount}
                   </span>
                   {org.subscriptionPlan && <span>{org.subscriptionPlan}</span>}
-                  <span>{new Date(org.createdAt).toLocaleDateString()}</span>
+                  <span>{formatDate(org.createdAt, dateFormat, timezone)}</span>
                 </div>
               </div>
               <DropdownMenu>
@@ -244,7 +247,7 @@ export function AdminOrganizations({
                     )}
                   </TableCell>
                   <TableCell>
-                    {new Date(org.createdAt).toLocaleDateString()}
+                    {formatDate(org.createdAt, dateFormat, timezone)}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

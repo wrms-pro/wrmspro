@@ -139,6 +139,10 @@
 
 /* ── Light mode: Creamy, warm, elegant ── */
 .light {
+  /* Native date/time pickers, <select> popups, scrollbars and autofill take
+     their palette from this, not from our tokens. Without it they stayed
+     light inside the dark theme. */
+  color-scheme: light;
   /* Background: A soft, creamy off-white that reduces eye strain */
   --background: oklch(0.988 0.003 242);
   --foreground: oklch(0.210 0.020 242);
@@ -207,6 +211,7 @@
 
 /* Legacy .dark maps to the same deep-slate default */
 .dark {
+  color-scheme: dark;
   --background: oklch(0.13 0.015 242);
   --foreground: oklch(0.98 0.005 242);
   --card: oklch(0.16 0.015 242);
@@ -765,3 +770,17 @@ button, a, [role="button"] {
 .stagger-children > *:nth-child(4) { animation-delay: 150ms; }
 .stagger-children > *:nth-child(5) { animation-delay: 200ms; }
 .stagger-children > *:nth-child(6) { animation-delay: 250ms; }
+
+/* Route-transition bar (components/navigation-progress.tsx): most of the way
+   across quickly, then creeping, so a slow page still looks alive. */
+@keyframes nav-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  30% {
+    transform: scaleX(0.6);
+  }
+  100% {
+    transform: scaleX(0.92);
+  }
+}

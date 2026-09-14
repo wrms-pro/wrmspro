@@ -8,21 +8,17 @@ import {
   TriangleAlertIcon,
 } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { useEffect, useState } from "react"
 import { useTheme } from "@/components/theme-provider"
-import { DEFAULT_THEME, getThemeMode } from "@/lib/themes"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   // Presets resolve to a light or dark mode; sonner only understands those.
+  // The provider renders the default until it has read the stored preference,
+  // so this is already server-safe.
   const { mode } = useTheme()
-
-  // The stored theme is client-only, so keep the server default until mount.
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
 
   return (
     <Sonner
-      theme={mounted ? mode : getThemeMode(DEFAULT_THEME)}
+      theme={mode}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

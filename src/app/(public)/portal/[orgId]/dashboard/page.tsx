@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
+import { getPortalDateFormatter } from '@/features/portal/Lib/portalDates'
 
 export default async function PortalDashboardPage({
   params,
@@ -22,6 +23,7 @@ export default async function PortalDashboardPage({
   params: Promise<{ orgId: string }>
 }) {
   const { orgId } = await params
+  const formatPortalDate = await getPortalDateFormatter(orgId)
   const t = await getTranslations('portal.dashboard')
   const tInvoices = await getTranslations('portal.invoices')
   const result = await getPortalDashboard()
@@ -132,7 +134,7 @@ export default async function PortalDashboardPage({
                         </p>
                         <p className="truncate text-xs text-muted-foreground">
                           {inv.vehicle?.make} {inv.vehicle?.model} ·{' '}
-                          {new Date(inv.startDateTime ?? inv.serviceDate).toLocaleDateString()}
+                          {formatPortalDate(inv.startDateTime ?? inv.serviceDate)}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-3">
@@ -230,7 +232,7 @@ export default async function PortalDashboardPage({
                       <p className="truncate text-sm font-medium">{job.title}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {job.vehicle?.make} {job.vehicle?.model} ·{' '}
-                        {new Date(job.startDateTime ?? job.serviceDate).toLocaleDateString()}
+                        {formatPortalDate(job.startDateTime ?? job.serviceDate)}
                       </p>
                     </div>
                     <Badge variant="secondary" className="text-xs">
@@ -266,7 +268,7 @@ export default async function PortalDashboardPage({
                       <p className="truncate text-sm font-medium">{req.description.slice(0, 80)}</p>
                       <p className="truncate text-xs text-muted-foreground">
                         {req.vehicle?.make} {req.vehicle?.model} ·{' '}
-                        {new Date(req.createdAt).toLocaleDateString()}
+                        {formatPortalDate(req.createdAt)}
                       </p>
                     </div>
                     <Badge variant="secondary" className="text-xs">

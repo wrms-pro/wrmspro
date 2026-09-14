@@ -47,6 +47,7 @@ export function FindingForm({
   const router = useRouter()
   const modal = useGlassModal()
   const t = useTranslations('vehicles.findings')
+  const tErr = useTranslations('common.errors')
   const tc = useTranslations('common.buttons')
   const [loading, setLoading] = useState(false)
   const [description, setDescription] = useState('')
@@ -71,27 +72,33 @@ export function FindingForm({
     e.preventDefault()
     setLoading(true)
 
-    const payload = {
-      vehicleId,
-      description,
-      severity: severity as 'needs_work' | 'monitor' | 'urgent',
-      notes: notes || undefined,
-      serviceRecordId: serviceRecordId || undefined,
+    // A thrown error (the network dropping mid-request, say) used to skip
+    // setLoading(false) and leave the form disabled for good.
+    try {
+      const payload = {
+        vehicleId,
+        description,
+        severity: severity as 'needs_work' | 'monitor' | 'urgent',
+        notes: notes || undefined,
+        serviceRecordId: serviceRecordId || undefined,
+      }
+
+      const result = isEdit
+        ? await updateFinding({ ...payload, id: finding.id })
+        : await createFinding(payload)
+
+      if (result.success) {
+        toast.success(isEdit ? t('findingUpdated') : t('findingCreated'))
+        onOpenChange(false)
+        router.refresh()
+      } else {
+        modal.open('error', tErr('error'), result.error || t('saveError'))
+      }
+    } catch {
+      modal.open('error', tErr('error'), t('saveError'))
+    } finally {
+      setLoading(false)
     }
-
-    const result = isEdit
-      ? await updateFinding({ ...payload, id: finding.id })
-      : await createFinding(payload)
-
-    if (result.success) {
-      toast.success(isEdit ? t('findingUpdated') : t('findingCreated'))
-      onOpenChange(false)
-      router.refresh()
-    } else {
-      modal.open('error', 'Error', result.error || t('saveError'))
-    }
-
-    setLoading(false)
   }
 
   return (

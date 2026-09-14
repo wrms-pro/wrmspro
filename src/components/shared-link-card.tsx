@@ -108,7 +108,7 @@ export function SharedLinkCard({
       <div className="flex items-center gap-1.5">
         <span
           className={`inline-block h-2 w-2 rounded-full ${
-            hasViews ? "bg-success" : "bg-gray-300 dark:bg-gray-600"
+            hasViews ? "bg-success" : "bg-muted-foreground/40"
           }`}
         />
         {hasViews ? (

@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { withTenant } from '@/lib/tenant-db'
 import { getWarrantyStatus, type WarrantyStatus } from '@/lib/warranty'
+import { getPortalDateFormatter } from '@/features/portal/Lib/portalDates'
 
 const warrantyBadgeStyles: Record<WarrantyStatus, string> = {
   active: 'bg-success/10 text-success/30 dark:text-success',
@@ -22,6 +23,7 @@ export default async function PortalVehicleDetailPage({
   params: Promise<{ orgId: string; vehicleId: string }>
 }) {
   const { orgId, vehicleId } = await params
+  const formatPortalDate = await getPortalDateFormatter(orgId)
   const t = await getTranslations('portal.vehicles')
   const tInvoices = await getTranslations('portal.invoices')
   const tWarranty = await getTranslations('vehicles.services.warranty.status')
@@ -109,7 +111,7 @@ export default async function PortalVehicleDetailPage({
                           {sr.title}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(sr.startDateTime ?? sr.serviceDate).toLocaleDateString()}
+                          {formatPortalDate(sr.startDateTime ?? sr.serviceDate)}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
@@ -180,9 +182,9 @@ export default async function PortalVehicleDetailPage({
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{insp.template.name}</p>
                           <p className="text-xs text-muted-foreground">
-                            {new Date(insp.createdAt).toLocaleDateString()}
+                            {formatPortalDate(insp.createdAt)}
                             {insp.completedAt &&
-                              ` - ${t('completed', { date: new Date(insp.completedAt).toLocaleDateString() })}`}
+                              ` - ${t('completed', { date: formatPortalDate(insp.completedAt) })}`}
                           </p>
                           <div className="mt-1 flex gap-2">
                             {conditions.good && (

@@ -32,7 +32,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
 
   if (!result.success || !result.data) {
     return (
-      <div className="flex h-svh flex-col overflow-hidden">
+      <div className="flex h-[calc(100svh-3.5rem-env(safe-area-inset-bottom))] md:h-svh flex-col overflow-hidden">
         <PageHeader />
         <div className="flex h-[50vh] items-center justify-center">
           <p className="text-muted-foreground">{result.error || 'Quote not found'}</p>
@@ -64,7 +64,7 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ id
     (a: { category: string }) => a.category === 'document'
   )
   return (
-    <div className="flex h-svh flex-col overflow-hidden">
+    <div className="flex h-[calc(100svh-3.5rem-env(safe-area-inset-bottom))] md:h-svh flex-col overflow-hidden">
       <PageHeader />
       <CustomerPricingProvider pricing={customerPricing}>
         <QuotePageClient

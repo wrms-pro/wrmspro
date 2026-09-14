@@ -71,6 +71,8 @@ import {
   buildSampleEnvelope,
 } from "@/features/webhooks/Lib/samples";
 import { useSettingsPermission } from "../settings-permission-context";
+import { useDateSettings } from "@/components/date-settings-context";
+import { formatDateTime } from "@/lib/format";
 
 type Webhook = {
   id: string;
@@ -254,6 +256,7 @@ function WebhookRow({
   onShowDeliveries: () => void;
   onRefresh: () => void;
 }) {
+  const { dateFormat, timeFormat, timezone } = useDateSettings()
   const t = useTranslations("settings.webhooks");
   const tCommon = useTranslations("common");
   const [isPending, startTransition] = useTransition();
@@ -416,7 +419,7 @@ function WebhookRow({
             {webhook.lastTriggeredAt && (
               <p className="text-xs text-muted-foreground">
                 {t("lastDelivery", {
-                  when: new Date(webhook.lastTriggeredAt).toLocaleString(),
+                  when: formatDateTime(webhook.lastTriggeredAt, dateFormat, timeFormat, timezone),
                 })}{" "}
                 · {t("totalDeliveries", { count: webhook.deliveryCount })}
               </p>
@@ -811,6 +814,7 @@ function DeliveriesSheet({
   webhook: Webhook;
   onClose: () => void;
 }) {
+  const { dateFormat, timeFormat, timezone } = useDateSettings()
   const t = useTranslations("settings.webhooks");
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -932,7 +936,7 @@ function DeliveriesSheet({
                     </div>
                     <div className="flex items-center gap-1">
                       <span className="text-xs text-muted-foreground">
-                        {new Date(d.createdAt).toLocaleString()}
+                        {formatDateTime(d.createdAt, dateFormat, timeFormat, timezone)}
                       </span>
                       <Button
                         size="sm"
@@ -960,7 +964,7 @@ function DeliveriesSheet({
                     {d.nextRetryAt && d.status === "retrying" && (
                       <span>
                         {t("nextRetry", {
-                          when: new Date(d.nextRetryAt).toLocaleString(),
+                          when: formatDateTime(d.nextRetryAt, dateFormat, timeFormat, timezone),
                         })}
                       </span>
                     )}

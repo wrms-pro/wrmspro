@@ -28,7 +28,7 @@ export default async function MessagesPage() {
   return (
     // The inbox is a full-height pane with its own scrolling regions, so the
     // page is bounded by the viewport rather than growing the document.
-    <div className="flex h-svh flex-col overflow-hidden">
+    <div className="flex h-[calc(100svh-3.5rem-env(safe-area-inset-bottom))] md:h-svh flex-col overflow-hidden">
       <PageHeader />
       <div className="flex min-h-0 flex-1 flex-col p-4 pt-0">
         <Suspense>

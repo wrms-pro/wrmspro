@@ -8,6 +8,33 @@ import {
   getWorkBoardSettings,
 } from '@/features/workboard/Actions/boardActions'
 import { WorkBoardClient } from '@/features/workboard/Components/WorkBoardClient'
+import { getLayoutData } from '@/lib/get-layout-data'
+
+/**
+ * Today, as a calendar date in the workshop's own time zone.
+ *
+ * The server runs in UTC. `new Date()` there, between midnight and about ten
+ * in the morning in Australia, is still yesterday -- so the board rendered and
+ * prefetched last week's jobs on a Monday morning, and the client (which uses
+ * the browser's clock) then disagreed with it about the date in the header.
+ * The returned Date carries the workshop's calendar date in its *local*
+ * fields, which is what getWeekStart reads.
+ */
+function todayIn(timeZone: string | undefined): Date {
+  try {
+    const ymd = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date())
+    const [y, m, d] = ymd.split('-').map(Number)
+    return new Date(y, m - 1, d)
+  } catch {
+    // An invalid zone string: fall back to the server clock rather than fail.
+    return new Date()
+  }
+}
 
 function getWeekStart(date: Date, weekStartDay: number): string {
   const d = new Date(date)
@@ -21,13 +48,16 @@ function getWeekStart(date: Date, weekStartDay: number): string {
 }
 
 export default async function WorkBoardPage() {
-  const settingsResult = await getWorkBoardSettings()
+  // getLayoutData is memoised for the request, so this is the layout's own
+  // read of the workshop's settings, not a second one.
+  const [settingsResult, layout] = await Promise.all([getWorkBoardSettings(), getLayoutData()])
   const boardSettings =
     settingsResult.success && settingsResult.data
       ? settingsResult.data
       : { weekStartDay: 1, workDayStart: '07:00', workDayEnd: '15:00' }
 
-  const weekStart = getWeekStart(new Date(), boardSettings.weekStartDay)
+  const timezone = layout.status === 'ok' ? layout.timezone : undefined
+  const weekStart = getWeekStart(todayIn(timezone), boardSettings.weekStartDay)
 
   const [techResult, bayResult, assignResult, unassignedResult] = await Promise.all([
     getTechnicians(),

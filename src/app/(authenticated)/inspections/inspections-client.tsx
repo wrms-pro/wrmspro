@@ -125,7 +125,7 @@ function InspectionProgress({
           aria-label={summary}
           className="group flex cursor-help items-center gap-1.5 rounded-sm focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none"
         >
-          <div className="ring-offset-background group-hover:ring-foreground/25 flex h-2 w-20 overflow-hidden rounded-full bg-gray-200 ring-offset-1 transition-shadow group-hover:ring-2 dark:bg-gray-700">
+          <div className="ring-offset-background group-hover:ring-foreground/25 flex h-2 w-20 overflow-hidden rounded-full bg-muted ring-offset-1 transition-shadow group-hover:ring-2">
             {(['pass', 'attention', 'fail', 'dangerous'] as const).map((c) => {
               const pct = (counts[c] / items.length) * 100
               if (pct === 0) return null

@@ -28,13 +28,14 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { useConfirm } from '@/components/confirm-dialog'
-import { formatCurrency } from '@/lib/format'
+import { formatCurrency, formatDate } from '@/lib/format'
 import {
   cancelPurchaseOrder,
   receiveGoods,
   sendPurchaseOrder,
 } from '@/features/inventory/Actions/purchaseOrderActions'
 import { PO_STATUS_VARIANT, type PurchaseOrderStatus } from '../po-status'
+import { useDateSettings } from '@/components/date-settings-context'
 
 type Line = {
   id: string
@@ -74,6 +75,7 @@ export function PurchaseOrderDetailClient({
   order: PurchaseOrderDetail
   currencyCode: string
 }) {
+  const { dateFormat, timezone } = useDateSettings()
   const t = useTranslations('inventory.purchaseOrders')
   const tButtons = useTranslations('common.buttons')
   const router = useRouter()
@@ -206,15 +208,15 @@ export function PurchaseOrderDetailClient({
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <div>
             <p className="text-xs text-muted-foreground">{t('ordered')}</p>
-            <p>{order.orderedAt ? new Date(order.orderedAt).toLocaleDateString() : '—'}</p>
+            <p>{order.orderedAt ? formatDate(order.orderedAt, dateFormat, timezone) : '—'}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">{t('expected')}</p>
-            <p>{order.expectedAt ? new Date(order.expectedAt).toLocaleDateString() : '—'}</p>
+            <p>{order.expectedAt ? formatDate(order.expectedAt, dateFormat, timezone) : '—'}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground">{t('receivedAt')}</p>
-            <p>{order.receivedAt ? new Date(order.receivedAt).toLocaleDateString() : '—'}</p>
+            <p>{order.receivedAt ? formatDate(order.receivedAt, dateFormat, timezone) : '—'}</p>
           </div>
           {order.notes && (
             <div className="sm:col-span-3">

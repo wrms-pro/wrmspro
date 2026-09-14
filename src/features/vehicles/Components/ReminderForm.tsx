@@ -37,6 +37,7 @@ export function ReminderForm({ vehicleId, open, onOpenChange, reminder }: Remind
   const router = useRouter()
   const modal = useGlassModal()
   const t = useTranslations('vehicles.reminders')
+  const tErr = useTranslations('common.errors')
   const tc = useTranslations('common.buttons')
   const [loading, setLoading] = useState(false)
   const [title, setTitle] = useState('')
@@ -70,29 +71,35 @@ export function ReminderForm({ vehicleId, open, onOpenChange, reminder }: Remind
     e.preventDefault()
     setLoading(true)
 
-    const payload = {
-      vehicleId,
-      title,
-      description: description || undefined,
-      dueDate: dueDate || undefined,
-      dueMileage: dueMileage ? Number(dueMileage) : undefined,
-      notifyInApp,
-      notifyEmail,
+    // A thrown error (the network dropping mid-request, say) used to skip
+    // setLoading(false) and leave the form disabled for good.
+    try {
+      const payload = {
+        vehicleId,
+        title,
+        description: description || undefined,
+        dueDate: dueDate || undefined,
+        dueMileage: dueMileage ? Number(dueMileage) : undefined,
+        notifyInApp,
+        notifyEmail,
+      }
+
+      const result = isEdit
+        ? await updateReminder({ ...payload, id: reminder.id })
+        : await createReminder(payload)
+
+      if (result.success) {
+        toast.success(isEdit ? t('reminderUpdated') : t('reminderCreated'))
+        onOpenChange(false)
+        router.refresh()
+      } else {
+        modal.open('error', tErr('error'), result.error || t('saveError'))
+      }
+    } catch {
+      modal.open('error', tErr('error'), t('saveError'))
+    } finally {
+      setLoading(false)
     }
-
-    const result = isEdit
-      ? await updateReminder({ ...payload, id: reminder.id })
-      : await createReminder(payload)
-
-    if (result.success) {
-      toast.success(isEdit ? t('reminderUpdated') : t('reminderCreated'))
-      onOpenChange(false)
-      router.refresh()
-    } else {
-      modal.open('error', 'Error', result.error || t('saveError'))
-    }
-
-    setLoading(false)
   }
 
   return (

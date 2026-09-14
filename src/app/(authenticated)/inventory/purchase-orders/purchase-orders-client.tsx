@@ -36,9 +36,10 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination } from '@/components/data-table-pagination'
-import { formatCurrency } from '@/lib/format'
+import { formatCurrency, formatDate } from '@/lib/format'
 import { createPurchaseOrder } from '@/features/inventory/Actions/purchaseOrderActions'
 import { PO_STATUS_VARIANT, type PurchaseOrderStatus } from './po-status'
+import { useDateSettings } from '@/components/date-settings-context'
 
 export type PurchaseOrderRow = {
   id: string
@@ -90,6 +91,7 @@ export function PurchaseOrdersClient({
   suppliers: { id: string; name: string }[]
   currencyCode: string
 }) {
+  const { dateFormat, timezone } = useDateSettings()
   const t = useTranslations('inventory.purchaseOrders')
   const tButtons = useTranslations('common.buttons')
   const router = useRouter()
@@ -241,7 +243,7 @@ export function PurchaseOrdersClient({
                     {formatCurrency(Number(row.totalAmount), currencyCode)}
                   </TableCell>
                   <TableCell>
-                    {row.expectedAt ? new Date(row.expectedAt).toLocaleDateString() : '—'}
+                    {row.expectedAt ? formatDate(row.expectedAt, dateFormat, timezone) : '—'}
                   </TableCell>
                 </TableRow>
               ))

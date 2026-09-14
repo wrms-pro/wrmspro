@@ -132,67 +132,73 @@ export function CustomerForm({
     setLoading(true)
     setDuplicate(null)
 
-    const formData = rawForm
-    const data = {
-      name: formData.get('name') as string,
-      customerNumber: (formData.get('customerNumber') as string) || undefined,
-      email: (formData.get('email') as string) || undefined,
-      phone: (formData.get('phone') as string) || undefined,
-      address: (formData.get('address') as string) || undefined,
-      company: (formData.get('company') as string) || undefined,
-      taxId: (formData.get('taxId') as string) || undefined,
-      taxExempt,
-      notes: (formData.get('notes') as string) || undefined,
-    }
+    // A thrown error (the network dropping mid-request, say) used to skip
+    // setLoading(false) and leave the form disabled for good.
+    try {
+      const formData = rawForm
+      const data = {
+        name: formData.get('name') as string,
+        customerNumber: (formData.get('customerNumber') as string) || undefined,
+        email: (formData.get('email') as string) || undefined,
+        phone: (formData.get('phone') as string) || undefined,
+        address: (formData.get('address') as string) || undefined,
+        company: (formData.get('company') as string) || undefined,
+        taxId: (formData.get('taxId') as string) || undefined,
+        taxExempt,
+        notes: (formData.get('notes') as string) || undefined,
+      }
 
-    const result = customer
-      ? await updateCustomer({ ...data, id: customer.id })
-      : await createCustomer({ ...data, allowDuplicate })
+      const result = customer
+        ? await updateCustomer({ ...data, id: customer.id })
+        : await createCustomer({ ...data, allowDuplicate })
 
-    if (result.success) {
-      toast.success(customer ? t('customerUpdated') : t('customerCreated'))
-      const created = result.data as
-        | { id: string; name: string; company: string | null }
-        | undefined
-      const customerId = customer?.id ?? created?.id
+      if (result.success) {
+        toast.success(customer ? t('customerUpdated') : t('customerCreated'))
+        const created = result.data as
+          | { id: string; name: string; company: string | null }
+          | undefined
+        const customerId = customer?.id ?? created?.id
 
-      // The scanned papers describe a vehicle too, and the customer it belongs
-      // to only exists now.
-      if (scannedVehicle && addVehicle && customerId) {
-        const vehicleResult = await createVehicle({
-          make: scannedVehicle.make as string,
-          model: scannedVehicle.model as string,
-          year: scannedVehicle.year as number,
-          vin: scannedVehicle.vin,
-          licensePlate: scannedVehicle.licensePlate,
-          color: scannedVehicle.color,
-          fuelType: scannedVehicle.fuelType,
-          engineSize: scannedVehicle.engineSize,
-          mileage: 0,
-          customerId,
-        })
-        if (vehicleResult.success) {
-          toast.success(tv('vehicleAdded'))
-        } else {
-          toast.error(vehicleResult.error || tv('saveError'))
+        // The scanned papers describe a vehicle too, and the customer it belongs
+        // to only exists now.
+        if (scannedVehicle && addVehicle && customerId) {
+          const vehicleResult = await createVehicle({
+            make: scannedVehicle.make as string,
+            model: scannedVehicle.model as string,
+            year: scannedVehicle.year as number,
+            vin: scannedVehicle.vin,
+            licensePlate: scannedVehicle.licensePlate,
+            color: scannedVehicle.color,
+            fuelType: scannedVehicle.fuelType,
+            engineSize: scannedVehicle.engineSize,
+            mileage: 0,
+            customerId,
+          })
+          if (vehicleResult.success) {
+            toast.success(tv('vehicleAdded'))
+          } else {
+            toast.error(vehicleResult.error || tv('saveError'))
+          }
         }
-      }
 
-      setScannedVehicle(null)
-      onOpenChange(false)
-      if (!customer && created && onCreated) {
-        onCreated({ id: created.id, name: created.name, company: created.company ?? null })
+        setScannedVehicle(null)
+        onOpenChange(false)
+        if (!customer && created && onCreated) {
+          onCreated({ id: created.id, name: created.name, company: created.company ?? null })
+        }
+        router.refresh()
+      } else if (result.code === 'CONFLICT' && result.error) {
+        // Not a failure so much as a question. Keep the form open, keep every
+        // field as typed, and let the operator decide.
+        setDuplicate(result.error)
+      } else {
+        modal.open('error', tc('errors.error'), result.error || t('saveError'))
       }
-      router.refresh()
-    } else if (result.code === 'CONFLICT' && result.error) {
-      // Not a failure so much as a question. Keep the form open, keep every
-      // field as typed, and let the operator decide.
-      setDuplicate(result.error)
-    } else {
-      modal.open('error', tc('errors.error'), result.error || t('saveError'))
+    } catch {
+      modal.open('error', tc('errors.error'), t('saveError'))
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (

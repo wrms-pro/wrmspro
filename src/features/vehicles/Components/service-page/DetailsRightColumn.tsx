@@ -15,6 +15,7 @@ import type { useServiceFormState } from './useServiceFormState'
 import type { useServiceActions } from './useServiceActions'
 import type { ServiceDetail } from '../service-detail/types'
 import type { BoardTechnicianOption, OrgMemberOption, WorkBayOption } from './service-page-types'
+import { useNow } from '@/hooks/use-now'
 
 interface DetailsRightColumnProps {
   formState: ReturnType<typeof useServiceFormState>
@@ -165,9 +166,11 @@ function NotificationHistory({
   notifications: { id: string; body: string; status: string; createdAt: string; toNumber: string }[]
 }) {
   const t = useTranslations('service.notifications')
+  const now = useNow()
 
   function timeAgo(dateStr: string) {
-    const diff = Date.now() - new Date(dateStr).getTime()
+    if (now === null) return ''
+    const diff = now - new Date(dateStr).getTime()
     const mins = Math.floor(diff / 60000)
     if (mins < 1) return t('justNow')
     if (mins < 60) return t('minutesAgo', { count: mins })

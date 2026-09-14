@@ -52,6 +52,8 @@ import { SendSmsDialog } from '@/features/sms/Components/SendSmsDialog'
 import { TelegramQrCode } from '@/features/telegram/Components/TelegramQrCode'
 import { useServiceType } from '@/components/service-type-context'
 import { toast } from 'sonner'
+import { useDateSettings } from '@/components/date-settings-context'
+import { formatDate } from '@/lib/format'
 
 interface ServiceRequestItem {
   id: string
@@ -545,6 +547,7 @@ function ServiceRequestCard({
   customerName: string
   customerId: string
 }) {
+  const { dateFormat, timezone } = useDateSettings()
   const t = useTranslations('customers.serviceRequests')
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -635,11 +638,11 @@ function ServiceRequestCard({
               </p>
               <div className="mt-2 flex gap-3 text-xs text-muted-foreground">
                 <span>
-                  {t('submitted', { date: new Date(request.createdAt).toLocaleDateString() })}
+                  {t('submitted', { date: formatDate(request.createdAt, dateFormat, timezone) })}
                 </span>
                 {request.preferredDate && (
                   <span>
-                    {t('preferred', { date: new Date(request.preferredDate).toLocaleDateString() })}
+                    {t('preferred', { date: formatDate(request.preferredDate, dateFormat, timezone) })}
                   </span>
                 )}
               </div>

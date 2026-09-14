@@ -12,6 +12,8 @@ import { Badge } from '@/components/ui/badge'
 import { AppCard } from '@/components/app-card'
 import { ExternalLink, Key, Loader2 } from 'lucide-react'
 import { validateLicense } from '../Actions/validateLicense'
+import { useDateSettings } from '@/components/date-settings-context'
+import { formatDate } from '@/lib/format'
 
 export function LicenseSettings({
   initialKey,
@@ -24,6 +26,7 @@ export function LicenseSettings({
   initialCheckedAt: string
   demoMode?: boolean
 }) {
+  const { dateFormat, timezone } = useDateSettings()
   const router = useRouter()
   const t = useTranslations('settings')
   const [licenseKey, setLicenseKey] = useState(initialKey)
@@ -81,7 +84,7 @@ export function LicenseSettings({
             )}
             {initialCheckedAt && (
               <span className="text-xs text-muted-foreground">
-                {t('license.lastChecked', { date: new Date(initialCheckedAt).toLocaleDateString() })}
+                {t('license.lastChecked', { date: formatDate(initialCheckedAt, dateFormat, timezone) })}
               </span>
             )}
           </div>

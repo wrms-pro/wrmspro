@@ -40,6 +40,8 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import { useDateSettings } from '@/components/date-settings-context'
+import { formatDate } from '@/lib/format'
 
 interface Member {
   id: string
@@ -89,6 +91,7 @@ const roleColors: Record<string, string> = {
 
 function CreateOrgCard() {
   const t = useTranslations('settings')
+  const tErr = useTranslations('common.errors')
   const modal = useGlassModal()
   const [loading, setLoading] = useState(false)
   const [orgName, setOrgName] = useState('')
@@ -100,7 +103,7 @@ function CreateOrgCard() {
     if (result.success) {
       toast.success(t('team.orgCreated'))
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedCreateOrg'))
+      modal.open('error', tErr('error'), result.error || t('team.failedCreateOrg'))
     }
     setLoading(false)
   }
@@ -128,6 +131,7 @@ function CreateOrgCard() {
 
 function InviteMemberForm({ roles }: { roles: RoleData[] }) {
   const t = useTranslations('settings')
+  const tErr = useTranslations('common.errors')
   const confirm = useConfirm()
   const modal = useGlassModal()
   const [loading, setLoading] = useState(false)
@@ -170,7 +174,7 @@ function InviteMemberForm({ roles }: { roles: RoleData[] }) {
               t('team.invitationSentDescription', { email: emailToInvite })
             )
           } else {
-            modal.open('error', 'Error', sendResult.error || t('team.failedSendInvitation'))
+            modal.open('error', tErr('error'), sendResult.error || t('team.failedSendInvitation'))
           }
           setLoading(false)
         }
@@ -179,7 +183,7 @@ function InviteMemberForm({ roles }: { roles: RoleData[] }) {
         modal.open('success', t('team.invite'), t('team.invited'))
       }
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedInvite'))
+      modal.open('error', tErr('error'), result.error || t('team.failedInvite'))
     }
     setLoading(false)
   }
@@ -250,8 +254,10 @@ export function TeamSettings({
   roles?: RoleData[]
   pendingInvitations?: PendingInvitation[]
 }) {
+  const { dateFormat, timezone } = useDateSettings()
   const router = useRouter()
   const t = useTranslations('settings')
+  const tErr = useTranslations('common.errors')
   const tPerm = useTranslations('permissions')
   const modal = useGlassModal()
   const confirm = useConfirm()
@@ -282,7 +288,7 @@ export function TeamSettings({
     if (result.success) {
       toast.success(t('team.roleAssigned'))
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedAssignRole'))
+      modal.open('error', tErr('error'), result.error || t('team.failedAssignRole'))
     }
   }
 
@@ -299,7 +305,7 @@ export function TeamSettings({
     if (result.success) {
       toast.success(t('team.invitationCancelled'))
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedCancelInvitation'))
+      modal.open('error', tErr('error'), result.error || t('team.failedCancelInvitation'))
     }
   }
 
@@ -315,7 +321,7 @@ export function TeamSettings({
     if (result.success) {
       toast.success(t('team.memberRemoved'))
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedRemoveMember'))
+      modal.open('error', tErr('error'), result.error || t('team.failedRemoveMember'))
     }
   }
 
@@ -442,7 +448,7 @@ export function TeamSettings({
                     {t('team.invitedAs', { role: invitation.customRole?.name || invitation.role })}{' '}
                     &middot;{' '}
                     {t('team.expires', {
-                      date: new Date(invitation.expiresAt).toLocaleDateString(),
+                      date: formatDate(invitation.expiresAt, dateFormat, timezone),
                     })}
                   </p>
                 </div>

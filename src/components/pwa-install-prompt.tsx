@@ -176,7 +176,7 @@ export function InstallBanner() {
   if (!canInstall || dismissed) return null
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 animate-in slide-in-from-bottom duration-300">
+    <div className="fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 animate-in slide-in-from-bottom duration-300 md:bottom-0">
       <div className="border-t bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
           <Image

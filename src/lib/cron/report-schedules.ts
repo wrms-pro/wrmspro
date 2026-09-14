@@ -2,11 +2,8 @@ import { CronJob } from 'cron'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { forEachOrganization } from './for-each-organization'
-import { renderToBuffer } from '@react-pdf/renderer'
-import '@/features/vehicles/Components/invoice-pdf/fonts'
 import React from 'react'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
-import { ReportPDF } from '@/features/reports/Components/ReportPDF'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import {
   queryCustomerReport,
@@ -172,6 +169,14 @@ export async function processOneSchedule(schedule: {
   ])
 
   // Generate PDF
+  // Loaded on the tick, not at boot: this module is imported from
+  // instrumentation.ts on every cold start, and @react-pdf/renderer with
+  // the report component behind it was the heaviest thing on that path.
+  const [{ renderToBuffer }, { ReportPDF }] = await Promise.all([
+    import('@react-pdf/renderer'),
+    import('@/features/reports/Components/ReportPDF'),
+  ])
+  await import('@/features/vehicles/Components/invoice-pdf/fonts')
   const element = React.createElement(ReportPDF, {
     dateRange: dateRangeStr,
     currencyCode,
@@ -262,36 +267,39 @@ export async function processOneSchedule(schedule: {
 
 // --------------- main cron ---------------
 
-export function processReportSchedules() {
-  const job = new CronJob('0 * * * *', async () => {
-    await withJobLease(
-      'report-schedules',
-      async () => {
-        // One workshop at a time. ADR-014 class 3, resolved by iterating rather
-        // than by an exempt connection -- see `for-each-organization.ts`.
-        //
-        // The per-schedule try/catch stays: a workshop can have several reports
-        // due in the same hour, and one that fails must not take its siblings
-        // with it. The iterator's own catch is the layer above that.
-        await forEachOrganization('report-schedules', async (organizationId) => {
-          const dueSchedules = await withTenant(organizationId, (tx) =>
-            tx.reportSchedule.findMany({
-              where: { organizationId, isActive: true, nextRunDate: { lte: new Date() } },
-            })
-          )
+/** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
+export async function runReportSchedules(): Promise<void> {
+  await withJobLease(
+    'report-schedules',
+    async () => {
+      // One workshop at a time. ADR-014 class 3, resolved by iterating rather
+      // than by an exempt connection -- see `for-each-organization.ts`.
+      //
+      // The per-schedule try/catch stays: a workshop can have several reports
+      // due in the same hour, and one that fails must not take its siblings
+      // with it. The iterator's own catch is the layer above that.
+      await forEachOrganization('report-schedules', async (organizationId) => {
+        const dueSchedules = await withTenant(organizationId, (tx) =>
+          tx.reportSchedule.findMany({
+            where: { organizationId, isActive: true, nextRunDate: { lte: new Date() } },
+          })
+        )
 
-          for (const schedule of dueSchedules) {
-            try {
-              await processOneSchedule(schedule)
-            } catch (err) {
-              log.error('Report schedule failed', { scheduleId: schedule.id, err })
-            }
+        for (const schedule of dueSchedules) {
+          try {
+            await processOneSchedule(schedule)
+          } catch (err) {
+            log.error('Report schedule failed', { scheduleId: schedule.id, err })
           }
-        })
-      },
-      1200000
-    )
-  })
+        }
+      })
+    },
+    1200000
+  )
+}
+
+export function processReportSchedules() {
+  const job = new CronJob('0 * * * *', runReportSchedules)
 
   job.start()
   log.info('Report schedule processor started', { schedule: 'hourly' })

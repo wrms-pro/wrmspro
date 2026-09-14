@@ -72,16 +72,19 @@ export async function pruneAuditLogs(now: Date = new Date()): Promise<number> {
   return deleted
 }
 
-export function cleanupAuditLogs() {
-  const job = new CronJob('0 3 * * *', async () => {
-    await withJobLease('cleanup-audit-logs', async () => {
-      try {
-        await pruneAuditLogs()
-      } catch (error) {
-        log.error('Audit log cleanup failed', { err: error })
-      }
-    })
+/** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
+export async function runCleanupAuditLogs(): Promise<void> {
+  await withJobLease('cleanup-audit-logs', async () => {
+    try {
+      await pruneAuditLogs()
+    } catch (error) {
+      log.error('Audit log cleanup failed', { err: error })
+    }
   })
+}
+
+export function cleanupAuditLogs() {
+  const job = new CronJob('0 3 * * *', runCleanupAuditLogs)
 
   job.start()
 }

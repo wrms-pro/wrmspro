@@ -207,20 +207,23 @@ export async function processDueReminders(now = new Date()) {
   return notified
 }
 
+/** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
+export async function runDueReminders(): Promise<void> {
+  await withJobLease('reminder-alerts', async () => {
+    try {
+      const notified = await processDueReminders()
+      if (notified > 0) {
+        log.info('Due reminders notified', { notified })
+      }
+    } catch (error) {
+      log.error('Due-reminder sweep failed', { err: error })
+    }
+  })
+}
+
 /** Hourly scan for reminders that have come due. */
 export function checkDueReminders() {
-  const job = new CronJob('25 * * * *', async () => {
-    await withJobLease('reminder-alerts', async () => {
-      try {
-        const notified = await processDueReminders()
-        if (notified > 0) {
-          log.info('Due reminders notified', { notified })
-        }
-      } catch (error) {
-        log.error('Due-reminder sweep failed', { err: error })
-      }
-    })
-  })
+  const job = new CronJob('25 * * * *', runDueReminders)
   job.start()
   log.info('Due-reminder processor started', { schedule: 'hourly' })
 }

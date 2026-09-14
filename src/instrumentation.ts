@@ -10,6 +10,12 @@ export async function register() {
     const { warnIfConnectionBypassesRls } = await import('./lib/tenant-db')
     void warnIfConnectionBypassesRls()
 
+    // With an external scheduler driving /api/v1/cron/[job], the in-process
+    // timers must stay off -- see lib/cron/jobs.ts for why both at once is
+    // worse than either.
+    const { shouldRunTimersInProcess } = await import('./lib/cron/jobs')
+    if (!shouldRunTimersInProcess()) return
+
     const {
       checkLicenses,
       checkSubscriptions,

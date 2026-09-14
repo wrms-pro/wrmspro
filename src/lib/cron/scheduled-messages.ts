@@ -119,20 +119,23 @@ async function processDueForOrganization(organizationId: string, now: Date): Pro
   return sent
 }
 
+/** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
+export async function runScheduledMessages(): Promise<void> {
+  await withJobLease('scheduled-messages', async () => {
+    try {
+      const sent = await processDueMessages()
+      if (sent > 0) {
+        log.info('Scheduled messages sent', { sent })
+      }
+    } catch (error) {
+      log.error('Scheduled-message sweep failed', { err: error })
+    }
+  })
+}
+
 /** Minute-by-minute scan, so a message goes out on the minute it was set for. */
 export function processScheduledMessages() {
-  const job = new CronJob('* * * * *', async () => {
-    await withJobLease('scheduled-messages', async () => {
-      try {
-        const sent = await processDueMessages()
-        if (sent > 0) {
-          log.info('Scheduled messages sent', { sent })
-        }
-      } catch (error) {
-        log.error('Scheduled-message sweep failed', { err: error })
-      }
-    })
-  })
+  const job = new CronJob('* * * * *', runScheduledMessages)
   job.start()
   log.info('Scheduled-message processor started', { schedule: 'every minute' })
 }

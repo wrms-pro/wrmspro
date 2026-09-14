@@ -176,46 +176,49 @@ export async function sendExpiryWarning(organizationId: string, daysLeft: number
   }
 }
 
+/** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
+export async function runCheckLicenses(): Promise<void> {
+  await withJobLease('check-licenses', async () => {
+    try {
+      // The question this comment used to ask is now answered: list
+      // organisations first and declare each in turn. See
+      // `for-each-organization.ts` for why that was chosen over giving the
+      // cron process a connection exempt from the policies.
+      //
+      // The revalidation itself calls wrms-pro.com, so it stays outside the
+      // transaction that reads the key -- one workshop's slow licence server
+      // must not hold a Postgres connection, and `check:network-in-tx`
+      // refuses it besides.
+      await forEachOrganization('check-licenses', async (organizationId) => {
+        const setting = await withTenant(organizationId, (tx) =>
+          tx.appSetting.findFirst({
+            where: { organizationId, key: 'license.key' },
+            select: { value: true },
+          })
+        )
+        if (!setting) return
+
+        // Kept inside the loop as well as in the iterator: a failure here is
+        // one workshop's licence server, and the iterator's own catch would
+        // report it identically but this says which step failed.
+        try {
+          await revalidateOrganizationLicense(organizationId, setting.value)
+        } catch (error) {
+          log.error('License revalidation failed for organization', {
+            organizationId,
+            err: error,
+          })
+        }
+      })
+    } catch (error) {
+      log.error('License revalidation sweep failed', { err: error })
+    }
+  })
+}
+
 /** Revalidates all license keys against wrms-pro.com daily at 00:00 UTC */
 export function checkLicenses() {
-  const job = new CronJob('0 0 * * *', async () => {
-    await withJobLease('check-licenses', async () => {
-      try {
-        // The question this comment used to ask is now answered: list
-        // organisations first and declare each in turn. See
-        // `for-each-organization.ts` for why that was chosen over giving the
-        // cron process a connection exempt from the policies.
-        //
-        // The revalidation itself calls wrms-pro.com, so it stays outside the
-        // transaction that reads the key -- one workshop's slow licence server
-        // must not hold a Postgres connection, and `check:network-in-tx`
-        // refuses it besides.
-        await forEachOrganization('check-licenses', async (organizationId) => {
-          const setting = await withTenant(organizationId, (tx) =>
-            tx.appSetting.findFirst({
-              where: { organizationId, key: 'license.key' },
-              select: { value: true },
-            })
-          )
-          if (!setting) return
-
-          // Kept inside the loop as well as in the iterator: a failure here is
-          // one workshop's licence server, and the iterator's own catch would
-          // report it identically but this says which step failed.
-          try {
-            await revalidateOrganizationLicense(organizationId, setting.value)
-          } catch (error) {
-            log.error('License revalidation failed for organization', {
-              organizationId,
-              err: error,
-            })
-          }
-        })
-      } catch (error) {
-        log.error('License revalidation sweep failed', { err: error })
-      }
-    })
-  })
+  const job = new CronJob('0 0 * * *', runCheckLicenses)
 
   job.start()
 }

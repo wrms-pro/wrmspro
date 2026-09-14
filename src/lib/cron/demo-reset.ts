@@ -85,6 +85,17 @@ async function seedIfEmpty() {
   }
 }
 
+/** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
+export async function runDemoReset(): Promise<void> {
+  await withJobLease('demo-reset', async () => {
+    try {
+      await runSeed()
+    } catch (err) {
+      log.error('Scheduled reset failed', { err })
+    }
+  }, 1800000)
+}
+
 /**
  * Schedules the 3-hourly demo reset. No-ops unless DEMO_MODE=true.
  * Call once from instrumentation.ts at server startup.
@@ -95,15 +106,7 @@ export function startDemoResetCron() {
   // Fire-and-forget boot seed — don't block instrumentation.register().
   void seedIfEmpty()
 
-  const job = new CronJob('0 */3 * * *', async () => {
-    await withJobLease('demo-reset', async () => {
-      try {
-        await runSeed()
-      } catch (err) {
-        log.error('Scheduled reset failed', { err })
-      }
-    }, 1800000)
-  })
+  const job = new CronJob('0 */3 * * *', runDemoReset)
   job.start()
   log.info('Demo reset scheduled', { schedule: '0 */3 * * *' })
 }

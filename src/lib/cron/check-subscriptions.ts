@@ -117,72 +117,75 @@ async function cancelOrphanedSubscription(subId: string, organizationId: string)
   })
 }
 
+/** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
+export async function runCheckSubscriptions(): Promise<void> {
+  await withJobLease('check-subscriptions', async () => {
+    try {
+      const config = await getStripeConfig()
+      if (!config.secretKey) return
+
+      const stripe = await getStripeClient()
+      // One workshop at a time. ADR-014 class 3, resolved by iterating
+      // rather than by an exempt connection -- see `for-each-organization.ts`.
+      //
+      // A workshop has at most one subscription, so this is one small indexed
+      // read each rather than a scan, and Stripe is only called for the ones
+      // that have a subscription at all.
+      const sweep = await forEachOrganization('check-subscriptions', (organizationId) =>
+        withTenant(organizationId, (tx) =>
+          tx.subscription.findMany({
+            where: {
+              organizationId,
+              status: { in: ['active', 'past_due', 'trialing'] },
+              stripeSubscriptionId: { not: null },
+            },
+            include: { plan: true },
+          })
+        )
+      )
+      const subscriptions = sweep.results.flat()
+
+      let synced = 0
+      let errors = 0
+
+      for (const sub of subscriptions) {
+        try {
+          const changed = await syncSubscription(stripe, sub)
+          if (changed) synced++
+        } catch (error) {
+          if (error instanceof Stripe.errors.StripeError && error.code === 'resource_missing') {
+            try {
+              await cancelOrphanedSubscription(sub.id, sub.organizationId)
+              synced++
+            } catch (dbError) {
+              errors++
+              log.error('Could not cancel orphaned subscription', {
+                subscriptionId: sub.id,
+                err: dbError,
+              })
+            }
+          } else {
+            errors++
+            log.error('Subscription validation failed', { subscriptionId: sub.id, err: error })
+          }
+        }
+      }
+
+      if (synced > 0 || errors > 0) {
+        log.info('Subscription validation complete', { synced, errors })
+      }
+    } catch (error) {
+      log.error('Subscription validation sweep failed', { err: error })
+    }
+  })
+}
+
 /** Cloud mode: validates subscriptions against Stripe daily at 01:00 UTC */
 export function checkSubscriptions() {
   const isCloud = process.env.WRMS_MODE === 'cloud'
   if (!isCloud) return
 
-  const job = new CronJob('0 1 * * *', async () => {
-    await withJobLease('check-subscriptions', async () => {
-      try {
-        const config = await getStripeConfig()
-        if (!config.secretKey) return
-
-        const stripe = await getStripeClient()
-        // One workshop at a time. ADR-014 class 3, resolved by iterating
-        // rather than by an exempt connection -- see `for-each-organization.ts`.
-        //
-        // A workshop has at most one subscription, so this is one small indexed
-        // read each rather than a scan, and Stripe is only called for the ones
-        // that have a subscription at all.
-        const sweep = await forEachOrganization('check-subscriptions', (organizationId) =>
-          withTenant(organizationId, (tx) =>
-            tx.subscription.findMany({
-              where: {
-                organizationId,
-                status: { in: ['active', 'past_due', 'trialing'] },
-                stripeSubscriptionId: { not: null },
-              },
-              include: { plan: true },
-            })
-          )
-        )
-        const subscriptions = sweep.results.flat()
-
-        let synced = 0
-        let errors = 0
-
-        for (const sub of subscriptions) {
-          try {
-            const changed = await syncSubscription(stripe, sub)
-            if (changed) synced++
-          } catch (error) {
-            if (error instanceof Stripe.errors.StripeError && error.code === 'resource_missing') {
-              try {
-                await cancelOrphanedSubscription(sub.id, sub.organizationId)
-                synced++
-              } catch (dbError) {
-                errors++
-                log.error('Could not cancel orphaned subscription', {
-                  subscriptionId: sub.id,
-                  err: dbError,
-                })
-              }
-            } else {
-              errors++
-              log.error('Subscription validation failed', { subscriptionId: sub.id, err: error })
-            }
-          }
-        }
-
-        if (synced > 0 || errors > 0) {
-          log.info('Subscription validation complete', { synced, errors })
-        }
-      } catch (error) {
-        log.error('Subscription validation sweep failed', { err: error })
-      }
-    })
-  })
+  const job = new CronJob('0 1 * * *', runCheckSubscriptions)
 
   job.start()
 }

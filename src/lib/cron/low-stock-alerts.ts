@@ -301,38 +301,41 @@ export async function processOrgLowStock(organizationId: string, now = new Date(
   }
 }
 
+/** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
+export async function runLowStockAlerts(): Promise<void> {
+  await withJobLease(
+    'low-stock',
+    async () => {
+      try {
+        // One workshop at a time. ADR-014 class 3, resolved by iterating
+        // rather than by an exempt connection -- see
+        // `for-each-organization.ts`.
+        //
+        // `processOrgLowStock` reads the opt-in setting itself and returns
+        // `skipped` when the feature is off, so this no longer needs its own
+        // cross-organisation query to find out who enabled it.
+        const sweep = await forEachOrganization('low-stock', (organizationId) =>
+          processOrgLowStock(organizationId)
+        )
+        const alerted = sweep.results.reduce(
+          (total, result) => total + (result.skipped ? 0 : result.alerted),
+          0
+        )
+
+        if (alerted > 0) {
+          log.info('Low-stock alerts sent', { alerted })
+        }
+      } catch (error) {
+        log.error('Low-stock sweep failed', { err: error })
+      }
+    },
+    900000
+  )
+}
+
 /** Hourly low-stock scan. Organizations opt in via settings. */
 export function checkLowStock() {
-  const job = new CronJob('15 * * * *', async () => {
-    await withJobLease(
-      'low-stock',
-      async () => {
-        try {
-          // One workshop at a time. ADR-014 class 3, resolved by iterating
-          // rather than by an exempt connection -- see
-          // `for-each-organization.ts`.
-          //
-          // `processOrgLowStock` reads the opt-in setting itself and returns
-          // `skipped` when the feature is off, so this no longer needs its own
-          // cross-organisation query to find out who enabled it.
-          const sweep = await forEachOrganization('low-stock', (organizationId) =>
-            processOrgLowStock(organizationId)
-          )
-          const alerted = sweep.results.reduce(
-            (total, result) => total + (result.skipped ? 0 : result.alerted),
-            0
-          )
-
-          if (alerted > 0) {
-            log.info('Low-stock alerts sent', { alerted })
-          }
-        } catch (error) {
-          log.error('Low-stock sweep failed', { err: error })
-        }
-      },
-      900000
-    )
-  })
+  const job = new CronJob('15 * * * *', runLowStockAlerts)
 
   job.start()
 }

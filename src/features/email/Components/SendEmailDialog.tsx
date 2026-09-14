@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Loader2, Mail, Send } from "lucide-react";
 import { useGlassModal } from "@/components/glass-modal";
+import { useTranslations } from "next-intl";
 
 interface SendEmailDialogProps {
   open: boolean;
@@ -30,6 +31,7 @@ export function SendEmailDialog({
   onSend,
 }: SendEmailDialogProps) {
   const modal = useGlassModal();
+  const tErr = useTranslations("common.errors");
   const [sending, setSending] = useState(false);
   const [email, setEmail] = useState(defaultEmail);
   const [message, setMessage] = useState("");
@@ -44,7 +46,7 @@ export function SendEmailDialog({
       onOpenChange(false);
       setMessage("");
     } else {
-      modal.open("error", "Error", result.error || "Failed to send email");
+      modal.open("error", tErr('error'), result.error || "Failed to send email");
     }
     setSending(false);
   };

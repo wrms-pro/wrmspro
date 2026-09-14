@@ -17,24 +17,21 @@ const strictPrefixes: { prefix: string; limit: number; windowMs: number }[] = [
   { prefix: '/api/public/auth/sign-up', limit: 5, windowMs: 60_000 },
   { prefix: '/api/public/auth/request-password-reset', limit: 5, windowMs: 60_000 },
   { prefix: '/api/public/auth/reset-password', limit: 5, windowMs: 60_000 },
-  { prefix: '/api/public/auth/passkey', limit: 10, windowMs: 60_000 },
 ]
 
 const authAuditPrefixes = [
   '/api/public/auth/sign-in',
   '/api/public/auth/two-factor/verify',
-  '/api/public/auth/passkey',
 ]
 
 // better-auth's own endpoints bypass server actions, so demoGuard() never sees
 // them. Without this, a demo visitor can change the shared demo user's
-// password or enroll 2FA/passkeys on it, locking the demo for everyone until
+// password or enroll 2FA on it, locking the demo for everyone until
 // the next reset.
 const demoBlockedPrefixes = [
   '/api/public/auth/change-password',
   '/api/public/auth/set-password',
   '/api/public/auth/two-factor',
-  '/api/public/auth/passkey',
 ]
 
 const defaultConfig = { limit: 30, windowMs: 60_000 }

@@ -93,6 +93,7 @@ export function VehicleForm({
   const router = useRouter()
   const modal = useGlassModal()
   const t = useTranslations('vehicles.form')
+  const tErr = useTranslations('common.errors')
   const tc = useTranslations('common.buttons')
   const [loading, setLoading] = useState(false)
   const [preview, setPreview] = useState<string | null>(vehicle?.imageUrl ?? null)
@@ -280,7 +281,7 @@ export function VehicleForm({
         setImageFile(null)
         router.refresh()
       } else {
-        modal.open('error', 'Error', result.error || t('saveError'))
+        modal.open('error', tErr('error'), result.error || t('saveError'))
       }
     } finally {
       setLoading(false)

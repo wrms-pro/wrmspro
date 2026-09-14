@@ -125,6 +125,7 @@ export function VehiclesClient({
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
   const t = useTranslations('vehicles.list')
+  const tErr = useTranslations('common.errors')
   const tc = useTranslations('common.buttons')
   const tcm = useTranslations('common.contextMenu')
   const [showForm, setShowForm] = useState(false)
@@ -220,7 +221,7 @@ export function VehiclesClient({
     if (result.success) {
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('deleteError'))
+      modal.open('error', tErr('error'), result.error || t('deleteError'))
     }
   }
 
@@ -236,7 +237,7 @@ export function VehiclesClient({
       toast.success(t('vehicleUnarchived'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('unarchiveError'))
+      modal.open('error', tErr('error'), result.error || t('unarchiveError'))
     }
   }
 

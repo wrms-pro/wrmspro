@@ -9,6 +9,7 @@ import { CalendarIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useDateSettings } from '@/components/date-settings-context'
 import { formatDate as formatWithOrgPattern } from '@/lib/format'
+import { useTranslations } from 'next-intl'
 
 function toISODate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -102,6 +103,7 @@ export function DateInput({
   placeholder?: string
 }) {
   const { dateFormat } = useDateSettings()
+  const tA11y = useTranslations('common.a11y')
   const display = (d: Date | undefined) => (d ? formatWithOrgPattern(d, dateFormat) : '')
 
   const [open, setOpen] = useState(false)
@@ -174,7 +176,7 @@ export function DateInput({
             className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <CalendarIcon className="h-4 w-4" />
-            <span className="sr-only">Open calendar</span>
+            <span className="sr-only">{tA11y('openCalendar')}</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="end">

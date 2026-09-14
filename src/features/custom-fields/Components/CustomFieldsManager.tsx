@@ -74,6 +74,7 @@ export function CustomFieldsManager({
 }) {
   const router = useRouter()
   const t = useTranslations('settings')
+  const tErr = useTranslations('common.errors')
   const modal = useGlassModal()
   const confirm = useConfirm()
   const [fields] = useState(initialFields)
@@ -158,7 +159,7 @@ export function CustomFieldsManager({
       resetForm()
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('customFields.failedSave'))
+      modal.open('error', tErr('error'), result.error || t('customFields.failedSave'))
     }
     setLoading(false)
   }
@@ -176,7 +177,7 @@ export function CustomFieldsManager({
       toast.success(t('customFields.fieldDeleted'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('customFields.failedDelete'))
+      modal.open('error', tErr('error'), result.error || t('customFields.failedDelete'))
     }
   }
 

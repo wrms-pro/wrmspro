@@ -77,6 +77,7 @@ export function ReminderFormDialog({
   onSaved,
 }: ReminderFormDialogProps) {
   const t = useTranslations('reminders')
+  const tErr = useTranslations('common.errors')
   const tv = useTranslations('vehicles.reminders')
   const tc = useTranslations('common.buttons')
   const modal = useGlassModal()
@@ -154,7 +155,7 @@ export function ReminderFormDialog({
       onOpenChange(false)
       onSaved?.()
     } else {
-      modal.open('error', 'Error', result.error || tv('saveError'))
+      modal.open('error', tErr('error'), result.error || tv('saveError'))
     }
     setFormLoading(false)
   }

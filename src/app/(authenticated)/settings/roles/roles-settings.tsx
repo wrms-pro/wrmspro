@@ -58,6 +58,7 @@ export function RolesSettings({
 }) {
   const router = useRouter()
   const t = useTranslations('settings')
+  const tErr = useTranslations('common.errors')
   const tPerm = useTranslations('permissions')
   const modal = useGlassModal()
   const confirm = useConfirm()
@@ -133,7 +134,7 @@ export function RolesSettings({
       closeRoleForm()
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedSaveRole'))
+      modal.open('error', tErr('error'), result.error || t('team.failedSaveRole'))
     }
     setLoading(false)
   }
@@ -151,7 +152,7 @@ export function RolesSettings({
       toast.success(t('team.roleDeleted'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('team.failedDeleteRole'))
+      modal.open('error', tErr('error'), result.error || t('team.failedDeleteRole'))
     }
   }
 

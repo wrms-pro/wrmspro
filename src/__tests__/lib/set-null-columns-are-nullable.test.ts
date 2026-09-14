@@ -26,12 +26,24 @@ const SCHEMA = readFileSync(join(process.cwd(), 'prisma', 'schema.prisma'), 'utf
 
 type Relation = { model: string; field: string; scalars: string[] }
 
-/** Every relation field declared `onDelete: SetNull`, with the columns it clears. */
+/**
+ * Every relation field that clears its columns on delete, with those columns.
+ *
+ * Two spellings count. The explicit one, `onDelete: SetNull`; and the
+ * implicit one -- an optional relation (`Type?`) that names no `onDelete` at
+ * all, for which Prisma's default referential action on Postgres is SetNull.
+ * The schema used to write every one of these out and no longer does, which
+ * left this test with nothing to check and its vacuity guard tripping.
+ */
 function setNullRelations(): Relation[] {
   const found: Relation[] = []
   for (const [, model, body] of SCHEMA.matchAll(/^model (\w+) \{(.*?)^\}/gms)) {
     for (const line of body.split('\n')) {
-      if (!line.includes('onDelete: SetNull')) continue
+      if (!line.includes('@relation(') || !line.includes('fields:')) continue
+      const explicit = line.includes('onDelete: SetNull')
+      const optionalWithDefault =
+        /^\s*\w+\s+\w+\?\s+@relation\(/.test(line) && !line.includes('onDelete:')
+      if (!explicit && !optionalWithDefault) continue
       const name = line.match(/^\s*(\w+)\s+/)
       const fields = line.match(/fields:\s*\[([^\]]*)\]/)
       if (!name || !fields) continue

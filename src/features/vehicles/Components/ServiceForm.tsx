@@ -19,6 +19,7 @@ import { useGlassModal } from '@/components/glass-modal'
 import { createServiceRecord } from '../Actions/serviceActions'
 import { Loader2 } from 'lucide-react'
 import { toDateInputValue } from '@/lib/format'
+import { useTranslations } from 'next-intl'
 
 interface ServiceFormProps {
   vehicleId: string
@@ -29,6 +30,7 @@ interface ServiceFormProps {
 export function ServiceForm({ vehicleId, open, onOpenChange }: ServiceFormProps) {
   const router = useRouter()
   const modal = useGlassModal()
+  const tErr = useTranslations('common.errors')
   const [loading, setLoading] = useState(false)
   const [type, setType] = useState('maintenance')
   const [serviceDate, setServiceDate] = useState(toDateInputValue())
@@ -56,7 +58,7 @@ export function ServiceForm({ vehicleId, open, onOpenChange }: ServiceFormProps)
       onOpenChange(false)
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || 'Failed to create record')
+      modal.open('error', tErr('error'), result.error || 'Failed to create record')
     }
 
     setLoading(false)

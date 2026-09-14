@@ -101,6 +101,7 @@ import { useTranslations } from 'next-intl'
 import { useServiceType } from '@/components/service-type-context'
 import { useCloseOnEscape } from '@/hooks/use-close-on-escape'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
+import { sanitizeHtml } from '@/lib/sanitize-html'
 
 interface CustomerOption {
   id: string
@@ -328,6 +329,7 @@ export function VehicleDetailClient({
   const searchParams = useSearchParams()
   const { formatDate } = useFormatDate()
   const t = useTranslations('vehicles.detail')
+  const tErr = useTranslations('common.errors')
   const tShared = useTranslations('common')
   const tOverlay = useTranslations('common.overlays')
   const ti = useTranslations('vehicles.inspections')
@@ -449,7 +451,7 @@ export function VehicleDetailClient({
       toast.success(t('noteDeleted'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('noteDeleteError'))
+      modal.open('error', tErr('error'), result.error || t('noteDeleteError'))
     }
   }
 
@@ -469,7 +471,7 @@ export function VehicleDetailClient({
       toast.success(t('reminderDeleted'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('reminderDeleteError'))
+      modal.open('error', tErr('error'), result.error || t('reminderDeleteError'))
     }
   }
 
@@ -479,7 +481,7 @@ export function VehicleDetailClient({
       toast.success(tf('findingDeleted'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || tf('deleteError'))
+      modal.open('error', tErr('error'), result.error || tf('deleteError'))
     }
   }
 
@@ -511,7 +513,7 @@ export function VehicleDetailClient({
       await Promise.all(findingIds.map((id) => deleteFinding(id)))
       router.push(`/vehicles/${vehicle.id}/service/${newServiceId}`)
     } else {
-      modal.open('error', 'Error', result.error || 'Failed to create work order')
+      modal.open('error', tErr('error'), result.error || 'Failed to create work order')
       setCreatingWorkOrder(false)
     }
   }
@@ -522,7 +524,7 @@ export function VehicleDetailClient({
       toast.success(t('vehicleUnarchived'))
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('unarchiveError'))
+      modal.open('error', tErr('error'), result.error || t('unarchiveError'))
     }
   }
 
@@ -578,7 +580,7 @@ export function VehicleDetailClient({
       toast.success(t('vehicleDeleted'))
       router.push(backHref)
     } else {
-      modal.open('error', 'Error', result.error || t('vehicleDeleteError'))
+      modal.open('error', tErr('error'), result.error || t('vehicleDeleteError'))
     }
   }
 
@@ -1703,7 +1705,7 @@ export function VehicleDetailClient({
           </DialogHeader>
           <div
             className="notes-content max-h-[60vh] overflow-y-auto text-sm break-all"
-            dangerouslySetInnerHTML={{ __html: selectedNote?.content ?? '' }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(selectedNote?.content ?? '') }}
           />
           <div className="flex justify-end pt-2">
             <Button

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -56,6 +57,7 @@ export function useQuoteFormState({
 }) {
   const router = useRouter()
   const modal = useGlassModal()
+  const tErr = useTranslations('common.errors')
   const confirm = useConfirm()
 
   // Tab state
@@ -325,7 +327,7 @@ export function useQuoteFormState({
       savedTimerRef.current = setTimeout(() => setShowSaved(false), 2000)
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('page.failedSave'))
+      modal.open('error', tErr('error'), result.error || t('page.failedSave'))
     }
     isSavingRef.current = false
     setSaving(false)
@@ -344,7 +346,7 @@ export function useQuoteFormState({
       router.push('/quotes')
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('page.failedDelete'))
+      modal.open('error', tErr('error'), result.error || t('page.failedDelete'))
     }
   }
 
@@ -375,7 +377,7 @@ export function useQuoteFormState({
       a.click()
       URL.revokeObjectURL(url)
     } catch {
-      modal.open('error', 'Error', t('page.failedPdf'))
+      modal.open('error', tErr('error'), t('page.failedPdf'))
     }
     setDownloading(false)
   }
@@ -383,7 +385,7 @@ export function useQuoteFormState({
   const handleConvert = async () => {
     if (hasUnsavedChanges) await saveNow()
     if (!convertVehicleId) {
-      modal.open('error', 'Error', t('page.selectVehicle'))
+      modal.open('error', tErr('error'), t('page.selectVehicle'))
       return
     }
     setConverting(true)
@@ -392,7 +394,7 @@ export function useQuoteFormState({
       router.push(`/vehicles/${convertVehicleId}/service/${result.data.id}`)
       router.refresh()
     } else {
-      modal.open('error', 'Error', result.error || t('page.failedConvert'))
+      modal.open('error', tErr('error'), result.error || t('page.failedConvert'))
     }
     setConverting(false)
   }

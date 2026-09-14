@@ -10,6 +10,7 @@ import { wrapEmail, emailButton } from '@/lib/email-layout'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { demoGuard } from '@/lib/demo'
+import { escapeHtml } from '@/lib/escape-html'
 
 export async function sendInvitation(input: unknown) {
   return withAuth(
@@ -100,7 +101,7 @@ export async function sendInvitation(input: unknown) {
           html: wrapEmail(
             `
               <h2>Team Invitation</h2>
-              <p>You've been invited to join <strong>${membership.organization.name}</strong> on WRMS Pro as a <strong>${roleLabel}</strong>.</p>
+              <p>You've been invited to join <strong>${escapeHtml(membership.organization.name)}</strong> on WRMS Pro as a <strong>${escapeHtml(roleLabel)}</strong>.</p>
               <p>Click the button below to create your account and join the team:</p>
               <div style="text-align: center;">
                 ${emailButton('Accept Invitation', signupUrl)}

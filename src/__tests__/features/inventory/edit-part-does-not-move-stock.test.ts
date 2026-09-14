@@ -70,6 +70,7 @@ beforeEach(() => {
   vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
   vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
     fn(db)) as never)
+  vi.mocked(db.inventoryPart.findFirst).mockResolvedValue({ id: 'part-1' } as never)
   vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as never)
   // `gallery` carries a `.default([])` that survives `.partial()`, so the
   // gallery branch runs on every edit whether or not the caller sent one.

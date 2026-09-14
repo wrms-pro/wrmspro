@@ -51,7 +51,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
   // The signature guarantees the URL is one we minted, but not that it points
   // where we think: resolve it and confirm it lands in this organization's
   // own upload directory before reading anything.
-  const absolute = resolveUploadPath(claim.fileUrl)
+  let absolute: string
+  try {
+    absolute = resolveUploadPath(claim.fileUrl)
+  } catch {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  }
   const organizationDir = path.join(process.cwd(), 'data', 'uploads', claim.organizationId)
   const safe = resolveWithinDir(organizationDir, path.relative(organizationDir, absolute))
   if (!safe) {

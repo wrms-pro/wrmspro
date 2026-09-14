@@ -128,7 +128,7 @@ export async function GET(
 
     for (const att of uniqueAttachments) {
       if (att.fileType.startsWith("image/")) {
-        const buffer = await readStoredFile(att.fileUrl).catch(() => null);
+        const buffer = await readStoredFile(att.fileUrl, { organizationId: orgId }).catch(() => null);
         if (buffer) {
           imageAttachments.push({
             fileName: att.fileName,
@@ -140,7 +140,7 @@ export async function GET(
           otherAttachments.push({ fileName: att.fileName, fileType: att.fileType });
         }
       } else if (att.fileType === "application/pdf") {
-        const buffer = await readStoredFile(att.fileUrl).catch(() => null);
+        const buffer = await readStoredFile(att.fileUrl, { organizationId: orgId }).catch(() => null);
         if (buffer) {
           pdfAttachments.push({ fileName: att.fileName, buffer });
         } else {

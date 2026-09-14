@@ -338,3 +338,22 @@ export function resolveAuthorization(
     ? { allowed: true, reason: 'granted_by_role' }
     : { allowed: false, reason: 'denied_by_role' }
 }
+
+/**
+ * Whether a member may change the workshop's plan or open the payment portal.
+ *
+ * Owners and admins may; so may a custom role marked admin, and -- per
+ * UNASSIGNED_MEMBER_ACCESS -- a member with no custom role at all. A member
+ * whose custom role does not grant settings changes may not. The four billing
+ * API routes checked membership alone, so anyone in the workshop could
+ * upgrade, downgrade, cancel or change the card on file.
+ */
+export function canManageBilling(membership: MembershipForAuthorization): boolean {
+  if (membership.role === 'owner' || membership.role === 'admin') return true
+  if (membership.customRole?.isAdmin) return true
+  if (!membership.roleId) return UNASSIGNED_MEMBER_ACCESS === 'full'
+  return hasPermission(membership.customRole?.permissions ?? [], {
+    action: PermissionAction.UPDATE,
+    subject: PermissionSubject.SETTINGS,
+  })
+}

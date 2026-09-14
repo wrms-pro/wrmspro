@@ -220,11 +220,24 @@ export async function updateInventoryPart(input: unknown) {
       const data = updateInventoryPartSchema.parse(input)
       const { id, gallery: galleryData, ...updateData } = data
 
+      // The part has to be this workshop's before anything below runs. The
+      // gallery work used to look the images up by part id alone and unlink
+      // and replace them before the org-scoped update at the end ever ran, so
+      // another workshop's part id was enough to wipe its gallery.
+      const owned = await withTenant(organizationId, (tx) =>
+        tx.inventoryPart.findFirst({ where: { id, organizationId }, select: { id: true } })
+      )
+      if (!owned) {
+        throw new Error('Part not found')
+      }
+
       // Handle gallery updates
       if (galleryData !== undefined) {
         // Clean up old files that are no longer in the gallery
         const existingImages = await withTenant(organizationId, (tx) =>
-          tx.storedImage.findMany({ where: { inventoryPartId: id } })
+          tx.storedImage.findMany({
+            where: { inventoryPartId: id, inventoryPart: { organizationId } },
+          })
         )
         const newUrls = new Set(galleryData.map((g) => g.url))
 

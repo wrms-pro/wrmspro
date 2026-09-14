@@ -135,10 +135,10 @@ export class PayPalProvider implements PaymentProvider {
           data.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value ||
             "0",
         );
-        return { paid: true, amount };
+        return { paid: true, amount, reference: customIdOf(data) };
       }
 
-      return { paid: false, amount: Money.zero() };
+      return { paid: false, amount: Money.zero(), reference: customIdOf(data) };
     } catch {
       return null;
     }
@@ -167,9 +167,20 @@ export class PayPalProvider implements PaymentProvider {
           data.purchase_units?.[0]?.amount?.value ||
           "0",
       );
-      return { paid: true, amount };
+      return { paid: true, amount, reference: customIdOf(data) };
     }
 
-    return { paid: false, amount: Money.zero() };
+    return { paid: false, amount: Money.zero(), reference: customIdOf(data) };
   }
+}
+
+/** The `custom_id` this application set on the order, wherever PayPal put it. */
+function customIdOf(order: {
+  purchase_units?: Array<{
+    custom_id?: string;
+    payments?: { captures?: Array<{ custom_id?: string }> };
+  }>;
+}): string | undefined {
+  const unit = order.purchase_units?.[0];
+  return unit?.custom_id ?? unit?.payments?.captures?.[0]?.custom_id ?? undefined;
 }

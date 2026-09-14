@@ -80,6 +80,15 @@ describe('validateSql refuses', () => {
     ['a file read', 'SELECT pg_read_file(%27/etc/passwd%27)'],
     ['a settings read', 'SELECT current_setting(%27is_superuser%27)'],
     ['a write disguised in a subquery', 'SELECT * FROM (DELETE FROM customers RETURNING *) x'],
+    // The comma join: the scan used to look at the first name only.
+    ['a second table in a comma join', 'SELECT s.token FROM vehicles v, sessions s'],
+    ['a second table in a comma join, aliased with AS', 'SELECT * FROM vehicles AS v, app_settings AS a'],
+    ['a third table in a comma join', 'SELECT * FROM vehicles v, customers c, "user" u'],
+    // Dynamic SQL through a function, with the table name built at runtime.
+    ['table_to_xml', "SELECT table_to_xml('pub' || 'lic.sessions', true, false, '')"],
+    ['query_to_xml_and_xmlschema', "SELECT query_to_xml_and_xmlschema('select 1', true, false, '')"],
+    ['a regclass cast', "SELECT ('pub' || 'lic.sessions')::regclass"],
+    ['pg_sleep', 'SELECT pg_sleep(30)'],
   ]
 
   it.each(REFUSED)('%s', (_label, sql) => {
@@ -103,6 +112,10 @@ describe('validateSql refuses', () => {
     'SELECT * FROM "PUBLIC".customers',
     'SELECT * FROM pg_temp.customers',
     'SELECT * FROM "pg_temp".customers',
+    // Quoted schema, unquoted table: neither the `public.` check nor the
+    // `"a"."b"` check saw this one.
+    'SELECT s.token FROM vehicles v, "public".sessions s',
+    'SELECT * FROM vehicles v JOIN "public".sessions s ON true',
   ]
 
   it.each(QUALIFIED)('a schema-qualified name: %s', (sql) => {

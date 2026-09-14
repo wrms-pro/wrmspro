@@ -28,6 +28,20 @@ export interface VerifyResult {
    * transient -- it is what the customer's payment record says forever.
    */
   amount: Money;
+  /**
+   * The reference this application attached when it created the payment --
+   * PayPal's `custom_id`, Vipps's `reference` -- as read back from the
+   * provider's own API, not from anything a caller sent us.
+   *
+   * A webhook body is an unauthenticated POST. Both webhooks used to take the
+   * record to credit from that body and ask the provider only "is this order
+   * paid?", so a customer who had paid their own invoice could replay the
+   * callback naming somebody else's, and the provider would truthfully say
+   * yes. The webhook now requires the body's binding to equal this one.
+   * Undefined when the provider did not return it, which the webhook treats
+   * as unverifiable.
+   */
+  reference?: string;
 }
 
 export interface PaymentProvider {

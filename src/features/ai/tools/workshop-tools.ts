@@ -133,6 +133,26 @@ export function validateSql(sql: string): { valid: boolean; error?: string } {
     }
   }
 
+  // A quoted identifier followed by a dot is a schema, whatever it says:
+  // `"public".sessions` is neither `public.` (the quote sits between) nor
+  // `"a"."b"`, and slipped past both checks above. Column references never
+  // need a quoted qualifier here (`v.id`, `vehicles.id`), so refusing the
+  // form costs nothing and closes every spelling at once.
+  if (/"[^"]*"\s*\./.test(trimmed)) {
+    return { valid: false, error: 'Quoted qualifiers are not allowed; write column references as alias.column.' }
+  }
+
+  // Functions that run SQL of their own, resolve a table from a string, or
+  // stall the connection. `table_to_xml('pub' || 'lic.sessions')` reaches a
+  // table no regex on this text can see; `regclass` casts do the same.
+  if (
+    /\b(\w*_to_xml\w*|xpath_table|xmltable|cursor_to_xml\w*|regclass|pg_sleep\w*|pg_terminate_backend|pg_cancel_backend|lo_get|lo_put|pg_largeobject\w*|pg_stat_\w+|pg_shadow|pg_authid)\b/i.test(
+      trimmed
+    )
+  ) {
+    return { valid: false, error: 'Unsafe function call is not allowed.' }
+  }
+
   // Block information_schema / pg_catalog / pg_temp access
   if (
     /\b(information_schema|pg_catalog|pg_temp|pg_tables|pg_views|pg_roles|pg_user)\b/i.test(trimmed)
@@ -161,13 +181,24 @@ export function validateSql(sql: string): { valid: boolean; error?: string } {
   }
 
   // Whitelist: extract all table-like identifiers from FROM / JOIN clauses
-  // and verify they're in the allowed list
-  const tableRefPattern = /\b(?:FROM|JOIN)\s+"?([a-z_][a-z0-9_]*)"?/gi
+  // and verify they're in the allowed list.
+  //
+  // The scan used to stop at the first name after FROM, so a comma join --
+  // `FROM vehicles v, sessions s` -- put `sessions` in front of the database
+  // with nobody having looked at it. The list after FROM is walked in full;
+  // a name that opens a subquery or is a keyword is skipped rather than
+  // judged, and the search_path in executeOrgScopedQuery is what catches
+  // whatever a scan of the text cannot.
+  const tableRefPattern = /\b(?:FROM|JOIN)\s+((?:"?[a-z_][a-z0-9_]*"?(?:\s+(?:AS\s+)?[a-z_][a-z0-9_]*)?\s*,\s*)*"?[a-z_][a-z0-9_]*"?)/gi
+  const skip = new Set(['select', 'lateral', 'only', 'values', 'unnest', 'generate_series'])
   let match
   while ((match = tableRefPattern.exec(trimmed)) !== null) {
-    const tableName = match[1].toLowerCase()
-    if (!ALLOWED_TABLES.includes(tableName as (typeof ALLOWED_TABLES)[number])) {
-      return { valid: false, error: `Access to table "${tableName}" is not allowed.` }
+    for (const item of match[1].split(',')) {
+      const tableName = item.trim().replace(/^"|"$/g, '').split(/\s+/)[0]?.toLowerCase()
+      if (!tableName || skip.has(tableName)) continue
+      if (!ALLOWED_TABLES.includes(tableName as (typeof ALLOWED_TABLES)[number])) {
+        return { valid: false, error: `Access to table "${tableName}" is not allowed.` }
+      }
     }
   }
 
@@ -205,8 +236,17 @@ async function executeOrgScopedQuery(sql: string, orgId: string): Promise<unknow
   }
 
   return db.$transaction(async (tx) => {
-    // 1. Set search_path so pg_temp (temp views) takes priority over public
-    await tx.$executeRawUnsafe('SET LOCAL search_path TO pg_temp, public')
+    // 1. search_path is pg_temp alone. It used to be `pg_temp, public`, which
+    //    made the temp views a shadow rather than a boundary: any table the
+    //    validator failed to notice -- a comma join, a name in a subquery it
+    //    did not scan -- fell through to the real table in public and every
+    //    tenant's rows in it. With only pg_temp on the path, a name that has
+    //    no view here does not exist. pg_catalog is implicit, so functions
+    //    and types still resolve; the views name their tables in full.
+    await tx.$executeRawUnsafe('SET LOCAL search_path TO pg_temp')
+    // A runaway query holds one of a small pool of connections for the whole
+    // transaction. Nothing the assistant is asked needs longer than this.
+    await tx.$executeRawUnsafe("SET LOCAL statement_timeout = '5s'")
 
     // 2. Create temp views BEFORE setting read-only (CREATE VIEW requires write)
     //    These views are the security boundary — they enforce org isolation.
@@ -275,9 +315,12 @@ async function executeOrgScopedQuery(sql: string, orgId: string): Promise<unknow
     // 5. NOW set transaction read-only — the AI query cannot mutate anything
     await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY')
 
-    // 6. Execute the AI's query against the temp views
-    const rows = await tx.$queryRawUnsafe(sql)
-    return Array.isArray(rows) ? rows.slice(0, MAX_ROWS) : []
+    // 6. Execute the AI's query against the temp views. Capped in SQL: the
+    //    cap used to be applied after the whole result had been fetched, so a
+    //    `SELECT * FROM service_parts` pulled every row into the process
+    //    before keeping a hundred of them.
+    const rows = await tx.$queryRawUnsafe(`SELECT * FROM (${sql}) AS ai_query LIMIT ${MAX_ROWS}`)
+    return Array.isArray(rows) ? rows : []
   })
 }
 

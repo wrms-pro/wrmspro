@@ -1,4 +1,7 @@
-"use server";
+// Not a server action. This file carried "use server", which made an
+// exported function that deletes every expired report across every workshop
+// callable by any browser that could guess its action id. It is only ever
+// called from the two cron routes, both behind CRON_SECRET.
 
 import { withTenant } from "@/lib/tenant-db";
 import { forEachOrganization } from "@/lib/cron/for-each-organization";
@@ -6,7 +9,7 @@ import { deleteStoredFile } from "@/lib/storage";
 
 /**
  * Deletes expired status reports and their associated video files.
- * Called by the cleanup cron API route.
+ * Called by the cleanup cron API routes, which authenticate the caller.
  */
 export async function cleanupExpiredReports() {
   const now = new Date();

@@ -54,9 +54,12 @@ let envTsEntries = [];
 
 keys.forEach(k => {
   let val = process.env[k] || process.env[k.toLowerCase()] || '';
-  if (k === 'NODE_TLS_REJECT_UNAUTHORIZED' && !val) {
-    val = '0';
-  }
+  // NODE_TLS_REJECT_UNAUTHORIZED used to default to '0' here, which switched
+  // off certificate verification for every outbound HTTPS call the server
+  // makes -- Stripe, Google OAuth, SES, SMTP, webhooks -- on every production
+  // build that did not set it. Postgres has its own `ssl` setting in
+  // src/lib/db.ts and never needed this. It is now written only when an
+  // environment sets it deliberately.
   if (val) {
     // Safely write to .env.production without Bash interpolation issues
     envProd += `${k}=${JSON.stringify(val)}\n`;

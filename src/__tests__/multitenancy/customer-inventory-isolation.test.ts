@@ -329,19 +329,29 @@ describe('getInventoryPart — cross-org isolation', () => {
 // ---------------------------------------------------------------------------
 
 describe('updateInventoryPart — cross-org isolation', () => {
-  it("returns 'Part not found' error when targeting another org's part (count check enforced)", async () => {
+  it("returns 'Part not found' error when targeting another org's part (ownership read first)", async () => {
     setupOrgAOwner()
-    // updateMany with org filter matches 0 rows — action checks count and throws
+    // The org-scoped ownership read finds nothing, so the action stops before
+    // it touches the gallery or the row. This used to be caught only by the
+    // count on the final updateMany -- after the gallery had been rewritten.
+    vi.mocked(db.inventoryPart.findFirst).mockResolvedValue(null)
     vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 0 } as any)
 
     const result = await updateInventoryPart({ id: `${ORG_B}-part-id`, name: 'Hacked' })
 
     expect(result.success).toBe(false)
     expect(result.error).toBe('Part not found')
+    expect(vi.mocked(db.inventoryPart.findFirst)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: `${ORG_B}-part-id`, organizationId: ORG_A }),
+      })
+    )
+    expect(vi.mocked(db.inventoryPart.updateMany)).not.toHaveBeenCalled()
   })
 
   it('update query always includes organizationId to prevent cross-org writes', async () => {
     setupOrgAOwner()
+    vi.mocked(db.inventoryPart.findFirst).mockResolvedValue(ORG_A_PART as any)
     vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as any)
 
     await updateInventoryPart({ id: 'part-a', name: 'Updated Filter' })
@@ -355,6 +365,7 @@ describe('updateInventoryPart — cross-org isolation', () => {
 
   it("successfully updates the caller's own inventory part", async () => {
     setupOrgAOwner()
+    vi.mocked(db.inventoryPart.findFirst).mockResolvedValue(ORG_A_PART as any)
     vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as any)
 
     const result = await updateInventoryPart({ id: 'part-a', name: 'Updated Filter' })

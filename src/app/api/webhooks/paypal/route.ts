@@ -97,6 +97,18 @@ async function processPayPalPayment(
     return NextResponse.json({ received: true, status: "not_paid" });
   }
 
+  // The record to credit comes from PayPal's copy of the order, which this
+  // application wrote at checkout -- not from the webhook body, which anyone
+  // can POST. A paid order for one invoice used to be creditable to any other
+  // by naming it here.
+  if (result.reference !== `${serviceRecordId}:${orgId}`) {
+    (await requestLogger({ route: "webhooks/paypal" })).warn(
+      "webhook names a record the order was not created for",
+      { orderId, claimed: `${serviceRecordId}:${orgId}` },
+    );
+    return NextResponse.json({ error: "Order does not match record" }, { status: 400 });
+  }
+
   // The provider call above is a network round trip and is deliberately not
   // in a transaction. The record check and the write are, together: the check
   // is what makes the write belong to this workshop.

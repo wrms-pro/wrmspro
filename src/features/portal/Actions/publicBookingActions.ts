@@ -45,20 +45,25 @@ export async function createPublicBooking(
       preferredDate, preferredTime, services, notes, vehicle, turnstileToken 
     } = input;
 
-    // Optional: Turnstile Verification if NEXT_PUBLIC_TURNSTILE_SITE_KEY is set
+    // Turnstile, when the deployment has it. The check used to run only if
+    // the caller also sent a token, so a request that simply omitted the field
+    // skipped it -- and this action creates customers, vehicles and service
+    // requests without a session. The widget is on the page whenever the
+    // site key is; a missing token is a bot, not a browser.
     const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     const secretKey = process.env.TURNSTILE_SECRET_KEY;
-    
-    if (siteKey && secretKey && turnstileToken) {
+
+    if (siteKey && secretKey) {
+      if (!turnstileToken) {
+        return { success: false, error: "Security check failed. Please refresh and try again." };
+      }
+      const body = new URLSearchParams({ secret: secretKey, response: turnstileToken });
       const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: `secret=${secretKey}&response=${turnstileToken}`,
+        body,
       });
 
-      const outcome = await verifyRes.json();
+      const outcome = (await verifyRes.json()) as { success?: boolean };
       if (!outcome.success) {
         log.warn("Turnstile validation failed for public booking");
         return { success: false, error: "Security check failed. Please try again." };

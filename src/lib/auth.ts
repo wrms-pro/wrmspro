@@ -11,6 +11,8 @@ import { shouldBootstrapSuperAdmin } from './superadmin-bootstrap'
 import { logger } from './logger'
 import { generatedEnv } from './env'
 import { wrapEmail, emailButton } from '@/lib/email-layout'
+import { CLIENT_IP_HEADER } from '@/lib/client-ip'
+import { escapeHtml } from '@/lib/escape-html'
 
 const log = logger.child({ component: 'auth' })
 
@@ -82,14 +84,14 @@ export const auth = betterAuth({
       })
       if (setting?.value !== 'true') return
 
-      // Skip for users with a pending invitation — acceptInvitation will set emailVerified
-      const pendingInvitation = await db.teamInvitation.findFirst({
-        where: {
-          email: user.email,
-          status: 'pending',
-        },
-      })
-      if (pendingInvitation) return
+      // Not skipped for a pending invitation. This used to return early on
+      // the theory that acceptInvitation would mark the address verified --
+      // true only when the person signs up through the invitation link. One
+      // who signed up by email without it was sent nothing, could not get a
+      // resend (this same callback serves the button), and was redirected to
+      // the verify-email page on every request with no way out. A stray
+      // verification mail to someone who then joins by invitation is the
+      // cheaper mistake.
 
       // Server-side rate limit: 60 seconds between verification emails per user
       const cooldownKey = `email-verify-cooldown:${user.id}`
@@ -122,7 +124,7 @@ export const auth = betterAuth({
           html: wrapEmail(
             `
               <h2>Email Verification</h2>
-              <p>Hi${user.name ? ` ${user.name}` : ''},</p>
+              <p>Hi${user.name ? ` ${escapeHtml(user.name)}` : ''},</p>
               <p>Please verify your email address by clicking the button below:</p>
               <div style="text-align: center;">
                 ${emailButton('Verify Email', url)}
@@ -159,7 +161,7 @@ export const auth = betterAuth({
         html: wrapEmail(
           `
             <h2>Password Reset</h2>
-            <p>Hi${user.name ? ` ${user.name}` : ''},</p>
+            <p>Hi${user.name ? ` ${escapeHtml(user.name)}` : ''},</p>
             <p>We received a request to reset your password. Click the button below to set a new password:</p>
             <div style="text-align: center;">
               ${emailButton('Reset Password', url)}
@@ -191,11 +193,15 @@ export const auth = betterAuth({
   advanced: {
     useSecureCookies: isProduction,
     ipAddress: {
-      // Client IP for per-user rate limiting. Cloud traffic arrives through
-      // Cloudflare (cf-connecting-ip); staging and self-hosted installs hit
-      // nginx directly, which sets x-real-ip. Without this, Better Auth falls
-      // back to one shared rate-limit bucket for the entire userbase.
-      ipAddressHeaders: ['cf-connecting-ip', 'x-real-ip'],
+      // Client IP for per-user rate limiting. The proxy resolves it into
+      // CLIENT_IP_HEADER (see src/lib/client-ip.ts for why the raw
+      // x-forwarded-for cannot be used behind CloudFront); the other two are
+      // kept for an install where the proxy is bypassed and Cloudflare or
+      // nginx sits directly in front. Before this, none of the listed headers
+      // matched on the real deployment and Better Auth fell back to one
+      // shared rate-limit bucket for the entire userbase -- one person
+      // mistyping their password a few times locked sign-in for everyone.
+      ipAddressHeaders: [CLIENT_IP_HEADER, 'cf-connecting-ip', 'x-real-ip'],
     },
   },
   databaseHooks: {

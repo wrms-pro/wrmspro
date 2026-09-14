@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { getCachedMembership } from "@/lib/cached-session";
+import { canManageBilling } from "@/lib/permissions";
 import { db } from "@/lib/db";
 import { withTenant } from "@/lib/tenant-db";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
@@ -31,6 +32,14 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "No organization found" },
         { status: 400 },
+      );
+    }
+
+    // Billing is an owner's decision, not any member's. See canManageBilling.
+    if (!canManageBilling(membership)) {
+      return NextResponse.json(
+        { error: "Only an owner or admin can manage billing" },
+        { status: 403 },
       );
     }
 

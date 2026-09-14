@@ -33,6 +33,9 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env
+# Written by scripts/generate-env.js on every Amplify build, with every secret
+# in it. Never something to commit.
+.env.production
 
 # vercel
 .vercel

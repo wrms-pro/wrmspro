@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { CLIENT_IP_HEADER } from '@/lib/client-ip'
 import { db } from '@/lib/db'
 import { logger } from '@/lib/logger'
 
@@ -52,12 +53,16 @@ setInterval(
 
 /** Who is calling, as well as it can be established from the headers. */
 function callerKey(request: Request): string {
-  // cf-connecting-ip is set by Cloudflare and not client-forgeable on proxied
-  // traffic; x-real-ip is set by nginx for direct/staging traffic. The first
-  // entry of x-forwarded-for is client-controlled (proxies append, not
-  // replace), so it is only a last resort.
+  // The proxy resolves one trustworthy address per request and overwrites
+  // anything a client sent under that name -- see src/lib/client-ip.ts. On
+  // the real deployment none of the raw headers below could be trusted:
+  // cf-connecting-ip and x-real-ip are whatever the client typed when there
+  // is no Cloudflare or nginx to set them, and the first x-forwarded-for hop
+  // is the client's own, so a caller rotating a fake header rotated its
+  // bucket and the limit on SMS codes and sign-in attempts meant nothing.
   const forwarded = request.headers.get('x-forwarded-for')
   const ip =
+    request.headers.get(CLIENT_IP_HEADER) ||
     request.headers.get('cf-connecting-ip') ||
     request.headers.get('x-real-ip') ||
     forwarded?.split(',')[0]?.trim() ||

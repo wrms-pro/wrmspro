@@ -131,7 +131,7 @@ export async function GET(
     let photos: Awaited<ReturnType<typeof loadInspectionPhotos>>['photos'] = {}
     let photosOmitted = 0
     try {
-      ;({ photos, omitted: photosOmitted } = await loadInspectionPhotos(inspection.items))
+      ;({ photos, omitted: photosOmitted } = await loadInspectionPhotos(orgId, inspection.items))
     } catch (error) {
       ;(await requestLogger({ route: 'share/inspection/pdf' })).warn(
         'Photo embedding failed; rendering the PDF without photos',

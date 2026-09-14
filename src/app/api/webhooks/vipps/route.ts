@@ -41,6 +41,14 @@ export async function POST(request: Request) {
       );
     }
 
+    // The reference is `inv-{serviceRecordId}-{timestamp}`, written by this
+    // application at checkout. The body's metadata is not trusted to name a
+    // different record than the one the reference itself encodes.
+    const encoded = reference.match(/^inv-(.+)-\d+$/)?.[1];
+    if (!encoded || encoded !== serviceRecordId) {
+      return NextResponse.json({ error: "Reference does not match record" }, { status: 400 });
+    }
+
     return await processVippsPayment(reference, orgId, serviceRecordId);
   } catch (error) {
     (await requestLogger({ route: "webhooks/vipps" })).error("Webhook processing failed", {
@@ -89,6 +97,15 @@ async function processVippsPayment(
 
   if (!result || !result.paid) {
     return NextResponse.json({ received: true, status: "not_paid" });
+  }
+
+  // Vipps was asked about `reference`; its answer must be about `reference`.
+  if (result.reference !== reference) {
+    (await requestLogger({ route: "webhooks/vipps" })).warn(
+      "payment looked up by reference came back under another",
+      { reference },
+    );
+    return NextResponse.json({ error: "Payment does not match reference" }, { status: 400 });
   }
 
   // The provider call above is a network round trip and is deliberately not

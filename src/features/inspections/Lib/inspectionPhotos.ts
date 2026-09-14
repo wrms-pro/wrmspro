@@ -67,11 +67,11 @@ interface PhotoSourceItem {
   sortOrder: number;
 }
 
-async function loadPhoto(url: string): Promise<InspectionPhoto | null> {
+async function loadPhoto(url: string, organizationId: string): Promise<InspectionPhoto | null> {
   const sharp = await getSharp();
   if (!sharp) return null;
   try {
-    const buffer = await readStoredFile(url);
+    const buffer = await readStoredFile(url, { organizationId });
     if (!buffer) return null;
     const resized = await sharp(buffer, { sequentialRead: true })
       .rotate() // honour the EXIF orientation before it is stripped
@@ -94,6 +94,7 @@ async function loadPhoto(url: string): Promise<InspectionPhoto | null> {
  * so the certificate can say so rather than quietly appearing complete.
  */
 export async function loadInspectionPhotos(
+  organizationId: string,
   items: PhotoSourceItem[]
 ): Promise<{ photos: Record<string, InspectionPhoto[]>; omitted: number }> {
   const candidates = items
@@ -127,7 +128,7 @@ export async function loadInspectionPhotos(
     // box that is also serving the rest of the workshop.
     const loaded: InspectionPhoto[] = [];
     for (const url of affordable) {
-      const photo = await loadPhoto(url);
+      const photo = await loadPhoto(url, organizationId);
       if (photo) loaded.push(photo);
     }
     if (loaded.length > 0) {

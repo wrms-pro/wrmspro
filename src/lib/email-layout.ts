@@ -1,3 +1,5 @@
+import { escapeHtml } from '@/lib/escape-html'
+
 type EmailOptions = {
   headerText?: string
   primaryColor?: string
@@ -22,7 +24,7 @@ export function wrapEmail(contentHtml: string, options: EmailOptions = {}): stri
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${options.headerText || workshopName}</title>
+  <title>${escapeHtml(options.headerText || workshopName)}</title>
   <style>
     body {
       margin: 0;
@@ -126,7 +128,7 @@ export function wrapEmail(contentHtml: string, options: EmailOptions = {}): stri
       ? `
   <!-- Preview Text -->
   <div class="preview-text">
-    ${previewText}
+    ${escapeHtml(previewText)}
     &nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
   </div>`
       : ''
@@ -141,7 +143,7 @@ export function wrapEmail(contentHtml: string, options: EmailOptions = {}): stri
               options.headerText
                 ? `
             <div class="header">
-              <h1>${options.headerText}</h1>
+              <h1>${escapeHtml(options.headerText)}</h1>
             </div>`
                 : ''
             }
@@ -154,8 +156,8 @@ export function wrapEmail(contentHtml: string, options: EmailOptions = {}): stri
               !options.hideFooter
                 ? `
             <div class="footer">
-              <p><strong>${workshopName}</strong></p>
-              ${workshopPhone ? `<p>${workshopPhone}</p>` : ''}
+              <p><strong>${escapeHtml(workshopName)}</strong></p>
+              ${workshopPhone ? `<p>${escapeHtml(workshopPhone)}</p>` : ''}
               <p style="margin-top: 16px; font-size: 12px; color: #94a3b8;">
                 This email was sent by ${workshopName} using WRMS Pro.
               </p>

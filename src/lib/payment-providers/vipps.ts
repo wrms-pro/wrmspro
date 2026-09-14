@@ -117,6 +117,7 @@ export class VippsProvider implements PaymentProvider {
         // recorded -- which is the right direction to fail in: better a
         // payment we have to chase than one recorded at the wrong amount.
         amount: Money.fromScaledInt(BigInt(data.amount?.value ?? 0) * 100n),
+        reference: typeof data.reference === "string" ? data.reference : undefined,
       };
     } catch {
       return null;

@@ -3,7 +3,11 @@ import { S3StorageDriver } from './s3-driver'
 import type { StorageDriver, StorageKey } from './types'
 import { readFile, unlink } from 'node:fs/promises'
 import { resolveUploadPath } from '@/lib/resolve-upload-path'
+import { currentTenantId } from '@/lib/tenant-db'
+import { logger } from '@/lib/logger'
 
+
+const log = logger.child({ component: 'storage' })
 export { LocalStorageDriver } from './local-driver'
 export { StorageError } from './types'
 export type { ObjectMetadata, StorageDriver, StorageKey, StoredObject } from './types'
@@ -101,6 +105,43 @@ export function parseStorageUrl(url: string | null | undefined): StorageKey | nu
   return { organizationId, category, filename }
 }
 
+export type StoredFileOptions = {
+  /**
+   * The workshop the caller is acting for. Defaults to the tenant of the
+   * enclosing `withTenant`, which is where nearly every caller already is.
+   */
+  organizationId?: string
+}
+
+/**
+ * Whether a key may be touched by the current caller.
+ *
+ * The URL a key is parsed from is a database column, and six schemas accept
+ * that column straight from the client with no more validation than "is a
+ * string". So the key's organisation segment is the one fact that says whose
+ * file it is, and it has to agree with whose behalf we are acting on. It did
+ * not have to before: attaching `/api/protected/files/<other-org>/quotes/<f>`
+ * to one's own quote embedded the other workshop's file in one's own PDF, and
+ * removing the attachment deleted it.
+ *
+ * With no caller context at all -- a cron sweeping every workshop, a platform
+ * cleanup -- there is nothing to compare against and the key stands.
+ */
+function belongsToCaller(
+  key: StorageKey,
+  options: StoredFileOptions,
+  verb: 'read' | 'delete'
+): boolean {
+  const expected = options.organizationId ?? currentTenantId()
+  if (!expected || key.organizationId === expected) return true
+  log.warn(`refused to ${verb} a stored file belonging to another workshop`, {
+    expected,
+    actual: key.organizationId,
+    category: key.category,
+  })
+  return false
+}
+
 /**
  * Delete a stored object given the URL that was saved for it.
  *
@@ -120,17 +161,31 @@ export function parseStorageUrl(url: string | null | undefined): StorageKey | nu
  * is a success. Anything else -- a permission error, a failing bucket -- is
  * raised, because a delete that cannot happen should not report that it did.
  */
-export async function deleteStoredFile(url: string | null | undefined): Promise<void> {
+export async function deleteStoredFile(
+  url: string | null | undefined,
+  options: StoredFileOptions = {}
+): Promise<void> {
   if (!url) return
 
   const key = parseStorageUrl(url)
   if (key) {
+    if (!belongsToCaller(key, options, 'delete')) return
     await getStorage().delete(key)
     return
   }
 
+  // A URL that is not a stored-file URL at all -- an external link an older
+  // row kept, or something a client made up -- names nothing of ours to
+  // delete. Logged, not thrown: this runs inside delete cascades.
+  let file: string
   try {
-    await unlink(resolveUploadPath(url))
+    file = resolveUploadPath(url)
+  } catch (error) {
+    log.warn('skipped deleting a URL that is not a stored file', { url, err: error })
+    return
+  }
+  try {
+    await unlink(file)
   } catch (error) {
     if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') throw error
   }
@@ -147,17 +202,27 @@ export async function deleteStoredFile(url: string | null | undefined): Promise<
  * embedding an attachment in a PDF treat a missing file as "list it by name
  * instead", not as a failed document. Any other fault is raised.
  */
-export async function readStoredFile(url: string | null | undefined): Promise<Buffer | null> {
+export async function readStoredFile(
+  url: string | null | undefined,
+  options: StoredFileOptions = {}
+): Promise<Buffer | null> {
   if (!url) return null
 
   const key = parseStorageUrl(url)
   if (key) {
+    if (!belongsToCaller(key, options, 'read')) return null
     const object = await getStorage().get(key)
     return object ? Buffer.from(object.bytes) : null
   }
 
+  let file: string
   try {
-    return await readFile(resolveUploadPath(url))
+    file = resolveUploadPath(url)
+  } catch {
+    return null
+  }
+  try {
+    return await readFile(file)
   } catch (error) {
     if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') return null
     throw error

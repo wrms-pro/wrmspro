@@ -166,6 +166,17 @@ export async function aiChat(chatId: string | null, messages: ChatMessage[]) {
             if (lastUserMsg) {
               let currentChatId = chatId
 
+              // A chat id from the client is only a suggestion until it is
+              // shown to be this user's own; otherwise messages could be
+              // appended to any chat in the system.
+              if (currentChatId) {
+                const own = await tx.aiChat.findFirst({
+                  where: { id: currentChatId, userId, organizationId },
+                  select: { id: true },
+                })
+                if (!own) throw new Error('Chat not found')
+              }
+
               if (!currentChatId) {
                 // Create new chat with title from first user message
                 const firstUserMsg = messages.find((m) => m.role === 'user')
@@ -238,6 +249,13 @@ export async function aiChat(chatId: string | null, messages: ChatMessage[]) {
         const lastUserMsg = messages[messages.length - 1]
         if (lastUserMsg) {
           let currentChatId = chatId
+          if (currentChatId) {
+            const own = await tx.aiChat.findFirst({
+              where: { id: currentChatId, userId, organizationId },
+              select: { id: true },
+            })
+            if (!own) throw new Error('Chat not found')
+          }
           if (!currentChatId) {
             const firstUserMsg = messages.find((m) => m.role === 'user')
             const chat = await tx.aiChat.create({

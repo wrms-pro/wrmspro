@@ -776,6 +776,22 @@ describe('assignRole — org isolation and role validation', () => {
     expect(result.success).toBe(true)
   })
 
+  it('custom isAdmin member cannot promote a member to admin', async () => {
+    // updateMemberRole is owner-only; this action must not be the way around it.
+    setupOrgACustomAdmin()
+    vi.mocked(db.organizationMember.findFirst).mockResolvedValue({
+      id: 'mem-2',
+      organizationId: ORG_A,
+      role: 'member',
+    } as any)
+
+    const result = await assignRole({ memberId: 'mem-2', role: 'admin', roleId: null })
+
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(/owner/i)
+    expect(vi.mocked(db.organizationMember.update)).not.toHaveBeenCalled()
+  })
+
   it('admin can assign a custom role to a member', async () => {
     setupOrgAAdmin()
     vi.mocked(db.organizationMember.findFirst).mockResolvedValue({

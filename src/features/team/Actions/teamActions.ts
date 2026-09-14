@@ -1,6 +1,5 @@
 'use server'
 
-import { cookies } from 'next/headers'
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
@@ -14,6 +13,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getFeatures, getMaxOrganizations, isCloudMode, FeatureGatedError } from '@/lib/features'
 import { startTrial } from '@/lib/trial'
 import { demoGuard } from '@/lib/demo'
+import { setActiveOrgCookie } from '@/lib/active-org-cookie'
 
 export async function getOrganization() {
   return withAuth(
@@ -117,15 +117,7 @@ export async function createOrganization(input: unknown) {
         return created
       })
 
-      // Auto-switch to the newly created organization
-      const cookieStore = await cookies()
-      cookieStore.set('active-org-id', org.id, {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 365,
-      })
-
+      await setActiveOrgCookie(org.id)
       revalidatePath('/settings/team')
       return org
     },

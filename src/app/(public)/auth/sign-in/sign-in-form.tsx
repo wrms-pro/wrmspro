@@ -13,6 +13,7 @@ import { Separator } from '@/components/ui/separator'
 import { Eye, EyeOff, Fingerprint, Loader2, PlayCircle, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 function GoogleIcon(props: React.ComponentProps<'svg'>) {
   return (
@@ -101,8 +102,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         // right, so the next one needs a new challenge.
         resetTurnstile()
       } else {
-        const redirect = searchParams.get('redirect') || '/dashboard'
-        router.push(redirect)
+        router.push(safeInternalPath(searchParams.get('redirect')))
         router.refresh()
       }
     } catch {
@@ -153,26 +153,41 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
   const { data: session, isPending } = useSession()
   useEffect(() => {
     if (session?.user && !isPending) {
-      const redirect = searchParams.get('redirect') || '/dashboard'
-      router.push(redirect)
+      router.push(safeInternalPath(searchParams.get('redirect')))
       router.refresh()
     }
   }, [session, isPending, router, searchParams])
+
+  // Google sends failures back here with ?error=<code> (see errorCallbackURL
+  // below). Without that, Better Auth showed its own bare error page at
+  // /api/public/auth/error -- which is where a Google sign-up landed whenever
+  // registration was switched off.
+  const oauthError = searchParams.get('error')
+  useEffect(() => {
+    if (!oauthError) return
+    setError(
+      oauthError === 'unable_to_create_user'
+        ? t('errors.googleSignUpDisabled')
+        : t('errors.googleFailed')
+    )
+  }, [oauthError, t])
 
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true)
     setError('')
     try {
-      const redirect = searchParams.get('redirect') || '/dashboard'
       const result = await signIn.social({
         provider: 'google',
-        callbackURL: redirect
+        // Better Auth validates this against trustedOrigins; a relative path
+        // is what it expects.
+        callbackURL: safeInternalPath(searchParams.get('redirect')),
+        errorCallbackURL: '/auth/sign-in',
       })
       if (result?.error) {
-        setError(result.error.message || 'Could not connect to Google')
+        setError(result.error.message || t('errors.googleFailed'))
       }
-    } catch (err) {
-      setError('Could not connect to Google')
+    } catch {
+      setError(t('errors.googleFailed'))
     } finally {
       setGoogleLoading(false)
     }
@@ -197,7 +212,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
             <p>{error}</p>
             <p className="mt-1 text-xs">
               {t('forgotPassword')}{' '}
-              <Link href="/auth/forgot-password" className="font-medium underline">
+              <Link href="/auth/forgot-password" prefetch={false} className="font-medium underline">
                 {t('resetPasswordCta')}
               </Link>
             </p>
@@ -242,6 +257,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
           <div className="flex justify-between items-center">
             <Label htmlFor="password" className="font-semibold">{tc('form.password')}</Label>
             <Link
+              prefetch={false}
               href="/auth/forgot-password"
               className="text-xs font-medium text-brand hover:text-brand-text transition-colors"
             >
@@ -326,13 +342,14 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         ) : (
           <GoogleIcon className="mr-2 h-4 w-4" />
         )}
-        Continue with Google
+        {t('continueWithGoogle')}
       </Button>
 
       {!registrationDisabled && (
         <p className="mt-6 text-center text-sm text-muted-foreground">
           {t('noAccount')}{' '}
           <Link
+            prefetch={false}
             href={`/auth/sign-up${searchParams.get('redirect') ? `?redirect=${encodeURIComponent(searchParams.get('redirect')!)}` : ''}`}
             className="font-medium text-brand-text hover:underline"
           >
@@ -343,7 +360,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {t('termsAgreement')}{' '}
-        <Link href="/terms" target="_blank" className="text-brand-text hover:underline">
+        <Link href="/terms" target="_blank" prefetch={false} className="text-brand-text hover:underline">
           {tc('terms.termsOfService')}
         </Link>
       </p>
@@ -353,6 +370,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
 }
 
 export function SignInForm({ registrationDisabled, demoMode = false }: { registrationDisabled: boolean; demoMode?: boolean }) {
+  const tPanel = useTranslations('auth.signIn')
   return (
     <div className="min-h-screen w-full flex bg-background">
       {/* Left side: Premium Branding */}
@@ -370,8 +388,8 @@ export function SignInForm({ registrationDisabled, demoMode = false }: { registr
               <Image src="/wrms_app_logo_dark.png" alt="" aria-hidden="true" width={460} height={460} className="hidden size-9 dark:block" />
             </span>
           </div>
-          <h2 className="text-4xl font-bold tracking-tight mb-4">Welcome back to WRMS Pro</h2>
-          <p className="text-lg text-muted-foreground">The most powerful self-hosted workshop management platform. Everything you need to scale your business.</p>
+          <h2 className="text-4xl font-bold tracking-tight mb-4">{tPanel('panelTitle')}</h2>
+          <p className="text-lg text-muted-foreground">{tPanel('panelBody')}</p>
         </div>
       </div>
 

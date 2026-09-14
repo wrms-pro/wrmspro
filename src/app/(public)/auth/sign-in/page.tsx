@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { auth } from '@/lib/auth'
 import { SignInForm } from './sign-in-form'
 import { isDemoMode } from '@/lib/demo'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,8 +23,7 @@ export default async function SignInPage({
     const params = await searchParams
     // Only ever bounce to an in-app path, so a crafted ?redirect= cannot use
     // this as an open redirect to another origin.
-    const target = params.redirect
-    redirect(target && target.startsWith('/') && !target.startsWith('//') ? target : '/dashboard')
+    redirect(safeInternalPath(params.redirect))
   }
 
   const regSetting = isDemoMode

@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label'
 import { Eye, EyeOff, Loader2, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
 import { acceptInvitation } from '@/features/team/Actions/acceptInvitation'
+import { safeInternalPath } from '@/lib/safe-redirect'
 import { Separator } from '@/components/ui/separator'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 
@@ -74,7 +75,7 @@ export function SignUpForm({
   const { data: session, isPending } = useSession()
   useEffect(() => {
     if (session?.user && !isPending) {
-      router.push(redirectTo || '/dashboard')
+      router.push(safeInternalPath(redirectTo))
       router.refresh()
     }
   }, [session, isPending, router, redirectTo])
@@ -130,7 +131,7 @@ export function SignUpForm({
         const acceptResult = await acceptInvitation({ token: inviteToken })
         if (acceptResult.success) {
           // Invited users have a known email — skip verification, go straight to dashboard
-          router.push(redirectTo || '/')
+          router.push(safeInternalPath(redirectTo))
           router.refresh()
         } else {
           setError(acceptResult.error || t('errors.invitationFailed'))
@@ -159,13 +160,21 @@ export function SignUpForm({
     setGoogleLoading(true)
     setError('')
     try {
-      const redirect = redirectTo ? `/onboarding?redirect=${encodeURIComponent(redirectTo)}` : '/onboarding'
+      // The invitation token rides along to onboarding, which accepts it.
+      // Before this the Google path dropped it: an invited person who chose
+      // Google created a workshop of their own (and, on the cloud, a new
+      // trial) while the invitation they came from stayed pending.
+      const query = new URLSearchParams()
+      if (inviteToken) query.set('invite', inviteToken)
+      if (redirectTo) query.set('redirect', safeInternalPath(redirectTo))
+      const search = query.toString()
       await signIn.social({
         provider: 'google',
-        callbackURL: redirect
+        callbackURL: search ? `/onboarding?${search}` : '/onboarding',
+        errorCallbackURL: '/auth/sign-in',
       })
     } catch {
-      setError('Could not connect to Google')
+      setError(tc('errors.unexpected'))
     } finally {
       setGoogleLoading(false)
     }
@@ -185,8 +194,8 @@ export function SignUpForm({
                <AuthLogo alt={tc('brandName')} />
              </div>
           </div>
-          <h2 className="text-4xl font-bold tracking-tight mb-4">Join WRMS Pro</h2>
-          <p className="text-lg text-muted-foreground">The most powerful self-hosted workshop management platform. Everything you need to scale your business.</p>
+          <h2 className="text-4xl font-bold tracking-tight mb-4">{t('panelTitle')}</h2>
+          <p className="text-lg text-muted-foreground">{t('panelBody')}</p>
         </div>
       </div>
 
@@ -209,7 +218,7 @@ export function SignUpForm({
                 <p>{error}</p>
                 {emailAlreadyExists && (
                   <p className="mt-1 text-xs">
-                    <Link href="/auth/sign-in" className="font-medium underline">
+                    <Link href="/auth/sign-in" prefetch={false} className="font-medium underline">
                       {t('signInInstead')}
                     </Link>
                   </p>
@@ -291,6 +300,7 @@ export function SignUpForm({
               <Label htmlFor="terms" className="text-sm font-medium text-muted-foreground leading-snug cursor-pointer">
                 {t('agreeToTerms')}{' '}
                 <Link
+                  prefetch={false}
                   href="/terms"
                   target="_blank"
                   className="font-medium text-brand-text hover:underline"
@@ -343,12 +353,12 @@ export function SignUpForm({
             ) : (
               <GoogleIcon className="mr-2 h-5 w-5" />
             )}
-            Continue with Google
+            {t('continueWithGoogle')}
           </Button>
 
           <p className="mt-8 text-center text-sm text-muted-foreground">
             {t('alreadyHaveAccount')}{' '}
-            <Link href="/auth/sign-in" className="font-semibold text-brand-text hover:underline">
+            <Link href="/auth/sign-in" prefetch={false} className="font-semibold text-brand-text hover:underline">
               {tc('buttons.signIn')}
             </Link>
           </p>

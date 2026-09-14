@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
 import { isCloudMode, getMaxOrganizations } from "@/lib/features";
@@ -8,6 +7,7 @@ import { startTrial } from "@/lib/trial";
 import { demoGuard } from "@/lib/demo";
 import { createOrganizationSchema } from "../Schema/teamSchema";
 import { revalidatePath } from "next/cache";
+import { setActiveOrgCookie } from "@/lib/active-org-cookie";
 
 export async function createNewOrganization(input: unknown) {
   return withAuth(async ({ userId }) => {
@@ -48,14 +48,7 @@ export async function createNewOrganization(input: unknown) {
       return created;
     });
 
-    // Auto-switch to the newly created organization
-    const cookieStore = await cookies();
-    cookieStore.set("active-org-id", org.id, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 365,
-    });
+    await setActiveOrgCookie(org.id)
 
     revalidatePath("/");
     return org;

@@ -1,9 +1,10 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { setActiveOrgCookie } from "@/lib/active-org-cookie";
 
 export async function switchOrganization(organizationId: string) {
   const session = await auth.api.getSession({
@@ -23,13 +24,7 @@ export async function switchOrganization(organizationId: string) {
     return { success: false, error: "You are not a member of this organization" };
   }
 
-  const cookieStore = await cookies();
-  cookieStore.set("active-org-id", organizationId, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
+  await setActiveOrgCookie(organizationId)
 
   revalidatePath("/");
   return { success: true };

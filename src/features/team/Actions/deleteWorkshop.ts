@@ -1,12 +1,12 @@
 "use server";
 
 import { z } from "zod";
-import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
 import { withTenant } from "@/lib/tenant-db";
 import { demoGuard } from "@/lib/demo";
 import { deleteOrganizationWithData } from "@/lib/delete-user-data";
+import { clearActiveOrgCookie } from "@/lib/active-org-cookie";
 
 const deleteWorkshopSchema = z.object({ confirmName: z.string() });
 
@@ -49,7 +49,7 @@ export async function deleteWorkshop(input: unknown) {
 
     // The stale cookie would point at the deleted org; without it the layout
     // falls back to another membership, or to onboarding if none remain.
-    (await cookies()).delete("active-org-id");
+    await clearActiveOrgCookie();
 
     return { deleted: true, name: org.name };
   }));

@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { safeInternalPath } from '@/lib/safe-redirect'
 import { useTranslations } from 'next-intl'
 import { authClient } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Loader2, Shield, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
 
-export default function VerifyTwoFactorPage() {
+function VerifyTwoFactorForm() {
   const t = useTranslations('auth.verify2fa')
   const tc = useTranslations('common')
   const [code, setCode] = useState('')
@@ -20,6 +21,7 @@ export default function VerifyTwoFactorPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+  const searchParams = useSearchParams()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,7 +37,7 @@ export default function VerifyTwoFactorPage() {
       if (result.error) {
         setError(result.error.message || t('errors.invalidCode'))
       } else {
-        router.push('/dashboard')
+        router.push(safeInternalPath(searchParams.get('redirect')))
         router.refresh()
       }
     } catch {
@@ -124,5 +126,14 @@ export default function VerifyTwoFactorPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+/** useSearchParams needs a Suspense boundary above it; the form is the boundary's child. */
+export default function VerifyTwoFactorPage() {
+  return (
+    <Suspense fallback={null}>
+      <VerifyTwoFactorForm />
+    </Suspense>
   )
 }

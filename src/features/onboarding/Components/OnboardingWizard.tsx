@@ -8,11 +8,14 @@ import { Input } from "@/components/ui/input";
 import { useGlassModal } from "@/components/glass-modal";
 import { Loader2, ArrowRight, CheckCircle2, Wrench, Sparkles, Building2 } from "lucide-react";
 import { createOnboardingOrg } from "../Actions/createOnboardingOrg";
+import { safeInternalPath } from "@/lib/safe-redirect";
 
 type WizardStep = "welcome" | "workshopName" | "sampleData" | "provisioning";
 
 export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string, userName: string }) {
   const t = useTranslations("onboarding.form");
+  const tw = useTranslations("onboarding.wizard");
+  const tb = useTranslations("common.buttons");
   const [step, setStep] = useState<WizardStep>("welcome");
   const [workshopName, setWorkshopName] = useState("");
   const [loadSampleData, setLoadSampleData] = useState<boolean | null>(null);
@@ -30,12 +33,21 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
     setStep("provisioning");
 
     try {
-      const result = await createOnboardingOrg({ workshopName, loadSampleData: withSampleData });
+      // The browser is the one party that knows where the workshop is.
+      let timezone: string | undefined;
+      try {
+        timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+      } catch {
+        timezone = undefined;
+      }
+      const result = await createOnboardingOrg({ workshopName, loadSampleData: withSampleData, timezone });
       if (!result.success) {
         modal.open("error", t("setupFailed"), result.error || t("couldNotCreate"));
         setStep("sampleData"); // rollback
       } else {
-        router.push(redirectTo || "/");
+        // The dashboard, not "/" -- that is the marketing page, and it was
+        // every new user's first screen after setting up their workshop.
+        router.push(safeInternalPath(redirectTo));
         router.refresh();
       }
     } catch {
@@ -54,13 +66,13 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
             <Sparkles className="h-10 w-10 text-brand" />
           </div>
           <h1 className="text-3xl font-bold tracking-tight mb-3">
-            Welcome to WRMS Pro{userName ? `, ${userName.split(' ')[0]}` : ""}!
+            {userName ? tw("welcomeTitleNamed", { name: userName.split(" ")[0] }) : tw("welcomeTitle")}
           </h1>
           <p className="text-muted-foreground text-lg mb-10 max-w-md">
-            The all-in-one operating system for modern auto repair shops. Let's get your workspace set up in just two clicks.
+            {tw("welcomeBody")}
           </p>
           <Button size="lg" className="h-14 w-full sm:w-auto px-10 text-lg rounded-full" onClick={() => setStep("workshopName")}>
-            Get Started <ArrowRight className="ml-2 h-5 w-5" />
+            {tw("getStarted")} <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
         </div>
       )}
@@ -70,10 +82,10 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
         <div className="flex flex-col animate-in fade-in slide-in-from-right-8 duration-500">
           <div className="mb-8">
             <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
-              <Building2 className="text-brand h-6 w-6" /> Name your workshop
+              <Building2 className="text-brand h-6 w-6" /> {tw("nameTitle")}
             </h2>
             <p className="text-muted-foreground">
-              We've generated a name for you, but feel free to change it. You can always update this later in settings.
+              {tw("nameBody")}
             </p>
           </div>
           <div className="space-y-6">
@@ -81,18 +93,18 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
               value={workshopName}
               onChange={(e) => setWorkshopName(e.target.value)}
               className="h-16 text-xl bg-background/50 border-2 focus-visible:ring-brand"
-              placeholder="e.g. Acme Auto Repair"
+              placeholder={tw("namePlaceholder")}
               autoFocus
             />
             <div className="flex justify-between items-center pt-4">
-              <Button variant="ghost" onClick={() => setStep("welcome")}>Back</Button>
+              <Button variant="ghost" onClick={() => setStep("welcome")}>{tb("back")}</Button>
               <Button 
                 size="lg" 
                 className="h-12 px-8 rounded-full" 
                 disabled={!workshopName.trim()} 
                 onClick={() => setStep("sampleData")}
               >
-                Continue <ArrowRight className="ml-2 h-4 w-4" />
+                {tw("continue")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
           </div>
@@ -103,9 +115,9 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
       {step === "sampleData" && (
         <div className="flex flex-col animate-in fade-in slide-in-from-right-8 duration-500">
           <div className="mb-8 text-center">
-            <h2 className="text-2xl font-bold mb-2">How would you like to start?</h2>
+            <h2 className="text-2xl font-bold mb-2">{tw("startTitle")}</h2>
             <p className="text-muted-foreground">
-              Choose whether to explore with dummy data or start completely fresh.
+              {tw("startBody")}
             </p>
           </div>
           
@@ -117,9 +129,9 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
               <div className="mb-4 inline-block rounded-full bg-brand/20 p-3 text-brand">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <h3 className="font-semibold text-lg mb-2">Explore Demo</h3>
+              <h3 className="font-semibold text-lg mb-2">{tw("demoTitle")}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Load sample customers, vehicles, and invoices to see what WRMS Pro looks like when full. (You can delete this later).
+                {tw("demoBody")}
               </p>
             </button>
 
@@ -130,15 +142,15 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
               <div className="mb-4 inline-block rounded-full bg-muted p-3 text-muted-foreground">
                 <Wrench className="h-6 w-6" />
               </div>
-              <h3 className="font-semibold text-lg mb-2">Clean Slate</h3>
+              <h3 className="font-semibold text-lg mb-2">{tw("cleanTitle")}</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Start with a completely empty database. Best if you are ready to start entering real customer data immediately.
+                {tw("cleanBody")}
               </p>
             </button>
           </div>
 
           <div className="flex justify-center">
-             <Button variant="ghost" onClick={() => setStep("workshopName")}>Back</Button>
+             <Button variant="ghost" onClick={() => setStep("workshopName")}>{tb("back")}</Button>
           </div>
         </div>
       )}

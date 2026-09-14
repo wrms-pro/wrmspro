@@ -1,11 +1,11 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { getCachedSession } from "@/lib/cached-session";
 import { acceptInvitationSchema } from "../Schema/teamSchema";
 import { isDemoMode } from "@/lib/demo";
 import { logger } from "@/lib/logger";
+import { setActiveOrgCookie } from "@/lib/active-org-cookie";
 
 const log = logger.child({ component: "team" });
 
@@ -74,14 +74,7 @@ export async function acceptInvitation(input: unknown) {
       }),
     ]);
 
-    // Set the active org cookie
-    const cookieStore = await cookies();
-    cookieStore.set("active-org-id", invitation.organizationId, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 365,
-    });
+    await setActiveOrgCookie(invitation.organizationId)
 
     return { success: true, data: { accepted: true } };
   } catch (error) {

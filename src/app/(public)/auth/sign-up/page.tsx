@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { auth } from '@/lib/auth'
 import { SignUpForm } from './sign-up-form'
 import { isDemoMode } from '@/lib/demo'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,12 +15,20 @@ export default async function SignUpPage({
 }) {
   const params = await searchParams
   const inviteToken = params.invite
-  const redirectTo = params.redirect
+  // In-app paths only: this used to pass the raw parameter to redirect(), so
+  // a signed-in user following /auth/sign-up?redirect=https://... left the
+  // site. Sign-in already guarded this; sign-up did not.
+  const redirectTo = params.redirect ? safeInternalPath(params.redirect) : undefined
 
-  // If already authenticated, redirect to the target or home
+  // Already signed in. Someone holding an invitation still needs to accept
+  // it -- an existing account invited to a second workshop, say -- and that
+  // happens on the onboarding page, which reads the token. Without this they
+  // were bounced to the dashboard and the invitation stayed pending.
   const session = await auth.api.getSession({ headers: await headers() })
   if (session?.user?.id) {
-    redirect(redirectTo || '/dashboard')
+    redirect(
+      inviteToken ? `/onboarding?invite=${encodeURIComponent(inviteToken)}` : (redirectTo ?? '/dashboard')
+    )
   }
 
   // If there's an invite token, skip the registration-disabled check

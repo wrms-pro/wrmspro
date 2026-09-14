@@ -30,10 +30,13 @@ export function AccountSettings({
   twoFactorEnabled: initialTwoFactorEnabled,
   emailVerified: initialEmailVerified,
   emailVerificationRequired,
+  hasPassword,
 }: {
   twoFactorEnabled: boolean
   emailVerified: boolean
   emailVerificationRequired: boolean
+  /** False for an account that only ever signed in with Google. */
+  hasPassword: boolean
 }) {
   const { data: session } = useSession()
   const router = useRouter()
@@ -55,6 +58,23 @@ export function AccountSettings({
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [savingPassword, setSavingPassword] = useState(false)
+  const [sendingSetPassword, setSendingSetPassword] = useState(false)
+
+  // A Google-only account gets a password through the reset flow: the link
+  // creates the credential account rather than replacing one.
+  const handleSendSetPasswordLink = async () => {
+    const address = session?.user?.email
+    if (!address) return
+    setSendingSetPassword(true)
+    try {
+      await authClient.requestPasswordReset({ email: address, redirectTo: '/auth/reset-password' })
+      toast.success(t('account.setPasswordLinkSent'))
+    } catch {
+      toast.error(t('account.setPasswordLinkFailed'))
+    } finally {
+      setSendingSetPassword(false)
+    }
+  }
 
   // 2FA state
   const [twoFactorPassword, setTwoFactorPassword] = useState('')
@@ -351,6 +371,21 @@ export function AccountSettings({
         title={t('account.changePasswordTitle')}
         contentClassName="space-y-4"
       >
+        {!hasPassword ? (
+          <>
+            <p className="text-sm text-muted-foreground">{t('account.googleOnlyPassword')}</p>
+            <Separator />
+            <Button onClick={handleSendSetPasswordLink} disabled={sendingSetPassword}>
+              {sendingSetPassword ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Mail className="mr-2 h-4 w-4" />
+              )}
+              {t('account.sendSetPasswordLink')}
+            </Button>
+          </>
+        ) : (
+          <>
           <p className="text-sm text-muted-foreground">
             {t('account.changePasswordDescription')}
           </p>
@@ -394,6 +429,8 @@ export function AccountSettings({
               {t('account.changePassword')}
             </Button>
           </div>
+          </>
+        )}
         </AppCard>
       {/* Two-Factor Authentication */}
       <AppCard
@@ -439,10 +476,12 @@ export function AccountSettings({
           ) : (
             <>
               <p className="text-sm text-muted-foreground">
-                {t('account.twoFactorEnablePrompt')}
+                {hasPassword
+                  ? t('account.twoFactorEnablePrompt')
+                  : t('account.twoFactorNeedsPassword')}
               </p>
               <Separator />
-              <Button onClick={handleOpenSetupDialog}>
+              <Button onClick={handleOpenSetupDialog} disabled={!hasPassword}>
                 <Shield className="mr-2 h-4 w-4" />
                 {t('account.enable2FA')}
               </Button>

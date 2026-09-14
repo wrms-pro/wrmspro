@@ -1,6 +1,6 @@
 "use server";
 
-import { headers, cookies } from "next/headers";
+import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -19,6 +19,8 @@ import {
 import type { ActionResult } from "@/lib/with-auth";
 import { logger } from "@/lib/logger";
 import { startTrial } from "@/lib/trial";
+import { setActiveOrgCookie } from "@/lib/active-org-cookie";
+import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 
 const log = logger.child({ component: "onboarding" });
 
@@ -58,6 +60,16 @@ export async function createOnboardingOrg(
           role: "owner",
         },
       });
+      if (data.timezone) {
+        await tx.appSetting.create({
+          data: {
+            organizationId: created.id,
+            userId: session.user.id,
+            key: SETTING_KEYS.TIMEZONE,
+            value: data.timezone,
+          },
+        });
+      }
       // In the same transaction as the organisation: there is no free tier, so
       // an organisation without a subscription row would read as the locked
       // plan and the owner would be shut out of the workshop they just made.
@@ -65,12 +77,7 @@ export async function createOnboardingOrg(
       return created;
     });
 
-    const cookieStore = await cookies();
-    cookieStore.set("active-org-id", org.id, {
-      path: "/",
-      httpOnly: true,
-      sameSite: "lax",
-    });
+    await setActiveOrgCookie(org.id)
 
     // First-run setup: a default inspection template, common labor presets
     // and (optionally) removable sample data. All best-effort: the org and

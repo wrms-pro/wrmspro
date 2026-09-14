@@ -1,6 +1,5 @@
 import { createAuthClient } from "better-auth/react";
 import { twoFactorClient } from "better-auth/plugins/two-factor";
-import { passkeyClient } from "@better-auth/passkey/client";
 
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, ''),
@@ -8,10 +7,15 @@ export const authClient = createAuthClient({
   plugins: [
     twoFactorClient({
       onTwoFactorRedirect: () => {
-        window.location.href = "/auth/verify-2fa";
+        // Carry the deep link through the second factor. It used to be
+        // dropped here, so a link into a specific job ended on the dashboard
+        // for anyone with 2FA on.
+        const redirect = new URLSearchParams(window.location.search).get("redirect");
+        window.location.href = redirect
+          ? `/auth/verify-2fa?redirect=${encodeURIComponent(redirect)}`
+          : "/auth/verify-2fa";
       },
     }),
-    passkeyClient(),
   ],
 });
 

@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { FileText, Loader2, Sparkles } from 'lucide-react'
-import { RichTextEditor } from './RichTextEditor'
+import { RichTextEditor } from './RichTextEditor.lazy'
 import type { InitialData } from './form-types'
 import { aiGenerateServiceNotes } from '@/features/ai/Actions/aiActions'
 

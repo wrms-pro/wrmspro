@@ -82,19 +82,21 @@ import type {
   PastDueInvoicesReport,
   VehicleReportData,
 } from '@/features/reports/Schema/reportTypes'
-import { RevenueBarChart, RevenueTypeDonut } from '@/features/reports/Components/RevenueCharts'
-import { ServiceStatusChart, ServiceTypeDonut } from '@/features/reports/Components/ServiceCharts'
-import { TopCustomersChart } from '@/features/reports/Components/CustomerCharts'
-import { TechnicianBarChart } from '@/features/reports/Components/TechnicianCharts'
-import { PartsDonut } from '@/features/reports/Components/PartsCharts'
 import {
   DayOfWeekChart,
-  ServiceTypeAnalyticsDonut,
   MonthlyTrendChart,
-} from '@/features/reports/Components/JobAnalyticsCharts'
-import { RetentionBarChart } from '@/features/reports/Components/RetentionCharts'
-import { TaxBarChart } from '@/features/reports/Components/TaxCharts'
-import { VehicleCostBarChart } from '@/features/reports/Components/VehicleCharts'
+  PartsDonut,
+  RetentionBarChart,
+  RevenueBarChart,
+  RevenueTypeDonut,
+  ServiceStatusChart,
+  ServiceTypeAnalyticsDonut,
+  ServiceTypeDonut,
+  TaxBarChart,
+  TechnicianBarChart,
+  TopCustomersChart,
+  VehicleCostBarChart,
+} from '@/features/reports/Components/charts.lazy'
 import { VehicleCombobox } from '@/features/quotes/Components/VehicleCombobox'
 import {
   exportRevenueCsv,
@@ -109,9 +111,8 @@ import {
   exportPastDueInvoicesCsv,
   exportVehicleReportCsv,
 } from '@/features/reports/Components/csv-export'
-import { ReportPDF } from '@/features/reports/Components/ReportPDF'
-import { pdf } from '@react-pdf/renderer'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+import { toast } from 'sonner'
 
 type ReportTab =
   | 'financial'
@@ -153,6 +154,7 @@ export default function ReportsClient({
 }: ReportsClientProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('reports')
+  const tc = useTranslations('common')
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -288,7 +290,9 @@ export default function ReportsClient({
           }
         }
       } catch (error) {
+        // A failed report used to leave an empty tab with nothing said.
         console.error('Failed to fetch report:', error)
+        toast.error(tc('errors.unexpected'))
       } finally {
         setLoading(false)
       }
@@ -636,6 +640,13 @@ export default function ReportsClient({
         if (entry) pdfProps[entry[0] as string] = entry[1]
       }
 
+      // The PDF renderer is several hundred kilobytes and is needed only when
+      // someone presses this button, so it arrives then rather than with the
+      // page.
+      const [{ pdf }, { ReportPDF }] = await Promise.all([
+        import('@react-pdf/renderer'),
+        import('@/features/reports/Components/ReportPDF'),
+      ])
       const blob = await pdf(
         <ReportPDF
           dateRange={dateRangeStr}
@@ -655,6 +666,7 @@ export default function ReportsClient({
       URL.revokeObjectURL(url)
     } catch (error) {
       console.error('Failed to generate PDF:', error)
+      toast.error(tc('errors.unexpected'))
     } finally {
       setPdfLoading(false)
     }

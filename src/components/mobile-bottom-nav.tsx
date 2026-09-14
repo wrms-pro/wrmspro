@@ -37,7 +37,16 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { BarcodeScannerDialog } from '@/components/barcode-scanner-dialog'
-import { InventoryPartForm } from '@/features/inventory/Components/InventoryPartForm'
+import dynamic from 'next/dynamic'
+import type { InventoryPartForm as InventoryPartFormType } from '@/features/inventory/Components/InventoryPartForm'
+
+// The quick-add form, with its combobox, unit picker, image compression and
+// AI suggestions, was imported statically here -- and this nav is in the
+// authenticated layout, so every page shipped it. Loaded when first opened.
+const InventoryPartForm = dynamic(
+  () => import('@/features/inventory/Components/InventoryPartForm').then((m) => m.InventoryPartForm),
+  { ssr: false }
+)
 import { lookupPartByBarcode } from '@/features/inventory/Actions/lookupPartByBarcode'
 import { adjustInventoryStock, getInventoryPart } from '@/features/inventory/Actions/inventoryActions'
 import { Separator } from '@/components/ui/separator'
@@ -100,7 +109,7 @@ export function MobileBottomNav({
   const [scannedBarcode, setScannedBarcode] = useState('')
   const [showScanActions, setShowScanActions] = useState(false)
   const [showPartForm, setShowPartForm] = useState(false)
-  const [editPartData, setEditPartData] = useState<Parameters<typeof InventoryPartForm>[0]['part']>(undefined)
+  const [editPartData, setEditPartData] = useState<Parameters<typeof InventoryPartFormType>[0]['part']>(undefined)
   const [addQty, setAddQty] = useState(1)
   const [addingStock, setAddingStock] = useState(false)
 

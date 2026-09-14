@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { RichTextEditor } from '@/features/vehicles/Components/service-edit/RichTextEditor'
+import { RichTextEditor } from '@/features/vehicles/Components/service-edit/RichTextEditor.lazy'
 
 interface QuoteNotesEditorProps {
   noteType: 'public' | 'internal'

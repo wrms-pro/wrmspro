@@ -3,6 +3,10 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Responsive, useContainerWidth, type Layout } from 'react-grid-layout'
+// Imported here rather than in the root layout, which sent these stylesheets
+// to the marketing pages, the sign-in page and every share link.
+import 'react-grid-layout/css/styles.css'
+import 'react-resizable/css/styles.css'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
 import {

@@ -113,5 +113,12 @@
   "connection": {
     "offline": "Vous êtes hors ligne. Vérifiez votre connexion Internet.",
     "restored": "De nouveau en ligne"
+  },
+  "a11y": {
+    "close": "Fermer",
+    "toggleTheme": "Changer de thème",
+    "toggleSidebar": "Afficher ou masquer la barre latérale",
+    "openCalendar": "Ouvrir le calendrier",
+    "more": "Plus"
   }
 }

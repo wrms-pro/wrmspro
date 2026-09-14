@@ -113,5 +113,12 @@
   "connection": {
     "offline": "You are offline. Check your internet connection.",
     "restored": "Back online"
+  },
+  "a11y": {
+    "close": "Close",
+    "toggleTheme": "Toggle theme",
+    "toggleSidebar": "Toggle sidebar",
+    "openCalendar": "Open calendar",
+    "more": "More"
   }
 }

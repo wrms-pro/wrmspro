@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Taller eliminado",
     "deleteWorkshopFailed": "No se pudo eliminar el taller",
     "deleteAccountMoved": "¿Quiere eliminar su cuenta?",
-    "deleteAccountMovedLink": "Puede hacerlo en la configuración de datos."
+    "deleteAccountMovedLink": "Puede hacerlo en la configuración de datos.",
+    "googleOnlyPassword": "Iniciaste sesión con Google, así que esta cuenta aún no tiene contraseña. Crea una para poder iniciar sesión también con tu correo y activar la autenticación en dos pasos.",
+    "sendSetPasswordLink": "Enviarme un enlace para crear una contraseña",
+    "setPasswordLinkSent": "Revisa tu bandeja de entrada: te enviamos un enlace para crear tu contraseña.",
+    "setPasswordLinkFailed": "No se pudo enviar el enlace. Inténtalo de nuevo.",
+    "twoFactorNeedsPassword": "La autenticación en dos pasos necesita una contraseña en la cuenta. Crea una primero, arriba."
   },
   "team": {
     "title": "Equipo",

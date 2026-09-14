@@ -87,5 +87,29 @@
     "removeConfirmDescription": "Dette sletter eksempelkundene, kjøretøyene, arbeidsordrene, tilbudet og kontrollen som ble opprettet under oppsettet. Dine egne data berøres ikke.",
     "removed": "Eksempeldata fjernet",
     "removeFailed": "Kunne ikke fjerne eksempeldata"
+  },
+  "invite": {
+    "title": "Du er invitert",
+    "description": "{organization} har invitert deg til å bli med i verkstedet som {role}.",
+    "join": "Bli med i {organization}",
+    "joining": "Blir med…",
+    "createOwn": "Opprett mitt eget verksted i stedet",
+    "failed": "Kunne ikke godta invitasjonen"
+  },
+  "wizard": {
+    "welcomeTitle": "Velkommen til WRMS Pro!",
+    "welcomeTitleNamed": "Velkommen til WRMS Pro, {name}!",
+    "welcomeBody": "Alt-i-ett-systemet for moderne bilverksteder. La oss sette opp arbeidsområdet ditt med bare to klikk.",
+    "getStarted": "Kom i gang",
+    "nameTitle": "Gi verkstedet et navn",
+    "nameBody": "Vi har foreslått et navn, men du kan gjerne endre det. Du kan alltid oppdatere det senere i innstillingene.",
+    "namePlaceholder": "f.eks. Acme Bilverksted",
+    "continue": "Fortsett",
+    "startTitle": "Hvordan vil du starte?",
+    "startBody": "Velg om du vil utforske med eksempeldata eller starte helt fra bunnen.",
+    "demoTitle": "Utforsk demo",
+    "demoBody": "Last inn eksempelkunder, -kjøretøy og -fakturaer for å se hvordan WRMS Pro ser ut med data. (Du kan slette dette senere.)",
+    "cleanTitle": "Blanke ark",
+    "cleanBody": "Start med en helt tom database. Best hvis du er klar til å legge inn ekte kundedata med en gang."
   }
 }

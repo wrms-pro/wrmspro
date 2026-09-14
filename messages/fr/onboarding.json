@@ -87,5 +87,29 @@
     "removeConfirmDescription": "Cette action supprime les clients, véhicules, ordres de réparation, le devis et l'inspection d'exemple créés lors de la configuration. Vos propres données ne sont pas concernées.",
     "removed": "Données d'exemple supprimées",
     "removeFailed": "Impossible de supprimer les données d'exemple"
+  },
+  "invite": {
+    "title": "Vous avez été invité",
+    "description": "{organization} vous a invité à rejoindre son atelier en tant que {role}.",
+    "join": "Rejoindre {organization}",
+    "joining": "Connexion en cours…",
+    "createOwn": "Créer mon propre atelier à la place",
+    "failed": "Impossible d'accepter l'invitation"
+  },
+  "wizard": {
+    "welcomeTitle": "Bienvenue sur WRMS Pro !",
+    "welcomeTitleNamed": "Bienvenue sur WRMS Pro, {name} !",
+    "welcomeBody": "Le système tout-en-un des garages modernes. Configurons votre espace de travail en deux clics.",
+    "getStarted": "Commencer",
+    "nameTitle": "Nommez votre atelier",
+    "nameBody": "Nous avons proposé un nom, mais vous pouvez le changer. Il reste modifiable à tout moment dans les paramètres.",
+    "namePlaceholder": "ex. Garage Acme",
+    "continue": "Continuer",
+    "startTitle": "Comment souhaitez-vous commencer ?",
+    "startBody": "Choisissez entre explorer avec des données fictives ou partir de zéro.",
+    "demoTitle": "Explorer la démo",
+    "demoBody": "Chargez des clients, véhicules et factures d'exemple pour voir WRMS Pro en situation. (Vous pourrez les supprimer ensuite.)",
+    "cleanTitle": "Page blanche",
+    "cleanBody": "Commencez avec une base de données entièrement vide. Idéal si vous êtes prêt à saisir de vraies données clients dès maintenant."
   }
 }

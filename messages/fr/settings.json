@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Atelier supprimé",
     "deleteWorkshopFailed": "Échec de la suppression de l'atelier",
     "deleteAccountMoved": "Vous souhaitez supprimer votre compte ?",
-    "deleteAccountMovedLink": "Vous pouvez le faire dans les paramètres des données."
+    "deleteAccountMovedLink": "Vous pouvez le faire dans les paramètres des données.",
+    "googleOnlyPassword": "Vous vous êtes connecté avec Google, ce compte n'a donc pas encore de mot de passe. Définissez-en un pour vous connecter aussi par e-mail et activer l'authentification à deux facteurs.",
+    "sendSetPasswordLink": "M'envoyer un lien pour définir un mot de passe",
+    "setPasswordLinkSent": "Consultez votre boîte de réception : un lien pour définir votre mot de passe vous attend.",
+    "setPasswordLinkFailed": "Impossible d'envoyer le lien. Veuillez réessayer.",
+    "twoFactorNeedsPassword": "L'authentification à deux facteurs nécessite un mot de passe sur le compte. Définissez-en un d'abord, ci-dessus."
   },
   "team": {
     "title": "Équipe",

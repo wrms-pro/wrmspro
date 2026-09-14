@@ -113,5 +113,12 @@
   "connection": {
     "offline": "U bent offline. Controleer uw internetverbinding.",
     "restored": "Weer online"
+  },
+  "a11y": {
+    "close": "Sluiten",
+    "toggleTheme": "Thema wisselen",
+    "toggleSidebar": "Zijbalk tonen of verbergen",
+    "openCalendar": "Kalender openen",
+    "more": "Meer"
   }
 }

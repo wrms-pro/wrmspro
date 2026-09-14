@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Workshop deleted",
     "deleteWorkshopFailed": "Failed to delete the workshop",
     "deleteAccountMoved": "Want to delete your account?",
-    "deleteAccountMovedLink": "You can do that in Data settings."
+    "deleteAccountMovedLink": "You can do that in Data settings.",
+    "googleOnlyPassword": "You signed in with Google, so this account has no password yet. Set one to sign in with your email as well, and to turn on two-factor authentication.",
+    "sendSetPasswordLink": "Email me a link to set a password",
+    "setPasswordLinkSent": "Check your inbox for a link to set your password.",
+    "setPasswordLinkFailed": "Could not send the link. Please try again.",
+    "twoFactorNeedsPassword": "Two-factor authentication needs a password on the account. Set one first, above."
   },
   "team": {
     "title": "Team",

@@ -87,5 +87,29 @@
     "removeConfirmDescription": "Spowoduje to usunięcie przykładowych klientów, pojazdów, zleceń, wyceny i przeglądu utworzonych podczas konfiguracji. Twoje własne dane pozostaną nietknięte.",
     "removed": "Dane przykładowe usunięte",
     "removeFailed": "Nie udało się usunąć danych przykładowych"
+  },
+  "invite": {
+    "title": "Zostałeś zaproszony",
+    "description": "{organization} zaprosił Cię do dołączenia do warsztatu jako {role}.",
+    "join": "Dołącz do {organization}",
+    "joining": "Dołączanie…",
+    "createOwn": "Zamiast tego utwórz własny warsztat",
+    "failed": "Nie udało się przyjąć zaproszenia"
+  },
+  "wizard": {
+    "welcomeTitle": "Witaj w WRMS Pro!",
+    "welcomeTitleNamed": "Witaj w WRMS Pro, {name}!",
+    "welcomeBody": "Kompletny system dla nowoczesnych warsztatów samochodowych. Skonfigurujmy Twoją przestrzeń roboczą w zaledwie dwóch kliknięciach.",
+    "getStarted": "Zaczynamy",
+    "nameTitle": "Nazwij swój warsztat",
+    "nameBody": "Zaproponowaliśmy nazwę, ale możesz ją zmienić. Zawsze możesz ją później zaktualizować w ustawieniach.",
+    "namePlaceholder": "np. Warsztat Acme",
+    "continue": "Dalej",
+    "startTitle": "Jak chcesz zacząć?",
+    "startBody": "Wybierz, czy chcesz poznać system na danych przykładowych, czy zacząć od zera.",
+    "demoTitle": "Wypróbuj demo",
+    "demoBody": "Wczytaj przykładowych klientów, pojazdy i faktury, aby zobaczyć WRMS Pro z danymi. (Możesz je później usunąć).",
+    "cleanTitle": "Czysta karta",
+    "cleanBody": "Zacznij od całkowicie pustej bazy danych. Najlepsze, jeśli od razu chcesz wprowadzać prawdziwe dane klientów."
   }
 }

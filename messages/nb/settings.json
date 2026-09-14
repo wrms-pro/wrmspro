@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Verksted slettet",
     "deleteWorkshopFailed": "Kunne ikke slette verkstedet",
     "deleteAccountMoved": "Vil du slette kontoen din?",
-    "deleteAccountMovedLink": "Det kan du gjøre i datainnstillingene."
+    "deleteAccountMovedLink": "Det kan du gjøre i datainnstillingene.",
+    "googleOnlyPassword": "Du logget inn med Google, så denne kontoen har ikke noe passord ennå. Sett ett for også å kunne logge inn med e-post og slå på tofaktorautentisering.",
+    "sendSetPasswordLink": "Send meg en lenke for å sette passord",
+    "setPasswordLinkSent": "Sjekk innboksen din for en lenke til å sette passordet ditt.",
+    "setPasswordLinkFailed": "Kunne ikke sende lenken. Prøv igjen.",
+    "twoFactorNeedsPassword": "Tofaktorautentisering krever et passord på kontoen. Sett ett først, ovenfor."
   },
   "team": {
     "title": "Team",

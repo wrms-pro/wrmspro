@@ -113,5 +113,12 @@
   "connection": {
     "offline": "Esate neprisijungę. Patikrinkite interneto ryšį.",
     "restored": "Vėl prisijungta"
+  },
+  "a11y": {
+    "close": "Uždaryti",
+    "toggleTheme": "Perjungti temą",
+    "toggleSidebar": "Rodyti arba slėpti šoninę juostą",
+    "openCalendar": "Atidaryti kalendorių",
+    "more": "Daugiau"
   }
 }

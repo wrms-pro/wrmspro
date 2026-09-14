@@ -113,5 +113,12 @@
   "connection": {
     "offline": "Du er frakoblet. Sjekk internettforbindelsen.",
     "restored": "Tilkoblet igjen"
+  },
+  "a11y": {
+    "close": "Lukk",
+    "toggleTheme": "Bytt tema",
+    "toggleSidebar": "Vis eller skjul sidepanelet",
+    "openCalendar": "Åpne kalender",
+    "more": "Mer"
   }
 }

@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Werkplaats verwijderd",
     "deleteWorkshopFailed": "Kan de werkplaats niet verwijderen",
     "deleteAccountMoved": "Wilt u uw account verwijderen?",
-    "deleteAccountMovedLink": "Dat kan in de gegevensinstellingen."
+    "deleteAccountMovedLink": "Dat kan in de gegevensinstellingen.",
+    "googleOnlyPassword": "Je hebt je aangemeld met Google, dus dit account heeft nog geen wachtwoord. Stel er een in om ook met je e-mail in te loggen en tweestapsverificatie in te schakelen.",
+    "sendSetPasswordLink": "Stuur mij een link om een wachtwoord in te stellen",
+    "setPasswordLinkSent": "Controleer je inbox voor een link om je wachtwoord in te stellen.",
+    "setPasswordLinkFailed": "De link kon niet worden verzonden. Probeer het opnieuw.",
+    "twoFactorNeedsPassword": "Tweestapsverificatie vereist een wachtwoord op het account. Stel er eerst een in, hierboven."
   },
   "team": {
     "title": "Team",

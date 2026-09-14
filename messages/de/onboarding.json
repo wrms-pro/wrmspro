@@ -87,5 +87,29 @@
     "removeConfirmDescription": "Damit werden die bei der Einrichtung erstellten Beispielkunden, Fahrzeuge, Aufträge, das Angebot und die Inspektion gelöscht. Ihre eigenen Daten bleiben unberührt.",
     "removed": "Beispieldaten entfernt",
     "removeFailed": "Beispieldaten konnten nicht entfernt werden"
+  },
+  "invite": {
+    "title": "Sie wurden eingeladen",
+    "description": "{organization} hat Sie eingeladen, der Werkstatt als {role} beizutreten.",
+    "join": "{organization} beitreten",
+    "joining": "Beitritt läuft…",
+    "createOwn": "Stattdessen eine eigene Werkstatt anlegen",
+    "failed": "Die Einladung konnte nicht angenommen werden"
+  },
+  "wizard": {
+    "welcomeTitle": "Willkommen bei WRMS Pro!",
+    "welcomeTitleNamed": "Willkommen bei WRMS Pro, {name}!",
+    "welcomeBody": "Das Komplettsystem für moderne Kfz-Werkstätten. Richten wir Ihren Arbeitsbereich in nur zwei Klicks ein.",
+    "getStarted": "Loslegen",
+    "nameTitle": "Benennen Sie Ihre Werkstatt",
+    "nameBody": "Wir haben einen Namen vorgeschlagen, den Sie gern ändern können. In den Einstellungen lässt er sich jederzeit anpassen.",
+    "namePlaceholder": "z. B. Autowerkstatt Müller",
+    "continue": "Weiter",
+    "startTitle": "Wie möchten Sie beginnen?",
+    "startBody": "Wählen Sie, ob Sie mit Beispieldaten erkunden oder ganz neu starten möchten.",
+    "demoTitle": "Demo erkunden",
+    "demoBody": "Laden Sie Beispielkunden, -fahrzeuge und -rechnungen, um zu sehen, wie WRMS Pro gefüllt aussieht. (Sie können sie später löschen.)",
+    "cleanTitle": "Leer starten",
+    "cleanBody": "Beginnen Sie mit einer völlig leeren Datenbank. Ideal, wenn Sie sofort echte Kundendaten erfassen möchten."
   }
 }

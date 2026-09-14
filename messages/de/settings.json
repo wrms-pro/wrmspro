@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Werkstatt gelöscht",
     "deleteWorkshopFailed": "Werkstatt konnte nicht gelöscht werden",
     "deleteAccountMoved": "Möchten Sie Ihr Konto löschen?",
-    "deleteAccountMovedLink": "Das können Sie in den Dateneinstellungen tun."
+    "deleteAccountMovedLink": "Das können Sie in den Dateneinstellungen tun.",
+    "googleOnlyPassword": "Sie haben sich mit Google angemeldet, daher hat dieses Konto noch kein Passwort. Legen Sie eines fest, um sich auch per E-Mail anzumelden und die Zwei-Faktor-Authentifizierung zu aktivieren.",
+    "sendSetPasswordLink": "Link zum Festlegen eines Passworts senden",
+    "setPasswordLinkSent": "Prüfen Sie Ihren Posteingang auf einen Link zum Festlegen Ihres Passworts.",
+    "setPasswordLinkFailed": "Der Link konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    "twoFactorNeedsPassword": "Für die Zwei-Faktor-Authentifizierung braucht das Konto ein Passwort. Legen Sie zuerst oben eines fest."
   },
   "team": {
     "title": "Team",

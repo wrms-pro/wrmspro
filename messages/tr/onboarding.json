@@ -87,5 +87,29 @@
     "removeConfirmDescription": "Bu işlem kurulum sırasında oluşturulan örnek müşterileri, araçları, iş emirlerini, teklifi ve muayeneyi siler. Kendi verileriniz etkilenmez.",
     "removed": "Örnek veriler kaldırıldı",
     "removeFailed": "Örnek veriler kaldırılamadı"
+  },
+  "invite": {
+    "title": "Davet edildiniz",
+    "description": "{organization} sizi atölyesine {role} olarak katılmaya davet etti.",
+    "join": "{organization} atölyesine katıl",
+    "joining": "Katılınıyor…",
+    "createOwn": "Bunun yerine kendi atölyemi oluştur",
+    "failed": "Davet kabul edilemedi"
+  },
+  "wizard": {
+    "welcomeTitle": "WRMS Pro'ya hoş geldiniz!",
+    "welcomeTitleNamed": "WRMS Pro'ya hoş geldiniz, {name}!",
+    "welcomeBody": "Modern oto tamir atölyeleri için hepsi bir arada sistem. Çalışma alanınızı yalnızca iki tıkla kuralım.",
+    "getStarted": "Başlayın",
+    "nameTitle": "Atölyenize bir ad verin",
+    "nameBody": "Sizin için bir ad oluşturduk, dilerseniz değiştirebilirsiniz. Ayarlardan her zaman güncelleyebilirsiniz.",
+    "namePlaceholder": "örn. Acme Oto Servis",
+    "continue": "Devam",
+    "startTitle": "Nasıl başlamak istersiniz?",
+    "startBody": "Örnek verilerle keşfetmeyi mi yoksa tamamen sıfırdan başlamayı mı istediğinizi seçin.",
+    "demoTitle": "Demoyu keşfet",
+    "demoBody": "WRMS Pro'nun dolu halini görmek için örnek müşteri, araç ve faturaları yükleyin. (Bunları daha sonra silebilirsiniz.)",
+    "cleanTitle": "Temiz başlangıç",
+    "cleanBody": "Tamamen boş bir veritabanıyla başlayın. Gerçek müşteri verilerini hemen girmeye hazırsanız en iyisi budur."
   }
 }

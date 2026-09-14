@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Oficina excluída",
     "deleteWorkshopFailed": "Falha ao excluir a oficina",
     "deleteAccountMoved": "Quer excluir sua conta?",
-    "deleteAccountMovedLink": "Você pode fazer isso nas configurações de dados."
+    "deleteAccountMovedLink": "Você pode fazer isso nas configurações de dados.",
+    "googleOnlyPassword": "Você entrou com o Google, então esta conta ainda não tem senha. Defina uma para também entrar com seu e-mail e ativar a autenticação em duas etapas.",
+    "sendSetPasswordLink": "Enviar um link para definir a senha",
+    "setPasswordLinkSent": "Verifique sua caixa de entrada: enviamos um link para definir sua senha.",
+    "setPasswordLinkFailed": "Não foi possível enviar o link. Tente novamente.",
+    "twoFactorNeedsPassword": "A autenticação em duas etapas precisa de uma senha na conta. Defina uma primeiro, acima."
   },
   "team": {
     "title": "Equipe",

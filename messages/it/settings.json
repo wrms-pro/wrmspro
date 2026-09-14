@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Officina eliminata",
     "deleteWorkshopFailed": "Impossibile eliminare l'officina",
     "deleteAccountMoved": "Vuoi eliminare il tuo account?",
-    "deleteAccountMovedLink": "Puoi farlo nelle impostazioni dei dati."
+    "deleteAccountMovedLink": "Puoi farlo nelle impostazioni dei dati.",
+    "googleOnlyPassword": "Hai effettuato l'accesso con Google, quindi questo account non ha ancora una password. Impostane una per accedere anche con l'email e attivare l'autenticazione a due fattori.",
+    "sendSetPasswordLink": "Inviami un link per impostare una password",
+    "setPasswordLinkSent": "Controlla la posta: ti abbiamo inviato un link per impostare la password.",
+    "setPasswordLinkFailed": "Impossibile inviare il link. Riprova.",
+    "twoFactorNeedsPassword": "L'autenticazione a due fattori richiede una password sull'account. Impostane prima una, qui sopra."
   },
   "team": {
     "title": "Team",

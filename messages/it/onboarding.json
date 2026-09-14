@@ -87,5 +87,29 @@
     "removeConfirmDescription": "Verranno eliminati i clienti, i veicoli, gli ordini di lavoro, il preventivo e l'ispezione di esempio creati durante la configurazione. I Suoi dati non vengono toccati.",
     "removed": "Dati di esempio rimossi",
     "removeFailed": "Impossibile rimuovere i dati di esempio"
+  },
+  "invite": {
+    "title": "Sei stato invitato",
+    "description": "{organization} ti ha invitato a unirti all'officina come {role}.",
+    "join": "Unisciti a {organization}",
+    "joining": "Accesso in corso…",
+    "createOwn": "Crea invece la mia officina",
+    "failed": "Impossibile accettare l'invito"
+  },
+  "wizard": {
+    "welcomeTitle": "Benvenuto in WRMS Pro!",
+    "welcomeTitleNamed": "Benvenuto in WRMS Pro, {name}!",
+    "welcomeBody": "Il sistema tutto-in-uno per le officine moderne. Configuriamo il tuo spazio di lavoro in due clic.",
+    "getStarted": "Inizia",
+    "nameTitle": "Dai un nome alla tua officina",
+    "nameBody": "Abbiamo proposto un nome, ma puoi cambiarlo. Potrai sempre aggiornarlo più tardi nelle impostazioni.",
+    "namePlaceholder": "es. Officina Acme",
+    "continue": "Continua",
+    "startTitle": "Come vuoi iniziare?",
+    "startBody": "Scegli se esplorare con dati di esempio o partire completamente da zero.",
+    "demoTitle": "Esplora la demo",
+    "demoBody": "Carica clienti, veicoli e fatture di esempio per vedere WRMS Pro con dei dati. (Potrai eliminarli in seguito.)",
+    "cleanTitle": "Da zero",
+    "cleanBody": "Inizia con un database completamente vuoto. Ideale se sei pronto a inserire subito dati reali dei clienti."
   }
 }

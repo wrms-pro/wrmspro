@@ -87,5 +87,29 @@
     "removeConfirmDescription": "This deletes the sample customers, vehicles, work orders, quote and inspection created during setup. Your own data is not affected.",
     "removed": "Sample data removed",
     "removeFailed": "Could not remove sample data"
+  },
+  "invite": {
+    "title": "You've been invited",
+    "description": "{organization} has invited you to join their workshop as {role}.",
+    "join": "Join {organization}",
+    "joining": "Joining…",
+    "createOwn": "Create my own workshop instead",
+    "failed": "Could not accept the invitation"
+  },
+  "wizard": {
+    "welcomeTitle": "Welcome to WRMS Pro!",
+    "welcomeTitleNamed": "Welcome to WRMS Pro, {name}!",
+    "welcomeBody": "The all-in-one operating system for modern auto repair shops. Let's get your workspace set up in just two clicks.",
+    "getStarted": "Get Started",
+    "nameTitle": "Name your workshop",
+    "nameBody": "We've generated a name for you, but feel free to change it. You can always update this later in settings.",
+    "namePlaceholder": "e.g. Acme Auto Repair",
+    "continue": "Continue",
+    "startTitle": "How would you like to start?",
+    "startBody": "Choose whether to explore with dummy data or start completely fresh.",
+    "demoTitle": "Explore Demo",
+    "demoBody": "Load sample customers, vehicles, and invoices to see what WRMS Pro looks like when full. (You can delete this later).",
+    "cleanTitle": "Clean Slate",
+    "cleanBody": "Start with a completely empty database. Best if you are ready to start entering real customer data immediately."
   }
 }

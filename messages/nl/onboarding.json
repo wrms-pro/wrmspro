@@ -87,5 +87,29 @@
     "removeConfirmDescription": "Hiermee verwijdert u de voorbeeldklanten, voertuigen, werkorders, de offerte en de inspectie die bij de installatie zijn aangemaakt. Uw eigen gegevens blijven onaangetast.",
     "removed": "Voorbeeldgegevens verwijderd",
     "removeFailed": "Kon de voorbeeldgegevens niet verwijderen"
+  },
+  "invite": {
+    "title": "Je bent uitgenodigd",
+    "description": "{organization} heeft je uitgenodigd om als {role} deel te nemen aan de werkplaats.",
+    "join": "Deelnemen aan {organization}",
+    "joining": "Deelnemen…",
+    "createOwn": "In plaats daarvan mijn eigen werkplaats aanmaken",
+    "failed": "De uitnodiging kon niet worden geaccepteerd"
+  },
+  "wizard": {
+    "welcomeTitle": "Welkom bij WRMS Pro!",
+    "welcomeTitleNamed": "Welkom bij WRMS Pro, {name}!",
+    "welcomeBody": "Het alles-in-één systeem voor moderne autowerkplaatsen. Laten we je werkruimte in twee klikken instellen.",
+    "getStarted": "Aan de slag",
+    "nameTitle": "Geef je werkplaats een naam",
+    "nameBody": "We hebben een naam voorgesteld, maar je mag hem aanpassen. Je kunt dit later altijd wijzigen in de instellingen.",
+    "namePlaceholder": "bijv. Garage Acme",
+    "continue": "Doorgaan",
+    "startTitle": "Hoe wil je beginnen?",
+    "startBody": "Kies of je met voorbeeldgegevens wilt verkennen of helemaal opnieuw wilt beginnen.",
+    "demoTitle": "Demo verkennen",
+    "demoBody": "Laad voorbeeldklanten, -voertuigen en -facturen om te zien hoe WRMS Pro er gevuld uitziet. (Je kunt dit later verwijderen.)",
+    "cleanTitle": "Schone lei",
+    "cleanBody": "Begin met een volledig lege database. Ideaal als je meteen echte klantgegevens wilt invoeren."
   }
 }

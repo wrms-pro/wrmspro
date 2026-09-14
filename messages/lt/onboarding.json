@@ -87,5 +87,29 @@
     "removeConfirmDescription": "Bus ištrinti pavyzdiniai klientai, automobiliai, darbo užsakymai, pasiūlymas ir apžiūra, sukurti per pradinį nustatymą. Jūsų pačių duomenys nebus paliesti.",
     "removed": "Pavyzdiniai duomenys pašalinti",
     "removeFailed": "Nepavyko pašalinti pavyzdinių duomenų"
+  },
+  "invite": {
+    "title": "Jūs pakviesti",
+    "description": "{organization} pakvietė jus prisijungti prie dirbtuvių kaip {role}.",
+    "join": "Prisijungti prie {organization}",
+    "joining": "Prisijungiama…",
+    "createOwn": "Vietoj to sukurti savo dirbtuves",
+    "failed": "Nepavyko priimti pakvietimo"
+  },
+  "wizard": {
+    "welcomeTitle": "Sveiki atvykę į WRMS Pro!",
+    "welcomeTitleNamed": "Sveiki atvykę į WRMS Pro, {name}!",
+    "welcomeBody": "Viskas viename sistema šiuolaikinėms autoremonto dirbtuvėms. Sukonfigūruokime jūsų darbo erdvę vos dviem paspaudimais.",
+    "getStarted": "Pradėti",
+    "nameTitle": "Pavadinkite savo dirbtuves",
+    "nameBody": "Pasiūlėme pavadinimą, bet galite jį pakeisti. Vėliau visada galėsite jį atnaujinti nustatymuose.",
+    "namePlaceholder": "pvz., Acme autoservisas",
+    "continue": "Tęsti",
+    "startTitle": "Kaip norėtumėte pradėti?",
+    "startBody": "Pasirinkite: išbandyti su pavyzdiniais duomenimis ar pradėti visiškai nuo nulio.",
+    "demoTitle": "Išbandyti demo",
+    "demoBody": "Įkelkite pavyzdinius klientus, transporto priemones ir sąskaitas, kad pamatytumėte WRMS Pro su duomenimis. (Vėliau galėsite juos ištrinti.)",
+    "cleanTitle": "Švarus lapas",
+    "cleanBody": "Pradėkite su visiškai tuščia duomenų baze. Geriausia, jei esate pasiruošę iš karto vesti tikrus klientų duomenis."
   }
 }

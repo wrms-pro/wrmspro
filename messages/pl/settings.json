@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Warsztat usunięty",
     "deleteWorkshopFailed": "Nie udało się usunąć warsztatu",
     "deleteAccountMoved": "Chcesz usunąć swoje konto?",
-    "deleteAccountMovedLink": "Możesz to zrobić w ustawieniach danych."
+    "deleteAccountMovedLink": "Możesz to zrobić w ustawieniach danych.",
+    "googleOnlyPassword": "Zalogowano przez Google, więc to konto nie ma jeszcze hasła. Ustaw je, aby logować się także e-mailem i włączyć uwierzytelnianie dwuskładnikowe.",
+    "sendSetPasswordLink": "Wyślij mi link do ustawienia hasła",
+    "setPasswordLinkSent": "Sprawdź skrzynkę: wysłaliśmy link do ustawienia hasła.",
+    "setPasswordLinkFailed": "Nie udało się wysłać linku. Spróbuj ponownie.",
+    "twoFactorNeedsPassword": "Uwierzytelnianie dwuskładnikowe wymaga hasła na koncie. Najpierw ustaw je powyżej."
   },
   "team": {
     "title": "Zespol",

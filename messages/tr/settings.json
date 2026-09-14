@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Atölye silindi",
     "deleteWorkshopFailed": "Atölye silinemedi",
     "deleteAccountMoved": "Hesabınızı silmek mi istiyorsunuz?",
-    "deleteAccountMovedLink": "Bunu veri ayarlarından yapabilirsiniz."
+    "deleteAccountMovedLink": "Bunu veri ayarlarından yapabilirsiniz.",
+    "googleOnlyPassword": "Google ile giriş yaptığınız için bu hesabın henüz bir parolası yok. E-postanızla da giriş yapabilmek ve iki adımlı doğrulamayı açmak için bir parola belirleyin.",
+    "sendSetPasswordLink": "Parola belirlemek için bana bağlantı gönder",
+    "setPasswordLinkSent": "Parolanızı belirlemek için gelen kutunuzdaki bağlantıya bakın.",
+    "setPasswordLinkFailed": "Bağlantı gönderilemedi. Lütfen tekrar deneyin.",
+    "twoFactorNeedsPassword": "İki adımlı doğrulama için hesapta bir parola olmalı. Önce yukarıdan bir parola belirleyin."
   },
   "team": {
     "title": "Ekip",

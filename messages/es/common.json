@@ -113,5 +113,12 @@
   "connection": {
     "offline": "Está sin conexión. Compruebe su conexión a Internet.",
     "restored": "De nuevo en línea"
+  },
+  "a11y": {
+    "close": "Cerrar",
+    "toggleTheme": "Cambiar tema",
+    "toggleSidebar": "Mostrar u ocultar la barra lateral",
+    "openCalendar": "Abrir calendario",
+    "more": "Más"
   }
 }

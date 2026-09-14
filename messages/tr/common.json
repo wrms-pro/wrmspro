@@ -113,5 +113,12 @@
   "connection": {
     "offline": "Çevrimdışısınız. İnternet bağlantınızı kontrol edin.",
     "restored": "Yeniden çevrimiçi"
+  },
+  "a11y": {
+    "close": "Kapat",
+    "toggleTheme": "Temayı değiştir",
+    "toggleSidebar": "Kenar çubuğunu aç/kapat",
+    "openCalendar": "Takvimi aç",
+    "more": "Daha fazla"
   }
 }

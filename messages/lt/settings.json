@@ -321,7 +321,12 @@
     "deleteWorkshopSuccess": "Dirbtuvės ištrintos",
     "deleteWorkshopFailed": "Nepavyko ištrinti dirbtuvių",
     "deleteAccountMoved": "Norite ištrinti savo paskyrą?",
-    "deleteAccountMovedLink": "Tai galite padaryti duomenų nustatymuose."
+    "deleteAccountMovedLink": "Tai galite padaryti duomenų nustatymuose.",
+    "googleOnlyPassword": "Prisijungėte per Google, todėl ši paskyra dar neturi slaptažodžio. Nustatykite jį, kad galėtumėte prisijungti ir el. paštu bei įjungti dviejų veiksnių autentifikavimą.",
+    "sendSetPasswordLink": "Atsiųsti man nuorodą slaptažodžiui nustatyti",
+    "setPasswordLinkSent": "Patikrinkite pašto dėžutę – išsiuntėme nuorodą slaptažodžiui nustatyti.",
+    "setPasswordLinkFailed": "Nepavyko išsiųsti nuorodos. Bandykite dar kartą.",
+    "twoFactorNeedsPassword": "Dviejų veiksnių autentifikavimui paskyra turi turėti slaptažodį. Pirmiausia nustatykite jį aukščiau."
   },
   "team": {
     "title": "Komanda",

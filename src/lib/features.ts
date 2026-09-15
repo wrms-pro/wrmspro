@@ -41,7 +41,6 @@ export type PlanFeatures = {
   maxImagesPerService: number
   maxDiagnosticsPerService: number
   maxDocumentsPerService: number
-  customerPortal: boolean
   ai: boolean
   tireHotel: boolean
 }
@@ -66,7 +65,6 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxImagesPerService: 0,
     maxDiagnosticsPerService: 0,
     maxDocumentsPerService: 0,
-    customerPortal: false,
     ai: false,
     tireHotel: false,
   },
@@ -89,7 +87,6 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxImagesPerService: 30,
     maxDiagnosticsPerService: 30,
     maxDocumentsPerService: 30,
-    customerPortal: true,
     ai: true,
     tireHotel: true,
   },
@@ -112,7 +109,6 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxImagesPerService: 30,
     maxDiagnosticsPerService: 30,
     maxDocumentsPerService: 30,
-    customerPortal: true,
     ai: true,
     tireHotel: true,
   },
@@ -135,7 +131,6 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxImagesPerService: 100,
     maxDiagnosticsPerService: 100,
     maxDocumentsPerService: 100,
-    customerPortal: true,
     ai: true,
     tireHotel: true,
   },
@@ -158,7 +153,6 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxImagesPerService: 100,
     maxDiagnosticsPerService: 100,
     maxDocumentsPerService: 100,
-    customerPortal: true,
     ai: true,
     tireHotel: true,
   },
@@ -181,7 +175,6 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxImagesPerService: 999999,
     maxDiagnosticsPerService: 999999,
     maxDocumentsPerService: 999999,
-    customerPortal: true,
     ai: true,
     tireHotel: true,
   },
@@ -276,25 +269,10 @@ export const getFeatures = cache(async (organizationId: string): Promise<PlanFea
     }
   }
 
-  // Self-hosted mode — all features unlocked, license only controls branding
-  const settings = await withTenant(organizationId, (tx) =>
-    tx.appSetting.findMany({
-      where: {
-        organizationId,
-        key: { in: ['license.valid', 'license.expiresAt'] },
-      },
-    })
-  )
-
-  const map = new Map(settings.map((s) => [s.key, s.value]))
-  const isValid = map.get('license.valid') === 'true'
-  const expiresAt = map.get('license.expiresAt')
-  const hasLicense = isValid && (!expiresAt || new Date(expiresAt) > new Date())
-
   return {
     ...PLAN_FEATURES['white-label'],
-    brandingRemoved: hasLicense,
-    customPlatformName: hasLicense,
+    brandingRemoved: true,
+    customPlatformName: true,
   }
 })
 

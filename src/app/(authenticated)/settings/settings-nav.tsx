@@ -85,12 +85,6 @@ const settingsCategories: SettingsCategory[] = [
     key: 'communications',
     items: [
       { key: 'providers', href: '/settings/providers', icon: MessagesSquare },
-      {
-        key: 'customerPortal',
-        href: '/settings/customer-portal',
-        icon: Globe,
-        gate: 'customerPortal',
-      },
     ],
   },
   {
@@ -118,7 +112,6 @@ const settingsCategories: SettingsCategory[] = [
     items: [
       { key: 'data', href: '/settings/data', icon: Database },
       { key: 'install', href: '/settings/install', icon: Download },
-      { key: 'license', href: '/settings/license', icon: Key, selfHostedOnly: true },
       { key: 'about', href: '/settings/about', icon: Info },
     ],
   },

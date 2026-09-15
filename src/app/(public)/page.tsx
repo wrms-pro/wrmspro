@@ -257,9 +257,9 @@ export default function LandingPage() {
               <Button asChild size="lg" className="h-14 rounded-full bg-brand px-8 text-base font-semibold text-brand-foreground shadow-lg shadow-brand/30 hover:shadow-brand/50 hover:-translate-y-0.5 transition-all duration-300">
                 <Link href="/auth/sign-up">Create an account</Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="h-14 rounded-full px-8 text-base font-semibold hover:bg-muted transition-all duration-300">
+              <Button asChild size="lg" variant="outline" className="h-14 rounded-full px-8 text-base font-semibold border-brand/50 bg-brand/5 text-brand-text hover:bg-brand/10 transition-all duration-300 hover:-translate-y-0.5">
                 <Link href="/auth/sign-in?demo=1">
-                  Explore the demo
+                  Try Live Demo
                   <ChevronRight className="ml-1.5 size-5" aria-hidden="true" />
                 </Link>
               </Button>
@@ -356,58 +356,14 @@ export default function LandingPage() {
               <div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-[3rem] bg-brand/20 blur-3xl transition-all duration-700 group-hover:bg-brand/30 group-hover:blur-2xl" />
               <div className="overflow-hidden rounded-2xl border border-border/60 bg-background p-3 shadow-2xl transition-transform duration-700 group-hover:scale-[1.02]">
                 <div className="rounded-xl overflow-hidden border border-border/40 bg-card aspect-[16/10] flex flex-col">
-                  {/* Fake UI Header */}
-                  <div className="h-12 border-b border-border/50 flex items-center px-4 gap-4 bg-muted/30">
-                    <div className="flex gap-1.5">
-                      <div className="size-3 rounded-full bg-red-500/80" />
-                      <div className="size-3 rounded-full bg-yellow-500/80" />
-                      <div className="size-3 rounded-full bg-green-500/80" />
-                    </div>
-                    <div className="h-6 w-48 bg-background rounded-md border border-border/50 flex items-center px-2">
-                      <div className="h-2 w-24 bg-muted-foreground/30 rounded-full" />
-                    </div>
-                  </div>
-                  {/* Fake UI Body */}
-                  <div className="flex-1 p-6 flex gap-6 bg-gradient-to-br from-background to-muted/20">
-                    <div className="w-1/3 flex flex-col gap-4">
-                      <div className="h-8 w-32 bg-brand/10 rounded-lg flex items-center px-3">
-                        <div className="h-3 w-16 bg-brand/60 rounded-full" />
-                      </div>
-                      <div className="flex-1 bg-background rounded-xl border border-border/50 p-4 space-y-4">
-                        <div className="h-4 w-3/4 bg-muted rounded-full" />
-                        <div className="h-4 w-1/2 bg-muted rounded-full" />
-                        <div className="h-4 w-5/6 bg-muted rounded-full" />
-                      </div>
-                    </div>
-                    <div className="flex-1 flex flex-col gap-4">
-                      <div className="flex gap-4">
-                        <div className="h-24 flex-1 bg-background rounded-xl border border-border/50 p-4 flex flex-col justify-between">
-                          <div className="h-3 w-20 bg-muted rounded-full" />
-                          <div className="h-6 w-16 bg-foreground/80 rounded-full" />
-                        </div>
-                        <div className="h-24 flex-1 bg-background rounded-xl border border-border/50 p-4 flex flex-col justify-between">
-                          <div className="h-3 w-20 bg-muted rounded-full" />
-                          <div className="h-6 w-24 bg-brand/80 rounded-full" />
-                        </div>
-                      </div>
-                      <div className="flex-1 bg-background rounded-xl border border-border/50 p-4">
-                        <div className="space-y-4">
-                          <div className="h-10 border-b border-border/50 flex items-center justify-between">
-                            <div className="h-3 w-32 bg-muted rounded-full" />
-                            <div className="h-5 w-16 bg-emerald-500/20 rounded-full" />
-                          </div>
-                          <div className="h-10 border-b border-border/50 flex items-center justify-between">
-                            <div className="h-3 w-40 bg-muted rounded-full" />
-                            <div className="h-5 w-16 bg-amber-500/20 rounded-full" />
-                          </div>
-                          <div className="h-10 border-b border-border/50 flex items-center justify-between">
-                            <div className="h-3 w-24 bg-muted rounded-full" />
-                            <div className="h-5 w-16 bg-emerald-500/20 rounded-full" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <Image
+                    src="/images/wrms_dashboard_mockup.jpg"
+                    alt="WRMS Pro Dashboard"
+                    width={1000}
+                    height={1000}
+                    className="w-full h-auto object-cover"
+                    priority
+                  />
                 </div>
               </div>
             </div>

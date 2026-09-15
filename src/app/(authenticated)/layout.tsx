@@ -20,8 +20,6 @@ import {
   planForSubscription,
   PLAN_FEATURES,
 } from '@/lib/features'
-import { WhiteLabelCtaProvider } from '@/components/white-label-cta-context'
-import { DateSettingsProvider } from '@/components/date-settings-context'
 import { UpdateBanner } from '@/components/update-banner'
 import { BroadcastLive } from '@/components/broadcast-live'
 import { CurrencySettingsProvider } from '@/components/currency-settings-context'
@@ -33,7 +31,6 @@ import { MobileBottomNav } from '@/components/mobile-bottom-nav'
 import { SupportBubble } from '@/features/support/Components/SupportBubble'
 import { isSupportEnabled } from '@/lib/support'
 import { ServiceTypeProvider } from '@/components/service-type-context'
-import { LicenseExpiryProvider } from '@/components/license-expiry-context'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { isDemoMode } from '@/lib/demo'
@@ -162,8 +159,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/settings/subscription')
   }
 
-  const showWhiteLabelCta = !isCloudMode() && !features.brandingRemoved && !isDemoMode
-
   const settingValues = new Map(tenantSettings.map((row) => [row.key, row.value]))
   const seenHints = parseHintIds(settingValues.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
   const pendingHints = parseHintIds(settingValues.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
@@ -182,24 +177,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     )
   }
 
-  // Check license expiry (only for admin/owner with white-label)
-  let daysUntilExpiry: number | null = null
-  let licenseExpiryDismissed = false
-  if (isOwnerOrAdmin && features.brandingRemoved && organizationId) {
-    const expiresAt = settingValues.get('license.expiresAt')
-    const isValid = settingValues.get('license.valid')
-    licenseExpiryDismissed = settingValues.get('license.expiryDismissed') === 'true'
-    if (expiresAt && isValid === 'true') {
-      const diff = new Date(expiresAt).getTime() - Date.now()
-      daysUntilExpiry = Math.ceil(diff / (1000 * 60 * 60 * 24))
-    }
-  }
-
   return (
     <NextIntlClientProvider messages={messages}>
     <ServiceTypeProvider serviceType={data.serviceType}>
-      <LicenseExpiryProvider daysUntilExpiry={daysUntilExpiry} dismissed={licenseExpiryDismissed}>
-        <WhiteLabelCtaProvider show={showWhiteLabelCta}>
           {/* Accent line along the very top of the viewport — the card hairline at
         page scale: primary on the left, gone by the far edge. Marks where the
         app begins against the browser chrome. */}
@@ -279,8 +259,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </SidebarProvider>
           <MobileBottomNav isSuperAdmin={data.isSuperAdmin} tireHotelEnabled={tireHotelEnabled} />
           {supportEnabled && <SupportBubble />}
-        </WhiteLabelCtaProvider>
-      </LicenseExpiryProvider>
     </ServiceTypeProvider>
     </NextIntlClientProvider>
   )

@@ -16,10 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { AlertTriangle, Search, X, Zap } from 'lucide-react'
-import { useShowWhiteLabelCta } from '@/components/white-label-cta-context'
-import { useLicenseExpiry } from '@/components/license-expiry-context'
-import { BANNER_PRIORITY, useBannerSlot } from '@/components/banner-slot'
+import { AlertTriangle, Search, X } from 'lucide-react'
 import { QuickCreateMenu } from '@/components/quick-create-menu'
 import { DocsLink } from '@/components/docs-link'
 
@@ -75,7 +72,6 @@ const docsMap: Record<string, string> = {
   '/settings/sms': '/docs/integrations/sms',
   '/settings/webhooks': '/docs/integrations/webhooks',
   '/settings/subscription': '/docs/configuration/subscription',
-  '/settings/license': '/docs/licensing/white-label',
   '/': '/docs/features/dashboard',
   '/settings/company': '/docs/configuration/workshop-profile',
   '/settings/workshop': '/docs/configuration/workshop-profile',
@@ -131,7 +127,6 @@ const breadcrumbMap: Record<string, BreadcrumbSegment[]> = {
   '/settings/sms': [{ key: 'settings', href: '/settings' }, { key: 'sms' }],
   '/settings/about': [{ key: 'settings', href: '/settings' }, { key: 'about' }],
   '/settings/data': [{ key: 'settings', href: '/settings' }, { key: 'data' }],
-  '/settings/license': [{ key: 'settings', href: '/settings' }, { key: 'license' }],
   '/settings/subscription': [{ key: 'settings', href: '/settings' }, { key: 'subscription' }],
   '/settings/maintenance': [{ key: 'settings', href: '/settings' }, { key: 'maintenance' }],
   '/settings/customer-portal': [{ key: 'settings', href: '/settings' }, { key: 'customerPortal' }],
@@ -146,15 +141,6 @@ const breadcrumbMap: Record<string, BreadcrumbSegment[]> = {
 
 export function PageHeader() {
   const pathname = usePathname()
-  const showWhiteLabelCta = useShowWhiteLabelCta()
-  const { daysUntilExpiry, dismissed, dismiss } = useLicenseExpiry()
-  // Weeks of warning before a licence lapses, so this waits behind anything
-  // happening right now rather than adding a second bar beneath it.
-  const showLicenceNotice = useBannerSlot(
-    'licence',
-    BANNER_PRIORITY.licence,
-    daysUntilExpiry !== null && daysUntilExpiry <= 14 && !dismissed
-  )
   const t = useTranslations('navigation.breadcrumbs')
   const tn = useTranslations('navigation')
 
@@ -252,44 +238,8 @@ export function PageHeader() {
           {docsHref && <DocsLink href={docsHref} variant="header" className="hidden sm:flex" />}
           <SearchTrigger />
           <QuickCreateMenu />
-          {showWhiteLabelCta && (
-            <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
-              <Link href="/settings/license">
-                <Zap className="mr-2 h-3 w-3" />
-                {tn('purchaseWhiteLabel')}
-              </Link>
-            </Button>
-          )}
         </div>
       </header>
-      {showLicenceNotice && daysUntilExpiry !== null && (
-        <div
-          className={`flex items-center gap-2 px-4 py-2 text-sm ${
-            daysUntilExpiry <= 0
-              ? 'bg-destructive/10 text-destructive-text border-b border-destructive/20'
-              : daysUntilExpiry <= 3
-                ? 'bg-destructive/10 text-destructive-text border-b border-destructive/20'
-                : 'bg-warning/10 text-warning border-b border-warning/20'
-          }`}
-        >
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>
-            {daysUntilExpiry <= 0
-              ? tn('licenseExpired')
-              : daysUntilExpiry === 1
-                ? tn('licenseExpiresTomorrow')
-                : tn('licenseExpiresDays', { days: daysUntilExpiry })}
-          </span>
-          <div className="ml-auto flex items-center gap-2 shrink-0">
-            <Link href="/settings/license" className="font-medium underline hover:no-underline">
-              {tn('licenseRenew')}
-            </Link>
-            <button type="button" onClick={dismiss} className="p-0.5 rounded hover:bg-black/10">
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
     </>
   )
 }

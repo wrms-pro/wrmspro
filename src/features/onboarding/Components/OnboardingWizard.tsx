@@ -7,10 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGlassModal } from "@/components/glass-modal";
 import { Loader2, ArrowRight, CheckCircle2, Wrench, Sparkles, Building2 } from "lucide-react";
-import { createOnboardingOrg } from "../Actions/createOnboardingOrg";
 import { safeInternalPath } from "@/lib/safe-redirect";
 
-type WizardStep = "welcome" | "workshopName" | "sampleData" | "provisioning";
+type WizardStep = "welcome" | "workshopName" | "sampleData" | "planSelection" | "provisioning";
 
 export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string, userName: string }) {
   const t = useTranslations("onboarding.form");
@@ -19,6 +18,7 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
   const [step, setStep] = useState<WizardStep>("welcome");
   const [workshopName, setWorkshopName] = useState("");
   const [loadSampleData, setLoadSampleData] = useState<boolean | null>(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const router = useRouter();
   const modal = useGlassModal();
 
@@ -28,31 +28,42 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
     setWorkshopName(`${firstName}'s Workshop`);
   }, [userName]);
 
-  const handleLaunch = async (withSampleData: boolean) => {
+  const handleLaunch = (withSampleData: boolean) => {
     setLoadSampleData(withSampleData);
-    setStep("provisioning");
+    setStep("planSelection");
+  };
 
+  const handleCheckout = async (plan: string) => {
+    setIsRedirecting(true);
     try {
-      // The browser is the one party that knows where the workshop is.
       let timezone: string | undefined;
       try {
         timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
       } catch {
         timezone = undefined;
       }
-      const result = await createOnboardingOrg({ workshopName, loadSampleData: withSampleData, timezone });
-      if (!result.success) {
-        modal.open("error", t("setupFailed"), result.error || t("couldNotCreate"));
-        setStep("sampleData"); // rollback
-      } else {
-        // The dashboard, not "/" -- that is the marketing page, and it was
-        // every new user's first screen after setting up their workshop.
-        router.push(safeInternalPath(redirectTo));
-        router.refresh();
+      
+      const res = await fetch('/api/protected/subscription/checkout-onboarding', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          plan, 
+          workshopName, 
+          loadSampleData, 
+          timezone 
+        })
+      });
+      
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || 'Failed to start checkout');
       }
-    } catch {
-      modal.open("error", t("setupFailed"), t("unexpectedError"));
-      setStep("sampleData");
+      
+      const data = await res.json();
+      window.location.href = data.url;
+    } catch (err: any) {
+      modal.open("error", "Checkout Failed", err.message || "An unexpected error occurred");
+      setIsRedirecting(false);
     }
   };
 
@@ -155,7 +166,59 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
         </div>
       )}
 
-      {/* Step 4: Provisioning Loading State */}
+      {/* Step 4: Plan Selection */}
+      {step === "planSelection" && (
+        <div className="flex flex-col animate-in fade-in slide-in-from-right-8 duration-500">
+          <div className="mb-8 text-center">
+            <h2 className="text-2xl font-bold mb-2">Choose your plan</h2>
+            <p className="text-muted-foreground">
+              All plans include a 7-day free trial. You won't be charged today.
+            </p>
+          </div>
+          
+          <div className="flex flex-col gap-3 mb-8">
+            {[
+              { id: 'starter', name: 'Starter', price: '$85/mo', users: '1 User' },
+              { id: 'small', name: 'Small', price: '$115/mo', users: '3 Users' },
+              { id: 'team', name: 'Team', price: '$150/mo', users: '6 Users' },
+              { id: 'large', name: 'Large', price: '$250/mo', users: '15 Users' }
+            ].map(plan => (
+              <button 
+                key={plan.id}
+                onClick={() => handleCheckout(plan.id)}
+                disabled={isRedirecting}
+                className="flex items-center justify-between p-4 rounded-xl border border-border bg-background/50 hover:bg-brand/5 hover:border-brand/30 transition-all text-left group"
+              >
+                <div>
+                  <h3 className="font-semibold text-lg">{plan.name}</h3>
+                  <p className="text-sm text-muted-foreground">{plan.users} included</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="font-bold">{plan.price}</span>
+                  <div className="h-8 w-8 rounded-full bg-brand/10 text-brand flex items-center justify-center group-hover:bg-brand group-hover:text-white transition-colors">
+                    <ArrowRight className="h-4 w-4" />
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex justify-center">
+             <Button variant="ghost" disabled={isRedirecting} onClick={() => setStep("sampleData")}>{tb("back")}</Button>
+          </div>
+          
+          {isRedirecting && (
+            <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center rounded-3xl z-50">
+              <div className="flex flex-col items-center gap-4">
+                <Loader2 className="h-10 w-10 text-brand animate-spin" />
+                <p className="font-medium text-lg">Redirecting to checkout...</p>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Step 5: Provisioning Loading State (Kept for finalize screen, though mostly handled there) */}
       {step === "provisioning" && (
         <div className="flex flex-col items-center justify-center py-12 animate-in fade-in zoom-in-95 duration-500 text-center">
           <div className="relative mb-8">

@@ -11,7 +11,6 @@ export const DASHBOARD_CARD_IDS = [
   'sms',
   'notifications',
   'inspections',
-  'serviceRequests',
   'quoteRequests',
   'quoteResponses',
   'recentCompleted',
@@ -109,7 +108,6 @@ export const DEFAULT_LAYOUT: DashboardLayout = {
     notifications: half(0, 9),
     inspections: half(6, 9),
     // The two things customers ask for, side by side.
-    serviceRequests: half(0, 14),
     quoteRequests: half(6, 14),
     quoteResponses: half(0, 19),
     recentActivity: half(6, 19),

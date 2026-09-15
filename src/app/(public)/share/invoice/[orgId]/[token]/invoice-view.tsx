@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import {
@@ -930,9 +931,11 @@ export function InvoiceView({
                           <div className="sm:text-right">
                             {showWrmsProBranding && (
                               <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 dark:bg-gray-800">
-                                <img
+                                <Image
                                   src="/wrms_app_logo.png"
                                   alt="WRMS Pro"
+                                  width={16}
+                                  height={16}
                                   className="h-4 w-4"
                                 />
                                 <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
@@ -1806,7 +1809,7 @@ export function InvoiceView({
         {showWrmsProBranding ? (
           <div className="flex items-center justify-center gap-1.5">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
-            <img src="/wrms_app_logo.png" alt="WRMS Pro" className="h-4 w-4" />
+            <Image src="/wrms_app_logo.png" alt="WRMS Pro" width={16} height={16} className="h-4 w-4" />
             <a
               href="https://wrms.com"
               target="_blank"

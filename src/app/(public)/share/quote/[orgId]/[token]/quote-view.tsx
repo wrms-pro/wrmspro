@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import {
   Camera,
   Check,
@@ -606,9 +607,11 @@ export function QuoteView({
                           <div className="sm:text-right">
                             {showWrmsProBranding && (
                               <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 dark:bg-gray-800">
-                                <img
+                                <Image
                                   src="/wrms_app_logo.png"
                                   alt="WRMS Pro"
+                                  width={16}
+                                  height={16}
                                   className="h-4 w-4"
                                 />
                                 <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
@@ -1284,7 +1287,7 @@ export function QuoteView({
         {showWrmsProBranding && (
           <div className="mt-3 flex items-center justify-end gap-1.5">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
-            <img src="/wrms_app_logo.png" alt="WRMS Pro" className="h-3.5 w-3.5" />
+            <Image src="/wrms_app_logo.png" alt="WRMS Pro" width={14} height={14} className="h-3.5 w-3.5" />
             <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
               WRMS Pro
             </span>
@@ -1307,7 +1310,7 @@ export function QuoteView({
         {showWrmsProBranding ? (
           <>
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
-            <img src="/wrms_app_logo.png" alt="WRMS Pro" className="h-4 w-4" />
+            <Image src="/wrms_app_logo.png" alt="WRMS Pro" width={16} height={16} className="h-4 w-4" />
             <a
               href="https://wrms.com"
               target="_blank"

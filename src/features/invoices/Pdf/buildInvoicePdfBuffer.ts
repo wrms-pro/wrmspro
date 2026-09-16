@@ -24,7 +24,7 @@
  */
 
 import { renderToBuffer } from '@react-pdf/renderer'
-import '@/features/vehicles/Components/invoice-pdf/fonts'
+import { registerFonts } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import React from 'react'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
@@ -284,6 +284,7 @@ export async function buildInvoicePdfBuffer(
     labels,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   }) as any
+  registerFonts()
   const buffer = await renderToBuffer(element)
 
   const finalInvoiceNum =

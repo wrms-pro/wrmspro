@@ -107,14 +107,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     membership,
     broadcast,
   ] = await Promise.all([
-    // Email verification is required only if the platform says so, and super
-    // admins bypass it.
-    !data.isSuperAdmin && !data.emailVerified
-      ? db.systemSetting.findUnique({
-          where: { key: 'email.verificationRequired' },
-          select: { value: true },
-        })
-      : null,
+    // email verification is mandatory
+    !data.isSuperAdmin && !data.emailVerified ? { value: 'true' } : null,
     organizationId ? getFeatures(organizationId) : PLAN_FEATURES.free,
     // Shares a round trip with getFeatures via React's cache().
     enforcePaywall && organizationId ? getSubscriptionForOrg(organizationId) : null,

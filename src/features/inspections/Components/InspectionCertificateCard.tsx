@@ -209,7 +209,8 @@ export function InspectionCertificateCard({
     setTechnicianId(value);
   };
 
-  const handleSave = () => {
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
     startTransition(async () => {
       const result = await updateInspectionDetails(inspection.id, {
         mileage: mileage === "" ? null : Number(mileage),
@@ -242,202 +243,204 @@ export function InspectionCertificateCard({
         </div>
       </header>
 
-      <div className="grid gap-4 p-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor={`${fieldId}-inspector`}>{t("inspector")}</Label>
-          <Select
-            value={technicianId}
-            onValueChange={handleTechnicianChange}
-            disabled={isCompleted}
-          >
-            <SelectTrigger id={`${fieldId}-inspector`}>
-              <SelectValue placeholder={t("notRecorded")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NO_TECHNICIAN}>{t("notRecorded")}</SelectItem>
-              {roster.map((tech) => (
-                <SelectItem key={tech.id} value={tech.id}>
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: tech.color }}
-                      aria-hidden="true"
-                    />
-                    {tech.name}
-                  </span>
-                </SelectItem>
-              ))}
-              {!isCompleted && (
-                <>
-                  <SelectSeparator />
-                  <SelectItem value={ADD_TECHNICIAN}>
+      <form onSubmit={handleSave}>
+        <div className="grid gap-4 p-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor={`${fieldId}-inspector`}>{t("inspector")}</Label>
+            <Select
+              value={technicianId}
+              onValueChange={handleTechnicianChange}
+              disabled={isCompleted}
+            >
+              <SelectTrigger id={`${fieldId}-inspector`}>
+                <SelectValue placeholder={t("notRecorded")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_TECHNICIAN}>{t("notRecorded")}</SelectItem>
+                {roster.map((tech) => (
+                  <SelectItem key={tech.id} value={tech.id}>
                     <span className="flex items-center gap-2">
-                      <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                      {t("addTechnician")}
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: tech.color }}
+                        aria-hidden="true"
+                      />
+                      {tech.name}
                     </span>
                   </SelectItem>
-                </>
-              )}
-            </SelectContent>
-          </Select>
-          {/* An inspection carried out before the roster existed still has a
-              name on it; say so rather than showing an empty field. */}
-          {technicianId === NO_TECHNICIAN && inspection.inspectorName && (
-            <p className="text-muted-foreground text-xs">
-              {t("recordedAs", { name: inspection.inspectorName })}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor={`${fieldId}-category`}>{t("vehicleCategory")}</Label>
-          <Select
-            value={vehicleCategory}
-            onValueChange={setVehicleCategory}
-            disabled={isCompleted}
-          >
-            <SelectTrigger id={`${fieldId}-category`}>
-              <SelectValue placeholder={t("notRecorded")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NO_TECHNICIAN}>{t("notRecorded")}</SelectItem>
-              {VEHICLE_CATEGORIES.map((c) => (
-                <SelectItem key={c.value} value={c.value}>
-                  {c.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor={`${fieldId}-mileage`}>{t("mileageAtTest", { label: mileageLabel })}</Label>
-          <Input
-            id={`${fieldId}-mileage`}
-            inputMode="numeric"
-            value={mileage}
-            onChange={(e) => /^\d*$/.test(e.target.value) && setMileage(e.target.value)}
-            disabled={isCompleted}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor={`${fieldId}-certificate`}>{t("reportReference")}</Label>
-          <Input
-            id={`${fieldId}-certificate`}
-            value={certificateNumber}
-            onChange={(e) => setCertificateNumber(e.target.value)}
-            placeholder={t("optional")}
-            disabled={isCompleted}
-          />
-          {!isCompleted && (
-            <p className="text-muted-foreground text-xs">
-              {t("reportReferenceHelp")}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor={`${fieldId}-location`}>{t("placeOfTest")}</Label>
-          <Input
-            id={`${fieldId}-location`}
-            value={testLocation}
-            onChange={(e) => setTestLocation(e.target.value)}
-            placeholder={workshopAddress || t("placeholderAddress")}
-            disabled={isCompleted}
-          />
-          {!isCompleted && (
-            <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
-              {locationOverridden ? (
-                <>
-                  <span>{t("differsFromWorkshop")}</span>
-                  <button
-                    type="button"
-                    onClick={() => setTestLocation(workshopAddress)}
-                    className="text-brand-text inline-flex items-center gap-1 hover:underline"
-                  >
-                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                    {t("useWorkshopAddress")}
-                  </button>
-                </>
-              ) : workshopAddress ? (
-                <>
-                  <span>{t("fromSettings")}</span>
-                  <Link href="/settings/workshop" className="text-brand-text hover:underline">
-                    {t("change")}
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <span>{t("noWorkshopAddress")}</span>
-                  <Link href="/settings/workshop" className="text-brand-text hover:underline">
-                    {t("addOne")}
-                  </Link>
-                </>
-              )}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor={`${fieldId}-next`}>{t("nextTestDue")}</Label>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-[12rem] flex-1">
-              <DateInput
-                id={`${fieldId}-next`}
-                value={nextTestDue}
-                onChange={setNextTestDue}
-                placeholder={t("notSet")}
-              />
-            </div>
-            {!isCompleted && (
-              <div
-                role="group"
-                aria-label={t("intervalGroup")}
-                className="flex flex-wrap gap-1"
-              >
-                {TEST_INTERVALS.map((interval) => {
-                  const selected = activeInterval?.months === interval.months;
-                  return (
-                    <button
-                      key={interval.months}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setNextTestDue(addInterval(testDate, interval.months))}
-                      className={`focus-visible:ring-ring rounded-full border px-2.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none ${
-                        selected
-                          ? "bg-primary text-primary-foreground border-brand"
-                          : "bg-background hover:bg-muted"
-                      }`}
-                    >
-                      {t(interval.key)}
-                    </button>
-                  );
-                })}
-              </div>
+                ))}
+                {!isCompleted && (
+                  <>
+                    <SelectSeparator />
+                    <SelectItem value={ADD_TECHNICIAN}>
+                      <span className="flex items-center gap-2">
+                        <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("addTechnician")}
+                      </span>
+                    </SelectItem>
+                  </>
+                )}
+              </SelectContent>
+            </Select>
+            {/* An inspection carried out before the roster existed still has a
+                name on it; say so rather than showing an empty field. */}
+            {technicianId === NO_TECHNICIAN && inspection.inspectorName && (
+              <p className="text-muted-foreground text-xs">
+                {t("recordedAs", { name: inspection.inspectorName })}
+              </p>
             )}
           </div>
-          {!isCompleted && (
-            <p className="text-muted-foreground text-xs">
-              {t("intervalHelp")}
-            </p>
-          )}
-        </div>
-      </div>
 
-      {!isCompleted && (
-        <div className="flex items-center justify-end gap-3 border-t px-4 py-3">
-          {isDirty && (
-            <p className="text-muted-foreground text-xs" role="status">
-              {t("unsaved")}
-            </p>
-          )}
-          <Button type="button" size="sm" onClick={handleSave} disabled={isPending || !isDirty}>
-            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
-            {t("saveDetails")}
-          </Button>
+          <div className="space-y-1.5">
+            <Label htmlFor={`${fieldId}-category`}>{t("vehicleCategory")}</Label>
+            <Select
+              value={vehicleCategory}
+              onValueChange={setVehicleCategory}
+              disabled={isCompleted}
+            >
+              <SelectTrigger id={`${fieldId}-category`}>
+                <SelectValue placeholder={t("notRecorded")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_TECHNICIAN}>{t("notRecorded")}</SelectItem>
+                {VEHICLE_CATEGORIES.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor={`${fieldId}-mileage`}>{t("mileageAtTest", { label: mileageLabel })}</Label>
+            <Input
+              id={`${fieldId}-mileage`}
+              inputMode="numeric"
+              value={mileage}
+              onChange={(e) => /^\d*$/.test(e.target.value) && setMileage(e.target.value)}
+              disabled={isCompleted}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor={`${fieldId}-certificate`}>{t("reportReference")}</Label>
+            <Input
+              id={`${fieldId}-certificate`}
+              value={certificateNumber}
+              onChange={(e) => setCertificateNumber(e.target.value)}
+              placeholder={t("optional")}
+              disabled={isCompleted}
+            />
+            {!isCompleted && (
+              <p className="text-muted-foreground text-xs">
+                {t("reportReferenceHelp")}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor={`${fieldId}-location`}>{t("placeOfTest")}</Label>
+            <Input
+              id={`${fieldId}-location`}
+              value={testLocation}
+              onChange={(e) => setTestLocation(e.target.value)}
+              placeholder={workshopAddress || t("placeholderAddress")}
+              disabled={isCompleted}
+            />
+            {!isCompleted && (
+              <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
+                {locationOverridden ? (
+                  <>
+                    <span>{t("differsFromWorkshop")}</span>
+                    <button
+                      type="button"
+                      onClick={() => setTestLocation(workshopAddress)}
+                      className="text-brand-text inline-flex items-center gap-1 hover:underline"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      {t("useWorkshopAddress")}
+                    </button>
+                  </>
+                ) : workshopAddress ? (
+                  <>
+                    <span>{t("fromSettings")}</span>
+                    <Link href="/settings/workshop" className="text-brand-text hover:underline">
+                      {t("change")}
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <span>{t("noWorkshopAddress")}</span>
+                    <Link href="/settings/workshop" className="text-brand-text hover:underline">
+                      {t("addOne")}
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor={`${fieldId}-next`}>{t("nextTestDue")}</Label>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-[12rem] flex-1">
+                <DateInput
+                  id={`${fieldId}-next`}
+                  value={nextTestDue}
+                  onChange={setNextTestDue}
+                  placeholder={t("notSet")}
+                />
+              </div>
+              {!isCompleted && (
+                <div
+                  role="group"
+                  aria-label={t("intervalGroup")}
+                  className="flex flex-wrap gap-1"
+                >
+                  {TEST_INTERVALS.map((interval) => {
+                    const selected = activeInterval?.months === interval.months;
+                    return (
+                      <button
+                        key={interval.months}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setNextTestDue(addInterval(testDate, interval.months))}
+                        className={`focus-visible:ring-ring rounded-full border px-2.5 py-1.5 text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none ${
+                          selected
+                            ? "bg-primary text-primary-foreground border-brand"
+                            : "bg-background hover:bg-muted"
+                        }`}
+                      >
+                        {t(interval.key)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+            {!isCompleted && (
+              <p className="text-muted-foreground text-xs">
+                {t("intervalHelp")}
+              </p>
+            )}
+          </div>
         </div>
-      )}
+
+        {!isCompleted && (
+          <div className="flex items-center justify-end gap-3 border-t px-4 py-3">
+            {isDirty && (
+              <p className="text-muted-foreground text-xs" role="status">
+                {t("unsaved")}
+              </p>
+            )}
+            <Button type="submit" size="sm" disabled={isPending || !isDirty}>
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+              {t("saveDetails")}
+            </Button>
+          </div>
+        )}
+      </form>
 
       <AddTechnicianDialog
         open={showAddTechnician}

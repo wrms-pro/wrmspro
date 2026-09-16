@@ -82,7 +82,12 @@ async function sendViaTwilio(
   const url = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`
   const credentials = Buffer.from(`${accountSid}:${authToken}`).toString('base64')
 
-  const params = new URLSearchParams({ From: from, To: to, Body: body })
+  const params = new URLSearchParams({ To: to, Body: body })
+  if (from.startsWith('MG')) {
+    params.append('MessagingServiceSid', from)
+  } else {
+    params.append('From', from)
+  }
 
   const res = await fetch(url, {
     method: 'POST',

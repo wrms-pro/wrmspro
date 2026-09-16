@@ -9,6 +9,7 @@ import { db } from "./db";
 import { withTenant } from "./tenant-db";
 import { SYSTEM_SETTING_KEYS } from "@/features/admin/Schema/systemSettingsSchema";
 import { ORG_EMAIL_KEYS } from "@/features/email/Schema/emailSettingsSchema";
+import { logger } from "@/lib/logger";
 
 export type EmailProvider =
   | "smtp"
@@ -471,59 +472,64 @@ function streamToBuffer(
 
 // ─── Provider dispatch (shared by both system and org) ──────────────────────
 
-function sendWithProvider(
+async function sendWithProvider(
   provider: EmailProvider,
   options: SendMailOptions,
   settings: SettingsMap,
   keySet: "system" | "org",
 ) {
-  if (keySet === "org") {
-    switch (provider) {
-      case "smtp":
-        return sendViaSmtpWithSettings(options, settings, {
-          host: ORG_EMAIL_KEYS.EMAIL_SMTP_HOST,
-          port: ORG_EMAIL_KEYS.EMAIL_SMTP_PORT,
-          user: ORG_EMAIL_KEYS.EMAIL_SMTP_USER,
-          pass: ORG_EMAIL_KEYS.EMAIL_SMTP_PASS,
-          secure: ORG_EMAIL_KEYS.EMAIL_SMTP_SECURE,
-          rejectUnauthorized: ORG_EMAIL_KEYS.EMAIL_SMTP_REJECT_UNAUTHORIZED,
-          requireTls: ORG_EMAIL_KEYS.EMAIL_SMTP_REQUIRE_TLS,
-        }, false);
-      case "resend":
-        return sendViaResendWithSettings(options, settings, ORG_EMAIL_KEYS.EMAIL_RESEND_API_KEY);
-      case "postmark":
-        return sendViaPostmarkWithSettings(options, settings, ORG_EMAIL_KEYS.EMAIL_POSTMARK_API_KEY);
-      case "mailgun":
-        return sendViaMailgunWithSettings(options, settings, {
-          apiKey: ORG_EMAIL_KEYS.EMAIL_MAILGUN_API_KEY,
-          domain: ORG_EMAIL_KEYS.EMAIL_MAILGUN_DOMAIN,
-          region: ORG_EMAIL_KEYS.EMAIL_MAILGUN_REGION,
-        });
-      case "sendgrid":
-        return sendViaSendGridWithSettings(options, settings, ORG_EMAIL_KEYS.EMAIL_SENDGRID_API_KEY);
-      case "ses":
-        return sendViaSesWithSettings(options, settings, {
-          accessKeyId: ORG_EMAIL_KEYS.EMAIL_SES_ACCESS_KEY_ID,
-          secretAccessKey: ORG_EMAIL_KEYS.EMAIL_SES_SECRET_ACCESS_KEY,
-          region: ORG_EMAIL_KEYS.EMAIL_SES_REGION,
-        });
+  try {
+    if (keySet === "org") {
+      switch (provider) {
+        case "smtp":
+          return await sendViaSmtpWithSettings(options, settings, {
+            host: ORG_EMAIL_KEYS.EMAIL_SMTP_HOST,
+            port: ORG_EMAIL_KEYS.EMAIL_SMTP_PORT,
+            user: ORG_EMAIL_KEYS.EMAIL_SMTP_USER,
+            pass: ORG_EMAIL_KEYS.EMAIL_SMTP_PASS,
+            secure: ORG_EMAIL_KEYS.EMAIL_SMTP_SECURE,
+            rejectUnauthorized: ORG_EMAIL_KEYS.EMAIL_SMTP_REJECT_UNAUTHORIZED,
+            requireTls: ORG_EMAIL_KEYS.EMAIL_SMTP_REQUIRE_TLS,
+          }, false);
+        case "resend":
+          return await sendViaResendWithSettings(options, settings, ORG_EMAIL_KEYS.EMAIL_RESEND_API_KEY);
+        case "postmark":
+          return await sendViaPostmarkWithSettings(options, settings, ORG_EMAIL_KEYS.EMAIL_POSTMARK_API_KEY);
+        case "mailgun":
+          return await sendViaMailgunWithSettings(options, settings, {
+            apiKey: ORG_EMAIL_KEYS.EMAIL_MAILGUN_API_KEY,
+            domain: ORG_EMAIL_KEYS.EMAIL_MAILGUN_DOMAIN,
+            region: ORG_EMAIL_KEYS.EMAIL_MAILGUN_REGION,
+          });
+        case "sendgrid":
+          return await sendViaSendGridWithSettings(options, settings, ORG_EMAIL_KEYS.EMAIL_SENDGRID_API_KEY);
+        case "ses":
+          return await sendViaSesWithSettings(options, settings, {
+            accessKeyId: ORG_EMAIL_KEYS.EMAIL_SES_ACCESS_KEY_ID,
+            secretAccessKey: ORG_EMAIL_KEYS.EMAIL_SES_SECRET_ACCESS_KEY,
+            region: ORG_EMAIL_KEYS.EMAIL_SES_REGION,
+          });
+      }
     }
-  }
 
-  // system keySet
-  switch (provider) {
-    case "resend":
-      return sendViaResend(options);
-    case "postmark":
-      return sendViaPostmark(options);
-    case "mailgun":
-      return sendViaMailgun(options);
-    case "sendgrid":
-      return sendViaSendGrid(options);
-    case "ses":
-      return sendViaSes(options);
-    default:
-      return sendViaSmtp(options);
+    // system keySet
+    switch (provider) {
+      case "resend":
+        return await sendViaResend(options);
+      case "postmark":
+        return await sendViaPostmark(options);
+      case "mailgun":
+        return await sendViaMailgun(options);
+      case "sendgrid":
+        return await sendViaSendGrid(options);
+      case "ses":
+        return await sendViaSes(options);
+      default:
+        return await sendViaSmtp(options);
+    }
+  } catch (error: any) {
+    logger.error('Failed to send email', { provider, keySet, err: error.message, stack: error.stack })
+    throw new Error(`Email provider error (${provider}): ${error.message}`)
   }
 }
 

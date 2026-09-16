@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
+import { AuthButtons } from './auth-buttons'
 import {
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -191,15 +192,7 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link href="/auth/sign-in">Sign in</Link>
-            </Button>
-            <Button asChild size="sm" className="hidden sm:inline-flex bg-brand text-brand-foreground hover:bg-brand/90">
-              <Link href="/auth/sign-up">
-                Get started
-                <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <AuthButtons />
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
@@ -214,7 +207,7 @@ export default function LandingPage() {
                   <Link href="/pricing" className="text-lg font-medium">Pricing</Link>
                   <Link href="/blog" className="text-lg font-medium">Blog</Link>
                   <div className="h-px bg-border my-2" />
-                  <Link href="/auth/sign-in" className="text-lg font-medium text-muted-foreground">Sign in</Link>
+                  <Link href="/auth/sign-in" className="text-lg font-medium text-muted-foreground">Sign in / Dashboard</Link>
                   <Button asChild className="w-full justify-center bg-brand text-brand-foreground">
                     <Link href="/auth/sign-up">Get started</Link>
                   </Button>

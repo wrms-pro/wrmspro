@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { signUp, signIn, useSession } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
@@ -80,8 +81,22 @@ export function SignUpForm({
     }
   }, [session, isPending, router, redirectTo])
 
+  const validatePassword = (pass: string) => {
+    if (pass.length < 8) return false;
+    if (!/[A-Z]/.test(pass)) return false;
+    if (!/[a-z]/.test(pass)) return false;
+    if (!/[0-9]/.test(pass)) return false;
+    if (!/[^A-Za-z0-9]/.test(pass)) return false;
+    return true;
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!validatePassword(password)) {
+      setError(tc('errors.passwordComplexity') || 'Password must be at least 8 characters and include uppercase, lowercase, numbers, and special characters.')
+      return
+    }
 
     // Validate terms before hitting the API — gives clear feedback instead of a silent disabled button
     if (!termsAccepted) {
@@ -190,9 +205,10 @@ export function SignUpForm({
         
         <div className="relative z-10 p-12 text-center max-w-lg">
           <div className="mb-8 flex justify-center">
-             <div className="h-16 px-6 rounded-2xl bg-brand/10 flex items-center justify-center border border-brand/20">
-               <AuthLogo alt={tc('brandName')} />
-             </div>
+            <span className="inline-flex size-16 items-center justify-center rounded-2xl border border-border bg-background/60">
+              <Image src="/wrms_app_logo.png" alt="" aria-hidden="true" width={460} height={460} className="size-9 dark:hidden" />
+              <Image src="/wrms_app_logo_dark.png" alt="" aria-hidden="true" width={460} height={460} className="hidden size-9 dark:block" />
+            </span>
           </div>
           <h2 className="text-4xl font-bold tracking-tight mb-4">{t('panelTitle')}</h2>
           <p className="text-lg text-muted-foreground">{t('panelBody')}</p>

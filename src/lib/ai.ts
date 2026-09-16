@@ -81,9 +81,9 @@ async function chatCompletion(
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt },
       ],
-      temperature: 0.7,
+      temperature: 0.2,
       max_tokens: 2000,
-    })
+    }, { timeout: 10000 })
 
     return response.choices[0]?.message?.content ?? ''
   } catch (error) {
@@ -116,9 +116,9 @@ export async function visionCompletion(
         { role: 'system', content: systemPrompt },
         { role: 'user', content },
       ],
-      temperature: 0.3,
+      temperature: 0.2,
       max_tokens: 1000,
-    })
+    }, { timeout: 10000 })
 
     return response.choices[0]?.message?.content ?? ''
   } catch (error) {
@@ -224,7 +224,7 @@ export async function getCommonIssues(
   vehicle: { make: string; model: string; year: number },
   locale: Locale = 'en'
 ): Promise<string> {
-  const systemPrompt = `You are an expert automotive technician. Return a JSON array of exactly 5 critical known issues for the requested vehicle, sorted by severity and cost (highest first). Only serious, well-documented problems.
+  const systemPrompt = `You are an expert automotive technician. Return a JSON array of exactly 5 critical known issues for the requested vehicle, sorted by severity and cost (highest first). Only serious, well-documented problems. Do not hallucinate part numbers. Only recommend repairs explicitly matching the provided vehicle make and model.
 
 Return ONLY valid JSON, no markdown, no explanation. Use this exact schema:
 [{"title":"Issue name","description":"1-2 sentence explanation","cost":"X,XXX–X,XXX","risk":"safety|engine|transmission|electrical|other","severity":5}]

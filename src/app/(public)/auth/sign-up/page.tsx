@@ -46,11 +46,7 @@ export default async function SignUpPage({
     }
   }
 
-  const verificationSetting = await db.systemSetting.findUnique({
-    where: { key: 'email.verificationRequired' },
-    select: { value: true },
-  })
-  const emailVerificationRequired = verificationSetting?.value === 'true'
+  const emailVerificationRequired = true
 
   return <SignUpForm inviteToken={inviteToken} emailVerificationRequired={emailVerificationRequired} redirectTo={redirectTo} />
 }

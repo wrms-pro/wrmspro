@@ -78,11 +78,9 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
-      // Only send if email verification is required
-      const setting = await db.systemSetting.findUnique({
-        where: { key: 'email.verificationRequired' },
-      })
-      if (setting?.value !== 'true') return
+      // Always send verification email for security reasons
+      // The DB setting 'email.verificationRequired' is no longer checked
+      // as email verification is now mandatory.
 
       // Not skipped for a pending invitation. This used to return early on
       // the theory that acceptInvitation would mark the address verified --
@@ -150,6 +148,9 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
     sendResetPassword: async ({ user, url }) => {
       const { sendMail, getFromAddress } = await import('@/lib/email')
       const from = await getFromAddress()
@@ -186,8 +187,7 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // 1 day
     cookieCache: {
-      enabled: true,
-      maxAge: 5 * 60, // 5 minutes
+      enabled: false,
     },
   },
   advanced: {
@@ -218,17 +218,19 @@ export const auth = betterAuth({
             where: { userId: session.userId },
             select: { organizationId: true },
           })
-          logAudit(
-            { userId: session.userId, organizationId: membership?.organizationId ?? '' },
-            {
-              action: 'auth.login',
-              message: 'User logged in',
-              ip: ((session as Record<string, unknown>).ipAddress as string) ?? null,
-              userAgent: ((session as Record<string, unknown>).userAgent as string) ?? null,
-            }
-          ).catch(() => {
+          try {
+            await logAudit(
+              { userId: session.userId, organizationId: membership?.organizationId ?? '' },
+              {
+                action: 'auth.login',
+                message: 'User logged in',
+                ip: ((session as Record<string, unknown>).ipAddress as string) ?? null,
+                userAgent: ((session as Record<string, unknown>).userAgent as string) ?? null,
+              }
+            )
+          } catch {
             /* best-effort */
-          })
+          }
         },
       },
     },

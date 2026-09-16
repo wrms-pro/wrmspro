@@ -98,6 +98,26 @@ export async function GET(request: NextRequest) {
       }),
     ]);
 
+    try {
+      const membership = await db.organizationMember.findFirst({
+        where: { userId: uid },
+        select: { organizationId: true },
+      });
+      if (membership) {
+        const { logAudit } = await import("@/lib/audit");
+        await logAudit(
+          { userId: uid, organizationId: membership.organizationId },
+          {
+            action: "auth.emailChanged",
+            message: `User changed email to ${stored.email}`,
+            ip: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("cf-connecting-ip") || null,
+          }
+        );
+      }
+    } catch {
+      // best-effort logging
+    }
+
     return NextResponse.redirect(
       new URL("/settings/account?emailChanged=true", request.url),
     );

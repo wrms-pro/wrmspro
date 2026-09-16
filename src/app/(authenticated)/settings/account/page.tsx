@@ -30,7 +30,7 @@ export default async function AccountSettingsPage() {
     <AccountSettings
       twoFactorEnabled={user?.twoFactorEnabled ?? false}
       emailVerified={user?.emailVerified ?? false}
-      emailVerificationRequired={verificationSetting?.value === "true"}
+      emailVerificationRequired={true}
       hasPassword={!!credential}
     />
   );

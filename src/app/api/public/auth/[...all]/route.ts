@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, after } from 'next/server'
 import { auth } from '@/lib/auth'
 import { isDemoMode } from '@/lib/demo'
 import { rateLimit } from '@/lib/rate-limit'
@@ -61,6 +61,36 @@ async function POST(request: Request) {
   const limited = await rateLimit(request, config)
   if (limited) return limited
 
+  // Enforce password complexity
+  const isPasswordUpdatePath = 
+    pathname.startsWith('/api/public/auth/sign-up/email') || 
+    pathname.startsWith('/api/public/auth/change-password') || 
+    pathname.startsWith('/api/public/auth/reset-password');
+    
+  if (isPasswordUpdatePath) {
+    try {
+      const cloned = request.clone()
+      const body = await cloned.json()
+      const pass = body.password || body.newPassword
+      if (pass) {
+        if (
+          pass.length < 8 ||
+          !/[A-Z]/.test(pass) ||
+          !/[a-z]/.test(pass) ||
+          !/[0-9]/.test(pass) ||
+          !/[^A-Za-z0-9]/.test(pass)
+        ) {
+          return NextResponse.json(
+            { message: 'Password must be at least 8 characters and include uppercase, lowercase, numbers, and special characters.' },
+            { status: 400 }
+          )
+        }
+      }
+    } catch {
+      // Ignore JSON parse error; better-auth will handle it or it's a non-JSON request
+    }
+  }
+
   const isAuthAttempt = authAuditPrefixes.some((p) => pathname.startsWith(p))
 
   if (isAuthAttempt) {
@@ -73,7 +103,7 @@ async function POST(request: Request) {
       const ip = getRequestIp(cloned)
       const userAgent = cloned.headers.get('user-agent')
       const status = response.status
-      void (async () => {
+      after(async () => {
         try {
           const body = await cloned.json().catch(() => null)
           const rawEmail = body?.email
@@ -106,7 +136,7 @@ async function POST(request: Request) {
         } catch {
           /* best-effort */
         }
-      })()
+      })
     }
 
     return response

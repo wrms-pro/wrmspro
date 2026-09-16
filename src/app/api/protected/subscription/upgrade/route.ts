@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This action is disabled on the demo." }, { status: 403 });
     }
 
-    const session = await auth.api.getSession({ headers: await headers() });
+    const session = await auth.api.getSession({ headers: new Headers(await headers()) });
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

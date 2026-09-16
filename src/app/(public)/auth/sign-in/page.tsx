@@ -18,7 +18,7 @@ export default async function SignInPage({
   // form, which reads as "you have been logged out" even though the session
   // cookie is untouched and still valid. `/auth/sign-up` already guarded
   // this; sign-in did not.
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await auth.api.getSession({ headers: new Headers(await headers()) })
   if (session?.user?.id) {
     const params = await searchParams
     // Only ever bounce to an in-app path, so a crafted ?redirect= cannot use

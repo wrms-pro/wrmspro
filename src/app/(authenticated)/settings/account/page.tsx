@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { AccountSettings } from "./account-settings";
 
 export default async function AccountSettingsPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({ headers: new Headers(await headers()) });
   if (!session) redirect("/auth/sign-in");
 
   const [user, verificationSetting, credential] = await Promise.all([

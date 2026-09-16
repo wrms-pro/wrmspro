@@ -8,7 +8,7 @@ import { setActiveOrgCookie } from "@/lib/active-org-cookie";
 
 export async function switchOrganization(organizationId: string) {
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: new Headers(await headers()),
   });
 
   if (!session?.user?.id) {

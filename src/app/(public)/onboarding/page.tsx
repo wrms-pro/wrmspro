@@ -59,7 +59,7 @@ export default async function OnboardingPage({
 }) {
   const params = await searchParams;
   const redirectTo = params.redirect ? safeInternalPath(params.redirect) : undefined;
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({ headers: new Headers(await headers()) });
 
   if (!session?.user?.id) {
     redirect("/auth/sign-in");

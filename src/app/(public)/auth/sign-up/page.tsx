@@ -24,7 +24,7 @@ export default async function SignUpPage({
   // it -- an existing account invited to a second workshop, say -- and that
   // happens on the onboarding page, which reads the token. Without this they
   // were bounced to the dashboard and the invitation stayed pending.
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await auth.api.getSession({ headers: new Headers(await headers()) })
   if (session?.user?.id) {
     redirect(
       inviteToken ? `/onboarding?invite=${encodeURIComponent(inviteToken)}` : (redirectTo ?? '/dashboard')

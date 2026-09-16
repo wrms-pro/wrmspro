@@ -12,7 +12,7 @@ export default async function OnboardingFinalizePage({
   const params = await searchParams;
   const sessionId = params.session_id;
 
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({ headers: new Headers(await headers()) });
   if (!session?.user?.id) {
     redirect("/auth/sign-in");
   }

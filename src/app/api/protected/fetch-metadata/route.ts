@@ -19,7 +19,7 @@ interface Metadata {
 
 export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: new Headers(await headers()),
   });
 
   if (!session?.user?.id) {

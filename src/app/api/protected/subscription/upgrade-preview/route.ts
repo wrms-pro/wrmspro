@@ -10,7 +10,7 @@ import { showableStripeError } from "@/lib/stripe-errors";
 
 export async function POST() {
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
+    const session = await auth.api.getSession({ headers: new Headers(await headers()) });
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

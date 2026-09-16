@@ -27,7 +27,7 @@ export async function finalizeOnboarding(
   sessionId: string
 ): Promise<ActionResult<{ organizationId: string }>> {
   try {
-    const session = await auth.api.getSession({ headers: await headers() });
+    const session = await auth.api.getSession({ headers: new Headers(await headers()) });
     if (!session?.user?.id) {
       return { success: false, error: "Unauthorized" };
     }

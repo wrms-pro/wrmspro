@@ -37,7 +37,10 @@ export function NavigationProgress() {
       timeout.current = setTimeout(() => setState('idle'), 15_000)
     }
     document.addEventListener('click', onClick, { capture: true })
-    return () => document.removeEventListener('click', onClick, { capture: true })
+    return () => {
+      document.removeEventListener('click', onClick, { capture: true })
+      if (timeout.current) clearTimeout(timeout.current)
+    }
   }, [])
 
   // The URL changed: the navigation landed.
@@ -49,6 +52,9 @@ export function NavigationProgress() {
     if (timeout.current) clearTimeout(timeout.current)
     setState((current) => (current === 'loading' ? 'done' : current))
     timeout.current = setTimeout(() => setState('idle'), 250)
+    return () => {
+      if (timeout.current) clearTimeout(timeout.current)
+    }
   }, [key])
 
   if (state === 'idle') return null

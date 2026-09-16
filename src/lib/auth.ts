@@ -13,6 +13,7 @@ import { generatedEnv } from './env'
 import { wrapEmail, emailButton } from '@/lib/email-layout'
 import { CLIENT_IP_HEADER } from '@/lib/client-ip'
 import { escapeHtml } from '@/lib/escape-html'
+import { after } from 'next/server'
 
 const log = logger.child({ component: 'auth' })
 
@@ -208,29 +209,33 @@ export const auth = betterAuth({
     session: {
       create: {
         after: async (session) => {
-          await db.user.update({
-            where: { id: session.userId },
-            data: { lastLogin: new Date() },
-          })
+          // Use Next.js after() to run these DB writes in the background,
+          // removing the delay from the user's sign-in request.
+          after(async () => {
+            try {
+              await db.user.update({
+                where: { id: session.userId },
+                data: { lastLogin: new Date() },
+              })
 
-          // Audit: log successful login
-          const membership = await db.organizationMember.findFirst({
-            where: { userId: session.userId },
-            select: { organizationId: true },
+              // Audit: log successful login
+              const membership = await db.organizationMember.findFirst({
+                where: { userId: session.userId },
+                select: { organizationId: true },
+              })
+              await logAudit(
+                { userId: session.userId, organizationId: membership?.organizationId ?? '' },
+                {
+                  action: 'auth.login',
+                  message: 'User logged in',
+                  ip: ((session as Record<string, unknown>).ipAddress as string) ?? null,
+                  userAgent: ((session as Record<string, unknown>).userAgent as string) ?? null,
+                }
+              )
+            } catch (error) {
+              log.error('Failed to run background auth tasks', { err: error })
+            }
           })
-          try {
-            await logAudit(
-              { userId: session.userId, organizationId: membership?.organizationId ?? '' },
-              {
-                action: 'auth.login',
-                message: 'User logged in',
-                ip: ((session as Record<string, unknown>).ipAddress as string) ?? null,
-                userAgent: ((session as Record<string, unknown>).userAgent as string) ?? null,
-              }
-            )
-          } catch {
-            /* best-effort */
-          }
         },
       },
     },

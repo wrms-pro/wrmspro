@@ -38,6 +38,7 @@ import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import { BroadcastBanner } from '@/components/broadcast-banner'
 import { getBroadcast } from '@/lib/broadcast'
 import { TimezoneBackfill } from '@/components/timezone-backfill'
+import { DateSettingsProvider } from '@/components/date-settings-context'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [data, cookieStore, headersList, messages] = await Promise.all([

@@ -3,7 +3,8 @@ frontend:
   phases:
     preBuild:
       commands:
-        - npm install --no-audit --no-fund --legacy-peer-deps
+        - npm install --no-audit --no-fund --legacy-peer-deps --ignore-scripts
+        - CI=1 npx next-ws patch --yes
         - node scripts/generate-env.js
         - npx prisma generate
         - npx prisma migrate deploy

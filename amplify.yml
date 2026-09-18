@@ -6,15 +6,19 @@ frontend:
         - echo "1. Running npm install..."
         - npm install --no-audit --no-fund --legacy-peer-deps --ignore-scripts
         - echo "3. Running generate-env.js..."
-        - node scripts/generate-env.js
+        - timeout 10 node scripts/generate-env.js || echo "generate-env.js TIMED OUT!"
+        - echo "generate-env.js FINISHED!"
     build:
       commands:
+        - echo "Starting build phase commands..."
         - rm -rf .next/cache
         - rm -rf .next/standalone
         - rm -rf tsconfig.tsbuildinfo
         - rm -rf src/generated/prisma
-        - PRISMA_TELEMETRY_DISABLED=1 PRISMA_HIDE_UPDATE_MESSAGE=1 npx prisma generate
-        - npm run build
+        - echo "Running prisma generate..."
+        - PRISMA_TELEMETRY_DISABLED=1 PRISMA_HIDE_UPDATE_MESSAGE=1 timeout 30 npx prisma generate || echo "prisma generate TIMED OUT!"
+        - echo "Running next build..."
+        - NEXT_TELEMETRY_DISABLED=1 npm run build
     postBuild:
       commands:
         - cp .env.production .next/standalone/

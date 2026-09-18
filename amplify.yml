@@ -3,8 +3,6 @@ frontend:
   phases:
     preBuild:
       commands:
-        - nvm install 24
-        - nvm use 24
         - npm install --no-audit --no-fund --legacy-peer-deps
         - node scripts/generate-env.js
         - npx prisma generate

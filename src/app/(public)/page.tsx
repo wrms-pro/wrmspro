@@ -677,7 +677,10 @@ export default function LandingPage() {
                       <p className="text-sm font-semibold">Sarah Jenkins</p>
                       <p className="text-xs text-muted-foreground">2018 Toyota Camry · Silver</p>
                     </div>
-                    <span className="ml-auto rounded-full bg-warning/20 px-2.5 py-1 text-xs font-medium text-warning">Awaiting approval</span>
+                    <div className="flex flex-col items-end">
+                      <span className="mb-1 rounded-full bg-warning/20 px-2.5 py-1 text-xs font-medium text-warning">Awaiting approval</span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest opacity-50">Demo Data</span>
+                    </div>
                   </div>
 
                   <div className="space-y-3">
@@ -783,7 +786,13 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 relative">
+              {/* Demo Data Label */}
+              <div className="absolute -top-3 -right-2 z-10">
+                <span className="rounded bg-muted/50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground backdrop-blur-sm">
+                  Example Metrics
+                </span>
+              </div>
               {[
                 { label: 'Revenue this month', value: '$82,450', change: '+14% vs last month', positive: true, icon: TrendingUp },
                 { label: 'Jobs completed', value: '284', change: '+8 from last week', positive: true, icon: ClipboardList },

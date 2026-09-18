@@ -45,6 +45,10 @@ import {
   Star,
   ArrowUpRight,
   Truck,
+  Facebook,
+  Instagram,
+  Youtube,
+  Linkedin,
 } from 'lucide-react'
 import {
   Sheet,
@@ -1084,7 +1088,18 @@ export default function LandingPage() {
               <p className="mt-5 max-w-xs text-pretty text-sm leading-relaxed text-muted-foreground">
                 Workshop management software for automotive service businesses in Australia.
               </p>
-              <p className="mt-4 text-xs text-muted-foreground">
+              <div className="mt-6 flex items-center gap-4 text-muted-foreground">
+                <Link href="#" aria-label="Facebook" className="hover:text-foreground transition-colors"><Facebook className="size-5" /></Link>
+                <Link href="#" aria-label="Instagram" className="hover:text-foreground transition-colors"><Instagram className="size-5" /></Link>
+                <Link href="#" aria-label="X (Twitter)" className="hover:text-foreground transition-colors">
+                  <svg className="size-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+                  </svg>
+                </Link>
+                <Link href="#" aria-label="YouTube" className="hover:text-foreground transition-colors"><Youtube className="size-5" /></Link>
+                <Link href="#" aria-label="LinkedIn" className="hover:text-foreground transition-colors"><Linkedin className="size-5" /></Link>
+              </div>
+              <p className="mt-6 text-xs text-muted-foreground">
                 Managed cloud · Self-hosted
               </p>
             </div>

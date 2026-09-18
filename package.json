@@ -4,8 +4,8 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "dev": "next dev --hostname 0.0.0.0",
-    "build": "next build",
+    "dev": "next dev --turbopack",
+    "build": "node scripts/generate-env.js && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "biome lint .",

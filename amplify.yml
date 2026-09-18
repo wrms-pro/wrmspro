@@ -6,7 +6,7 @@ frontend:
         - echo "1. Running npm install..."
         - npm install --no-audit --no-fund --legacy-peer-deps --ignore-scripts
         - echo "2. Running next-ws patch..."
-        - CI=1 npx next-ws patch --yes || true
+        - timeout 15 node node_modules/next-ws/dist/cli.cjs patch --yes < /dev/null > /dev/null 2>&1 || true
         - echo "3. Running generate-env.js..."
         - node scripts/generate-env.js
         - echo "4. Running prisma generate..."

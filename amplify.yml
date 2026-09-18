@@ -3,7 +3,7 @@ frontend:
   phases:
     preBuild:
       commands:
-        - npm install --no-audit --no-fund --legacy-peer-deps --ignore-scripts
+        - NO_UPDATE_NOTIFIER=1 npm install --no-audit --no-fund --legacy-peer-deps --ignore-scripts > /dev/null 2>&1
     build:
       commands:
         - PRISMA_TELEMETRY_DISABLED=1 PRISMA_HIDE_UPDATE_MESSAGE=1 npx prisma generate

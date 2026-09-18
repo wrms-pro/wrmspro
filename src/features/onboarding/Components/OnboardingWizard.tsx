@@ -172,7 +172,7 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
           <div className="mb-8 text-center">
             <h2 className="text-2xl font-bold mb-2">Choose your plan</h2>
             <p className="text-muted-foreground">
-              All plans include a 7-day free trial. You won't be charged today.
+              All plans include a 14-day free trial. You won't be charged today.
             </p>
           </div>
           

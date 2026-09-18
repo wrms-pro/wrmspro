@@ -169,7 +169,7 @@ export function SubscriptionSettings({
           <h2 className="text-3xl font-bold tracking-tight mb-2">License & Billing</h2>
           <div className="flex items-center gap-3 mb-6">
             <Badge variant={isPastDue ? "destructive" : isTrialing ? "secondary" : "default"} className="text-sm px-3 py-1">
-              {isPastDue ? "PAYMENT FAILED" : isDemo ? "DEMO MODE" : isTrialing ? "7-DAY TRIAL" : isCanceling ? "CANCELED" : "ACTIVE"}
+              {isPastDue ? "PAYMENT FAILED" : isDemo ? "DEMO MODE" : isTrialing ? "14-DAY TRIAL" : isCanceling ? "CANCELED" : "ACTIVE"}
             </Badge>
             {isPaid && <span className="text-muted-foreground font-medium">{PLAN_DATA[plan as ValidPlan]?.label} Plan</span>}
           </div>

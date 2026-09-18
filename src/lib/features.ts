@@ -7,7 +7,7 @@ import { withTenant } from './tenant-db'
  * the Stripe checkout trial and by the trial a new organisation is given, so
  * the two cannot drift apart.
  */
-export const TRIAL_DAYS = 7
+export const TRIAL_DAYS = 14
 
 export type Plan = 'free' | 'starter' | 'small' | 'team' | 'large' | 'white-label'
 

@@ -7,17 +7,13 @@ frontend:
         - npm install --no-audit --no-fund --legacy-peer-deps --ignore-scripts
         - echo "3. Running generate-env.js..."
         - node scripts/generate-env.js
-        - echo "4. Running prisma generate..."
-        - npx prisma generate
-        - echo "5. Running prisma migrate deploy (with 15s timeout to prevent hanging)..."
-        - timeout 15 npx prisma migrate deploy || echo "Prisma migrate deploy timed out! RDS Database is unreachable from Amplify!"
     build:
       commands:
         - rm -rf .next/cache
         - rm -rf .next/standalone
         - rm -rf tsconfig.tsbuildinfo
         - rm -rf src/generated/prisma
-        - npx prisma generate
+        - PRISMA_TELEMETRY_DISABLED=1 PRISMA_HIDE_UPDATE_MESSAGE=1 npx prisma generate
         - npm run build
     postBuild:
       commands:

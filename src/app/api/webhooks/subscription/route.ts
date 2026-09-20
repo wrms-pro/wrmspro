@@ -242,17 +242,33 @@ export async function POST(request: Request) {
 
       case 'invoice.payment_failed': {
         const invoice = event.data.object as Stripe.Invoice
-        const subscriptionDetails = invoice.parent?.subscription_details
+
+        // Stripe v20+ uses invoice.parent.subscription_details for the new
+        // billing model. Older live subscriptions send the subscription ID at
+        // the top-level invoice.subscription field and invoice.parent is null.
+        // We need to handle both to avoid silently dropping payment_failed events.
+        const isNewBillingModel =
+          invoice.parent != null && invoice.parent.type === 'subscription_details'
+
+        const subscriptionDetails = isNewBillingModel
+          ? invoice.parent!.subscription_details
+          : null
+
+        // Resolve the subscription ID: prefer the parent path (new model), then
+        // fall back to the top-level field (legacy subscriptions).
+        const rawSubscriptionId = isNewBillingModel
+          ? subscriptionDetails?.subscription
+          : (invoice as unknown as { subscription?: string | null }).subscription
         const subscriptionId =
-          typeof subscriptionDetails?.subscription === 'string'
-            ? subscriptionDetails.subscription
-            : null
+          typeof rawSubscriptionId === 'string' ? rawSubscriptionId : null
 
         // Stripe copies the subscription's metadata onto the invoice at
         // finalization, so the organisation arrives with the event and this
         // needs no extra API call -- the same scoped path the two
         // customer.subscription.* cases above use, from a different field.
-        const metaOrgId = subscriptionDetails?.metadata?.organizationId
+        // For legacy invoices metadata is not on the invoice; we fall back
+        // to null and let the legacy lookup path below handle it.
+        const metaOrgId = subscriptionDetails?.metadata?.organizationId ?? null
 
         if (subscriptionId) {
           if (metaOrgId) {

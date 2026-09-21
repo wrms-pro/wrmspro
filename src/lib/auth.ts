@@ -67,11 +67,6 @@ export const auth = betterAuth({
   baseURL,
   basePath: '/api/public/auth',
   trustedOrigins,
-  advanced: {
-    crossSubDomainCookies: {
-      enabled: true,
-    },
-  },
   database: prismaAdapter(db, {
     provider: 'postgresql',
   }),
@@ -198,6 +193,9 @@ export const auth = betterAuth({
   },
   advanced: {
     useSecureCookies: isProduction,
+    crossSubDomainCookies: {
+      enabled: true,
+    },
     ipAddress: {
       // Client IP for per-user rate limiting. The proxy resolves it into
       // CLIENT_IP_HEADER (see src/lib/client-ip.ts for why the raw

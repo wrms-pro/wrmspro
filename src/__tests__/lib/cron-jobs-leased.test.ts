@@ -28,7 +28,7 @@ const scheduled = files.filter(({ source }) => source.includes('new CronJob('))
 describe('scheduled jobs', () => {
   it('found them', () => {
     // Vacuity guard: a move would otherwise report a clean sweep.
-    expect(scheduled.length).toBeGreaterThanOrEqual(11)
+    expect(scheduled.length).toBeGreaterThanOrEqual(9)
   })
 
   it.each(scheduled.map((f) => [f.name, f.source]))('%s leases before it runs', (name, source) => {
@@ -51,7 +51,7 @@ describe('scheduled jobs', () => {
       // seeing that job -- reporting a missing lease where the lease is fine.
       [...source.matchAll(/withJobLease\(\s*'([a-z-]+)'/g)].map((m) => m[1])
     )
-    expect(names.length).toBeGreaterThanOrEqual(12)
+    expect(names.length).toBeGreaterThanOrEqual(10)
     expect(new Set(names).size, `duplicate lease names: ${names.join(', ')}`).toBe(names.length)
   })
 

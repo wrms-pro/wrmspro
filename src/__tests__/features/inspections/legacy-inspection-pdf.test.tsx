@@ -14,8 +14,12 @@
 import { describe, it, expect } from 'vitest'
 import { renderToBuffer } from '@react-pdf/renderer'
 import React from 'react'
-import '@/features/vehicles/Components/invoice-pdf/fonts'
+import { registerFonts } from '@/features/vehicles/Components/invoice-pdf/fonts'
 import { InspectionPDF } from '@/features/inspections/Components/InspectionPDF'
+
+// Fonts must be registered before @react-pdf/renderer renders anything.
+// The module only exports the function; it does not call it on import.
+registerFonts()
 
 /** Exactly the v1.2.38 `InspectionItem` columns: nothing added since. */
 const legacyItem = (over: Record<string, unknown> = {}) => ({

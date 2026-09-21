@@ -2,8 +2,9 @@
 import 'server-only'
 
 export const generatedEnv: Record<string, string> = {
-  "DATABASE_URL": "postgresql://wrms:wrms@127.0.0.1:5432/wrms",
-  "NEXT_PUBLIC_APP_URL": "http://localhost:3000",
+  "WRMS_MODE": "cloud",
+  "DATABASE_URL": "postgresql://postgres:TestAdminPassword123!@wrms-pro-db.cyvuq28umn4l.us-east-1.rds.amazonaws.com:5432/postgres?schema=public&sslmode=require",
+  "NEXT_PUBLIC_APP_URL": "https://www.wrmspro.com.au",
   "BETTER_AUTH_SECRET": "c19c6c56b4a152749bdfb7a87067c4d2a38abd9f7eb9dd857a1d31d3e6969bbe",
   "GOOGLE_CLIENT_ID": "889387084907-q97rfa18b5furdlkqg86o1anr656nk8s.apps.googleusercontent.com",
   "GOOGLE_CLIENT_SECRET": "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",

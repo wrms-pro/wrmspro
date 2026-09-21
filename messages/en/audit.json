@@ -90,6 +90,7 @@
     "auth_login": "User Logged In",
     "auth_loginFailed": "Failed Login Attempt",
     "auth_register": "User Registered",
+    "auth_emailChanged": "Email Changed",
     "auth_passwordReset": "Password Reset Requested",
     "auth_permissionDenied": "Permission Denied",
     "labor_preset_create": "Created Labor Preset",

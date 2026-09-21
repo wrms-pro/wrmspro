@@ -67,6 +67,11 @@ export const auth = betterAuth({
   baseURL,
   basePath: '/api/public/auth',
   trustedOrigins,
+  advanced: {
+    crossSubDomainCookies: {
+      enabled: true,
+    },
+  },
   database: prismaAdapter(db, {
     provider: 'postgresql',
   }),

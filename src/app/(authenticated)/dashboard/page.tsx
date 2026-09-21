@@ -62,7 +62,6 @@ export default async function DashboardPage() {
     myJobsResult,
     checklistResult,
     tireHotelResult,
-    serviceRequestsResult,
     layoutUser,
     widgetRows,
   ] = await runScoped(() =>
@@ -104,7 +103,7 @@ export default async function DashboardPage() {
     ])
   )
 
-  const customWidgets: CustomWidget[] = widgetRows.flatMap((w) => {
+  const customWidgets: CustomWidget[] = (widgetRows ?? []).flatMap((w) => {
     const config = sanitizeConfig(w.config)
     return config ? [{ id: w.id, name: w.name, config }] : []
   })

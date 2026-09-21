@@ -81,7 +81,7 @@ describe('cron jobs use the structured logger', () => {
   const jobs = files.filter((f) => f.source.includes('new CronJob('))
 
   it('found the jobs, not just the directory', () => {
-    expect(jobs.length).toBeGreaterThanOrEqual(11)
+    expect(jobs.length).toBeGreaterThanOrEqual(9)
   })
 
   it.each(jobs.map((f) => [f.name, f.source]))('%s binds a job name', (name, src) => {

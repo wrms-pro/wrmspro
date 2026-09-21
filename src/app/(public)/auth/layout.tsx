@@ -5,6 +5,7 @@ import { pickMessages } from "@/i18n/client-messages";
 import { AuthLogoProvider } from "@/components/auth-logo-provider";
 import { BroadcastBanner } from "@/components/broadcast-banner";
 import { getBroadcast } from "@/lib/broadcast";
+import { isCloudMode } from "@/lib/features";
 
 export default async function AuthLayout({
   children,
@@ -13,7 +14,7 @@ export default async function AuthLayout({
 }) {
   // Independent reads, so they go out together rather than one after the other.
   const [logoSetting, broadcast, messages] = await Promise.all([
-    db.appSetting.findFirst({
+    isCloudMode() ? Promise.resolve(null) : db.appSetting.findFirst({
       where: { key: "workshop.logo" },
       select: { id: true },
     }),

@@ -2,8 +2,13 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { fileResponseHeaders } from '@/lib/uploads'
 import { getStorage } from '@/lib/storage'
+import { isCloudMode } from '@/lib/features'
 
 export async function GET() {
+  if (isCloudMode()) {
+    return NextResponse.json({ error: 'No logo' }, { status: 404 })
+  }
+
   const logoSetting = await db.appSetting.findFirst({
     where: { key: 'workshop.logo' },
     select: { value: true, organizationId: true },

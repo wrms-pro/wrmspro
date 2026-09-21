@@ -108,15 +108,13 @@ export const DEFAULT_LAYOUT: DashboardLayout = {
     notifications: half(0, 9),
     inspections: half(6, 9),
     // The two things customers ask for, side by side.
-    quoteRequests: half(6, 14),
-    quoteResponses: half(0, 19),
-    recentActivity: half(6, 19),
-    recentObservations: half(0, 24),
-    // Opt-in, and the odd card out when it is on. It pairs with the
-    // observations card here and sits above the full-width tables; with the
-    // module off, observations is the lone half on the lowest half row,
-    // which is the one place a hole is allowed. Hidden entirely when the
-    // module is off, so a shop without it never reserves the slot.
+    quoteRequests: half(0, 14),
+    quoteResponses: half(6, 14),
+    recentActivity: half(0, 19),
+    recentObservations: half(6, 19),
+    // Opt-in, and the odd card out when it is on. It sits alone on the lowest
+    // half row when enabled, which is the one place a hole is allowed. Hidden
+    // entirely when the module is off.
     tireHotel: half(6, 24),
     recentCompleted: full(29),
     activeJobs: full(34),

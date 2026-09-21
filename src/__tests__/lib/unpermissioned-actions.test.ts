@@ -64,23 +64,12 @@ const NO_CHECK_NEEDED: Record<string, string> = {
   'team/Actions/createNewOrganization.ts::createNewOrganization':
     'Creates a new organisation for the caller, who becomes its owner. Bounded ' +
     "by the plan's maxOrganizations rather than by a permission.",
-  'onboarding/Actions/createOnboardingOrg.ts::createOnboardingOrg':
-    'Runs before the caller belongs to any organisation, so there is no ' +
-    'membership to check a permission against.',
 
   // --- customer-facing, authorized by a capability token ---
-  'portal/Actions/portalActions.ts::createServiceRequest':
-    'Customer portal. The caller is not a staff user; the portal session token ' +
-    'is the authorization.',
   'inspections/Actions/quoteRequestActions.ts::createQuoteRequest':
     'Public inspection share link. The token in the URL is the authorization.',
   'inspections/Actions/quoteRequestActions.ts::cancelQuoteRequest':
     'Public inspection share link. The token in the URL is the authorization.',
-  'portal/Actions/publicBookingActions.ts::createPublicBooking':
-    'Public booking widget on a workshop site. The caller is a member of the '
-    + 'public, so there is no membership to check a permission against. Reached '
-    + 'only for an organisation that has switched the portal on, and gated by '
-    + 'a Cloudflare Turnstile token verified inside the action.',
 
   // --- looked at, judged acceptable, worth revisiting ---
   'onboarding/Actions/checklistActions.ts::removeSampleData':

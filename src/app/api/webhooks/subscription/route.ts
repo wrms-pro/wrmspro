@@ -11,20 +11,29 @@ export async function POST(request: Request) {
     const signature = request.headers.get('stripe-signature')
 
     if (!signature) {
+      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Missing stripe-signature header')
       return NextResponse.json({ error: 'Missing stripe-signature header' }, { status: 400 })
     }
 
     const config = await getStripeConfig()
     if (!config.webhookSecret) {
+      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Webhook secret not configured in DB/env')
       return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 })
     }
 
-    const stripe = await getStripeClient()
+    let stripe: Stripe;
+    try {
+      stripe = await getStripeClient()
+    } catch (err) {
+      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Failed to initialize Stripe client', { err })
+      return NextResponse.json({ error: 'Stripe configuration error' }, { status: 500 })
+    }
     let event: Stripe.Event
 
     try {
       event = stripe.webhooks.constructEvent(body, signature, config.webhookSecret)
-    } catch {
+    } catch (err) {
+      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Invalid stripe signature', { err })
       return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
     }
 
@@ -40,6 +49,7 @@ export async function POST(request: Request) {
         const plan = session.metadata.plan
 
         if (!organizationId || !plan) {
+          ;(await requestLogger({ route: 'webhooks/subscription' })).error('Missing metadata in checkout session')
           return NextResponse.json({ error: 'Missing metadata' }, { status: 400 })
         }
 
@@ -47,6 +57,7 @@ export async function POST(request: Request) {
           typeof session.subscription === 'string' ? session.subscription : session.subscription?.id
 
         if (!subscriptionId) {
+          ;(await requestLogger({ route: 'webhooks/subscription' })).error('No subscription ID in checkout session')
           return NextResponse.json({ error: 'No subscription ID in session' }, { status: 400 })
         }
 
@@ -312,3 +323,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
   }
 }
+

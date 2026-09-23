@@ -61,6 +61,7 @@ export function NewInspectionDialog({
   const router = useRouter()
   const serviceType = useServiceType()
   const [isPending, startTransition] = useTransition()
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [vehicles, setVehicles] = useState<VehicleOption[]>([])
   const [loadingVehicles, setLoadingVehicles] = useState(false)
 
@@ -98,9 +99,10 @@ export function NewInspectionDialog({
     }
   }, [open, preselectedVehicleId, defaultTemplate?.id])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    startTransition(async () => {
+    setIsSubmitting(true)
+    try {
       const result = await createInspection({
         vehicleId,
         templateId,
@@ -110,11 +112,17 @@ export function NewInspectionDialog({
       if (result.success && result.data) {
         toast.success('Inspection created')
         onOpenChange(false)
-        router.push(`/inspections/${result.data.id}`)
+        startTransition(() => {
+          router.push(`/inspections/${result.data?.id}`)
+        })
       } else {
         toast.error(result.error || 'Failed to create inspection')
+        setIsSubmitting(false)
       }
-    })
+    } catch (error: any) {
+      toast.error(error.message || 'An unexpected error occurred')
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -229,8 +237,8 @@ export function NewInspectionDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={isPending || !vehicleId || !templateId}>
-              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Button type="submit" disabled={isSubmitting || isPending || !vehicleId || !templateId}>
+              {(isSubmitting || isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Start Inspection
             </Button>
           </div>

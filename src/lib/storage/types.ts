@@ -68,7 +68,7 @@ export interface StorageDriver {
   /** Human-readable, for logs and health checks. */
   readonly name: string
 
-  put(key: StorageKey, bytes: Uint8Array): Promise<void>
+  put(key: StorageKey, bytes: Uint8Array, contentType?: string): Promise<void>
 
   /** Null rather than throwing when absent: missing is an expected outcome. */
   get(key: StorageKey): Promise<StoredObject | null>

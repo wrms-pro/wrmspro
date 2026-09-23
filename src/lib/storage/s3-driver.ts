@@ -50,7 +50,7 @@ export class S3StorageDriver implements StorageDriver {
     return `${key.organizationId}/${key.category}/${key.filename}`
   }
 
-  async put(key: StorageKey, bytes: Uint8Array): Promise<void> {
+  async put(key: StorageKey, bytes: Uint8Array, contentType?: string): Promise<void> {
     const target = this.resolve(key)
     try {
       await this.client.send(
@@ -58,6 +58,7 @@ export class S3StorageDriver implements StorageDriver {
           Bucket: this.bucket,
           Key: target,
           Body: bytes,
+          ...(contentType ? { ContentType: contentType } : {}),
         })
       )
     } catch (error) {

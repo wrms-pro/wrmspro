@@ -10,8 +10,7 @@ export function SignOutButton() {
 
   const handleSignOut = async () => {
     await signOut();
-    router.push("/auth/sign-in");
-    router.refresh();
+    window.location.href = "/auth/sign-in";
   };
 
   return (

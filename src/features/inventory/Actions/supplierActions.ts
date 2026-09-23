@@ -11,7 +11,11 @@ const createSupplierSchema = z.object({
   contactName: z.string().max(255).optional(),
   phone: z.string().max(50).optional(),
   email: z.string().email('Invalid email').optional().or(z.literal('')),
-  website: z.string().url('Invalid URL').optional().or(z.literal('')),
+  website: z.string().transform(val => {
+    if (!val) return val
+    if (!/^https?:\/\//i.test(val)) return `https://${val}`
+    return val
+  }).pipe(z.string().url('Invalid URL')).optional().or(z.literal('')),
   address: z.string().max(1000).optional(),
   notes: z.string().max(5000).optional(),
 })

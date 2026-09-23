@@ -53,7 +53,7 @@ export class LocalStorageDriver implements StorageDriver {
     return resolved
   }
 
-  async put(key: StorageKey, bytes: Uint8Array): Promise<void> {
+  async put(key: StorageKey, bytes: Uint8Array, _contentType?: string): Promise<void> {
     const target = this.resolve(key)
     await mkdir(path.dirname(target), { recursive: true })
     await writeFile(target, bytes)

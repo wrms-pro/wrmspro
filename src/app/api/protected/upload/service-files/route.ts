@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  await getStorage().put(key, stored)
+  await getStorage().put(key, stored, isVideo ? 'video/mp4' : check.mime)
 
   return NextResponse.json({
     url: storageUrl(key),

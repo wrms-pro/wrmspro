@@ -404,7 +404,7 @@ export async function receiveUpload(
     // Generated, never taken from the uploaded filename.
     filename: `${randomUUID()}.${check.extension}`,
   }
-  await getStorage().put(key, bytes)
+  await getStorage().put(key, bytes, check.mime)
 
   return { ok: true, url: storageUrl(key), file, extension: check.extension, mime: check.mime }
 }

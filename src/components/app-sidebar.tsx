@@ -319,7 +319,7 @@ export function AppSidebar({
 
   const handleSignOut = async () => {
     await signOut()
-    router.push('/auth/sign-in')
+    window.location.href = '/auth/sign-in'
   }
 
   const dashboardActive = pathname === '/dashboard'

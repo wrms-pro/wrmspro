@@ -6,6 +6,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { createVehicleSchema, updateVehicleSchema } from '../Schema/vehicleSchema'
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import { auditDetails } from '@/lib/audit'
 import { deleteStoredFile } from '@/lib/storage'
 
@@ -217,8 +218,10 @@ export async function createVehicle(input: unknown) {
             organizationId,
           },
         })
-        revalidatePath('/')
-        revalidatePath('/vehicles')
+        after(() => {
+          revalidatePath('/')
+          revalidatePath('/vehicles')
+        })
         return vehicle
       }),
     {

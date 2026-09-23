@@ -102,8 +102,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         // right, so the next one needs a new challenge.
         resetTurnstile()
       } else {
-        router.push(safeInternalPath(searchParams.get('redirect')))
-        router.refresh()
+        window.location.href = safeInternalPath(searchParams.get('redirect'))
       }
     } catch {
       setError(tc('errors.unexpected'))
@@ -131,8 +130,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         resetTurnstile()
         setLoading(false)
       } else {
-        router.push('/dashboard')
-        router.refresh()
+        window.location.href = '/dashboard'
       }
     } catch {
       setError(tc('errors.unexpected'))
@@ -153,10 +151,9 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
   const { data: session, isPending } = useSession()
   useEffect(() => {
     if (session?.user && !isPending) {
-      router.push(safeInternalPath(searchParams.get('redirect')))
-      router.refresh()
+      window.location.href = safeInternalPath(searchParams.get('redirect'))
     }
-  }, [session, isPending, router, searchParams])
+  }, [session, isPending, searchParams])
 
   // Google sends failures back here with ?error=<code> (see errorCallbackURL
   // below). Without that, Better Auth showed its own bare error page at

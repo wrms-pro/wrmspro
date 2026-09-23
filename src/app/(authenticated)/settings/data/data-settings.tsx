@@ -267,7 +267,7 @@ export function DataSettings({
       const result = await deleteAccount()
       if (result.success) {
         await signOut()
-        router.push('/auth/sign-in')
+        window.location.href = '/auth/sign-in'
       } else {
         toast.error(result.error || t('account.failedDeleteAccount'))
         setDeletingAccount(false)

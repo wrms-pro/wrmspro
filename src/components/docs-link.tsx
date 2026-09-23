@@ -30,6 +30,10 @@ export function DocsLink({
   const t = useTranslations('navigation')
   const label = t('readMore')
 
+  // Temporary fix for Issue #10: Docs are not published yet on the apex domain,
+  // returning null prevents users from getting 404 errors.
+  return null;
+
   if (variant === 'header') {
     return (
       <a

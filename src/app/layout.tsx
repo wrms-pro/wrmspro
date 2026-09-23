@@ -153,6 +153,19 @@ export default async function RootLayout({
         />
       </head>
       <body className={`${jakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`} suppressHydrationWarning>
+        {/* Google Analytics & Ads Tracking */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-M5LHL33CFS"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-M5LHL33CFS');
+          `}
+        </Script>
         <PostHogProvider
           enabled={isCloudMode() || isDemoMode}
           posthogKey={process.env.POSTHOG_KEY}

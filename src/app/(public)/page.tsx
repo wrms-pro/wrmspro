@@ -273,7 +273,7 @@ export default function LandingPage() {
       <div className="relative z-50 border-b border-brand/20 bg-brand/8 py-2 text-center text-xs font-medium text-brand-text sm:text-sm">
         <span className="inline-flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden="true" />
-          14-day free trial · No credit card required · Cancel anytime
+          14-day free trial · Full access · Cancel anytime
           <Link href="/auth/sign-up" className="ml-1 underline underline-offset-2 hover:no-underline">
             Start now →
           </Link>
@@ -383,7 +383,7 @@ export default function LandingPage() {
             </div>
 
             <p className="mt-4 text-xs text-muted-foreground">
-              14-day free trial · No credit card required · Set up in minutes
+              14-day free trial · Full access · Set up in minutes
             </p>
           </div>
 
@@ -944,7 +944,7 @@ export default function LandingPage() {
               Straightforward pricing for every size of workshop
             </h2>
             <p className="mt-5 text-pretty text-muted-foreground">
-              Every plan includes a 14-day free trial. No credit card required. Cancel anytime.
+              Every plan includes a 14-day free trial. Full access. Cancel anytime.
             </p>
           </div>
 
@@ -1042,7 +1042,7 @@ export default function LandingPage() {
                 Ready to run your workshop with precision?
               </h2>
               <p className="mx-auto mt-6 max-w-2xl text-pretty text-muted-foreground sm:text-xl">
-                Set up your workshop, import your customers and raise your first job today. 14-day free trial, no credit card required.
+                Set up your workshop, import your customers and raise your first job today. 14-day free trial with full access.
               </p>
               <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Button
@@ -1067,7 +1067,7 @@ export default function LandingPage() {
                 </Button>
               </div>
               <p className="mt-5 text-sm text-muted-foreground">
-                14-day free trial · No credit card required · Cancel anytime
+                14-day free trial · Full access · Cancel anytime
               </p>
             </div>
           </div>

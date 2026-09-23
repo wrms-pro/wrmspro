@@ -1,0 +1,18 @@
+{
+  "Comment": "Add MS domain verification TXT record",
+  "Changes": [
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "wrmspro.com.au.",
+        "Type": "TXT",
+        "TTL": 300,
+        "ResourceRecords": [
+          {
+            "Value": "\"MS=ms78970540\""
+          }
+        ]
+      }
+    }
+  ]
+}

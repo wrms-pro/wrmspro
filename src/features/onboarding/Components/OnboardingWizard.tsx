@@ -35,6 +35,8 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
 
   const handleCheckout = async (plan: string) => {
     setIsRedirecting(true);
+    setStep("provisioning");
+    
     try {
       let timezone: string | undefined;
       try {
@@ -43,27 +45,24 @@ export function OnboardingWizard({ redirectTo, userName }: { redirectTo?: string
         timezone = undefined;
       }
       
-      const res = await fetch('/api/protected/subscription/checkout-onboarding', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          plan, 
-          workshopName, 
-          loadSampleData, 
-          timezone 
-        })
-      });
+      const { provisionOnboarding } = await import("../Actions/provisionOnboarding");
+      const result = await provisionOnboarding(
+        workshopName,
+        loadSampleData ?? false,
+        plan,
+        timezone
+      );
       
-      if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.error || 'Failed to start checkout');
+      if (!result.success) {
+        throw new Error(result.error || 'Failed to provision workspace');
       }
       
-      const data = await res.json();
-      window.location.href = data.url;
+      router.push('/dashboard');
+      router.refresh();
     } catch (err: any) {
-      modal.open("error", "Checkout Failed", err.message || "An unexpected error occurred");
+      modal.open("error", "Setup Failed", err.message || "An unexpected error occurred");
       setIsRedirecting(false);
+      setStep("planSelection");
     }
   };
 

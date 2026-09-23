@@ -1,0 +1,201 @@
+"use server";
+
+import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { withTenant } from "@/lib/tenant-db";
+import { logAudit } from "@/lib/audit";
+import {
+  installDefaultInspectionTemplates,
+  installDefaultLaborPresets,
+} from "../Lib/onboardingDefaults";
+import { seedSampleData } from "../Lib/sampleData";
+import {
+  CHECKLIST_DISMISSED_KEY,
+  SAMPLE_DATA_IDS_KEY,
+} from "../Lib/onboardingKeys";
+import type { ActionResult } from "@/lib/with-auth";
+import { logger } from "@/lib/logger";
+import { setActiveOrgCookie } from "@/lib/active-org-cookie";
+import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
+
+const log = logger.child({ component: "onboarding-provision" });
+
+export async function provisionOnboarding(
+  workshopName: string,
+  loadSampleData: boolean,
+  plan: string,
+  timezone?: string
+): Promise<ActionResult<{ organizationId: string }>> {
+  try {
+    const session = await auth.api.getSession({ headers: new Headers(await headers()) });
+    if (!session?.user?.id) {
+      return { success: false, error: "Unauthorized" };
+    }
+
+    // Guard against duplicate org creation
+    const existingMembership = await db.organizationMember.findFirst({
+      where: { userId: session.user.id },
+    });
+    if (existingMembership) {
+      return { success: false, error: "You already belong to an organization" };
+    }
+
+    const org = await db.$transaction(async (tx) => {
+      const created = await tx.organization.create({
+        data: { name: workshopName },
+      });
+      await tx.organizationMember.create({
+        data: {
+          userId: session.user.id,
+          organizationId: created.id,
+          role: "owner",
+        },
+      });
+      if (timezone) {
+        await tx.appSetting.create({
+          data: {
+            organizationId: created.id,
+            userId: session.user.id,
+            key: SETTING_KEYS.TIMEZONE,
+            value: timezone,
+          },
+        });
+      }
+      return created;
+    });
+
+    await setActiveOrgCookie(org.id);
+
+    // Find plan mapping
+    const planMetaMap: Record<string, { price: number; maxMembers: number }> = {
+      starter: { price: 85, maxMembers: 1 },
+      small: { price: 115, maxMembers: 3 },
+      team: { price: 150, maxMembers: 6 },
+      large: { price: 250, maxMembers: 15 },
+    };
+    const planMeta = planMetaMap[plan] ?? { price: 0, maxMembers: 1 };
+    
+    // Set a dummy price ID for the plan
+    const dummyPriceId = `price_dummy_${plan}`;
+    
+    // Upsert plan if needed
+    const subscriptionPlan = await db.subscriptionPlan.upsert({
+      where: { stripePriceId: dummyPriceId },
+      create: {
+        name: plan,
+        stripePriceId: dummyPriceId,
+        price: planMeta.price,
+        interval: 'month',
+        maxMembers: planMeta.maxMembers,
+      },
+      update: {}
+    });
+
+    const now = new Date();
+    // 14 day trial
+    const trialEnd = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+
+    await withTenant(org.id, (tx) =>
+      tx.subscription.upsert({
+        where: { organizationId: org.id },
+        create: {
+          organizationId: org.id,
+          planId: subscriptionPlan.id,
+          stripeSubscriptionId: null,
+          stripeCustomerId: null,
+          status: 'trialing',
+          extraUsers: 0,
+          currentPeriodStart: now,
+          currentPeriodEnd: trialEnd,
+        },
+        update: {
+          status: 'trialing',
+          currentPeriodStart: now,
+          currentPeriodEnd: trialEnd,
+        },
+      })
+    );
+    
+    await withTenant(org.id, (tx) =>
+      tx.appSetting.upsert({
+        where: { organizationId_key: { organizationId: org.id, key: 'license.plan' } },
+        create: {
+          organizationId: org.id,
+          key: 'license.plan',
+          value: plan,
+          userId: session.user.id,
+        },
+        update: { value: plan },
+      })
+    );
+
+    try {
+      const [locale, t] = await Promise.all([
+        getLocale(),
+        getTranslations("onboarding"),
+      ]);
+
+      const template = await installDefaultInspectionTemplates(org.id, locale);
+      await installDefaultLaborPresets(org.id, session.user.id, t);
+
+      if (loadSampleData) {
+        const sampleIds = await seedSampleData(
+          org.id,
+          session.user.id,
+          t,
+          template
+        );
+        await withTenant(org.id, (tx) =>
+          tx.appSetting.create({
+            data: {
+              organizationId: org.id,
+              key: SAMPLE_DATA_IDS_KEY,
+              value: JSON.stringify(sampleIds),
+              userId: session.user.id,
+            },
+          })
+        );
+      }
+
+      await withTenant(org.id, (tx) =>
+        tx.appSetting.create({
+          data: {
+            organizationId: org.id,
+            key: CHECKLIST_DISMISSED_KEY,
+            value: "false",
+            userId: session.user.id,
+          },
+        })
+      );
+    } catch (setupError) {
+      log.error("First-run setup failed", { err: setupError });
+    }
+
+    const h = await headers();
+    const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
+    const userAgent = h.get("user-agent") || null;
+    const ctx = { userId: session.user.id, organizationId: org.id };
+    logAudit(ctx, {
+      action: "auth.register",
+      message: `New user registered: ${session.user.email}`,
+      ip, userAgent,
+    }).catch(() => {});
+    logAudit(ctx, {
+      action: "organization.create",
+      entity: "Organization",
+      entityId: org.id,
+      message: `Created organization: ${workshopName}`,
+      metadata: { organizationName: workshopName },
+      ip, userAgent,
+    }).catch(() => {});
+
+    return { success: true, data: { organizationId: org.id } };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "An unexpected error occurred";
+    log.error("Onboarding provisioning failed", { reason: message });
+    return { success: false, error: message };
+  }
+}

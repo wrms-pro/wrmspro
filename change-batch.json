@@ -1,0 +1,17 @@
+{
+  "Comment": "Add SPF record",
+  "Changes": [
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "wrmspro.com.au.",
+        "Type": "TXT",
+        "TTL": 300,
+        "ResourceRecords": [
+          { "Value": "\"MS=ms78970540\"" },
+          { "Value": "\"v=spf1 include:secureserver.net -all\"" }
+        ]
+      }
+    }
+  ]
+}

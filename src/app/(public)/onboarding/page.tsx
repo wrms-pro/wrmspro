@@ -66,12 +66,16 @@ export default async function OnboardingPage({
     redirect("/auth/sign-in");
   }
 
-  const [membership, invitation] = await Promise.all([
+  const [membership, invitation, userFlags] = await Promise.all([
     db.organizationMember.findFirst({
       where: { userId: session.user.id },
       select: { organizationId: true },
     }),
     findPendingInvitation(params.invite, session.user.email),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { isSuperAdmin: true },
+    }),
   ]);
 
   // Already in a workshop and nothing to accept: onboarding has nothing to
@@ -79,6 +83,11 @@ export default async function OnboardingPage({
   // where the wizard sent every new user after setup.
   if (membership && !invitation) {
     redirect(redirectTo ?? "/dashboard");
+  }
+
+  // Super admins with no workshop belong in the admin panel.
+  if (userFlags?.isSuperAdmin && !invitation) {
+    redirect(redirectTo ?? "/admin");
   }
 
   return (

@@ -108,7 +108,7 @@ export default function ContactPage() {
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Call Us</h4>
                       <p className="text-muted-foreground mb-1">Mon-Fri from 8am to 5pm.</p>
-                      <a href="tel:0434930437" className="text-foreground font-medium hover:text-brand-text transition-colors">0434 930 437</a>
+                      <a href="tel:0291381894" className="text-foreground font-medium hover:text-brand-text transition-colors">(02) 9138 1894</a>
                     </div>
                   </div>
                   

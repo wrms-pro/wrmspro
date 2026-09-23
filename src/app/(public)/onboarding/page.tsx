@@ -7,6 +7,7 @@ import {
   OnboardingEntry,
   type PendingInvitation,
 } from "@/features/onboarding/Components/OnboardingEntry";
+import { SignOutButton } from "@/features/onboarding/Components/SignOutButton";
 
 /**
  * The invitation this user should be offered, if any.
@@ -82,6 +83,7 @@ export default async function OnboardingPage({
 
   return (
     <div className="grid-bg flex min-h-screen items-center justify-center p-4">
+      <SignOutButton />
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-brand/10 blur-3xl" />
         <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-brand/5 blur-3xl" />

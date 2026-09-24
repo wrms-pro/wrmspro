@@ -1,6 +1,7 @@
 'use client'
 
 import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav'
+import { TableActionsHead } from '@/components/table-actions-head'
 import { interactiveRow } from '@/lib/interactive-row'
 import { useDebouncedSearch } from '@/hooks/use-debounced-search'
 
@@ -315,7 +316,7 @@ export function LaborPresetsClient({
               </TableHead>
               <TableHead>{t('table.itemCount')}</TableHead>
               <TableHead className="hidden md:table-cell">{t('table.type')}</TableHead>
-              <TableHead className="w-[50px]" />
+              <TableActionsHead className="w-[50px]" />
             </TableRow>
           </TableHeader>
           <TableBody>

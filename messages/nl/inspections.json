@@ -384,7 +384,9 @@
     "cancel": "Annuleren",
     "create": "Inspectie aanmaken",
     "created": "Inspectie aangemaakt",
-    "createFailed": "Inspectie kon niet worden aangemaakt"
+    "createFailed": "Inspectie kon niet worden aangemaakt",
+    "noTemplates": "Er zijn nog geen inspectiesjablonen. Maak er een aan via Sjablonen beheren om een inspectie te starten.",
+    "loadVehiclesFailed": "Voertuigen konden niet worden geladen. Sluit dit venster en probeer het opnieuw."
   },
   "shareDialog": {
     "title": "Inspectie delen",

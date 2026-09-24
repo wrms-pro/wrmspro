@@ -19,7 +19,8 @@ export function UpdateBanner({
 }: {
   currentVersion: string;
   lastSeenVersion: string | null;
-  releaseNotesUrl: string;
+  /** Null while no changelog is published; the banner then omits the link. */
+  releaseNotesUrl: string | null;
 }) {
   const t = useTranslations("common.updateBanner");
   const [dismissed, setDismissed] = useState(false);
@@ -53,15 +54,17 @@ export function UpdateBanner({
   return (
     <div className="relative bg-warning px-8 py-1.5 text-center text-xs font-medium text-warning-foreground">
       {t("updated", { version: currentVersion })}{" "}
-      <a
-        href={releaseNotesUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={acknowledge}
-        className="underline underline-offset-2 hover:opacity-80"
-      >
-        {t("whatsNew")} →
-      </a>
+      {releaseNotesUrl && (
+        <a
+          href={releaseNotesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={acknowledge}
+          className="underline underline-offset-2 hover:opacity-80"
+        >
+          {t("whatsNew")} →
+        </a>
+      )}
       <button
         type="button"
         onClick={acknowledge}

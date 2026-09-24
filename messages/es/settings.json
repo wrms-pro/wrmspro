@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Enviarme un enlace para crear una contraseña",
     "setPasswordLinkSent": "Revisa tu bandeja de entrada: te enviamos un enlace para crear tu contraseña.",
     "setPasswordLinkFailed": "No se pudo enviar el enlace. Inténtalo de nuevo.",
-    "twoFactorNeedsPassword": "La autenticación en dos pasos necesita una contraseña en la cuenta. Crea una primero, arriba."
+    "twoFactorNeedsPassword": "La autenticación en dos pasos necesita una contraseña en la cuenta. Crea una primero, arriba.",
+    "emailChangePassword": "Contraseña actual",
+    "emailChangePasswordHint": "Necesaria para cambiar tu correo. Enviaremos un enlace de confirmación a la nueva dirección y avisaremos a la actual. Déjala en blanco si inicias sesión con Google."
   },
   "team": {
     "title": "Equipo",

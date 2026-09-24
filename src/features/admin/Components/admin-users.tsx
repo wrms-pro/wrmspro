@@ -1,6 +1,7 @@
 'use client'
 
 import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav';
+import { TableActionsHead } from '@/components/table-actions-head'
 import { interactiveRow } from '@/lib/interactive-row';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 
@@ -354,7 +355,7 @@ export function AdminUsers({
                   <SortIcon column="lastSeen" />
                 </button>
               </TableHead>
-              <TableHead className="w-10" />
+              <TableActionsHead className="w-10" />
             </TableRow>
           </TableHeader>
           <TableBody>

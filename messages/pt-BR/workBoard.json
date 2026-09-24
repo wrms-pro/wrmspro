@@ -84,7 +84,9 @@
     "endTime": "Horário de término",
     "failedDuration": "Falha ao atualizar a duração",
     "failedTimes": "Falha ao atualizar os horários",
-    "startTime": "Horário de início"
+    "startTime": "Horário de início",
+    "editJob": "Editar serviço",
+    "removeFromBoard": "Remover do quadro"
   },
   "presenter": {
     "title": "Quadro de Trabalho",

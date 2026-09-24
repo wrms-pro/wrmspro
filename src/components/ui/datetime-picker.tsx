@@ -328,7 +328,7 @@ function Calendar({
                   props.onMonthChange?.(newDate);
                 }}
               >
-                <SelectTrigger className="focus:bg-accent focus:text-accent-foreground w-fit gap-1 border-none p-0">
+                <SelectTrigger aria-label="Month" className="focus:bg-accent focus:text-accent-foreground w-fit gap-1 border-none p-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -350,7 +350,7 @@ function Calendar({
                   props.onMonthChange?.(newDate);
                 }}
               >
-                <SelectTrigger className="focus:bg-accent focus:text-accent-foreground w-fit gap-1 border-none p-0">
+                <SelectTrigger aria-label="Year" className="focus:bg-accent focus:text-accent-foreground w-fit gap-1 border-none p-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -419,7 +419,7 @@ const TimePeriodSelect = React.forwardRef<
         defaultValue={period}
         onValueChange={(value: string) => handleValueChange(value as Period)}
       >
-        <SelectTrigger
+        <SelectTrigger aria-label="AM/PM"
           ref={ref}
           className="focus:bg-accent focus:text-accent-foreground w-[65px]"
           onKeyDown={handleKeyDown}

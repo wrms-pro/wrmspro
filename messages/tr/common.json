@@ -35,7 +35,8 @@
   },
   "errors": {
     "unexpected": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
-    "error": "Hata"
+    "error": "Hata",
+    "passwordComplexity": "Şifre en az 8 karakter olmalı ve büyük harf, küçük harf, rakam ve özel karakter içermelidir."
   },
   "terms": {
     "termsOfService": "Kullanım Koşulları"
@@ -119,6 +120,17 @@
     "toggleTheme": "Temayı değiştir",
     "toggleSidebar": "Kenar çubuğunu aç/kapat",
     "openCalendar": "Takvimi aç",
-    "more": "Daha fazla"
+    "more": "Daha fazla",
+    "actions": "İşlemler",
+    "filterByType": "Türe göre filtrele",
+    "filterByCategory": "Kategoriye göre filtrele",
+    "viewPhoto": "Fotoğrafı görüntüle",
+    "filterByStatus": "Duruma göre filtrele",
+    "filterBySeverity": "Önem derecesine göre filtrele",
+    "filterByReason": "Nedene göre filtrele",
+    "role": "Rol",
+    "noteVisibility": "Not görünürlüğü",
+    "discountType": "İndirim türü",
+    "condition": "Koşul"
   }
 }

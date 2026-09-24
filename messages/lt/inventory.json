@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Dalies aprašymas...",
     "cancel": "Atšaukti",
     "saveChanges": "Išsaugoti pakeitimus",
-    "addPart": "Pridėti dalį"
+    "addPart": "Pridėti dalį",
+    "noSupplier": "Be tiekėjo"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Ieškoti tiekėjų…",
     "showArchived": "Rodyti archyvuotus",
     "updated": "Tiekėjas atnaujintas",
-    "website": "Svetainė"
+    "website": "Svetainė",
+    "addPart": "Pridėti dalį iš šio tiekėjo"
   },
   "purchaseOrders": {
     "add": "Naujas užsakymas",

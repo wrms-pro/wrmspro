@@ -35,7 +35,8 @@
   },
   "errors": {
     "unexpected": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie.",
-    "error": "Błąd"
+    "error": "Błąd",
+    "passwordComplexity": "Hasło musi mieć co najmniej 8 znaków i zawierać wielkie i małe litery, cyfry oraz znaki specjalne."
   },
   "terms": {
     "termsOfService": "Regulamin"
@@ -119,6 +120,17 @@
     "toggleTheme": "Przełącz motyw",
     "toggleSidebar": "Pokaż lub ukryj panel boczny",
     "openCalendar": "Otwórz kalendarz",
-    "more": "Więcej"
+    "more": "Więcej",
+    "actions": "Akcje",
+    "filterByType": "Filtruj według typu",
+    "filterByCategory": "Filtruj według kategorii",
+    "viewPhoto": "Zobacz zdjęcie",
+    "filterByStatus": "Filtruj według statusu",
+    "filterBySeverity": "Filtruj według ważności",
+    "filterByReason": "Filtruj według powodu",
+    "role": "Rola",
+    "noteVisibility": "Widoczność notatki",
+    "discountType": "Rodzaj rabatu",
+    "condition": "Warunek"
   }
 }

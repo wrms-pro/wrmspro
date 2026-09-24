@@ -1,6 +1,7 @@
 'use client'
 
 import { memo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -50,6 +51,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
   onRevoke,
 }: QuoteRightColumnProps) {
   const formatCurrency = useFormatCurrency()
+  const tA11y = useTranslations('common.a11y')
   const [validUntil, setValidUntil] = useState(state.defaultValidDate)
   return (
     <div className="space-y-3">
@@ -212,7 +214,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <Label className="text-xs">{t('details.status')}</Label>
+            <Label htmlFor="quoterightcolumn-select-1" className="text-xs">{t('details.status')}</Label>
             <Select
               value={state.status}
               onValueChange={(v) => {
@@ -220,7 +222,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                 state.markDirty()
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger id="quoterightcolumn-select-1">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -371,7 +373,7 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
                       state.markDirty()
                     }}
                   >
-                    <SelectTrigger className="h-7 w-28 text-xs">
+                    <SelectTrigger aria-label={tA11y('discountType')} className="h-7 w-28 text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

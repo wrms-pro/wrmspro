@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Inviami un link per impostare una password",
     "setPasswordLinkSent": "Controlla la posta: ti abbiamo inviato un link per impostare la password.",
     "setPasswordLinkFailed": "Impossibile inviare il link. Riprova.",
-    "twoFactorNeedsPassword": "L'autenticazione a due fattori richiede una password sull'account. Impostane prima una, qui sopra."
+    "twoFactorNeedsPassword": "L'autenticazione a due fattori richiede una password sull'account. Impostane prima una, qui sopra.",
+    "emailChangePassword": "Password attuale",
+    "emailChangePasswordHint": "Necessaria per cambiare l'email. Invieremo un link di conferma al nuovo indirizzo e avviseremo quello attuale. Lascia vuoto se accedi con Google."
   },
   "team": {
     "title": "Team",

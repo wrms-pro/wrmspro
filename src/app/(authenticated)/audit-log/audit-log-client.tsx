@@ -163,7 +163,7 @@ export function AuditLogClient({
         </div>
         <div className="flex flex-wrap gap-2">
           <Select value={actionFilter} onValueChange={(v) => navigate({ action: v })}>
-            <SelectTrigger className="h-9 w-[180px]">
+            <SelectTrigger aria-label={t("allActions")} className="h-9 w-[180px]">
               <SelectValue placeholder={t("allActions")} />
             </SelectTrigger>
             <SelectContent>
@@ -176,7 +176,7 @@ export function AuditLogClient({
             </SelectContent>
           </Select>
           <Select value={entityFilter} onValueChange={(v) => navigate({ entity: v })}>
-            <SelectTrigger className="h-9 w-[160px]">
+            <SelectTrigger aria-label={t("allEntities")} className="h-9 w-[160px]">
               <SelectValue placeholder={t("allEntities")} />
             </SelectTrigger>
             <SelectContent>
@@ -189,7 +189,7 @@ export function AuditLogClient({
             </SelectContent>
           </Select>
           <Select value={userFilter} onValueChange={(v) => navigate({ userId: v })}>
-            <SelectTrigger className="h-9 w-[160px]">
+            <SelectTrigger aria-label={t("allUsers")} className="h-9 w-[160px]">
               <SelectValue placeholder={t("allUsers")} />
             </SelectTrigger>
             <SelectContent>

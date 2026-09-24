@@ -156,14 +156,16 @@ export function AiSettingsForm({
           title={t("ai.title")}
           description={t("ai.description")}
           action={
-            <a
-              href={docsUrl('/docs/integrations/ai')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {t("ai.readMore")} →
-            </a>
+            docsUrl('/docs/integrations/ai') && (
+              <a
+                href={docsUrl('/docs/integrations/ai') ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t("ai.readMore")} →
+              </a>
+            )
           }
           contentClassName="space-y-6"
         >
@@ -241,7 +243,7 @@ export function AiSettingsForm({
                     )}
                   </div>
                   <Select value={model} onValueChange={setModel}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label={t("ai.model")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

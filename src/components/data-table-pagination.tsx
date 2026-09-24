@@ -63,7 +63,7 @@ export function DataTablePagination({
           value={String(pageSize)}
           onValueChange={(v) => onNavigate({ [pageSizeParam]: v, [pageParam]: 1 })}
         >
-          <SelectTrigger className="h-9 w-[70px] sm:h-8">
+          <SelectTrigger className="h-9 w-[70px] sm:h-8" aria-label={t("perPage")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -384,7 +384,9 @@
     "cancel": "Atšaukti",
     "create": "Sukurti apžiūrą",
     "created": "Apžiūra sukurta",
-    "createFailed": "Nepavyko sukurti apžiūros"
+    "createFailed": "Nepavyko sukurti apžiūros",
+    "noTemplates": "Apžiūros šablonų dar nėra. Sukurkite šabloną skiltyje „Tvarkyti šablonus“, kad pradėtumėte apžiūrą.",
+    "loadVehiclesFailed": "Nepavyko įkelti transporto priemonių. Uždarykite šį langą ir bandykite dar kartą."
   },
   "shareDialog": {
     "title": "Bendrinti apžiūrą",

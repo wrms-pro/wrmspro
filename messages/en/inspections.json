@@ -384,7 +384,9 @@
     "cancel": "Cancel",
     "create": "Create Inspection",
     "created": "Inspection created",
-    "createFailed": "Failed to create inspection"
+    "createFailed": "Failed to create inspection",
+    "noTemplates": "There are no inspection templates yet. Create one under Manage templates to start an inspection.",
+    "loadVehiclesFailed": "Vehicles could not be loaded. Close this dialog and try again."
   },
   "shareDialog": {
     "title": "Share Inspection",

@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Stuur mij een link om een wachtwoord in te stellen",
     "setPasswordLinkSent": "Controleer je inbox voor een link om je wachtwoord in te stellen.",
     "setPasswordLinkFailed": "De link kon niet worden verzonden. Probeer het opnieuw.",
-    "twoFactorNeedsPassword": "Tweestapsverificatie vereist een wachtwoord op het account. Stel er eerst een in, hierboven."
+    "twoFactorNeedsPassword": "Tweestapsverificatie vereist een wachtwoord op het account. Stel er eerst een in, hierboven.",
+    "emailChangePassword": "Huidig wachtwoord",
+    "emailChangePasswordHint": "Nodig om je e-mailadres te wijzigen. We sturen een bevestigingslink naar het nieuwe adres en laten je huidige adres dit weten. Laat leeg als je inlogt met Google."
   },
   "team": {
     "title": "Team",

@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Atsiųsti man nuorodą slaptažodžiui nustatyti",
     "setPasswordLinkSent": "Patikrinkite pašto dėžutę – išsiuntėme nuorodą slaptažodžiui nustatyti.",
     "setPasswordLinkFailed": "Nepavyko išsiųsti nuorodos. Bandykite dar kartą.",
-    "twoFactorNeedsPassword": "Dviejų veiksnių autentifikavimui paskyra turi turėti slaptažodį. Pirmiausia nustatykite jį aukščiau."
+    "twoFactorNeedsPassword": "Dviejų veiksnių autentifikavimui paskyra turi turėti slaptažodį. Pirmiausia nustatykite jį aukščiau.",
+    "emailChangePassword": "Dabartinis slaptažodis",
+    "emailChangePasswordHint": "Reikalingas el. pašto adresui pakeisti. Naujuoju adresu išsiųsime patvirtinimo nuorodą ir informuosime dabartinį adresą. Palikite tuščią, jei jungiatės per Google."
   },
   "team": {
     "title": "Komanda",

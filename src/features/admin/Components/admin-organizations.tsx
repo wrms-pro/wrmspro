@@ -1,6 +1,7 @@
 "use client";
 
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { TableActionsHead } from '@/components/table-actions-head'
 
 import { useCallback, useTransition } from "react";
 import { useTranslations } from "next-intl";
@@ -209,7 +210,7 @@ export function AdminOrganizations({
               <TableHead className="text-center">{t("organizations.members")}</TableHead>
               <TableHead>{t("organizations.subscription")}</TableHead>
               <TableHead>{t("organizations.created")}</TableHead>
-              <TableHead className="w-10" />
+              <TableActionsHead className="w-10" />
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -35,7 +35,8 @@
   },
   "errors": {
     "unexpected": "Įvyko netikėta klaida. Bandykite dar kartą.",
-    "error": "Klaida"
+    "error": "Klaida",
+    "passwordComplexity": "Slaptažodį turi sudaryti bent 8 simboliai: didžiosios ir mažosios raidės, skaičiai ir specialieji simboliai."
   },
   "terms": {
     "termsOfService": "Paslaugų teikimo sąlygos"
@@ -119,6 +120,17 @@
     "toggleTheme": "Perjungti temą",
     "toggleSidebar": "Rodyti arba slėpti šoninę juostą",
     "openCalendar": "Atidaryti kalendorių",
-    "more": "Daugiau"
+    "more": "Daugiau",
+    "actions": "Veiksmai",
+    "filterByType": "Filtruoti pagal tipą",
+    "filterByCategory": "Filtruoti pagal kategoriją",
+    "viewPhoto": "Peržiūrėti nuotrauką",
+    "filterByStatus": "Filtruoti pagal būseną",
+    "filterBySeverity": "Filtruoti pagal svarbą",
+    "filterByReason": "Filtruoti pagal priežastį",
+    "role": "Vaidmuo",
+    "noteVisibility": "Pastabos matomumas",
+    "discountType": "Nuolaidos tipas",
+    "condition": "Sąlyga"
   }
 }

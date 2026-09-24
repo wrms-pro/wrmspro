@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-8">
+    <main className="mx-auto max-w-3xl p-4 sm:p-8">
       <div className="rounded-xl border bg-background p-6 shadow-sm sm:p-8">
         {/* Header */}
         <div className="border-b pb-6">
@@ -358,6 +358,6 @@ export default function TermsOfServicePage() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

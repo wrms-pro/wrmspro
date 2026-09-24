@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Part description...",
     "cancel": "Cancel",
     "saveChanges": "Save Changes",
-    "addPart": "Add Part"
+    "addPart": "Add Part",
+    "noSupplier": "No supplier"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Search suppliers…",
     "showArchived": "Show archived",
     "updated": "Supplier updated",
-    "website": "Website"
+    "website": "Website",
+    "addPart": "Add part from this supplier"
   },
   "purchaseOrders": {
     "add": "New order",

@@ -8,11 +8,13 @@ import { ExternalLink, Info } from 'lucide-react'
 export default async function AboutSettingsPage() {
   const t = await getTranslations('settings')
   const version = process.env.APP_VERSION || 'development'
+  // Unpublished destinations (docs, changelog) are left out rather than
+  // listed as links to a 404.
   const links = [
     { label: t('about.website'), href: siteUrl() },
     { label: t('about.documentation'), href: docsUrl() },
     { label: t('about.changelog'), href: releaseNotesUrl() },
-  ]
+  ].filter((link): link is { label: string; href: string } => link.href !== null)
 
   return (
     <div className="space-y-6">

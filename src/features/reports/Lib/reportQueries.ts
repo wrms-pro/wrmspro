@@ -24,7 +24,7 @@ import { Prisma } from '@prisma/client'
 import { withTenant } from '@/lib/tenant-db'
 import { Money } from '@/lib/money'
 import { type DecimalLike, factorFromColumn, moneyFromColumn } from '@/lib/money-prisma'
-import { effectiveTotal } from '@/features/invoices/Lib/invoiceAmounts'
+import { amountOutstanding, effectiveTotal } from '@/features/invoices/Lib/invoiceAmounts'
 import { NOT_VOIDED } from '@/features/invoices/Lib/invoiceStatus'
 import { lineTotal } from '@/features/inventory/Lib/partPricing'
 import { netLineTotal, netLineTotalExact } from '@/lib/tax'
@@ -104,6 +104,7 @@ export async function queryRevenueReport(organizationId: string, start: Date, en
 
     let totalRevenue = Money.zero()
     let totalCollected = Money.zero()
+    let totalOutstanding = Money.zero()
     let totalCount = 0
     let totalPartsCost = Money.zero()
     let totalPartsRevenue = Money.zero()
@@ -132,6 +133,7 @@ export async function queryRevenueReport(organizationId: string, start: Date, en
 
       totalRevenue = totalRevenue.add(total)
       totalCollected = totalCollected.add(paid)
+      totalOutstanding = totalOutstanding.add(amountOutstanding(total, paid))
       totalCount += 1
       totalPartsCost = totalPartsCost.add(partsCost)
       totalPartsRevenue = totalPartsRevenue.add(partsRevenue)
@@ -165,7 +167,8 @@ export async function queryRevenueReport(organizationId: string, start: Date, en
       summary: {
         totalRevenue: totalRevenue.toNumber(),
         totalCollected: totalCollected.toNumber(),
-        outstanding: totalRevenue.subtract(totalCollected).toNumber(),
+        // Per record, so an overpayment cannot offset another job's debt.
+        outstanding: totalOutstanding.toNumber(),
         totalCount,
         totalPartsCost: totalPartsCost.toNumber(),
         totalPartsRevenue: totalPartsRevenue.toNumber(),

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { TableActionsHead } from '@/components/table-actions-head'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -190,7 +191,7 @@ export function PriceListsSettings({
                   <TableHead className="text-right">{t('laborRate')}</TableHead>
                   <TableHead className="text-right">{t('agreedPrices')}</TableHead>
                   <TableHead className="text-right">{t('customers')}</TableHead>
-                  <TableHead className="w-24" />
+                  <TableActionsHead className="w-24" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -307,7 +308,7 @@ export function PriceListsSettings({
                           <TableHead>{t('part')}</TableHead>
                           <TableHead className="w-32 text-right">{t('normalPrice')}</TableHead>
                           <TableHead className="w-32 text-right">{t('agreedPrice')}</TableHead>
-                          <TableHead className="w-10" />
+                          <TableActionsHead className="w-10" />
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -387,7 +388,7 @@ export function PriceListsSettings({
                     })
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={t('addPart')}>
                     <SelectValue placeholder={t('addPart')} />
                   </SelectTrigger>
                   <SelectContent>

@@ -84,7 +84,9 @@
     "endTime": "Bitiş Zamanı",
     "failedDuration": "Süre güncellenemedi",
     "failedTimes": "Zamanlar güncellenemedi",
-    "startTime": "Başlangıç Zamanı"
+    "startTime": "Başlangıç Zamanı",
+    "editJob": "İşi düzenle",
+    "removeFromBoard": "Panodan kaldır"
   },
   "presenter": {
     "title": "İş Panosu",

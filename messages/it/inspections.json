@@ -384,7 +384,9 @@
     "cancel": "Annulla",
     "create": "Crea ispezione",
     "created": "Ispezione creata",
-    "createFailed": "Impossibile creare l'ispezione"
+    "createFailed": "Impossibile creare l'ispezione",
+    "noTemplates": "Non ci sono ancora modelli di ispezione. Creane uno in Gestisci modelli per avviare un'ispezione.",
+    "loadVehiclesFailed": "Impossibile caricare i veicoli. Chiudi questa finestra e riprova."
   },
   "shareDialog": {
     "title": "Condividi ispezione",

@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Parola belirlemek için bana bağlantı gönder",
     "setPasswordLinkSent": "Parolanızı belirlemek için gelen kutunuzdaki bağlantıya bakın.",
     "setPasswordLinkFailed": "Bağlantı gönderilemedi. Lütfen tekrar deneyin.",
-    "twoFactorNeedsPassword": "İki adımlı doğrulama için hesapta bir parola olmalı. Önce yukarıdan bir parola belirleyin."
+    "twoFactorNeedsPassword": "İki adımlı doğrulama için hesapta bir parola olmalı. Önce yukarıdan bir parola belirleyin.",
+    "emailChangePassword": "Mevcut şifre",
+    "emailChangePasswordHint": "E-posta adresinizi değiştirmek için gereklidir. Yeni adrese bir onay bağlantısı gönderir ve mevcut adresinizi bilgilendiririz. Google ile giriş yapıyorsanız boş bırakın."
   },
   "team": {
     "title": "Ekip",

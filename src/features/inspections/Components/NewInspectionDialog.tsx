@@ -64,6 +64,7 @@ export function NewInspectionDialog({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [vehicles, setVehicles] = useState<VehicleOption[]>([])
   const [loadingVehicles, setLoadingVehicles] = useState(false)
+  const [vehiclesError, setVehiclesError] = useState(false)
 
   const defaultTemplate = templates.find((t) => t.isDefault)
   const [vehicleId, setVehicleId] = useState(preselectedVehicleId || '')
@@ -74,7 +75,11 @@ export function NewInspectionDialog({
   useEffect(() => {
     if (open && vehicles.length === 0) {
       setLoadingVehicles(true)
+      setVehiclesError(false)
+      // A failed load used to leave an empty picker and a disabled button
+      // with nothing to say why (tester report issue 12).
       getVehicles().then((result) => {
+        if (!result.success) setVehiclesError(true)
         if (result.success && result.data) {
           setVehicles(
             result.data.map((v) => ({
@@ -86,6 +91,9 @@ export function NewInspectionDialog({
             }))
           )
         }
+        setLoadingVehicles(false)
+      }).catch(() => {
+        setVehiclesError(true)
         setLoadingVehicles(false)
       })
     }
@@ -145,7 +153,7 @@ export function NewInspectionDialog({
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
+                    role="combobox" aria-label={t("vehicle")}
                     aria-expanded={vehiclePopoverOpen}
                     className="w-full justify-between font-normal"
                   >
@@ -193,11 +201,16 @@ export function NewInspectionDialog({
                 </PopoverContent>
               </Popover>
             )}
+            {vehiclesError && (
+              <p role="alert" className="text-xs text-destructive-text">
+                {t("loadVehiclesFailed")}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>{t("template")}</Label>
+              <Label htmlFor="newinspectiondialog-select-1">{t("template")}</Label>
               <Link
                 href="/settings/templates?tab=inspections"
                 className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
@@ -208,7 +221,7 @@ export function NewInspectionDialog({
               </Link>
             </div>
             <Select value={templateId} onValueChange={setTemplateId} required>
-              <SelectTrigger>
+              <SelectTrigger id="newinspectiondialog-select-1">
                 <SelectValue placeholder={t("selectTemplate")} />
               </SelectTrigger>
               <SelectContent>
@@ -220,6 +233,11 @@ export function NewInspectionDialog({
                 ))}
               </SelectContent>
             </Select>
+            {templates.length === 0 && (
+              <p role="status" className="text-xs text-muted-foreground">
+                {t("noTemplates")}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">

@@ -74,14 +74,14 @@ export function AppCard({
             </div>
           )}
           <div className="min-w-0 flex-1 self-center">
-            <h3 className="flex items-center gap-2 text-base font-bold tracking-tight">
+            <h2 className="flex items-center gap-2 text-base font-bold tracking-tight">
               <span className="truncate">{title}</span>
               {badge != null && (
                 <span className="shrink-0 rounded-full bg-brand/15 px-2 py-0.5 text-xs font-bold tabular-nums text-brand-text ring-1 ring-inset ring-brand/25 shadow-sm">
                   {badge}
                 </span>
               )}
-            </h3>
+            </h2>
             {description && (
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{description}</p>
             )}

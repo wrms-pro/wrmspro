@@ -1,6 +1,7 @@
 'use client'
 
 import { memo } from 'react'
+import { useTranslations } from 'next-intl'
 import { FileText } from 'lucide-react'
 import {
   Select,
@@ -30,6 +31,7 @@ export const QuoteNotesEditor = memo(function QuoteNotesEditor({
   onNotesChange,
   t,
 }: QuoteNotesEditorProps) {
+  const tA11y = useTranslations('common.a11y')
   return (
     <div className="rounded-lg border p-3 space-y-3">
       <div className="flex items-center justify-between">
@@ -41,7 +43,7 @@ export const QuoteNotesEditor = memo(function QuoteNotesEditor({
           value={noteType}
           onValueChange={(v) => onNoteTypeChange(v as 'public' | 'internal')}
         >
-          <SelectTrigger className="h-7 w-[120px] text-xs">
+          <SelectTrigger aria-label={tA11y('noteVisibility')} className="h-7 w-[120px] text-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

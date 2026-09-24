@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Link zum Festlegen eines Passworts senden",
     "setPasswordLinkSent": "Prüfen Sie Ihren Posteingang auf einen Link zum Festlegen Ihres Passworts.",
     "setPasswordLinkFailed": "Der Link konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
-    "twoFactorNeedsPassword": "Für die Zwei-Faktor-Authentifizierung braucht das Konto ein Passwort. Legen Sie zuerst oben eines fest."
+    "twoFactorNeedsPassword": "Für die Zwei-Faktor-Authentifizierung braucht das Konto ein Passwort. Legen Sie zuerst oben eines fest.",
+    "emailChangePassword": "Aktuelles Passwort",
+    "emailChangePasswordHint": "Erforderlich, um Ihre E-Mail-Adresse zu ändern. Wir senden einen Bestätigungslink an die neue Adresse und benachrichtigen Ihre aktuelle Adresse. Leer lassen, wenn Sie sich mit Google anmelden."
   },
   "team": {
     "title": "Team",

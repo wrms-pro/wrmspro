@@ -45,16 +45,24 @@ export function siteUrl(path = ''): string {
  * `/docs/...` path -- both spellings existed in the code this replaces, so
  * both are accepted rather than silently producing `/docs/docs/...`.
  */
-export function docsUrl(path = ''): string {
+export function docsUrl(path = ''): string | null {
+  // Null until the docs are actually published (tester report issue 10: every
+  // "Read more" link was a 404). Returning null rather than a URL makes the
+  // compiler walk every call site, so none can go on linking to a dead page;
+  // set NEXT_PUBLIC_DOCS_PUBLISHED=true once /docs exists on SITE_URL.
+  if (process.env.NEXT_PUBLIC_DOCS_PUBLISHED !== 'true') return null
   const clean = path.startsWith('/') ? path : `/${path}`
   return clean === '/'
     ? siteUrl('/docs')
     : siteUrl(clean.startsWith('/docs') ? clean : `/docs${clean}`)
 }
 
-/** Where the "what's new" link in the update banner points. */
-export function releaseNotesUrl(): string {
-  return process.env.RELEASE_NOTES_URL || siteUrl('/releases')
+/**
+ * Where the "what's new" link in the update banner points, or null while there
+ * is no published changelog: /releases is a 404 on the product site today.
+ */
+export function releaseNotesUrl(): string | null {
+  return process.env.RELEASE_NOTES_URL || null
 }
 
 /** The white-label subscription checkout. */

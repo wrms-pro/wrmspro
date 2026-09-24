@@ -449,7 +449,7 @@ export function VehiclePickerDialog({
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label>{t("customer")}</Label>
+                <Label htmlFor="vehicle-picker-dialog-select-1">{t("customer")}</Label>
                 {!showNewCustomer ? (
                   <Select
                     value={selectedCustomerId}
@@ -462,7 +462,7 @@ export function VehiclePickerDialog({
                       }
                     }}
                   >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger id="vehicle-picker-dialog-select-1" className="w-full">
                       <SelectValue placeholder={t("selectCustomer")} />
                     </SelectTrigger>
                     <SelectContent>

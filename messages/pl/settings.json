@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Wyślij mi link do ustawienia hasła",
     "setPasswordLinkSent": "Sprawdź skrzynkę: wysłaliśmy link do ustawienia hasła.",
     "setPasswordLinkFailed": "Nie udało się wysłać linku. Spróbuj ponownie.",
-    "twoFactorNeedsPassword": "Uwierzytelnianie dwuskładnikowe wymaga hasła na koncie. Najpierw ustaw je powyżej."
+    "twoFactorNeedsPassword": "Uwierzytelnianie dwuskładnikowe wymaga hasła na koncie. Najpierw ustaw je powyżej.",
+    "emailChangePassword": "Obecne hasło",
+    "emailChangePasswordHint": "Wymagane do zmiany adresu e-mail. Wyślemy link potwierdzający na nowy adres i powiadomimy obecny. Zostaw puste, jeśli logujesz się przez Google."
   },
   "team": {
     "title": "Zespol",

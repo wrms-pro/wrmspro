@@ -89,6 +89,7 @@ export function ObservationsClient({
   const t = useTranslations("vehicles.observationsPage");
   const tf = useTranslations("vehicles.findings");
   const tcm = useTranslations("common.contextMenu");
+  const tA11y = useTranslations('common.a11y')
 
   const navigate = useCallback(
     (params: Record<string, string | number | undefined>) => {
@@ -131,7 +132,7 @@ export function ObservationsClient({
         </div>
         <div className="flex gap-2">
           <Select value={statusFilter} onValueChange={(v) => navigate({ status: v })}>
-            <SelectTrigger className="h-9 w-full sm:w-[140px]">
+            <SelectTrigger aria-label={tA11y('filterByStatus')} className="h-9 w-full sm:w-[140px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -141,7 +142,7 @@ export function ObservationsClient({
             </SelectContent>
           </Select>
           <Select value={severityFilter} onValueChange={(v) => navigate({ severity: v })}>
-            <SelectTrigger className="h-9 w-full sm:w-[160px]">
+            <SelectTrigger aria-label={tA11y('filterBySeverity')} className="h-9 w-full sm:w-[160px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

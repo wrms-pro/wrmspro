@@ -35,7 +35,8 @@
   },
   "errors": {
     "unexpected": "En uventet feil oppstod. Vennligst prøv igjen.",
-    "error": "Feil"
+    "error": "Feil",
+    "passwordComplexity": "Passordet må ha minst 8 tegn og inneholde store og små bokstaver, tall og spesialtegn."
   },
   "terms": {
     "termsOfService": "Vilkår for bruk"
@@ -119,6 +120,17 @@
     "toggleTheme": "Bytt tema",
     "toggleSidebar": "Vis eller skjul sidepanelet",
     "openCalendar": "Åpne kalender",
-    "more": "Mer"
+    "more": "Mer",
+    "actions": "Handlinger",
+    "filterByType": "Filtrer etter type",
+    "filterByCategory": "Filtrer etter kategori",
+    "viewPhoto": "Vis bilde",
+    "filterByStatus": "Filtrer etter status",
+    "filterBySeverity": "Filtrer etter alvorlighet",
+    "filterByReason": "Filtrer etter årsak",
+    "role": "Rolle",
+    "noteVisibility": "Synlighet for notat",
+    "discountType": "Rabatttype",
+    "condition": "Betingelse"
   }
 }

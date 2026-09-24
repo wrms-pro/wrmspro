@@ -223,12 +223,12 @@ function TemplateTab({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>{t('templates.fontFamily')}</Label>
+                  <Label htmlFor="template-settings-select-1">{t('templates.fontFamily')}</Label>
                   <Select
                     value={values.fontFamily}
                     onValueChange={(v) => setValues({ ...values, fontFamily: v })}
                   >
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="template-settings-select-1"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Helvetica">{t('templates.helveticaDefault')}</SelectItem>
                       <SelectItem value="Times-Roman">{t('templates.timesRoman')}</SelectItem>
@@ -238,12 +238,12 @@ function TemplateTab({
                 </div>
 
                 <div className="space-y-2">
-                  <Label>{t('templates.headerStyle')}</Label>
+                  <Label htmlFor="template-settings-select-2">{t('templates.headerStyle')}</Label>
                   <Select
                     value={values.headerStyle}
                     onValueChange={(v) => setValues({ ...values, headerStyle: v })}
                   >
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="template-settings-select-2"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="standard">{t('templates.standard')}</SelectItem>
                       <SelectItem value="compact">{t('templates.compact')}</SelectItem>

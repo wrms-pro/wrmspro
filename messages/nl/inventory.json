@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Beschrijving van het onderdeel...",
     "cancel": "Annuleren",
     "saveChanges": "Wijzigingen opslaan",
-    "addPart": "Onderdeel toevoegen"
+    "addPart": "Onderdeel toevoegen",
+    "noSupplier": "Geen leverancier"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Leveranciers zoeken…",
     "showArchived": "Gearchiveerde tonen",
     "updated": "Leverancier bijgewerkt",
-    "website": "Website"
+    "website": "Website",
+    "addPart": "Onderdeel van deze leverancier toevoegen"
   },
   "purchaseOrders": {
     "add": "Nieuwe bestelling",

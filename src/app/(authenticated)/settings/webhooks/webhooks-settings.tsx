@@ -816,6 +816,7 @@ function DeliveriesSheet({
 }) {
   const { dateFormat, timeFormat, timezone } = useDateSettings()
   const t = useTranslations("settings.webhooks");
+  const tA11y = useTranslations('common.a11y')
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<StatusFilter>("all");
@@ -880,7 +881,7 @@ function DeliveriesSheet({
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Select value={filter} onValueChange={(v) => setFilter(v as StatusFilter)}>
-              <SelectTrigger className="w-44">
+              <SelectTrigger aria-label={tA11y('filterByStatus')} className="w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

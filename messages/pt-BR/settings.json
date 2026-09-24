@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Enviar um link para definir a senha",
     "setPasswordLinkSent": "Verifique sua caixa de entrada: enviamos um link para definir sua senha.",
     "setPasswordLinkFailed": "Não foi possível enviar o link. Tente novamente.",
-    "twoFactorNeedsPassword": "A autenticação em duas etapas precisa de uma senha na conta. Defina uma primeiro, acima."
+    "twoFactorNeedsPassword": "A autenticação em duas etapas precisa de uma senha na conta. Defina uma primeiro, acima.",
+    "emailChangePassword": "Senha atual",
+    "emailChangePasswordHint": "Necessária para alterar seu e-mail. Enviaremos um link de confirmação para o novo endereço e avisaremos o atual. Deixe em branco se você entra com o Google."
   },
   "team": {
     "title": "Equipe",

@@ -220,14 +220,16 @@ export function ScheduleTimesSection({
           <Clock className="h-4 w-4 text-muted-foreground" />
           <h3 className="text-sm font-semibold">{t('title')}</h3>
         </div>
-        <a
-          href={docsUrl('/docs/configuration/work-orders/technician-assignment')}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-        >
-          {t('readMore')} →
-        </a>
+        {docsUrl('/docs/configuration/work-orders/technician-assignment') && (
+          <a
+            href={docsUrl('/docs/configuration/work-orders/technician-assignment') ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {t('readMore')} →
+          </a>
+        )}
       </div>
 
       <div className="space-y-1">
@@ -246,7 +248,7 @@ export function ScheduleTimesSection({
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              role="combobox"
+              role="combobox" aria-label={t('selectTechnician')}
               aria-expanded={techOpen}
               className="w-full justify-between font-normal"
             >
@@ -381,9 +383,9 @@ export function ScheduleTimesSection({
 
       {workBays.length > 0 && (
         <div className="space-y-1">
-          <Label className="text-xs">{t('workBay')}</Label>
+          <Label htmlFor="scheduletimessection-select-1" className="text-xs">{t('workBay')}</Label>
           <Select value={selectedBayId} onValueChange={handleBaySelect}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="scheduletimessection-select-1" className="w-full">
               <SelectValue placeholder={t('selectWorkBay')} />
             </SelectTrigger>
             <SelectContent>

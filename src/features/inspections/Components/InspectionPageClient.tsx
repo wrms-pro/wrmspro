@@ -867,14 +867,16 @@ export function InspectionPageClient({
               <h2 id="inspection-template" className="text-sm font-semibold">
                 {t("template")}
               </h2>
-              <a
-                href={docsUrl('/docs/features/inspections')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring shrink-0 rounded text-[11px] transition-colors focus-visible:ring-2 focus-visible:outline-none"
-              >
-                {t("readMore")} →
-              </a>
+              {docsUrl('/docs/features/inspections') && (
+                <a
+                  href={docsUrl('/docs/features/inspections') ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring shrink-0 rounded text-[11px] transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                >
+                  {t("readMore")} →
+                </a>
+              )}
             </div>
             <p className="mt-1 text-sm">{inspection.template.name}</p>
             <p className="text-muted-foreground mt-1 text-xs">

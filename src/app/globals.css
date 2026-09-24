@@ -163,7 +163,8 @@
 
   /* Muted: Soft backgrounds and tertiary text */
   --muted: oklch(0.96 0.006 85);
-  --muted-foreground: oklch(0.505 0.014 242);
+  /* 0.505 measured 4.45:1 on --muted (tabs, secondary labels); WCAG AA needs 4.5. */
+  --muted-foreground: oklch(0.475 0.014 242);
 
   /* Accent: Hover states */
   --accent: oklch(0.93 0.012 85);
@@ -202,7 +203,8 @@
      all between the light and dark palettes. */
   --success: oklch(0.480 0.130 155);
   --success-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.520 0.120 70);
+  /* 0.520 measured 4.37:1 as badge text on its own tint; darker passes AA. */
+  --warning: oklch(0.490 0.120 70);
   --warning-foreground: oklch(0.99 0 0);
   --info: oklch(0.500 0.140 245);
   --info-foreground: oklch(0.99 0 0);
@@ -782,5 +784,22 @@ button, a, [role="button"] {
   }
   100% {
     transform: scaleX(0.92);
+  }
+}
+
+/*
+ * Motion is decoration in an operational app. Someone who has asked their OS
+ * for less of it gets effectively none: spinners stop spinning rather than
+ * disappearing, and state changes happen at once. Nothing here existed before,
+ * so every entrance animation, hover lift and pulse ran regardless.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

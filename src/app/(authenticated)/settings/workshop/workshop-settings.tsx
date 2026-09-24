@@ -168,7 +168,7 @@ export function WorkshopSettings({
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox"
+                    role="combobox" aria-label={t('workshop.defaultTechnician')}
                     aria-expanded={techOpen}
                     className="w-full justify-between font-normal"
                   >
@@ -327,7 +327,7 @@ export function WorkshopSettings({
             <div className="space-y-2">
               <Label htmlFor="unitSystem">{t('workshop.unitSystem')}</Label>
               <Select value={unitSystem} onValueChange={setUnitSystem}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger id="unitSystem" className="w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

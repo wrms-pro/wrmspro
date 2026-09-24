@@ -35,7 +35,8 @@
   },
   "errors": {
     "unexpected": "Ocorreu um erro inesperado. Por favor, tente novamente.",
-    "error": "Erro"
+    "error": "Erro",
+    "passwordComplexity": "A senha deve ter pelo menos 8 caracteres e incluir letras maiúsculas, minúsculas, números e caracteres especiais."
   },
   "terms": {
     "termsOfService": "Termos de Serviço"
@@ -119,6 +120,17 @@
     "toggleTheme": "Alternar tema",
     "toggleSidebar": "Mostrar ou ocultar a barra lateral",
     "openCalendar": "Abrir calendário",
-    "more": "Mais"
+    "more": "Mais",
+    "actions": "Ações",
+    "filterByType": "Filtrar por tipo",
+    "filterByCategory": "Filtrar por categoria",
+    "viewPhoto": "Ver foto",
+    "filterByStatus": "Filtrar por status",
+    "filterBySeverity": "Filtrar por gravidade",
+    "filterByReason": "Filtrar por motivo",
+    "role": "Função",
+    "noteVisibility": "Visibilidade da nota",
+    "discountType": "Tipo de desconto",
+    "condition": "Condição"
   }
 }

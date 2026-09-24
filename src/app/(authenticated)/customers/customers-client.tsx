@@ -1,6 +1,7 @@
 "use client";
 
 import { interactiveRow } from '@/lib/interactive-row';
+import { TableActionsHead } from '@/components/table-actions-head'
 import { useTableKeyboardNav } from "@/hooks/use-table-keyboard-nav";
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 
@@ -403,7 +404,7 @@ export function CustomersClient({
                   {t("table.vehicles")}<SortIcon column="vehicles" />
                 </button>
               </TableHead>
-              <TableHead className="w-[50px]" />
+              <TableActionsHead className="w-[50px]" />
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -84,7 +84,9 @@
     "endTime": "Heure de fin",
     "failedDuration": "Échec de la mise à jour de la durée",
     "failedTimes": "Échec de la mise à jour des horaires",
-    "startTime": "Heure de début"
+    "startTime": "Heure de début",
+    "editJob": "Modifier la tâche",
+    "removeFromBoard": "Retirer du tableau"
   },
   "presenter": {
     "title": "Tableau de Bord des Travaux",

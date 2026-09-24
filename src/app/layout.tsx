@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { MarketingAnalytics } from '@/components/marketing-analytics'
 import { Suspense } from 'react'
 import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
@@ -72,7 +73,8 @@ export const metadata: Metadata = {
   creator: 'WRMS Pro',
   openGraph: {
     type: 'website',
-    locale: 'en_US',
+    // Australia is the primary market; the English copy is Australian English.
+    locale: 'en_AU',
     siteName: 'WRMS Pro',
     title: 'WRMS Pro - Workshop Management Platform',
     description:
@@ -127,7 +129,9 @@ export default async function RootLayout({
   // the authenticated app and the sign-in flow.
 
   return (
-    <html lang={locale} translate="no" suppressHydrationWarning>
+    // `en` is served as Australian English (spelling, GST, rego): say so, so
+    // search engines and screen readers get the right language variant.
+    <html lang={locale === 'en' ? 'en-AU' : locale} translate="no" suppressHydrationWarning>
       <head>
         <meta name="google" content="notranslate" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -153,23 +157,8 @@ export default async function RootLayout({
         />
       </head>
       <body className={`${jakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`} suppressHydrationWarning>
-        {/* Google Analytics & Ads Tracking */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-M5LHL33CFS"
-          strategy="afterInteractive"
-        />
-        <Script 
-          id="google-analytics" 
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-M5LHL33CFS');
-            `
-          }}
-        />
+        {/* Google Analytics: marketing pages only -- see MarketingAnalytics. */}
+        <MarketingAnalytics />
         <PostHogProvider
           enabled={isCloudMode() || isDemoMode}
           posthogKey={process.env.POSTHOG_KEY}

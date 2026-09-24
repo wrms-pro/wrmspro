@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { PLAN_PRICING } from '@/lib/pricing'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
@@ -17,7 +18,6 @@ import {
 } from '@/lib/seo'
 import {
   ArrowRight,
-  Shield,
   BarChart3,
   Wrench,
   Users,
@@ -326,6 +326,8 @@ export default function LandingPage() {
           </div>
         </nav>
       </header>
+      {/* The one main landmark: everything between the header and the footer. */}
+      <main id="main-content">
 
       {/* ── Hero ────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden pt-20 pb-0 sm:pt-28 lg:pt-32" aria-labelledby="hero-heading">
@@ -404,7 +406,7 @@ export default function LandingPage() {
                   <div className="size-3 rounded-full bg-warning/60" />
                   <div className="size-3 rounded-full bg-success/60" />
                 </div>
-                <div className="mx-auto flex h-6 w-64 items-center rounded-md bg-background/60 px-3 text-xs text-muted-foreground/60">
+                <div className="mx-auto flex h-6 w-64 items-center rounded-md bg-background/60 px-3 text-xs text-muted-foreground">
                   app.wrmspro.com.au
                 </div>
               </div>
@@ -431,7 +433,7 @@ export default function LandingPage() {
       {/* ── Capability strip ────────────────────────────────────────── */}
       <section className="border-y border-border/40 bg-card/20 py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="mb-8 text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground/60">
+          <p className="mb-8 text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Everything a workshop needs in one connected system
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
@@ -577,7 +579,7 @@ export default function LandingPage() {
                 className="group relative rounded-2xl border border-border/40 bg-card/40 p-6 transition-all duration-300 hover:border-brand/30 hover:bg-card/60 hover:-translate-y-1 hover:shadow-lg hover:shadow-brand/5"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <span className="text-3xl font-black text-brand/20 group-hover:text-brand/30 transition-colors">{step}</span>
+                  <span className="text-3xl font-black text-brand-text/80 group-hover:text-brand-text transition-colors">{step}</span>
                   <div className="inline-flex size-10 items-center justify-center rounded-xl bg-secondary/80 group-hover:bg-brand/10 transition-colors">
                     <Icon className="size-5 text-muted-foreground group-hover:text-brand-text transition-colors" aria-hidden="true" />
                   </div>
@@ -678,8 +680,8 @@ export default function LandingPage() {
                       <p className="text-xs text-muted-foreground">2018 Toyota Camry · Silver</p>
                     </div>
                     <div className="flex flex-col items-end">
-                      <span className="mb-1 rounded-full bg-warning/20 px-2.5 py-1 text-xs font-medium text-warning">Awaiting approval</span>
-                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest opacity-50">Demo Data</span>
+                      <span className="mb-1 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">Awaiting approval</span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-widest">Demo Data</span>
                     </div>
                   </div>
 
@@ -950,10 +952,10 @@ export default function LandingPage() {
 
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { name: 'Starter', price: '$85', annual: '$68', users: '1 user', desc: 'Independent mechanics and sole traders', highlight: false },
-              { name: 'Small', price: '$115', annual: '$92', users: '3 users', desc: 'Small garages with a few bays', highlight: false },
-              { name: 'Team', price: '$150', annual: '$120', users: '6 users', desc: 'Established workshops with a team', highlight: true },
-              { name: 'Large', price: '$250', annual: '$200', users: '15 users', desc: 'High-volume service centres', highlight: false },
+              { name: PLAN_PRICING.starter.name, price: `$${PLAN_PRICING.starter.monthly}`, annual: `$${PLAN_PRICING.starter.annualMonthly}`, users: '1 user', desc: 'Independent mechanics and sole traders', highlight: false },
+              { name: PLAN_PRICING.small.name, price: `$${PLAN_PRICING.small.monthly}`, annual: `$${PLAN_PRICING.small.annualMonthly}`, users: '3 users', desc: 'Small garages with a few bays', highlight: false },
+              { name: PLAN_PRICING.team.name, price: `$${PLAN_PRICING.team.monthly}`, annual: `$${PLAN_PRICING.team.annualMonthly}`, users: '6 users', desc: 'Established workshops with a team', highlight: true },
+              { name: PLAN_PRICING.large.name, price: `$${PLAN_PRICING.large.monthly}`, annual: `$${PLAN_PRICING.large.annualMonthly}`, users: '15 users', desc: 'High-volume service centres', highlight: false },
             ].map(({ name, price, annual, users, desc, highlight }) => (
               <div
                 key={name}
@@ -1075,6 +1077,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Footer ──────────────────────────────────────────────────── */}
+      </main>
       <footer className="border-t border-border/40 py-16" aria-labelledby="footer-heading">
         <h2 id="footer-heading" className="sr-only">Footer</h2>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

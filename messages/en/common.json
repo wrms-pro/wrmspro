@@ -35,7 +35,8 @@
   },
   "errors": {
     "unexpected": "An unexpected error occurred. Please try again.",
-    "error": "Error"
+    "error": "Error",
+    "passwordComplexity": "Password must be at least 8 characters and include uppercase, lowercase, numbers, and special characters."
   },
   "terms": {
     "termsOfService": "Terms of Service"
@@ -119,6 +120,17 @@
     "toggleTheme": "Toggle theme",
     "toggleSidebar": "Toggle sidebar",
     "openCalendar": "Open calendar",
-    "more": "More"
+    "more": "More",
+    "actions": "Actions",
+    "filterByType": "Filter by type",
+    "filterByCategory": "Filter by category",
+    "viewPhoto": "View photo",
+    "filterByStatus": "Filter by status",
+    "filterBySeverity": "Filter by severity",
+    "filterByReason": "Filter by reason",
+    "role": "Role",
+    "noteVisibility": "Note visibility",
+    "discountType": "Discount type",
+    "condition": "Condition"
   }
 }

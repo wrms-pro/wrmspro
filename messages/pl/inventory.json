@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Opis części...",
     "cancel": "Anuluj",
     "saveChanges": "Zapisz zmiany",
-    "addPart": "Dodaj część"
+    "addPart": "Dodaj część",
+    "noSupplier": "Brak dostawcy"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Szukaj dostawców…",
     "showArchived": "Pokaż zarchiwizowanych",
     "updated": "Zaktualizowano dostawcę",
-    "website": "Strona WWW"
+    "website": "Strona WWW",
+    "addPart": "Dodaj część od tego dostawcy"
   },
   "purchaseOrders": {
     "add": "Nowe zamówienie",

@@ -1,6 +1,7 @@
 'use client'
 
 import { interactiveRow } from '@/lib/interactive-row'
+import { TableActionsHead } from '@/components/table-actions-head'
 import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav'
 import { useState, useCallback, useTransition, useRef, useEffect } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
@@ -468,7 +469,7 @@ export function VehiclesClient({
                       <SortIcon column="services" />
                     </button>
                   </TableHead>
-                  <TableHead className="w-[50px]" />
+                  <TableActionsHead className="w-[50px]" />
                 </TableRow>
               </TableHeader>
               <TableBody>

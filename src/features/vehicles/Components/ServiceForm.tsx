@@ -79,9 +79,9 @@ export function ServiceForm({ vehicleId, open, onOpenChange }: ServiceFormProps)
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Type</Label>
+              <Label htmlFor="serviceform-select-1">Type</Label>
               <Select value={type} onValueChange={setType}>
-                <SelectTrigger>
+                <SelectTrigger id="serviceform-select-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

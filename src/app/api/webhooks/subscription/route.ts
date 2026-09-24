@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { PLAN_PRICING } from '@/lib/pricing'
 import Stripe from 'stripe'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
@@ -66,10 +67,10 @@ export async function POST(request: Request) {
 
         // Find or create the plan record in our DB
         const planMetaMap: Record<string, { name: string; priceId: string | null; price: number; maxMembers: number }> = {
-          starter: { name: 'Starter',  priceId: config.starterPriceId || null, price: 85,  maxMembers: 1 },
-          small:   { name: 'Small',    priceId: config.smallPriceId   || null, price: 115, maxMembers: 3 },
-          team:    { name: 'Team',     priceId: config.teamPriceId    || null, price: 150, maxMembers: 6 },
-          large:   { name: 'Large',    priceId: config.largePriceId   || null, price: 250, maxMembers: 15 },
+          starter: { name: PLAN_PRICING.starter.name, priceId: config.starterPriceId || null, price: PLAN_PRICING.starter.monthly, maxMembers: PLAN_PRICING.starter.users },
+          small:   { name: PLAN_PRICING.small.name,   priceId: config.smallPriceId   || null, price: PLAN_PRICING.small.monthly,   maxMembers: PLAN_PRICING.small.users },
+          team:    { name: PLAN_PRICING.team.name,    priceId: config.teamPriceId    || null, price: PLAN_PRICING.team.monthly,    maxMembers: PLAN_PRICING.team.users },
+          large:   { name: PLAN_PRICING.large.name,   priceId: config.largePriceId   || null, price: PLAN_PRICING.large.monthly,   maxMembers: PLAN_PRICING.large.users },
         }
         const planMeta = planMetaMap[plan] ?? { name: plan, priceId: null, price: 0, maxMembers: 1 }
         const extraUsersCount = parseInt(session.metadata?.extraUsers ?? '0', 10) || 0

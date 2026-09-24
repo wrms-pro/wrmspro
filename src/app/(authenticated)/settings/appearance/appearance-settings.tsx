@@ -126,9 +126,9 @@ export function AppearanceSettings({ settings }: { settings: Record<string, stri
           </p>
 
           <div className="space-y-2">
-            <Label>{t('appearance.dateFormat')}</Label>
+            <Label htmlFor="appearance-settings-select-1">{t('appearance.dateFormat')}</Label>
             <Select value={dateFormat} onValueChange={setDateFormat}>
-              <SelectTrigger className="w-64">
+              <SelectTrigger id="appearance-settings-select-1" className="w-64">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -142,9 +142,9 @@ export function AppearanceSettings({ settings }: { settings: Record<string, stri
           </div>
 
           <div className="space-y-2">
-            <Label>{t('appearance.timeFormat')}</Label>
+            <Label htmlFor="appearance-settings-select-2">{t('appearance.timeFormat')}</Label>
             <Select value={timeFormat} onValueChange={setTimeFormat}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger id="appearance-settings-select-2" className="w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -155,9 +155,9 @@ export function AppearanceSettings({ settings }: { settings: Record<string, stri
           </div>
 
           <div className="space-y-2">
-            <Label>{t('appearance.timezone')}</Label>
+            <Label htmlFor="appearance-settings-select-3">{t('appearance.timezone')}</Label>
             <Select value={timezone || "__auto__"} onValueChange={(v) => setTimezone(v === "__auto__" ? "" : v)}>
-              <SelectTrigger className="w-72">
+              <SelectTrigger id="appearance-settings-select-3" className="w-72">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

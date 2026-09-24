@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Delbeskrivelse...",
     "cancel": "Avbryt",
     "saveChanges": "Lagre endringer",
-    "addPart": "Legg til del"
+    "addPart": "Legg til del",
+    "noSupplier": "Ingen leverandør"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Søk etter leverandører…",
     "showArchived": "Vis arkiverte",
     "updated": "Leverandør oppdatert",
-    "website": "Nettsted"
+    "website": "Nettsted",
+    "addPart": "Legg til del fra denne leverandøren"
   },
   "purchaseOrders": {
     "add": "Ny bestilling",

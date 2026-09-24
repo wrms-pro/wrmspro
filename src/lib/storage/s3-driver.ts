@@ -12,6 +12,7 @@ import {
   type ObjectMetadata,
   StorageError,
   type StorageDriver,
+  type SignedUrlResponseHeaders,
   type StorageKey,
   type StoredObject,
   type StoredStream,
@@ -35,8 +36,14 @@ export class S3StorageDriver implements StorageDriver {
     const accessKeyId = process.env.AMPLIFY_AWS_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID
     const secretAccessKey = process.env.AMPLIFY_AWS_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY
 
+    // S3_ENDPOINT points the driver at an S3-compatible service (MinIO in
+    // local testing, or R2 and the like); path-style addressing is what those
+    // expect. Unset, this is plain AWS S3 as before.
+    const endpoint = process.env.S3_ENDPOINT || undefined
+
     this.client = new S3Client({ 
       region: region || 'us-east-1',
+      ...(endpoint ? { endpoint, forcePathStyle: true } : {}),
       ...(accessKeyId && secretAccessKey ? {
         credentials: {
           accessKeyId,
@@ -155,14 +162,35 @@ export class S3StorageDriver implements StorageDriver {
     }
   }
 
-  async signedUrl(key: StorageKey, expiresInSeconds: number): Promise<string | null> {
+  async signedUrl(
+    key: StorageKey,
+    expiresInSeconds: number,
+    response?: SignedUrlResponseHeaders
+  ): Promise<string | null> {
     const target = this.resolve(key)
     try {
       const command = new GetObjectCommand({
         Bucket: this.bucket,
         Key: target,
+        // Signed into the URL, so S3 serves the object with the same type and
+        // inline/attachment decision the application route would have used.
+        ...(response?.contentType ? { ResponseContentType: response.contentType } : {}),
+        ...(response?.contentDisposition
+          ? { ResponseContentDisposition: response.contentDisposition }
+          : {}),
+        ...(response?.cacheControl ? { ResponseCacheControl: response.cacheControl } : {}),
       })
-      const url = await getSignedUrl(this.client, command, { expiresIn: expiresInSeconds })
+      // The signing time is aligned to half the lifetime, so the same object
+      // gets the same URL for that half -- a browser can then cache the file
+      // instead of seeing a new URL (and downloading again) on every request.
+      // Every URL still stays valid for at least half its lifetime after it
+      // is handed out, and never longer than the full lifetime.
+      const windowMs = (expiresInSeconds * 1000) / 2
+      const signingDate = new Date(Math.floor(Date.now() / windowMs) * windowMs)
+      const url = await getSignedUrl(this.client, command, {
+        expiresIn: expiresInSeconds,
+        signingDate,
+      })
       return url
     } catch (error) {
       throw new StorageError('Could not generate signed URL for S3', { key, cause: error })

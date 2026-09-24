@@ -82,6 +82,20 @@ export function effectiveTotal(record: {
   return total.isPositive() ? total : moneyFromColumn(record.cost)
 }
 
+/**
+ * What one record still owes: its total less what was paid, never below zero.
+ *
+ * Outstanding is a sum of these per record, not total revenue less total
+ * collected. The difference is overpayment: $50 paid over on one invoice is
+ * that customer's credit, not a payment against someone else's unpaid job.
+ * Subtracting the two totals let it cancel real debt elsewhere, and pushed
+ * the figure negative when overpayments outweighed what was owed.
+ */
+export function amountOutstanding(total: Money, paid: Money): Money {
+  const owed = total.subtract(paid)
+  return owed.isPositive() ? owed : Money.zero()
+}
+
 export function calculateInvoiceAmounts(record: InvoiceAmountsInput): InvoiceAmounts {
   const partsSubtotal = Money.sum(record.partItems.map((p) => moneyFromColumn(p.total)))
   const laborSubtotal = Money.sum(record.laborItems.map((l) => moneyFromColumn(l.total)))

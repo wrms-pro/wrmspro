@@ -116,6 +116,12 @@ model TwoFactor {
   backupCodes String
   userId      String @unique
   user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Written by better-auth's two-factor plugin (1.6+). Missing, every attempt
+  /// to turn 2FA on failed with a 500 -- tester report issue 11.
+  verified                Boolean?  @default(true)
+  /// Consecutive wrong codes; with lockedUntil, the plugin's brute-force lockout.
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
 
   @@map("two_factor")
 }

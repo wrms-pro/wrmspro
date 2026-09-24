@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import crypto from "crypto";
 import { rateLimit } from "@/lib/rate-limit";
+import { appUrl } from "@/lib/app-url";
+import { escapeHtml } from "@/lib/escape-html";
 
 export async function GET(request: NextRequest) {
   // A guess at a token that changes the address on an account.
@@ -14,7 +16,7 @@ export async function GET(request: NextRequest) {
 
     if (!token || !uid) {
       return NextResponse.redirect(
-        new URL("/settings/account?error=invalid-token", request.url),
+        appUrl("/settings/account?error=invalid-token"),
       );
     }
 
@@ -25,7 +27,7 @@ export async function GET(request: NextRequest) {
 
     if (!verification) {
       return NextResponse.redirect(
-        new URL("/settings/account?error=invalid-token", request.url),
+        appUrl("/settings/account?error=invalid-token"),
       );
     }
 
@@ -35,7 +37,7 @@ export async function GET(request: NextRequest) {
         where: { id: verification.id },
       });
       return NextResponse.redirect(
-        new URL("/settings/account?error=token-expired", request.url),
+        appUrl("/settings/account?error=token-expired"),
       );
     }
 
@@ -48,7 +50,7 @@ export async function GET(request: NextRequest) {
         where: { id: verification.id },
       });
       return NextResponse.redirect(
-        new URL("/settings/account?error=invalid-token", request.url),
+        appUrl("/settings/account?error=invalid-token"),
       );
     }
 
@@ -66,7 +68,7 @@ export async function GET(request: NextRequest) {
       !crypto.timingSafeEqual(storedHashBuffer, providedHashBuffer)
     ) {
       return NextResponse.redirect(
-        new URL("/settings/account?error=invalid-token", request.url),
+        appUrl("/settings/account?error=invalid-token"),
       );
     }
 
@@ -80,12 +82,20 @@ export async function GET(request: NextRequest) {
         where: { id: verification.id },
       });
       return NextResponse.redirect(
-        new URL("/settings/account?error=email-taken", request.url),
+        appUrl("/settings/account?error=email-taken"),
       );
     }
 
-    // Update the user's email and mark as verified
+    const previous = await db.user.findUnique({
+      where: { id: uid },
+      select: { email: true, name: true },
+    });
+
+    // Update the user's email and mark as verified. Every existing session
+    // ends with it: whoever was signed in under the old address signs in
+    // again under the new one.
     await db.$transaction([
+      db.session.deleteMany({ where: { userId: uid } }),
       db.user.update({
         where: { id: uid },
         data: {
@@ -118,12 +128,35 @@ export async function GET(request: NextRequest) {
       // best-effort logging
     }
 
+    // Tell the address that just lost the account. If the change was not the
+    // owner's doing, this is the one message that reaches them.
+    if (previous?.email && previous.email !== stored.email) {
+      try {
+        const { sendMail, getFromAddress } = await import("@/lib/email");
+        await sendMail({
+          from: await getFromAddress(),
+          to: previous.email,
+          subject: "Your WRMS Pro email address was changed",
+          html: `
+            <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
+              <h2>Email address changed</h2>
+              <p>Hi${previous.name ? ` ${escapeHtml(previous.name)}` : ""},</p>
+              <p>The email address on your WRMS Pro account was changed to <strong>${escapeHtml(stored.email)}</strong>.</p>
+              <p>If you did not make this change, contact your workshop administrator or WRMS Pro support straight away.</p>
+            </div>
+          `,
+        });
+      } catch {
+        // Best effort: the change itself has already been confirmed.
+      }
+    }
+
     return NextResponse.redirect(
-      new URL("/settings/account?emailChanged=true", request.url),
+      appUrl("/auth/sign-in?emailChanged=true"),
     );
   } catch {
     return NextResponse.redirect(
-      new URL("/settings/account?error=unexpected", request.url),
+      appUrl("/settings/account?error=unexpected"),
     );
   }
 }

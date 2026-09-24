@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Описание запчасти...",
     "cancel": "Отмена",
     "saveChanges": "Сохранить изменения",
-    "addPart": "Добавить запчасть"
+    "addPart": "Добавить запчасть",
+    "noSupplier": "Без поставщика"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Поиск поставщиков…",
     "showArchived": "Показать архивные",
     "updated": "Поставщик обновлён",
-    "website": "Сайт"
+    "website": "Сайт",
+    "addPart": "Добавить деталь от этого поставщика"
   },
   "purchaseOrders": {
     "add": "Новый заказ",

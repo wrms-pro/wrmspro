@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { TableActionsHead } from '@/components/table-actions-head'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
@@ -426,7 +427,7 @@ export default function RecurringInvoicesClient({
                     <TableHead className="text-right">{t('recurring.columnAmount')}</TableHead>
                     <TableHead>{t('recurring.columnStatus')}</TableHead>
                     <TableHead className="text-right">{t('recurring.columnRuns')}</TableHead>
-                    <TableHead />
+                    <TableActionsHead />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -582,9 +583,9 @@ export default function RecurringInvoicesClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>{t('recurring.vehicleLabel')}</Label>
+                <Label htmlFor="recurringinvoicesclient-select-1">{t('recurring.vehicleLabel')}</Label>
                 <Select value={vehicleId} onValueChange={setVehicleId}>
-                  <SelectTrigger>
+                  <SelectTrigger id="recurringinvoicesclient-select-1">
                     <SelectValue placeholder={t('recurring.selectVehicle')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -612,12 +613,12 @@ export default function RecurringInvoicesClient({
             {/* Schedule */}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label>{t('recurring.frequencyLabel')}</Label>
+                <Label htmlFor="recurringinvoicesclient-select-2">{t('recurring.frequencyLabel')}</Label>
                 <Select
                   value={frequency}
                   onValueChange={(v) => setFrequency(v as typeof frequency)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="recurringinvoicesclient-select-2">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -642,9 +643,9 @@ export default function RecurringInvoicesClient({
             {/* Pricing */}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label>{t('recurring.serviceType')}</Label>
+                <Label htmlFor="recurringinvoicesclient-select-3">{t('recurring.serviceType')}</Label>
                 <Select value={serviceType} onValueChange={setServiceType}>
-                  <SelectTrigger>
+                  <SelectTrigger id="recurringinvoicesclient-select-3">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

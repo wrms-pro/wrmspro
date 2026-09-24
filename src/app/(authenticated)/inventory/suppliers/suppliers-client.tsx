@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useState, useTransition } from 'react'
+import { TableActionsHead } from '@/components/table-actions-head'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -226,7 +227,7 @@ export function SuppliersClient({
               <TableHead>{t('email')}</TableHead>
               <TableHead className="text-right">{t('parts')}</TableHead>
               <TableHead className="text-right">{t('orders')}</TableHead>
-              <TableHead className="w-10" />
+              <TableActionsHead className="w-10" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -265,6 +266,16 @@ export function SuppliersClient({
                         <DropdownMenuItem onSelect={() => setForm(toForm(row))}>
                           <Pencil className="mr-2 h-4 w-4" />
                           {tButtons('edit')}
+                        </DropdownMenuItem>
+                        {/* Stock under this supplier: opens the part form on
+                            the inventory page with the supplier chosen. */}
+                        <DropdownMenuItem
+                          onSelect={() =>
+                            router.push(`/inventory?create=true&supplier=${encodeURIComponent(row.id)}`)
+                          }
+                        >
+                          <Plus className="mr-2 h-4 w-4" />
+                          {t('addPart')}
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => onArchive(row)}>
                           {row.isArchived ? (
@@ -347,7 +358,8 @@ export function SuppliersClient({
                     id="supplier-website"
                     value={form.website}
                     onChange={(e) => setForm({ ...form, website: e.target.value })}
-                    placeholder="https://"
+                    placeholder="www.example.com"
+                    inputMode="url"
                   />
                 </div>
               </div>

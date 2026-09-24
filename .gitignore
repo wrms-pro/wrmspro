@@ -55,3 +55,14 @@ next-env.d.ts
 *.log
 build*.log
 
+
+# Local debugging output: build logs, API dumps, one-off fetch scripts.
+# Some of these captured secrets; never commit them.
+/*_build_log.txt
+/build*.txt
+/job*.json
+/fetch-job-*.js
+/auth_logs.txt
+/recent-errors.txt
+/response_body.txt
+/stream_name.txt

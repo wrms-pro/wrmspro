@@ -247,9 +247,9 @@ function ScheduleForm({
         </div>
         <div className="grid grid-cols-3 gap-4">
           <div className="space-y-2">
-            <Label>{t('frequency')}</Label>
+            <Label htmlFor="report-schedule-settings-select-1">{t('frequency')}</Label>
             <Select value={frequency} onValueChange={setFrequency}>
-              <SelectTrigger>
+              <SelectTrigger id="report-schedule-settings-select-1">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -265,9 +265,9 @@ function ScheduleForm({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>{t('dateRangeLabel')}</Label>
+            <Label htmlFor="report-schedule-settings-select-2">{t('dateRangeLabel')}</Label>
             <Select value={dateRange} onValueChange={setDateRange}>
-              <SelectTrigger>
+              <SelectTrigger id="report-schedule-settings-select-2">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

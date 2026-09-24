@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
         </div>
       </nav>
 
-      <div className="mx-auto max-w-4xl p-4 sm:p-8 pt-32 pb-24">
+      <main className="mx-auto max-w-4xl p-4 sm:p-8 pt-32 pb-24">
         <div className="rounded-3xl border bg-background/50 p-8 sm:p-12 shadow-xl shadow-background/5 glass">
           {/* Header */}
           <div className="border-b border-border/50 pb-8 mb-8 text-center">
@@ -119,7 +119,7 @@ export default function PrivacyPolicyPage() {
             </p>
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-border/40 py-12 bg-background relative z-10">

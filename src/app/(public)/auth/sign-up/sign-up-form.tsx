@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useEffect } from 'react'
+import { passwordPolicyError } from '@/lib/password-policy'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -10,9 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Eye, EyeOff, Loader2, XCircle } from 'lucide-react'
-import { AuthLogo } from '@/components/auth-logo'
 import { acceptInvitation } from '@/features/team/Actions/acceptInvitation'
 import { safeInternalPath } from '@/lib/safe-redirect'
+import { rememberPendingVerificationEmail } from '@/lib/pending-verification'
 import { Separator } from '@/components/ui/separator'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 
@@ -81,20 +82,14 @@ export function SignUpForm({
     }
   }, [session, isPending, router, redirectTo])
 
-  const validatePassword = (pass: string) => {
-    if (pass.length < 8) return false;
-    if (!/[A-Z]/.test(pass)) return false;
-    if (!/[a-z]/.test(pass)) return false;
-    if (!/[0-9]/.test(pass)) return false;
-    if (!/[^A-Za-z0-9]/.test(pass)) return false;
-    return true;
-  }
+  // The shared rule (lib/password-policy), which the server also enforces.
+  const validatePassword = (pass: string) => passwordPolicyError(pass) === null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
     if (!validatePassword(password)) {
-      setError(tc('errors.passwordComplexity') || 'Password must be at least 8 characters and include uppercase, lowercase, numbers, and special characters.')
+      setError(tc('errors.passwordComplexity'))
       return
     }
 
@@ -118,7 +113,16 @@ export function SignUpForm({
         return
       }
 
-      const result = await signUp.email({ name, email, password }, {
+      // callbackURL is where the verification link lands once it has signed
+      // the user in (autoSignInAfterVerification). Without it Better Auth
+      // defaulted to "/", the marketing homepage.
+      // The invitation rides along too: onboarding accepts it once the
+      // verified user arrives signed in.
+      const landingQuery = new URLSearchParams()
+      if (inviteToken) landingQuery.set('invite', inviteToken)
+      if (redirectTo) landingQuery.set('redirect', safeInternalPath(redirectTo))
+      const verifiedLanding = landingQuery.size ? `/onboarding?${landingQuery}` : '/onboarding'
+      const result = await signUp.email({ name, email, password, callbackURL: verifiedLanding }, {
         headers: {
           'x-turnstile-token': turnstileToken
         }
@@ -142,6 +146,14 @@ export function SignUpForm({
         // Correcting the email and pressing the button again would otherwise
         // replay a spent token and fail for a reason the form cannot explain.
         resetTurnstile()
+      } else if (emailVerificationRequired) {
+        // Checked before the invitation branch: with verification required
+        // sign-up creates no session, so acceptInvitation below could only
+        // answer "you must be signed in". The verification link carries the
+        // invitation to onboarding instead (verifiedLanding above).
+        rememberPendingVerificationEmail(email)
+        router.push('/auth/verify-email')
+        router.refresh()
       } else if (inviteToken) {
         const acceptResult = await acceptInvitation({ token: inviteToken })
         if (acceptResult.success) {
@@ -155,9 +167,6 @@ export function SignUpForm({
           )
           router.refresh()
         }
-      } else if (emailVerificationRequired) {
-        router.push('/auth/verify-email')
-        router.refresh()
       } else {
         router.push(
           redirectTo ? `/onboarding?redirect=${encodeURIComponent(redirectTo)}` : '/onboarding'

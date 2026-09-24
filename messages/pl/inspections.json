@@ -384,7 +384,9 @@
     "cancel": "Anuluj",
     "create": "Utwórz inspekcję",
     "created": "Inspekcja utworzona",
-    "createFailed": "Nie udało się utworzyć inspekcji"
+    "createFailed": "Nie udało się utworzyć inspekcji",
+    "noTemplates": "Nie ma jeszcze szablonów przeglądu. Utwórz szablon w sekcji Zarządzaj szablonami, aby rozpocząć przegląd.",
+    "loadVehiclesFailed": "Nie udało się wczytać pojazdów. Zamknij to okno i spróbuj ponownie."
   },
   "shareDialog": {
     "title": "Udostępnij inspekcję",

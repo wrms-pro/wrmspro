@@ -35,7 +35,8 @@
   },
   "errors": {
     "unexpected": "Er is een onverwachte fout opgetreden. Probeer het opnieuw.",
-    "error": "Fout"
+    "error": "Fout",
+    "passwordComplexity": "Het wachtwoord moet minstens 8 tekens lang zijn en hoofdletters, kleine letters, cijfers en speciale tekens bevatten."
   },
   "terms": {
     "termsOfService": "Algemene voorwaarden"
@@ -119,6 +120,17 @@
     "toggleTheme": "Thema wisselen",
     "toggleSidebar": "Zijbalk tonen of verbergen",
     "openCalendar": "Kalender openen",
-    "more": "Meer"
+    "more": "Meer",
+    "actions": "Acties",
+    "filterByType": "Filteren op type",
+    "filterByCategory": "Filteren op categorie",
+    "viewPhoto": "Foto bekijken",
+    "filterByStatus": "Filteren op status",
+    "filterBySeverity": "Filteren op ernst",
+    "filterByReason": "Filteren op reden",
+    "role": "Rol",
+    "noteVisibility": "Zichtbaarheid van notitie",
+    "discountType": "Kortingstype",
+    "condition": "Voorwaarde"
   }
 }

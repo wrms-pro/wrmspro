@@ -106,7 +106,22 @@ export interface StorageDriver {
    * authenticated route -- which is what every caller does today, so the
    * fallback path is the well-tested one.
    */
-  signedUrl(key: StorageKey, expiresInSeconds: number): Promise<string | null>
+  signedUrl(
+    key: StorageKey,
+    expiresInSeconds: number,
+    response?: SignedUrlResponseHeaders
+  ): Promise<string | null>
+}
+
+/**
+ * Headers a signed URL makes the storage service send with the object, so a
+ * file fetched directly from the bucket is labelled exactly as the
+ * application's own serving route labels it (type, and inline vs attachment).
+ */
+export type SignedUrlResponseHeaders = {
+  contentType?: string
+  contentDisposition?: string
+  cacheControl?: string
 }
 
 /** Thrown for storage faults that are not "not found". */

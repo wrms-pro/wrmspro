@@ -204,9 +204,9 @@ export function ScheduleMessageDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>{t('channelLabel')}</Label>
+              <Label htmlFor="schedulemessagedialog-select-1">{t('channelLabel')}</Label>
               <Select value={channel} onValueChange={(v) => setChannel(v as MessageChannel)}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="schedulemessagedialog-select-1" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -226,9 +226,9 @@ export function ScheduleMessageDialog({
             </div>
 
             <div className="space-y-2">
-              <Label>{t('repeatLabel')}</Label>
+              <Label htmlFor="schedulemessagedialog-select-2">{t('repeatLabel')}</Label>
               <Select value={frequency} onValueChange={(v) => setFrequency(v as MessageFrequency)}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="schedulemessagedialog-select-2" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

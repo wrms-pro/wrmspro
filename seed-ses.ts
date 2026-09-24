@@ -22,9 +22,11 @@ async function main() {
       update: { value: setting.value },
       create: { key: setting.key, value: setting.value }
     })
+    // biome-ignore lint/suspicious/noConsole: CLI script output
     console.log(`Upserted ${setting.key}`)
   }
 
+  // biome-ignore lint/suspicious/noConsole: CLI script output
   console.log('Amazon SES configuration successfully applied.')
 }
 

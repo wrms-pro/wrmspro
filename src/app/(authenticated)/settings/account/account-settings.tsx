@@ -1,6 +1,7 @@
 'use client'
 
 import { AppCard } from '@/components/app-card'
+import { passwordPolicyError } from '@/lib/password-policy'
 import { useState, useEffect } from 'react'
 import { useSession } from '@/lib/auth-client'
 import { authClient } from '@/lib/auth-client'
@@ -21,7 +22,7 @@ import Link from 'next/link'
 import { BadgeCheck, Check, Copy, KeyRound, Loader2, Mail, Save, Shield, ShieldOff, User } from 'lucide-react'
 
 import { QRCodeSVG } from 'qrcode.react'
-import { updateEmail, requestEmailChange } from '@/features/settings/Actions/accountActions'
+import { requestEmailChange } from '@/features/settings/Actions/accountActions'
 import { useCooldown } from '@/hooks/use-cooldown'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -41,6 +42,7 @@ export function AccountSettings({
   const { data: session } = useSession()
   const router = useRouter()
   const t = useTranslations('settings')
+  const tc = useTranslations('common')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
 
@@ -53,6 +55,7 @@ export function AccountSettings({
   const [sendingVerification, setSendingVerification] = useState(false)
   const [verificationCooldown, startVerificationCooldown] = useCooldown('account-verify-email', 60)
   const [savingProfile, setSavingProfile] = useState(false)
+  const [emailChangePassword, setEmailChangePassword] = useState('')
 
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -193,37 +196,40 @@ export function AccountSettings({
     setSendingVerification(false)
   }
 
+  const emailChanged = email.trim().toLowerCase() !== (session?.user?.email ?? '').toLowerCase()
+
   const handleUpdateProfile = async () => {
     setSavingProfile(true)
+    // `finally`, because every failure branch below returns early. The reset
+    // used to sit after the try, so any failed save left the button spinning
+    // for good (tester report issue 13).
     try {
       const result = await authClient.updateUser({ name })
       if (result.error) {
         toast.error(result.error.message || t('account.failedUpdateProfile'))
         return
       }
-      if (email !== session?.user?.email) {
-        if (emailVerificationRequired) {
-          const emailResult = await requestEmailChange({ email })
-          if (!emailResult.success) {
-            toast.error(emailResult.error || t('account.failedUpdateEmail'))
-            return
-          }
-          toast.success(t('account.emailChangeSent'))
-        } else {
-          const emailResult = await updateEmail({ email })
-          if (!emailResult.success) {
-            toast.error(emailResult.error || t('account.failedUpdateEmail'))
-            return
-          }
-          toast.success(t('account.profileUpdated'))
+      if (emailChanged) {
+        // Always by confirmation link to the new address, after re-entering
+        // the current password. The immediate, unconfirmed path is gone.
+        const emailResult = await requestEmailChange({
+          email,
+          currentPassword: emailChangePassword || undefined,
+        })
+        if (!emailResult.success) {
+          toast.error(emailResult.error || t('account.failedUpdateEmail'))
+          return
         }
+        setEmailChangePassword('')
+        toast.success(t('account.emailChangeSent'))
       } else {
         toast.success(t('account.profileUpdated'))
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('account.failedUpdateProfile'))
+    } finally {
+      setSavingProfile(false)
     }
-    setSavingProfile(false)
   }
 
   const handleChangePassword = async () => {
@@ -231,8 +237,10 @@ export function AccountSettings({
       toast.error(t('account.passwordsNoMatch'))
       return
     }
-    if (newPassword.length < 8) {
-      toast.error(t('account.passwordMinLength'))
+    // Same rule the server enforces for every new password.
+    const policyError = passwordPolicyError(newPassword)
+    if (policyError) {
+      toast.error(tc('errors.passwordComplexity'))
       return
     }
     setSavingPassword(true)
@@ -351,6 +359,19 @@ export function AccountSettings({
                 </div>
               )}
             </div>
+            {emailChanged && (
+              <div className="space-y-2">
+                <Label htmlFor="profile-email-password">{t('account.emailChangePassword')}</Label>
+                <Input
+                  id="profile-email-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={emailChangePassword}
+                  onChange={(e) => setEmailChangePassword(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">{t('account.emailChangePasswordHint')}</p>
+              </div>
+            )}
           </div>
           <Separator />
           <div className="flex items-center gap-3">

@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { PLAN_PRICING } from "@/lib/pricing";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import {
   AlertDialog,
@@ -25,10 +25,8 @@ import {
   CreditCard,
   Loader2,
   Shield,
-  X,
   AlertTriangle,
   Users,
-  CalendarDays,
   Zap,
 } from "lucide-react";
 import { cancelSubscription, resumeSubscription } from "@/features/subscription/Actions/subscriptionActions";
@@ -37,10 +35,11 @@ import type { PlanFeatures } from "@/lib/features";
 type ValidPlan = "starter" | "small" | "team" | "large";
 
 const PLAN_DATA: Record<ValidPlan, { label: string; price: number; users: number; color: string; highlight: string }> = {
-  starter: { label: "Starter", price: 85,  users: 1,  color: "border-slate-200 dark:border-slate-800", highlight: "bg-slate-100 dark:bg-slate-800" },
-  small:   { label: "Small",   price: 115, users: 3,  color: "border-sky-500/30", highlight: "bg-sky-500/10 text-sky-500" },
-  team:    { label: "Team",    price: 150, users: 6,  color: "border-brand", highlight: "bg-brand text-brand-foreground" },
-  large:   { label: "Enterprise", price: 250, users: 15, color: "border-warning/50", highlight: "bg-warning/10 text-warning" },
+  starter: { label: PLAN_PRICING.starter.name, price: PLAN_PRICING.starter.monthly, users: PLAN_PRICING.starter.users,  color: "border-slate-200 dark:border-slate-800", highlight: "bg-slate-100 dark:bg-slate-800" },
+  small:   { label: PLAN_PRICING.small.name,   price: PLAN_PRICING.small.monthly,   users: PLAN_PRICING.small.users,  color: "border-sky-500/30", highlight: "bg-sky-500/10 text-sky-500" },
+  team:    { label: PLAN_PRICING.team.name,    price: PLAN_PRICING.team.monthly,    users: PLAN_PRICING.team.users,  color: "border-brand", highlight: "bg-brand text-brand-foreground" },
+  // Was labelled "Enterprise" here only; the plan is Large everywhere else.
+  large:   { label: PLAN_PRICING.large.name,   price: PLAN_PRICING.large.monthly,   users: PLAN_PRICING.large.users, color: "border-warning/50", highlight: "bg-warning/10 text-warning" },
 };
 
 type Props = {

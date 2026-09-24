@@ -3,6 +3,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { redactAnalyticsUrl } from '@/lib/analytics-url'
 
 /**
  * Loads and initialises PostHog when analytics is on.
@@ -36,6 +37,17 @@ export function PostHogProvider({
         person_profiles: 'identified_only',
         capture_pageview: 'history_change',
         capture_pageleave: true,
+        // Every event carries the page URL. Share links hold their secret in
+        // the path and query strings can hold invitation tokens, so URLs are
+        // redacted before anything leaves the browser.
+        before_send: (event) => {
+          if (!event) return event
+          for (const key of ['$current_url', '$pathname', '$referrer', '$initial_current_url']) {
+            const value = event.properties?.[key]
+            if (typeof value === 'string') event.properties[key] = redactAnalyticsUrl(value)
+          }
+          return event
+        },
       })
     })
     return () => {

@@ -191,7 +191,7 @@ export function ReminderFormDialog({
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  role="combobox"
+                  role="combobox" aria-label={t('selectVehicle')}
                   aria-expanded={vehicleOpen}
                   className="w-full justify-between font-normal"
                 >

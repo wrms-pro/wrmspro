@@ -1,4 +1,5 @@
 import { db } from '@/lib/db'
+import { normalizeWebsiteUrl } from '@/lib/normalize-url'
 import { withTenant } from '@/lib/tenant-db'
 import { notFound } from 'next/navigation'
 import { InvoiceView } from './invoice-view'
@@ -235,8 +236,11 @@ export default async function PublicInvoicePage({
     readLayoutConfig(settingsMap['invoice.layoutConfig'], 'invoice.layoutConfig')
   )
 
+  // The stored URL is a free-text setting rendered as a link on a public page,
+  // so only an http(s) website gets through; anything else falls back to the
+  // hosted terms (or nothing) rather than being linked.
   const termsOfSaleUrl =
-    settingsMap['payment.termsOfSaleUrl'] ||
+    normalizeWebsiteUrl(settingsMap['payment.termsOfSaleUrl'] ?? '') ||
     (settingsMap['payment.termsOfSale'] ? `/share/terms/${orgId}` : undefined)
 
   const appUrl =

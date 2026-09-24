@@ -115,6 +115,7 @@ export function ServiceRecordsTable({
   const [navigatingId, setNavigatingId] = useState<string | null>(null)
   const [isExporting, setIsExporting] = useState(false)
   const t = useTranslations('vehicles.services')
+  const tA11y = useTranslations('common.a11y')
   const tcm = useTranslations('common.contextMenu')
   const serviceType = useServiceType()
 
@@ -199,7 +200,7 @@ export function ServiceRecordsTable({
             value={type || 'all'}
             onValueChange={(v) => navigate({ type: v === 'all' ? undefined : v })}
           >
-            <SelectTrigger className="h-9 w-[130px] shrink-0 sm:w-[140px]">
+            <SelectTrigger className="h-9 w-[130px] shrink-0 sm:w-[140px]" aria-label={tA11y('filterByType')}>
               <SelectValue placeholder="All types" />
             </SelectTrigger>
             <SelectContent>

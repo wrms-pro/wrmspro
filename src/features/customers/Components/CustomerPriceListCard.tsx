@@ -67,7 +67,7 @@ export function CustomerPriceListCard({
     <AppCard icon={Tags} title={t('customerLabel')} description={t('customerHint')}>
       <div className="flex flex-wrap items-center gap-3">
         <Select value={value} onValueChange={change} disabled={pending}>
-          <SelectTrigger className="max-w-xs">
+          <SelectTrigger aria-label={t('customerLabel')} className="max-w-xs">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

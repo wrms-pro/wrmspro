@@ -84,7 +84,9 @@
     "endTime": "Endzeit",
     "failedDuration": "Dauer konnte nicht aktualisiert werden",
     "failedTimes": "Zeiten konnten nicht aktualisiert werden",
-    "startTime": "Startzeit"
+    "startTime": "Startzeit",
+    "editJob": "Auftrag bearbeiten",
+    "removeFromBoard": "Von der Tafel nehmen"
   },
   "presenter": {
     "title": "Arbeitsboard",

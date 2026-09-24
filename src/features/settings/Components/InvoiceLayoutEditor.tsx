@@ -179,7 +179,7 @@ function SortableField({
       <span className="flex-1 text-sm text-muted-foreground">
         {getFieldDisplayName(field.id, t, customFields)}
         {!isBuiltin && (
-          <span className="ml-1.5 text-xs text-muted-foreground/60">
+          <span className="ml-1.5 text-xs text-muted-foreground">
             ({t('layoutEditor.custom')})
           </span>
         )}

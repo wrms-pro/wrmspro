@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { TableActionsHead } from '@/components/table-actions-head'
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -432,7 +433,7 @@ export function ImportCustomersDialog({
                       <TableHead>{t("colCompany")}</TableHead>
                       <TableHead>{t("colAddress")}</TableHead>
                       <TableHead className="w-24">{t("colStatus")}</TableHead>
-                      <TableHead className="w-8" />
+                      <TableActionsHead className="w-8" />
                     </TableRow>
                   </TableHeader>
                 </Table>

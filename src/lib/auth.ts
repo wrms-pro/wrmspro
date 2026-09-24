@@ -1,5 +1,7 @@
 
 import { betterAuth } from 'better-auth'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { passwordPolicyError } from '@/lib/password-policy'
 import { prismaAdapter } from 'better-auth/adapters/prisma'
 import { nextCookies } from 'better-auth/next-js'
 import { twoFactor } from 'better-auth/plugins/two-factor'
@@ -13,6 +15,7 @@ import { generatedEnv } from './env'
 import { wrapEmail, emailButton } from '@/lib/email-layout'
 import { CLIENT_IP_HEADER } from '@/lib/client-ip'
 import { escapeHtml } from '@/lib/escape-html'
+import { redactLogText, redactLogValue } from '@/lib/redact-log-text'
 import { after } from 'next/server'
 
 const log = logger.child({ component: 'auth' })
@@ -67,9 +70,35 @@ export const auth = betterAuth({
   baseURL,
   basePath: '/api/public/auth',
   trustedOrigins,
+  // Through the app logger, with free text scrubbed: better-auth logs raw
+  // database errors, and Prisma's message for a failed insert prints every
+  // argument -- for a 2FA row, the encrypted secret and backup codes.
+  logger: {
+    log: (level, message, ...args) => {
+      const fields = args.length ? { details: args.map(redactLogValue) } : undefined
+      log[level](redactLogText(message), fields)
+    },
+  },
   database: prismaAdapter(db, {
     provider: 'postgresql',
   }),
+  // The password rule, enforced on every path that sets one. It used to live
+  // only in the sign-up form's JavaScript, so the API took any 8+ characters.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      const field =
+        ctx.path === '/sign-up/email'
+          ? 'password'
+          : ctx.path === '/reset-password' || ctx.path === '/change-password'
+            ? 'newPassword'
+            : null
+      if (!field) return
+      const candidate = (ctx.body as Record<string, unknown> | undefined)?.[field]
+      if (typeof candidate !== 'string') return
+      const problem = passwordPolicyError(candidate)
+      if (problem) throw new APIError('BAD_REQUEST', { message: problem })
+    }),
+  },
   socialProviders: {
     google: {
       clientId: (process.env.GOOGLE_CLIENT_ID || generatedEnv.GOOGLE_CLIENT_ID) as string,
@@ -92,30 +121,28 @@ export const auth = betterAuth({
       // verification mail to someone who then joins by invitation is the
       // cheaper mistake.
 
-      // Server-side rate limit: 60 seconds between verification emails per user
+      // Server-side rate limit: 60 seconds between verification emails per user.
+      //
+      // A request inside the cooldown is refused out loud. It used to return
+      // quietly, so the resend button reported "sent" for a mail that was
+      // never attempted. Better Auth swallows (and logs) anything thrown on the
+      // sign-up and sign-in paths, so this only reaches the user on an
+      // explicit resend -- which is where they need to hear it.
       const cooldownKey = `email-verify-cooldown:${user.id}`
       const existingCooldown = await db.verification.findUnique({
         where: { identifier: cooldownKey },
       })
-      if (existingCooldown && existingCooldown.expiresAt > new Date()) return
+      if (existingCooldown && existingCooldown.expiresAt > new Date()) {
+        throw new APIError('TOO_MANY_REQUESTS', {
+          message: 'A verification email was sent less than a minute ago. Please wait before requesting another.',
+        })
+      }
 
-      // Set cooldown record
-      await db.verification.upsert({
-        where: { identifier: cooldownKey },
-        create: {
-          identifier: cooldownKey,
-          value: '1',
-          expiresAt: new Date(Date.now() + 60_000),
-        },
-        update: {
-          expiresAt: new Date(Date.now() + 60_000),
-        },
-      })
+      const { sendMail, getFromAddress } = await import('@/lib/email')
+      const from = await getFromAddress()
+      const startedAt = Date.now()
 
       try {
-        const { sendMail, getFromAddress } = await import('@/lib/email')
-        const from = await getFromAddress()
-
         await sendMail({
           from,
           to: user.email,
@@ -143,15 +170,49 @@ export const auth = betterAuth({
           ),
         })
       } catch (error) {
-        log.error('Could not send verification email', { err: error })
+        // Logged with the provider's own message (an SES sandbox rejection
+        // reads "Email address is not verified") and rethrown, so an explicit
+        // resend fails visibly instead of claiming success. No cooldown is
+        // recorded for a mail that did not go.
+        log.error('Could not send verification email', {
+          err: error,
+          durationMs: Date.now() - startedAt,
+        })
+        throw new APIError('INTERNAL_SERVER_ERROR', {
+          message: 'We could not send the verification email. Please try again shortly or contact support.',
+        })
       }
+      log.info('Verification email sent', { userId: user.id, durationMs: Date.now() - startedAt })
+
+      await db.verification.upsert({
+        where: { identifier: cooldownKey },
+        create: {
+          identifier: cooldownKey,
+          value: '1',
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+        update: {
+          expiresAt: new Date(Date.now() + 60_000),
+        },
+      })
     },
+    // An unverified user who signs in is sent a fresh link (subject to the
+    // cooldown above). Before, sign-in answered EMAIL_NOT_VERIFIED and nothing
+    // else, so someone whose first mail never arrived had no way forward.
+    sendOnSignIn: true,
+    // Clicking the link signs the user in and lands them in the app:
+    // REGISTER -> VERIFY -> SESSION -> APP, rather than a verified account
+    // looking at the marketing homepage, logged out.
+    autoSignInAfterVerification: true,
   },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
+    // A reset is how someone takes back an account they no longer trust, so
+    // every existing session -- including one an attacker holds -- ends with it.
+    revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url }) => {
       const { sendMail, getFromAddress } = await import('@/lib/email')
       const from = await getFromAddress()

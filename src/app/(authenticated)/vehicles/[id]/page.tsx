@@ -2,12 +2,10 @@ import { getTranslations } from 'next-intl/server'
 import { getVehicle } from '@/features/vehicles/Actions/vehicleActions'
 import { getServiceRecordsPaginated } from '@/features/vehicles/Actions/serviceActions'
 import { getNotesPaginated } from '@/features/vehicles/Actions/noteActions'
-import { getCustomersList } from '@/features/customers/Actions/customerActions'
 import { getSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getVehiclePredictedMileage } from '@/features/vehicles/Actions/predictedMaintenanceActions'
 import { getVehicleInspections } from '@/features/inspections/Actions/inspectionActions'
-import { getTemplates } from '@/features/inspections/Actions/templateActions'
 import { getVehicleQuotes } from '@/features/quotes/Actions/quoteActions'
 import { getVehicleFindings } from '@/features/vehicles/Actions/findingActions'
 import { getFeatures } from '@/lib/features'
@@ -17,6 +15,31 @@ import { getTireSetsForVehicle } from '@/features/tire-hotel/Actions/tireJobActi
 import { VehicleDetailClient } from './vehicle-detail-client'
 import { PageHeader } from '@/components/page-header'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+
+/** Whether the AI assistant is on for this workshop: plan, switch and key. */
+async function isAiEnabled(): Promise<boolean> {
+  const authContext = await getAuthContext()
+  const orgId = authContext?.organizationId
+  if (!orgId) return false
+  const [features, aiSettings] = await Promise.all([
+    getFeatures(orgId),
+    withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: orgId,
+          key: { in: [SETTING_KEYS.AI_ENABLED, SETTING_KEYS.AI_API_KEY] },
+        },
+        select: { key: true, value: true },
+      })
+    ),
+  ])
+  const aiMap = Object.fromEntries(aiSettings.map((s) => [s.key, s.value]))
+  return (
+    features?.ai === true &&
+    aiMap[SETTING_KEYS.AI_ENABLED] === 'true' &&
+    !!aiMap[SETTING_KEYS.AI_API_KEY]
+  )
+}
 
 export default async function VehicleDetailPage({
   params,
@@ -38,34 +61,44 @@ export default async function VehicleDetailPage({
   const findingsPage = Number(sp.findingsPage) || 1
   const findingsPageSize = Number(sp.findingsPageSize) || 10
 
+  // Every read the page needs goes out in this one wave. The full customer
+  // list and the inspection templates are not among them any more: only the
+  // Edit and New-inspection dialogs use them, so the client fetches them when
+  // one opens. The customer list was also unbounded -- every customer of the
+  // workshop, on every vehicle page view.
+  // The mileage
+  // prediction and the AI check used to be awaited afterwards, one after the
+  // other, and the settings were two separate transactions: from Lambda to RDS
+  // each extra wave is a full transaction's worth of round trips on the
+  // critical path of opening a vehicle.
   const [
     result,
-    customersResult,
     serviceResult,
     notesResult,
     settingsResult,
-    maintenanceSettingsResult,
     inspectionsResult,
-    templatesResult,
     quotesResult,
     findingsResult,
     tireSetsResult,
+    predResult,
+    aiEnabled,
   ] = await Promise.all([
     getVehicle(id),
-    getCustomersList(),
     getServiceRecordsPaginated(id, { page, pageSize, search, type }),
     getNotesPaginated(id, { page: notesPage, pageSize: notesPageSize }),
-    getSettings([SETTING_KEYS.CURRENCY_CODE, SETTING_KEYS.UNIT_SYSTEM]),
     getSettings([
+      SETTING_KEYS.CURRENCY_CODE,
+      SETTING_KEYS.UNIT_SYSTEM,
       SETTING_KEYS.PREDICTED_MAINTENANCE_ENABLED,
       SETTING_KEYS.MAINTENANCE_SERVICE_INTERVAL,
       SETTING_KEYS.MAINTENANCE_APPROACHING_THRESHOLD,
     ]),
     getVehicleInspections(id),
-    getTemplates(),
     getVehicleQuotes(id),
     getVehicleFindings(id, { page: findingsPage, pageSize: findingsPageSize }),
     getTireSetsForVehicle(id),
+    getVehiclePredictedMileage(id),
+    isAiEnabled(),
   ])
 
   if (!result.success || !result.data) {
@@ -102,10 +135,7 @@ export default async function VehicleDetailPage({
     | 'metric'
     | 'imperial'
 
-  const maintenanceSettings =
-    maintenanceSettingsResult.success && maintenanceSettingsResult.data
-      ? maintenanceSettingsResult.data
-      : {}
+  const maintenanceSettings = currencySettings
   const maintenanceEnabled =
     maintenanceSettings[SETTING_KEYS.PREDICTED_MAINTENANCE_ENABLED] === 'true'
   const serviceInterval = parseInt(
@@ -124,7 +154,6 @@ export default async function VehicleDetailPage({
     confidencePercent: number
   } | null = null
 
-  const predResult = await getVehiclePredictedMileage(id)
   if (predResult.success && predResult.data) {
     const p = predResult.data
     const mileageSinceLastService = p.predictedMileage - p.lastServiceMileage
@@ -155,37 +184,12 @@ export default async function VehicleDetailPage({
     }
   }
 
-  // Check AI enabled
-  const authContext = await getAuthContext()
-  const orgId = authContext?.organizationId
-  let aiEnabled = false
-  if (orgId) {
-    const [features, aiSettings] = await Promise.all([
-      getFeatures(orgId),
-      withTenant(orgId, (tx) =>
-        tx.appSetting.findMany({
-          where: {
-            organizationId: orgId,
-            key: { in: [SETTING_KEYS.AI_ENABLED, SETTING_KEYS.AI_API_KEY] },
-          },
-          select: { key: true, value: true },
-        })
-      ),
-    ])
-    const aiMap = Object.fromEntries(aiSettings.map((s) => [s.key, s.value]))
-    aiEnabled =
-      features?.ai === true &&
-      aiMap[SETTING_KEYS.AI_ENABLED] === 'true' &&
-      !!aiMap[SETTING_KEYS.AI_API_KEY]
-  }
-
   return (
     <>
       <PageHeader />
       <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
         <VehicleDetailClient
           vehicle={serialiseDecimals(result.data)}
-          customers={customersResult.data ?? []}
           paginatedServices={serialiseDecimals(paginatedServices)}
           paginatedNotes={paginatedNotes}
           serviceSearch={search}
@@ -195,9 +199,6 @@ export default async function VehicleDetailPage({
           predictionData={predictionData}
           inspections={
             inspectionsResult.success && inspectionsResult.data ? inspectionsResult.data : []
-          }
-          inspectionTemplates={
-            templatesResult.success && templatesResult.data ? templatesResult.data : []
           }
           quotes={quotesResult.success && quotesResult.data ? serialiseDecimals(quotesResult.data) : []}
           aiEnabled={aiEnabled}

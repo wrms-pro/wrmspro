@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { PLAN_PRICING } from '@/lib/pricing'
 import Link from 'next/link'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -18,8 +19,8 @@ const pricingTiers = [
   {
     name: "Starter",
     description: "Perfect for independent mechanics and small shops.",
-    monthlyPrice: 85,
-    annualPrice: 68,
+    monthlyPrice: PLAN_PRICING.starter.monthly,
+    annualPrice: PLAN_PRICING.starter.annualMonthly,
     features: [
       "14 days free trial",
       "1 User/Employee included",
@@ -39,8 +40,8 @@ const pricingTiers = [
   {
     name: "Small",
     description: "Ideal for small, growing garages with a few bays.",
-    monthlyPrice: 115,
-    annualPrice: 92,
+    monthlyPrice: PLAN_PRICING.small.monthly,
+    annualPrice: PLAN_PRICING.small.annualMonthly,
     features: [
       "14 days free trial",
       "3 Users/Employees included",
@@ -59,8 +60,8 @@ const pricingTiers = [
   {
     name: "Team",
     description: "For established workshops with a dedicated team of technicians.",
-    monthlyPrice: 150,
-    annualPrice: 120,
+    monthlyPrice: PLAN_PRICING.team.monthly,
+    annualPrice: PLAN_PRICING.team.annualMonthly,
     popular: true,
     features: [
       "14 days free trial",
@@ -80,8 +81,8 @@ const pricingTiers = [
   {
     name: "Large",
     description: "For high-volume service centers and multi-location franchises.",
-    monthlyPrice: 250,
-    annualPrice: 200,
+    monthlyPrice: PLAN_PRICING.large.monthly,
+    annualPrice: PLAN_PRICING.large.annualMonthly,
     features: [
       "14 days free trial",
       "15 Users/Employees included",

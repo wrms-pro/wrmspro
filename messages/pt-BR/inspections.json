@@ -384,7 +384,9 @@
     "cancel": "Cancelar",
     "create": "Criar inspeção",
     "created": "Inspeção criada",
-    "createFailed": "Não foi possível criar a inspeção"
+    "createFailed": "Não foi possível criar a inspeção",
+    "noTemplates": "Ainda não há modelos de inspeção. Crie um em Gerenciar modelos para iniciar uma inspeção.",
+    "loadVehiclesFailed": "Não foi possível carregar os veículos. Feche esta janela e tente novamente."
   },
   "shareDialog": {
     "title": "Compartilhar inspeção",

@@ -84,7 +84,9 @@
     "endTime": "Eindtijd",
     "failedDuration": "Kan duur niet bijwerken",
     "failedTimes": "Kan tijden niet bijwerken",
-    "startTime": "Starttijd"
+    "startTime": "Starttijd",
+    "editJob": "Opdracht bewerken",
+    "removeFromBoard": "Van het bord halen"
   },
   "presenter": {
     "title": "Werkbord",

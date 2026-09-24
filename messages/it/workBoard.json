@@ -84,7 +84,9 @@
     "endTime": "Ora di fine",
     "failedDuration": "Impossibile aggiornare la durata",
     "failedTimes": "Impossibile aggiornare gli orari",
-    "startTime": "Ora di inizio"
+    "startTime": "Ora di inizio",
+    "editJob": "Modifica lavoro",
+    "removeFromBoard": "Rimuovi dalla bacheca"
   },
   "presenter": {
     "title": "Lavagna di Lavoro",

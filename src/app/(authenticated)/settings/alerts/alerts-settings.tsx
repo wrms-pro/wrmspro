@@ -16,7 +16,7 @@ import { setSettings } from "@/features/settings/Actions/settingsActions";
 import { runLowStockCheck } from "@/features/inventory/Actions/runLowStockCheck";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 
-import { Loader2, PackageSearch, PlayCircle, Save, Wrench } from "lucide-react";
+import { Loader2, PackageSearch, PlayCircle, Save, } from "lucide-react";
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from "../read-only-guard";
 
 /**
@@ -116,14 +116,16 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
       icon={PackageSearch}
       title={t("alerts.lowStock.title")}
       action={
-        <a
-          href={docsUrl('/docs/features/low-stock-alerts')}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-        >
-          {t("alerts.lowStock.readMore")} →
-        </a>
+        docsUrl('/docs/features/low-stock-alerts') && (
+          <a
+            href={docsUrl('/docs/features/low-stock-alerts') ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {t("alerts.lowStock.readMore")} →
+          </a>
+        )
       }
       contentClassName="space-y-6"
     >

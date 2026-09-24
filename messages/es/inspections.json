@@ -384,7 +384,9 @@
     "cancel": "Cancelar",
     "create": "Crear inspección",
     "created": "Inspección creada",
-    "createFailed": "No se pudo crear la inspección"
+    "createFailed": "No se pudo crear la inspección",
+    "noTemplates": "Aún no hay plantillas de inspección. Crea una en Gestionar plantillas para iniciar una inspección.",
+    "loadVehiclesFailed": "No se pudieron cargar los vehículos. Cierra este diálogo e inténtalo de nuevo."
   },
   "shareDialog": {
     "title": "Compartir inspección",

@@ -5,17 +5,27 @@ import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { z } from 'zod'
 import { revalidatePath } from 'next/cache'
+import { normalizeWebsiteUrl, WEBSITE_URL_MESSAGE } from '@/lib/normalize-url'
 
 const createSupplierSchema = z.object({
   name: z.string().min(1, 'Supplier name is required').max(255),
   contactName: z.string().max(255).optional(),
   phone: z.string().max(50).optional(),
   email: z.string().email('Invalid email').optional().or(z.literal('')),
-  website: z.string().transform(val => {
-    if (!val) return val
-    if (!/^https?:\/\//i.test(val)) return `https://${val}`
-    return val
-  }).pipe(z.string().url('Invalid URL')).optional().or(z.literal('')),
+  // `www.abc.com` is accepted and stored as https://www.abc.com; anything that
+  // cannot be an http(s) website is refused with a message saying what to type.
+  website: z
+    .string()
+    .max(2048)
+    .transform((val, ctx) => {
+      const normalized = normalizeWebsiteUrl(val)
+      if (normalized === null) {
+        ctx.addIssue({ code: 'custom', message: WEBSITE_URL_MESSAGE })
+        return z.NEVER
+      }
+      return normalized
+    })
+    .optional(),
   address: z.string().max(1000).optional(),
   notes: z.string().max(5000).optional(),
 })

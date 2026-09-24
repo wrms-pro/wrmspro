@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Wrench, ClipboardCheck, ExternalLink, Trash2 } from "lucide-react";
+import { Wrench, ClipboardCheck, Pencil, CalendarX } from "lucide-react";
 import type { WorkBoardJob } from "../Actions/boardActions";
 import { updateServiceTimes, updateInspectionTimes } from "../Actions/boardActions";
 import { useWorkBoardStore } from "../store/workboardStore";
@@ -164,16 +164,21 @@ export function JobDetailPopover({
             />
           </div>
 
+          {/* Editing a job happens on its own page. The way there was labelled
+              "View details" and styled as the secondary action, so people
+              concluded the board could not edit jobs (tester report issue 16).
+              Removing only unassigns -- the job returns to the unassigned
+              panel -- so it is not styled as a delete. */}
           <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm" className="flex-1">
+            <Button asChild size="sm" className="flex-1">
               <Link href={detailUrl}>
-                <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                {t("viewDetails")}
+                <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                {t("editJob")}
               </Link>
             </Button>
-            <Button variant="destructive" size="sm" onClick={onRemove}>
-              <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-              {t("remove")}
+            <Button variant="outline" size="sm" onClick={onRemove}>
+              <CalendarX className="mr-1.5 h-3.5 w-3.5" />
+              {t("removeFromBoard")}
             </Button>
           </div>
         </div>

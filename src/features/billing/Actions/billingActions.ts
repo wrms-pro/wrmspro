@@ -27,6 +27,7 @@ async function getBillingSummary(organizationId: string): Promise<BillingSummary
       {
         total_revenue: number;
         total_paid: number;
+        outstanding: number;
         paid_count: bigint;
         unpaid_count: bigint;
         partial_count: bigint;
@@ -35,9 +36,16 @@ async function getBillingSummary(organizationId: string): Promise<BillingSummary
       SELECT
         COALESCE(SUM(CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END), 0) AS total_revenue,
         COALESCE(SUM(sub.paid), 0) AS total_paid,
+        -- Per record and never negative: an overpayment on one invoice is that
+        -- customer's credit, not a payment against another job. This used to
+        -- be total_revenue - total_paid, which let overpayments cancel real
+        -- debt and could go below zero.
+        COALESCE(SUM(GREATEST((CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END) - sub.paid, 0)), 0) AS outstanding,
         COUNT(*) FILTER (WHERE sub."manuallyPaid" = true OR (sub.paid >= (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END) AND (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END) > 0)) AS paid_count,
         COUNT(*) FILTER (WHERE sub."manuallyPaid" = false AND sub.paid > 0 AND sub.paid < (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END)) AS partial_count,
-        COUNT(*) FILTER (WHERE sub."manuallyPaid" = false AND sub.paid = 0) AS unpaid_count
+        -- A record with nothing to bill (no total, no cost) is not owed, so it
+        -- is not "unpaid" either.
+        COUNT(*) FILTER (WHERE sub."manuallyPaid" = false AND sub.paid = 0 AND (CASE WHEN sub.total > 0 THEN sub.total ELSE sub.cost END) > 0) AS unpaid_count
       FROM (
         SELECT
           sr."totalAmount" AS total,
@@ -64,7 +72,7 @@ async function getBillingSummary(organizationId: string): Promise<BillingSummary
   return {
     totalRevenue,
     totalPaid,
-    outstanding: totalRevenue - totalPaid,
+    outstanding: Number(row?.outstanding ?? 0),
     paidCount: Number(row?.paid_count ?? 0),
     unpaidCount: Number(row?.unpaid_count ?? 0),
     partialCount: Number(row?.partial_count ?? 0),
@@ -100,12 +108,15 @@ export async function getBillingHistory(params: {
         : Prisma.empty;
 
       let statusCondition: Prisma.Sql;
+      // A voided invoice is neither paid, partly paid nor owed -- the summary
+      // above already leaves it out, and the filters now agree with it, so
+      // "Unpaid (5)" lists five rows rather than five plus the voided ones.
       if (params.status === "paid") {
-        statusCondition = Prisma.sql`AND (manually_paid = true OR (paid_amount >= effective_total AND effective_total > 0))`;
+        statusCondition = Prisma.sql`AND voided_at IS NULL AND (manually_paid = true OR (paid_amount >= effective_total AND effective_total > 0))`;
       } else if (params.status === "partial") {
-        statusCondition = Prisma.sql`AND manually_paid = false AND paid_amount > 0 AND paid_amount < effective_total`;
+        statusCondition = Prisma.sql`AND voided_at IS NULL AND manually_paid = false AND paid_amount > 0 AND paid_amount < effective_total`;
       } else if (params.status === "unpaid") {
-        statusCondition = Prisma.sql`AND manually_paid = false AND paid_amount = 0`;
+        statusCondition = Prisma.sql`AND voided_at IS NULL AND manually_paid = false AND paid_amount = 0 AND effective_total > 0`;
       } else {
         statusCondition = Prisma.empty;
       }
@@ -123,7 +134,8 @@ export async function getBillingHistory(params: {
               CASE WHEN sr."manuallyPaid" = true
                 THEN CASE WHEN sr."totalAmount" > 0 THEN sr."totalAmount" ELSE sr.cost END
                 ELSE COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p."serviceRecordId" = sr.id), 0)
-              END AS paid_amount
+              END AS paid_amount,
+              (SELECT iv."voidedAt" FROM invoices iv WHERE iv."serviceRecordId" = sr.id LIMIT 1) AS voided_at
             FROM service_records sr
             LEFT JOIN vehicles v ON v.id = sr."vehicleId"
             WHERE sr."organizationId" = ${organizationId}

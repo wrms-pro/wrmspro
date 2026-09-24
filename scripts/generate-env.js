@@ -1,6 +1,17 @@
 const fs = require('fs');
 const path = require('path');
 
+// Only a deployment build bakes secrets into files. A local `npm run build`
+// used to run this too, rewriting the tracked src/lib/env.ts with every
+// production secret in the developer's .env -- and that copy was committed and
+// pushed. Locally Next reads .env itself, so nothing here is needed. GitHub CI
+// builds too, but holds no production secrets and must not need them.
+const isDeployBuild = Boolean(process.env.AWS_APP_ID || process.env.AWS_BRANCH);
+if (!isDeployBuild) {
+  console.log('[SKIP] Not an Amplify build: leaving .env.production and src/lib/env.ts untouched.');
+  process.exit(0);
+}
+
 // Try loading from .env if Amplify generated it
 try {
   require('dotenv').config();
@@ -46,7 +57,15 @@ const keys = [
   'STRIPE_SMS_PRICE_ID', 'S3_BUCKET_NAME', 'S3_REGION', 'STORAGE_DRIVER',
   'NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY',
   'AMPLIFY_AWS_ACCESS_KEY_ID', 'AMPLIFY_AWS_SECRET_ACCESS_KEY',
-  'NODE_TLS_REJECT_UNAUTHORIZED', 'WRMS_MODE'
+  'NODE_TLS_REJECT_UNAUTHORIZED', 'WRMS_MODE',
+  // Amplify console variables reach the Lambda runtime only through this
+  // list. Without these two, WRMS_CRON_MODE=external could not be set, so
+  // every warm container kept ticking the per-minute jobs against a 5-slot
+  // pool -- see src/lib/cron/jobs.ts and docs/operations/scheduled-jobs.md.
+  'WRMS_CRON_MODE', 'CRON_SECRET',
+  // Opt-in delivery of files by signed storage URL, an S3-compatible
+  // endpoint, and CSP enforcement -- see the files route and security-headers.
+  'STORAGE_SIGNED_REDIRECT', 'S3_ENDPOINT', 'CSP_ENFORCE'
 ];
 
 let envProd = '';

@@ -341,12 +341,12 @@ export function CustomFieldsManager({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label>{t('customFields.fieldType')}</Label>
+                <Label htmlFor="customfieldsmanager-select-1">{t('customFields.fieldType')}</Label>
                 <Select
                   value={formData.fieldType}
                   onValueChange={(v) => setFormData({ ...formData, fieldType: v as FieldType })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="customfieldsmanager-select-1">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -365,13 +365,13 @@ export function CustomFieldsManager({
               </div>
 
               <div className="space-y-2">
-                <Label>{t('customFields.entityType')}</Label>
+                <Label htmlFor="customfieldsmanager-select-2">{t('customFields.entityType')}</Label>
                 <Select
                   value={formData.entityType}
                   onValueChange={(v) => setFormData({ ...formData, entityType: v as EntityType })}
                   disabled={!!editing}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="customfieldsmanager-select-2">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

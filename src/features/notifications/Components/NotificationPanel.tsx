@@ -172,7 +172,7 @@ export function NotificationPanel() {
                           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                             {n.message}
                           </p>
-                          <p className="mt-1 text-xs text-muted-foreground/60">
+                          <p className="mt-1 text-xs text-muted-foreground">
                             {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
                           </p>
                         </>

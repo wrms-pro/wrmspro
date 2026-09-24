@@ -384,7 +384,9 @@
     "cancel": "Annuler",
     "create": "Créer l'inspection",
     "created": "Inspection créée",
-    "createFailed": "Impossible de créer l'inspection"
+    "createFailed": "Impossible de créer l'inspection",
+    "noTemplates": "Aucun modèle d'inspection pour l'instant. Créez-en un dans Gérer les modèles pour démarrer une inspection.",
+    "loadVehiclesFailed": "Impossible de charger les véhicules. Fermez cette fenêtre et réessayez."
   },
   "shareDialog": {
     "title": "Partager l'inspection",

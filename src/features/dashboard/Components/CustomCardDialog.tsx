@@ -49,6 +49,7 @@ export function CustomCardDialog({
 }) {
   const t = useTranslations('dashboard.customCards')
   const tCommon = useTranslations('common')
+  const tA11y = useTranslations('common.a11y')
   const [name, setName] = useState('')
   const [entity, setEntity] = useState<CardEntity>('vehicles')
   const [filters, setFilters] = useState<CardFilter[]>([])
@@ -151,7 +152,7 @@ export function CustomCardDialog({
           value={filter.value || undefined}
           onValueChange={(v) => updateFilter(index, { value: v })}
         >
-          <SelectTrigger className="h-9 w-full">
+          <SelectTrigger aria-label={t('valuePlaceholder')} className="h-9 w-full">
             <SelectValue placeholder={t('valuePlaceholder')} />
           </SelectTrigger>
           <SelectContent>
@@ -199,9 +200,9 @@ export function CustomCardDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label>{t('dataSource')}</Label>
+              <Label htmlFor="customcarddialog-select-1">{t('dataSource')}</Label>
               <Select value={entity} onValueChange={(v) => changeEntity(v as CardEntity)}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger id="customcarddialog-select-1" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -216,7 +217,7 @@ export function CustomCardDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>{t('filters')}</Label>
+            <Label htmlFor="customcarddialog-select-2">{t('filters')}</Label>
             {filters.map((filter, index) => {
               const def = getField(entity, filter.field)
               return (
@@ -225,7 +226,7 @@ export function CustomCardDialog({
                     value={filter.field}
                     onValueChange={(v) => updateFilter(index, { field: v })}
                   >
-                    <SelectTrigger className="h-9 w-[34%]">
+                    <SelectTrigger id="customcarddialog-select-2" className="h-9 w-[34%]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -242,7 +243,7 @@ export function CustomCardDialog({
                     value={filter.operator}
                     onValueChange={(v) => updateFilter(index, { operator: v })}
                   >
-                    <SelectTrigger className="h-9 w-[26%]">
+                    <SelectTrigger aria-label={tA11y('condition')} className="h-9 w-[26%]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -290,9 +291,9 @@ export function CustomCardDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>{t('rowLimit')}</Label>
+            <Label htmlFor="customcarddialog-select-3">{t('rowLimit')}</Label>
             <Select value={String(limit)} onValueChange={(v) => setLimit(Number(v))}>
-              <SelectTrigger className="w-32">
+              <SelectTrigger id="customcarddialog-select-3" className="w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

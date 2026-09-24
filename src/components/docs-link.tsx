@@ -30,14 +30,15 @@ export function DocsLink({
   const t = useTranslations('navigation')
   const label = t('readMore')
 
-  // Temporary fix for Issue #10: Docs are not published yet on the apex domain,
-  // returning null prevents users from getting 404 errors.
-  return null;
+  // No link at all while the docs are unpublished: every "Read more" used to
+  // open a 404 (tester report issue 10). docsUrl decides; see external-links.
+  const url = docsUrl(href)
+  if (!url) return null
 
   if (variant === 'header') {
     return (
       <a
-        href={docsUrl(href)}
+        href={url}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={label}
@@ -54,7 +55,7 @@ export function DocsLink({
 
   return (
     <a
-      href={docsUrl(href)}
+      href={url}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(

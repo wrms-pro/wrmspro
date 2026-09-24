@@ -25,6 +25,14 @@ import {
   updateInventoryPart,
   deleteOrphanedUploads,
 } from '../Actions/inventoryActions'
+import { getSuppliers } from '../Actions/supplierActions'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { aiAnalyzePartImage } from '../Actions/aiAnalyzePartImage'
 import {
   Camera,
@@ -61,6 +69,8 @@ interface InventoryPartFormProps {
   /** workshop.unitSystem — orders the unit suggestions metric- or imperial-first. */
   unitSystem?: string
   initialBarcode?: string
+  /** Pre-selects the supplier on a new part (the suppliers page "Add part"). */
+  defaultSupplierId?: string
   categories?: string[]
   onViewImages?: (urls: string[], startIndex: number) => void
   part?: {
@@ -96,6 +106,7 @@ export function InventoryPartForm({
   defaultUnit,
   unitSystem,
   initialBarcode,
+  defaultSupplierId,
   categories = [],
   onViewImages,
 }: InventoryPartFormProps) {
@@ -103,6 +114,23 @@ export function InventoryPartForm({
   const modal = useGlassModal()
   const t = useTranslations('inventory')
   const [loading, setLoading] = useState(false)
+  // The form had no supplier field at all, so stock could never be recorded
+  // against a supplier (tester report issue 18).
+  const NO_SUPPLIER = 'none'
+  const [supplierId, setSupplierId] = useState(part?.supplierId ?? defaultSupplierId ?? NO_SUPPLIER)
+  const [suppliers, setSuppliers] = useState<{ id: string; name: string }[]>([])
+  useEffect(() => {
+    if (!open) return
+    let cancelled = false
+    getSuppliers().then((result) => {
+      if (!cancelled && result.success && result.data) {
+        setSuppliers(result.data.suppliers.map((s) => ({ id: s.id, name: s.name })))
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open])
   const [fetching, setFetching] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
@@ -361,6 +389,8 @@ export function InventoryPartForm({
         sortOrder: i,
       })),
       location: (formData.get('location') as string) || undefined,
+      // null clears the link on an edit; undefined would leave it unchanged.
+      supplierId: supplierId === NO_SUPPLIER ? null : supplierId,
     }
 
     const result = part
@@ -626,7 +656,7 @@ export function InventoryPartForm({
                       <Button
                         type="button"
                         variant="outline"
-                        role="combobox"
+                        role="combobox" aria-label={t('form.category')}
                         aria-expanded={categoryOpen}
                         className="w-full justify-between font-normal h-9"
                       >
@@ -705,6 +735,22 @@ export function InventoryPartForm({
                       </Command>
                     </PopoverContent>
                   </Popover>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="supplier">{t('form.supplier')}</Label>
+                  <Select value={supplierId} onValueChange={setSupplierId}>
+                    <SelectTrigger id="supplier">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NO_SUPPLIER}>{t('form.noSupplier')}</SelectItem>
+                      {suppliers.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="location">{t('form.location')}</Label>

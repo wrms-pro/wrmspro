@@ -102,6 +102,7 @@ export function ServiceAttachments({
   deletingAttachment,
 }: ServiceAttachmentsProps) {
   const t = useTranslations('service.attachments')
+  const tA11y = useTranslations('common.a11y')
   const tButtons = useTranslations('common.buttons')
   const tOverlay = useTranslations('common.overlays')
   const tDownload = t('download')
@@ -131,6 +132,7 @@ export function ServiceAttachments({
                     <button
                       type="button"
                       onClick={() => onImageClick(idx)}
+                      aria-label={attachment.fileName || tA11y('viewPhoto')}
                       className="block w-full cursor-zoom-in"
                     >
                       <img

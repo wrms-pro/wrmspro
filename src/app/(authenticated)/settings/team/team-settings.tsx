@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { AppCard } from '@/components/app-card'
 import { Badge } from '@/components/ui/badge'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Select,
   SelectContent,
@@ -23,7 +22,6 @@ import { useConfirm } from '@/components/confirm-dialog'
 import { createOrganization, inviteMember, removeMember } from '@/features/team/Actions/teamActions'
 import { sendInvitation } from '@/features/team/Actions/sendInvitation'
 import { cancelInvitation } from '@/features/team/Actions/cancelInvitation'
-import { deleteRole } from '@/features/team/Actions/deleteRole'
 import { assignRole } from '@/features/team/Actions/assignRole'
 
 import {
@@ -31,10 +29,8 @@ import {
   Crown,
   Loader2,
   Mail,
-  Pencil,
   Plus,
   Shield,
-  ShieldCheck,
   Trash2,
   User,
   Users,
@@ -132,6 +128,7 @@ function CreateOrgCard() {
 function InviteMemberForm({ roles }: { roles: RoleData[] }) {
   const t = useTranslations('settings')
   const tErr = useTranslations('common.errors')
+  const tA11y = useTranslations('common.a11y')
   const confirm = useConfirm()
   const modal = useGlassModal()
   const [loading, setLoading] = useState(false)
@@ -213,7 +210,7 @@ function InviteMemberForm({ roles }: { roles: RoleData[] }) {
           }
         }}
       >
-        <SelectTrigger className="w-36">
+        <SelectTrigger aria-label={tA11y('role')} className="w-36">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -259,6 +256,7 @@ export function TeamSettings({
   const t = useTranslations('settings')
   const tErr = useTranslations('common.errors')
   const tPerm = useTranslations('permissions')
+  const tA11y = useTranslations('common.a11y')
   const modal = useGlassModal()
   const confirm = useConfirm()
 
@@ -377,7 +375,7 @@ export function TeamSettings({
                     value={member.roleId || member.role}
                     onValueChange={(v) => handleAssignRole(member.id, v)}
                   >
-                    <SelectTrigger className="h-8 w-36 text-xs">
+                    <SelectTrigger aria-label={tA11y('role')} className="h-8 w-36 text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

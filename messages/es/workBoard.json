@@ -84,7 +84,9 @@
     "endTime": "Hora de fin",
     "failedDuration": "Error al actualizar la duración",
     "failedTimes": "Error al actualizar los horarios",
-    "startTime": "Hora de inicio"
+    "startTime": "Hora de inicio",
+    "editJob": "Editar trabajo",
+    "removeFromBoard": "Quitar del tablero"
   },
   "presenter": {
     "title": "Tablero de Trabajo",

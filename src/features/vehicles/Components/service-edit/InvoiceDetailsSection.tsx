@@ -106,9 +106,9 @@ export function InvoiceDetailsSection({
       <div className={showType ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'}>
         {showType && (
           <div className="space-y-1">
-            <Label className="text-xs">{t('type')}</Label>
+            <Label htmlFor="invoicedetailssection-select-1" className="text-xs">{t('type')}</Label>
             <Select value={type} onValueChange={setType}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger id="invoicedetailssection-select-1" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -121,9 +121,9 @@ export function InvoiceDetailsSection({
           </div>
         )}
         <div className="space-y-1">
-          <Label className="text-xs">{t('status')}</Label>
+          <Label htmlFor="invoicedetailssection-select-2" className="text-xs">{t('status')}</Label>
           <Select value={status} onValueChange={setStatus}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="invoicedetailssection-select-2" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

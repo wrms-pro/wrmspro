@@ -6,32 +6,18 @@ import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { z } from "zod";
 import crypto from "crypto";
 import { demoGuard } from "@/lib/demo";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
+import { appUrl } from "@/lib/app-url";
+import { escapeHtml } from "@/lib/escape-html";
 
-const updateEmailSchema = z.object({
-  email: z.string().email("Invalid email address"),
+const requestEmailChangeSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
+  // Required for accounts that have a password. A session alone is not proof
+  // of who is at the keyboard, and the email is how an account is recovered:
+  // whoever controls it controls the account.
+  currentPassword: z.string().max(128).optional(),
 });
-
-export async function updateEmail(data: { email: string }) {
-  return withAuth(async ({ userId }) => {
-    demoGuard();
-    const parsed = updateEmailSchema.parse(data);
-
-    const existing = await db.user.findFirst({
-      where: { email: parsed.email, NOT: { id: userId } },
-    });
-
-    if (existing) {
-      throw new Error("Email is already in use");
-    }
-
-    await db.user.update({
-      where: { id: userId },
-      data: { email: parsed.email, emailVerified: false },
-    });
-
-    return { email: parsed.email };
-  }, { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }] });
-}
 
 /**
  * Request email change with verification.
@@ -40,15 +26,36 @@ export async function updateEmail(data: { email: string }) {
  * until they click the confirmation link.
  *
  * Security:
+ * - The current password is re-entered first, for accounts that have one.
+ *   There used to be no second check at all, and an immediate, unconfirmed
+ *   `updateEmail` action sat beside this one; any session could call it.
  * - Random opaque token in URL (no user data leaked)
  * - Token hash stored in DB (DB compromise doesn't expose valid tokens)
  * - Timing-safe comparison on verification
  * - Upsert by userId ensures only one pending change per user
  */
-export async function requestEmailChange(data: { email: string }) {
+export async function requestEmailChange(data: { email: string; currentPassword?: string }) {
   return withAuth(async ({ userId }) => {
     demoGuard();
-    const parsed = updateEmailSchema.parse(data);
+    const parsed = requestEmailChangeSchema.parse(data);
+
+    const credential = await db.account.findFirst({
+      where: { userId, providerId: "credential" },
+      select: { id: true },
+    });
+    if (credential) {
+      if (!parsed.currentPassword) {
+        throw new Error("Enter your current password to change your email address");
+      }
+      try {
+        await auth.api.verifyPassword({
+          body: { password: parsed.currentPassword },
+          headers: new Headers(await headers()),
+        });
+      } catch {
+        throw new Error("Your current password is incorrect");
+      }
+    }
 
     const existing = await db.user.findFirst({
       where: { email: parsed.email, NOT: { id: userId } },
@@ -87,8 +94,7 @@ export async function requestEmailChange(data: { email: string }) {
     });
 
     // URL contains only the opaque token and userId (no email leaked)
-    const baseURL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    const confirmUrl = `${baseURL}/api/public/confirm-email-change?token=${token}&uid=${userId}`;
+    const confirmUrl = appUrl(`/api/public/confirm-email-change?token=${token}&uid=${userId}`);
 
     const { sendMail, getFromAddress } = await import("@/lib/email");
     const from = await getFromAddress();
@@ -100,7 +106,7 @@ export async function requestEmailChange(data: { email: string }) {
       html: `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
           <h2>Email Change Confirmation</h2>
-          <p>Hi${user.name ? ` ${user.name}` : ""},</p>
+          <p>Hi${user.name ? ` ${escapeHtml(user.name)}` : ""},</p>
           <p>You requested to change your WRMS Pro email to this address. Click the button below to confirm:</p>
           <div style="margin: 24px 0;">
             <a href="${confirmUrl}" style="display: inline-block; padding: 12px 24px; background-color: #171717; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">

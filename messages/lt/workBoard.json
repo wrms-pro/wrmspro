@@ -84,7 +84,9 @@
     "endTime": "Pabaigos laikas",
     "failedDuration": "Nepavyko atnaujinti trukmės",
     "failedTimes": "Nepavyko atnaujinti laikų",
-    "endBeforeStart": "Pabaigos laikas turi būti po pradžios laiko"
+    "endBeforeStart": "Pabaigos laikas turi būti po pradžios laiko",
+    "editJob": "Redaguoti darbą",
+    "removeFromBoard": "Pašalinti iš lentos"
   },
   "presenter": {
     "title": "Darbų lenta",

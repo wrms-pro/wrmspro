@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Description de la pièce...",
     "cancel": "Annuler",
     "saveChanges": "Enregistrer les modifications",
-    "addPart": "Ajouter une pièce"
+    "addPart": "Ajouter une pièce",
+    "noSupplier": "Aucun fournisseur"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Rechercher des fournisseurs…",
     "showArchived": "Afficher les archivés",
     "updated": "Fournisseur mis à jour",
-    "website": "Site web"
+    "website": "Site web",
+    "addPart": "Ajouter une pièce de ce fournisseur"
   },
   "purchaseOrders": {
     "add": "Nouvelle commande",

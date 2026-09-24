@@ -52,6 +52,7 @@ export function TotalsSection({
 }: TotalsSectionProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.totals')
+  const tA11y = useTranslations('common.a11y')
 
   // Universal display: net per category, net subtotal, net discount, tax, gross total.
   // Matches the invoice/PDF/share view exactly so the user always sees how the
@@ -70,7 +71,7 @@ export function TotalsSection({
           <span>{formatCurrency(displayPartsSubtotal, currencyCode)}</span>
         </div>
         {partsCostSubtotal > 0 && (
-          <div className="flex items-center justify-between text-xs text-muted-foreground/70">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{t('partsCost')}</span>
             <span>{formatCurrency(partsCostSubtotal, currencyCode)}</span>
           </div>
@@ -88,7 +89,7 @@ export function TotalsSection({
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">{t('discount')}</span>
             <Select value={discountType} onValueChange={setDiscountType}>
-              <SelectTrigger className="h-7 w-28 text-xs">
+              <SelectTrigger aria-label={tA11y('discountType')} className="h-7 w-28 text-xs">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

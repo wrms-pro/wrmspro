@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Parça açıklaması...",
     "cancel": "İptal",
     "saveChanges": "Değişiklikleri kaydet",
-    "addPart": "Parça ekle"
+    "addPart": "Parça ekle",
+    "noSupplier": "Tedarikçi yok"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Tedarikçi ara…",
     "showArchived": "Arşivlenenleri göster",
     "updated": "Tedarikçi güncellendi",
-    "website": "Web sitesi"
+    "website": "Web sitesi",
+    "addPart": "Bu tedarikçiden parça ekle"
   },
   "purchaseOrders": {
     "add": "Yeni sipariş",

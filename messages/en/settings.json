@@ -326,7 +326,9 @@
     "sendSetPasswordLink": "Email me a link to set a password",
     "setPasswordLinkSent": "Check your inbox for a link to set your password.",
     "setPasswordLinkFailed": "Could not send the link. Please try again.",
-    "twoFactorNeedsPassword": "Two-factor authentication needs a password on the account. Set one first, above."
+    "twoFactorNeedsPassword": "Two-factor authentication needs a password on the account. Set one first, above.",
+    "emailChangePassword": "Current password",
+    "emailChangePasswordHint": "Needed to change your email. We'll send a confirmation link to the new address and let your current address know. Leave blank if you sign in with Google."
   },
   "team": {
     "title": "Team",

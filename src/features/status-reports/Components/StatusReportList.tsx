@@ -1,6 +1,7 @@
 "use client";
 
 import { useTableKeyboardNav } from "@/hooks/use-table-keyboard-nav";
+import { TableActionsHead } from '@/components/table-actions-head'
 import { docsUrl } from '@/lib/external-links'
 import { interactiveRow } from "@/lib/interactive-row";
 import { useState } from "react";
@@ -146,14 +147,16 @@ export function StatusReportList({
         <div className="flex items-center justify-between">
           <div className="flex items-baseline gap-2">
             <h3 className="text-sm font-medium">{t("title")}</h3>
-            <a
-              href={docsUrl('/docs/features/status-reports')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 rounded text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t("readMore")} →
-            </a>
+            {docsUrl('/docs/features/status-reports') && (
+              <a
+                href={docsUrl('/docs/features/status-reports') ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 rounded text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t("readMore")} →
+              </a>
+            )}
           </div>
           <Button
             size="sm"
@@ -268,7 +271,7 @@ export function StatusReportList({
                   <TableHead>{t("statusLabel")}</TableHead>
                   <TableHead className="hidden sm:table-cell">{t("created")}</TableHead>
                   <TableHead className="hidden md:table-cell">{t("feedback")}</TableHead>
-                  <TableHead className="text-right" />
+                  <TableActionsHead className="text-right" />
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -17,8 +17,18 @@ vi.mock('@/lib/db', () => ({
     verification: {
       upsert: vi.fn(),
     },
+    account: {
+      findFirst: vi.fn(),
+    },
   },
 }))
+
+// Re-authentication goes through Better Auth's verifyPassword.
+const mockVerifyPassword = vi.fn()
+vi.mock('@/lib/auth', () => ({
+  auth: { api: { verifyPassword: (...args: unknown[]) => mockVerifyPassword(...args) } },
+}))
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 
 // Mock email
 vi.mock('@/lib/email', () => ({
@@ -26,7 +36,7 @@ vi.mock('@/lib/email', () => ({
   getFromAddress: vi.fn().mockResolvedValue('noreply@test.com'),
 }))
 
-import { updateEmail, requestEmailChange } from '@/features/settings/Actions/accountActions'
+import * as accountActions from '@/features/settings/Actions/accountActions'
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
 
@@ -34,7 +44,8 @@ const mockGetCachedSession = vi.mocked(getCachedSession)
 const mockGetCachedMembership = vi.mocked(getCachedMembership)
 const mockFindUnique = vi.mocked(db.user.findUnique)
 const mockFindFirst = vi.mocked(db.user.findFirst)
-const mockUpdate = vi.mocked(db.user.update)
+const mockAccountFindFirst = vi.mocked(db.account.findFirst)
+const { requestEmailChange } = accountActions
 const mockUpsert = vi.mocked(db.verification.upsert)
 
 const SESSION = { user: { id: 'user-1', email: 'user@example.com' } }
@@ -55,38 +66,11 @@ beforeEach(() => {
   vi.resetAllMocks()
 })
 
-describe('updateEmail', () => {
-  it('returns Unauthorized when no session', async () => {
-    mockGetCachedSession.mockResolvedValue(null)
-    const result = await updateEmail({ email: 'new@example.com' })
-    expect(result).toMatchObject({ success: false, error: 'Unauthorized' })
-  })
-
-  it('returns validation error for invalid email', async () => {
-    setupAuth()
-    const result = await updateEmail({ email: 'not-an-email' })
-    expect(result.success).toBe(false)
-    expect(result.error).toContain('email')
-  })
-
-  it('returns error when email is already in use', async () => {
-    setupAuth()
-    mockFindFirst.mockResolvedValue({ id: 'other-user' } as any)
-    const result = await updateEmail({ email: 'taken@example.com' })
-    expect(result).toMatchObject({ success: false, error: 'Email is already in use' })
-  })
-
-  it('updates email and sets emailVerified=false on success', async () => {
-    setupAuth()
-    mockFindFirst.mockResolvedValue(null)
-    mockUpdate.mockResolvedValue({} as any)
-
-    const result = await updateEmail({ email: 'new@example.com' })
-    expect(result).toEqual({ success: true, data: { email: 'new@example.com' } })
-    expect(mockUpdate).toHaveBeenCalledWith({
-      where: { id: 'user-1' },
-      data: { email: 'new@example.com', emailVerified: false },
-    })
+describe('the unconfirmed email change', () => {
+  it('no longer exists', () => {
+    // `updateEmail` changed the address at once, with no confirmation, and as
+    // an exported server action any signed-in session could call it directly.
+    expect('updateEmail' in accountActions).toBe(false)
   })
 })
 
@@ -157,6 +141,56 @@ describe('requestEmailChange', () => {
         from: 'noreply@test.com',
       })
     )
+  })
+
+  it('escapes the name in the confirmation email', async () => {
+    setupAuth()
+    mockFindFirst.mockResolvedValue(null)
+    mockFindUnique
+      .mockResolvedValueOnce({ isSuperAdmin: false } as any)
+      .mockResolvedValueOnce({ name: '<img src=x onerror=alert(1)>', email: 'user@example.com' } as any)
+    mockUpsert.mockResolvedValue({} as any)
+
+    await requestEmailChange({ email: 'new@example.com' })
+
+    const { sendMail } = await import('@/lib/email')
+    const html = vi.mocked(sendMail).mock.calls[0][0].html
+    expect(html).not.toContain('<img src=x')
+    expect(html).toContain('&lt;img')
+  })
+
+  describe('for an account with a password', () => {
+    beforeEach(() => {
+      setupAuth()
+      mockFindFirst.mockResolvedValue(null)
+      mockAccountFindFirst.mockResolvedValue({ id: 'acc-1' } as any)
+      mockFindUnique
+        .mockResolvedValueOnce({ isSuperAdmin: false } as any)
+        .mockResolvedValueOnce({ name: 'User', email: 'user@example.com' } as any)
+      mockUpsert.mockResolvedValue({} as any)
+    })
+
+    it('refuses without the current password', async () => {
+      const result = await requestEmailChange({ email: 'new@example.com' })
+      expect(result).toMatchObject({ success: false, error: expect.stringMatching(/current password/i) })
+      expect(mockUpsert).not.toHaveBeenCalled()
+    })
+
+    it('refuses a wrong current password', async () => {
+      mockVerifyPassword.mockRejectedValue(new Error('INVALID_PASSWORD'))
+      const result = await requestEmailChange({ email: 'new@example.com', currentPassword: 'nope' })
+      expect(result).toMatchObject({ success: false, error: 'Your current password is incorrect' })
+      expect(mockUpsert).not.toHaveBeenCalled()
+    })
+
+    it('proceeds with the right one', async () => {
+      mockVerifyPassword.mockResolvedValue({ status: true })
+      const result = await requestEmailChange({ email: 'new@example.com', currentPassword: 'right' })
+      expect(result).toEqual({ success: true, data: { sent: true } })
+      expect(mockVerifyPassword).toHaveBeenCalledWith(
+        expect.objectContaining({ body: { password: 'right' } })
+      )
+    })
   })
 
   it('uses upsert to replace any existing pending change for the user', async () => {

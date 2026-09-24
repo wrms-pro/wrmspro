@@ -384,7 +384,9 @@
     "cancel": "Abbrechen",
     "create": "Inspektion anlegen",
     "created": "Inspektion angelegt",
-    "createFailed": "Inspektion konnte nicht angelegt werden"
+    "createFailed": "Inspektion konnte nicht angelegt werden",
+    "noTemplates": "Es gibt noch keine Inspektionsvorlagen. Legen Sie unter „Vorlagen verwalten“ eine an, um eine Inspektion zu starten.",
+    "loadVehiclesFailed": "Fahrzeuge konnten nicht geladen werden. Schließen Sie diesen Dialog und versuchen Sie es erneut."
   },
   "shareDialog": {
     "title": "Inspektion teilen",

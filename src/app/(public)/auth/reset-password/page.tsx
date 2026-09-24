@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useState } from 'react'
+import { passwordPolicyError } from '@/lib/password-policy'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
@@ -31,8 +32,10 @@ function ResetPasswordInner() {
       return
     }
 
-    if (newPassword.length < 8) {
-      setError(t('errors.passwordTooShort'))
+    // Same rule the server enforces; checking here only saves a round trip.
+    const policyError = passwordPolicyError(newPassword)
+    if (policyError) {
+      setError(tc('errors.passwordComplexity'))
       return
     }
 

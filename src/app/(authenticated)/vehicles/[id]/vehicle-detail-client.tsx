@@ -1,8 +1,10 @@
 'use client'
 
 import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav'
+import { getCustomersList } from '@/features/customers/Actions/customerActions'
+import { getTemplates } from '@/features/inspections/Actions/templateActions'
 import { interactiveRow } from '@/lib/interactive-row'
-import { useState, useTransition, useCallback, useRef } from 'react'
+import { useState, useTransition, useCallback, useRef, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useFormatDate } from '@/lib/use-format-date'
@@ -289,7 +291,8 @@ export function VehicleDetailClient({
   tireSets = [],
 }: {
   vehicle: VehicleDetail
-  customers: CustomerOption[]
+  /** Loaded on first open of the edit dialog; see the effect below. */
+  customers?: CustomerOption[]
   paginatedServices: PaginatedServices
   paginatedNotes: PaginatedNotes
   paginatedFindings: PaginatedFindings
@@ -329,6 +332,7 @@ export function VehicleDetailClient({
   const searchParams = useSearchParams()
   const { formatDate } = useFormatDate()
   const t = useTranslations('vehicles.detail')
+  const tA11y = useTranslations('common.a11y')
   const tErr = useTranslations('common.errors')
   const tShared = useTranslations('common')
   const tOverlay = useTranslations('common.overlays')
@@ -367,6 +371,11 @@ export function VehicleDetailClient({
   const quotesNav = useTableKeyboardNav()
   const inspectionsNav = useTableKeyboardNav()
   const [showEditForm, setShowEditForm] = useState(false)
+  // Fetched when the dialog that needs them first opens, not on every page
+  // view (the page used to load the workshop's entire customer list and the
+  // inspection templates up front for two dialogs most visits never open).
+  const [loadedCustomers, setLoadedCustomers] = useState<CustomerOption[] | undefined>(customers)
+  const [loadedTemplates, setLoadedTemplates] = useState(inspectionTemplates)
   const [showNoteForm, setShowNoteForm] = useState(false)
   const [editingNote, setEditingNote] = useState<PaginatedNotes['records'][number] | undefined>()
   const [showReminderForm, setShowReminderForm] = useState(false)
@@ -389,6 +398,20 @@ export function VehicleDetailClient({
   const [showNewQuoteDialog, setShowNewQuoteDialog] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [showNewInspection, setShowNewInspection] = useState(false)
+  useEffect(() => {
+    if (!showEditForm || loadedCustomers) return
+    getCustomersList().then((r) => {
+      if (r.success && r.data) setLoadedCustomers(r.data)
+      else toast.error(r.error || tErr('unexpected'))
+    })
+  }, [showEditForm, loadedCustomers, tErr])
+  useEffect(() => {
+    if (!showNewInspection || loadedTemplates) return
+    getTemplates().then((r) => {
+      if (r.success && r.data) setLoadedTemplates(r.data)
+      else toast.error(r.error || tErr('unexpected'))
+    })
+  }, [showNewInspection, loadedTemplates, tErr])
   const [isDismissPending, startDismissTransition] = useTransition()
   const [aiSummaryLoading, setAiSummaryLoading] = useState(false)
   const [commonIssuesLoading, setCommonIssuesLoading] = useState(false)
@@ -662,6 +685,7 @@ export function VehicleDetailClient({
           {vehicle.imageUrl ? (
             <button
               onClick={() => setShowImage(true)}
+              aria-label={tA11y('viewPhoto')}
               className="h-11 w-11 overflow-hidden rounded-xl cursor-zoom-in shrink-0"
             >
               <img src={vehicle.imageUrl} alt="" className="h-full w-full object-cover" />
@@ -759,7 +783,7 @@ export function VehicleDetailClient({
                       <span className="font-semibold text-foreground">
                         ~{predictionData.predictedMileage.toLocaleString()}
                       </span>
-                      <span className="text-[10px] text-muted-foreground/70">
+                      <span className="text-[10px] text-muted-foreground">
                         ({predictionData.confidencePercent}%)
                       </span>
                     </div>
@@ -1679,7 +1703,7 @@ export function VehicleDetailClient({
         open={showEditForm}
         onOpenChange={setShowEditForm}
         vehicle={vehicle}
-        customers={customers}
+        customers={loadedCustomers}
       />
       <NoteForm
         vehicleId={vehicle.id}
@@ -1740,7 +1764,7 @@ export function VehicleDetailClient({
       <NewInspectionDialog
         open={showNewInspection}
         onOpenChange={setShowNewInspection}
-        templates={inspectionTemplates || []}
+        templates={loadedTemplates || []}
         preselectedVehicleId={vehicle.id}
       />
       <ArchiveVehicleDialog

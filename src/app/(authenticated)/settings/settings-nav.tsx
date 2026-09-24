@@ -24,7 +24,6 @@ import {
   Gauge,
   Globe,
   Info,
-  Key,
   Layout,
   MessagesSquare,
   Percent,
@@ -145,7 +144,7 @@ export function SettingsNav({
 
     return (
       <Select value={activeItem?.href ?? pathname} onValueChange={(value) => router.push(value)}>
-        <SelectTrigger className="w-full">
+        <SelectTrigger aria-label={t('title')} className="w-full">
           <SelectValue placeholder={t('title')} />
         </SelectTrigger>
         <SelectContent>
@@ -170,7 +169,7 @@ export function SettingsNav({
         if (visibleItems.length === 0) return null
         return (
           <div key={category.key}>
-            <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+            <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {t(`nav.categories.${category.key}`)}
             </p>
             <div className="flex flex-col gap-0.5">

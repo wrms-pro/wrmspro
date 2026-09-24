@@ -14,10 +14,22 @@ vi.mock('@/lib/db', () => ({
     },
     user: {
       findFirst: vi.fn(),
+      findUnique: vi.fn(),
       update: vi.fn(),
+    },
+    session: {
+      deleteMany: vi.fn(),
+    },
+    organizationMember: {
+      findFirst: vi.fn(),
     },
     $transaction: vi.fn(),
   },
+}))
+const mockSendMail = vi.fn()
+vi.mock('@/lib/email', () => ({
+  sendMail: (...args: unknown[]) => mockSendMail(...args),
+  getFromAddress: async () => 'noreply@test.com',
 }))
 
 import { GET } from '@/app/api/public/confirm-email-change/route'
@@ -27,6 +39,8 @@ const mockFindVerification = vi.mocked(db.verification.findUnique)
 const mockDeleteVerification = vi.mocked(db.verification.delete)
 const mockFindUser = vi.mocked(db.user.findFirst)
 const mockTransaction = vi.mocked(db.$transaction)
+const mockFindUniqueUser = vi.mocked(db.user.findUnique)
+const mockDeleteSessions = vi.mocked(db.session.deleteMany)
 
 function makeRequest(params: Record<string, string> = {}) {
   const url = new URL('http://localhost:3000/api/public/confirm-email-change')
@@ -163,11 +177,41 @@ describe('GET /api/public/confirm-email-change', () => {
       updatedAt: new Date(),
     } as any)
     mockFindUser.mockResolvedValue(null) // no other user has this email
-    mockTransaction.mockResolvedValue([{}, {}] as any)
+    mockFindUniqueUser.mockResolvedValue({ email: 'old@example.com', name: '<b>Old</b>' } as any)
+    mockTransaction.mockResolvedValue([{}, {}, {}] as any)
 
     const res = await GET(makeRequest({ token, uid: 'user-1' }))
     expect(res.status).toBe(307)
-    expect(redirectUrl(res)).toContain('emailChanged=true')
+    // Signed out everywhere, so the next stop is sign-in under the new address.
+    expect(redirectUrl(res)).toBe('/auth/sign-in?emailChanged=true')
     expect(mockTransaction).toHaveBeenCalled()
+    expect(mockDeleteSessions).toHaveBeenCalledWith({ where: { userId: 'user-1' } })
+
+    // The address that just lost the account is told, with the name escaped.
+    expect(mockSendMail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'old@example.com' })
+    )
+    const html = mockSendMail.mock.calls[0][0].html as string
+    expect(html).toContain('new@example.com')
+    expect(html).not.toContain('<b>Old</b>')
+  })
+
+  it("redirects on the app's own origin, not the host the request was addressed to", async () => {
+    // Behind Amplify the handler sees the Lambda's internal host. Redirects
+    // built from request.url sent every confirmation to https://localhost:3000
+    // -- observed on production (tester report issue 13).
+    const prev = process.env.NEXT_PUBLIC_APP_URL
+    process.env.NEXT_PUBLIC_APP_URL = 'https://www.wrmspro.com.au/'
+    try {
+      const req = new NextRequest(
+        new URL('https://localhost:3000/api/public/confirm-email-change?uid=user-1')
+      )
+      const res = await GET(req)
+      expect(res.headers.get('location')).toBe(
+        'https://www.wrmspro.com.au/settings/account?error=invalid-token'
+      )
+    } finally {
+      process.env.NEXT_PUBLIC_APP_URL = prev
+    }
   })
 })

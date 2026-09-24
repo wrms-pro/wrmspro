@@ -274,9 +274,9 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
       >
           <p className="text-sm text-muted-foreground">{t('localization.languageDescription')}</p>
           <div className="space-y-2">
-            <Label>{t('localization.language')}</Label>
+            <Label htmlFor="localization-settings-select-1">{t('localization.language')}</Label>
             <Select value={currentLocale} onValueChange={handleLanguageChange}>
-              <SelectTrigger className="w-64">
+              <SelectTrigger id="localization-settings-select-1" className="w-64">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -352,7 +352,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
-                      role="combobox"
+                      role="combobox" aria-label={t('currency.currencyLabel')}
                       aria-expanded={currencyOpen}
                       className="w-64 justify-between font-normal"
                     >
@@ -392,12 +392,12 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
               </div>
 
               <div className="space-y-2">
-                <Label>{t('currency.formatTitle')}</Label>
+                <Label htmlFor="localization-settings-select-2">{t('currency.formatTitle')}</Label>
                 <Select
                   value={currencyFormat}
                   onValueChange={(v) => setCurrencyFormat(v === 'code' ? 'code' : 'symbol')}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="localization-settings-select-2" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -440,9 +440,9 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
           <ReadOnlyWrapper>
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label>{t('appearance.dateFormat')}</Label>
+                <Label htmlFor="localization-settings-select-3">{t('appearance.dateFormat')}</Label>
                 <Select value={dateFormat} onValueChange={setDateFormat}>
-                  <SelectTrigger className="w-64">
+                  <SelectTrigger id="localization-settings-select-3" className="w-64">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -456,9 +456,9 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
               </div>
 
               <div className="space-y-2">
-                <Label>{t('appearance.timeFormat')}</Label>
+                <Label htmlFor="localization-settings-select-4">{t('appearance.timeFormat')}</Label>
                 <Select value={timeFormat} onValueChange={setTimeFormat}>
-                  <SelectTrigger className="w-48">
+                  <SelectTrigger id="localization-settings-select-4" className="w-48">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -469,9 +469,9 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
               </div>
 
               <div className="space-y-2">
-                <Label>{t('workshop.weekStartDay')}</Label>
+                <Label htmlFor="localization-settings-select-5">{t('workshop.weekStartDay')}</Label>
                 <Select value={weekStartDay} onValueChange={setWeekStartDay}>
-                  <SelectTrigger className="w-48">
+                  <SelectTrigger id="localization-settings-select-5" className="w-48">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -490,7 +490,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
-                      role="combobox"
+                      role="combobox" aria-label={t('appearance.timezone')}
                       aria-expanded={timezoneOpen}
                       className="w-72 justify-between font-normal"
                     >

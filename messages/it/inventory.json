@@ -129,7 +129,8 @@
     "descriptionPlaceholder": "Descrizione del ricambio...",
     "cancel": "Annulla",
     "saveChanges": "Salva modifiche",
-    "addPart": "Aggiungi ricambio"
+    "addPart": "Aggiungi ricambio",
+    "noSupplier": "Nessun fornitore"
   },
   "openMenu": "Open menu",
   "history": {
@@ -191,7 +192,8 @@
     "searchPlaceholder": "Cerca fornitori…",
     "showArchived": "Mostra archiviati",
     "updated": "Fornitore aggiornato",
-    "website": "Sito web"
+    "website": "Sito web",
+    "addPart": "Aggiungi ricambio da questo fornitore"
   },
   "purchaseOrders": {
     "add": "Nuovo ordine",

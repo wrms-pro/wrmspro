@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { normalizeWebsiteUrl, WEBSITE_URL_MESSAGE } from '@/lib/normalize-url'
 import { docsUrl } from '@/lib/external-links'
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -73,13 +74,24 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
     // that result used to be ignored: a save the server refused showed the
     // success toast anyway, and a request that failed outright left the
     // button spinning.
+    // Same rule as the supplier website: www.example.com is fine and is
+    // stored with https:// in front; anything that is not an http(s) website
+    // is refused here with a message, instead of the browser's generic one.
+    const normalizedTermsUrl = normalizeWebsiteUrl(termsOfSaleUrl)
+    if (normalizedTermsUrl === null) {
+      setSaving(false);
+      toast.error(WEBSITE_URL_MESSAGE);
+      return;
+    }
+    setTermsOfSaleUrl(normalizedTermsUrl);
+
     let result: Awaited<ReturnType<typeof setSettings>>
     try {
       result = await setSettings({
       [SETTING_KEYS.INVOICE_BANK_ACCOUNT]: bankAccount,
       [SETTING_KEYS.INVOICE_PAYMENT_TERMS]: paymentTerms,
       [SETTING_KEYS.PAYMENT_TERMS_OF_SALE]: termsOfSale,
-      [SETTING_KEYS.PAYMENT_TERMS_OF_SALE_URL]: termsOfSaleUrl,
+      [SETTING_KEYS.PAYMENT_TERMS_OF_SALE_URL]: normalizedTermsUrl,
       [SETTING_KEYS.PAYMENT_PROVIDERS_ENABLED]: providers.join(","),
       [SETTING_KEYS.PAYMENT_STRIPE_SECRET_KEY]: stripeSecretKey,
       [SETTING_KEYS.PAYMENT_STRIPE_PUBLISHABLE_KEY]: stripePublishableKey,
@@ -122,14 +134,16 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
         icon={Banknote}
         title={t('payment.detailsTitle')}
         action={
-          <a
-            href={docsUrl('/docs/configuration/payment-providers')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {t('payment.readMore')} →
-          </a>
+          docsUrl('/docs/configuration/payment-providers') && (
+            <a
+              href={docsUrl('/docs/configuration/payment-providers') ?? undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t('payment.readMore')} →
+            </a>
+          )
         }
         contentClassName="space-y-6"
       >
@@ -337,7 +351,9 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
                   <Label htmlFor="termsOfSaleUrl">{t('payment.externalTermsUrl')}</Label>
                   <Input
                     id="termsOfSaleUrl"
-                    type="url"
+                    type="text"
+                    inputMode="url"
+                    autoComplete="url"
                     placeholder="https://example.com/salgsvilkar"
                     value={termsOfSaleUrl}
                     onChange={(e) => setTermsOfSaleUrl(e.target.value)}

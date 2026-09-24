@@ -384,7 +384,9 @@
     "cancel": "İptal",
     "create": "Muayene oluştur",
     "created": "Muayene oluşturuldu",
-    "createFailed": "Muayene oluşturulamadı"
+    "createFailed": "Muayene oluşturulamadı",
+    "noTemplates": "Henüz muayene şablonu yok. Muayene başlatmak için Şablonları yönet bölümünden bir şablon oluşturun.",
+    "loadVehiclesFailed": "Araçlar yüklenemedi. Bu pencereyi kapatıp tekrar deneyin."
   },
   "shareDialog": {
     "title": "Muayeneyi paylaş",

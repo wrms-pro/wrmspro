@@ -384,7 +384,9 @@
     "cancel": "Avbryt",
     "create": "Opprett inspeksjon",
     "created": "Inspeksjonen er opprettet",
-    "createFailed": "Kunne ikke opprette inspeksjonen"
+    "createFailed": "Kunne ikke opprette inspeksjonen",
+    "noTemplates": "Det finnes ingen inspeksjonsmaler ennå. Opprett en under Administrer maler for å starte en inspeksjon.",
+    "loadVehiclesFailed": "Kjøretøyene kunne ikke lastes. Lukk denne dialogen og prøv igjen."
   },
   "shareDialog": {
     "title": "Del inspeksjon",

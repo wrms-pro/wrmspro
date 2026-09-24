@@ -1,6 +1,7 @@
 'use client'
 
 import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav'
+import { TableActionsHead } from '@/components/table-actions-head'
 import { formatQuantity } from '@/lib/format-quantity'
 import { interactiveRow } from '@/lib/interactive-row'
 import { useDebouncedSearch } from '@/hooks/use-debounced-search'
@@ -163,11 +164,14 @@ export function InventoryClient({
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const t = useTranslations('inventory')
+  const tA11y = useTranslations('common.a11y')
   const tCommon = useTranslations('common')
   const tOverlay = useTranslations('common.overlays')
   const [isPending, startTransition] = useTransition()
   const tableNav = useTableKeyboardNav()
   const [showForm, setShowForm] = useState(false)
+  // Set by the suppliers page "Add part" (?create=true&supplier=<id>).
+  const [newPartSupplierId, setNewPartSupplierId] = useState<string | undefined>()
   const [editPart, setEditPart] = useState<InventoryPart | null>(null)
   const [showMarkup, setShowMarkup] = useState(false)
   const [markupValue, setMarkupValue] = useState(String(initialMarkup))
@@ -195,9 +199,11 @@ export function InventoryClient({
 
   useEffect(() => {
     if (searchParams.get('create') === 'true') {
+      setNewPartSupplierId(searchParams.get('supplier') ?? undefined)
       setShowForm(true)
       const params = new URLSearchParams(searchParams.toString())
       params.delete('create')
+      params.delete('supplier')
       const cleanUrl = params.toString() ? `${pathname}?${params.toString()}` : pathname
       window.history.replaceState(null, '', cleanUrl)
     }
@@ -399,7 +405,7 @@ export function InventoryClient({
               value={category || 'all'}
               onValueChange={(v) => navigate({ category: v === 'all' ? undefined : v })}
             >
-              <SelectTrigger className="h-9 w-[120px] shrink-0 sm:w-[150px]">
+              <SelectTrigger className="h-9 w-[120px] shrink-0 sm:w-[150px]" aria-label={tA11y('filterByCategory')}>
                 <SelectValue placeholder={t('categoryPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -691,7 +697,7 @@ export function InventoryClient({
                   <SortIcon column="location" />
                 </button>
               </TableHead>
-              <TableHead className="w-[50px]" />
+              <TableActionsHead className="w-[50px]" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -882,13 +888,14 @@ export function InventoryClient({
       />
 
       <InventoryPartForm
-        key={editPart?.id ?? scannedBarcode ?? 'new'}
+        key={editPart?.id ?? (scannedBarcode || newPartSupplierId) ?? 'new'}
         open={showForm}
         onOpenChange={(open) => {
           setShowForm(open)
           if (!open) {
             setEditPart(null)
             setScannedBarcode('')
+            setNewPartSupplierId(undefined)
           }
         }}
         part={editPart ?? undefined}
@@ -896,6 +903,7 @@ export function InventoryClient({
         defaultUnit={defaultUnit}
         unitSystem={unitSystem}
         initialBarcode={!editPart ? scannedBarcode : undefined}
+        defaultSupplierId={!editPart ? newPartSupplierId : undefined}
         categories={categories}
         onViewImages={(urls, startIndex) => {
           setGalleryImages(urls)

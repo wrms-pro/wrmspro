@@ -31,7 +31,7 @@ export function ServiceTypeSelector({ serviceType, onServiceTypeChange }: Servic
       </CardHeader>
       <CardContent>
         <Select value={serviceType || "automotive"} onValueChange={onServiceTypeChange}>
-          <SelectTrigger className="w-full sm:w-64">
+          <SelectTrigger aria-label={t("company.serviceType")} className="w-full sm:w-64">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

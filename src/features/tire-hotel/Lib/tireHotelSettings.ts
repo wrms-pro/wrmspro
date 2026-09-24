@@ -14,16 +14,20 @@ import { DEFAULT_TREAD_THRESHOLDS_MM } from './tireConstants'
 export const isTireHotelEnabled = cache(async (organizationId: string): Promise<boolean> => {
   if (!organizationId) return false
 
-  const features = await getFeatures(organizationId)
-  if (!features.tireHotel) return false
-
-  const setting = await withTenant(organizationId, (tx) =>
-    tx.appSetting.findUnique({
-      where: { organizationId_key: { organizationId, key: SETTING_KEYS.TIRE_HOTEL_ENABLED } },
-      select: { value: true },
-    })
-  )
-  return setting?.value === 'true'
+  // Both reads at once. They used to run one after the other, and this is
+  // called from the authenticated layout on every navigation: from Lambda to
+  // RDS that was a second transaction's worth of round trips queued behind the
+  // plan lookup for a setting that does not depend on it.
+  const [features, setting] = await Promise.all([
+    getFeatures(organizationId),
+    withTenant(organizationId, (tx) =>
+      tx.appSetting.findUnique({
+        where: { organizationId_key: { organizationId, key: SETTING_KEYS.TIRE_HOTEL_ENABLED } },
+        select: { value: true },
+      })
+    ),
+  ])
+  return features.tireHotel && setting?.value === 'true'
 })
 
 export type TireHotelSettings = {

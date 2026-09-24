@@ -84,7 +84,9 @@
     "endTime": "Sluttid",
     "failedDuration": "Kunne ikke oppdatere varighet",
     "failedTimes": "Kunne ikke oppdatere tider",
-    "endBeforeStart": "Sluttid må være etter starttid"
+    "endBeforeStart": "Sluttid må være etter starttid",
+    "editJob": "Rediger jobb",
+    "removeFromBoard": "Fjern fra tavlen"
   },
   "presenter": {
     "title": "Arbeidstavle",

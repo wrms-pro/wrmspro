@@ -35,27 +35,41 @@ export const getCachedMembership = cache(async (userId: string) => {
     organizationId: true,
     role: true,
     roleId: true,
-    customRole: {
-      select: { isAdmin: true, permissions: { select: { action: true, subject: true } } },
-    },
   } as const
 
-  if (activeOrgCookie) {
-    const m = await db.organizationMember.findFirst({
-      where: { userId, organizationId: activeOrgCookie },
-      select,
-    })
-    if (m) return m
-  }
+  const membership = await (async () => {
+    if (activeOrgCookie) {
+      const m = await db.organizationMember.findFirst({
+        where: { userId, organizationId: activeOrgCookie },
+        select,
+      })
+      if (m) return m
+    }
 
-  // No explicit choice: pick deterministically. This was findFirst with no
-  // orderBy, which lets Postgres return whichever row the planner yields first
-  // -- so a user in more than one workshop could land in a different one on
-  // each page load, and two concurrent requests could disagree about which
-  // organisation they were acting in.
-  //
-  // findMany is safe here: memberships are per user and few, and the row is
-  // already fetched once per request by React's cache().
-  const memberships = await db.organizationMember.findMany({ where: { userId }, select })
-  return pickDefaultMembership(memberships)
+    // No explicit choice: pick deterministically. This was findFirst with no
+    // orderBy, which lets Postgres return whichever row the planner yields first
+    // -- so a user in more than one workshop could land in a different one on
+    // each page load, and two concurrent requests could disagree about which
+    // organisation they were acting in.
+    //
+    // findMany is safe here: memberships are per user and few, and the row is
+    // already fetched once per request by React's cache().
+    const memberships = await db.organizationMember.findMany({ where: { userId }, select })
+    return pickDefaultMembership(memberships)
+  })()
+  if (!membership) return membership
+
+  // The custom role and its permissions are read only when there is one.
+  // Selecting them through the relation made Prisma issue the role and the
+  // permission queries one after another on every request -- including for
+  // owners and admins, who have no custom role (`roles WHERE id IN (NULL)`).
+  // Every page's auth context starts here, so from Lambda to RDS that was two
+  // round trips on the critical path of every navigation for nothing.
+  const customRole = membership.roleId
+    ? await db.role.findUnique({
+        where: { id: membership.roleId },
+        select: { isAdmin: true, permissions: { select: { action: true, subject: true } } },
+      })
+    : null
+  return { ...membership, customRole }
 })

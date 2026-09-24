@@ -31,8 +31,6 @@ import { MobileBottomNav } from '@/components/mobile-bottom-nav'
 import { SupportBubble } from '@/features/support/Components/SupportBubble'
 import { isSupportEnabled } from '@/lib/support'
 import { ServiceTypeProvider } from '@/components/service-type-context'
-import { db } from '@/lib/db'
-import { withTenant } from '@/lib/tenant-db'
 import { isDemoMode } from '@/lib/demo'
 import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
 import { BroadcastBanner } from '@/components/broadcast-banner'
@@ -41,7 +39,7 @@ import { TimezoneBackfill } from '@/components/timezone-backfill'
 import { DateSettingsProvider } from '@/components/date-settings-context'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [data, cookieStore, headersList, messages] = await Promise.all([
+  const [data, cookieStore, headersList, messages, supportEnabled, broadcast] = await Promise.all([
     getLayoutData(),
     cookies(),
     headers(),
@@ -49,6 +47,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     // several build keys at runtime, so it gets the whole catalogue. The root
     // layout ships only `common`; this is where the rest arrives.
     getMessages(),
+    // Neither depends on who is signed in, so they go out with the session
+    // lookup rather than after it.
+    isSupportEnabled(),
+    getBroadcast(),
   ])
   // Render the sidebar in its saved state from the first paint: without this
   // the server always renders it expanded, and collapsed-sidebar users get a
@@ -97,50 +99,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // The workshop's settings are read in a single query: feature hints (so a
   // hint dismissed months ago never flashes up before the client can suppress
   // it) together with the licence keys the expiry banner needs.
-  const [
-    verificationSetting,
-    features,
-    subscription,
-    supportEnabled,
-    tireHotelEnabled,
-    tenantSettings,
-    membership,
-    broadcast,
-  ] = await Promise.all([
+  const [verificationSetting, features, subscription, tireHotelEnabled, membership] =
+    await Promise.all([
     // email verification is mandatory
     !data.isSuperAdmin && !data.emailVerified ? { value: 'true' } : null,
     organizationId ? getFeatures(organizationId) : PLAN_FEATURES.free,
     // Shares a round trip with getFeatures via React's cache().
     enforcePaywall && organizationId ? getSubscriptionForOrg(organizationId) : null,
-    // Cloud only, and off until a platform admin turns it on. Resolved here so
-    // the widget's code never reaches a self-hosted install's page.
-    isSupportEnabled(),
     // Tire hotel is opt-in, so the nav entry only exists once a workshop has
     // switched the module on.
     organizationId ? isTireHotelEnabled(organizationId) : false,
-    organizationId
-      ? withTenant(organizationId, (tx) =>
-          tx.appSetting.findMany({
-            where: {
-              organizationId,
-              key: {
-                in: [
-                  SETTING_KEYS.FEATURE_HINTS_SEEN,
-                  SETTING_KEYS.FEATURE_HINTS_PENDING,
-                  'license.expiresAt',
-                  'license.valid',
-                  'license.expiryDismissed',
-                ],
-              },
-            },
-            select: { key: true, value: true },
-          })
-        )
-      : [],
     // Only members need their permissions resolved for sidebar visibility;
     // owners and admins see everything.
     isOwnerOrAdmin ? null : getCachedMembership(data.userId),
-    getBroadcast(),
   ])
 
   if (verificationSetting?.value === 'true') {
@@ -154,7 +125,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/settings/subscription')
   }
 
-  const settingValues = new Map(tenantSettings.map((row) => [row.key, row.value]))
+  // Feature hints and licence keys come from getLayoutData's settings query,
+  // so the layout no longer opens a second transaction for them.
+  const settingValues = data.layoutSettings
   const seenHints = parseHintIds(settingValues.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
   const pendingHints = parseHintIds(settingValues.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
 

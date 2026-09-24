@@ -4,6 +4,21 @@ import { getCachedUserFlags } from "./cached-user";
 import { db } from "./db";
 import { withTenant } from "./tenant-db";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
+import { getFeatures } from "./features";
+import { isTireHotelEnabled } from "@/features/tire-hotel/Lib/tireHotelSettings";
+
+/**
+ * Workshop settings the authenticated layout reads on every navigation, read
+ * here in the same query as the ones above instead of in a second transaction
+ * of its own after this one returned.
+ */
+export const LAYOUT_SETTING_KEYS = [
+  SETTING_KEYS.FEATURE_HINTS_SEEN,
+  SETTING_KEYS.FEATURE_HINTS_PENDING,
+  "license.expiresAt",
+  "license.valid",
+  "license.expiryDismissed",
+] as const;
 
 type AuthResult =
   | { status: "unauthenticated" }
@@ -25,6 +40,8 @@ type AuthResult =
       currencyCode: string | undefined;
       currencyFormat: string | undefined;
       organizations: { id: string; name: string; role: string }[];
+      /** Raw values of LAYOUT_SETTING_KEYS that are set. */
+      layoutSettings: Map<string, string>;
     };
 
 // Memoised for the request: the authenticated layout, the settings layout and
@@ -46,6 +63,21 @@ export const getLayoutData = cache(async (): Promise<AuthResult> => {
 
   if (!membership && !isSuperAdmin) return { status: "no-organization" };
 
+  // Start the plan and tire-hotel lookups now: they need only the
+  // organisation, and the layout awaits both straight after this returns.
+  // Both are React cache()d, so the layout's own calls pick up these same
+  // promises instead of starting a second, sequential wave of transactions.
+  // The catch only stops an unobserved rejection; whoever awaits the cached
+  // promise still sees the error.
+  if (membership) {
+    getFeatures(membership.organizationId).catch(() => {
+      /* observed by the layout's own await */
+    });
+    isTireHotelEnabled(membership.organizationId).catch(() => {
+      /* observed by the layout's own await */
+    });
+  }
+
   const [orgSettings, memberships] = await Promise.all([
     membership
       ? withTenant(membership.organizationId, (tx) =>
@@ -62,6 +94,7 @@ export const getLayoutData = cache(async (): Promise<AuthResult> => {
                   SETTING_KEYS.SERVICE_TYPE,
                   SETTING_KEYS.CURRENCY_CODE,
                   SETTING_KEYS.CURRENCY_FORMAT,
+                  ...LAYOUT_SETTING_KEYS,
                 ],
               },
             },
@@ -101,5 +134,8 @@ export const getLayoutData = cache(async (): Promise<AuthResult> => {
       name: m.organization.name,
       role: m.role,
     })),
+    layoutSettings: new Map(
+      [...orgMap].filter(([key]) => (LAYOUT_SETTING_KEYS as readonly string[]).includes(key))
+    ),
   };
 });

@@ -104,6 +104,15 @@ export function VehicleForm({
   const [customerOpen, setCustomerOpen] = useState(false)
   const [showCustomerForm, setShowCustomerForm] = useState(false)
   const [localCustomers, setLocalCustomers] = useState(customers || [])
+  // The vehicle page now fetches the list when this dialog first opens, so it
+  // can arrive after mount. Adopt it, keeping any customer created in here.
+  useEffect(() => {
+    if (!customers) return
+    setLocalCustomers((current) => {
+      const known = new Set(customers.map((c) => c.id))
+      return [...customers, ...current.filter((c) => !known.has(c.id))]
+    })
+  }, [customers])
   const [fuelType, setFuelType] = useState(vehicle?.fuelType ?? 'gasoline')
   /** Keeper read off a scanned document, until it is tied to a customer. */
   const [scannedOwner, setScannedOwner] = useState<{ name?: string; address?: string } | null>(null)
@@ -368,7 +377,7 @@ export function VehicleForm({
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
-                      role="combobox"
+                      role="combobox" aria-label={t('customer')}
                       aria-expanded={customerOpen}
                       className="w-full justify-between font-normal"
                     >
@@ -557,7 +566,7 @@ export function VehicleForm({
                 <div className="space-y-2">
                   <Label htmlFor="fuelType">{t('fuelType')}</Label>
                   <Select name="fuelType" value={fuelType} onValueChange={setFuelType}>
-                    <SelectTrigger>
+                    <SelectTrigger id="fuelType">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -584,7 +593,7 @@ export function VehicleForm({
                   name="transmission"
                   defaultValue={vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic')}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="transmission">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

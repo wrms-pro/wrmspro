@@ -391,7 +391,7 @@ export function CustomerForm({
                   // Re-run the same submit, this time telling the server the
                   // operator has seen the match and meant it.
                   handleSubmit(
-                    { preventDefault() {}, currentTarget: form } as unknown as React.FormEvent<HTMLFormElement>,
+                    { preventDefault: () => undefined, currentTarget: form } as unknown as React.FormEvent<HTMLFormElement>,
                     true
                   )
                 }}

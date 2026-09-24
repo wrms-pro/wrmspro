@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db";
 import { withAuth } from "@/lib/with-auth";
-import { isCloudMode, getMaxOrganizations } from "@/lib/features";
+import { isCloudMode } from "@/lib/features";
 import { startTrial } from "@/lib/trial";
 import { demoGuard } from "@/lib/demo";
 import { createOrganizationSchema } from "../Schema/teamSchema";

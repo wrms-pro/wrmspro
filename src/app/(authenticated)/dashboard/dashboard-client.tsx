@@ -35,7 +35,6 @@ import {
   ArrowRight,
   Disc3,
   Bell,
-  CalendarClock,
   Car,
   Check,
   ClipboardCheck,
@@ -64,10 +63,6 @@ import {
   undismissMaintenance,
 } from '@/features/vehicles/Actions/dismissMaintenance'
 import { updateQuoteRequestStatus } from '@/features/inspections/Actions/quoteRequestActions'
-import {
-  createWorkOrderFromRequest,
-  updateServiceRequest,
-} from '@/features/customers/Actions/customerActions'
 import type { TireHotelSummary } from '@/features/tire-hotel/Actions/getTireHotelSummary'
 import { acknowledgeQuoteResponse } from '@/features/quotes/Actions/quoteResponseActions'
 import { toast } from 'sonner'

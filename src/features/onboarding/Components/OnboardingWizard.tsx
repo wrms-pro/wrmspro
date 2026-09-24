@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGlassModal } from "@/components/glass-modal";
 import { Loader2, ArrowRight, CheckCircle2, Wrench, Sparkles, Building2 } from "lucide-react";
-import { safeInternalPath } from "@/lib/safe-redirect";
 
 type WizardStep = "welcome" | "workshopName" | "sampleData" | "planSelection" | "provisioning";
 

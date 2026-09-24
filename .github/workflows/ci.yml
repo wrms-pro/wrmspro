@@ -307,7 +307,7 @@ jobs:
         run: |
           set -e
           acquire() {
-            psql "$DATABASE_URL" -At -c "
+            psql "$DATABASE_URL" -Atq -c "
               INSERT INTO job_leases (\"name\", \"holder\", \"expiresAt\", \"startedAt\", \"updatedAt\")
               VALUES ('probe', '$1', NOW() + INTERVAL '10 minutes', NOW(), NOW())
               ON CONFLICT (\"name\") DO UPDATE

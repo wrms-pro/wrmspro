@@ -4,10 +4,11 @@ const path = require('path');
 // Only a deployment build bakes secrets into files. A local `npm run build`
 // used to run this too, rewriting the tracked src/lib/env.ts with every
 // production secret in the developer's .env -- and that copy was committed and
-// pushed. Locally Next reads .env itself, so nothing here is needed.
-const isDeployBuild = Boolean(process.env.AWS_APP_ID || process.env.AWS_BRANCH || process.env.CI);
+// pushed. Locally Next reads .env itself, so nothing here is needed. GitHub CI
+// builds too, but holds no production secrets and must not need them.
+const isDeployBuild = Boolean(process.env.AWS_APP_ID || process.env.AWS_BRANCH);
 if (!isDeployBuild) {
-  console.log('[SKIP] Not an Amplify/CI build: leaving .env.production and src/lib/env.ts untouched.');
+  console.log('[SKIP] Not an Amplify build: leaving .env.production and src/lib/env.ts untouched.');
   process.exit(0);
 }
 

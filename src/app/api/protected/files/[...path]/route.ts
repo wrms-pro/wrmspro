@@ -32,6 +32,9 @@ const CATEGORY_PERMISSION: Record<string, PermissionInput | null> = {
 
 type FileCategory = keyof typeof CATEGORY_PERMISSION
 
+/** Lifetime of a signed storage URL handed to an authorised viewer. */
+const SIGNED_URL_TTL_SECONDS = 3600
+
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
@@ -88,6 +91,35 @@ export async function GET(
   // every concurrent download on the heap of an instance that is also serving
   // other tenants.
   const key = { organizationId: orgId, category, filename }
+
+  // Every check above has passed: this person may read this file. With a
+  // storage service that can sign URLs, send the browser straight to it
+  // instead of streaming the bytes through this function. Behind Amplify that
+  // stream was a Lambda in one region reading S3 in another, per image, which
+  // is why pages of photos loaded slowly (tester report issue 6); S3 also
+  // answers byte ranges for video natively. The signed response carries the
+  // same type and inline/attachment decision this route sets below. Off unless
+  // STORAGE_SIGNED_REDIRECT=true; local disk returns no URL and falls through.
+  if (process.env.STORAGE_SIGNED_REDIRECT === 'true') {
+    const labelled = fileResponseHeaders(filename)
+    const signed = await getStorage().signedUrl(key, SIGNED_URL_TTL_SECONDS, {
+      contentType: labelled['Content-Type'],
+      contentDisposition: labelled['Content-Disposition'],
+      cacheControl: `private, max-age=${SIGNED_URL_TTL_SECONDS / 2}`,
+    })
+    if (signed) {
+      return new NextResponse(null, {
+        status: 302,
+        headers: {
+          Location: signed,
+          // Shorter than the URL's remaining validity (at least half its
+          // lifetime), so a cached redirect never points at an expired URL.
+          'Cache-Control': 'private, max-age=300',
+          'Referrer-Policy': 'no-referrer',
+        },
+      })
+    }
+  }
   const parsed = parseRange(request.headers.get('range'))
 
   // A suffix range ("the last 500 bytes") and a 416 both need the object's

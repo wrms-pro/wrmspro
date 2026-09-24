@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { PLAN_PRICING } from "@/lib/pricing";
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -70,10 +71,10 @@ export async function provisionOnboarding(
 
     // Find plan mapping
     const planMetaMap: Record<string, { price: number; maxMembers: number }> = {
-      starter: { price: 85, maxMembers: 1 },
-      small: { price: 115, maxMembers: 3 },
-      team: { price: 150, maxMembers: 6 },
-      large: { price: 250, maxMembers: 15 },
+      starter: { price: PLAN_PRICING.starter.monthly, maxMembers: PLAN_PRICING.starter.users },
+      small: { price: PLAN_PRICING.small.monthly, maxMembers: PLAN_PRICING.small.users },
+      team: { price: PLAN_PRICING.team.monthly, maxMembers: PLAN_PRICING.team.users },
+      large: { price: PLAN_PRICING.large.monthly, maxMembers: PLAN_PRICING.large.users },
     };
     const planMeta = planMetaMap[plan] ?? { price: 0, maxMembers: 1 };
     
@@ -181,7 +182,11 @@ export async function provisionOnboarding(
       action: "auth.register",
       message: `New user registered: ${session.user.email}`,
       ip, userAgent,
-    }).catch(() => {});
+    }).catch((err) => {
+      // Audit is best effort here -- onboarding must not fail over it -- but a
+      // missing audit row should at least be visible.
+      log.warn("audit log write failed", { err });
+    });
     logAudit(ctx, {
       action: "organization.create",
       entity: "Organization",
@@ -189,7 +194,11 @@ export async function provisionOnboarding(
       message: `Created organization: ${workshopName}`,
       metadata: { organizationName: workshopName },
       ip, userAgent,
-    }).catch(() => {});
+    }).catch((err) => {
+      // Audit is best effort here -- onboarding must not fail over it -- but a
+      // missing audit row should at least be visible.
+      log.warn("audit log write failed", { err });
+    });
 
     return { success: true, data: { organizationId: org.id } };
   } catch (error) {

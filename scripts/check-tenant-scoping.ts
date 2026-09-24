@@ -95,13 +95,11 @@ const ALLOWLIST: Array<{ file: string; reason: string }> = [
   },
 
   {
-    file: 'lib/cron/cleanup-portal-sessions.ts',
-    reason: 'Expiry sweep across all tenants; scoping it would leave other tenants uncleaned.',
-  },
-  {
-    file: 'lib/auth.ts',
+    file: 'app/(public)/onboarding/page.tsx',
     reason:
-      'Runs during sign-up, before any tenant exists. Looks up a pending invitation by email.',
+      'An invitee has no workshop yet, so no tenant is known. The lookup is by the signed-in ' +
+      "user's own email (or an invitation token whose email must equal it), and acceptInvitation " +
+      're-checks every condition before acting.',
   },
   {
     file: 'features/settings/Actions/deleteAccount.ts',

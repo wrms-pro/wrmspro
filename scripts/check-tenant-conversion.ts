@@ -128,6 +128,25 @@ const REMAINING: {
   // `organizationId: { in: [...] }` form is the one shape a policy comparing
   // against a single `app.current_organization` cannot express.
 
+  // ── Auth context, per request ─────────────────────────────────────────────
+  {
+    file: 'lib/cached-session.ts',
+    sites: 1,
+    reason:
+      'Reads the member\'s custom role and permissions to build the auth context every page ' +
+      'starts from. It used to be a relation select on the membership query, equally ' +
+      'unscoped but invisible to this gate. It stays off withTenant because that adds ' +
+      'BEGIN, set_config and COMMIT -- three round trips on every navigation, which is the ' +
+      'cross-region latency tester issues 4-5 were about.',
+    underRls: 'breaks',
+    migration:
+      'Under RLS the role read returns null. Authorisation keys off roleId, so that fails ' +
+      'closed -- a member with a custom role is denied everything, never granted more -- but ' +
+      'those members are locked out. Before the switch, read the role inside the same ' +
+      'withTenant as the first tenant query of the request, or give `roles` and ' +
+      '`role_permissions` a policy arm the membership row\'s organisation satisfies.',
+  },
+
   // ── No tenant to declare ──────────────────────────────────────────────────
   {
     file: 'app/(public)/auth/layout.tsx',

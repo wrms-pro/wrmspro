@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useState, useTransition } from 'react'
+import { TableActionsHead } from '@/components/table-actions-head'
 import Link from 'next/link'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -173,7 +174,7 @@ export function PurchaseOrdersClient({
             navigate({ status: value === 'all' ? undefined : value, page: undefined })
           }
         >
-          <SelectTrigger className="w-48">
+          <SelectTrigger aria-label={t('allStatuses')} className="w-48">
             <SelectValue placeholder={t('allStatuses')} />
           </SelectTrigger>
           <SelectContent>
@@ -276,9 +277,9 @@ export function PurchaseOrdersClient({
           <div className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label>{t('supplier')}</Label>
+                <Label htmlFor="purchase-orders-client-select-1">{t('supplier')}</Label>
                 <Select value={supplierId} onValueChange={setSupplierId}>
-                  <SelectTrigger>
+                  <SelectTrigger id="purchase-orders-client-select-1">
                     <SelectValue placeholder={t('selectSupplier')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -313,7 +314,7 @@ export function PurchaseOrdersClient({
                       <TableHead className="w-40 whitespace-nowrap text-right">
                         {t('lineTotal')}
                       </TableHead>
-                      <TableHead className="w-10" />
+                      <TableActionsHead className="w-10" />
                     </TableRow>
                   </TableHeader>
                   <TableBody>

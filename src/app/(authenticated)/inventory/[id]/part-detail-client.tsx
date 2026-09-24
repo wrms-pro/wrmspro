@@ -77,6 +77,7 @@ export function PartDetailClient({
   unitSystem?: string
 }) {
   const t = useTranslations('inventory')
+  const tA11y = useTranslations('common.a11y')
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -185,7 +186,7 @@ export function PartDetailClient({
             value={reason || 'all'}
             onValueChange={(v) => navigate({ reason: v === 'all' ? undefined : v })}
           >
-            <SelectTrigger className="h-9 w-full sm:w-[220px]">
+            <SelectTrigger aria-label={tA11y('filterByReason')} className="h-9 w-full sm:w-[220px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

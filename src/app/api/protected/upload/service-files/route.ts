@@ -8,8 +8,10 @@ import crypto from 'crypto'
 import { getStorage, storageUrl } from '@/lib/storage'
 import { execFile } from 'child_process'
 import { promisify } from 'util'
+import { logger } from '@/lib/logger'
 
 const execFileAsync = promisify(execFile)
+const log = logger.child({ component: 'upload-service-files' })
 
 // Extensions, not client-declared MIME types. Documents (pdf/csv/txt) are
 // still accepted but fileResponseHeaders serves them as attachments, so they
@@ -93,13 +95,8 @@ export async function POST(request: NextRequest) {
    * a broken image forever. Serverless makes it worse again: the container's
    * disk does not survive the invocation.
    */
-  const key = {
-    organizationId: ctx.organizationId,
-    category: 'services',
-    filename: `${crypto.randomUUID()}.${isVideo ? 'mp4' : check.extension}`,
-  }
-
   let stored = bytes
+  let transcoded = false
 
   if (isVideo) {
     // ffmpeg needs real paths on both ends, so compression still happens on
@@ -114,9 +111,17 @@ export async function POST(request: NextRequest) {
 
       if (await compressVideo(inputPath, outputPath)) {
         stored = new Uint8Array(await readFile(outputPath))
+        transcoded = true
+      } else {
+        // Seen when the runtime has no ffmpeg binary at all (the Amplify
+        // Lambda does not ship one), not only on a bad file.
+        log.warn('video transcode failed; storing the original', { extension: check.extension })
       }
       // Compression failing is not an upload failing: the original is still a
-      // playable file, so it is stored as-is.
+      // playable file, so it is stored as-is -- under its own extension and
+      // type. It used to be named .mp4 and served as video/mp4 whatever it
+      // was, so a .mov or .webm that could not be transcoded was handed to the
+      // browser mislabelled and would not play (tester report issue 21).
     } finally {
       await rm(workDir, { recursive: true, force: true }).catch(() => {
         /* scratch directory cleanup */
@@ -124,12 +129,20 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  await getStorage().put(key, stored, isVideo ? 'video/mp4' : check.mime)
+  const extension = transcoded ? 'mp4' : check.extension
+  const mime = transcoded ? 'video/mp4' : check.mime
+  const key = {
+    organizationId: ctx.organizationId,
+    category: 'services',
+    filename: `${crypto.randomUUID()}.${extension}`,
+  }
+
+  await getStorage().put(key, stored, mime)
 
   return NextResponse.json({
     url: storageUrl(key),
     fileName: file.name,
-    fileType: isVideo ? 'video/mp4' : check.mime,
+    fileType: mime,
     fileSize: stored.length,
   })
 }

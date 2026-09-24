@@ -269,9 +269,11 @@ export const getFeatures = cache(async (organizationId: string): Promise<PlanFea
     }
   }
 
-  const settings = await db.appSetting.findMany({
-    where: { organizationId, key: { in: ['license.valid', 'license.expiresAt'] } },
-  })
+  const settings = await withTenant(organizationId, (tx) =>
+    tx.appSetting.findMany({
+      where: { organizationId, key: { in: ['license.valid', 'license.expiresAt'] } },
+    })
+  )
   
   const valid = settings.find((s) => s.key === 'license.valid')?.value === 'true'
   const expiresAt = settings.find((s) => s.key === 'license.expiresAt')?.value

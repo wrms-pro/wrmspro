@@ -1185,7 +1185,7 @@ export default function ReportsClient({
                           {t('pastDueInvoices.totalPastDue')}
                         </p>
                         <p className="text-lg font-semibold">{pastDueData.summary.totalPastDue}</p>
-                        <p className="text-[10px] leading-tight text-muted-foreground/70">
+                        <p className="text-[10px] leading-tight text-muted-foreground">
                           {t('pastDueInvoices.totalPastDueDesc')}
                         </p>
                       </div>
@@ -1203,7 +1203,7 @@ export default function ReportsClient({
                         <p className="text-lg font-semibold truncate">
                           {fmtCurrency(pastDueData.summary.totalAmountDue)}
                         </p>
-                        <p className="text-[10px] leading-tight text-muted-foreground/70">
+                        <p className="text-[10px] leading-tight text-muted-foreground">
                           {t('pastDueInvoices.totalAmountDueDesc')}
                         </p>
                       </div>
@@ -1258,7 +1258,7 @@ export default function ReportsClient({
                         {t('pastDueInvoices.pastDueInvoicesList')}
                       </CardTitle>
                       <Select value={pastDueFilter} onValueChange={setPastDueFilter}>
-                        <SelectTrigger className="w-[160px] h-8 text-sm">
+                        <SelectTrigger aria-label={t('pastDueInvoices.filterByAge')} className="w-[160px] h-8 text-sm">
                           <SelectValue placeholder={t('pastDueInvoices.filterByAge')} />
                         </SelectTrigger>
                         <SelectContent>

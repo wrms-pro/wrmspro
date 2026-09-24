@@ -2,6 +2,7 @@
 
 
 import { useTableKeyboardNav } from "@/hooks/use-table-keyboard-nav";
+import { TableActionsHead } from '@/components/table-actions-head'
 import { interactiveRow } from '@/lib/interactive-row';
 import { useDebouncedSearch } from '@/hooks/use-debounced-search';
 import { useCallback, useState, useTransition } from "react";
@@ -483,7 +484,7 @@ export default function BillingClient({
               </TableHead>
               <TableHead className="w-[100px] text-right">{t("history.columnPaid")}</TableHead>
               <TableHead className="w-[180px] text-right">{t("history.columnBalance")}</TableHead>
-              <TableHead className="w-10" />
+              <TableActionsHead className="w-10" />
             </TableRow>
           </TableHeader>
           <TableBody>

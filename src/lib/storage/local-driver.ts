@@ -8,6 +8,7 @@ import {
   type ObjectMetadata,
   StorageError,
   type StorageDriver,
+  type SignedUrlResponseHeaders,
   type StorageKey,
   type StoredObject,
   type StoredStream,
@@ -140,7 +141,11 @@ export class LocalStorageDriver implements StorageDriver {
    * fall back to the authenticated serving route. That fallback is the path
    * every caller uses today.
    */
-  async signedUrl(_key: StorageKey, _expiresInSeconds: number): Promise<string | null> {
+  async signedUrl(
+    _key: StorageKey,
+    _expiresInSeconds: number,
+    _response?: SignedUrlResponseHeaders
+  ): Promise<string | null> {
     return null
   }
 }

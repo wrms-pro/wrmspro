@@ -155,10 +155,27 @@ export async function getInventoryPart(partId: string) {
   )
 }
 
+/**
+ * A supplier id from the client must name one of this workshop's suppliers.
+ * The foreign key only proves the row exists somewhere; without this a part
+ * could be linked to another workshop's supplier and print its name.
+ */
+async function assertSupplierInOrg(
+  supplierId: string | null | undefined,
+  organizationId: string
+): Promise<void> {
+  if (!supplierId) return
+  const supplier = await withTenant(organizationId, (tx) =>
+    tx.supplier.findFirst({ where: { id: supplierId, organizationId }, select: { id: true } })
+  )
+  if (!supplier) throw new Error('Supplier not found')
+}
+
 export async function createInventoryPart(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
       const data = createInventoryPartSchema.parse(input)
+      await assertSupplierInOrg(data.supplierId, organizationId)
       const { gallery, ...rest } = data
       const barcode = normalizeBarcode(rest.barcode)
       const part = await withTenant(organizationId, async (tx) => {
@@ -230,6 +247,7 @@ export async function updateInventoryPart(input: unknown) {
       if (!owned) {
         throw new Error('Part not found')
       }
+      await assertSupplierInOrg(updateData.supplierId, organizationId)
 
       // Handle gallery updates
       if (galleryData !== undefined) {

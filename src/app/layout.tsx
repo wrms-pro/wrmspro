@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import { MarketingAnalytics } from '@/components/marketing-analytics'
 import { Suspense } from 'react'
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
+import { Plus_Jakarta_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 import { ROOT_CLIENT_NAMESPACES, pickMessages } from '@/i18n/client-messages'
@@ -29,10 +30,15 @@ const jakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
 })
 
-const jetbrainsMono = JetBrains_Mono({
+// Bundled rather than fetched from Google at build time. For this family
+// Google serves font URLs carrying `&` in their query string, which Next
+// 16.3.6's Turbopack font loader cannot parse -- the Amplify build failed on
+// it. The latin subset covers what the mono face is used for (codes, numbers);
+// anything else falls back to the system monospace in the stack.
+const jetbrainsMono = localFont({
+  src: '../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
   variable: '--font-geist-mono',
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500'],
+  weight: '100 800',
   display: 'swap',
 })
 

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useNotificationStore } from "../store/notificationStore";
 import { getNotifications, markNotificationRead } from "../Actions/notificationActions";
 import { getActiveSmsCustomerId } from "@/features/sms/activeSmsView";
+import { wsReconnectDelay } from "@/lib/ws-backoff";
 
 export function useNotificationWebSocket() {
   const wsRef = useRef<WebSocket | null>(null);
@@ -29,6 +30,9 @@ export function useNotificationWebSocket() {
       }
     });
 
+    let attempt = 0;
+    let everOpened = false;
+
     function connect() {
       if (!alive) return;
 
@@ -38,6 +42,8 @@ export function useNotificationWebSocket() {
       wsRef.current = ws;
 
       ws.onopen = () => {
+        everOpened = true;
+        attempt = 0;
         useNotificationStore.getState().setConnected(true);
       };
 
@@ -87,7 +93,10 @@ export function useNotificationWebSocket() {
         useNotificationStore.getState().setConnected(false);
         wsRef.current = null;
         if (alive) {
-          reconnectTimer.current = setTimeout(connect, 3000);
+          // Backs off, and stops if the socket has never opened -- see ws-backoff.
+          attempt += 1;
+          const delay = wsReconnectDelay(attempt, everOpened);
+          if (delay !== null) reconnectTimer.current = setTimeout(connect, delay);
         }
       };
 

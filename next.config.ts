@@ -5,6 +5,7 @@ import {
   contentSecurityPolicy,
   cspHeaderKey,
   reportingEndpointsHeader,
+  storageOrigins,
 } from './src/lib/security-headers'
 import { MARKETING_CACHE_CONTROL, MARKETING_HEADER_SOURCES } from './src/lib/public-cache'
 
@@ -80,7 +81,10 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: cspHeaderKey(process.env.CSP_ENFORCE === 'true'),
-            value: contentSecurityPolicy({ posthogHost: process.env.POSTHOG_HOST }),
+            value: contentSecurityPolicy({
+              posthogHost: process.env.POSTHOG_HOST,
+              storageOrigins: storageOrigins(process.env),
+            }),
           },
           reportingEndpointsHeader(),
         ],

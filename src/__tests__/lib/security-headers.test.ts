@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { baseSecurityHeaders, contentSecurityPolicy, cspHeaderKey } from '@/lib/security-headers'
+import { baseSecurityHeaders, contentSecurityPolicy, cspHeaderKey, storageOrigins } from '@/lib/security-headers'
 
 function asMap(headers: Array<{ key: string; value: string }>) {
   return Object.fromEntries(headers.map((h) => [h.key, h.value]))
@@ -125,5 +125,33 @@ describe('cspHeaderKey', () => {
 
   it('enforces when explicitly switched on', () => {
     expect(cspHeaderKey(true)).toBe('Content-Security-Policy')
+  })
+})
+
+describe('storage origins for signed file URLs', () => {
+  const s3 = { STORAGE_SIGNED_REDIRECT: 'true', STORAGE_DRIVER: 's3', S3_BUCKET_NAME: 'shop-assets', S3_REGION: 'us-east-1' }
+
+  it('adds nothing unless signed redirects are on with S3', () => {
+    expect(storageOrigins({ ...s3, STORAGE_SIGNED_REDIRECT: undefined })).toEqual([])
+    expect(storageOrigins({ ...s3, STORAGE_DRIVER: 'local' })).toEqual([])
+  })
+
+  it("allows only this bucket's hosts, not all of S3", () => {
+    expect(storageOrigins(s3)).toEqual([
+      'https://shop-assets.s3.amazonaws.com',
+      'https://shop-assets.s3.us-east-1.amazonaws.com',
+    ])
+  })
+
+  it('uses the origin of a custom endpoint, dropping any path', () => {
+    expect(storageOrigins({ ...s3, S3_ENDPOINT: 'http://localhost:9000/some/path' })).toEqual(['http://localhost:9000'])
+  })
+
+  it('lets images and video load from those hosts and nothing else', () => {
+    const d = directives(contentSecurityPolicy({ storageOrigins: storageOrigins(s3) }))
+    expect(d['img-src']).toContain('https://shop-assets.s3.amazonaws.com')
+    expect(d['media-src']).toContain('https://shop-assets.s3.us-east-1.amazonaws.com')
+    expect(d['script-src']).not.toContain('amazonaws')
+    expect(d['connect-src']).not.toContain('amazonaws')
   })
 })

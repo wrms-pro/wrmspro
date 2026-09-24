@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { wsReconnectDelay } from '@/lib/ws-backoff'
 import { useWorkBoardStore } from '../store/workboardStore'
 import type { WorkBoardJob } from '../Actions/boardActions'
 
@@ -12,6 +13,9 @@ export function useWorkBoardWebSocket() {
   useEffect(() => {
     mountedRef.current = true
 
+    let attempt = 0
+    let everOpened = false
+
     function connect() {
       if (!mountedRef.current) return
 
@@ -21,6 +25,8 @@ export function useWorkBoardWebSocket() {
       wsRef.current = ws
 
       ws.onopen = () => {
+        everOpened = true
+        attempt = 0
         useWorkBoardStore.getState().setConnection('open')
       }
 
@@ -142,7 +148,10 @@ export function useWorkBoardWebSocket() {
         useWorkBoardStore.getState().setConnection('closed')
         wsRef.current = null
         if (mountedRef.current) {
-          reconnectTimer.current = setTimeout(connect, 3000)
+          // Backs off, and stops if the socket has never opened -- see ws-backoff.
+          attempt += 1
+          const delay = wsReconnectDelay(attempt, everOpened)
+          if (delay !== null) reconnectTimer.current = setTimeout(connect, delay)
         }
       }
 

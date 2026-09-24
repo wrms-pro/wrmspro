@@ -35,7 +35,7 @@ RUN npm init -y > /dev/null \
     && npm install --omit=dev --no-audit --no-fund \
        prisma@7.9.1 \
        @prisma/client@7.8.0 \
-       @prisma/adapter-pg@7.8.0 \
+       @prisma/adapter-pg@7.10.0 \
        dotenv@17.2.4 \
        tsx@4.23.13 \
        sharp@0.35.3

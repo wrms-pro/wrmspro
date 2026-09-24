@@ -64,7 +64,31 @@ export function baseSecurityHeaders(
  *  - `form-action 'self'` stops an injected form posting credentials offsite.
  *  - `frame-ancestors 'none'` is the clickjacking control.
  */
-export function contentSecurityPolicy(options: { posthogHost?: string } = {}): string {
+/**
+ * Where images and media may be loaded from directly when the file route
+ * redirects to signed storage URLs (STORAGE_SIGNED_REDIRECT). Only the
+ * bucket's own hosts -- never a wildcard over the storage provider -- and
+ * nothing at all while the redirect is off.
+ */
+export function storageOrigins(env: Record<string, string | undefined>): string[] {
+  if (env.STORAGE_SIGNED_REDIRECT !== 'true' || env.STORAGE_DRIVER?.toLowerCase() !== 's3') return []
+  if (env.S3_ENDPOINT) {
+    try {
+      return [new URL(env.S3_ENDPOINT).origin]
+    } catch {
+      return []
+    }
+  }
+  const bucket = env.S3_BUCKET_NAME
+  if (!bucket) return []
+  const region = env.S3_REGION || 'us-east-1'
+  return [`https://${bucket}.s3.amazonaws.com`, `https://${bucket}.s3.${region}.amazonaws.com`]
+}
+
+export function contentSecurityPolicy(
+  options: { posthogHost?: string; storageOrigins?: string[] } = {}
+): string {
+  const storage = (options.storageOrigins ?? []).join(' ')
   // The analytics host is configurable per deployment, so the policy has to be
   // built from the same value the client is given rather than hardcoded.
   const analytics = normalizeOrigin(options.posthogHost) ?? 'https://us.i.posthog.com'
@@ -78,17 +102,23 @@ export function contentSecurityPolicy(options: { posthogHost?: string } = {}): s
   // as written would have taken the widget -- and with it sign-in -- down.
   const turnstile = 'https://challenges.cloudflare.com'
 
+  // Google Analytics on the marketing pages (components/marketing-analytics).
+  // It was loaded but never allowed, so the report-only policy logged it on
+  // every page view, and enforcing the policy would have silently dropped it.
+  const googleTag = 'https://www.googletagmanager.com'
+  const googleAnalytics = 'https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com'
+
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' ${turnstile} ${analyticsAssets}`,
+    `script-src 'self' 'unsafe-inline' ${turnstile} ${analyticsAssets} ${googleTag}`,
     // Tailwind and the Next.js runtime both emit inline style attributes.
     "style-src 'self' 'unsafe-inline'",
     // data: for generated QR codes and embedded logos; blob: for client-side
     // image compression previews before upload.
-    "img-src 'self' data: blob:",
+    `img-src 'self' data: blob: ${googleTag} ${googleAnalytics} ${storage}`.trim(),
     "font-src 'self' data:",
-    "media-src 'self' blob:",
-    `connect-src 'self' ${analytics} ${analyticsAssets}`,
+    `media-src 'self' blob: ${storage}`.trim(),
+    `connect-src 'self' ${analytics} ${analyticsAssets} ${googleTag} ${googleAnalytics}`,
     `frame-src ${turnstile}`,
     "object-src 'none'",
     "base-uri 'self'",

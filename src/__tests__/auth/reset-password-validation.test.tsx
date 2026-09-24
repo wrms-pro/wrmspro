@@ -98,13 +98,28 @@ describe("ResetPasswordPage — ResetPasswordInner", () => {
     expect(mockResetPassword).not.toHaveBeenCalled();
   });
 
+  it("refuses a password that misses the complexity rule, without calling resetPassword", async () => {
+    // The same rule the server now enforces on /reset-password.
+    mockGet.mockReturnValue("valid-token-abc");
+    render(<ResetPasswordPage />);
+
+    await userEvent.type(screen.getByLabelText(/new password/i), "securepass1");
+    await userEvent.type(screen.getByLabelText(/confirm password/i), "securepass1");
+    fireEvent.submit(screen.getByRole("button", { name: /reset password/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/uppercase, lowercase, numbers/i)).toBeInTheDocument();
+    });
+    expect(mockResetPassword).not.toHaveBeenCalled();
+  });
+
   it("shows error message when authClient.resetPassword returns an error", async () => {
     mockGet.mockReturnValue("valid-token-abc");
     mockResetPassword.mockResolvedValue({ error: { message: "Token has expired" } });
     render(<ResetPasswordPage />);
 
-    await userEvent.type(screen.getByLabelText(/new password/i), "securepass1");
-    await userEvent.type(screen.getByLabelText(/confirm password/i), "securepass1");
+    await userEvent.type(screen.getByLabelText(/new password/i), "Secure-Pass1");
+    await userEvent.type(screen.getByLabelText(/confirm password/i), "Secure-Pass1");
     fireEvent.submit(screen.getByRole("button", { name: /reset password/i }));
 
     await waitFor(() => {
@@ -117,8 +132,8 @@ describe("ResetPasswordPage — ResetPasswordInner", () => {
     mockResetPassword.mockResolvedValue({ error: null });
     render(<ResetPasswordPage />);
 
-    await userEvent.type(screen.getByLabelText(/new password/i), "securepass1");
-    await userEvent.type(screen.getByLabelText(/confirm password/i), "securepass1");
+    await userEvent.type(screen.getByLabelText(/new password/i), "Secure-Pass1");
+    await userEvent.type(screen.getByLabelText(/confirm password/i), "Secure-Pass1");
     fireEvent.submit(screen.getByRole("button", { name: /reset password/i }));
 
     await waitFor(() => {

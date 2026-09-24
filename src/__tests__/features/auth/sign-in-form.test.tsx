@@ -5,7 +5,7 @@
  * the form (commit b51fe33) and the tests stayed behind, failing on every run
  * since -- eight red tests that nobody could act on, hiding any real one.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -73,10 +73,32 @@ vi.mock('@/lib/auth-client', () => ({
 
 import { SignInForm } from '@/app/(public)/auth/sign-in/sign-in-form'
 
+// A successful sign-in leaves with a full page load (window.location), not the
+// client router, so the authenticated layout reads the new session cookie
+// rather than a router cache from before it existed. jsdom cannot navigate, so
+// location is replaced with a plain object whose href records the destination.
+const realLocation = window.location
+let navigatedTo: string
 beforeEach(() => {
   vi.resetAllMocks()
   mockGet.mockReturnValue(null)
   mockUseSession.mockReturnValue({ data: null, isPending: false })
+  navigatedTo = ''
+  Object.defineProperty(window, 'location', {
+    configurable: true,
+    value: {
+      ...realLocation,
+      get href() {
+        return navigatedTo ? new URL(navigatedTo, realLocation.origin).href : realLocation.href
+      },
+      set href(value: string) {
+        navigatedTo = value
+      },
+    },
+  })
+})
+afterEach(() => {
+  Object.defineProperty(window, 'location', { configurable: true, value: realLocation })
 })
 
 async function signInWithPassword() {
@@ -99,7 +121,7 @@ describe('SignInForm — email and password', () => {
       })
     })
     // `/dashboard`, not `/`: the root is the public landing page.
-    expect(mockPush).toHaveBeenCalledWith('/dashboard')
+    expect(navigatedTo).toBe('/dashboard')
   })
 
   it('honours an in-app ?redirect= after signing in', async () => {
@@ -109,7 +131,7 @@ describe('SignInForm — email and password', () => {
 
     await signInWithPassword()
 
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/vehicles/abc'))
+    await waitFor(() => expect(navigatedTo).toBe('/vehicles/abc'))
   })
 
   it('refuses to follow an off-site ?redirect=', async () => {
@@ -123,9 +145,9 @@ describe('SignInForm — email and password', () => {
 
     await signInWithPassword()
 
-    await waitFor(() => expect(mockPush).toHaveBeenCalled())
-    expect(mockPush).toHaveBeenCalledWith('/dashboard')
-    expect(mockPush).not.toHaveBeenCalledWith(expect.stringContaining('evil'))
+    await waitFor(() => expect(navigatedTo).not.toBe(''))
+    expect(navigatedTo).toBe('/dashboard')
+    expect(navigatedTo).not.toContain('evil')
   })
 
   it('shows the error a wrong password produces', async () => {
@@ -135,7 +157,26 @@ describe('SignInForm — email and password', () => {
     await signInWithPassword()
 
     expect(await screen.findByText('Invalid email or password')).toBeInTheDocument()
-    expect(mockPush).not.toHaveBeenCalled()
+    expect(navigatedTo).toBe('')
+  })
+
+  it('tells an unverified user a new link was sent and offers the verify page', async () => {
+    // Tester report issues 1-3: an account whose first mail never arrived was
+    // told only "email not verified", with no way to get another.
+    mockSignInEmail.mockResolvedValue({
+      error: { status: 403, code: 'EMAIL_NOT_VERIFIED', message: 'Email not verified' },
+    })
+    render(<SignInForm registrationDisabled={false} />)
+
+    await signInWithPassword()
+
+    expect(await screen.findByText(/sent a new verification link/i)).toBeInTheDocument()
+    expect(screen.getByText(/resend the verification email/i).closest('a')).toHaveAttribute(
+      'href',
+      '/auth/verify-email'
+    )
+    expect(sessionStorage.getItem('wrms:pending-verification-email')).toBe('user@test.com')
+    expect(navigatedTo).toBe('')
   })
 })
 
@@ -186,6 +227,6 @@ describe('SignInForm — already signed in', () => {
     mockUseSession.mockReturnValue({ data: { user: { id: 'u1' } }, isPending: false })
     render(<SignInForm registrationDisabled={false} />)
 
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/dashboard'))
+    await waitFor(() => expect(navigatedTo).toBe('/dashboard'))
   })
 })

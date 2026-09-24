@@ -1,19 +1,20 @@
 'use client'
 
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { signIn, authClient, useSession } from '@/lib/auth-client'
+import { signIn, useSession } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Eye, EyeOff, Fingerprint, Loader2, PlayCircle, XCircle } from 'lucide-react'
+import { Eye, EyeOff, Loader2, PlayCircle, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { safeInternalPath } from '@/lib/safe-redirect'
+import { rememberPendingVerificationEmail } from '@/lib/pending-verification'
 
 function GoogleIcon(props: React.ComponentProps<'svg'>) {
   return (
@@ -48,6 +49,7 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [needsVerification, setNeedsVerification] = useState(false)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
 
@@ -69,7 +71,6 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
     setTurnstileToken('')
     turnstileRef.current?.reset()
   }
-  const router = useRouter()
   const searchParams = useSearchParams()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -90,8 +91,15 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
           )
         : await signIn.email({ email, password })
       if (result.error) {
+        setNeedsVerification(false)
         if (result.error.status === 429) {
           setError(t('errors.tooManyAttempts'))
+        } else if (result.error.code === 'EMAIL_NOT_VERIFIED') {
+          // The server has just sent a fresh link (sendOnSignIn). Say so, and
+          // offer the verify page, which can resend to this address.
+          rememberPendingVerificationEmail(email)
+          setNeedsVerification(true)
+          setError(t('errors.emailNotVerified'))
         } else {
           setError(result.error.message || t('errors.invalidCredentials'))
         }
@@ -206,13 +214,21 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
         <div className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive-text">
           <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="flex-1">
-            <p>{error}</p>
-            <p className="mt-1 text-xs">
-              {t('forgotPassword')}{' '}
-              <Link href="/auth/forgot-password" prefetch={false} className="font-medium underline">
-                {t('resetPasswordCta')}
-              </Link>
-            </p>
+            <p role="alert">{error}</p>
+            {needsVerification ? (
+              <p className="mt-1 text-xs">
+                <Link href="/auth/verify-email" prefetch={false} className="font-medium underline">
+                  {t('verifyEmailCta')}
+                </Link>
+              </p>
+            ) : (
+              <p className="mt-1 text-xs">
+                {t('forgotPassword')}{' '}
+                <Link href="/auth/forgot-password" prefetch={false} className="font-medium underline">
+                  {t('resetPasswordCta')}
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       )}

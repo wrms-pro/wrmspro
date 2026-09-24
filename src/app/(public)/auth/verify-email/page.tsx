@@ -5,9 +5,14 @@ import { useTranslations } from 'next-intl'
 import { authClient, signOut, useSession } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Loader2, Mail, LogOut } from 'lucide-react'
-import { useRouter } from 'next/navigation'
 import { useCooldown } from '@/hooks/use-cooldown'
 import { AuthLogo } from '@/components/auth-logo'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  readPendingVerificationEmail,
+  rememberPendingVerificationEmail,
+} from '@/lib/pending-verification'
 
 const POLL_INTERVAL = 5000
 
@@ -18,7 +23,6 @@ export default function VerifyEmailPage() {
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
   const [cooldown, startCooldown] = useCooldown('verify-email', 60)
-  const router = useRouter()
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const redirectingRef = useRef(false)
 
@@ -32,13 +36,14 @@ export default function VerifyEmailPage() {
       if (data?.user?.emailVerified) {
         redirectingRef.current = true
         if (pollRef.current) clearInterval(pollRef.current)
-        router.push('/dashboard')
-        router.refresh()
+        // A full load, so the authenticated layout reads the new session
+        // cookie rather than a client router cache from before it existed.
+        window.location.href = '/dashboard'
       }
     } catch {
       // Network error — will retry on next poll
     }
-  }, [router])
+  }, [])
 
   // Check immediately on mount + poll every 5 seconds
   useEffect(() => {
@@ -56,29 +61,46 @@ export default function VerifyEmailPage() {
     return () => window.removeEventListener('focus', onFocus)
   }, [checkVerification])
 
+  // Sign-up creates no session while verification is pending, so the address
+  // usually comes from the sign-up/sign-in form (see pending-verification).
+  const [storedEmail, setStoredEmail] = useState('')
+  const [typedEmail, setTypedEmail] = useState('')
+  const [error, setError] = useState('')
+  useEffect(() => {
+    setStoredEmail(readPendingVerificationEmail())
+  }, [])
+  const knownEmail = session?.user?.email || storedEmail
+  const email = knownEmail || typedEmail.trim()
+
   const handleResend = useCallback(async () => {
-    if (cooldown > 0) return
+    if (cooldown > 0 || !email) return
     setLoading(true)
+    setError('')
     try {
-      await authClient.sendVerificationEmail({
-        email: session?.user?.email ?? '',
-        callbackURL: '/',
+      // better-fetch reports failure in `error`; it does not throw. This used
+      // to ignore the result and show "sent" whatever happened.
+      const { error: sendError } = await authClient.sendVerificationEmail({
+        email,
+        callbackURL: '/onboarding',
       })
+      if (sendError) {
+        setError(sendError.message || t('resendFailed'))
+        return
+      }
+      rememberPendingVerificationEmail(email)
       setSent(true)
       startCooldown()
     } catch {
-      // silently handle — server-side rate limit is the real enforcement
+      setError(t('resendFailed'))
     } finally {
       setLoading(false)
     }
-  }, [cooldown, session?.user?.email, startCooldown])
+  }, [cooldown, email, startCooldown, t])
 
   const handleSignOut = async () => {
     await signOut()
-    router.push('/auth/sign-in')
+    window.location.href = '/auth/sign-in'
   }
-
-  const email = session?.user?.email ?? ''
 
   return (
     <div className="grid-bg flex min-h-screen items-center justify-center p-4">
@@ -97,11 +119,31 @@ export default function VerifyEmailPage() {
           </div>
           <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {t('description', { email })}
+            {knownEmail ? t('description', { email: knownEmail }) : t('descriptionNoEmail')}
           </p>
         </div>
 
         <div className="space-y-4">
+          {!knownEmail && (
+            <div className="space-y-2">
+              <Label htmlFor="verify-email-address">{t('emailLabel')}</Label>
+              <Input
+                id="verify-email-address"
+                type="email"
+                autoComplete="email"
+                value={typedEmail}
+                onChange={(e) => setTypedEmail(e.target.value)}
+                className="h-11"
+              />
+            </div>
+          )}
+
+          {error && (
+            <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive-text">
+              {error}
+            </p>
+          )}
+
           {sent && cooldown > 0 ? (
             <div className="space-y-2">
               <div className="rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-center text-sm text-success dark:text-success">
@@ -115,7 +157,7 @@ export default function VerifyEmailPage() {
             <Button
               onClick={handleResend}
               className="h-11 w-full"
-              disabled={loading || cooldown > 0}
+              disabled={loading || cooldown > 0 || !email}
             >
               {loading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -138,7 +180,7 @@ export default function VerifyEmailPage() {
             onClick={handleSignOut}
           >
             <LogOut className="mr-2 h-4 w-4" />
-            {t('signOut')}
+            {session ? t('signOut') : t('backToSignIn')}
           </Button>
         </div>
       </div>

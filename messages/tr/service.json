@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Stokta yok",
     "onBackorder": "Ön siparişte ({count})",
-    "nameMissingHint": "Parça adı olmayan satırlar kaydedilmez."
+    "nameMissingHint": "Parça adı olmayan satırlar kaydedilmez.",
+    "unitPriceHint": "Müşteriden birim başına alınan fiyat"
   },
   "labor": {
     "title": "İşçilik",

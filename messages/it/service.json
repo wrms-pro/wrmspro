@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Esaurito",
     "onBackorder": "In arretrato ({count})",
-    "nameMissingHint": "Le righe senza nome del ricambio non vengono salvate."
+    "nameMissingHint": "Le righe senza nome del ricambio non vengono salvate.",
+    "unitPriceHint": "Prezzo addebitato al cliente per unità"
   },
   "labor": {
     "title": "Manodopera",

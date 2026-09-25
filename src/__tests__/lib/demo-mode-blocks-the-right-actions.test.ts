@@ -26,7 +26,6 @@ import { withoutComments } from '../helpers/strip-comments'
 /** Actions in the blocked categories, and which category. */
 const MUST_BE_GUARDED: Array<[file: string, action: string, why: string]> = [
   // Invites users.
-  ['features/team/Actions/teamActions.ts', 'inviteMember', 'invites a user'],
   ['features/team/Actions/sendInvitation.ts', 'sendInvitation', 'invites a user'],
 
   // Sends external messages, or arranges for them to be sent.

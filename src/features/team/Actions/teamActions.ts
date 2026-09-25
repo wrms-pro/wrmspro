@@ -5,12 +5,11 @@ import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import {
   createOrganizationSchema,
-  inviteMemberSchema,
   updateMemberRoleSchema,
 } from '../Schema/teamSchema'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { getFeatures, getMaxOrganizations, isCloudMode, FeatureGatedError } from '@/lib/features'
+import { getMaxOrganizations, isCloudMode } from '@/lib/features'
 import { startTrial } from '@/lib/trial'
 import { demoGuard } from '@/lib/demo'
 import { setActiveOrgCookie } from '@/lib/active-org-cookie'
@@ -136,88 +135,11 @@ export async function createOrganization(input: unknown) {
   )
 }
 
-export async function inviteMember(input: unknown) {
-  return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        // sendInvitation, the other way into this, is already guarded.
-        // Inviting users is the second item on the demo block list, and it
-        // sends real email from a public instance.
-        demoGuard()
-        const data = inviteMemberSchema.parse(input)
-
-        // Find caller's org and verify they are owner/admin
-        const membership = await tx.organizationMember.findFirst({
-          where: { userId, organizationId },
-          include: { organization: true },
-        })
-
-        if (!membership) throw new Error("You don't belong to an organization")
-        if (membership.role === 'member')
-          throw new Error('Only owners and admins can invite members')
-
-        const features = await getFeatures(organizationId)
-        const memberCount = await tx.organizationMember.count({ where: { organizationId } })
-        if (memberCount >= features.maxUsers) {
-          throw new FeatureGatedError(
-            'maxUsers',
-            'Team member limit reached. Upgrade your plan to add more members.'
-          )
-        }
-
-        // Find user by email
-        const invitedUser = await db.user.findFirst({
-          where: { email: data.email },
-        })
-        if (!invitedUser) return { invited: false, userNotFound: true }
-
-        // Check if already a member of this org
-        const existingMembership = await tx.organizationMember.findFirst({
-          where: { userId: invitedUser.id, organizationId },
-        })
-        if (existingMembership) {
-          throw new Error('This user is already a member')
-        }
-
-        // Same check assignRole and sendInvitation already make. A roleId is a
-        // permission set, and one belonging to another organisation has no meaning
-        // here beyond whatever access it happens to grant.
-        if (data.roleId) {
-          const role = await tx.role.findFirst({
-            where: { id: data.roleId, organizationId },
-            select: { id: true },
-          })
-          if (!role) throw new Error('Role not found')
-        }
-
-        await tx.organizationMember.create({
-          data: {
-            userId: invitedUser.id,
-            organizationId,
-            role: data.role,
-            roleId: data.roleId,
-          },
-        })
-
-        revalidatePath('/settings/team')
-        return { invited: true, email: data.email, role: data.role }
-      }),
-    {
-      requiredPermissions: [
-        { action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS },
-      ],
-      audit: ({ result }) =>
-        result.invited
-          ? {
-              action: 'team.invite',
-              entity: 'OrganizationMember',
-              message: `Invited ${result.email} as ${result.role}`,
-              metadata: { email: result.email, role: result.role },
-            }
-          : null,
-    }
-  )
-}
+// There is no "add an existing user directly" action. inviteMember used to
+// attach anyone who already had an account straight to the workshop, with no
+// email and no acceptance (tester report, 2nd round, issue 5). Every invite
+// now goes through sendInvitation: the person gets an email and joins only by
+// accepting it.
 
 export async function updateMemberRole(input: unknown) {
   return withAuth(

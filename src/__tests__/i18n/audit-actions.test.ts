@@ -62,7 +62,7 @@ function emittedActions(): string[] {
  * organisation?" from the database, which is where a platform question is
  * answered.
  *
- * If an admin audit view is ever built, these five need labels in every
+ * If an admin audit view is ever built, these need labels in every
  * locale, and this exemption has to go with it.
  */
 const PLATFORM_ONLY = new Set([
@@ -70,6 +70,7 @@ const PLATFORM_ONLY = new Set([
   "admin.organization.delete",
   "admin.superAdmin.grant",
   "admin.superAdmin.revoke",
+  "admin.user.markEmailVerified",
   "admin.systemSettings.update",
   "account.delete",
 ]);

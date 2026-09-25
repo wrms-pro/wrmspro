@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select'
 import { useGlassModal } from '@/components/glass-modal'
 import { useConfirm } from '@/components/confirm-dialog'
-import { createOrganization, inviteMember, removeMember } from '@/features/team/Actions/teamActions'
+import { createOrganization, removeMember } from '@/features/team/Actions/teamActions'
 import { sendInvitation } from '@/features/team/Actions/sendInvitation'
 import { cancelInvitation } from '@/features/team/Actions/cancelInvitation'
 import { assignRole } from '@/features/team/Actions/assignRole'
@@ -129,8 +129,8 @@ function InviteMemberForm({ roles }: { roles: RoleData[] }) {
   const t = useTranslations('settings')
   const tErr = useTranslations('common.errors')
   const tA11y = useTranslations('common.a11y')
-  const confirm = useConfirm()
   const modal = useGlassModal()
+  const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteRole, setInviteRole] = useState<string>('member')
@@ -138,49 +138,40 @@ function InviteMemberForm({ roles }: { roles: RoleData[] }) {
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!inviteEmail.trim()) return
+    const emailToInvite = inviteEmail.trim()
+    if (!emailToInvite) return
     setLoading(true)
-    const result = await inviteMember({
-      email: inviteEmail,
+    // Always an invitation the person has to accept, whether or not they
+    // already have an account. Existing users used to be added on the spot.
+    const sendResult = await sendInvitation({
+      email: emailToInvite,
       role: inviteRole,
       roleId: inviteRoleId || undefined,
     })
-    if (result.success) {
-      const data = result.data as { invited: boolean; userNotFound?: boolean }
-      if (data.userNotFound) {
-        const emailToInvite = inviteEmail
-        const roleToInvite = inviteRole
-        setLoading(false)
-        const ok = await confirm({
-          title: t('team.userNotFoundTitle'),
-          description: t('team.userNotFoundDescription', { email: emailToInvite }),
-          confirmLabel: t('team.sendInvitation'),
+    if (sendResult.success) {
+      setInviteEmail('')
+      const data = sendResult.data as { emailSent?: boolean; emailError?: string | null; inviteUrl?: string }
+      if (data?.emailSent === false && data.inviteUrl) {
+        // The invitation exists but its email did not go. Say so, and hand
+        // over the link; it is also in Pending Invitations with a copy button.
+        navigator.clipboard?.writeText(data.inviteUrl).catch(() => {
+          /* clipboard may be unavailable; the link is shown below */
         })
-        if (ok) {
-          setLoading(true)
-          const sendResult = await sendInvitation({
-            email: emailToInvite,
-            role: roleToInvite,
-            roleId: inviteRoleId || undefined,
-          })
-          if (sendResult.success) {
-            setInviteEmail('')
-            modal.open(
-              'success',
-              t('team.invitationSentTitle'),
-              t('team.invitationSentDescription', { email: emailToInvite })
-            )
-          } else {
-            modal.open('error', tErr('error'), sendResult.error || t('team.failedSendInvitation'))
-          }
-          setLoading(false)
-        }
+        modal.open(
+          'warning',
+          t('team.invitationNotEmailedTitle'),
+          `${data.emailError ?? ''} ${t('team.invitationNotEmailedDescription', { email: emailToInvite })}\n\n${data.inviteUrl}`
+        )
       } else {
-        setInviteEmail('')
-        modal.open('success', t('team.invite'), t('team.invited'))
+        modal.open(
+          'success',
+          t('team.invitationSentTitle'),
+          t('team.invitationSentDescription', { email: emailToInvite })
+        )
       }
+      router.refresh()
     } else {
-      modal.open('error', tErr('error'), result.error || t('team.failedInvite'))
+      modal.open('error', tErr('error'), sendResult.error || t('team.failedSendInvitation'))
     }
     setLoading(false)
   }

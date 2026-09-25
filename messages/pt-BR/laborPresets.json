@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Editar",
     "delete": "Excluir",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Usar em um veículo"
   },
   "deletePreset": {
     "title": "Excluir modelo de mão de obra",
@@ -72,5 +73,6 @@
     "deleteFailed": "Falha ao excluir o modelo de mão de obra",
     "loadFailed": "Falha ao carregar o modelo de mão de obra",
     "noItems": "Pelo menos um item é obrigatório"
-  }
+  },
+  "useOnVehicleTitle": "Para qual veículo é este serviço?"
 }

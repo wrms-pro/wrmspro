@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Choisir un rapport",
+    "groups": {
+      "money": "Argent",
+      "work": "Travaux et équipe",
+      "people": "Clients et véhicules",
+      "stock": "Stock"
+    },
+    "descriptions": {
+      "financial": "Chiffre d’affaires, impayés et taxes",
+      "services": "Travaux par type et par mois",
+      "jobAnalytics": "Jours chargés et délais",
+      "technicians": "Travail et chiffre par technicien",
+      "customers": "Meilleurs clients et dépenses",
+      "vehicles": "Marques, modèles et parc",
+      "retention": "Qui revient, et qui ne revient pas",
+      "inventory": "Valeur du stock et stock bas",
+      "parts": "Pièces utilisées et marge"
+    }
   }
 }

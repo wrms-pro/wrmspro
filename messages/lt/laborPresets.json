@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Redaguoti",
     "delete": "Ištrinti",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Naudoti transporto priemonei"
   },
   "deletePreset": {
     "title": "Ištrinti darbų šabloną",
@@ -72,5 +73,6 @@
     "deleteFailed": "Nepavyko ištrinti darbų šablono",
     "loadFailed": "Nepavyko įkelti darbų šablono",
     "noItems": "Reikalingas bent vienas elementas"
-  }
+  },
+  "useOnVehicleTitle": "Kuriai transporto priemonei skirtas šis darbas?"
 }

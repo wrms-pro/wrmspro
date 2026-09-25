@@ -126,7 +126,11 @@
     "lastLogin": "Último inicio de sesión",
     "organizations": "Organizaciones",
     "noOrganizations": "No es miembro de ninguna organización",
-    "role": "Rol"
+    "role": "Rol",
+    "notVerified": "Correo no verificado",
+    "markVerified": "Marcar correo como verificado",
+    "markedVerified": "Correo marcado como verificado. El usuario ya puede iniciar sesión.",
+    "markVerifiedFailed": "No se pudo marcar el correo como verificado"
   },
   "orgDetails": {
     "back": "Volver",

@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Modifica",
     "delete": "Elimina",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Usa su un veicolo"
   },
   "deletePreset": {
     "title": "Elimina modello di manodopera",
@@ -72,5 +73,6 @@
     "deleteFailed": "Impossibile eliminare il modello di manodopera",
     "loadFailed": "Impossibile caricare il modello di manodopera",
     "noItems": "È richiesta almeno una voce"
-  }
+  },
+  "useOnVehicleTitle": "Per quale veicolo è questo lavoro?"
 }

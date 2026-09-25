@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Editar",
     "delete": "Eliminar",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Usar en un vehículo"
   },
   "deletePreset": {
     "title": "Eliminar plantilla de mano de obra",
@@ -72,5 +73,6 @@
     "deleteFailed": "Error al eliminar la plantilla de mano de obra",
     "loadFailed": "Error al cargar la plantilla de mano de obra",
     "noItems": "Se requiere al menos un elemento"
-  }
+  },
+  "useOnVehicleTitle": "¿Para qué vehículo es este trabajo?"
 }

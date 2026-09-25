@@ -11,6 +11,27 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { demoGuard } from '@/lib/demo'
 import { escapeHtml } from '@/lib/escape-html'
+import { getFeatures, FeatureGatedError } from '@/lib/features'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'team-invite' })
+
+/**
+ * Why an invitation email did not go, in words an owner can act on. The
+ * common case in production is Amazon SES in sandbox mode, which refuses any
+ * recipient that has not been verified in the AWS account.
+ */
+function describeEmailFailure(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error)
+  if (/not verified|sandbox/i.test(message)) {
+    return 'The email service can currently only deliver to pre-approved addresses, so this invitation email was not sent.'
+  }
+  if (/not configured/i.test(message)) {
+    return 'Email sending is not configured, so this invitation email was not sent.'
+  }
+  return 'The invitation email could not be sent.'
+}
+import { appUrl } from '@/lib/app-url'
 
 export async function sendInvitation(input: unknown) {
   return withAuth(
@@ -37,6 +58,22 @@ export async function sendInvitation(input: unknown) {
       // teamActions.inviteMember, the other path that creates an invitation,
       // refuses members in exactly these words.
       if (membership.role === 'member') throw new Error('Only owners and admins can invite members')
+
+      // The plan's seat limit, counting invitations still out: each one can
+      // become a member. This check lived in the removed direct-add action.
+      const features = await getFeatures(organizationId)
+      const [memberCount, pendingCount] = await Promise.all([
+        db.organizationMember.count({ where: { organizationId } }),
+        db.teamInvitation.count({
+          where: { organizationId, status: 'pending', expiresAt: { gt: new Date() } },
+        }),
+      ])
+      if (memberCount + pendingCount >= features.maxUsers) {
+        throw new FeatureGatedError(
+          'maxUsers',
+          'Team member limit reached. Upgrade your plan to add more members.'
+        )
+      }
 
       // Check for existing pending invitation
       const existing = await db.teamInvitation.findFirst({
@@ -88,11 +125,15 @@ export async function sendInvitation(input: unknown) {
 
       const from = await getOrgFromAddress(organizationId)
 
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-      const signupUrl = `${baseUrl}/auth/sign-up?invite=${token}`
+      // appUrl, not the raw env var: NEXT_PUBLIC_APP_URL carries a trailing
+      // slash in production, which produced "//auth/sign-up" links. The
+      // sign-up page sends someone who is already signed in straight to the
+      // acceptance screen.
+      const signupUrl = appUrl(`/auth/sign-up?invite=${token}`)
 
       const roleLabel = customRoleName || data.role
 
+      let emailError: string | null = null
       try {
         await sendOrgMail(organizationId, {
           from,
@@ -102,7 +143,7 @@ export async function sendInvitation(input: unknown) {
             `
               <h2>Team Invitation</h2>
               <p>You've been invited to join <strong>${escapeHtml(membership.organization.name)}</strong> on WRMS Pro as a <strong>${escapeHtml(roleLabel)}</strong>.</p>
-              <p>Click the button below to create your account and join the team:</p>
+              <p>Click the button below to accept. If you already have a WRMS Pro account, sign in with this email address; otherwise you can create one. You will only join the team once you accept.</p>
               <div style="text-align: center;">
                 ${emailButton('Accept Invitation', signupUrl)}
               </div>
@@ -121,14 +162,30 @@ export async function sendInvitation(input: unknown) {
             }
           ),
         })
-      } catch (emailError) {
-        // Roll back the invitation record so the admin can retry
-        await db.teamInvitation.delete({ where: { id: invitation.id } })
-        throw new Error('Failed to send invitation email. Please try again.')
+      } catch (error) {
+        // The invitation is kept. It used to be deleted here, which made an
+        // email outage (SES sandbox rejected every unverified recipient) a
+        // total outage of inviting: nothing reached the pending list, where
+        // the owner can copy the link and send it another way. Now the owner
+        // gets the link and the reason instead of "please try again".
+        emailError = describeEmailFailure(error)
+        log.warn('invitation email not sent; invitation kept for manual sharing', {
+          invitationId: invitation.id,
+          reason: error instanceof Error ? error.message : String(error),
+        })
       }
 
       revalidatePath('/settings/team')
-      return { invited: true, pending: true, email: data.email, role: data.role }
+      return {
+        invited: true,
+        pending: true,
+        email: data.email,
+        role: data.role,
+        emailSent: emailError === null,
+        emailError,
+        // Only when the email did not go: the owner shares it themselves.
+        inviteUrl: emailError === null ? undefined : signupUrl,
+      }
     },
     {
       requiredPermissions: [

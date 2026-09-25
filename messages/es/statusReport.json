@@ -21,7 +21,8 @@
     "videoReady": "Vídeo listo",
     "record": "Grabar",
     "uploadFile": "Subir",
-    "expiresLabel": "El enlace expira"
+    "expiresLabel": "El enlace expira",
+    "noContent": "Añade primero un vídeo, un título o un mensaje"
   },
   "send": {
     "title": "Enviar informe de estado",

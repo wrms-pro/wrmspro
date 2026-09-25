@@ -382,6 +382,8 @@ export function VehicleDetailClient({
   const [editingReminder, setEditingReminder] = useState<
     VehicleDetail['reminders'][number] | undefined
   >()
+  // Reminders being deleted leave the list immediately (see handleDeleteReminder).
+  const [deletingReminderIds, setDeletingReminderIds] = useState<Set<string>>(() => new Set())
   const [showFindingForm, setShowFindingForm] = useState(false)
   const [editingFinding, setEditingFinding] = useState<
     PaginatedFindings['records'][number] | undefined
@@ -450,6 +452,7 @@ export function VehicleDetailClient({
   ).length
 
   const filteredReminders = vehicle.reminders.filter((r) => {
+    if (deletingReminderIds.has(r.id)) return false
     if (reminderFilter === 'active') return !r.isCompleted
     if (reminderFilter === 'completed') return r.isCompleted
     return true
@@ -488,12 +491,23 @@ export function VehicleDetailClient({
     if (result.success) router.refresh()
   }
 
+  // Optimistic: the row goes at once and cannot be edited or deleted again
+  // while the request runs. Before, nothing changed until the server round trip
+  // and page refresh finished (~20 s in production) and Edit stayed live.
   const handleDeleteReminder = async (id: string) => {
-    const result = await deleteReminder(id)
+    if (deletingReminderIds.has(id)) return
+    setDeletingReminderIds((prev) => new Set(prev).add(id))
+    if (editingReminder?.id === id) setShowReminderForm(false)
+    const result = await deleteReminder(id).catch(() => ({ success: false as const, error: undefined }))
     if (result.success) {
       toast.success(t('reminderDeleted'))
       router.refresh()
     } else {
+      setDeletingReminderIds((prev) => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
       modal.open('error', tErr('error'), result.error || t('reminderDeleteError'))
     }
   }

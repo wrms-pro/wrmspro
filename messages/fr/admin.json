@@ -126,7 +126,11 @@
     "lastLogin": "Dernière connexion",
     "organizations": "Organisations",
     "noOrganizations": "Membre d'aucune organisation",
-    "role": "Rôle"
+    "role": "Rôle",
+    "notVerified": "E-mail non vérifié",
+    "markVerified": "Marquer l'e-mail comme vérifié",
+    "markedVerified": "E-mail marqué comme vérifié. L'utilisateur peut maintenant se connecter.",
+    "markVerifiedFailed": "Impossible de marquer l'e-mail comme vérifié"
   },
   "orgDetails": {
     "back": "Retour",

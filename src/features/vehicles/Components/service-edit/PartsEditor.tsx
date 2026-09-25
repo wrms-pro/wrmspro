@@ -162,6 +162,7 @@ function SortablePartRow({
               type="number"
               min="0"
               step="any"
+              placeholder="1"
               value={part.quantity}
               aria-label={t('qty')}
               onChange={(e) => updatePart(index, 'quantity', e.target.value)}
@@ -200,11 +201,13 @@ function SortablePartRow({
             <Percent className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
           </div>
         </FieldRow>
-        <FieldRow label={t('unitPrice')}>
+        <FieldRow label={t('unitPrice')} hint={t('unitPriceHint')}>
           <Input
             type="number"
             min="0"
             step="0.01"
+            placeholder="0.00"
+            title={t('unitPriceHint')}
             value={part.unitPrice}
             aria-label={t('unitPrice')}
             onChange={(e) => updatePart(index, 'unitPrice', e.target.value)}
@@ -393,7 +396,7 @@ export function PartsEditor({
             <span>{t('qty')}</span>
             <span title={t('unitCostHint')}>{t('unitCost')}</span>
             <span title={t('markupPercentHint')}>{t('markupPercent')}</span>
-            <span>{t('unitPrice')}</span>
+            <span title={t('unitPriceHint')}>{t('unitPrice')}</span>
             <span>{t('total')}</span>
             <span />
           </div>

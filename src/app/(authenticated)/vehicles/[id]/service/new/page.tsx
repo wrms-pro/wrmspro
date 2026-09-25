@@ -41,8 +41,13 @@ export default async function NewServicePage({
     }
   )
 
+  // A labour preset chosen on the Labor Presets page ("Use on a vehicle")
+  // rides along to the new job, which adds its labour and parts on open.
+  const presetQuery =
+    typeof query.preset === 'string' && query.preset ? `?preset=${encodeURIComponent(query.preset)}` : ''
+
   if (existingResult.success && existingResult.data?.id) {
-    redirect(`/vehicles/${id}/service/${existingResult.data.id}`)
+    redirect(`/vehicles/${id}/service/${existingResult.data.id}${presetQuery}`)
   }
 
   // If coming from work board context menu, use the provided date
@@ -73,7 +78,7 @@ export default async function NewServicePage({
   )
 
   if (result.success && result.data?.id) {
-    redirect(`/vehicles/${id}/service/${result.data.id}`)
+    redirect(`/vehicles/${id}/service/${result.data.id}${presetQuery}`)
   }
 
   return (

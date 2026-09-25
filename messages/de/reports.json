@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Bericht auswählen",
+    "groups": {
+      "money": "Finanzen",
+      "work": "Aufträge & Team",
+      "people": "Kunden & Fahrzeuge",
+      "stock": "Lager"
+    },
+    "descriptions": {
+      "financial": "Umsatz, offene Beträge und Steuern",
+      "services": "Aufträge nach Art und Monat",
+      "jobAnalytics": "Stärkste Tage und Durchlaufzeit",
+      "technicians": "Arbeit und Umsatz je Techniker",
+      "customers": "Top-Kunden und Ausgaben",
+      "vehicles": "Marken, Modelle und Flotte",
+      "retention": "Wer wiederkommt und wer nicht",
+      "inventory": "Lagerwert und Mindestbestand",
+      "parts": "Verwendete Teile und Marge"
+    }
   }
 }

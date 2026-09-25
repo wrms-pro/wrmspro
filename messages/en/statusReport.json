@@ -21,7 +21,8 @@
     "videoReady": "Video ready",
     "record": "Record",
     "uploadFile": "Upload",
-    "expiresLabel": "Link expires"
+    "expiresLabel": "Link expires",
+    "noContent": "Add a video, a title or a message first"
   },
   "send": {
     "title": "Send Status Report",

@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Lock } from 'lucide-react'
 
@@ -31,7 +31,6 @@ export function ProviderTabs({
   panels: ProviderPanel[]
   defaultTab: string
 }) {
-  const router = useRouter()
   const searchParams = useSearchParams()
 
   const requested = searchParams.get('tab')
@@ -45,9 +44,14 @@ export function ProviderTabs({
       onValueChange={(next) => {
         const params = new URLSearchParams(searchParams.toString())
         params.set('tab', next)
-        // Replace rather than push: flicking through tabs should not fill the
-        // back button with settings pages.
-        router.replace(`?${params.toString()}`, { scroll: false })
+        // The browser history API, not router.replace. The router version
+        // re-rendered the whole page on the server -- reloading every
+        // provider's settings -- on each tab click, which is why WhatsApp, SMS
+        // and Telegram took seconds to open (tester report, 2nd round, issue
+        // 19). Next keeps useSearchParams in sync with replaceState, so the tab
+        // still lives in the URL. Replace rather than push: flicking through
+        // tabs should not fill the back button with settings pages.
+        window.history.replaceState(null, '', `?${params.toString()}`)
       }}
       className="w-full"
     >

@@ -1,7 +1,12 @@
 'use client'
 
 import Link from 'next/link'
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import { markEmailVerified } from '../Actions/markEmailVerified'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -46,6 +51,20 @@ export function AdminUserDetails({ user }: { user: UserDetails }) {
   const t = useTranslations('admin')
   const { formatDate, formatDateTime } = useFormatDate()
   const online = isOnline(user.lastSeen)
+  const router = useRouter()
+  const [verifying, setVerifying] = useState(false)
+
+  const handleMarkVerified = async () => {
+    setVerifying(true)
+    const result = await markEmailVerified({ userId: user.id })
+    setVerifying(false)
+    if (result.success) {
+      toast.success(t('userDetails.markedVerified'))
+      router.refresh()
+    } else {
+      toast.error(result.error || t('userDetails.markVerifiedFailed'))
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -88,6 +107,19 @@ export function AdminUserDetails({ user }: { user: UserDetails }) {
           <div>
             <p className="text-muted-foreground">{t('users.email')}</p>
             <p className="font-medium">{user.email}</p>
+            {!user.emailVerified && (
+              // While the verification email cannot be delivered (SES
+              // sandbox), this is how a new account gets unblocked.
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <Badge variant="outline" className="border-warning/30 bg-warning/10 text-warning">
+                  {t('userDetails.notVerified')}
+                </Badge>
+                <Button size="sm" variant="outline" className="h-7 text-xs" onClick={handleMarkVerified} disabled={verifying}>
+                  <BadgeCheck className="mr-1 h-3 w-3" />
+                  {t('userDetails.markVerified')}
+                </Button>
+              </div>
+            )}
           </div>
           <div>
             <p className="text-muted-foreground">{t('users.created')}</p>

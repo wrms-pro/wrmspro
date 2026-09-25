@@ -257,7 +257,10 @@ async function sendViaResendWithSettings(
   }
 
   const resend = new Resend(apiKey);
-  await resend.emails.send({
+  // The Resend SDK reports a refusal (unverified domain, bad key, sandbox
+  // recipient) in `error` rather than by throwing. It was never read, so a
+  // rejected email was reported as sent and nothing arrived.
+  const { error } = await resend.emails.send({
     from: options.from,
     to: options.to,
     subject: options.subject,
@@ -267,6 +270,9 @@ async function sendViaResendWithSettings(
       content: a.content,
     })),
   });
+  if (error) {
+    throw new Error(`Resend refused the email: ${error.message}`);
+  }
 }
 
 async function sendViaResend(options: SendMailOptions) {

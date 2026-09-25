@@ -17,6 +17,39 @@ import { CLIENT_IP_HEADER } from '@/lib/client-ip'
 import { escapeHtml } from '@/lib/escape-html'
 import { redactLogText, redactLogValue } from '@/lib/redact-log-text'
 import { after } from 'next/server'
+import { setSessionCookie } from 'better-auth/cookies'
+
+/**
+ * Whether a sign-up arrives through a live invitation addressed to exactly
+ * this email.
+ *
+ * The invitation token rides in the sign-up's callbackURL
+ * (`/onboarding?invite=...`, see sign-up-form). An owner invited this address
+ * and the person holds the secret link, which is the same proof
+ * acceptInvitation already treats as verifying the email. Without this, an
+ * invited person was sent to "check your inbox" for a verification email --
+ * which, while SES is in sandbox, never arrives, so nobody could join a team.
+ */
+async function invitationVouchesFor(email: unknown, callbackURL: unknown): Promise<boolean> {
+  if (typeof email !== 'string' || typeof callbackURL !== 'string') return false
+  let token: string | null = null
+  try {
+    token = new URL(callbackURL, 'http://local').searchParams.get('invite')
+  } catch {
+    return false
+  }
+  if (!token) return false
+  const invitation = await db.teamInvitation.findUnique({
+    where: { token },
+    select: { email: true, status: true, expiresAt: true },
+  })
+  return (
+    !!invitation &&
+    invitation.status === 'pending' &&
+    invitation.expiresAt > new Date() &&
+    invitation.email.trim().toLowerCase() === email.trim().toLowerCase()
+  )
+}
 
 const log = logger.child({ component: 'auth' })
 
@@ -98,6 +131,22 @@ export const auth = betterAuth({
       const problem = passwordPolicyError(candidate)
       if (problem) throw new APIError('BAD_REQUEST', { message: problem })
     }),
+    // A sign-up the invitation vouched for is signed in straight away. Sign-up
+    // never opens a session while verification is required, and asking the
+    // browser to sign in again would need a second single-use Turnstile token.
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/sign-up/email') return
+      const body = ctx.body as { email?: unknown; callbackURL?: unknown } | undefined
+      if (typeof body?.email !== 'string') return
+      if (!(await invitationVouchesFor(body.email, body.callbackURL))) return
+      const found = await ctx.context.internalAdapter.findUserByEmail(body.email.trim().toLowerCase())
+      const user = found?.user
+      // Only the account this request just created, and only once verified by
+      // the hook below -- never an existing account that shares the address.
+      if (!user?.emailVerified || Date.now() - new Date(user.createdAt).getTime() > 60_000) return
+      const session = await ctx.context.internalAdapter.createSession(user.id)
+      if (session) await setSessionCookie(ctx, { session, user })
+    }),
   },
   socialProviders: {
     google: {
@@ -108,6 +157,9 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
+      // Already verified -- by an invitation at sign-up (invitationVouchesFor).
+      // Nothing to confirm, and no mail to fail on.
+      if (user.emailVerified) return
       // Always send verification email for security reasons
       // The DB setting 'email.verificationRequired' is no longer checked
       // as email verification is now mandatory.
@@ -305,7 +357,7 @@ export const auth = betterAuth({
     },
     user: {
       create: {
-        before: async (user) => {
+        before: async (user, ctx) => {
           // Block registration if disabled via system settings (always disabled in demo mode)
           const setting = isDemoMode
             ? null
@@ -324,6 +376,10 @@ export const auth = betterAuth({
             if (!invitation) {
               return false
             }
+          }
+          const body = ctx?.body as { callbackURL?: unknown } | undefined
+          if (await invitationVouchesFor(user.email, body?.callbackURL)) {
+            return { data: { ...user, emailVerified: true } }
           }
           return { data: user }
         },

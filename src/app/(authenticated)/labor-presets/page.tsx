@@ -5,6 +5,8 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { LaborPresetsClient } from './labor-presets-client'
 import { PageHeader } from '@/components/page-header'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+import { getVehicles } from '@/features/vehicles/Actions/vehicleActions'
+import { getCustomersList } from '@/features/customers/Actions/customerActions'
 
 export default async function LaborPresetsPage({
   searchParams,
@@ -18,7 +20,7 @@ export default async function LaborPresetsPage({
   }>
 }) {
   const params = await searchParams
-  const [result, settingsResult, inventoryResult] = await Promise.all([
+  const [result, settingsResult, inventoryResult, vehiclesResult, customersResult] = await Promise.all([
     getLaborPresetsPaginated({
       page: params.page ? parseInt(params.page) : 1,
       pageSize: params.pageSize ? parseInt(params.pageSize) : 20,
@@ -30,6 +32,9 @@ export default async function LaborPresetsPage({
     // For the "import from inventory" picker in the preset form. A user
     // without inventory read permission simply gets no picker.
     getInventoryPartsList(),
+    // For "Use on a vehicle": pick the vehicle the labour is performed on.
+    getVehicles(),
+    getCustomersList(),
   ])
 
   if (!result.success || !result.data) {
@@ -71,6 +76,19 @@ export default async function LaborPresetsPage({
           currencyCode={currencyCode}
           defaultLaborRate={defaultLaborRate}
           inventoryParts={serialiseDecimals(inventoryParts)}
+          vehicles={
+            vehiclesResult.success && vehiclesResult.data
+              ? vehiclesResult.data.map((v) => ({
+                  id: v.id,
+                  make: v.make,
+                  model: v.model,
+                  year: v.year,
+                  licensePlate: v.licensePlate,
+                  customer: v.customer,
+                }))
+              : []
+          }
+          customers={customersResult.success && customersResult.data ? customersResult.data : []}
         />
       </div>
     </>

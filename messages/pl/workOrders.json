@@ -34,11 +34,21 @@
       "total": "Razem"
     },
     "emailSubject": "Aktualizacja Statusu Pojazdu: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Zmień status",
     "contextMenu": {
       "open": "Otwórz zlecenie",
       "openVehicle": "Otwórz pojazd",
       "openCustomer": "Otwórz klienta"
+    },
+    "statusUpdateFailed": "Nie udało się zmienić statusu",
+    "statusNames": {
+      "pending": "Oczekujące",
+      "inProgress": "W toku",
+      "paused": "Wstrzymane",
+      "waitingParts": "Oczekuje na części",
+      "waitingApproval": "Oczekuje na akceptację",
+      "completed": "Zakończone",
+      "cancelled": "Anulowane"
     }
   },
   "vehiclePicker": {

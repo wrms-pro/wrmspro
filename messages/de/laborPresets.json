@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Bearbeiten",
     "delete": "Löschen",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Für ein Fahrzeug verwenden"
   },
   "deletePreset": {
     "title": "Arbeitsvorlage löschen",
@@ -72,5 +73,6 @@
     "deleteFailed": "Arbeitsvorlage konnte nicht gelöscht werden",
     "loadFailed": "Arbeitsvorlage konnte nicht geladen werden",
     "noItems": "Mindestens eine Position ist erforderlich"
-  }
+  },
+  "useOnVehicleTitle": "Für welches Fahrzeug ist diese Arbeit?"
 }

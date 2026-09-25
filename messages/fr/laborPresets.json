@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Modifier",
     "delete": "Supprimer",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Utiliser sur un véhicule"
   },
   "deletePreset": {
     "title": "Supprimer le modèle de main-d'œuvre",
@@ -72,5 +73,6 @@
     "deleteFailed": "Échec de la suppression du modèle de main-d'œuvre",
     "loadFailed": "Échec du chargement du modèle de main-d'œuvre",
     "noItems": "Au moins un élément est requis"
-  }
+  },
+  "useOnVehicleTitle": "Pour quel véhicule est ce travail ?"
 }

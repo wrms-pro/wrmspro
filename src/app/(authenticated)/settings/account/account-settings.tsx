@@ -44,12 +44,18 @@ export function AccountSettings({
   const t = useTranslations('settings')
   const tc = useTranslations('common')
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  // The new address, only while the "Change email" form is open. Saving the
+  // name used to send whatever sat in an always-editable email field through
+  // the email-change flow as well, so a name change could fail with "Invalid
+  // email address" (tester report, 2nd round, issue 2).
+  const [changingEmail, setChangingEmail] = useState(false)
+  const [newEmail, setNewEmail] = useState('')
+  const [sendingEmailChange, setSendingEmailChange] = useState(false)
+  const [sendingReset, setSendingReset] = useState(false)
 
   useEffect(() => {
     if (session?.user?.name) setName(session.user.name)
-    if (session?.user?.email) setEmail(session.user.email)
-  }, [session?.user?.name, session?.user?.email])
+  }, [session?.user?.name])
 
   const emailVerified = initialEmailVerified
   const [sendingVerification, setSendingVerification] = useState(false)
@@ -70,7 +76,8 @@ export function AccountSettings({
     if (!address) return
     setSendingSetPassword(true)
     try {
-      await authClient.requestPasswordReset({ email: address, redirectTo: '/auth/reset-password' })
+      const result = await authClient.requestPasswordReset({ email: address, redirectTo: '/auth/reset-password' })
+      if (result.error) throw new Error(result.error.message)
       toast.success(t('account.setPasswordLinkSent'))
     } catch {
       toast.error(t('account.setPasswordLinkFailed'))
@@ -184,51 +191,99 @@ export function AccountSettings({
     if (verificationCooldown > 0) return
     setSendingVerification(true)
     try {
-      await authClient.sendVerificationEmail({
+      // The client returns failures rather than throwing them. Only `catch`
+      // was checked, so a refused send still announced "sent".
+      const result = await authClient.sendVerificationEmail({
         email: session?.user?.email ?? '',
         callbackURL: '/settings/account',
       })
-      toast.success(t('account.verificationEmailSent'))
-      startVerificationCooldown()
+      if (result.error) {
+        toast.error(result.error.message || t('account.verificationEmailFailed'))
+      } else {
+        toast.success(t('account.verificationEmailSent'))
+        startVerificationCooldown()
+      }
     } catch {
       toast.error(t('account.verificationEmailFailed'))
     }
     setSendingVerification(false)
   }
 
-  const emailChanged = email.trim().toLowerCase() !== (session?.user?.email ?? '').toLowerCase()
-
   const handleUpdateProfile = async () => {
+    const trimmed = name.trim()
+    if (!trimmed) {
+      toast.error(t('account.nameRequired'))
+      return
+    }
     setSavingProfile(true)
-    // `finally`, because every failure branch below returns early. The reset
-    // used to sit after the try, so any failed save left the button spinning
-    // for good (tester report issue 13).
+    // `finally`, because the failure branch returns early. The reset used to
+    // sit after the try, so any failed save left the button spinning for good
+    // (tester report issue 13).
     try {
-      const result = await authClient.updateUser({ name })
+      const result = await authClient.updateUser({ name: trimmed })
       if (result.error) {
         toast.error(result.error.message || t('account.failedUpdateProfile'))
         return
       }
-      if (emailChanged) {
-        // Always by confirmation link to the new address, after re-entering
-        // the current password. The immediate, unconfirmed path is gone.
-        const emailResult = await requestEmailChange({
-          email,
-          currentPassword: emailChangePassword || undefined,
-        })
-        if (!emailResult.success) {
-          toast.error(emailResult.error || t('account.failedUpdateEmail'))
-          return
-        }
-        setEmailChangePassword('')
-        toast.success(t('account.emailChangeSent'))
-      } else {
-        toast.success(t('account.profileUpdated'))
-      }
+      toast.success(t('account.profileUpdated'))
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('account.failedUpdateProfile'))
     } finally {
       setSavingProfile(false)
+    }
+  }
+
+  const closeEmailChange = () => {
+    setChangingEmail(false)
+    setNewEmail('')
+    setEmailChangePassword('')
+  }
+
+  const handleRequestEmailChange = async () => {
+    const address = newEmail.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      toast.error(t('account.invalidNewEmail'))
+      return
+    }
+    if (address === (session?.user?.email ?? '').toLowerCase()) {
+      toast.error(t('account.sameEmail'))
+      return
+    }
+    setSendingEmailChange(true)
+    try {
+      // Always by confirmation link to the new address, after re-entering the
+      // current password. The immediate, unconfirmed path is gone.
+      const result = await requestEmailChange({
+        email: address,
+        currentPassword: emailChangePassword || undefined,
+      })
+      if (!result.success) {
+        toast.error(result.error || t('account.failedUpdateEmail'))
+        return
+      }
+      closeEmailChange()
+      toast.success(t('account.emailChangeSent'))
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('account.failedUpdateEmail'))
+    } finally {
+      setSendingEmailChange(false)
+    }
+  }
+
+  // "Forgot your current password?" for someone already signed in: the same
+  // reset link the sign-in page sends, to the address on the account.
+  const handleSendResetLink = async () => {
+    const address = session?.user?.email
+    if (!address) return
+    setSendingReset(true)
+    try {
+      const result = await authClient.requestPasswordReset({ email: address, redirectTo: '/auth/reset-password' })
+      if (result.error) throw new Error(result.error.message)
+      toast.success(t('account.resetLinkSent', { email: address }))
+    } catch (err) {
+      toast.error(err instanceof Error && err.message ? err.message : t('account.resetLinkFailed'))
+    } finally {
+      setSendingReset(false)
     }
   }
 
@@ -306,73 +361,111 @@ export function AccountSettings({
               <Input
                 id="display-name"
                 value={name}
-                onChange={(e) => {
-                  // Ignore browser autofill that overwrites name with email
-                  if (e.target.value === session?.user?.email) return
-                  setName(e.target.value)
-                }}
+                onChange={(e) => setName(e.target.value)}
                 placeholder={t('account.namePlaceholder')}
-                autoComplete="off"
+                autoComplete="name"
+                maxLength={100}
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="profile-email">{t('account.emailLabel')}</Label>
+              {/* Read-only: changing it is a separate, confirmed step below. */}
               <Input
                 id="profile-email"
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t('account.emailPlaceholder')}
-                autoComplete="off"
+                value={session?.user?.email ?? ''}
+                readOnly
+                aria-readonly
+                className="bg-muted/50"
               />
-              {emailVerificationRequired && (
-                <div className="flex items-center gap-2">
-                  {emailVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success dark:text-success">
-                      <BadgeCheck className="h-3 w-3" />
-                      {t('account.emailVerified')}
+              <div className="flex flex-wrap items-center gap-2">
+                {emailVerificationRequired && (emailVerified ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success dark:text-success">
+                    <BadgeCheck className="h-3 w-3" />
+                    {t('account.emailVerified')}
+                  </span>
+                ) : (
+                  <>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning dark:text-warning">
+                      {t('account.emailNotVerified')}
                     </span>
-                  ) : (
-                    <>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning dark:text-warning">
-                        {t('account.emailNotVerified')}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-6 px-2 text-xs"
-                        onClick={handleSendVerificationEmail}
-                        disabled={sendingVerification || verificationCooldown > 0}
-                      >
-                        {sendingVerification ? (
-                          <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-                        ) : (
-                          <Mail className="mr-1 h-3 w-3" />
-                        )}
-                        {verificationCooldown > 0
-                          ? t('account.resendCooldown', { seconds: verificationCooldown })
-                          : t('account.sendVerificationEmail')}
-                      </Button>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-            {emailChanged && (
-              <div className="space-y-2">
-                <Label htmlFor="profile-email-password">{t('account.emailChangePassword')}</Label>
-                <Input
-                  id="profile-email-password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={emailChangePassword}
-                  onChange={(e) => setEmailChangePassword(e.target.value)}
-                />
-                <p className="text-xs text-muted-foreground">{t('account.emailChangePasswordHint')}</p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2 text-xs"
+                      onClick={handleSendVerificationEmail}
+                      disabled={sendingVerification || verificationCooldown > 0}
+                    >
+                      {sendingVerification ? (
+                        <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                      ) : (
+                        <Mail className="mr-1 h-3 w-3" />
+                      )}
+                      {verificationCooldown > 0
+                        ? t('account.resendCooldown', { seconds: verificationCooldown })
+                        : t('account.sendVerificationEmail')}
+                    </Button>
+                  </>
+                ))}
+                {!changingEmail && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="h-7 px-1 text-xs"
+                    onClick={() => setChangingEmail(true)}
+                  >
+                    {t('account.changeEmail')}
+                  </Button>
+                )}
               </div>
-            )}
+            </div>
           </div>
+          {changingEmail && (
+            <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="profile-new-email">{t('account.newEmailLabel')}</Label>
+                  <Input
+                    id="profile-new-email"
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder={t('account.emailPlaceholder')}
+                    autoComplete="off"
+                    autoFocus
+                  />
+                </div>
+                {hasPassword && (
+                  <div className="space-y-2">
+                    <Label htmlFor="profile-email-password">{t('account.emailChangePassword')}</Label>
+                    <Input
+                      id="profile-email-password"
+                      type="password"
+                      autoComplete="current-password"
+                      value={emailChangePassword}
+                      onChange={(e) => setEmailChangePassword(e.target.value)}
+                    />
+                  </div>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">{t('account.emailChangeHint')}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" onClick={handleRequestEmailChange} disabled={sendingEmailChange}>
+                  {sendingEmailChange ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Mail className="mr-2 h-4 w-4" />
+                  )}
+                  {t('account.sendEmailChangeLink')}
+                </Button>
+                <Button type="button" variant="outline" onClick={closeEmailChange} disabled={sendingEmailChange}>
+                  {tc('buttons.cancel')}
+                </Button>
+              </div>
+            </div>
+          )}
           <Separator />
           <div className="flex items-center gap-3">
             <Button onClick={handleUpdateProfile} disabled={savingProfile}>
@@ -381,7 +474,7 @@ export function AccountSettings({
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              {t('account.saveProfile')}
+              {t('account.saveName')}
             </Button>
           </div>
         </AppCard>
@@ -440,7 +533,7 @@ export function AccountSettings({
             </div>
           </div>
           <Separator />
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button onClick={handleChangePassword} disabled={savingPassword}>
               {savingPassword ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -449,6 +542,19 @@ export function AccountSettings({
               )}
               {t('account.changePassword')}
             </Button>
+            <span className="text-sm text-muted-foreground">
+              {t('account.forgotCurrentPassword')}{' '}
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto p-0 text-sm"
+                onClick={handleSendResetLink}
+                disabled={sendingReset}
+              >
+                {sendingReset && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
+                {t('account.sendResetLink')}
+              </Button>
+            </span>
           </div>
           </>
         )}

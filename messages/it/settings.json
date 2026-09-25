@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Impossibile inviare il link. Riprova.",
     "twoFactorNeedsPassword": "L'autenticazione a due fattori richiede una password sull'account. Impostane prima una, qui sopra.",
     "emailChangePassword": "Password attuale",
-    "emailChangePasswordHint": "Necessaria per cambiare l'email. Invieremo un link di conferma al nuovo indirizzo e avviseremo quello attuale. Lascia vuoto se accedi con Google."
+    "emailChangePasswordHint": "Necessaria per cambiare l'email. Invieremo un link di conferma al nuovo indirizzo e avviseremo quello attuale. Lascia vuoto se accedi con Google.",
+    "nameRequired": "Inserisci un nome",
+    "saveName": "Salva nome",
+    "changeEmail": "Cambia email",
+    "newEmailLabel": "Nuovo indirizzo email",
+    "emailChangeHint": "Invieremo un link di conferma al nuovo indirizzo. L'email cambia solo dopo che lo avrai cliccato.",
+    "sendEmailChangeLink": "Invia link di conferma",
+    "invalidNewEmail": "Inserisci un indirizzo email valido",
+    "sameEmail": "Questo è già il tuo indirizzo email",
+    "forgotCurrentPassword": "Hai dimenticato la password attuale?",
+    "sendResetLink": "Inviami un link di reimpostazione",
+    "resetLinkSent": "Un link di reimpostazione è stato inviato a {email}. Controlla la posta.",
+    "resetLinkFailed": "Impossibile inviare il link. Riprova."
   },
   "team": {
     "title": "Team",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Aggiornamento ruolo non riuscito",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Invito creato, email non inviata",
+    "invitationNotEmailedDescription": "Invia tu stesso questo link a {email} (è stato copiato ed è anche in Inviti in sospeso):"
   },
   "invoice": {
     "title": "Layout fattura",

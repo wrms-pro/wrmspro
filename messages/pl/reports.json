@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Wybierz raport",
+    "groups": {
+      "money": "Finanse",
+      "work": "Zlecenia i zespół",
+      "people": "Klienci i pojazdy",
+      "stock": "Magazyn"
+    },
+    "descriptions": {
+      "financial": "Przychody, należności i podatki",
+      "services": "Zlecenia wg typu i miesiąca",
+      "jobAnalytics": "Najbardziej ruchliwe dni i czas realizacji",
+      "technicians": "Praca i przychód na mechanika",
+      "customers": "Najlepsi klienci i wydatki",
+      "vehicles": "Marki, modele i flota",
+      "retention": "Kto wraca, a kto nie",
+      "inventory": "Wartość magazynu i niskie stany",
+      "parts": "Zużyte części i marża"
+    }
   }
 }

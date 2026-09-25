@@ -10,6 +10,9 @@ export default async function ServiceDetailPage({
   const { serviceId } = await params
   const sp = await searchParams
   const initialTab = typeof sp.tab === 'string' ? sp.tab : undefined
+  const initialPresetId = typeof sp.preset === 'string' ? sp.preset : undefined
 
-  return <ServiceRecordPage serviceId={serviceId} initialTab={initialTab} />
+  return (
+    <ServiceRecordPage serviceId={serviceId} initialTab={initialTab} initialPresetId={initialPresetId} />
+  )
 }

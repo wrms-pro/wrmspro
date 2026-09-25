@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Не удалось отправить ссылку. Попробуйте ещё раз.",
     "twoFactorNeedsPassword": "Для двухфакторной аутентификации у аккаунта должен быть пароль. Сначала задайте его выше.",
     "emailChangePassword": "Текущий пароль",
-    "emailChangePasswordHint": "Нужен для смены адреса. Мы отправим ссылку для подтверждения на новый адрес и сообщим на текущий. Оставьте пустым, если входите через Google."
+    "emailChangePasswordHint": "Нужен для смены адреса. Мы отправим ссылку для подтверждения на новый адрес и сообщим на текущий. Оставьте пустым, если входите через Google.",
+    "nameRequired": "Введите имя",
+    "saveName": "Сохранить имя",
+    "changeEmail": "Изменить email",
+    "newEmailLabel": "Новый адрес email",
+    "emailChangeHint": "Мы отправим ссылку для подтверждения на новый адрес. Email изменится только после перехода по ней.",
+    "sendEmailChangeLink": "Отправить ссылку подтверждения",
+    "invalidNewEmail": "Введите корректный адрес email",
+    "sameEmail": "Это уже ваш адрес email",
+    "forgotCurrentPassword": "Забыли текущий пароль?",
+    "sendResetLink": "Отправить ссылку для сброса",
+    "resetLinkSent": "Ссылка для сброса пароля отправлена на {email}. Проверьте почту.",
+    "resetLinkFailed": "Не удалось отправить ссылку. Попробуйте ещё раз."
   },
   "team": {
     "title": "Команда",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Не удалось обновить роль",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Приглашение создано, письмо не отправлено",
+    "invitationNotEmailedDescription": "Отправьте эту ссылку {email} самостоятельно (она скопирована и есть в разделе «Ожидающие приглашения»):"
   },
   "invoice": {
     "title": "Счета и предложения",

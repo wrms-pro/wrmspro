@@ -31,11 +31,21 @@ import { TableContextMenuHint } from "@/components/table-context-menu-hint";
 import { TableCellLink } from "@/components/table-cell-link";
 import { statusColors } from "@/lib/table-utils";
 import { updateServiceStatus } from "@/features/vehicles/Actions/serviceActions";
+import { allowedTransitions } from "@/lib/work-order-status";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
   Car,
+  ChevronDown,
   ExternalLink,
   Loader2,
   Plus,
@@ -130,6 +140,67 @@ const statusTransitions: Record<string, { actionKey: string; target: string }[]>
   ],
 };
 
+/** Translation key under workOrders.list.statusNames for a stored status. */
+const STATUS_NAME_KEYS: Record<string, string> = {
+  pending: "pending",
+  "in-progress": "inProgress",
+  paused: "paused",
+  "waiting-parts": "waitingParts",
+  "waiting-approval": "waitingApproval",
+  completed: "completed",
+  cancelled: "cancelled",
+};
+
+/**
+ * The status badge, as a menu of the moves the job can make from here.
+ *
+ * Status could only be changed from a right-click menu nobody found, so a
+ * Pending job looked stuck (tester report, 2nd round, issue 13). The choices
+ * come from the same transition table the server enforces.
+ */
+function StatusMenu({
+  status,
+  statusName,
+  onChange,
+  heading,
+  disabled,
+}: {
+  status: string;
+  statusName: (status: string) => string;
+  onChange: (status: string) => void;
+  heading: string;
+  disabled?: boolean;
+}) {
+  const targets = allowedTransitions(status).filter((s) => s !== status);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+          aria-label={`${heading}: ${statusName(status)}`}
+          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium hover:bg-muted disabled:opacity-50 ${statusColors[status] || ""}`}
+        >
+          {disabled ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+          {statusName(status)}
+          <ChevronDown className="h-3 w-3 opacity-70" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" onClick={(e) => e.stopPropagation()}>
+        <DropdownMenuLabel className="text-xs">{heading}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {targets.map((target) => (
+          <DropdownMenuItem key={target} onClick={() => onChange(target)}>
+            {statusName(target)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function WorkOrdersClient({
   data,
   vehicles = [],
@@ -211,8 +282,19 @@ export function WorkOrdersClient({
     commitNow: handleSearch,
   } = useDebouncedSearch(search, (term) => navigate({ search: term }));
 
+  const [changingStatusId, setChangingStatusId] = useState<string | null>(null);
+  const statusName = (status: string) =>
+    STATUS_NAME_KEYS[status] ? t(`statusNames.${STATUS_NAME_KEYS[status]}`) : status;
+
   const handleStatusChange = async (workOrder: WorkOrder, newStatus: string) => {
-    await updateServiceStatus(workOrder.id, newStatus);
+    setChangingStatusId(workOrder.id);
+    // The result used to be ignored, so a refused move still said "updated".
+    const result = await updateServiceStatus(workOrder.id, newStatus).catch(() => null);
+    setChangingStatusId(null);
+    if (!result?.success) {
+      toast.error(result?.error || t("statusUpdateFailed"));
+      return;
+    }
     toast.success(t("statusUpdated"));
     router.refresh();
 
@@ -303,14 +385,24 @@ export function WorkOrdersClient({
             const recordHref = r.vehicle ? `/vehicles/${r.vehicle.id}/service/${r.id}` : `/sales/${r.id}`;
             const rowCustomer = r.customer ?? r.vehicle?.customer;
             return (
-              <button
+              // A div with button semantics, not a <button>: it now holds the
+              // status menu's own button, and buttons cannot nest.
+              <div
                 key={r.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   setNavigatingId(r.id);
                   router.push(recordHref);
                 }}
-                className={`w-full rounded-lg border bg-card p-3 text-left transition-opacity active:bg-muted/50 ${
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setNavigatingId(r.id);
+                    router.push(recordHref);
+                  }
+                }}
+                className={`w-full cursor-pointer rounded-lg border bg-card p-3 text-left transition-opacity active:bg-muted/50 ${
                   navigatingId === r.id ? "opacity-50" : ""
                 }`}
               >
@@ -337,16 +429,20 @@ export function WorkOrdersClient({
                   <p className="truncate text-xs text-muted-foreground">{rowCustomer.name}</p>
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-                  <Badge variant="outline" className={`text-xs ${statusColors[r.status] || ""}`}>
-                    {r.status}
-                  </Badge>
+                  <StatusMenu
+                    status={r.status}
+                    statusName={statusName}
+                    heading={t("changeStatus")}
+                    disabled={changingStatusId === r.id}
+                    onChange={(target) => handleStatusChange(r, target)}
+                  />
                   <span className="font-mono">
                     {formatDate(new Date(r.startDateTime ?? r.serviceDate))}
                   </span>
                   {r.invoiceNumber && <span className="font-mono">{r.invoiceNumber}</span>}
                   {r.techName && <span className="truncate">{r.techName}</span>}
                 </div>
-              </button>
+              </div>
             );
           })
         )}
@@ -457,10 +553,17 @@ export function WorkOrdersClient({
                     <TableCell className="truncate">
                       <span className="font-medium">{r.title}</span>
                     </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={`text-xs ${statusColors[r.status] || ""}`}>
-                        {r.status}
-                      </Badge>
+                    <TableCell
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      <StatusMenu
+                        status={r.status}
+                        statusName={statusName}
+                        heading={t("changeStatus")}
+                        disabled={changingStatusId === r.id}
+                        onChange={(target) => handleStatusChange(r, target)}
+                      />
                     </TableCell>
                     <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
                       {r.techName || "-"}

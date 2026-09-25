@@ -87,6 +87,8 @@ export interface ServicePageClientProps {
     sentAt: string | null
   }[]
   initialTab?: string
+  /** Labour preset to apply once when the page opens. */
+  initialPresetId?: string
   findings?: {
     id: string
     description: string

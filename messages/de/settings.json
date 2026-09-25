@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Der Link konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     "twoFactorNeedsPassword": "Für die Zwei-Faktor-Authentifizierung braucht das Konto ein Passwort. Legen Sie zuerst oben eines fest.",
     "emailChangePassword": "Aktuelles Passwort",
-    "emailChangePasswordHint": "Erforderlich, um Ihre E-Mail-Adresse zu ändern. Wir senden einen Bestätigungslink an die neue Adresse und benachrichtigen Ihre aktuelle Adresse. Leer lassen, wenn Sie sich mit Google anmelden."
+    "emailChangePasswordHint": "Erforderlich, um Ihre E-Mail-Adresse zu ändern. Wir senden einen Bestätigungslink an die neue Adresse und benachrichtigen Ihre aktuelle Adresse. Leer lassen, wenn Sie sich mit Google anmelden.",
+    "nameRequired": "Geben Sie einen Namen ein",
+    "saveName": "Namen speichern",
+    "changeEmail": "E-Mail ändern",
+    "newEmailLabel": "Neue E-Mail-Adresse",
+    "emailChangeHint": "Wir senden einen Bestätigungslink an die neue Adresse. Ihre E-Mail ändert sich erst, wenn Sie darauf klicken.",
+    "sendEmailChangeLink": "Bestätigungslink senden",
+    "invalidNewEmail": "Geben Sie eine gültige E-Mail-Adresse ein",
+    "sameEmail": "Das ist bereits Ihre E-Mail-Adresse",
+    "forgotCurrentPassword": "Aktuelles Passwort vergessen?",
+    "sendResetLink": "Link zum Zurücksetzen senden",
+    "resetLinkSent": "Ein Link zum Zurücksetzen wurde an {email} gesendet. Prüfen Sie Ihr Postfach.",
+    "resetLinkFailed": "Der Link konnte nicht gesendet werden. Bitte erneut versuchen."
   },
   "team": {
     "title": "Team",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Rolle konnte nicht aktualisiert werden",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Einladung erstellt, E-Mail nicht gesendet",
+    "invitationNotEmailedDescription": "Senden Sie {email} diesen Link selbst (er wurde kopiert und steht auch unter Ausstehende Einladungen):"
   },
   "invoice": {
     "title": "Rechnungslayout",

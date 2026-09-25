@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { DateInput } from '@/components/ui/date-input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
@@ -454,7 +455,7 @@ function ScheduleCard({
   }
 
   return (
-    <Card className={!schedule.isActive ? 'opacity-60' : undefined}>
+    <Card className={cn('min-w-0', !schedule.isActive && 'opacity-60')}>
       <CardContent className="p-4 space-y-3">
         {/* Top row: name, badge, toggle */}
         <div className="flex items-start justify-between gap-3">
@@ -526,8 +527,9 @@ function ScheduleCard({
           )}
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2 pt-1">
+        {/* Actions. Wraps: in the two-column grid a card is narrow enough
+            that Delete used to be pushed past the card's edge. */}
+        <div className="flex flex-wrap items-center gap-2 pt-1">
           <Button
             variant="outline"
             size="sm"

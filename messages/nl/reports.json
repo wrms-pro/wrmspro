@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Kies een rapport",
+    "groups": {
+      "money": "Geld",
+      "work": "Klussen & team",
+      "people": "Klanten & voertuigen",
+      "stock": "Voorraad"
+    },
+    "descriptions": {
+      "financial": "Omzet, openstaand en btw",
+      "services": "Klussen per type en maand",
+      "jobAnalytics": "Drukste dagen en doorlooptijd",
+      "technicians": "Werk en omzet per monteur",
+      "customers": "Topklanten en besteding",
+      "vehicles": "Merken, modellen en wagenpark",
+      "retention": "Wie terugkomt en wie niet",
+      "inventory": "Voorraadwaarde en lage voorraad",
+      "parts": "Gebruikte onderdelen en marge"
+    }
   }
 }

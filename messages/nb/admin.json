@@ -126,7 +126,11 @@
     "lastLogin": "Sist innlogget",
     "organizations": "Organisasjoner",
     "noOrganizations": "Ikke medlem av noen organisasjon",
-    "role": "Rolle"
+    "role": "Rolle",
+    "notVerified": "E-post ikke bekreftet",
+    "markVerified": "Merk e-post som bekreftet",
+    "markedVerified": "E-post merket som bekreftet. Brukeren kan logge inn nå.",
+    "markVerifiedFailed": "Kunne ikke merke e-posten som bekreftet"
   },
   "orgDetails": {
     "back": "Tilbake",

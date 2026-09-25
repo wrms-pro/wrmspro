@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Edytuj",
     "delete": "Usuń",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Użyj dla pojazdu"
   },
   "deletePreset": {
     "title": "Usuń szablon robocizny",
@@ -72,5 +73,6 @@
     "deleteFailed": "Nie udało się usunąć szablonu robocizny",
     "loadFailed": "Nie udało się załadować szablonu robocizny",
     "noItems": "Wymagana jest co najmniej jedna pozycja"
-  }
+  },
+  "useOnVehicleTitle": "Dla którego pojazdu jest ta robocizna?"
 }

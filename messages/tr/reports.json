@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Bir rapor seçin",
+    "groups": {
+      "money": "Para",
+      "work": "İşler ve ekip",
+      "people": "Müşteriler ve araçlar",
+      "stock": "Stok"
+    },
+    "descriptions": {
+      "financial": "Gelir, alacaklar ve vergi",
+      "services": "Türe ve aya göre işler",
+      "jobAnalytics": "En yoğun günler ve iş süreleri",
+      "technicians": "Teknisyen başına iş ve gelir",
+      "customers": "En iyi müşteriler ve harcama",
+      "vehicles": "Markalar, modeller ve filo",
+      "retention": "Kim geri geliyor, kim gelmiyor",
+      "inventory": "Stok değeri ve düşük stok",
+      "parts": "Kullanılan parçalar ve marj"
+    }
   }
 }

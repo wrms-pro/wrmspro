@@ -21,7 +21,8 @@
     "videoReady": "Video bereit",
     "record": "Aufnehmen",
     "uploadFile": "Hochladen",
-    "expiresLabel": "Link läuft ab"
+    "expiresLabel": "Link läuft ab",
+    "noContent": "Fügen Sie zuerst ein Video, einen Titel oder eine Nachricht hinzu"
   },
   "send": {
     "title": "Statusbericht senden",

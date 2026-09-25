@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Could not send the link. Please try again.",
     "twoFactorNeedsPassword": "Two-factor authentication needs a password on the account. Set one first, above.",
     "emailChangePassword": "Current password",
-    "emailChangePasswordHint": "Needed to change your email. We'll send a confirmation link to the new address and let your current address know. Leave blank if you sign in with Google."
+    "emailChangePasswordHint": "Needed to change your email. We'll send a confirmation link to the new address and let your current address know. Leave blank if you sign in with Google.",
+    "nameRequired": "Enter a name",
+    "saveName": "Save Name",
+    "changeEmail": "Change email",
+    "newEmailLabel": "New email address",
+    "emailChangeHint": "We'll send a confirmation link to the new address. Your email only changes after you click it.",
+    "sendEmailChangeLink": "Send confirmation link",
+    "invalidNewEmail": "Enter a valid email address",
+    "sameEmail": "That is already your email address",
+    "forgotCurrentPassword": "Forgot your current password?",
+    "sendResetLink": "Email me a reset link",
+    "resetLinkSent": "A password reset link was sent to {email}. Check your inbox.",
+    "resetLinkFailed": "Could not send the reset link. Please try again."
   },
   "team": {
     "title": "Team",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Failed to update role",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Invitation created, email not sent",
+    "invitationNotEmailedDescription": "Send {email} this link yourself (it has been copied, and it is also under Pending Invitations):"
   },
   "invoice": {
     "title": "Invoice & Quotes",

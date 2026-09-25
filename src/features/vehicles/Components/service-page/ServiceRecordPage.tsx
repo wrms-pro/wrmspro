@@ -32,9 +32,12 @@ import { serialiseDecimals } from '@/lib/serialise-decimals'
 export async function ServiceRecordPage({
   serviceId,
   initialTab,
+  initialPresetId,
 }: {
   serviceId: string
   initialTab?: string
+  /** A labour preset to add on open (Labor Presets -> "Use on a vehicle"). */
+  initialPresetId?: string
 }) {
   const [
     result,
@@ -286,6 +289,7 @@ export async function ServiceRecordPage({
           vehicleId={vehicleId}
           organizationId={organizationId}
           initialTab={initialTab}
+          initialPresetId={initialPresetId}
           currencyCode={currencyCode}
           unitSystem={unitSystem}
           defaultTaxRate={defaultTaxRate}

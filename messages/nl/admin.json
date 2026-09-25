@@ -126,7 +126,11 @@
     "lastLogin": "Laatste aanmelding",
     "organizations": "Organisaties",
     "noOrganizations": "Geen lid van een organisatie",
-    "role": "Rol"
+    "role": "Rol",
+    "notVerified": "E-mail niet geverifieerd",
+    "markVerified": "E-mail als geverifieerd markeren",
+    "markedVerified": "E-mail als geverifieerd gemarkeerd. De gebruiker kan nu inloggen.",
+    "markVerifiedFailed": "E-mail kon niet als geverifieerd worden gemarkeerd"
   },
   "orgDetails": {
     "back": "Terug",

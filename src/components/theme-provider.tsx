@@ -36,7 +36,7 @@ const ThemeContext = createContext<ThemeContextType>({
 /** Background colour per mode, for the browser chrome (address bar, PWA title bar). */
 const THEME_COLOR: Record<'light' | 'dark', string> = {
   light: '#fbfbfc',
-  dark: '#171a21',
+  dark: '#1b2127',
 }
 
 function syncThemeColorMeta(mode: 'light' | 'dark') {

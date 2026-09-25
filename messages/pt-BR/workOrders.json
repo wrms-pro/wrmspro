@@ -34,11 +34,21 @@
       "total": "Total"
     },
     "emailSubject": "Atualização de Status do Veículo: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Alterar status",
     "contextMenu": {
       "open": "Abrir ordem de serviço",
       "openVehicle": "Abrir veículo",
       "openCustomer": "Abrir cliente"
+    },
+    "statusUpdateFailed": "Não foi possível atualizar o status",
+    "statusNames": {
+      "pending": "Pendente",
+      "inProgress": "Em andamento",
+      "paused": "Pausado",
+      "waitingParts": "Aguardando peças",
+      "waitingApproval": "Aguardando aprovação",
+      "completed": "Concluído",
+      "cancelled": "Cancelado"
     }
   },
   "vehiclePicker": {

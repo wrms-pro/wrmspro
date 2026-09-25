@@ -34,11 +34,21 @@
       "total": "Totale"
     },
     "emailSubject": "Aggiornamento Stato Veicolo: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Cambia stato",
     "contextMenu": {
       "open": "Apri ordine di lavoro",
       "openVehicle": "Apri veicolo",
       "openCustomer": "Apri cliente"
+    },
+    "statusUpdateFailed": "Impossibile aggiornare lo stato",
+    "statusNames": {
+      "pending": "In attesa",
+      "inProgress": "In corso",
+      "paused": "In pausa",
+      "waitingParts": "In attesa di ricambi",
+      "waitingApproval": "In attesa di approvazione",
+      "completed": "Completato",
+      "cancelled": "Annullato"
     }
   },
   "vehiclePicker": {

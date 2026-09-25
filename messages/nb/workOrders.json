@@ -34,11 +34,21 @@
       "total": "Total"
     },
     "emailSubject": "Kjøretøystatus oppdatert: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Endre status",
     "contextMenu": {
       "open": "Åpne arbeidsordre",
       "openVehicle": "Åpne kjøretøy",
       "openCustomer": "Åpne kunde"
+    },
+    "statusUpdateFailed": "Kunne ikke oppdatere status",
+    "statusNames": {
+      "pending": "Venter",
+      "inProgress": "Pågår",
+      "paused": "Pause",
+      "waitingParts": "Venter på deler",
+      "waitingApproval": "Venter på godkjenning",
+      "completed": "Fullført",
+      "cancelled": "Kansellert"
     }
   },
   "vehiclePicker": {

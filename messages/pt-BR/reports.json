@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Escolha um relatório",
+    "groups": {
+      "money": "Dinheiro",
+      "work": "Serviços e equipe",
+      "people": "Clientes e veículos",
+      "stock": "Estoque"
+    },
+    "descriptions": {
+      "financial": "Receita, valores a receber e impostos",
+      "services": "Serviços por tipo e mês",
+      "jobAnalytics": "Dias mais movimentados e prazos",
+      "technicians": "Trabalho e receita por técnico",
+      "customers": "Principais clientes e gastos",
+      "vehicles": "Marcas, modelos e frota",
+      "retention": "Quem volta e quem não volta",
+      "inventory": "Valor do estoque e estoque baixo",
+      "parts": "Peças usadas e margem"
+    }
   }
 }

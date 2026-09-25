@@ -211,40 +211,45 @@
   --destructive-text: oklch(0.470 0.200 28.3);
 }
 
-/* Legacy .dark maps to the same deep-slate default */
+/* Dark theme: a softer slate with clear steps between layers.
+   It was near-black (background L 0.13, cards 0.16), darker than the default
+   palette above, with so little difference between page, card, input and
+   border that surfaces ran together (tester report, 2nd round, issue 10).
+   Steps now: page 0.245 < sidebar 0.26 < card 0.285 < popover 0.305 <
+   muted 0.325 < hover 0.35 < border 0.385; text eased off pure white. */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.13 0.015 242);
-  --foreground: oklch(0.98 0.005 242);
-  --card: oklch(0.16 0.015 242);
-  --card-foreground: oklch(0.98 0.005 242);
-  --popover: oklch(0.16 0.015 242);
-  --popover-foreground: oklch(0.98 0.005 242);
-  --primary: oklch(0.970 0.006 242);
-  --primary-foreground: oklch(0.190 0.020 242);
-  --secondary: oklch(0.20 0.015 242);
-  --secondary-foreground: oklch(0.90 0.010 242);
-  --muted: oklch(0.20 0.015 242);
-  --muted-foreground: oklch(0.65 0.015 242);
-  --accent: oklch(0.24 0.020 242);
-  --accent-foreground: oklch(0.98 0.005 242);
+  --background: oklch(0.245 0.014 250);
+  --foreground: oklch(0.945 0.006 250);
+  --card: oklch(0.285 0.015 250);
+  --card-foreground: oklch(0.945 0.006 250);
+  --popover: oklch(0.305 0.016 250);
+  --popover-foreground: oklch(0.945 0.006 250);
+  --primary: oklch(0.945 0.006 250);
+  --primary-foreground: oklch(0.200 0.018 250);
+  --secondary: oklch(0.325 0.016 250);
+  --secondary-foreground: oklch(0.915 0.008 250);
+  --muted: oklch(0.325 0.016 250);
+  --muted-foreground: oklch(0.735 0.014 250);
+  --accent: oklch(0.35 0.018 250);
+  --accent-foreground: oklch(0.965 0.005 250);
   --destructive: oklch(0.585 0.215 28.3);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.285 0.016 242);
-  --input: oklch(0.285 0.016 242);
+  --border: oklch(0.385 0.016 250);
+  --input: oklch(0.395 0.016 250);
   --ring: oklch(0.585 0.215 28.3);
   --chart-1: oklch(0.585 0.215 28.3);
   --chart-2: oklch(0.65 0.16 165);
   --chart-3: oklch(0.70 0.16 60);
   --chart-4: oklch(0.65 0.18 300);
   --chart-5: oklch(0.60 0.22 25);
-  --sidebar: oklch(0.14 0.015 242);
-  --sidebar-foreground: oklch(0.95 0.010 242);
+  --sidebar: oklch(0.26 0.015 250);
+  --sidebar-foreground: oklch(0.925 0.008 250);
   --sidebar-primary: oklch(0.585 0.215 28.3);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.18 0.015 242);
-  --sidebar-accent-foreground: oklch(0.98 0.005 242);
-  --sidebar-border: oklch(0.22 0.015 242);
+  --sidebar-accent: oklch(0.325 0.016 250);
+  --sidebar-accent-foreground: oklch(0.965 0.005 250);
+  --sidebar-border: oklch(0.355 0.015 250);
   --sidebar-ring: oklch(0.585 0.215 28.3);
 
   /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */

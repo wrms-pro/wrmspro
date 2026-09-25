@@ -126,7 +126,11 @@
     "lastLogin": "Paskutinis prisijungimas",
     "organizations": "Organizacijos",
     "noOrganizations": "Nepriklauso jokiai organizacijai",
-    "role": "Rolė"
+    "role": "Rolė",
+    "notVerified": "El. paštas nepatvirtintas",
+    "markVerified": "Pažymėti el. paštą kaip patvirtintą",
+    "markedVerified": "El. paštas pažymėtas kaip patvirtintas. Naudotojas gali prisijungti.",
+    "markVerifiedFailed": "Nepavyko pažymėti el. pašto kaip patvirtinto"
   },
   "orgDetails": {
     "back": "Atgal",

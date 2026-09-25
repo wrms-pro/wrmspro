@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Nepavyko išsiųsti nuorodos. Bandykite dar kartą.",
     "twoFactorNeedsPassword": "Dviejų veiksnių autentifikavimui paskyra turi turėti slaptažodį. Pirmiausia nustatykite jį aukščiau.",
     "emailChangePassword": "Dabartinis slaptažodis",
-    "emailChangePasswordHint": "Reikalingas el. pašto adresui pakeisti. Naujuoju adresu išsiųsime patvirtinimo nuorodą ir informuosime dabartinį adresą. Palikite tuščią, jei jungiatės per Google."
+    "emailChangePasswordHint": "Reikalingas el. pašto adresui pakeisti. Naujuoju adresu išsiųsime patvirtinimo nuorodą ir informuosime dabartinį adresą. Palikite tuščią, jei jungiatės per Google.",
+    "nameRequired": "Įveskite vardą",
+    "saveName": "Išsaugoti vardą",
+    "changeEmail": "Keisti el. paštą",
+    "newEmailLabel": "Naujas el. pašto adresas",
+    "emailChangeHint": "Išsiųsime patvirtinimo nuorodą naujuoju adresu. El. paštas pasikeis tik jums ją paspaudus.",
+    "sendEmailChangeLink": "Siųsti patvirtinimo nuorodą",
+    "invalidNewEmail": "Įveskite galiojantį el. pašto adresą",
+    "sameEmail": "Tai jau yra jūsų el. pašto adresas",
+    "forgotCurrentPassword": "Pamiršote dabartinį slaptažodį?",
+    "sendResetLink": "Atsiųsti atkūrimo nuorodą",
+    "resetLinkSent": "Slaptažodžio atkūrimo nuoroda išsiųsta adresu {email}. Patikrinkite paštą.",
+    "resetLinkFailed": "Nepavyko išsiųsti nuorodos. Bandykite dar kartą."
   },
   "team": {
     "title": "Komanda",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Nepavyko atnaujinti rolės",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Kvietimas sukurtas, laiškas neišsiųstas",
+    "invitationNotEmailedDescription": "Nusiųskite šią nuorodą {email} patys (ji nukopijuota ir yra skiltyje Laukiantys kvietimai):"
   },
   "invoice": {
     "title": "Sąskaitos ir pasiūlymai",

@@ -21,7 +21,8 @@
     "videoReady": "Video gereed",
     "record": "Opnemen",
     "uploadFile": "Uploaden",
-    "expiresLabel": "Link verloopt"
+    "expiresLabel": "Link verloopt",
+    "noContent": "Voeg eerst een video, titel of bericht toe"
   },
   "send": {
     "title": "Statusrapport verzenden",

@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Bewerken",
     "delete": "Verwijderen",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Gebruiken op een voertuig"
   },
   "deletePreset": {
     "title": "Arbeidssjabloon verwijderen",
@@ -72,5 +73,6 @@
     "deleteFailed": "Kan arbeidssjabloon niet verwijderen",
     "loadFailed": "Kan arbeidssjabloon niet laden",
     "noItems": "Minimaal één item is vereist"
-  }
+  },
+  "useOnVehicleTitle": "Voor welk voertuig is dit werk?"
 }

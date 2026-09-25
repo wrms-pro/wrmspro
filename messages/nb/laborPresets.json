@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Rediger",
     "delete": "Slett",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Bruk på et kjøretøy"
   },
   "deletePreset": {
     "title": "Slett arbeidsmal",
@@ -72,5 +73,6 @@
     "deleteFailed": "Kunne ikke slette arbeidsmalen",
     "loadFailed": "Kunne ikke laste arbeidsmalen",
     "noItems": "Minst ett element er påkrevd"
-  }
+  },
+  "useOnVehicleTitle": "Hvilket kjøretøy gjelder dette arbeidet?"
 }

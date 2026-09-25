@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "De link kon niet worden verzonden. Probeer het opnieuw.",
     "twoFactorNeedsPassword": "Tweestapsverificatie vereist een wachtwoord op het account. Stel er eerst een in, hierboven.",
     "emailChangePassword": "Huidig wachtwoord",
-    "emailChangePasswordHint": "Nodig om je e-mailadres te wijzigen. We sturen een bevestigingslink naar het nieuwe adres en laten je huidige adres dit weten. Laat leeg als je inlogt met Google."
+    "emailChangePasswordHint": "Nodig om je e-mailadres te wijzigen. We sturen een bevestigingslink naar het nieuwe adres en laten je huidige adres dit weten. Laat leeg als je inlogt met Google.",
+    "nameRequired": "Voer een naam in",
+    "saveName": "Naam opslaan",
+    "changeEmail": "E-mail wijzigen",
+    "newEmailLabel": "Nieuw e-mailadres",
+    "emailChangeHint": "We sturen een bevestigingslink naar het nieuwe adres. Je e-mail verandert pas nadat je erop klikt.",
+    "sendEmailChangeLink": "Bevestigingslink versturen",
+    "invalidNewEmail": "Voer een geldig e-mailadres in",
+    "sameEmail": "Dat is al je e-mailadres",
+    "forgotCurrentPassword": "Huidig wachtwoord vergeten?",
+    "sendResetLink": "Stuur me een resetlink",
+    "resetLinkSent": "Er is een resetlink naar {email} gestuurd. Controleer je inbox.",
+    "resetLinkFailed": "De link kon niet worden verstuurd. Probeer het opnieuw."
   },
   "team": {
     "title": "Team",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Rol bijwerken mislukt",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Uitnodiging aangemaakt, e-mail niet verzonden",
+    "invitationNotEmailedDescription": "Stuur {email} deze link zelf (hij is gekopieerd en staat ook bij Openstaande uitnodigingen):"
   },
   "invoice": {
     "title": "Factuurindeling",

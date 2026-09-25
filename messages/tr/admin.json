@@ -126,7 +126,11 @@
     "lastLogin": "Son giriş",
     "organizations": "Organizasyonlar",
     "noOrganizations": "Hiçbir organizasyonun üyesi değil",
-    "role": "Rol"
+    "role": "Rol",
+    "notVerified": "E-posta doğrulanmadı",
+    "markVerified": "E-postayı doğrulanmış olarak işaretle",
+    "markedVerified": "E-posta doğrulanmış olarak işaretlendi. Kullanıcı artık giriş yapabilir.",
+    "markVerifiedFailed": "E-posta doğrulanmış olarak işaretlenemedi"
   },
   "orgDetails": {
     "back": "Geri",

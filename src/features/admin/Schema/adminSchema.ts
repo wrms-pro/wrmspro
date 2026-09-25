@@ -5,6 +5,10 @@ export const toggleSuperAdminSchema = z.object({
   isSuperAdmin: z.boolean(),
 })
 
+export const markEmailVerifiedSchema = z.object({
+  userId: z.string().min(1, 'User ID is required'),
+})
+
 export const deleteUserSchema = z.object({
   userId: z.string().min(1, 'User ID is required'),
 })

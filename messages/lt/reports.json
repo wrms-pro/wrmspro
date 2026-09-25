@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Pasirinkite ataskaitą",
+    "groups": {
+      "money": "Pinigai",
+      "work": "Darbai ir komanda",
+      "people": "Klientai ir transporto priemonės",
+      "stock": "Atsargos"
+    },
+    "descriptions": {
+      "financial": "Pajamos, skolos ir mokesčiai",
+      "services": "Darbai pagal tipą ir mėnesį",
+      "jobAnalytics": "Užimčiausios dienos ir trukmė",
+      "technicians": "Darbas ir pajamos pagal meistrą",
+      "customers": "Geriausi klientai ir išlaidos",
+      "vehicles": "Markės, modeliai ir parkas",
+      "retention": "Kas grįžta, o kas ne",
+      "inventory": "Atsargų vertė ir trūkumai",
+      "parts": "Panaudotos dalys ir marža"
+    }
   }
 }

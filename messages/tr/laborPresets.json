@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Düzenle",
     "delete": "Sil",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Bir araçta kullan"
   },
   "deletePreset": {
     "title": "İşçilik Şablonunu Sil",
@@ -72,5 +73,6 @@
     "deleteFailed": "İşçilik şablonu silinemedi",
     "loadFailed": "İşçilik şablonu yüklenemedi",
     "noItems": "En az bir kalem gereklidir"
-  }
+  },
+  "useOnVehicleTitle": "Bu işçilik hangi araç için?"
 }

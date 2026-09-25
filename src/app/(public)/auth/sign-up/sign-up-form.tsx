@@ -147,10 +147,21 @@ export function SignUpForm({
         // replay a spent token and fail for a reason the form cannot explain.
         resetTurnstile()
       } else if (emailVerificationRequired) {
-        // Checked before the invitation branch: with verification required
-        // sign-up creates no session, so acceptInvitation below could only
-        // answer "you must be signed in". The verification link carries the
-        // invitation to onboarding instead (verifiedLanding above).
+        // An invitation addressed to this email vouches for it: the server
+        // then marks it verified and signs the person in (lib/auth.ts,
+        // invitationVouchesFor), so accept and go straight in. If that did
+        // not happen -- a different email, an expired link -- the normal
+        // verification path below still applies.
+        if (inviteToken) {
+          const accepted = await acceptInvitation({ token: inviteToken })
+          if (accepted.success) {
+            router.push(safeInternalPath(redirectTo))
+            router.refresh()
+            return
+          }
+        }
+        // Without an invitation, sign-up creates no session; the verification
+        // link carries the user to onboarding (verifiedLanding above).
         rememberPendingVerificationEmail(email)
         router.push('/auth/verify-email')
         router.refresh()

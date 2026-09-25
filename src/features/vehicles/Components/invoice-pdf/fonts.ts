@@ -4,26 +4,35 @@ import { Font } from '@react-pdf/renderer'
 
 let fontsRegistered = false
 
-// src/assets/fonts is traced into the standalone build (see
-// outputFileTracingIncludes in next.config.ts); public/fonts holds the same
-// files and is the fallback for a deployment that only copied public/.
-const FONT_DIRS = ['src/assets/fonts', 'public/fonts']
+// Literal paths, one per file, on purpose. File tracing follows
+// `path.join(process.cwd(), '<literal>')` exactly, but a directory chosen at
+// runtime from a list made it trace the whole project directory -- `src/`,
+// local `data/` uploads, build caches -- and pushed the Amplify bundle past
+// its 220 MB limit. src/assets/fonts is also listed in
+// outputFileTracingIncludes (next.config.ts); public/fonts holds the same
+// files as a fallback for a deployment that only copied public/.
+const FONT_PATHS = {
+  regular: [
+    path.join(process.cwd(), 'src/assets/fonts/Roboto-Regular.ttf'),
+    path.join(process.cwd(), 'public/fonts/Roboto-Regular.ttf'),
+  ],
+  bold: [
+    path.join(process.cwd(), 'src/assets/fonts/Roboto-Bold.ttf'),
+    path.join(process.cwd(), 'public/fonts/Roboto-Bold.ttf'),
+  ],
+}
 
-function readFontDataUri(file: string): string {
-  for (const dir of FONT_DIRS) {
-    const candidate = path.join(process.cwd(), dir, file)
-    if (existsSync(candidate)) {
-      return `data:font/truetype;base64,${readFileSync(candidate).toString('base64')}`
-    }
-  }
-  throw new Error(`PDF font ${file} not found in ${FONT_DIRS.join(' or ')}`)
+function readFontDataUri(candidates: string[]): string {
+  const found = candidates.find((candidate) => existsSync(candidate))
+  if (!found) throw new Error(`PDF font not found at ${candidates.join(' or ')}`)
+  return `data:font/truetype;base64,${readFileSync(found).toString('base64')}`
 }
 
 export function registerFonts() {
   if (fontsRegistered) return
 
-  const regularDataUri = readFontDataUri('Roboto-Regular.ttf')
-  const boldDataUri = readFontDataUri('Roboto-Bold.ttf')
+  const regularDataUri = readFontDataUri(FONT_PATHS.regular)
+  const boldDataUri = readFontDataUri(FONT_PATHS.bold)
 
   Font.register({
     family: 'Roboto',

@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Não foi possível enviar o link. Tente novamente.",
     "twoFactorNeedsPassword": "A autenticação em duas etapas precisa de uma senha na conta. Defina uma primeiro, acima.",
     "emailChangePassword": "Senha atual",
-    "emailChangePasswordHint": "Necessária para alterar seu e-mail. Enviaremos um link de confirmação para o novo endereço e avisaremos o atual. Deixe em branco se você entra com o Google."
+    "emailChangePasswordHint": "Necessária para alterar seu e-mail. Enviaremos um link de confirmação para o novo endereço e avisaremos o atual. Deixe em branco se você entra com o Google.",
+    "nameRequired": "Informe um nome",
+    "saveName": "Salvar nome",
+    "changeEmail": "Alterar e-mail",
+    "newEmailLabel": "Novo endereço de e-mail",
+    "emailChangeHint": "Enviaremos um link de confirmação para o novo endereço. Seu e-mail só muda depois que você clicar nele.",
+    "sendEmailChangeLink": "Enviar link de confirmação",
+    "invalidNewEmail": "Informe um endereço de e-mail válido",
+    "sameEmail": "Esse já é o seu e-mail",
+    "forgotCurrentPassword": "Esqueceu sua senha atual?",
+    "sendResetLink": "Enviar link de redefinição",
+    "resetLinkSent": "Um link de redefinição foi enviado para {email}. Verifique sua caixa de entrada.",
+    "resetLinkFailed": "Não foi possível enviar o link. Tente novamente."
   },
   "team": {
     "title": "Equipe",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Falha ao atualizar a função",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Convite criado, e-mail não enviado",
+    "invitationNotEmailedDescription": "Envie você mesmo este link para {email} (ele foi copiado e também está em Convites pendentes):"
   },
   "invoice": {
     "title": "Layout da fatura",

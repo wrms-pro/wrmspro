@@ -21,7 +21,8 @@
     "videoReady": "Video hazır",
     "record": "Kaydet",
     "uploadFile": "Yükle",
-    "expiresLabel": "Bağlantı sona erer"
+    "expiresLabel": "Bağlantı sona erer",
+    "noContent": "Önce bir video, başlık veya mesaj ekleyin"
   },
   "send": {
     "title": "Durum Raporu Gönder",

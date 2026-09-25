@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Scegli un report",
+    "groups": {
+      "money": "Denaro",
+      "work": "Lavori e team",
+      "people": "Clienti e veicoli",
+      "stock": "Magazzino"
+    },
+    "descriptions": {
+      "financial": "Ricavi, crediti e tasse",
+      "services": "Lavori per tipo e mese",
+      "jobAnalytics": "Giorni più intensi e tempi",
+      "technicians": "Lavoro e ricavi per tecnico",
+      "customers": "Migliori clienti e spesa",
+      "vehicles": "Marche, modelli e flotta",
+      "retention": "Chi torna e chi no",
+      "inventory": "Valore magazzino e scorte basse",
+      "parts": "Ricambi usati e margine"
+    }
   }
 }

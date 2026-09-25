@@ -21,7 +21,8 @@
     "videoReady": "Vaizdo įrašas paruoštas",
     "record": "Įrašyti",
     "uploadFile": "Įkelti",
-    "expiresLabel": "Nuoroda galioja"
+    "expiresLabel": "Nuoroda galioja",
+    "noContent": "Pirmiausia pridėkite vaizdo įrašą, pavadinimą arba žinutę"
   },
   "send": {
     "title": "Siųsti būsenos ataskaitą",

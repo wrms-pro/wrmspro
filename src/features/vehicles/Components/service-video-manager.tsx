@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { AppCard } from '@/components/app-card'
 import { toast } from 'sonner'
+import { uploadServiceFile } from '@/lib/upload-service-file'
 import { Film, Loader2, Upload, X } from 'lucide-react'
 import { addServiceAttachment } from '@/features/vehicles/Actions/addServiceAttachment'
 import { updateServiceAttachment } from '@/features/vehicles/Actions/updateServiceAttachment'
@@ -48,20 +49,16 @@ export function ServiceVideoManager({ serviceRecordId, initialVideos }: ServiceV
       let successCount = 0
 
       for (const file of fileArr) {
-        const formData = new FormData()
-        formData.append('file', file)
-
         try {
-          const res = await fetch('/api/protected/upload/service-files', {
-            method: 'POST',
-            body: formData,
-          })
-          if (!res.ok) {
-            const err = await res.json()
-            toast.error(err.error || `Failed to upload ${file.name}`)
+          // Straight to storage where possible: the ordinary route sits behind
+          // a request size limit that refused nearly every real video.
+          let data: Awaited<ReturnType<typeof uploadServiceFile>>
+          try {
+            data = await uploadServiceFile(file)
+          } catch (err) {
+            toast.error(`${file.name}: ${err instanceof Error ? err.message : 'upload failed'}`)
             continue
           }
-          const data = await res.json()
 
           const result = await addServiceAttachment({
             serviceRecordId,

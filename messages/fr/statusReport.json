@@ -21,7 +21,8 @@
     "videoReady": "Vidéo prête",
     "record": "Enregistrer",
     "uploadFile": "Téléverser",
-    "expiresLabel": "Le lien expire"
+    "expiresLabel": "Le lien expire",
+    "noContent": "Ajoutez d'abord une vidéo, un titre ou un message"
   },
   "send": {
     "title": "Envoyer le rapport d'état",

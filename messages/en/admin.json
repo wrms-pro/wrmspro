@@ -65,7 +65,11 @@
     "lastLogin": "Last login",
     "organizations": "Organizations",
     "noOrganizations": "Not a member of any organization",
-    "role": "Role"
+    "role": "Role",
+    "notVerified": "Email not verified",
+    "markVerified": "Mark email as verified",
+    "markedVerified": "Email marked as verified. The user can sign in now.",
+    "markVerifiedFailed": "Could not mark the email as verified"
   },
   "orgDetails": {
     "back": "Back",

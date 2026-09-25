@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Nie udało się wysłać linku. Spróbuj ponownie.",
     "twoFactorNeedsPassword": "Uwierzytelnianie dwuskładnikowe wymaga hasła na koncie. Najpierw ustaw je powyżej.",
     "emailChangePassword": "Obecne hasło",
-    "emailChangePasswordHint": "Wymagane do zmiany adresu e-mail. Wyślemy link potwierdzający na nowy adres i powiadomimy obecny. Zostaw puste, jeśli logujesz się przez Google."
+    "emailChangePasswordHint": "Wymagane do zmiany adresu e-mail. Wyślemy link potwierdzający na nowy adres i powiadomimy obecny. Zostaw puste, jeśli logujesz się przez Google.",
+    "nameRequired": "Wpisz imię",
+    "saveName": "Zapisz imię",
+    "changeEmail": "Zmień e-mail",
+    "newEmailLabel": "Nowy adres e-mail",
+    "emailChangeHint": "Wyślemy link potwierdzający na nowy adres. E-mail zmieni się dopiero po jego kliknięciu.",
+    "sendEmailChangeLink": "Wyślij link potwierdzający",
+    "invalidNewEmail": "Wpisz prawidłowy adres e-mail",
+    "sameEmail": "To już jest Twój adres e-mail",
+    "forgotCurrentPassword": "Nie pamiętasz obecnego hasła?",
+    "sendResetLink": "Wyślij mi link do resetu",
+    "resetLinkSent": "Link do resetu hasła wysłano na {email}. Sprawdź skrzynkę.",
+    "resetLinkFailed": "Nie udało się wysłać linku. Spróbuj ponownie."
   },
   "team": {
     "title": "Zespol",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Nie udało się zaktualizować roli",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Zaproszenie utworzone, e-mail nie został wysłany",
+    "invitationNotEmailedDescription": "Wyślij ten link do {email} samodzielnie (został skopiowany i jest też w Oczekujących zaproszeniach):"
   },
   "invoice": {
     "title": "Układ faktury",

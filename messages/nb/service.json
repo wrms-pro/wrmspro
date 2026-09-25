@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Utsolgt",
     "onBackorder": "På restordre ({count})",
-    "nameMissingHint": "Rader uten delenavn lagres ikke."
+    "nameMissingHint": "Rader uten delenavn lagres ikke.",
+    "unitPriceHint": "Pris kunden betaler per enhet"
   },
   "labor": {
     "title": "Arbeid",

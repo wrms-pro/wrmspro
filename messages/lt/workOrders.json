@@ -34,11 +34,21 @@
       "total": "Suma"
     },
     "emailSubject": "Transporto priemonės būsenos atnaujinimas: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Keisti būseną",
     "contextMenu": {
       "open": "Atidaryti darbo užsakymą",
       "openVehicle": "Atidaryti transporto priemonę",
       "openCustomer": "Atidaryti klientą"
+    },
+    "statusUpdateFailed": "Nepavyko atnaujinti būsenos",
+    "statusNames": {
+      "pending": "Laukiama",
+      "inProgress": "Vykdoma",
+      "paused": "Pristabdyta",
+      "waitingParts": "Laukiama dalių",
+      "waitingApproval": "Laukiama patvirtinimo",
+      "completed": "Užbaigta",
+      "cancelled": "Atšaukta"
     }
   },
   "vehiclePicker": {

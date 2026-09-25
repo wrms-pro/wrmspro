@@ -21,7 +21,8 @@
     "videoReady": "Wideo gotowe",
     "record": "Nagraj",
     "uploadFile": "Prześlij",
-    "expiresLabel": "Link wygasa"
+    "expiresLabel": "Link wygasa",
+    "noContent": "Najpierw dodaj wideo, tytuł lub wiadomość"
   },
   "send": {
     "title": "Wyślij raport statusu",

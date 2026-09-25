@@ -126,7 +126,11 @@
     "lastLogin": "Последний вход",
     "organizations": "Организации",
     "noOrganizations": "Не состоит ни в одной организации",
-    "role": "Роль"
+    "role": "Роль",
+    "notVerified": "Email не подтверждён",
+    "markVerified": "Отметить email как подтверждённый",
+    "markedVerified": "Email отмечен как подтверждённый. Пользователь может войти.",
+    "markVerifiedFailed": "Не удалось отметить email как подтверждённый"
   },
   "orgDetails": {
     "back": "Назад",

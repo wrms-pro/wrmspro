@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Camera, Loader2, Upload, Video, Send, X } from "lucide-react";
 import { toast } from "sonner";
+import { uploadServiceFile } from "@/lib/upload-service-file";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { createStatusReport } from "../Actions/createStatusReport";
 import { toDateInputValue } from '@/lib/format'
@@ -69,26 +70,14 @@ export function CreateStatusReportDialog({
   async function handleFileUpload(file: File) {
     setUploading(true);
     setUploadProgress(0);
-    const formData = new FormData();
-    formData.append("file", file);
     try {
-      const xhr = new XMLHttpRequest();
-      const result = await new Promise<{ url: string; fileName: string }>((resolve, reject) => {
-        xhr.upload.addEventListener("progress", (e) => {
-          if (e.lengthComputable) setUploadProgress(Math.round((e.loaded / e.total) * 100));
-        });
-        xhr.addEventListener("load", () => {
-          if (xhr.status >= 200 && xhr.status < 300) resolve(JSON.parse(xhr.responseText));
-          else reject(new Error(t("uploadFailed")));
-        });
-        xhr.addEventListener("error", () => reject(new Error(t("uploadFailed"))));
-        xhr.open("POST", "/api/protected/upload/service-files");
-        xhr.send(formData);
-      });
+      const result = await uploadServiceFile(file, setUploadProgress);
       setVideoUrl(result.url);
       setVideoFileName(result.fileName);
-    } catch {
-      toast.error(t("uploadFailed"));
+    } catch (err) {
+      // The server's reason (too large, unsupported format) rather than a bare
+      // "failed", so the user knows what to change.
+      toast.error(err instanceof Error ? `${t("uploadFailed")}: ${err.message}` : t("uploadFailed"));
     } finally {
       setUploading(false);
     }
@@ -101,14 +90,16 @@ export function CreateStatusReportDialog({
   }
 
   async function handleSubmit(andSend: boolean) {
-    if (!videoUrl) { toast.error(t("noVideo")); return; }
+    // A video is optional: a written update is a status report too. Only an
+    // entirely empty report is refused.
+    if (!videoUrl && !title.trim() && !message.trim()) { toast.error(t("noContent")); return; }
     setSubmitting(true);
     try {
       const result = await createStatusReport({
         serviceRecordId,
         title: title || undefined,
         message: message || undefined,
-        videoUrl,
+        videoUrl: videoUrl || undefined,
         videoFileName: videoFileName || undefined,
         expiresAt,
       });

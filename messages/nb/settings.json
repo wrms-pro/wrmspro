@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Kunne ikke sende lenken. Prøv igjen.",
     "twoFactorNeedsPassword": "Tofaktorautentisering krever et passord på kontoen. Sett ett først, ovenfor.",
     "emailChangePassword": "Nåværende passord",
-    "emailChangePasswordHint": "Kreves for å endre e-postadressen. Vi sender en bekreftelseslenke til den nye adressen og varsler den nåværende. La stå tomt hvis du logger inn med Google."
+    "emailChangePasswordHint": "Kreves for å endre e-postadressen. Vi sender en bekreftelseslenke til den nye adressen og varsler den nåværende. La stå tomt hvis du logger inn med Google.",
+    "nameRequired": "Skriv inn et navn",
+    "saveName": "Lagre navn",
+    "changeEmail": "Endre e-post",
+    "newEmailLabel": "Ny e-postadresse",
+    "emailChangeHint": "Vi sender en bekreftelseslenke til den nye adressen. E-posten endres først når du klikker på den.",
+    "sendEmailChangeLink": "Send bekreftelseslenke",
+    "invalidNewEmail": "Skriv inn en gyldig e-postadresse",
+    "sameEmail": "Det er allerede e-postadressen din",
+    "forgotCurrentPassword": "Glemt nåværende passord?",
+    "sendResetLink": "Send meg en tilbakestillingslenke",
+    "resetLinkSent": "En lenke for tilbakestilling ble sendt til {email}. Sjekk innboksen.",
+    "resetLinkFailed": "Kunne ikke sende lenken. Prøv igjen."
   },
   "team": {
     "title": "Team",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Kunne ikke oppdatere rolle",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Invitasjon opprettet, e-post ikke sendt",
+    "invitationNotEmailedDescription": "Send denne lenken til {email} selv (den er kopiert og ligger også under Ventende invitasjoner):"
   },
   "invoice": {
     "title": "Faktura og tilbud",

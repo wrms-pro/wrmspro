@@ -36,7 +36,8 @@ export async function createStatusReport(input: unknown) {
             serviceRecordId: data.serviceRecordId,
             organizationId,
             technicianId: technician?.id || serviceRecord.technicianId,
-            status: data.videoUrl ? 'published' : 'draft',
+            // Published with or without a video: a written update is shareable too.
+            status: 'published',
             expiresAt:
               toSafeDate(data.expiresAt) ?? new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
           },

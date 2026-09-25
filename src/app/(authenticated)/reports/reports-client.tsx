@@ -147,6 +147,37 @@ const VALID_TABS: ReportTab[] = [
 ]
 const VALID_SUB_TABS: FinancialSubTab[] = ['revenue', 'past-due-invoices', 'tax']
 
+/** The report picker's groups, in the order a workshop usually looks. */
+const REPORT_GROUPS = [
+  {
+    key: 'money',
+    reports: [{ value: 'financial', labelKey: 'financial', icon: Landmark }],
+  },
+  {
+    key: 'work',
+    reports: [
+      { value: 'services', labelKey: 'services', icon: BarChart3 },
+      { value: 'job-analytics', labelKey: 'jobAnalytics', icon: CalendarDays },
+      { value: 'technicians', labelKey: 'technicians', icon: Wrench },
+    ],
+  },
+  {
+    key: 'people',
+    reports: [
+      { value: 'customers', labelKey: 'customers', icon: Users },
+      { value: 'vehicles', labelKey: 'vehicles', icon: Car },
+      { value: 'retention', labelKey: 'retention', icon: UserCheck },
+    ],
+  },
+  {
+    key: 'stock',
+    reports: [
+      { value: 'inventory', labelKey: 'inventory', icon: Package },
+      { value: 'parts', labelKey: 'parts', icon: Cog },
+    ],
+  },
+] as const
+
 export default function ReportsClient({
   currencyCode,
   primaryColor,
@@ -730,44 +761,45 @@ export default function ReportsClient({
     <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
       {/* Tab bar */}
       <div className="space-y-3">
-        <TabsList className="h-auto max-w-full justify-start overflow-x-auto md:flex-wrap">
-          <TabsTrigger value="financial" className="gap-1.5">
-            <Landmark className="h-4 w-4" />
-            {t('tabs.financial')}
-          </TabsTrigger>
-          <TabsTrigger value="services" className="gap-1.5">
-            <BarChart3 className="h-4 w-4" />
-            {t('tabs.services')}
-          </TabsTrigger>
-          <TabsTrigger value="vehicles" className="gap-1.5">
-            <Car className="h-4 w-4" />
-            {t('tabs.vehicles')}
-          </TabsTrigger>
-          <TabsTrigger value="customers" className="gap-1.5">
-            <Users className="h-4 w-4" />
-            {t('tabs.customers')}
-          </TabsTrigger>
-          <TabsTrigger value="inventory" className="gap-1.5">
-            <Package className="h-4 w-4" />
-            {t('tabs.inventory')}
-          </TabsTrigger>
-          <TabsTrigger value="technicians" className="gap-1.5">
-            <Wrench className="h-4 w-4" />
-            {t('tabs.technicians')}
-          </TabsTrigger>
-          <TabsTrigger value="parts" className="gap-1.5">
-            <Cog className="h-4 w-4" />
-            {t('tabs.parts')}
-          </TabsTrigger>
-          <TabsTrigger value="job-analytics" className="gap-1.5">
-            <CalendarDays className="h-4 w-4" />
-            {t('tabs.jobAnalytics')}
-          </TabsTrigger>
-          <TabsTrigger value="retention" className="gap-1.5">
-            <UserCheck className="h-4 w-4" />
-            {t('tabs.retention')}
-          </TabsTrigger>
-        </TabsList>
+        {/* Report picker, grouped by what the workshop wants to know. It was
+            one strip of nine similar tabs (Services, Vehicles, Customers,
+            Parts, ...) that testers found hard to tell apart (tester report,
+            2nd round, issue 17). Each choice now says what it shows. */}
+        <nav aria-label={t('picker.label')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {REPORT_GROUPS.map((group) => (
+            <div key={group.key} className="rounded-lg border bg-card p-3">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {t(`picker.groups.${group.key}`)}
+              </p>
+              <div className="flex flex-col gap-1">
+                {group.reports.map((report) => {
+                  const active = activeTab === report.value
+                  const Icon = report.icon
+                  return (
+                    <button
+                      key={report.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleTabChange(report.value)}
+                      className={cn(
+                        'flex items-start gap-2 rounded-md px-2 py-1.5 text-left transition-colors',
+                        active ? 'bg-brand/10 text-brand-text' : 'hover:bg-muted'
+                      )}
+                    >
+                      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium">{t(`tabs.${report.labelKey}`)}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {t(`picker.descriptions.${report.labelKey}`)}
+                        </span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
 
         {/* Date range and actions */}
         <div className="flex items-center gap-2 flex-wrap justify-end">

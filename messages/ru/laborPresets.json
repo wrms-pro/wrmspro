@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Редактировать",
     "delete": "Удалить",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Применить к автомобилю"
   },
   "deletePreset": {
     "title": "Удалить шаблон",
@@ -72,5 +73,6 @@
     "deleteFailed": "Не удалось удалить шаблон",
     "loadFailed": "Не удалось загрузить шаблон",
     "noItems": "Необходима хотя бы одна позиция"
-  }
+  },
+  "useOnVehicleTitle": "Для какого автомобиля эта работа?"
 }

@@ -34,7 +34,6 @@ import { withoutComments } from '../helpers/strip-comments'
  */
 const GUARDED = [
   ['features/vehicles/Actions/vehicleActions.ts', 'customerId', 'customer.findFirst'],
-  ['features/team/Actions/teamActions.ts', 'roleId', 'role.findFirst'],
   ['features/team/Actions/assignRole.ts', 'roleId', 'role.findFirst'],
   ['features/team/Actions/sendInvitation.ts', 'roleId', 'role.findFirst'],
   ['features/workboard/Actions/technicianActions.ts', 'userId', 'organizationMember.findFirst'],

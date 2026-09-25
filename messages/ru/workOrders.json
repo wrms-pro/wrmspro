@@ -34,11 +34,21 @@
       "total": "Итого"
     },
     "emailSubject": "Обновление статуса транспортного средства: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Изменить статус",
     "contextMenu": {
       "open": "Открыть заказ-наряд",
       "openVehicle": "Открыть автомобиль",
       "openCustomer": "Открыть клиента"
+    },
+    "statusUpdateFailed": "Не удалось обновить статус",
+    "statusNames": {
+      "pending": "Ожидает",
+      "inProgress": "В работе",
+      "paused": "Приостановлено",
+      "waitingParts": "Ожидание запчастей",
+      "waitingApproval": "Ожидание согласования",
+      "completed": "Завершено",
+      "cancelled": "Отменено"
     }
   },
   "vehiclePicker": {

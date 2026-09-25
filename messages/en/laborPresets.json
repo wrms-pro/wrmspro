@@ -16,7 +16,8 @@
   "actions": {
     "edit": "Edit",
     "delete": "Delete",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "useOnVehicle": "Use on a vehicle"
   },
   "deletePreset": {
     "title": "Delete Labor Package",
@@ -72,5 +73,6 @@
     "deleteFailed": "Failed to delete labor package",
     "loadFailed": "Failed to load labor package",
     "noItems": "At least one item is required"
-  }
+  },
+  "useOnVehicleTitle": "Which vehicle is this labour for?"
 }

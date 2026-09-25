@@ -107,7 +107,11 @@ const SIGNATURES: Array<{ ext: string; mime: string; test: (b: Uint8Array) => bo
     ext: 'mp4',
     mime: 'video/mp4',
     test: (b) =>
-      match(b, [0x66, 0x74, 0x79, 0x70], 4) && /^(isom|mp4|avc1|iso2|M4V)/.test(ascii(b, 8, 4)),
+      // The major brand varies by recorder: phones write mp42/isom/3gp4,
+      // Samsung MSNV, Sony XAVC, and downloaded or DASH-muxed files iso5/iso6/
+      // dash. The narrower list refused ordinary phone videos as unrecognised.
+      match(b, [0x66, 0x74, 0x79, 0x70], 4) &&
+      /^(isom|iso[2-9]|mp4|avc1|M4V|mmp4|MSNV|dash|3gp|3g2|XAVC|f4v )/.test(ascii(b, 8, 4)),
   },
   {
     ext: 'mov',

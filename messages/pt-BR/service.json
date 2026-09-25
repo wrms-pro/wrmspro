@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Fora de estoque",
     "onBackorder": "Sob encomenda ({count})",
-    "nameMissingHint": "Linhas sem nome da peça não são salvas."
+    "nameMissingHint": "Linhas sem nome da peça não são salvas.",
+    "unitPriceHint": "Preço cobrado do cliente por unidade"
   },
   "labor": {
     "title": "Mão de Obra",

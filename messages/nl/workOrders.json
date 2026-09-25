@@ -34,11 +34,21 @@
       "total": "Totaal"
     },
     "emailSubject": "Voertuigstatus bijgewerkt: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Status wijzigen",
     "contextMenu": {
       "open": "Werkorder openen",
       "openVehicle": "Voertuig openen",
       "openCustomer": "Klant openen"
+    },
+    "statusUpdateFailed": "Status kon niet worden bijgewerkt",
+    "statusNames": {
+      "pending": "In afwachting",
+      "inProgress": "In behandeling",
+      "paused": "Gepauzeerd",
+      "waitingParts": "Wacht op onderdelen",
+      "waitingApproval": "Wacht op goedkeuring",
+      "completed": "Voltooid",
+      "cancelled": "Geannuleerd"
     }
   },
   "vehiclePicker": {

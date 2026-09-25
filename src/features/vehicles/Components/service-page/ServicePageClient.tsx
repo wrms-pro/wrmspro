@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo, useRef } from 'react'
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { sendInvoiceEmail } from '@/features/email/Actions/emailActions'
 import { SendEmailDialog } from '@/features/email/Components/SendEmailDialog'
@@ -87,6 +87,7 @@ export function ServicePageClient({
   markupAppliesToInventory = false,
   statusReports = [],
   initialTab,
+  initialPresetId,
   findings = [],
   openObservations = [],
   notificationHistory = [],
@@ -281,6 +282,22 @@ export function ServicePageClient({
       formState.dirtySetPartItems((prev) => [...newParts, ...prev])
     }
   }
+
+  // Arriving from Labor Presets -> "Use on a vehicle": add the preset once,
+  // then drop the parameter so a reload does not add it a second time. The
+  // lines are unsaved edits like any other, so the usual save applies.
+  const presetApplied = useRef(false)
+  useEffect(() => {
+    if (presetApplied.current || !initialPresetId) return
+    presetApplied.current = true
+    const preset = laborPresets.find((p) => p.id === initialPresetId)
+    if (preset) handleSelectPreset(preset)
+    const url = new URL(window.location.href)
+    url.searchParams.delete('preset')
+    window.history.replaceState(null, '', url.pathname + url.search)
+    // Once, on mount: the preset list and handler are stable for that render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPresetId])
 
   const actions = useServiceActions({
     record,

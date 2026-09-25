@@ -254,11 +254,11 @@ export default function BillingClient({
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
       case "paid":
-        return <Badge className="bg-success/10 text-success hover:bg-success">{t("history.statusPaid")}</Badge>;
+        return <Badge className="border-success/30 bg-success/10 text-success hover:bg-success/10">{t("history.statusPaid")}</Badge>;
       case "partial":
-        return <Badge className="bg-warning/10 text-warning hover:bg-warning">{t("history.statusPartial")}</Badge>;
+        return <Badge className="border-warning/30 bg-warning/10 text-warning hover:bg-warning/10">{t("history.statusPartial")}</Badge>;
       case "unpaid":
-        return <Badge className="bg-destructive text-destructive-text hover:bg-destructive">{t("history.statusUnpaid")}</Badge>;
+        return <Badge className="border-destructive/30 bg-destructive/10 text-destructive-text hover:bg-destructive/10">{t("history.statusUnpaid")}</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -449,41 +449,47 @@ export default function BillingClient({
 
       {/* Table (md and up) */}
       <div className="hidden rounded-md border md:block" {...tableNav.containerProps}>
-        <Table className="table-fixed">
+        {/* Auto layout with a minimum width. It was `table-fixed` with ~640px
+            of fixed columns plus 30% in percentages, which left Title a few
+            pixels on a laptop screen: its header ran into Vehicle's and the
+            Balance column was pushed out of view. Below 2xl the customer is
+            a second line under the vehicle rather than a column of its own,
+            so Paid and Balance fit on a laptop screen without scrolling. */}
+        <Table className="min-w-[880px]">
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[110px]">
+              <TableHead className="whitespace-nowrap">
                 <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("invoiceNumber")}>
                   {t("history.columnInvoice")}<SortIcon column="invoiceNumber" />
                 </button>
               </TableHead>
-              <TableHead>
+              <TableHead className="whitespace-nowrap">
                 <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("title")}>
                   {t("history.columnTitle")}<SortIcon column="title" />
                 </button>
               </TableHead>
-              <TableHead className="w-[16%]">
+              <TableHead className="whitespace-nowrap">
                 <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("vehicle")}>
                   {t("history.columnVehicle")}<SortIcon column="vehicle" />
                 </button>
               </TableHead>
-              <TableHead className="w-[14%]">
+              <TableHead className="hidden whitespace-nowrap 2xl:table-cell">
                 <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("customer")}>
                   {t("history.columnCustomer")}<SortIcon column="customer" />
                 </button>
               </TableHead>
-              <TableHead className="w-[110px]">
+              <TableHead className="whitespace-nowrap">
                 <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("date")}>
                   {t("history.columnDate")}<SortIcon column="date" />
                 </button>
               </TableHead>
-              <TableHead className="w-[100px]">
+              <TableHead className="whitespace-nowrap">
                 <button type="button" className="ml-auto flex items-center hover:text-foreground" onClick={() => handleSort("total")}>
                   {t("history.columnTotal")}<SortIcon column="total" />
                 </button>
               </TableHead>
-              <TableHead className="w-[100px] text-right">{t("history.columnPaid")}</TableHead>
-              <TableHead className="w-[180px] text-right">{t("history.columnBalance")}</TableHead>
+              <TableHead className="whitespace-nowrap text-right">{t("history.columnPaid")}</TableHead>
+              <TableHead className="whitespace-nowrap text-right">{t("history.columnBalance")}</TableHead>
               <TableActionsHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -505,7 +511,7 @@ export default function BillingClient({
                     className="cursor-pointer hover:bg-muted/50"
                     {...interactiveRow(() => handleRowClick(record))}
                   >
-                    <TableCell className="truncate font-medium">
+                    <TableCell className="whitespace-nowrap font-medium">
                       {record.invoiceNumber || "\u2014"}
                       {record.voidedAt && (
                         <Badge variant="outline" className="ml-2">
@@ -513,8 +519,8 @@ export default function BillingClient({
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell className="truncate">{record.title}</TableCell>
-                    <TableCell className="truncate">
+                    <TableCell className="max-w-[170px] truncate" title={record.title}>{record.title}</TableCell>
+                    <TableCell className="max-w-[160px] truncate">
                       {record.vehicle ? (
                         <TableCellLink href={`/vehicles/${record.vehicle.id}`}>
                           {record.vehicle.year} {record.vehicle.make} {record.vehicle.model}
@@ -522,8 +528,13 @@ export default function BillingClient({
                       ) : (
                         "\u2014"
                       )}
+                      {record.customer && (
+                        <span className="block truncate text-xs text-muted-foreground 2xl:hidden">
+                          {record.customer.name}
+                        </span>
+                      )}
                     </TableCell>
-                    <TableCell className="truncate">
+                    <TableCell className="hidden max-w-[180px] truncate 2xl:table-cell">
                       {record.customer ? (
                         <TableCellLink href={`/customers/${record.customer.id}`}>
                           {record.customer.name}
@@ -532,13 +543,13 @@ export default function BillingClient({
                         "\u2014"
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
                       {formatDate(new Date(record.serviceDate))}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="whitespace-nowrap text-right">
                       {fmt(record.totalAmount)}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="whitespace-nowrap text-right">
                       {fmt(record.totalPaid)}
                     </TableCell>
                     <TableCell

@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Nėra sandėlyje",
     "onBackorder": "Užsakoma ({count})",
-    "nameMissingHint": "Eilutės be dalies pavadinimo neišsaugomos."
+    "nameMissingHint": "Eilutės be dalies pavadinimo neišsaugomos.",
+    "unitPriceHint": "Klientui taikoma vieneto kaina"
   },
   "labor": {
     "title": "Darbai ir paslaugos",

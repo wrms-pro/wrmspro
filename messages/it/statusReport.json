@@ -21,7 +21,8 @@
     "videoReady": "Video pronto",
     "record": "Registra",
     "uploadFile": "Carica",
-    "expiresLabel": "Il link scade"
+    "expiresLabel": "Il link scade",
+    "noContent": "Aggiungi prima un video, un titolo o un messaggio"
   },
   "send": {
     "title": "Invia rapporto di stato",

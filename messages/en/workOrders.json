@@ -39,6 +39,16 @@
       "open": "Open work order",
       "openVehicle": "Open vehicle",
       "openCustomer": "Open customer"
+    },
+    "statusUpdateFailed": "Could not update the status",
+    "statusNames": {
+      "pending": "Pending",
+      "inProgress": "In Progress",
+      "paused": "Paused",
+      "waitingParts": "Waiting for Parts",
+      "waitingApproval": "Waiting for Approval",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
     }
   },
   "vehiclePicker": {

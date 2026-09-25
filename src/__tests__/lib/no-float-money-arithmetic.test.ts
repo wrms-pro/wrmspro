@@ -93,7 +93,7 @@ const ALLOWED: Record<string, string> = {
 
   // Not money at all.
   'const notInspected = counts.total - counts.inspected;': 'counts of inspection items',
-  'if (e.lengthComputable) setUploadProgress(Math.round((e.loaded / e.total) * 100));':
+  'if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100))':
     'upload progress in bytes',
 
   // Demo fixture, generated once and never invoiced.

@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Velg en rapport",
+    "groups": {
+      "money": "Økonomi",
+      "work": "Jobber og team",
+      "people": "Kunder og kjøretøy",
+      "stock": "Lager"
+    },
+    "descriptions": {
+      "financial": "Inntekter, utestående og avgifter",
+      "services": "Jobber etter type og måned",
+      "jobAnalytics": "Travleste dager og gjennomløpstid",
+      "technicians": "Arbeid og inntekt per tekniker",
+      "customers": "Beste kunder og forbruk",
+      "vehicles": "Merker, modeller og flåte",
+      "retention": "Hvem kommer tilbake, og hvem ikke",
+      "inventory": "Lagerverdi og lav beholdning",
+      "parts": "Brukte deler og margin"
+    }
   }
 }

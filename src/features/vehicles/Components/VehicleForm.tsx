@@ -513,7 +513,11 @@ export function VehicleForm({
                     id="year"
                     name="year"
                     type="number"
-                    placeholder="2024"
+                    inputMode="numeric"
+                    min={1900}
+                    max={new Date().getFullYear()}
+                    step={1}
+                    placeholder={String(new Date().getFullYear())}
                     defaultValue={vehicle?.year}
                     required
                   />

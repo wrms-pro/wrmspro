@@ -6,6 +6,7 @@ import {
   cspHeaderKey,
   reportingEndpointsHeader,
   storageOrigins,
+  uploadOrigins,
 } from './src/lib/security-headers'
 import { MARKETING_CACHE_CONTROL, MARKETING_HEADER_SOURCES } from './src/lib/public-cache'
 
@@ -38,6 +39,12 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '1mb',
     },
+  },
+  // The PDF renderer reads its fonts from disk at runtime by a computed path,
+  // which file tracing cannot follow; without this the fonts are missing from
+  // the standalone server and every PDF fails.
+  outputFileTracingIncludes: {
+    '*': ['./src/assets/fonts/*.ttf'],
   },
   outputFileTracingExcludes: {
     '*': [
@@ -84,6 +91,7 @@ const nextConfig: NextConfig = {
             value: contentSecurityPolicy({
               posthogHost: process.env.POSTHOG_HOST,
               storageOrigins: storageOrigins(process.env),
+              uploadOrigins: uploadOrigins(process.env),
             }),
           },
           reportingEndpointsHeader(),

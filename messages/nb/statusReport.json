@@ -21,7 +21,8 @@
     "videoReady": "Video klar",
     "record": "Ta opp",
     "uploadFile": "Last opp",
-    "expiresLabel": "Lenken utløper"
+    "expiresLabel": "Lenken utløper",
+    "noContent": "Legg til en video, en tittel eller en melding først"
   },
   "send": {
     "title": "Send statusrapport",

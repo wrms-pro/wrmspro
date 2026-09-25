@@ -34,11 +34,21 @@
       "total": "Gesamt"
     },
     "emailSubject": "Fahrzeugstatusupdate: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Status ändern",
     "contextMenu": {
       "open": "Arbeitsauftrag öffnen",
       "openVehicle": "Fahrzeug öffnen",
       "openCustomer": "Kunde öffnen"
+    },
+    "statusUpdateFailed": "Status konnte nicht aktualisiert werden",
+    "statusNames": {
+      "pending": "Ausstehend",
+      "inProgress": "In Bearbeitung",
+      "paused": "Pausiert",
+      "waitingParts": "Wartet auf Teile",
+      "waitingApproval": "Wartet auf Freigabe",
+      "completed": "Abgeschlossen",
+      "cancelled": "Storniert"
     }
   },
   "vehiclePicker": {

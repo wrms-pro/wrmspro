@@ -29,10 +29,16 @@ vi.mock('@/lib/email', () => ({
   getOrgFromAddress: vi.fn(),
 }))
 
+vi.mock('@/lib/features', () => ({
+  getFeatures: vi.fn(),
+  FeatureGatedError: class FeatureGatedError extends Error {},
+}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn(), update: vi.fn() },
     teamInvitation: {
+      count: vi.fn(),
       findUnique: vi.fn(),
       findFirst: vi.fn(),
       findMany: vi.fn(),
@@ -42,6 +48,7 @@ vi.mock('@/lib/db', () => ({
       deleteMany: vi.fn(),
     },
     organizationMember: {
+      count: vi.fn(),
       findFirst: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -58,6 +65,7 @@ vi.mock('@/lib/db', () => ({
 
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
+import { getFeatures } from '@/lib/features'
 import { cookies } from 'next/headers'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { acceptInvitation } from '@/features/team/Actions/acceptInvitation'
@@ -348,6 +356,9 @@ describe('sendInvitation — org scoping and role validation', () => {
       organization: { name: 'Org A Auto' },
     } as any)
     vi.mocked(db.teamInvitation.findFirst).mockResolvedValue(null)
+    vi.mocked(db.teamInvitation.count).mockResolvedValue(0 as any)
+    vi.mocked(db.organizationMember.count).mockResolvedValue(1 as any)
+    vi.mocked(getFeatures).mockResolvedValue({ maxUsers: 10 } as any)
     vi.mocked(db.teamInvitation.deleteMany).mockResolvedValue({ count: 0 } as any)
     vi.mocked(db.teamInvitation.create).mockResolvedValue({
       id: 'inv-new',
@@ -412,17 +423,26 @@ describe('sendInvitation — org scoping and role validation', () => {
     )
   })
 
-  it('rolls back the invitation record when the email send fails', async () => {
-    mockSendOrgMail.mockRejectedValue(new Error('SMTP error') as any)
-    vi.mocked(db.teamInvitation.delete).mockResolvedValue({} as any)
+  it('keeps the invitation and returns the link when the email send fails', async () => {
+    mockSendOrgMail.mockRejectedValue(
+      new Error('Email provider error (ses): Email address is not verified.') as any
+    )
 
     const result = await sendInvitation({ email: 'new@example.com', role: 'member' })
 
-    expect(result.success).toBe(false)
-    expect(result.error).toBe('Failed to send invitation email. Please try again.')
-    expect(vi.mocked(db.teamInvitation.delete)).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'inv-new' } })
-    )
+    expect(result.success).toBe(true)
+    const data = result.data as { emailSent: boolean; emailError: string; inviteUrl: string }
+    expect(data.emailSent).toBe(false)
+    expect(data.emailError).toMatch(/pre-approved addresses/)
+    expect(data.inviteUrl).toMatch(/\/auth\/sign-up\?invite=[0-9a-f-]{36}$/)
+    expect(vi.mocked(db.teamInvitation.delete)).not.toHaveBeenCalled()
+  })
+
+  it('does not hand out the link when the email went', async () => {
+    const result = await sendInvitation({ email: 'new@example.com', role: 'member' })
+    const data = result.data as { emailSent: boolean; inviteUrl?: string }
+    expect(data.emailSent).toBe(true)
+    expect(data.inviteUrl).toBeUndefined()
   })
 
   it("duplicate check is scoped to the caller's org — same email in different org is allowed", async () => {

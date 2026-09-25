@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Agotado",
     "onBackorder": "En pedido pendiente ({count})",
-    "nameMissingHint": "Las filas sin nombre de pieza no se guardan."
+    "nameMissingHint": "Las filas sin nombre de pieza no se guardan.",
+    "unitPriceHint": "Precio cobrado al cliente por unidad"
   },
   "labor": {
     "title": "Mano de Obra",

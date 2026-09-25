@@ -7,6 +7,8 @@ import { useDebouncedSearch } from '@/hooks/use-debounced-search'
 
 import { useState, useCallback, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
+import type { ComponentProps } from 'react'
+import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -44,6 +46,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Car,
   Loader2,
   MoreVertical,
   Pencil,
@@ -76,6 +79,8 @@ export function LaborPresetsClient({
   currencyCode = 'USD',
   defaultLaborRate = 0,
   inventoryParts = [],
+  vehicles = [],
+  customers = [],
 }: {
   data: PaginatedData
   search: string
@@ -93,6 +98,9 @@ export function LaborPresetsClient({
     unitCost: number
     quantity: number
   }[]
+  /** For "Use on a vehicle": the vehicle the labour is performed on. */
+  vehicles?: ComponentProps<typeof VehiclePickerDialog>['vehicles']
+  customers?: ComponentProps<typeof VehiclePickerDialog>['customers']
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -115,6 +123,10 @@ export function LaborPresetsClient({
   } | null>(null)
   const modal = useGlassModal()
   const confirm = useConfirm()
+  // The preset waiting for a vehicle. Choosing one opens a new job for that
+  // vehicle with the preset's labour and parts already added (tester report,
+  // 2nd round, issue 18).
+  const [useOnVehiclePresetId, setUseOnVehiclePresetId] = useState<string | null>(null)
 
   const navigate = useCallback(
     (params: Record<string, string | number | undefined>) => {
@@ -269,6 +281,10 @@ export function LaborPresetsClient({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setUseOnVehiclePresetId(preset.id)}>
+                      <Car className="mr-2 h-4 w-4" />
+                      {t('actions.useOnVehicle')}
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleEdit(preset.id)}>
                       <Pencil className="mr-2 h-4 w-4" />
                       {t('actions.edit')}
@@ -378,6 +394,10 @@ export function LaborPresetsClient({
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => setUseOnVehiclePresetId(preset.id)}>
+                              <Car className="mr-2 h-4 w-4" />
+                              {t('actions.useOnVehicle')}
+                            </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleEdit(preset.id)}>
                               <Pencil className="mr-2 h-4 w-4" />
                               {t('actions.edit')}
@@ -395,6 +415,10 @@ export function LaborPresetsClient({
                     </TableRow>
                   </ContextMenuTrigger>
                   <ContextMenuContent className="min-w-52">
+                    <ContextMenuItem onClick={() => setUseOnVehiclePresetId(preset.id)}>
+                      <Car className="mr-2 h-4 w-4" />
+                      {t('actions.useOnVehicle')}
+                    </ContextMenuItem>
                     <ContextMenuItem onClick={() => handleEdit(preset.id)}>
                       <Pencil className="mr-2 h-4 w-4" />
                       {t('actions.edit')}
@@ -433,6 +457,16 @@ export function LaborPresetsClient({
         defaultLaborRate={defaultLaborRate}
         inventoryParts={inventoryParts}
         currencyCode={currencyCode}
+      />
+      <VehiclePickerDialog
+        open={useOnVehiclePresetId !== null}
+        onOpenChange={(open) => {
+          if (!open) setUseOnVehiclePresetId(null)
+        }}
+        vehicles={vehicles}
+        customers={customers}
+        title={t('useOnVehicleTitle')}
+        redirectQuery={useOnVehiclePresetId ? { preset: useOnVehiclePresetId } : undefined}
       />
     </div>
   )

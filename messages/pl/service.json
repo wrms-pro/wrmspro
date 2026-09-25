@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Brak w magazynie",
     "onBackorder": "W zamówieniu ({count})",
-    "nameMissingHint": "Wiersze bez nazwy części nie są zapisywane."
+    "nameMissingHint": "Wiersze bez nazwy części nie są zapisywane.",
+    "unitPriceHint": "Cena jednostkowa dla klienta"
   },
   "labor": {
     "title": "Praca",

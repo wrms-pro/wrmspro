@@ -34,11 +34,21 @@
       "total": "Toplam"
     },
     "emailSubject": "Araç Durum Güncellemesi: {status}",
-    "changeStatus": "Change status",
+    "changeStatus": "Durumu değiştir",
     "contextMenu": {
       "open": "İş emrini aç",
       "openVehicle": "Aracı aç",
       "openCustomer": "Müşteriyi aç"
+    },
+    "statusUpdateFailed": "Durum güncellenemedi",
+    "statusNames": {
+      "pending": "Beklemede",
+      "inProgress": "Devam ediyor",
+      "paused": "Duraklatıldı",
+      "waitingParts": "Parça bekleniyor",
+      "waitingApproval": "Onay bekleniyor",
+      "completed": "Tamamlandı",
+      "cancelled": "İptal edildi"
     }
   },
   "vehiclePicker": {

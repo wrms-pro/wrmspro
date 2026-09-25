@@ -162,6 +162,20 @@ export class S3StorageDriver implements StorageDriver {
     }
   }
 
+  async signedUploadUrl(key: StorageKey, contentType: string, expiresInSeconds: number): Promise<string> {
+    try {
+      // ContentType is signed in, so the browser must send exactly this type.
+      const command = new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: this.resolve(key),
+        ContentType: contentType,
+      })
+      return await getSignedUrl(this.client, command, { expiresIn: expiresInSeconds })
+    } catch (error) {
+      throw new StorageError('Could not generate signed upload URL for S3', { key, cause: error })
+    }
+  }
+
   async signedUrl(
     key: StorageKey,
     expiresInSeconds: number,

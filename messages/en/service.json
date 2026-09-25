@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Out of stock",
     "onBackorder": "On backorder ({count})",
-    "nameMissingHint": "Rows without a part name are not saved."
+    "nameMissingHint": "Rows without a part name are not saved.",
+    "unitPriceHint": "Price charged to the customer per unit"
   },
   "labor": {
     "title": "Labor & Services",

@@ -3,10 +3,14 @@ import { z } from 'zod'
 export const createVehicleSchema = z.object({
   make: z.string().min(1, 'Make is required'),
   model: z.string().min(1, 'Model is required'),
+  // No later than the current year. Checked per call rather than with
+  // .max(), which fixed the bound when the module loaded and would drift in a
+  // long-running server.
   year: z.coerce
     .number()
+    .int('Year must be a whole number')
     .min(1900, 'Year must be after 1900')
-    .max(new Date().getFullYear() + 2, 'Year is too far in the future'),
+    .refine((y) => y <= new Date().getFullYear(), 'Year cannot be in the future'),
   vin: z.string().optional(),
   licensePlate: z.string().optional(),
   color: z.string().optional(),

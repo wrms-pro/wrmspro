@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Impossible d'envoyer le lien. Veuillez réessayer.",
     "twoFactorNeedsPassword": "L'authentification à deux facteurs nécessite un mot de passe sur le compte. Définissez-en un d'abord, ci-dessus.",
     "emailChangePassword": "Mot de passe actuel",
-    "emailChangePasswordHint": "Nécessaire pour changer votre e-mail. Nous enverrons un lien de confirmation à la nouvelle adresse et préviendrons l'adresse actuelle. Laissez vide si vous vous connectez avec Google."
+    "emailChangePasswordHint": "Nécessaire pour changer votre e-mail. Nous enverrons un lien de confirmation à la nouvelle adresse et préviendrons l'adresse actuelle. Laissez vide si vous vous connectez avec Google.",
+    "nameRequired": "Saisissez un nom",
+    "saveName": "Enregistrer le nom",
+    "changeEmail": "Changer l'e-mail",
+    "newEmailLabel": "Nouvelle adresse e-mail",
+    "emailChangeHint": "Nous enverrons un lien de confirmation à la nouvelle adresse. Votre e-mail ne change qu'après avoir cliqué dessus.",
+    "sendEmailChangeLink": "Envoyer le lien de confirmation",
+    "invalidNewEmail": "Saisissez une adresse e-mail valide",
+    "sameEmail": "C’est déjà votre adresse e-mail",
+    "forgotCurrentPassword": "Mot de passe actuel oublié ?",
+    "sendResetLink": "M’envoyer un lien de réinitialisation",
+    "resetLinkSent": "Un lien de réinitialisation a été envoyé à {email}. Vérifiez votre boîte de réception.",
+    "resetLinkFailed": "Impossible d'envoyer le lien. Veuillez réessayer."
   },
   "team": {
     "title": "Équipe",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Échec de la mise a jour du role",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Invitation créée, e-mail non envoyé",
+    "invitationNotEmailedDescription": "Envoyez vous-même ce lien à {email} (il a été copié et figure aussi dans Invitations en attente) :"
   },
   "invoice": {
     "title": "Mise en page de facture",

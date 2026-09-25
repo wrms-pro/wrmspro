@@ -328,7 +328,19 @@
     "setPasswordLinkFailed": "Bağlantı gönderilemedi. Lütfen tekrar deneyin.",
     "twoFactorNeedsPassword": "İki adımlı doğrulama için hesapta bir parola olmalı. Önce yukarıdan bir parola belirleyin.",
     "emailChangePassword": "Mevcut şifre",
-    "emailChangePasswordHint": "E-posta adresinizi değiştirmek için gereklidir. Yeni adrese bir onay bağlantısı gönderir ve mevcut adresinizi bilgilendiririz. Google ile giriş yapıyorsanız boş bırakın."
+    "emailChangePasswordHint": "E-posta adresinizi değiştirmek için gereklidir. Yeni adrese bir onay bağlantısı gönderir ve mevcut adresinizi bilgilendiririz. Google ile giriş yapıyorsanız boş bırakın.",
+    "nameRequired": "Bir ad girin",
+    "saveName": "Adı kaydet",
+    "changeEmail": "E-postayı değiştir",
+    "newEmailLabel": "Yeni e-posta adresi",
+    "emailChangeHint": "Yeni adrese bir onay bağlantısı göndereceğiz. E-postanız yalnızca bağlantıya tıkladıktan sonra değişir.",
+    "sendEmailChangeLink": "Onay bağlantısı gönder",
+    "invalidNewEmail": "Geçerli bir e-posta adresi girin",
+    "sameEmail": "Bu zaten e-posta adresiniz",
+    "forgotCurrentPassword": "Mevcut şifrenizi mi unuttunuz?",
+    "sendResetLink": "Bana sıfırlama bağlantısı gönder",
+    "resetLinkSent": "Şifre sıfırlama bağlantısı {email} adresine gönderildi. Gelen kutunuzu kontrol edin.",
+    "resetLinkFailed": "Bağlantı gönderilemedi. Lütfen tekrar deneyin."
   },
   "team": {
     "title": "Ekip",
@@ -407,7 +419,9 @@
     "failedUpdateRole": "Rol güncellenemedi",
     "removeMember": "Remove member",
     "cancelInvite": "Cancel invitation",
-    "editRole": "Edit role"
+    "editRole": "Edit role",
+    "invitationNotEmailedTitle": "Davet oluşturuldu, e-posta gönderilmedi",
+    "invitationNotEmailedDescription": "Bu bağlantıyı {email} adresine kendiniz gönderin (kopyalandı, ayrıca Bekleyen Davetler altında):"
   },
   "invoice": {
     "title": "Fatura Düzeni",

@@ -85,10 +85,21 @@ export function storageOrigins(env: Record<string, string | undefined>): string[
   return [`https://${bucket}.s3.amazonaws.com`, `https://${bucket}.s3.${region}.amazonaws.com`]
 }
 
+/**
+ * Where the browser may PUT uploads directly (STORAGE_DIRECT_UPLOAD, see
+ * api/protected/upload/direct). The same bucket hosts as above, allowed for
+ * connect-src only, and nothing while direct upload is off.
+ */
+export function uploadOrigins(env: Record<string, string | undefined>): string[] {
+  if (env.STORAGE_DIRECT_UPLOAD !== 'true') return []
+  return storageOrigins({ ...env, STORAGE_SIGNED_REDIRECT: 'true' })
+}
+
 export function contentSecurityPolicy(
-  options: { posthogHost?: string; storageOrigins?: string[] } = {}
+  options: { posthogHost?: string; storageOrigins?: string[]; uploadOrigins?: string[] } = {}
 ): string {
   const storage = (options.storageOrigins ?? []).join(' ')
+  const uploads = (options.uploadOrigins ?? []).join(' ')
   // The analytics host is configurable per deployment, so the policy has to be
   // built from the same value the client is given rather than hardcoded.
   const analytics = normalizeOrigin(options.posthogHost) ?? 'https://us.i.posthog.com'
@@ -118,7 +129,7 @@ export function contentSecurityPolicy(
     `img-src 'self' data: blob: ${googleTag} ${googleAnalytics} ${storage}`.trim(),
     "font-src 'self' data:",
     `media-src 'self' blob: ${storage}`.trim(),
-    `connect-src 'self' ${analytics} ${analyticsAssets} ${googleTag} ${googleAnalytics}`,
+    `connect-src 'self' ${analytics} ${analyticsAssets} ${googleTag} ${googleAnalytics} ${uploads}`.trim(),
     `frame-src ${turnstile}`,
     "object-src 'none'",
     "base-uri 'self'",

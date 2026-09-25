@@ -108,7 +108,8 @@
     "deleteRow": "Delete row",
     "outOfStock": "Niet op voorraad",
     "onBackorder": "In nabestelling ({count})",
-    "nameMissingHint": "Rijen zonder onderdeelnaam worden niet opgeslagen."
+    "nameMissingHint": "Rijen zonder onderdeelnaam worden niet opgeslagen.",
+    "unitPriceHint": "Prijs per eenheid voor de klant"
   },
   "labor": {
     "title": "Arbeidskosten",

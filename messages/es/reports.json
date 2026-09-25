@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Elige un informe",
+    "groups": {
+      "money": "Dinero",
+      "work": "Trabajos y equipo",
+      "people": "Clientes y vehículos",
+      "stock": "Stock"
+    },
+    "descriptions": {
+      "financial": "Ingresos, deudas e impuestos",
+      "services": "Trabajos por tipo y mes",
+      "jobAnalytics": "Días de más trabajo y tiempos",
+      "technicians": "Trabajo e ingresos por técnico",
+      "customers": "Mejores clientes y gasto",
+      "vehicles": "Marcas, modelos y flota",
+      "retention": "Quién vuelve y quién no",
+      "inventory": "Valor del stock y stock bajo",
+      "parts": "Piezas usadas y su margen"
+    }
   }
 }

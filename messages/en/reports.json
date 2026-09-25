@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Choose a report",
+    "groups": {
+      "money": "Money",
+      "work": "Jobs & team",
+      "people": "Customers & vehicles",
+      "stock": "Stock"
+    },
+    "descriptions": {
+      "financial": "Revenue, money owed and tax",
+      "services": "Jobs done by type and month",
+      "jobAnalytics": "Busiest days and job turnaround",
+      "technicians": "Work and revenue per technician",
+      "customers": "Top customers and spend",
+      "vehicles": "Makes, models and fleet",
+      "retention": "Who comes back, and who has not",
+      "inventory": "Stock value and low stock",
+      "parts": "Parts used and their margin"
+    }
   }
 }

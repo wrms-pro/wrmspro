@@ -126,7 +126,11 @@
     "lastLogin": "Letzte Anmeldung",
     "organizations": "Organisationen",
     "noOrganizations": "Kein Mitglied einer Organisation",
-    "role": "Rolle"
+    "role": "Rolle",
+    "notVerified": "E-Mail nicht bestätigt",
+    "markVerified": "E-Mail als bestätigt markieren",
+    "markedVerified": "E-Mail als bestätigt markiert. Der Nutzer kann sich jetzt anmelden.",
+    "markVerifiedFailed": "E-Mail konnte nicht als bestätigt markiert werden"
   },
   "orgDetails": {
     "back": "Zurück",

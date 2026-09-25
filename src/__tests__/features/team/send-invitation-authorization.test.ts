@@ -38,11 +38,16 @@ vi.mock('@/lib/email', () => ({
   sendOrgMail: vi.fn().mockResolvedValue(undefined),
   getOrgFromAddress: vi.fn().mockResolvedValue('workshop@example.com'),
 }))
+vi.mock('@/lib/features', () => ({
+  getFeatures: vi.fn().mockResolvedValue({ maxUsers: 10 }),
+  FeatureGatedError: class FeatureGatedError extends Error {},
+}))
 vi.mock('@/lib/db', () => ({
   db: {
     user: { findUnique: vi.fn() },
-    organizationMember: { findFirst: vi.fn() },
+    organizationMember: { findFirst: vi.fn(), count: vi.fn().mockResolvedValue(1) },
     teamInvitation: {
+      count: vi.fn().mockResolvedValue(0),
       findFirst: vi.fn(),
       deleteMany: vi.fn(),
       create: vi.fn(),
@@ -53,6 +58,7 @@ vi.mock('@/lib/db', () => ({
 
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
+import { getFeatures } from '@/lib/features'
 import { sendInvitation } from '@/features/team/Actions/sendInvitation'
 
 const ORG = 'org-1'
@@ -80,6 +86,9 @@ beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(db.user.findUnique).mockResolvedValue({ isSuperAdmin: false } as never)
   vi.mocked(db.teamInvitation.findFirst).mockResolvedValue(null as never)
+  vi.mocked(db.teamInvitation.count).mockResolvedValue(0 as never)
+  vi.mocked(db.organizationMember.count).mockResolvedValue(1 as never)
+  vi.mocked(getFeatures).mockResolvedValue({ maxUsers: 10 } as never)
   vi.mocked(db.teamInvitation.deleteMany).mockResolvedValue({ count: 0 } as never)
   vi.mocked(db.teamInvitation.create).mockResolvedValue({
     id: 'inv-1',
@@ -134,8 +143,7 @@ describe('sendInvitation authorization', () => {
     expect(result.success).toBe(true)
   })
 
-  it('matches inviteMember, which already refused members', async () => {
-    // Two paths create an invitation. They must not disagree about who may.
+  it('refuses a plain member', async () => {
     signedInAs({ role: 'member', roleId: null, customRole: null })
     const result = await sendInvitation({ email: 'x@example.com', role: 'member' })
     expect(result.success).toBe(false)

@@ -101,8 +101,14 @@ export function RemindersPageClient({ reminders, vehicles, unitSystem }: Reminde
   const [filter, setFilter] = useState<FilterType>('active')
   const [showForm, setShowForm] = useState(false)
   const [editingReminder, setEditingReminder] = useState<Reminder | undefined>()
+  // Rows being deleted. They leave the list at once and their actions stop
+  // responding; the delete used to show nothing until the server round trip
+  // and page refresh finished -- up to ~20 s in production -- while Edit and
+  // Delete stayed clickable on a reminder that was on its way out.
+  const [deletingIds, setDeletingIds] = useState<Set<string>>(() => new Set())
 
   const filtered = reminders.filter((r) => {
+    if (deletingIds.has(r.id)) return false
     if (filter === 'active') return !r.isCompleted
     if (filter === 'completed') return r.isCompleted
     return true
@@ -116,11 +122,20 @@ export function RemindersPageClient({ reminders, vehicles, unitSystem }: Reminde
   }
 
   const handleDelete = async (id: string) => {
-    const result = await deleteReminder(id)
+    if (deletingIds.has(id)) return
+    setDeletingIds((prev) => new Set(prev).add(id))
+    if (editingReminder?.id === id) setShowForm(false)
+    const result = await deleteReminder(id).catch(() => ({ success: false as const }))
     if (result.success) {
       toast.success(t('deleted'))
       router.refresh()
     } else {
+      // Put the row back: it was never deleted.
+      setDeletingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
       toast.error(t('deleteError'))
     }
   }
@@ -131,6 +146,7 @@ export function RemindersPageClient({ reminders, vehicles, unitSystem }: Reminde
   }
 
   const openEditForm = (r: Reminder) => {
+    if (deletingIds.has(r.id)) return
     setEditingReminder(r)
     setShowForm(true)
   }

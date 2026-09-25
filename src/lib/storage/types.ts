@@ -111,6 +111,16 @@ export interface StorageDriver {
     expiresInSeconds: number,
     response?: SignedUrlResponseHeaders
   ): Promise<string | null>
+
+  /**
+   * A time-limited URL the browser can PUT the object to directly.
+   *
+   * Optional: only object stores have one. It exists for video, which is too
+   * large to pass through the serverless function (its request body limit is
+   * a few megabytes). Callers fall back to the ordinary upload route when a
+   * driver does not implement it.
+   */
+  signedUploadUrl?(key: StorageKey, contentType: string, expiresInSeconds: number): Promise<string>
 }
 
 /**

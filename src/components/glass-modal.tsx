@@ -91,7 +91,7 @@ export function GlassModal() {
             </div>
             <DialogHeader className="min-w-0 flex-1 gap-0.5 self-center pr-6 text-left sm:text-left">
               <DialogTitle className="text-sm font-semibold tracking-tight">{title}</DialogTitle>
-              <DialogDescription className="text-sm leading-relaxed">{message}</DialogDescription>
+              <DialogDescription className="whitespace-pre-line break-words text-sm leading-relaxed">{message}</DialogDescription>
             </DialogHeader>
           </div>
           {/* Signature hairline: status hue under the chip, gone by the far edge. */}

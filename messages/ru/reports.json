@@ -420,5 +420,25 @@
   "pagination": {
     "previousPage": "Previous page",
     "nextPage": "Next page"
+  },
+  "picker": {
+    "label": "Выберите отчёт",
+    "groups": {
+      "money": "Деньги",
+      "work": "Работы и команда",
+      "people": "Клиенты и автомобили",
+      "stock": "Склад"
+    },
+    "descriptions": {
+      "financial": "Выручка, долги и налоги",
+      "services": "Работы по типу и месяцу",
+      "jobAnalytics": "Загруженные дни и сроки работ",
+      "technicians": "Работа и выручка по мастерам",
+      "customers": "Лучшие клиенты и расходы",
+      "vehicles": "Марки, модели и автопарк",
+      "retention": "Кто возвращается, а кто нет",
+      "inventory": "Стоимость склада и остатки",
+      "parts": "Использованные запчасти и маржа"
+    }
   }
 }

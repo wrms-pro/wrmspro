@@ -16,6 +16,7 @@
  */
 
 import { generatedEnv } from './env'
+import { COMPANY } from '@/lib/company'
 
 const RAW_SITE_URL =
   process.env.NEXT_PUBLIC_APP_URL ||
@@ -72,6 +73,15 @@ export function organizationSchema() {
       height: 512,
     },
     description: SITE_DESCRIPTION,
+    email: COMPANY.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: COMPANY.streetAddress,
+      addressLocality: COMPANY.addressLocality,
+      addressRegion: COMPANY.addressRegion,
+      postalCode: COMPANY.postalCode,
+      addressCountry: COMPANY.addressCountry,
+    },
   }
 }
 

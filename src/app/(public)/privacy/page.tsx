@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AuthLogo } from "@/components/auth-logo";
 import { Button } from "@/components/ui/button";
 import { absoluteUrl, DEFAULT_OG_IMAGE } from '@/lib/seo'
+import { COMPANY } from '@/lib/company'
 
 export const metadata: Metadata = {
   // See terms/page.tsx: the root title template supplies the suffix.
@@ -115,8 +116,8 @@ export default function PrivacyPolicyPage() {
             </p>
             <p>
               <strong>WRMS Pro Support</strong><br />
-              Email: <a href="mailto:privacy@wrmspro.com">privacy@wrmspro.com</a><br />
-              Address: 100 Innovation Drive, Tech District, CA 94103
+              Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a><br />
+              Address: {COMPANY.address}
             </p>
           </div>
         </div>
@@ -134,7 +135,11 @@ export default function PrivacyPolicyPage() {
               <Link href="/privacy" className="hover:text-foreground font-semibold transition-colors">Privacy</Link>
               <Link href="/contact" className="hover:text-brand-text transition-colors">Contact</Link>
             </div>
-            <span className="text-sm text-muted-foreground">© 2026 WRMS Pro. All rights reserved.</span>
+            <span className="text-center text-sm text-muted-foreground md:text-right">
+              © {new Date().getFullYear()} WRMS Pro. All rights reserved.
+              <br />
+              <span className="text-xs">{COMPANY.address}</span>
+            </span>
           </div>
         </div>
       </footer>

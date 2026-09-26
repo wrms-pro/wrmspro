@@ -6,6 +6,7 @@ import { PricingPlans } from './pricing-plans'
 import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
 import { annualBillingAdvertised } from '@/lib/annual-billing'
+import { COMPANY } from '@/lib/company'
 
 /**
  * Lived in layout.tsx while this page was a client component (a client
@@ -93,7 +94,11 @@ export default function PricingPage() {
               <Link href="/privacy" className="hover:text-brand-text transition-colors">Privacy</Link>
               <Link href="/contact" className="hover:text-brand-text transition-colors">Contact</Link>
             </div>
-            <span className="text-sm text-muted-foreground">© 2026 WRMS Pro. All rights reserved.</span>
+            <span className="text-center text-sm text-muted-foreground md:text-right">
+              © {new Date().getFullYear()} WRMS Pro. All rights reserved.
+              <br />
+              <span className="text-xs">{COMPANY.address}</span>
+            </span>
           </div>
         </div>
       </footer>

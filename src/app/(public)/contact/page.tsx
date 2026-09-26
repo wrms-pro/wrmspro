@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { AuthLogo } from '@/components/auth-logo'
+import { COMPANY } from '@/lib/company'
 
 export default function ContactPage() {
   return (
@@ -86,7 +87,7 @@ export default function ContactPage() {
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Email Us</h4>
                       <p className="text-muted-foreground mb-1">Our friendly team is here to help.</p>
-                      <a href="mailto:support@wrmspro.com" className="text-brand-text font-medium hover:underline">support@wrmspro.com</a>
+                      <a href={`mailto:${COMPANY.email}`} className="text-brand-text font-medium hover:underline">{COMPANY.email}</a>
                     </div>
                   </div>
                   
@@ -97,7 +98,7 @@ export default function ContactPage() {
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Visit Us</h4>
                       <p className="text-muted-foreground mb-1">Come say hello at our HQ.</p>
-                      <p className="text-foreground font-medium">100 George Street<br/>Sydney NSW 2000, Australia</p>
+                      <p className="text-foreground font-medium">{COMPANY.streetAddress}<br/>{COMPANY.addressLocality} {COMPANY.addressRegion} {COMPANY.postalCode}, Australia</p>
                     </div>
                   </div>
                   
@@ -189,7 +190,11 @@ export default function ContactPage() {
               <Link href="/privacy" className="hover:text-brand-text transition-colors">Privacy</Link>
               <Link href="/contact" className="hover:text-brand-text transition-colors">Contact</Link>
             </div>
-            <span className="text-sm text-muted-foreground">© 2026 WRMS Pro. All rights reserved.</span>
+            <span className="text-center text-sm text-muted-foreground md:text-right">
+              © {new Date().getFullYear()} WRMS Pro. All rights reserved.
+              <br />
+              <span className="text-xs">{COMPANY.address}</span>
+            </span>
           </div>
         </div>
       </footer>

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { AuthLogo } from '@/components/auth-logo'
 import { getPosts } from '@/lib/blog'
 import { SITE_NAME, absoluteUrl, breadcrumbSchema, jsonLd, DEFAULT_OG_IMAGE } from '@/lib/seo'
+import { COMPANY } from '@/lib/company'
 
 const TITLE = 'Workshop management guides and articles'
 const DESCRIPTION =
@@ -120,6 +121,10 @@ export default async function BlogIndexPage() {
           >
             Subscribe by RSS
           </a>
+        </p>
+        <p className="mt-10 border-t border-border/40 pt-6 text-xs text-muted-foreground">
+          © {new Date().getFullYear()} WRMS Pro · {COMPANY.address} ·{' '}
+          <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-2">{COMPANY.email}</a>
         </p>
       </main>
     </div>

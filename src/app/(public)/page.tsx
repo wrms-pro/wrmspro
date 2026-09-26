@@ -52,6 +52,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { COMPANY } from '@/lib/company'
 
 /**
  * Homepage — WRMS Pro
@@ -1149,8 +1150,10 @@ export default function LandingPage() {
             <p className="text-sm text-muted-foreground">
               © {new Date().getFullYear()} WRMS Pro. All rights reserved.
             </p>
-            <p className="text-xs text-muted-foreground">
-              Workshop repair management software · Australia
+            <p className="text-center text-xs text-muted-foreground sm:text-right">
+              {COMPANY.address}
+              <br />
+              <a href={`mailto:${COMPANY.email}`} className={FOCUS_LINK}>{COMPANY.email}</a>
             </p>
           </div>
         </div>

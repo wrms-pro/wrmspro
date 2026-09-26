@@ -46,6 +46,11 @@ export class VippsProvider implements PaymentProvider {
     return data.access_token;
   }
 
+  /** An access token is only issued for valid credentials; nothing is created. */
+  async validateCredentials(): Promise<void> {
+    await this.getAccessToken();
+  }
+
   async createCheckout(req: CheckoutRequest): Promise<CheckoutResult> {
     const accessToken = await this.getAccessToken();
     const reference = `inv-${req.serviceRecordId}-${Date.now()}`;

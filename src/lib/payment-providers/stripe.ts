@@ -14,6 +14,14 @@ export class StripeProvider implements PaymentProvider {
     this.stripe = new Stripe(secretKey);
   }
 
+  /**
+   * Reading the balance needs a valid secret key and changes nothing. Someone
+   * is waiting on the answer, so it gets one attempt and a short deadline.
+   */
+  async validateCredentials(): Promise<void> {
+    await this.stripe.balance.retrieve({}, { timeout: 10_000, maxNetworkRetries: 0 });
+  }
+
   async createCheckout(req: CheckoutRequest): Promise<CheckoutResult> {
     const session = await this.stripe.checkout.sessions.create({
       mode: "payment",

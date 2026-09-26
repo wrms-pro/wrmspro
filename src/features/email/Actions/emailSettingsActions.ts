@@ -8,6 +8,7 @@ import { ALL_ORG_EMAIL_KEYS } from "../Schema/emailSettingsSchema";
 import { PermissionAction, PermissionSubject } from "@/lib/permissions";
 import { sendOrgMail, getOrgFromAddress } from "@/lib/email";
 import { demoGuard } from "@/lib/demo";
+import { maskSecretSettings, withoutUntouchedSecrets } from '@/lib/secret-settings'
 
 export async function getEmailSettings() {
   return withAuth(
@@ -21,7 +22,8 @@ export async function getEmailSettings() {
       for (const s of settings) {
         map[s.key] = s.value;
       }
-      return map;
+      // The form shows "a key is saved", never the key. See lib/secret-settings.
+      return maskSecretSettings(map);
     },
     {
       requiredPermissions: [
@@ -39,7 +41,8 @@ export async function setEmailSettings(entries: Record<string, string>) {
       // Prisma does not nest. One connection runs one statement at a time
       // either way, so the array form was never concurrent.
       await withTenant(organizationId, async (tx) => {
-        for (const [key, value] of Object.entries(entries)) {
+        // A password or key sent back still masked was not retyped.
+        for (const [key, value] of Object.entries(withoutUntouchedSecrets(entries))) {
           await tx.appSetting.upsert({
             where: { organizationId_key: { organizationId, key } },
             update: { value },

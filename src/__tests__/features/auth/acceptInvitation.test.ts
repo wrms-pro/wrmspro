@@ -28,6 +28,7 @@ vi.mock('@/lib/db', () => ({
     organizationMember: {
       findFirst: vi.fn(),
       create: vi.fn(),
+      count: vi.fn(),
     },
     user: {
       update: vi.fn(),
@@ -36,7 +37,11 @@ vi.mock('@/lib/db', () => ({
   },
 }))
 
+// The workshop's plan: room for more users unless a test says otherwise.
+vi.mock('@/lib/features', () => ({ getFeatures: vi.fn() }))
+
 import { acceptInvitation } from '@/features/team/Actions/acceptInvitation'
+import { getFeatures } from '@/lib/features'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { cookies } from 'next/headers'
@@ -63,6 +68,8 @@ beforeEach(() => {
   vi.resetAllMocks()
   // Restore cookies mock after reset
   vi.mocked(cookies).mockResolvedValue({ set: vi.fn(), get: vi.fn() } as any)
+  vi.mocked(getFeatures).mockResolvedValue({ maxUsers: 10 } as any)
+  vi.mocked(db.organizationMember.count).mockResolvedValue(1 as any)
 })
 
 describe('acceptInvitation', () => {
@@ -132,6 +139,29 @@ describe('acceptInvitation', () => {
     const result = await acceptInvitation({ token: 'tok-abc' })
     expect(result).toEqual({ success: true, data: { accepted: true } })
     expect(mockTransaction).toHaveBeenCalled()
+  })
+
+  it('refuses when the workshop is already at its user limit', async () => {
+    mockGetSession.mockResolvedValue(SESSION as any)
+    mockFindInvitation.mockResolvedValue(VALID_INVITATION as any)
+    mockFindMembership.mockResolvedValue(null)
+    vi.mocked(getFeatures).mockResolvedValue({ maxUsers: 3 } as any)
+    vi.mocked(db.organizationMember.count).mockResolvedValue(3 as any)
+
+    const result = await acceptInvitation({ token: 'tok-abc' })
+    expect(result.success).toBe(false)
+    expect(result.error).toMatch(/user limit/)
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
+  it('matches the invited email regardless of letter case', async () => {
+    mockGetSession.mockResolvedValue(SESSION as any)
+    mockFindInvitation.mockResolvedValue({ ...VALID_INVITATION, email: SESSION.user.email.toUpperCase() } as any)
+    mockFindMembership.mockResolvedValue(null)
+    mockTransaction.mockResolvedValue([{}, {}, {}] as any)
+
+    const result = await acceptInvitation({ token: 'tok-abc' })
+    expect(result).toEqual({ success: true, data: { accepted: true } })
   })
 
   it('sets emailVerified to true in the transaction', async () => {

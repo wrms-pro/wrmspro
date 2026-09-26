@@ -164,6 +164,8 @@ beforeEach(() => {
 
 describe('acceptInvitation — role and org assignment correctness', () => {
   beforeEach(() => {
+    vi.mocked(getFeatures).mockResolvedValue({ maxUsers: 10 } as any)
+    vi.mocked(db.organizationMember.count).mockResolvedValue(1 as any)
     // acceptInvitation uses getCachedSession directly (not withAuth)
     mockSession.mockResolvedValue({
       user: { id: 'invited-user', email: 'invited@example.com' },

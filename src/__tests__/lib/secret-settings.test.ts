@@ -128,3 +128,21 @@ describe('the settings actions', () => {
     expect(written).toEqual(['payment.termsOfSale', 'email.smtp.host'])
   })
 })
+
+describe('platform (admin) settings', () => {
+  it('treats every platform email credential as a secret, and nothing else', async () => {
+    const { SYSTEM_SETTING_KEYS } = await import('@/features/admin/Schema/systemSettingsSchema')
+    const { isSecretSetting } = await import('@/lib/secret-settings')
+    const secrets = Object.values(SYSTEM_SETTING_KEYS).filter(isSecretSetting).sort()
+    expect(secrets).toEqual(
+      [
+        'mailgun.apiKey',
+        'postmark.apiKey',
+        'resend.apiKey',
+        'sendgrid.apiKey',
+        'ses.secretAccessKey',
+        'smtp.pass',
+      ].sort()
+    )
+  })
+})

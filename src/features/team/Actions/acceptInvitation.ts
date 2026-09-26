@@ -6,6 +6,7 @@ import { acceptInvitationSchema } from "../Schema/teamSchema";
 import { isDemoMode } from "@/lib/demo";
 import { logger } from "@/lib/logger";
 import { setActiveOrgCookie } from "@/lib/active-org-cookie";
+import { getFeatures } from "@/lib/features";
 
 const log = logger.child({ component: "team" });
 
@@ -37,7 +38,9 @@ export async function acceptInvitation(input: unknown) {
       return { success: false, error: "This invitation has expired" };
     }
 
-    if (invitation.email !== session.user.email) {
+    // Email addresses are case-insensitive: an invitation typed "Sam@Shop.com"
+    // belongs to the account registered as "sam@shop.com".
+    if (invitation.email.trim().toLowerCase() !== session.user.email.trim().toLowerCase()) {
       return { success: false, error: "This invitation was sent to a different email address" };
     }
 
@@ -52,6 +55,20 @@ export async function acceptInvitation(input: unknown) {
         data: { status: "accepted" },
       });
       return { success: true, data: { accepted: true } };
+    }
+
+    // The user limit is checked when the invitation is sent, but a workshop
+    // can move to a smaller plan while invitations are outstanding. Accepting
+    // one then would take the team past the seats it pays for.
+    const [features, memberCount] = await Promise.all([
+      getFeatures(invitation.organizationId),
+      db.organizationMember.count({ where: { organizationId: invitation.organizationId } }),
+    ]);
+    if (memberCount >= features.maxUsers) {
+      return {
+        success: false,
+        error: "This workshop has reached its user limit. Ask the owner to add a seat, then accept again.",
+      };
     }
 
     // Create membership, mark invitation as accepted, and verify email

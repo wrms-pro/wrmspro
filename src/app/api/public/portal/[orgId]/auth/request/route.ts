@@ -7,15 +7,8 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { MAGIC_LINK_DURATION } from '@/lib/customer-session'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { requestLogger } from '@/lib/request-context'
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
+import { renderEmailTemplate } from '@/features/email/Lib/emailTemplates'
+import { loadEmailTemplate } from '@/features/email/Lib/loadEmailTemplate'
 
 export async function POST(request: Request, { params }: { params: Promise<{ orgId: string }> }) {
   const rateLimitResponse = await rateLimit(request, { limit: 5, windowMs: 60_000 })
@@ -97,19 +90,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // Plain, left-aligned email. We include the magic link both as a
     // clickable anchor and as a raw URL on its own line so customers can
     // copy/paste it if the auto-link does not work in their mail client.
-    const escapedName = escapeHtml(customer.name)
-    const escapedOrg = escapeHtml(org.name)
-    const escapedUrl = escapeHtml(magicLinkUrl)
+    // The workshop's "Portal sign-in" template (Settings -> Email templates),
+    // which must keep {link}; values are escaped by the renderer.
+    const wording = renderEmailTemplate(await loadEmailTemplate(orgId, 'portalSignIn'), {
+      customerName: customer.name,
+      companyName: org.name,
+      link: magicLinkUrl,
+    })
 
     await sendOrgMail(orgId, {
       from: fromAddress,
       to: email,
-      subject: `Sign in to ${org.name} portal`,
+      subject: wording.subject,
       html: `<div style="font-family: -apple-system, Segoe UI, Helvetica, Arial, sans-serif; font-size: 15px; color: #0f172a; line-height: 1.55;">
-<p>Hi ${escapedName},</p>
-<p>Use the link below to sign in to the ${escapedOrg} customer portal:</p>
-<p><a href="${escapedUrl}">${escapedUrl}</a></p>
-<p>This link expires in 15 minutes. If you didn't request this, you can ignore this email.</p>
+${wording.html}
 </div>`,
     })
 

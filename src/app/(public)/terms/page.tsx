@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { absoluteUrl } from '@/lib/seo'
+import { absoluteUrl, DEFAULT_OG_IMAGE } from '@/lib/seo'
 
 export const metadata: Metadata = {
   // No "| WRMS Pro" here: the root layout title template already appends
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "The terms governing use of WRMS Pro workshop management software, including accounts, billing, data ownership and acceptable use.",
   alternates: { canonical: absoluteUrl("/terms") },
   openGraph: {
+    images: [DEFAULT_OG_IMAGE],
     type: "website",
     url: absoluteUrl("/terms"),
     title: "Terms of Service | WRMS Pro",

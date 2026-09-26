@@ -2,12 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthLogo } from '@/components/auth-logo'
 import { getPosts } from '@/lib/blog'
-import {
-  SITE_NAME,
-  absoluteUrl,
-  breadcrumbSchema,
-  jsonLd,
-} from '@/lib/seo'
+import { SITE_NAME, absoluteUrl, breadcrumbSchema, jsonLd, DEFAULT_OG_IMAGE } from '@/lib/seo'
 
 const TITLE = 'Workshop management guides and articles'
 const DESCRIPTION =
@@ -18,6 +13,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: absoluteUrl('/blog') },
   openGraph: {
+    images: [DEFAULT_OG_IMAGE],
     type: 'website',
     title: `${TITLE} | ${SITE_NAME}`,
     description: DESCRIPTION,

@@ -1,7 +1,7 @@
 
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { absoluteUrl } from '@/lib/seo'
+import { absoluteUrl, DEFAULT_OG_IMAGE } from '@/lib/seo'
 import { PricingPlans } from './pricing-plans'
 import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     'Plans and pricing for WRMS Pro workshop management software: work orders, invoicing, quotes, parts, scheduling and the customer portal.',
   alternates: { canonical: absoluteUrl('/pricing') },
   openGraph: {
+    images: [DEFAULT_OG_IMAGE],
     type: 'website',
     url: absoluteUrl('/pricing'),
     title: 'Pricing | WRMS Pro',

@@ -5,13 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { AuthLogo } from '@/components/auth-logo'
 import { getPost, getPosts } from '@/lib/blog'
-import {
-  SITE_NAME,
-  absoluteUrl,
-  articleSchema,
-  breadcrumbSchema,
-  jsonLd,
-} from '@/lib/seo'
+import { SITE_NAME, absoluteUrl, articleSchema, breadcrumbSchema, jsonLd, DEFAULT_OG_IMAGE } from '@/lib/seo'
 
 export async function generateStaticParams() {
   const posts = await getPosts()
@@ -33,6 +27,7 @@ export async function generateMetadata({
     description: post.description,
     alternates: { canonical: url },
     openGraph: {
+      images: [DEFAULT_OG_IMAGE],
       type: 'article',
       title: post.title,
       description: post.description,

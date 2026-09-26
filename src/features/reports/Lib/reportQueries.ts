@@ -302,6 +302,8 @@ type TechnicianLabour = LabourSummary & {
    * one indistinguishable row. The name is on every entry already.
    */
   technicianName: string | null
+  /** Distinct jobs this technician clocked time on in the window. */
+  jobsClocked: number
 }
 
 async function labourByTechnician(organizationId: string, start: Date, end: Date, now: Date) {
@@ -311,6 +313,7 @@ async function labourByTechnician(organizationId: string, start: Date, end: Date
       select: {
         technicianId: true,
         technicianName: true,
+        serviceRecordId: true,
         startedAt: true,
         endedAt: true,
         endReason: true,
@@ -347,6 +350,7 @@ async function labourByTechnician(organizationId: string, start: Date, end: Date
         ...summariseLabour(list, now),
         utilisation: utilisationOf(list, capacity, now),
         technicianName: list[0].technicianName,
+        jobsClocked: new Set(list.map((entry) => entry.serviceRecordId)).size,
       })
     }
     return byTech
@@ -442,6 +446,8 @@ export async function queryTechnicianReport(organizationId: string, start: Date,
           utilisationPercent: clocked?.utilisation.percent ?? null,
           /** The denominator, so a reader can see what the percentage is of. */
           daysWorked: clocked?.utilisation.daysWorked ?? null,
+          efficiencyPercent: efficiencyOf(d.totalLaborHours, clocked?.workedMinutes ?? null),
+          jobsClocked: clocked?.jobsClocked ?? null,
         }
       })
       .sort((a, b) => b.totalRevenue - a.totalRevenue)
@@ -461,6 +467,19 @@ export async function queryTechnicianReport(organizationId: string, start: Date,
           : null,
     }
   })
+}
+
+/**
+ * Billed hours over clocked hours, as a whole percentage: how much of the time
+ * on the clock reached an invoice. Over 100 means jobs were billed at more than
+ * they took, which book times often do on purpose.
+ *
+ * Null when nothing was clocked -- there is nothing to divide by, and "not
+ * measured" must not print as 0% any more than it prints as 0.0 hours.
+ */
+export function efficiencyOf(billedHours: number, clockedMinutes: number | null): number | null {
+  if (clockedMinutes === null || clockedMinutes <= 0) return null
+  return Math.round(((billedHours * 60) / clockedMinutes) * 100)
 }
 
 /** Hours to 2 dp. Minutes are integers; the division is what needs rounding. */

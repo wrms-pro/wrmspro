@@ -113,6 +113,14 @@ export interface TechnicianMetrics {
   utilisationPercent: number | null
   /** The denominator behind the percentage, so a reader can see what it is of. */
   daysWorked: number | null
+  /**
+   * Billed hours over clocked hours, as a percentage. Null when nothing was
+   * clocked -- dividing by zero clocked time has no answer, and 0% would be a
+   * claim rather than an absence.
+   */
+  efficiencyPercent: number | null
+  /** Distinct jobs with clocked time in the window. Null when nothing was clocked. */
+  jobsClocked: number | null
 }
 
 export interface TechnicianReport {

@@ -102,7 +102,7 @@ export const DEFAULT_CURRENCY_FORMAT: CurrencyFormat = 'symbol'
  */
 export function formatCurrency(
   amount: number,
-  currencyCode: string = 'USD',
+  currencyCode: string = 'AUD',
   format: CurrencyFormat = DEFAULT_CURRENCY_FORMAT
 ): string {
   const locale = CURRENCY_LOCALES[currencyCode] || 'en-US'
@@ -156,7 +156,7 @@ export function formatCurrency(
  *   getCurrencySymbol("EUR") → "€"
  */
 export function getCurrencySymbol(
-  currencyCode: string = 'USD',
+  currencyCode: string = 'AUD',
   format: CurrencyFormat = DEFAULT_CURRENCY_FORMAT
 ): string {
   if (format === 'code') return currencyCode

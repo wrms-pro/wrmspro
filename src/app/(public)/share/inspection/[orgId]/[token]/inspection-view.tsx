@@ -124,7 +124,7 @@ export function InspectionView({
   const tc = useTranslations("share.common");
 
   const fmt = dateFormat || DEFAULT_DATE_FORMAT;
-  const tz = timezone || "America/New_York";
+  const tz = timezone || "Australia/Sydney";
   const formatDate = (d: Date | string) => fmtDate(new Date(d), fmt, tz);
 
   const storedScale = inspection.severityScale ?? inspection.template.severityScale;

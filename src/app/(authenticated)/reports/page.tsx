@@ -45,7 +45,7 @@ export default async function ReportsPage() {
 
   const settingsResult = await getSettings([SETTING_KEYS.CURRENCY_CODE, SETTING_KEYS.INVOICE_PRIMARY_COLOR]);
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {};
-  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || "USD";
+  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || "AUD";
   const primaryColor = settings[SETTING_KEYS.INVOICE_PRIMARY_COLOR] || "#d97706";
   const organizationName = data.organizations.find((o) => o.id === data.organizationId)?.name ?? "";
 

@@ -34,7 +34,7 @@ export function PresetPartsEditor({
   parts,
   onPartsChange,
   inventoryParts,
-  currencyCode = 'USD',
+  currencyCode = 'AUD',
 }: PresetPartsEditorProps) {
   const t = useTranslations('laborPresets')
   const [pickerOpen, setPickerOpen] = useState(false)

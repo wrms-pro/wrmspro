@@ -74,7 +74,7 @@ export function ServiceHistoryPDF({
   const showCompanyName = template?.showCompanyName !== false
   const styles = createStyles(primaryColor, fontFamily)
   const fontBold = getFontBold(fontFamily)
-  const cc = invoiceSettings?.currencyCode || 'USD'
+  const cc = invoiceSettings?.currencyCode || 'AUD'
   const cf: 'symbol' | 'code' = invoiceSettings?.currencyFormat === 'code' ? 'code' : 'symbol'
   const df = invoiceSettings?.dateFormat || DEFAULT_DATE_FORMAT
   const tz = invoiceSettings?.timezone || undefined

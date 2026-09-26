@@ -91,8 +91,8 @@ export async function ServiceRecordPage({
   const vehicleId = record.vehicleId
 
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {}
-  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'USD'
-  const unitSystem = (settings[SETTING_KEYS.UNIT_SYSTEM] || 'imperial') as 'metric' | 'imperial'
+  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'
+  const unitSystem = (settings[SETTING_KEYS.UNIT_SYSTEM] || 'metric') as 'metric' | 'imperial'
   const taxEnabled = settings[SETTING_KEYS.TAX_ENABLED] !== 'false'
   const defaultTaxRate = taxEnabled ? Number(settings[SETTING_KEYS.DEFAULT_TAX_RATE]) || 0 : 0
   const defaultLaborRate = Number(settings[SETTING_KEYS.DEFAULT_LABOR_RATE]) || 0

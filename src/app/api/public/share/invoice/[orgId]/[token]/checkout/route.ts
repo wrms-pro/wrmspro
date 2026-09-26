@@ -120,7 +120,7 @@ export async function POST(
       )
     }
 
-    const currencyCode = settingsMap['workshop.currencyCode'] || 'USD'
+    const currencyCode = settingsMap['workshop.currencyCode'] || 'AUD'
     const invoiceNumber = record.invoiceNumber || `INV-${record.id.slice(-8).toUpperCase()}`
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || ''

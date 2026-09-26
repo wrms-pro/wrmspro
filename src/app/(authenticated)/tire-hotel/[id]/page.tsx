@@ -68,7 +68,7 @@ export default async function TireSetPage({ params }: { params: Promise<{ id: st
   const imperial = settings[SETTING_KEYS.UNIT_SYSTEM] === 'imperial'
   const billing = {
     seasonalPrice: Number(settings[SETTING_KEYS.TIRE_HOTEL_DEFAULT_SEASONAL_PRICE]) || 0,
-    currency: settings[SETTING_KEYS.CURRENCY_CODE] || 'USD',
+    currency: settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD',
   }
 
   return (

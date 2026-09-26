@@ -205,7 +205,7 @@ export function WorkOrdersClient({
   data,
   vehicles = [],
   customers = [],
-  currencyCode = "USD",
+  currencyCode = "AUD",
   search,
   statusFilter,
   sortBy,

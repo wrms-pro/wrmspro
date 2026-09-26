@@ -135,7 +135,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           customers={customersResult.success && customersResult.data ? customersResult.data : []}
           unitSystem={
             ((settingsResult.success && settingsResult.data?.[SETTING_KEYS.UNIT_SYSTEM]) ||
-              'imperial') as 'metric' | 'imperial'
+              'metric') as 'metric' | 'imperial'
           }
           smsEnabled={smsEnabled}
           smsMessages={smsMessages}

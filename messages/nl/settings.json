@@ -7,7 +7,7 @@
       "billing": "Facturatie en documenten",
       "communications": "Communicatie",
       "workshop": "Werkplaats",
-      "integrations": "Integraties",
+      "integrations": "Apps en API",
       "system": "Systeem"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Tekst van e-mails aan klanten en team"
       },
       "integrations": {
-        "title": "Integraties",
-        "description": "Gekoppelde en beschikbare diensten"
+        "title": "Apps",
+        "description": "Gekoppelde diensten, AI en meer"
       },
       "priceLists": {
         "title": "Prijslijsten",

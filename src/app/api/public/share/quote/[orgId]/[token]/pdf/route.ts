@@ -205,7 +205,7 @@ export async function GET(
         phone: settingsMap["workshop.phone"] || "",
         email: settingsMap["workshop.email"] || "",
       },
-      currencyCode: settingsMap["workshop.currencyCode"] || "USD",
+      currencyCode: settingsMap["workshop.currencyCode"] || "AUD",
       currencyFormat: (settingsMap["workshop.currencyFormat"] === "code" ? "code" : "symbol") as "symbol" | "code",
       logoDataUri,
       wrmsLogoDataUri,

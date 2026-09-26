@@ -7,7 +7,7 @@
       "billing": "Facturation et documents",
       "communications": "Communications",
       "workshop": "Atelier",
-      "integrations": "Intégrations",
+      "integrations": "Apps et API",
       "system": "Système"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Texte des e-mails aux clients et à l'équipe"
       },
       "integrations": {
-        "title": "Intégrations",
-        "description": "Services connectés et disponibles"
+        "title": "Applications",
+        "description": "Services connectés, IA et plus"
       },
       "priceLists": {
         "title": "Grilles tarifaires",

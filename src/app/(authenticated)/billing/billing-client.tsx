@@ -117,7 +117,7 @@ const STATUS_TABS = [
 
 export default function BillingClient({
   data,
-  currencyCode = "USD",
+  currencyCode = "AUD",
   search,
   statusFilter,
   sortBy = "",

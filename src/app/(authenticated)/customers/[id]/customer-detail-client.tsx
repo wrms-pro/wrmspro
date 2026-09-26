@@ -101,7 +101,7 @@ interface SmsMessage {
 export function CustomerDetailClient({
   customer,
   customers = [],
-  unitSystem = 'imperial',
+  unitSystem = 'metric',
   smsEnabled = false,
   smsMessages = [],
   smsNextCursor = null,

@@ -58,6 +58,8 @@ type Props = {
   annualAvailable: boolean;
 };
 
+const PLAN_ORDER: ValidPlan[] = ["starter", "small", "team", "large"];
+
 /** Extra seats cost the same per month on either billing period. */
 const EXTRA_USER_MONTHLY = 15;
 
@@ -180,7 +182,7 @@ export function SubscriptionSettings({
           <h2 className="text-3xl font-bold tracking-tight mb-2">License & Billing</h2>
           <div className="flex items-center gap-3 mb-6">
             <Badge variant={isPastDue ? "destructive" : isTrialing ? "secondary" : "default"} className="text-sm px-3 py-1">
-              {isPastDue ? "PAYMENT FAILED" : isDemo ? "DEMO MODE" : isTrialing ? "14-DAY TRIAL" : isCanceling ? "CANCELED" : "ACTIVE"}
+              {isPastDue ? "PAYMENT FAILED" : isTrialing ? "FREE TRIAL" : isCanceling ? "CANCELLING" : "ACTIVE"}
             </Badge>
             {isPaid && <span className="text-muted-foreground font-medium">{PLAN_DATA[plan as ValidPlan]?.label} Plan</span>}
           </div>
@@ -189,13 +191,14 @@ export function SubscriptionSettings({
             <div className="max-w-2xl mt-8">
               <div className="flex justify-between items-end mb-2">
                 <div>
-                  <div className="text-sm font-medium text-muted-foreground uppercase tracking-wider">License Expiry</div>
+                  <div className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{isTrialing ? "Free Trial" : "Billing Period"}</div>
                   <div className={`text-2xl font-bold ${isExpiringSoon ? 'text-destructive' : ''}`}>
                     {daysRemaining} Days Remaining
                   </div>
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  Renews {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(currentPeriodEnd))}
+                  {isTrialing ? "Trial ends" : isCanceling ? "Access ends" : "Renews"}{" "}
+                  {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(currentPeriodEnd))}
                 </div>
               </div>
               <div className="h-3 w-full bg-secondary rounded-full overflow-hidden">
@@ -258,7 +261,7 @@ export function SubscriptionSettings({
       {/* Pricing Cards */}
       <div>
         <div className="mb-8">
-          <h3 className="text-2xl font-bold">Upgrade Your Workshop</h3>
+          <h3 className="text-2xl font-bold">Choose Your Plan</h3>
           <p className="text-muted-foreground">Select the plan that fits your team size and operational needs.</p>
           {annualAvailable && (
             <div className="mt-4 inline-flex rounded-full border p-1" role="radiogroup" aria-label="Billing period">
@@ -280,7 +283,21 @@ export function SubscriptionSettings({
 
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {(Object.entries(PLAN_DATA) as [ValidPlan, typeof PLAN_DATA[ValidPlan]][]).map(([key, p]) => {
-            const isActive = plan === key && (!annualAvailable || currentInterval === interval);
+            // A trial started without a card (isDemo) has not bought anything
+            // yet: its plan stays buyable. It used to show as the current plan
+            // with its button disabled, so a trialing workshop could not
+            // subscribe to the plan it was trying.
+            const isActive = plan === key && !isDemo && (!annualAvailable || currentInterval === interval);
+            const tierIndex = PLAN_ORDER.indexOf(key);
+            const currentIndex = isPaid && !isDemo ? PLAN_ORDER.indexOf(plan as ValidPlan) : -1;
+            const actionLabel =
+              currentIndex < 0 || isPastDue
+                ? "Subscribe"
+                : tierIndex > currentIndex
+                  ? "Upgrade"
+                  : tierIndex < currentIndex
+                    ? "Downgrade"
+                    : "Switch billing";
             const extraPrice = extraUsers[0] * EXTRA_USER_MONTHLY;
             const basePrice = interval === "year" ? PLAN_PRICING[key].annualMonthly : p.price;
             const totalMonthly = basePrice + extraPrice;
@@ -344,7 +361,7 @@ export function SubscriptionSettings({
                   variant={isActive ? "outline" : "default"}
                 >
                   {checkoutLoading === key ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
-                  {isActive ? "Manage Plan" : "Upgrade Now"}
+                  {isActive ? "Current Plan" : actionLabel}
                 </Button>
               </div>
             );

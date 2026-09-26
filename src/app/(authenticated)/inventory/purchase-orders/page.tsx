@@ -72,7 +72,7 @@ export default async function PurchaseOrdersPage({
               ? suppliersResult.data.suppliers.map((s) => ({ id: s.id, name: s.name }))
               : []
           }
-          currencyCode={settings[SETTING_KEYS.CURRENCY_CODE] || 'USD'}
+          currencyCode={settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'}
         />
       </div>
     </>

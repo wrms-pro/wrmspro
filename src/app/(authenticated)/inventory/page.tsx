@@ -57,7 +57,7 @@ export default async function InventoryPage({
 
   const categories = categoriesResult.success && categoriesResult.data ? categoriesResult.data : []
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {}
-  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'USD'
+  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'
   const markupMultiplier = Number(settings[SETTING_KEYS.INVENTORY_MARKUP_MULTIPLIER]) || 1.0
 
   return (
@@ -72,7 +72,7 @@ export default async function InventoryPage({
           currencyCode={currencyCode}
           markupMultiplier={markupMultiplier}
           defaultUnit={settings[SETTING_KEYS.INVENTORY_DEFAULT_UNIT] || ''}
-          unitSystem={settings[SETTING_KEYS.UNIT_SYSTEM] || 'imperial'}
+          unitSystem={settings[SETTING_KEYS.UNIT_SYSTEM] || 'metric'}
           sortBy={params.sortBy || 'updatedAt'}
           sortOrder={(params.sortOrder as 'asc' | 'desc') || 'desc'}
           lowStockDefault={Number(settings[SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD]) || 0}

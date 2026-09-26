@@ -189,6 +189,9 @@ describe("POST /api/protected/subscription/upgrade", () => {
   it("returns 500 when large plan price ID is not configured", async () => {
     setupAuth();
     setupActiveSubscription();
+    // The billing period comes from the live subscription, so it is read first.
+    setupStripe();
+    setupStripeResponses();
     mockGetStripeConfig.mockResolvedValue({
       secretKey: "sk_test",
       webhookSecret: "whsec_test",

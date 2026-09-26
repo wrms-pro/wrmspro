@@ -61,7 +61,7 @@ export default async function LaborPresetsPage({
           quantity: p.quantity,
         }))
       : []
-  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'USD'
+  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'
   const defaultLaborRate = Number(settings[SETTING_KEYS.DEFAULT_LABOR_RATE]) || 0
 
   return (

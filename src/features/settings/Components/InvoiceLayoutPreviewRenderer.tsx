@@ -193,9 +193,9 @@ const DUMMY_INVOICE_SETTINGS = {
   showBankAccount: true,
   showOrgNumber: true,
   dueDays: 14,
-  currencyCode: 'USD',
+  currencyCode: 'AUD',
   currencyFormat: 'symbol' as const,
-  unitSystem: 'imperial',
+  unitSystem: 'metric',
 }
 
 // ---------------------------------------------------------------------------

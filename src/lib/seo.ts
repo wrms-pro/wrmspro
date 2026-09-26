@@ -16,6 +16,7 @@
  */
 
 import { generatedEnv } from './env'
+import { COMPANY } from '@/lib/company'
 
 const RAW_SITE_URL =
   process.env.NEXT_PUBLIC_APP_URL ||
@@ -31,6 +32,18 @@ export const SITE_DESCRIPTION =
   'Workshop management software for automotive service businesses. Work orders, invoicing, quotes, customers, vehicle history, parts and scheduling in one system.'
 
 /** Absolute URL for a path. Canonicals and structured data must be absolute. */
+/**
+ * The social preview image. A page that sets its own `openGraph` replaces the
+ * root layout's whole object, image included, so each one lists this again --
+ * otherwise a link to it shared on social media shows no picture.
+ */
+export const DEFAULT_OG_IMAGE = {
+  url: '/images/wrms_opengraph.png',
+  width: 1200,
+  height: 630,
+  alt: 'WRMS Pro - workshop management software',
+}
+
 export function absoluteUrl(path = '/'): string {
   if (path.startsWith('http')) return path
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
@@ -60,6 +73,15 @@ export function organizationSchema() {
       height: 512,
     },
     description: SITE_DESCRIPTION,
+    email: COMPANY.email,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: COMPANY.streetAddress,
+      addressLocality: COMPANY.addressLocality,
+      addressRegion: COMPANY.addressRegion,
+      postalCode: COMPANY.postalCode,
+      addressCountry: COMPANY.addressCountry,
+    },
   }
 }
 

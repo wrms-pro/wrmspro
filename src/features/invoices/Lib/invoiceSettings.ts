@@ -46,9 +46,9 @@ export function readInvoiceSettings(
     showBankAccount: settingsMap['invoice.showBankAccount'] !== 'false',
     showOrgNumber: settingsMap['invoice.showOrgNumber'] !== 'false',
     dueDays: Number(settingsMap['invoice.dueDays']) || 0,
-    currencyCode: settingsMap['workshop.currencyCode'] || 'USD',
+    currencyCode: settingsMap['workshop.currencyCode'] || 'AUD',
     currencyFormat: settingsMap['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol',
-    unitSystem: settingsMap['workshop.unitSystem'] || 'imperial',
+    unitSystem: settingsMap['workshop.unitSystem'] || 'metric',
     dateFormat: settingsMap['workshop.dateFormat'] || undefined,
     timezone: settingsMap['workshop.timezone'] || undefined,
   }

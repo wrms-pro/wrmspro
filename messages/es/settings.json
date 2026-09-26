@@ -7,7 +7,7 @@
       "billing": "Facturación y documentos",
       "communications": "Comunicaciones",
       "workshop": "Taller",
-      "integrations": "Integraciones",
+      "integrations": "Apps y API",
       "system": "Sistema"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Texto de los correos a clientes y equipo"
       },
       "integrations": {
-        "title": "Integraciones",
-        "description": "Servicios conectados y disponibles"
+        "title": "Apps",
+        "description": "Servicios conectados, IA y más"
       },
       "priceLists": {
         "title": "Listas de precios",

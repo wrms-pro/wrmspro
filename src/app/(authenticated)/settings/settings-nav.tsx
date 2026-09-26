@@ -31,7 +31,6 @@ import {
   MessagesSquare,
   Percent,
   Tags,
-  Sparkles,
   UserCog,
   UsersRound,
   ShieldCheck,
@@ -53,11 +52,17 @@ type SettingsNavItem = {
    * already, since the flag is only ever true in cloud mode.
    */
   supportOnly?: boolean
+  /** Other pages this entry stands for, so it stays highlighted on them. */
+  alsoActiveFor?: string[]
 }
 
 type SettingsCategory = {
   key: string
   items: SettingsNavItem[]
+}
+
+function isItemActive(item: SettingsNavItem, pathname: string): boolean {
+  return pathname === item.href || (item.alsoActiveFor?.includes(pathname) ?? false)
 }
 
 const settingsCategories: SettingsCategory[] = [
@@ -115,9 +120,9 @@ const settingsCategories: SettingsCategory[] = [
   {
     key: 'integrations',
     items: [
-      { key: 'integrations', href: '/settings/integrations', icon: Plug },
-      // The AI provider is an external service, so it lives with the others.
-      { key: 'ai', href: '/settings/ai', icon: Sparkles, gate: 'ai' },
+      // AI providers are apps like the rest: set up from their cards here,
+      // which open /settings/ai.
+      { key: 'integrations', href: '/settings/integrations', icon: Plug, alsoActiveFor: ['/settings/ai'] },
       { key: 'webhooks', href: '/settings/webhooks', icon: Webhook, gate: 'api' },
     ],
   },
@@ -156,7 +161,7 @@ export function SettingsNav({
 
   if (mobile) {
     const allItems = settingsCategories.flatMap((c) => c.items.filter(filterItem))
-    const activeItem = allItems.find((item) => pathname === item.href)
+    const activeItem = allItems.find((item) => isItemActive(item, pathname))
 
     return (
       <Select value={activeItem?.href ?? pathname} onValueChange={(value) => router.push(value)}>
@@ -190,7 +195,7 @@ export function SettingsNav({
             </p>
             <div className="flex flex-col gap-0.5">
               {visibleItems.map((item) => {
-                const isActive = pathname === item.href
+                const isActive = isItemActive(item, pathname)
                 const isLocked = !!(item.gate && features && !features[item.gate])
                 return (
                   <Link

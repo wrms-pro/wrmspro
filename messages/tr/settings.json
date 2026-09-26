@@ -7,7 +7,7 @@
       "billing": "Fatura & Belgeler",
       "communications": "İletişim",
       "workshop": "Atölye",
-      "integrations": "Entegrasyonlar",
+      "integrations": "Uygulamalar ve API",
       "system": "Sistem"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Müşterilere ve ekibe giden e-postaların metni"
       },
       "integrations": {
-        "title": "Entegrasyonlar",
-        "description": "Bağlı ve kullanılabilir hizmetler"
+        "title": "Uygulamalar",
+        "description": "Bağlı hizmetler, yapay zekâ ve daha fazlası"
       },
       "priceLists": {
         "title": "Fiyat listeleri",

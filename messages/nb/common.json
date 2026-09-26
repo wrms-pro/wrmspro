@@ -39,7 +39,9 @@
     "passwordComplexity": "Passordet må ha minst 8 tegn og inneholde store og små bokstaver, tall og spesialtegn."
   },
   "terms": {
-    "termsOfService": "Vilkår for bruk"
+    "termsOfService": "Vilkår for bruk",
+    "privacyPolicy": "Personvernerklæring",
+    "and": "og"
   },
   "errorPage": {
     "title": "Noe gikk galt",
@@ -50,7 +52,7 @@
   "notFoundPage": {
     "title": "Siden ble ikke funnet",
     "description": "Det ser ut som denne delen fortsatt er på verkstedet. Siden du leter etter finnes ikke eller har blitt flyttet.",
-    "backToDashboard": "Tilbake til dashbordet"
+    "backToDashboard": "Tilbake til forsiden"
   },
   "updateBanner": {
     "updated": "WRMS Pro er oppdatert til {version}",

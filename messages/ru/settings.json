@@ -7,7 +7,7 @@
       "billing": "Счета и документы",
       "communications": "Коммуникации",
       "workshop": "Мастерская",
-      "integrations": "Интеграции",
+      "integrations": "Приложения и API",
       "system": "Система"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Текст писем клиентам и команде"
       },
       "integrations": {
-        "title": "Интеграции",
-        "description": "Подключённые и доступные сервисы"
+        "title": "Приложения",
+        "description": "Подключённые сервисы, ИИ и другое"
       },
       "priceLists": {
         "title": "Прайс-листы",

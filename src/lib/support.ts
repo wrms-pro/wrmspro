@@ -13,9 +13,10 @@
 import { db } from "@/lib/db";
 import { isCloudMode } from "@/lib/features";
 import { SYSTEM_SETTING_KEYS } from "@/features/admin/Schema/systemSettingsSchema";
+import { COMPANY } from "./company";
 
 /** Used when no recipient is configured, matching the branding site's contact form. */
-export const DEFAULT_SUPPORT_RECIPIENT = "post@wrms-pro.com";
+export const DEFAULT_SUPPORT_RECIPIENT = COMPANY.email;
 
 export async function isSupportEnabled(): Promise<boolean> {
   if (!isCloudMode()) return false;

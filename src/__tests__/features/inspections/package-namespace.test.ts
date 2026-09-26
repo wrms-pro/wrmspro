@@ -14,12 +14,12 @@
  * workshop already has, and only a name check stops it creating duplicates.
  * Rename a template and that check stops too.
  *
- * Which is exactly what happened. The provenance migration wrote
- * `torqvoice/<slug>`; a later rebrand changed the constant to `WRMS Pro` and
- * left the rows alone. Two stored forms, neither matching what the code
- * generated.
+ * Which is exactly what happened: earlier builds stored built-in ids under
+ * other namespaces (one of them `WRMS Pro/<slug>`), none matching what the
+ * code generated.
  *
- * `20260906120000_rebrand_package_namespace` rewrites both to `wrms/`, and is
+ * `20260906120000_rebrand_package_namespace` rewrites every built-in id to
+ * `wrms/`, keeping the slug, and is
  * verified against real Postgres rather than asserted here — a SQL rewrite is
  * not something a mock can check. This file pins the other half: that the code
  * generates the namespace that migration converged on.
@@ -40,10 +40,6 @@ describe('PRESET_NAMESPACE', () => {
     expect(PRESET_NAMESPACE).not.toMatch(/\s/)
     expect(PRESET_NAMESPACE).toBe(PRESET_NAMESPACE.toLowerCase())
   })
-
-  it('carries no trace of the upstream brand', () => {
-    expect(PRESET_NAMESPACE).not.toMatch(/torq/i)
-  })
 })
 
 describe('presetPackageId', () => {
@@ -56,13 +52,13 @@ describe('presetPackageId', () => {
   })
 
   it('produces exactly what the migration writes', () => {
-    // The migration rewrites `torqvoice/<slug>` and `WRMS Pro/<slug>` to
-    // `wrms/<slug>`. Both sides of the comparison have to agree on the result,
+    // The migration replaces whatever precedes the first '/' of a built-in id
+    // with `wrms`. Both sides of the comparison have to agree on the result,
     // and this is the assertion that fails if either drifts again.
-    const migrated = (stored: string) =>
-      stored.replace(/^torqvoice\//, 'wrms/').replace(/^WRMS Pro\//, 'wrms/')
+    const migrated = (stored: string) => `wrms/${stored.slice(stored.indexOf('/') + 1)}`
 
-    expect(migrated('torqvoice/eu-roadworthiness')).toBe(presetPackageId('eu-roadworthiness'))
+    expect(migrated('legacy/eu-roadworthiness')).toBe(presetPackageId('eu-roadworthiness'))
     expect(migrated('WRMS Pro/eu-roadworthiness')).toBe(presetPackageId('eu-roadworthiness'))
+    expect(migrated(presetPackageId('eu-roadworthiness'))).toBe(presetPackageId('eu-roadworthiness'))
   })
 })

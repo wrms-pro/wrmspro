@@ -14,6 +14,9 @@ const withNextIntl = createNextIntlPlugin()
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // No `x-powered-by: Next.js` on every response: it tells a scanner which
+  // framework (and so which advisories) to try, and nothing needs it.
+  poweredByHeader: false,
   images: {
     remotePatterns: [],
   },

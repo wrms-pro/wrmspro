@@ -6,6 +6,7 @@ import { isDemoMode } from "@/lib/demo";
 import { apiError } from "@/lib/api-error";
 import { showableStripeError } from "@/lib/stripe-errors";
 import { TRIAL_DAYS } from "@/lib/features";
+import { db } from "@/lib/db";
 
 const VALID_PLANS = ["starter", "small", "team", "large"] as const;
 type ValidPlan = (typeof VALID_PLANS)[number];
@@ -45,6 +46,21 @@ export async function POST(request: Request) {
     
     if (!workshopName || typeof workshopName !== "string" || workshopName.trim().length === 0) {
       return NextResponse.json({ error: "Workshop name is required" }, { status: 400 });
+    }
+
+    // Onboarding creates a workshop, and finalizing refuses a user who already
+    // has one -- after Stripe has taken the card. Refusing here, before
+    // checkout, is what stops a subscription being charged for a workshop that
+    // is never created. organization_members carries no policy, as elsewhere.
+    const existingMembership = await db.organizationMember.findFirst({
+      where: { userId: session.user.id },
+      select: { organizationId: true },
+    });
+    if (existingMembership) {
+      return NextResponse.json(
+        { error: "You already belong to a workshop. Manage its plan under Settings -> Subscription." },
+        { status: 409 },
+      );
     }
 
     const config = await getStripeConfig();

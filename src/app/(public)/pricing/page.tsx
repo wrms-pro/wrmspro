@@ -5,6 +5,7 @@ import { absoluteUrl } from '@/lib/seo'
 import { PricingPlans } from './pricing-plans'
 import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
+import { annualBillingAdvertised } from '@/lib/annual-billing'
 
 /**
  * Lived in layout.tsx while this page was a client component (a client
@@ -75,7 +76,7 @@ export default function PricingPage() {
           </div>
 
           {/* The billing toggle and the plan grid: the page's only client code. */}
-          <PricingPlans />
+          <PricingPlans annualAvailable={annualBillingAdvertised()} />
         </div>
       </main>
 

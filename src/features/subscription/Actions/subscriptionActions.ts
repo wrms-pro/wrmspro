@@ -5,37 +5,51 @@ import { withTenant } from '@/lib/tenant-db'
 import { getStripeClient } from '@/lib/stripe-config'
 import { demoGuard } from '@/lib/demo'
 
+/**
+ * Cancel at period end, or take that back. Billing is an owner's or admin's
+ * decision: cancel checked that and resume did not, so any member could
+ * restart a subscription the owner had cancelled.
+ *
+ * Stripe is called between two short transactions rather than inside one: a
+ * transaction held open across someone else's server times out on a slow
+ * answer and leaves Stripe changed with the row unchanged.
+ */
+async function setCancelAtPeriodEnd(organizationId: string, cancel: boolean) {
+  demoGuard()
+
+  const subscription = await withTenant(organizationId, (tx) =>
+    tx.subscription.findUnique({
+      where: { organizationId },
+      select: { stripeSubscriptionId: true },
+    })
+  )
+  if (!subscription?.stripeSubscriptionId) {
+    throw new Error('No active subscription found')
+  }
+
+  const stripe = await getStripeClient()
+  await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
+    cancel_at_period_end: cancel,
+  })
+
+  await withTenant(organizationId, (tx) =>
+    tx.subscription.update({
+      where: { organizationId },
+      data: { cancelAtPeriodEnd: cancel },
+    })
+  )
+
+  return { cancelAtPeriodEnd: cancel }
+}
+
 export async function cancelSubscription() {
   return withAuth(
-    async ({ organizationId, isAdmin }) =>
-      withTenant(organizationId, async (tx) => {
-        // Billing is not an ordinary member's to change. As with deleteContent,
-        // this ran with no requiredPermissions, which admits every member.
-        if (!isAdmin) {
-          throw new Error('Only owners and admins can change the subscription')
-        }
-        demoGuard()
-        const subscription = await tx.subscription.findUnique({
-          where: { organizationId },
-        })
-
-        if (!subscription?.stripeSubscriptionId) {
-          throw new Error('No active subscription found')
-        }
-
-        const stripe = await getStripeClient()
-
-        await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
-          cancel_at_period_end: true,
-        })
-
-        await tx.subscription.update({
-          where: { organizationId },
-          data: { cancelAtPeriodEnd: true },
-        })
-
-        return { cancelAtPeriodEnd: true }
-      }),
+    async ({ organizationId, isAdmin }) => {
+      if (!isAdmin) {
+        throw new Error('Only owners and admins can change the subscription')
+      }
+      return setCancelAtPeriodEnd(organizationId, true)
+    },
     {
       audit: () => ({
         action: 'subscription.cancel',
@@ -48,30 +62,12 @@ export async function cancelSubscription() {
 
 export async function resumeSubscription() {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        demoGuard()
-        const subscription = await tx.subscription.findUnique({
-          where: { organizationId },
-        })
-
-        if (!subscription?.stripeSubscriptionId) {
-          throw new Error('No active subscription found')
-        }
-
-        const stripe = await getStripeClient()
-
-        await stripe.subscriptions.update(subscription.stripeSubscriptionId, {
-          cancel_at_period_end: false,
-        })
-
-        await tx.subscription.update({
-          where: { organizationId },
-          data: { cancelAtPeriodEnd: false },
-        })
-
-        return { cancelAtPeriodEnd: false }
-      }),
+    async ({ organizationId, isAdmin }) => {
+      if (!isAdmin) {
+        throw new Error('Only owners and admins can change the subscription')
+      }
+      return setCancelAtPeriodEnd(organizationId, false)
+    },
     {
       audit: () => ({
         action: 'subscription.resume',

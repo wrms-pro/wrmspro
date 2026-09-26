@@ -54,7 +54,12 @@ type Props = {
   hasStripeCustomer: boolean;
   usage: { customers: number; members: number };
   features: PlanFeatures;
+  /** Every plan has a yearly Stripe price, so annual billing can be offered. */
+  annualAvailable: boolean;
 };
+
+/** Extra seats cost the same per month on either billing period. */
+const EXTRA_USER_MONTHLY = 15;
 
 export function SubscriptionSettings({
   plan,
@@ -68,6 +73,7 @@ export function SubscriptionSettings({
   hasStripeCustomer,
   usage,
   features,
+  annualAvailable,
 }: Props) {
   const t = useTranslations("settings");
   const locale = useLocale();
@@ -79,6 +85,12 @@ export function SubscriptionSettings({
   
   // Interactive extra users slider
   const [extraUsers, setExtraUsers] = useState<number[]>([0]);
+  // Annual is shown only when it can be bought; otherwise every price is monthly.
+  const currentInterval = planInterval === "year" ? "year" : "month";
+  const [billing, setBilling] = useState<"month" | "year">(
+    annualAvailable && currentInterval === "year" ? "year" : "month",
+  );
+  const interval = annualAvailable ? billing : "month";
 
   const isPaid = plan in PLAN_DATA;
   const isCanceling = cancelAtPeriodEnd && status === "active";
@@ -100,7 +112,7 @@ export function SubscriptionSettings({
       const res = await fetch("/api/protected/subscription/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: selectedPlan, extraUsers: extraUsers[0] }),
+        body: JSON.stringify({ plan: selectedPlan, extraUsers: extraUsers[0], interval }),
       });
       const data = await res.json();
       if (data.url) {
@@ -248,13 +260,30 @@ export function SubscriptionSettings({
         <div className="mb-8">
           <h3 className="text-2xl font-bold">Upgrade Your Workshop</h3>
           <p className="text-muted-foreground">Select the plan that fits your team size and operational needs.</p>
+          {annualAvailable && (
+            <div className="mt-4 inline-flex rounded-full border p-1" role="radiogroup" aria-label="Billing period">
+              {(["month", "year"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={billing === option}
+                  onClick={() => setBilling(option)}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${billing === option ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  {option === "month" ? "Monthly" : "Annually (save 20%)"}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {(Object.entries(PLAN_DATA) as [ValidPlan, typeof PLAN_DATA[ValidPlan]][]).map(([key, p]) => {
-            const isActive = plan === key;
-            const extraPrice = extraUsers[0] * 15;
-            const totalMonthly = p.price + extraPrice;
+            const isActive = plan === key && (!annualAvailable || currentInterval === interval);
+            const extraPrice = extraUsers[0] * EXTRA_USER_MONTHLY;
+            const basePrice = interval === "year" ? PLAN_PRICING[key].annualMonthly : p.price;
+            const totalMonthly = basePrice + extraPrice;
             
             return (
               <div 
@@ -275,7 +304,11 @@ export function SubscriptionSettings({
                     <span className="text-4xl font-extrabold">${totalMonthly}</span>
                     <span className="text-muted-foreground">/mo</span>
                   </div>
-                  <p className="text-sm text-muted-foreground mt-2">Billed monthly. Cancel anytime.</p>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    {interval === "year"
+                      ? `Billed $${(totalMonthly * 12).toLocaleString(locale)} annually. Cancel anytime.`
+                      : "Billed monthly. Cancel anytime."}
+                  </p>
                 </div>
 
                 <div className="flex-1 space-y-4 mb-8">

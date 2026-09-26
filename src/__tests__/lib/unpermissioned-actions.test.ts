@@ -25,7 +25,7 @@ const FEATURES = join(process.cwd(), 'src/features')
 
 /** Verbs that mean the action changes state. */
 const MUTATING =
-  /^(create|update|delete|remove|set|assign|approve|void|issue|send|import|reset|convert|apply|cancel|toggle|mark|generate|upload|revoke|disconnect|restore|merge|bulk)/i
+  /^(create|update|delete|remove|set|assign|approve|void|issue|send|import|reset|convert|apply|cancel|resume|toggle|mark|generate|upload|revoke|disconnect|restore|merge|bulk)/i
 
 /**
  * Actions that legitimately require no permission or role check.
@@ -191,6 +191,7 @@ describe('the destructive ones are guarded', () => {
   it.each([
     ['settings/Actions/deleteContent.ts', 'deleteContent'],
     ['subscription/Actions/subscriptionActions.ts', 'cancelSubscription'],
+    ['subscription/Actions/subscriptionActions.ts', 'resumeSubscription'],
     ['team/Actions/deleteWorkshop.ts', 'deleteWorkshop'],
     ['team/Actions/sendInvitation.ts', 'sendInvitation'],
   ])('%s :: %s', (file, name) => {

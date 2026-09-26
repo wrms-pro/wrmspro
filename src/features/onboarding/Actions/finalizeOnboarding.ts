@@ -1,7 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
-import { PLAN_PRICING } from "@/lib/pricing";
+import { isPricedPlan } from "@/lib/pricing";
+import { planRecordFor, summariseStripeSubscription } from "@/lib/subscription-plans";
 import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -20,7 +21,7 @@ import type { ActionResult } from "@/lib/with-auth";
 import { logger } from "@/lib/logger";
 import { setActiveOrgCookie } from "@/lib/active-org-cookie";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
-import { getStripeClient } from "@/lib/stripe-config";
+import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 
 const log = logger.child({ component: "onboarding" });
 
@@ -64,11 +65,32 @@ export async function finalizeOnboarding(
     const timezone = checkoutSession.metadata.timezone;
     const plan = checkoutSession.metadata.plan;
 
-    // Guard against duplicate org creation
+    // Guard against duplicate org creation -- but a user who already has a
+    // workshop is not always an error. A refresh of the finalize page, or a
+    // retry after a finalize that stopped between creating the workshop and
+    // recording its subscription, arrives here too, with Stripe already
+    // charging. Both used to be told "You already belong to an organization"
+    // and left on the free plan they had paid to leave.
     const existingMembership = await db.organizationMember.findFirst({
       where: { userId: session.user.id },
     });
     if (existingMembership) {
+      const orgId = existingMembership.organizationId;
+      const linked = await withTenant(orgId, (tx) =>
+        tx.subscription.findUnique({
+          where: { organizationId: orgId },
+          select: { stripeSubscriptionId: true },
+        })
+      );
+      if (linked?.stripeSubscriptionId === subscriptionId) {
+        await setActiveOrgCookie(orgId);
+        return { success: true, data: { organizationId: orgId } };
+      }
+      if (!linked?.stripeSubscriptionId) {
+        await linkOnboardingSubscription(orgId, subscriptionId, plan, session.user.id);
+        await setActiveOrgCookie(orgId);
+        return { success: true, data: { organizationId: orgId } };
+      }
       return { success: false, error: "You already belong to an organization" };
     }
 
@@ -98,82 +120,7 @@ export async function finalizeOnboarding(
 
     await setActiveOrgCookie(org.id);
 
-    // Link the stripe subscription now!
-    // Update Stripe subscription metadata to hold the new organizationId
-    await stripe.subscriptions.update(subscriptionId, {
-      metadata: { organizationId: org.id },
-    });
-      // The webhook will eventually catch up and write it, but we can also write it now to be fast.
-      // We will let the webhook handle the actual upserting by relying on customer.subscription.updated
-      // or we can just leave it since the webhook handles checkout.session.completed too, but wait:
-      // The webhook for checkout.session.completed currently expects `metadata.organizationId`.
-      // Since it wasn't there during checkout, the webhook might have dropped it!
-      // So we should manually trigger the webhook's equivalent here or just update the Stripe metadata 
-      // and let the customer.subscription.updated webhook handle it!
-      
-      // Let's also do a quick initial insert so the user isn't blocked.
-      const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId);
-      const currentItem = stripeSubscription.items.data[0];
-      const stripeCustomerId = typeof stripeSubscription.customer === 'string' ? stripeSubscription.customer : stripeSubscription.customer?.id ?? null;
-
-      // Find plan mapping
-      const planMetaMap: Record<string, { price: number; maxMembers: number }> = {
-        starter: { price: PLAN_PRICING.starter.monthly, maxMembers: PLAN_PRICING.starter.users },
-        small: { price: PLAN_PRICING.small.monthly, maxMembers: PLAN_PRICING.small.users },
-        team: { price: PLAN_PRICING.team.monthly, maxMembers: PLAN_PRICING.team.users },
-        large: { price: PLAN_PRICING.large.monthly, maxMembers: PLAN_PRICING.large.users },
-      };
-      const planMeta = planMetaMap[plan] ?? { price: 0, maxMembers: 1 };
-      
-      // Upsert plan if needed
-      const subscriptionPlan = await db.subscriptionPlan.upsert({
-        where: { stripePriceId: currentItem?.price?.id ?? 'unknown' },
-        create: {
-          name: plan,
-          stripePriceId: currentItem?.price?.id ?? null,
-          price: planMeta.price,
-          interval: 'month',
-          maxMembers: planMeta.maxMembers,
-        },
-        update: {}
-      });
-
-      await withTenant(org.id, (tx) =>
-        tx.subscription.upsert({
-          where: { organizationId: org.id },
-          create: {
-            organizationId: org.id,
-            planId: subscriptionPlan.id,
-            stripeSubscriptionId: subscriptionId,
-            stripeCustomerId,
-            status: stripeSubscription.status === 'trialing' ? 'trialing' : 'active',
-            extraUsers: 0,
-            currentPeriodStart: currentItem?.current_period_start
-              ? new Date(currentItem.current_period_start * 1000)
-              : null,
-            currentPeriodEnd: currentItem?.current_period_end
-              ? new Date(currentItem.current_period_end * 1000)
-              : null,
-          },
-          update: {
-            stripeSubscriptionId: subscriptionId,
-            status: stripeSubscription.status === 'trialing' ? 'trialing' : 'active',
-          },
-        })
-      );
-      
-      await withTenant(org.id, (tx) =>
-        tx.appSetting.upsert({
-          where: { organizationId_key: { organizationId: org.id, key: 'license.plan' } },
-          create: {
-            organizationId: org.id,
-            key: 'license.plan',
-            value: plan,
-            userId: session.user.id,
-          },
-          update: { value: plan },
-        })
-      );
+    await linkOnboardingSubscription(org.id, subscriptionId, plan, session.user.id);
 
     try {
       const [locale, t] = await Promise.all([
@@ -250,4 +197,64 @@ export async function finalizeOnboarding(
     log.error("Onboarding finalize failed", { reason: message });
     return { success: false, error: message };
   }
+}
+
+/**
+ * Record a paid onboarding subscription against its workshop.
+ *
+ * Checkout ran before the workshop existed, so the subscription's metadata
+ * names no organisation until this adds it -- which is also what lets the
+ * webhook's later events find the workshop. The subscription row is written
+ * here as well, rather than waiting for a webhook, so the owner lands on the
+ * plan they paid for.
+ */
+async function linkOnboardingSubscription(
+  organizationId: string,
+  subscriptionId: string,
+  plan: string | undefined,
+  userId: string
+) {
+  const stripe = await getStripeClient();
+  const config = await getStripeConfig();
+
+  await stripe.subscriptions.update(subscriptionId, {
+    metadata: { organizationId },
+  });
+
+  const stripeSubscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const summary = summariseStripeSubscription(stripeSubscription, config);
+  // The price Stripe is charging decides the plan; the checkout's own note of
+  // it is the fallback for a price this install does not know.
+  const planKey = summary.plan ?? (plan && isPricedPlan(plan) ? plan : null);
+  if (!planKey) {
+    throw new Error("The subscription is not for a known plan");
+  }
+  const subscriptionPlan = await planRecordFor(planKey, config, summary.interval);
+  const stripeCustomerId =
+    typeof stripeSubscription.customer === "string"
+      ? stripeSubscription.customer
+      : stripeSubscription.customer?.id ?? null;
+  const status = stripeSubscription.status === "trialing" ? "trialing" : "active";
+
+  await withTenant(organizationId, async (tx) => {
+    const row = {
+      planId: subscriptionPlan.id,
+      stripeSubscriptionId: subscriptionId,
+      stripeCustomerId,
+      status,
+      extraUsers: summary.extraUsers ?? 0,
+      currentPeriodStart: summary.currentPeriodStart,
+      currentPeriodEnd: summary.currentPeriodEnd,
+    };
+    await tx.subscription.upsert({
+      where: { organizationId },
+      create: { organizationId, ...row },
+      update: row,
+    });
+    await tx.appSetting.upsert({
+      where: { organizationId_key: { organizationId, key: "license.plan" } },
+      create: { organizationId, key: "license.plan", value: planKey, userId },
+      update: { value: planKey },
+    });
+  });
 }

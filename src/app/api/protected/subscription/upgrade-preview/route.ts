@@ -7,6 +7,7 @@ import { withTenant } from "@/lib/tenant-db";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { apiError } from "@/lib/api-error";
 import { showableStripeError } from "@/lib/stripe-errors";
+import { planForPriceId } from "@/lib/subscription-plans";
 
 export async function POST() {
   try {
@@ -73,7 +74,10 @@ export async function POST() {
       subscription.stripeSubscriptionId,
     );
 
-    const currentItem = stripeSubscription.items.data[0];
+    // The same item the upgrade route replaces, so the preview matches it.
+    const currentItem =
+      stripeSubscription.items.data.find((item) => planForPriceId(item.price?.id, config)) ??
+      stripeSubscription.items.data[0];
     if (!currentItem) {
       return NextResponse.json(
         { error: "No subscription item found" },

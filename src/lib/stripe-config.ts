@@ -10,6 +10,17 @@ export type StripeConfig = {
   largePriceId: string;
   extraUserPriceId: string;
   smsPriceId: string;
+  /**
+   * Yearly prices. Optional: annual billing is offered only once all four
+   * plan prices are set (see annualBillingAvailable), so a workshop is never
+   * shown a price it cannot buy.
+   */
+  starterAnnualPriceId: string;
+  smallAnnualPriceId: string;
+  teamAnnualPriceId: string;
+  largeAnnualPriceId: string;
+  /** Extra seats on a yearly subscription; Stripe cannot mix intervals. */
+  extraUserAnnualPriceId: string;
 };
 
 /**
@@ -70,7 +81,20 @@ export async function getStripeConfig(): Promise<StripeConfig> {
     process.env.STRIPE_SMS_PRICE_ID ||
     "";
 
+  // Each variable is named in full so check:env can see it is read.
+  const setting = (key: string) => map.get(`stripe.${mode}.${key}`);
+
   return {
+    starterAnnualPriceId:
+      setting("starterAnnualPriceId") || process.env.STRIPE_STARTER_ANNUAL_PRICE_ID || "",
+    smallAnnualPriceId:
+      setting("smallAnnualPriceId") || process.env.STRIPE_SMALL_ANNUAL_PRICE_ID || "",
+    teamAnnualPriceId:
+      setting("teamAnnualPriceId") || process.env.STRIPE_TEAM_ANNUAL_PRICE_ID || "",
+    largeAnnualPriceId:
+      setting("largeAnnualPriceId") || process.env.STRIPE_LARGE_ANNUAL_PRICE_ID || "",
+    extraUserAnnualPriceId:
+      setting("extraUserAnnualPriceId") || process.env.STRIPE_EXTRA_USER_ANNUAL_PRICE_ID || "",
     secretKey,
     webhookSecret,
     starterPriceId,

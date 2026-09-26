@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { PLAN_PRICING } from '@/lib/pricing'
+import { isPricedPlan } from '@/lib/pricing'
+import { planRecordFor, summariseStripeSubscription } from '@/lib/subscription-plans'
 import Stripe from 'stripe'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
@@ -65,27 +66,18 @@ export async function POST(request: Request) {
         // Fetch full subscription to get period dates
         const subscription = await stripe.subscriptions.retrieve(subscriptionId)
 
-        // Find or create the plan record in our DB
-        const planMetaMap: Record<string, { name: string; priceId: string | null; price: number; maxMembers: number }> = {
-          starter: { name: PLAN_PRICING.starter.name, priceId: config.starterPriceId || null, price: PLAN_PRICING.starter.monthly, maxMembers: PLAN_PRICING.starter.users },
-          small:   { name: PLAN_PRICING.small.name,   priceId: config.smallPriceId   || null, price: PLAN_PRICING.small.monthly,   maxMembers: PLAN_PRICING.small.users },
-          team:    { name: PLAN_PRICING.team.name,    priceId: config.teamPriceId    || null, price: PLAN_PRICING.team.monthly,    maxMembers: PLAN_PRICING.team.users },
-          large:   { name: PLAN_PRICING.large.name,   priceId: config.largePriceId   || null, price: PLAN_PRICING.large.monthly,   maxMembers: PLAN_PRICING.large.users },
+        // The price Stripe is charging decides the plan; the checkout's note
+        // of it is the fallback for a price this install does not know.
+        const summary = summariseStripeSubscription(subscription, config)
+        const planKey = summary.plan ?? (isPricedPlan(plan) ? plan : null)
+        if (!planKey) {
+          ;(await requestLogger({ route: 'webhooks/subscription' })).error('Checkout for an unknown plan', { plan })
+          return NextResponse.json({ error: 'Unknown plan' }, { status: 400 })
         }
-        const planMeta = planMetaMap[plan] ?? { name: plan, priceId: null, price: 0, maxMembers: 1 }
-        const extraUsersCount = parseInt(session.metadata?.extraUsers ?? '0', 10) || 0
+        const extraUsersCount =
+          summary.extraUsers ?? (parseInt(session.metadata?.extraUsers ?? '0', 10) || 0)
 
-        const subscriptionPlan = await db.subscriptionPlan.upsert({
-          where: { stripePriceId: planMeta.priceId ?? 'unknown' },
-          create: {
-            name: planMeta.name,
-            stripePriceId: planMeta.priceId,
-            price: planMeta.price,
-            interval: 'month',
-            maxMembers: planMeta.maxMembers,
-          },
-          update: { name: planMeta.name, price: planMeta.price, maxMembers: planMeta.maxMembers },
-        })
+        const subscriptionPlan = await planRecordFor(planKey, config, summary.interval)
 
         const currentItem = subscription.items.data[0]
 
@@ -143,10 +135,10 @@ export async function POST(request: Request) {
               create: {
                 organizationId,
                 key: 'license.plan',
-                value: plan,
+                value: planKey,
                 userId: orgMember.userId,
               },
-              update: { value: plan },
+              update: { value: planKey },
             })
           )
         }
@@ -178,23 +170,44 @@ export async function POST(request: Request) {
           return NextResponse.json({ received: true })
         }
 
-        const currentItem = subscription.items.data[0]
+        // A plan or seat change made in Stripe's billing portal arrives only
+        // as this event. It used to update the status and dates and nothing
+        // else, so a workshop that moved plan kept the old plan's features --
+        // paying for more and not getting it, or paying less and keeping it.
+        const summary = summariseStripeSubscription(subscription, config)
+        const planRecord = summary.plan ? await planRecordFor(summary.plan, config, summary.interval) : null
+        const orgId = existing.organizationId
+        const owner = summary.plan
+          ? ((await db.organizationMember.findFirst({
+              where: { organizationId: orgId, role: 'owner' },
+              select: { userId: true },
+            })) ??
+            (await db.organizationMember.findFirst({
+              where: { organizationId: orgId },
+              select: { userId: true },
+            })))
+          : null
 
-        await withTenant(existing.organizationId, (tx) =>
-          tx.subscription.update({
+        await withTenant(orgId, async (tx) => {
+          await tx.subscription.update({
             where: { stripeSubscriptionId: subscription.id },
             data: {
               status: subscription.status === 'active' ? 'active' : subscription.status,
-              currentPeriodStart: currentItem?.current_period_start
-                ? new Date(currentItem.current_period_start * 1000)
-                : null,
-              currentPeriodEnd: currentItem?.current_period_end
-                ? new Date(currentItem.current_period_end * 1000)
-                : null,
+              currentPeriodStart: summary.currentPeriodStart,
+              currentPeriodEnd: summary.currentPeriodEnd,
               cancelAtPeriodEnd: subscription.cancel_at_period_end,
+              ...(planRecord ? { planId: planRecord.id } : {}),
+              ...(summary.extraUsers !== null ? { extraUsers: summary.extraUsers } : {}),
             },
           })
-        )
+          if (summary.plan && owner) {
+            await tx.appSetting.upsert({
+              where: { organizationId_key: { organizationId: orgId, key: 'license.plan' } },
+              create: { organizationId: orgId, key: 'license.plan', value: summary.plan, userId: owner.userId },
+              update: { value: summary.plan },
+            })
+          }
+        })
 
         break
       }

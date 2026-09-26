@@ -65,7 +65,16 @@ const keys = [
   'WRMS_CRON_MODE', 'CRON_SECRET',
   // Opt-in delivery of files by signed storage URL, an S3-compatible
   // endpoint, and CSP enforcement -- see the files route and security-headers.
-  'STORAGE_SIGNED_REDIRECT', 'S3_ENDPOINT', 'CSP_ENFORCE'
+  'STORAGE_SIGNED_REDIRECT', 'S3_ENDPOINT', 'CSP_ENFORCE',
+  // Set in the Amplify console but never passed on, so the upload route read
+  // it as unset and direct-to-S3 uploads stayed off in production.
+  'STORAGE_DIRECT_UPLOAD',
+  // Test/live switch and the yearly prices (annual billing is offered only
+  // once all four plan prices are set).
+  'STRIPE_MODE',
+  'STRIPE_STARTER_ANNUAL_PRICE_ID', 'STRIPE_SMALL_ANNUAL_PRICE_ID',
+  'STRIPE_TEAM_ANNUAL_PRICE_ID', 'STRIPE_LARGE_ANNUAL_PRICE_ID',
+  'STRIPE_EXTRA_USER_ANNUAL_PRICE_ID'
 ];
 
 let envProd = '';

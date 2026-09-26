@@ -7,6 +7,7 @@ import type { SettingKey } from '../Schema/settingsSchema'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { demoGuardSettingKey } from '@/lib/demo'
 import { armFeatureHints } from '../Lib/armFeatureHints'
+import { maskSecretSettings, withoutUntouchedSecrets } from '@/lib/secret-settings'
 
 export async function getSetting(key: SettingKey) {
   return withAuth(
@@ -35,7 +36,8 @@ export async function getSettings(keys?: SettingKey[]) {
         for (const s of settings) {
           map[s.key] = s.value
         }
-        return map
+        // Every caller hands this map to the browser. See lib/secret-settings.
+        return maskSecretSettings(map)
       }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
@@ -48,6 +50,10 @@ export async function setSetting(key: SettingKey, value: string) {
     async ({ userId, organizationId }) =>
       withTenant(organizationId, async (tx) => {
         demoGuardSettingKey(key)
+        // A secret sent back still masked was not retyped: keep the stored one.
+        if (!(key in withoutUntouchedSecrets({ [key]: value }))) {
+          return tx.appSetting.findFirst({ where: { organizationId, key } })
+        }
         await armFeatureHints(tx, organizationId, userId, { [key]: value })
         const setting = await tx.appSetting.upsert({
           where: { organizationId_key: { organizationId, key } },
@@ -65,10 +71,12 @@ export async function setSetting(key: SettingKey, value: string) {
   )
 }
 
-export async function setSettings(entries: Record<string, string>) {
+export async function setSettings(input: Record<string, string>) {
   return withAuth(
     async ({ userId, organizationId }) =>
       withTenant(organizationId, async (tx) => {
+        // Secrets sent back still masked were not retyped: keep the stored ones.
+        const entries = withoutUntouchedSecrets(input)
         for (const key of Object.keys(entries)) demoGuardSettingKey(key)
         await armFeatureHints(tx, organizationId, userId, entries)
         // Sequential, not a batch. The enclosing tenant transaction provides the

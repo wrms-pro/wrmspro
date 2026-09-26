@@ -16,6 +16,8 @@ import {
 } from '@/lib/telegram'
 import { requireFeature } from '@/lib/features'
 import { logger } from '@/lib/logger'
+import { maskSecretSettings, withoutUntouchedSecrets } from '@/lib/secret-settings'
+import { AppError } from '@/lib/errors'
 
 const log = logger.child({ component: 'telegram' })
 
@@ -30,7 +32,9 @@ export async function getTelegramSettings() {
         for (const s of settings) {
           map[s.key] = s.value
         }
-        return map
+        // The bot token stays on the server; the webhook secret is shown on
+        // purpose. See lib/secret-settings.
+        return maskSecretSettings(map)
       }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
@@ -45,8 +49,20 @@ export async function setTelegramSettings(settings: { botToken: string }) {
         demoGuard()
         await requireFeature(organizationId, 'telegram')
 
+        // Reconnecting without retyping the token sends back its mask; use the
+        // stored token, which is what the owner meant.
+        let botToken = settings.botToken
+        if (!(ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN in withoutUntouchedSecrets({ [ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN]: botToken }))) {
+          const stored = await tx.appSetting.findFirst({
+            where: { organizationId, key: ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN },
+            select: { value: true },
+          })
+          if (!stored?.value) throw new AppError('VALIDATION_ERROR', 'Enter the bot token.')
+          botToken = stored.value
+        }
+
         // Validate bot token by calling getMe
-        const botInfo = await getTelegramBotInfo(settings.botToken)
+        const botInfo = await getTelegramBotInfo(botToken)
 
         // Generate webhook secret
         const webhookSecret = crypto.randomUUID()
@@ -56,12 +72,12 @@ export async function setTelegramSettings(settings: { botToken: string }) {
         const webhookUrl = `${appUrl}/api/webhooks/telegram/${organizationId}?secret=${webhookSecret}`
 
         // Register webhook with Telegram
-        await setTelegramWebhook(settings.botToken, webhookUrl, webhookSecret)
+        await setTelegramWebhook(botToken, webhookUrl, webhookSecret)
 
         // Save all settings via upsert (auto-enable when connecting)
         const entries: Record<string, string> = {
           [ORG_TELEGRAM_KEYS.TELEGRAM_ENABLED]: 'true',
-          [ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN]: settings.botToken,
+          [ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN]: botToken,
           [ORG_TELEGRAM_KEYS.TELEGRAM_BOT_USERNAME]: botInfo.username,
           [ORG_TELEGRAM_KEYS.TELEGRAM_WEBHOOK_SECRET]: webhookSecret,
         }

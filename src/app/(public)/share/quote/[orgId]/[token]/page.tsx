@@ -8,6 +8,7 @@ import { mergeWithDefaults } from '@/features/settings/Schema/invoiceLayoutSchem
 import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import type { Metadata } from 'next'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+import { taxLineName } from '@/lib/tax-components'
 
 export const revalidate = 60
 
@@ -99,6 +100,7 @@ export default async function PublicQuotePage({
               'quote.layoutConfig',
               'workshop.serviceType',
               'workshop.taxLabel',
+              'workshop.taxComponents',
             ],
           },
         },
@@ -214,7 +216,13 @@ export default async function PublicQuotePage({
       layoutConfig={layoutConfig}
       customFields={customFields}
       serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}
-      taxLabel={settingsMap['workshop.taxLabel']?.trim() || undefined}
+      taxLabel={taxLineName(
+        {
+          taxLabel: settingsMap['workshop.taxLabel'],
+          taxComponents: settingsMap['workshop.taxComponents'],
+        },
+        String(quote.taxRate)
+      )}
     />
   )
 }

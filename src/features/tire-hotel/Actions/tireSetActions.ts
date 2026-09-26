@@ -17,6 +17,7 @@ import type { MeasurementInput } from '../Schema/tireHotelSchema'
 import { requireTireHotel } from '../Lib/tireHotelSettings'
 import { auditDetails } from '@/lib/audit'
 import { highestTireSetReference } from '@/lib/document-numbers'
+import { warnIfTireHotelNearlyFull } from '../Lib/capacityWarning'
 
 const READ = [{ action: PermissionAction.READ, subject: PermissionSubject.TIRE_HOTEL }]
 const CREATE = [{ action: PermissionAction.CREATE, subject: PermissionSubject.TIRE_HOTEL }]
@@ -387,6 +388,7 @@ export async function checkInTireSet(input: unknown) {
 
       revalidateTireHotel()
       if (data.serviceRecordId) revalidatePath(`/vehicles/${created.vehicleId}`)
+      await warnIfTireHotelNearlyFull(organizationId, created.quantity)
       return created
     }),
     {
@@ -625,6 +627,7 @@ export async function returnTireSet(input: unknown) {
 
       revalidateTireHotel()
       if (returned.vehicleId) revalidatePath(`/vehicles/${returned.vehicleId}`)
+      await warnIfTireHotelNearlyFull(organizationId, returned.quantity)
       return returned
     }),
     {

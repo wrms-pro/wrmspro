@@ -21,6 +21,7 @@ import { loadLogoDataUri } from '@/lib/logo-data-uri'
 import { readStoredFile } from '@/lib/storage'
 import { type DecimalLike } from '@/lib/money-prisma'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+import { taxLineName } from '@/lib/tax-components'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -162,7 +163,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     }
 
     // Custom tax label override (e.g. "VAT", "MVA", "GST", "MwSt.")
-    const customTaxLabel = settingsMap['workshop.taxLabel']?.trim()
+    // The workshop's label, or the named tax components when this document's
+    // rate is their combined rate (lib/tax-components).
+    const customTaxLabel = taxLineName(
+      {
+        taxLabel: settingsMap['workshop.taxLabel'],
+        taxComponents: settingsMap['workshop.taxComponents'],
+      },
+      String(record.taxRate)
+    )
     if (customTaxLabel) {
       labels.tax = `${customTaxLabel} ({rate}%)`
     }

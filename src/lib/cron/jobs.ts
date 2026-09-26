@@ -1,7 +1,9 @@
 import { isDemoMode } from '@/lib/demo'
 import { cleanupExpiredReports } from '@/features/status-reports/Actions/cleanupExpiredReports'
+import { runCheckLicenses } from './check-licenses'
 import { runCheckSubscriptions } from './check-subscriptions'
 import { runCleanupAuditLogs } from './cleanup-audit-logs'
+import { runCleanupPortalSessions } from './cleanup-portal-sessions'
 import { runDemoReset } from './demo-reset'
 import { runLowStockAlerts } from './low-stock-alerts'
 import { runRecurringInvoices } from './recurring-invoices'
@@ -39,7 +41,9 @@ export const CRON_JOBS = {
   'report-schedules': { schedule: '0 * * * *', run: runReportSchedules },
   'low-stock-alerts': { schedule: '15 * * * *', run: runLowStockAlerts },
   'reminder-alerts': { schedule: '25 * * * *', run: runDueReminders },
+  'check-licenses': { schedule: '0 0 * * *', run: runCheckLicenses },
   'check-subscriptions': { schedule: '0 1 * * *', run: runCheckSubscriptions },
+  'cleanup-portal-sessions': { schedule: '0 2 * * *', run: runCleanupPortalSessions },
   'cleanup-audit-logs': { schedule: '0 3 * * *', run: runCleanupAuditLogs },
   'cleanup-webhook-deliveries': { schedule: '30 3 * * *', run: runCleanupWebhookDeliveries },
   'cleanup-status-reports': {

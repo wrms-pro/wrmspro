@@ -129,6 +129,17 @@ predictable, which is why it has been left rather than replaced with the
 server's own timezone — that would make reports depend on which region the
 container happens to run in.
 
+**Timesheets are the exception, and the pattern for fixing the rest.** The
+workshop's zone *is* now stored -- `SETTING_KEYS.TIMEZONE`, backfilled from the
+first browser to visit (`TimezoneBackfill`) and editable under Localization.
+Business → Timesheets reads it and does every range boundary, day grouping and
+midnight split in it, through `src/lib/timesheet-time.ts` (tested across
+Auckland, Los Angeles and a Sydney daylight-saving day). A workshop with no zone
+set is calculated in UTC and the page says so. The reports above could move to
+the same helper; they have not yet, so the Technicians report and the
+Timesheets page can still disagree about which day an entry near midnight
+belongs to.
+
 The remaining UTC uses are deliberate and harmless: archive and report
 filenames, prose inside a generated description, an AI prompt, and the
 "already warned today" key in the licence cron, where a globally consistent day

@@ -25,6 +25,7 @@ import {
   ScanBarcode,
   Settings,
   ShieldCheck,
+  Timer,
   Users,
 } from 'lucide-react'
 import {
@@ -75,6 +76,7 @@ const businessItems = [
   { href: '/quotes', icon: FileText, labelKey: 'quotes' },
   { href: '/billing', icon: Receipt, labelKey: 'billing' },
   { href: '/labor-presets', icon: Layers, labelKey: 'laborPresets' },
+  { href: '/timesheets', icon: Timer, labelKey: 'timesheets' },
   { href: '/reports', icon: BarChart3, labelKey: 'reports' },
   { href: '/audit-log', icon: History, labelKey: 'auditLog' },
 ] as const

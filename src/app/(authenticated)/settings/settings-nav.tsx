@@ -24,6 +24,9 @@ import {
   Gauge,
   Globe,
   Info,
+  Key,
+  Mail,
+  Plug,
   Layout,
   MessagesSquare,
   Percent,
@@ -84,6 +87,13 @@ const settingsCategories: SettingsCategory[] = [
     key: 'communications',
     items: [
       { key: 'providers', href: '/settings/providers', icon: MessagesSquare },
+      { key: 'emailTemplates', href: '/settings/email-templates', icon: Mail },
+      {
+        key: 'customerPortal',
+        href: '/settings/customer-portal',
+        icon: Globe,
+        gate: 'customerPortal',
+      },
     ],
   },
   {
@@ -91,9 +101,9 @@ const settingsCategories: SettingsCategory[] = [
     items: [
       { key: 'workshop', href: '/settings/workshop', icon: Wrench },
       { key: 'maintenance', href: '/settings/maintenance', icon: Gauge },
+      { key: 'inspectionReminders', href: '/settings/inspection-reminders', icon: CalendarClock },
       { key: 'alerts', href: '/settings/alerts', icon: BellRing },
       { key: 'tireHotel', href: '/settings/tire-hotel', icon: Disc3, gate: 'tireHotel' },
-      { key: 'ai', href: '/settings/ai', icon: Sparkles, gate: 'ai' },
       {
         key: 'reportSchedule',
         href: '/settings/report-schedule',
@@ -104,13 +114,19 @@ const settingsCategories: SettingsCategory[] = [
   },
   {
     key: 'integrations',
-    items: [{ key: 'webhooks', href: '/settings/webhooks', icon: Webhook, gate: 'api' }],
+    items: [
+      { key: 'integrations', href: '/settings/integrations', icon: Plug },
+      // The AI provider is an external service, so it lives with the others.
+      { key: 'ai', href: '/settings/ai', icon: Sparkles, gate: 'ai' },
+      { key: 'webhooks', href: '/settings/webhooks', icon: Webhook, gate: 'api' },
+    ],
   },
   {
     key: 'system',
     items: [
       { key: 'data', href: '/settings/data', icon: Database },
       { key: 'install', href: '/settings/install', icon: Download },
+      { key: 'license', href: '/settings/license', icon: Key, selfHostedOnly: true },
       { key: 'about', href: '/settings/about', icon: Info },
     ],
   },

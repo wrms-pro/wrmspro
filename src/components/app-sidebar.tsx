@@ -65,6 +65,7 @@ import {
   Settings,
   Ship,
   ShieldCheck,
+  Timer,
   Truck,
   Users,
 } from 'lucide-react'
@@ -220,6 +221,15 @@ export function AppSidebar({
       url: '/labor-presets',
       icon: Layers,
       subject: 'labor_presets',
+    },
+    // Everyone's clocked time, for payroll and for the forgotten clock. Its
+    // own subject: seeing and correcting other people's hours is not implied
+    // by being able to edit a job.
+    {
+      titleKey: 'sidebar.timesheets' as const,
+      url: '/timesheets',
+      icon: Timer,
+      subject: 'timesheets',
     },
     ...(features?.reports !== false && canAccess('reports')
       ? [

@@ -7,7 +7,7 @@
       "billing": "Billing & Documents",
       "communications": "Communications",
       "workshop": "Workshop",
-      "integrations": "Integrations",
+      "integrations": "Apps & API",
       "system": "System"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Wording of emails to customers & team"
       },
       "integrations": {
-        "title": "Integrations",
-        "description": "Connected services & available ones"
+        "title": "Apps",
+        "description": "Connected services, AI & more"
       },
       "priceLists": {
         "title": "Price lists",

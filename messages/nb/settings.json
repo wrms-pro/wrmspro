@@ -7,7 +7,7 @@
       "billing": "Fakturering og dokumenter",
       "communications": "Kommunikasjon",
       "workshop": "Verksted",
-      "integrations": "Integrasjoner",
+      "integrations": "Apper og API",
       "system": "System"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Tekst i e-post til kunder og team"
       },
       "integrations": {
-        "title": "Integrasjoner",
-        "description": "Tilkoblede og tilgjengelige tjenester"
+        "title": "Apper",
+        "description": "Tilkoblede tjenester, KI og mer"
       },
       "priceLists": {
         "title": "Prislister",

@@ -7,7 +7,7 @@
       "billing": "Atsiskaitymai ir dokumentai",
       "communications": "Komunikacija",
       "workshop": "Dirbtuvės",
-      "integrations": "Integracijos",
+      "integrations": "Programos ir API",
       "system": "Sistema"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Klientams ir komandai siunčiamų laiškų tekstas"
       },
       "integrations": {
-        "title": "Integracijos",
-        "description": "Prijungtos ir galimos paslaugos"
+        "title": "Programos",
+        "description": "Prijungtos paslaugos, DI ir kt."
       },
       "priceLists": {
         "title": "Kainoraščiai",

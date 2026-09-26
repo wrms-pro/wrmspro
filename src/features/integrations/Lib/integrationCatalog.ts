@@ -22,13 +22,12 @@ export type IntegrationStatus = 'connected' | 'available' | 'built-in' | 'needs-
 
 export type IntegrationCategory =
   | 'ai'
-  | 'email'
-  | 'messaging'
-  | 'payments'
-  | 'vehicle'
   | 'calendar'
   | 'video'
   | 'accounting'
+  | 'messaging'
+  | 'payments'
+  | 'vehicle'
 
 export type Integration = {
   id: string
@@ -43,18 +42,22 @@ export type Integration = {
   canTest: boolean
   /** For needs-credentials: exactly what is missing. */
   blockedReason?: string
+  /** Short labels for what it does, shown as tags on its card. */
+  capabilities: string[]
 }
 
 export const CATEGORY_LABELS: Record<IntegrationCategory, string> = {
   ai: 'AI',
-  email: 'Email',
+  calendar: 'Calendar',
+  video: 'Video calls',
+  accounting: 'Accounting',
   messaging: 'Messaging',
   payments: 'Payments',
   vehicle: 'Vehicle registry',
-  calendar: 'Calendar',
-  video: 'Video',
-  accounting: 'Accounting',
 }
+
+/** The order of the category filters on the Apps & API page. */
+export const CATEGORY_ORDER: IntegrationCategory[] = ['ai', 'calendar', 'video', 'accounting', 'messaging', 'payments', 'vehicle']
 
 type Settings = Record<string, string | undefined>
 
@@ -122,6 +125,7 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
     description: string,
     manageHref: string,
     unlocked: boolean,
+    capabilities: string[],
     detail?: () => string | undefined
   ): Integration => {
     const connected = unlocked && isConnected(id, s)
@@ -135,9 +139,17 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       detail: connected ? detail?.() : undefined,
       canDisconnect: connected && DISCONNECTABLE.has(id),
       canTest: connected && TESTABLE.has(id),
+      capabilities,
     }
   }
-  const blocked = (id: string, name: string, category: IntegrationCategory, description: string, reason: string): Integration => ({
+  const blocked = (
+    id: string,
+    name: string,
+    category: IntegrationCategory,
+    description: string,
+    reason: string,
+    capabilities: string[]
+  ): Integration => ({
     id,
     name,
     category,
@@ -146,6 +158,7 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
     blockedReason: reason,
     canDisconnect: false,
     canTest: false,
+    capabilities,
   })
   const from = (key: string) => () => (s[key] ? `Sends as ${s[key]}` : undefined)
   const payments = enabledPaymentProviders(s)
@@ -159,74 +172,88 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       (s['whatsapp.provider'] === 'twilio' && has(s, 'whatsapp.cred.twilio.accountSid', 'whatsapp.cred.twilio.authToken')))
   const telegramConnected = features.telegram && s['telegram.enabled'] === 'true' && has(s, 'telegram.botToken')
 
+  const EMAIL = ['Outgoing email']
+  const SMS = ['Text messages out', 'Customer replies in']
+  const PAY = ['Paid from the invoice link', 'Recorded automatically']
+  const sendsFrom = () => (s['sms.phoneNumber'] ? `From ${s['sms.phoneNumber']}` : undefined)
+  const aiModel = () => (s['ai.model'] ? `Model ${s['ai.model']}` : undefined)
+
   return [
-    connectable('openai', 'OpenAI', 'ai', 'AI assistant and suggestions using OpenAI models.', '/settings/ai', features.ai, () => s['ai.model'] ? `Model ${s['ai.model']}` : undefined),
-    connectable('anthropic', 'Anthropic', 'ai', 'AI assistant and suggestions using Claude models.', '/settings/ai', features.ai, () => s['ai.model'] ? `Model ${s['ai.model']}` : undefined),
+    connectable('openai', 'OpenAI', 'ai',
+      "Draft job write-ups, summarise a vehicle's history, read scanned documents and run the assistant with your own OpenAI account. Usage is billed to that account and you pick the model.",
+      '/settings/ai', features.ai, ['Job write-ups', 'History summaries', 'Document reading'], aiModel),
+    connectable('anthropic', 'Anthropic', 'ai',
+      'The same AI features powered by Claude, through your own Anthropic account. Usage is billed to that account and you pick the model.',
+      '/settings/ai', features.ai, ['Job write-ups', 'History summaries', 'Document reading'], aiModel),
 
-    connectable('smtp', 'SMTP', 'email', 'Send email through any SMTP server.', '/settings/providers', features.smtp, from('email.smtp.fromEmail')),
-    connectable('resend', 'Resend', 'email', 'Send email through Resend.', '/settings/providers', features.smtp, from('email.resend.fromEmail')),
-    connectable('postmark', 'Postmark', 'email', 'Send email through Postmark.', '/settings/providers', features.smtp, from('email.postmark.fromEmail')),
-    connectable('mailgun', 'Mailgun', 'email', 'Send email through Mailgun.', '/settings/providers', features.smtp, from('email.mailgun.fromEmail')),
-    connectable('sendgrid', 'SendGrid', 'email', 'Send email through SendGrid.', '/settings/providers', features.smtp, from('email.sendgrid.fromEmail')),
-    connectable('ses', 'Amazon SES', 'email', 'Send email through Amazon Simple Email Service.', '/settings/providers', features.smtp, from('email.ses.fromEmail')),
+    connectable('smtp', 'SMTP', 'messaging', 'Send invoices, quotes and reminders from your own mail server instead of the shared WRMS Pro sender.', '/settings/providers', features.smtp, EMAIL, from('email.smtp.fromEmail')),
+    connectable('resend', 'Resend', 'messaging', 'Send invoices, quotes and reminders through your Resend account.', '/settings/providers', features.smtp, EMAIL, from('email.resend.fromEmail')),
+    connectable('postmark', 'Postmark', 'messaging', 'Send invoices, quotes and reminders through your Postmark account.', '/settings/providers', features.smtp, EMAIL, from('email.postmark.fromEmail')),
+    connectable('mailgun', 'Mailgun', 'messaging', 'Send invoices, quotes and reminders through your Mailgun account.', '/settings/providers', features.smtp, EMAIL, from('email.mailgun.fromEmail')),
+    connectable('sendgrid', 'SendGrid', 'messaging', 'Send invoices, quotes and reminders through your SendGrid account.', '/settings/providers', features.smtp, EMAIL, from('email.sendgrid.fromEmail')),
+    connectable('ses', 'Amazon SES', 'messaging', 'Send invoices, quotes and reminders through your own Amazon SES account.', '/settings/providers', features.smtp, EMAIL, from('email.ses.fromEmail')),
 
-    connectable('twilio', 'Twilio SMS', 'messaging', 'Text customers through Twilio.', '/settings/providers', features.sms, () => s['sms.phoneNumber'] ? `From ${s['sms.phoneNumber']}` : undefined),
-    connectable('vonage', 'Vonage SMS', 'messaging', 'Text customers through Vonage.', '/settings/providers', features.sms, () => s['sms.phoneNumber'] ? `From ${s['sms.phoneNumber']}` : undefined),
-    connectable('telnyx', 'Telnyx SMS', 'messaging', 'Text customers through Telnyx.', '/settings/providers', features.sms, () => s['sms.phoneNumber'] ? `From ${s['sms.phoneNumber']}` : undefined),
+    connectable('twilio', 'Twilio', 'messaging', 'Text job updates and reminders to customers from your Twilio number, and read their replies in Messages.', '/settings/providers', features.sms, SMS, sendsFrom),
+    connectable('vonage', 'Vonage', 'messaging', 'Text job updates and reminders to customers from your Vonage number, and read their replies in Messages.', '/settings/providers', features.sms, SMS, sendsFrom),
+    connectable('telnyx', 'Telnyx', 'messaging', 'Text job updates and reminders to customers from your Telnyx number, and read their replies in Messages.', '/settings/providers', features.sms, SMS, sendsFrom),
     {
       id: 'whatsapp',
       name: 'WhatsApp',
       category: 'messaging',
-      description: 'Message customers on WhatsApp, via Meta (WhatsApp Business) or Twilio.',
+      description: 'Chat with customers on WhatsApp through Meta WhatsApp Business or a Twilio number, with replies in Messages.',
       manageHref: '/settings/providers',
       status: !features.whatsapp ? 'locked' : whatsappConnected ? 'connected' : 'available',
       detail: whatsappConnected ? `Through ${s['whatsapp.provider'] === 'meta' ? 'Meta (WhatsApp Business)' : 'Twilio'}` : undefined,
       canDisconnect: false,
       canTest: false,
+      capabilities: ['WhatsApp messages out', 'Customer replies in'],
     },
     {
       id: 'telegram',
       name: 'Telegram',
       category: 'messaging',
-      description: 'Message customers through your own Telegram bot.',
+      description: 'Send job updates through your own Telegram bot and receive customer replies.',
       manageHref: '/settings/providers',
       status: !features.telegram ? 'locked' : telegramConnected ? 'connected' : 'available',
       detail: telegramConnected && s['telegram.botUsername'] ? `@${s['telegram.botUsername']}` : undefined,
       canDisconnect: false,
       canTest: false,
+      capabilities: ['Telegram messages out', 'Customer replies in'],
     },
 
-    connectable('stripe', 'Stripe', 'payments', 'Card payments on invoices.', '/settings/payment', features.payments, paymentDetail('stripe', (s['payment.stripe.secretKey'] ?? '').startsWith('sk_live_') ? 'Live mode' : 'Test mode')),
-    connectable('paypal', 'PayPal', 'payments', 'PayPal payments on invoices.', '/settings/payment', features.payments, paymentDetail('paypal', s['payment.paypal.useSandbox'] === 'true' ? 'Sandbox' : 'Live')),
-    connectable('vipps', 'Vipps MobilePay', 'payments', 'Vipps MobilePay payments on invoices.', '/settings/payment', features.payments, paymentDetail('vipps', s['payment.vipps.useTestMode'] === 'true' ? 'Test mode' : 'Live')),
+    connectable('stripe', 'Stripe', 'payments', 'Customers pay invoices by card from the invoice link, into your own Stripe account. The payment is recorded against the invoice automatically.', '/settings/payment', features.payments, PAY, paymentDetail('stripe', (s['payment.stripe.secretKey'] ?? '').startsWith('sk_live_') ? 'Live mode' : 'Test mode')),
+    connectable('paypal', 'PayPal', 'payments', 'Customers pay invoices with PayPal or a card from the invoice link, through your own PayPal account.', '/settings/payment', features.payments, PAY, paymentDetail('paypal', s['payment.paypal.useSandbox'] === 'true' ? 'Sandbox' : 'Live')),
+    connectable('vipps', 'Vipps MobilePay', 'payments', 'Customers pay invoices in the Vipps MobilePay app from the invoice link.', '/settings/payment', features.payments, PAY, paymentDetail('vipps', s['payment.vipps.useTestMode'] === 'true' ? 'Test mode' : 'Live')),
 
     {
       id: 'nhtsa',
-      name: 'NHTSA vPIC',
+      name: 'NHTSA (USA)',
       category: 'vehicle',
-      description: 'Decode a VIN into make, model and year (US public data, all regions’ VINs).',
+      description: "Decode a VIN into make, model, year and engine details from the US government's free vehicle database. Works on the vehicle form, no account needed.",
       status: 'built-in',
       detail: 'No account needed',
       canDisconnect: false,
       canTest: false,
+      capabilities: ['VIN decoding'],
     },
     {
       id: 'rdw',
       name: 'RDW Open Data',
       category: 'vehicle',
-      description: 'Look up a Dutch number plate (public data).',
+      description: "Fill in a vehicle from its Dutch number plate using the RDW's free public register. Works on the vehicle form, no account needed.",
       status: 'built-in',
       detail: 'No account needed',
       canDisconnect: false,
       canTest: false,
+      capabilities: ['Plate lookup'],
     },
-    blocked('vegvesen', 'Statens vegvesen', 'vehicle', 'Norwegian vehicle register lookup by plate.', BLOCKED.apiAccount('Statens vegvesen')),
-    blocked('regcheck', 'RegCheck', 'vehicle', 'Plate lookup across several countries.', BLOCKED.apiAccount('RegCheck')),
-    blocked('openapi-automotive', 'OpenAPI Automotive', 'vehicle', 'Vehicle data lookup.', BLOCKED.apiAccount('OpenAPI')),
+    blocked('regcheck', 'RegCheck', 'vehicle', 'Fill in a vehicle from its Australian, New Zealand or other plate through a RegCheck account.', BLOCKED.apiAccount('RegCheck'), ['Plate lookup']),
+    blocked('vegvesen', 'Statens vegvesen', 'vehicle', 'Fill in a vehicle from its Norwegian plate using the national vehicle register.', BLOCKED.apiAccount('Statens vegvesen'), ['Plate lookup']),
+    blocked('openapi-automotive', 'Openapi Automotive', 'vehicle', 'Fill in a vehicle from a European plate through an Openapi.com account.', BLOCKED.apiAccount('Openapi.com'), ['Plate lookup']),
 
-    blocked('google-calendar', 'Google Calendar', 'calendar', 'Sync bookings with Google Calendar.', BLOCKED.oauthApp('Google Cloud')),
-    blocked('microsoft-365', 'Microsoft 365 Calendar', 'calendar', 'Sync bookings with Outlook / Microsoft 365.', BLOCKED.oauthApp('Microsoft Entra')),
-    blocked('zoom', 'Zoom', 'video', 'Create video calls for customer consultations.', BLOCKED.oauthApp('Zoom')),
-    blocked('quickbooks', 'QuickBooks Online', 'accounting', 'Push invoices and payments to QuickBooks.', BLOCKED.oauthApp('Intuit')),
+    blocked('google-calendar', 'Google Calendar', 'calendar', "Show booked work orders on a Google Calendar and keep technicians' busy time in step.", BLOCKED.oauthApp('Google Cloud'), ['Work orders to calendar', 'Busy time from calendar']),
+    blocked('microsoft-365', 'Microsoft 365 Calendar', 'calendar', "Show booked work orders on an Outlook calendar and keep technicians' busy time in step.", BLOCKED.oauthApp('Microsoft Entra'), ['Work orders to calendar', 'Busy time from calendar']),
+    blocked('zoom', 'Zoom', 'video', 'Add a Zoom meeting link to a booking, for remote diagnosis or talking a customer through findings.', BLOCKED.oauthApp('Zoom'), ['Video call links']),
+    blocked('quickbooks', 'QuickBooks Online', 'accounting', 'Send issued invoices, customers and payments to QuickBooks Online so the books stay up to date.', BLOCKED.oauthApp('Intuit'), ['Invoices to the ledger', 'Payments to the ledger']),
   ]
 }

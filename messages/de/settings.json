@@ -7,7 +7,7 @@
       "billing": "Abrechnung & Dokumente",
       "communications": "Kommunikation",
       "workshop": "Werkstatt",
-      "integrations": "Integrationen",
+      "integrations": "Apps & API",
       "system": "System"
     },
     "items": {
@@ -144,8 +144,8 @@
         "description": "Texte der E-Mails an Kunden und Team"
       },
       "integrations": {
-        "title": "Integrationen",
-        "description": "Verbundene und verfügbare Dienste"
+        "title": "Apps",
+        "description": "Verbundene Dienste, KI und mehr"
       },
       "priceLists": {
         "title": "Preislisten",

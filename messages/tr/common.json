@@ -39,7 +39,9 @@
     "passwordComplexity": "Şifre en az 8 karakter olmalı ve büyük harf, küçük harf, rakam ve özel karakter içermelidir."
   },
   "terms": {
-    "termsOfService": "Kullanım Koşulları"
+    "termsOfService": "Kullanım Koşulları",
+    "privacyPolicy": "Gizlilik Politikası",
+    "and": "ve"
   },
   "errorPage": {
     "title": "Bir Şeyler Ters Gitti",
@@ -50,7 +52,7 @@
   "notFoundPage": {
     "title": "Sayfa Bulunamadı",
     "description": "Bu parça hâlâ atölyede gibi görünüyor. Aradığınız sayfa mevcut değil veya taşınmış olabilir.",
-    "backToDashboard": "Panele Dön"
+    "backToDashboard": "Ana Sayfaya Dön"
   },
   "updateBanner": {
     "updated": "WRMS Pro {version} sürümüne güncellendi",

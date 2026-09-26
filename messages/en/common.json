@@ -39,7 +39,9 @@
     "passwordComplexity": "Password must be at least 8 characters and include uppercase, lowercase, numbers, and special characters."
   },
   "terms": {
-    "termsOfService": "Terms of Service"
+    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy",
+    "and": "and"
   },
   "errorPage": {
     "title": "Something Went Wrong",
@@ -50,7 +52,7 @@
   "notFoundPage": {
     "title": "Page Not Found",
     "description": "Looks like this part is still in the shop. The page you're looking for doesn't exist or has been moved.",
-    "backToDashboard": "Back to Dashboard"
+    "backToDashboard": "Back to home"
   },
   "updateBanner": {
     "updated": "WRMS Pro has been updated to {version}",

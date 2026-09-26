@@ -39,7 +39,9 @@
     "passwordComplexity": "Slaptažodį turi sudaryti bent 8 simboliai: didžiosios ir mažosios raidės, skaičiai ir specialieji simboliai."
   },
   "terms": {
-    "termsOfService": "Paslaugų teikimo sąlygos"
+    "termsOfService": "Paslaugų teikimo sąlygos",
+    "privacyPolicy": "Privatumo politika",
+    "and": "ir"
   },
   "errorPage": {
     "title": "Kažkas nutiko",
@@ -50,7 +52,7 @@
   "notFoundPage": {
     "title": "Puslapis nerastas",
     "description": "Atrodo, ši dalis vis dar servise. Puslapis, kurio ieškote, neegzistuoja arba buvo perkeltas.",
-    "backToDashboard": "Grįžti į valdymo skydelį"
+    "backToDashboard": "Grįžti į pradžią"
   },
   "updateBanner": {
     "updated": "WRMS Pro atnaujinta į {version}",

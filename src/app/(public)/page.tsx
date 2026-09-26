@@ -252,6 +252,13 @@ const FOCUS_LINK =
 export default function LandingPage() {
   // Yearly prices only once they can be bought; see annualBillingAdvertised.
   const showAnnual = annualBillingAdvertised()
+  // "Try live demo" needs a demo site (DEMO_MODE=true, its own database) to
+  // point at. Without one the button led to the ordinary sign-in page, so it
+  // becomes "See pricing" until NEXT_PUBLIC_DEMO_URL names that site.
+  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL?.replace(/\/+$/, '')
+  const secondaryCta = demoUrl
+    ? { href: `${demoUrl}/auth/sign-in?demo=1`, label: 'Try live demo' }
+    : { href: '/pricing', label: 'See pricing' }
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-brand/25">
       {/* ── Structured data ─────────────────────────────────────────── */}
@@ -380,8 +387,8 @@ export default function LandingPage() {
                 variant="outline"
                 className="h-14 rounded-full px-8 text-base font-semibold border-border/60 hover:bg-card/60 transition-all duration-300 hover:-translate-y-0.5"
               >
-                <Link href="/auth/sign-in?demo=1">
-                  Try live demo
+                <Link href={secondaryCta.href}>
+                  {secondaryCta.label}
                   <ChevronRight className="ml-1.5 size-5" aria-hidden="true" />
                 </Link>
               </Button>
@@ -1068,8 +1075,8 @@ export default function LandingPage() {
                   size="lg"
                   className="h-14 rounded-full px-10 text-base border-border/60 hover:bg-card/60"
                 >
-                  <Link href="/auth/sign-in?demo=1">
-                    Try live demo
+                  <Link href={secondaryCta.href}>
+                    {secondaryCta.label}
                   </Link>
                 </Button>
               </div>

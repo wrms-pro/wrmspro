@@ -39,7 +39,9 @@
     "passwordComplexity": "Das Passwort muss mindestens 8 Zeichen lang sein und Groß- und Kleinbuchstaben, Zahlen sowie Sonderzeichen enthalten."
   },
   "terms": {
-    "termsOfService": "Nutzungsbedingungen"
+    "termsOfService": "Nutzungsbedingungen",
+    "privacyPolicy": "Datenschutzerklärung",
+    "and": "und"
   },
   "errorPage": {
     "title": "Etwas ist schiefgelaufen",
@@ -50,7 +52,7 @@
   "notFoundPage": {
     "title": "Seite nicht gefunden",
     "description": "Sieht aus, als wäre dieses Teil noch in der Werkstatt. Die Seite, die Sie suchen, existiert nicht oder wurde verschoben.",
-    "backToDashboard": "Zurück zum Dashboard"
+    "backToDashboard": "Zur Startseite"
   },
   "updateBanner": {
     "updated": "WRMS Pro wurde auf {version} aktualisiert",

@@ -39,7 +39,9 @@
     "passwordComplexity": "Het wachtwoord moet minstens 8 tekens lang zijn en hoofdletters, kleine letters, cijfers en speciale tekens bevatten."
   },
   "terms": {
-    "termsOfService": "Algemene voorwaarden"
+    "termsOfService": "Algemene voorwaarden",
+    "privacyPolicy": "Privacybeleid",
+    "and": "en"
   },
   "errorPage": {
     "title": "Er ging iets mis",
@@ -50,7 +52,7 @@
   "notFoundPage": {
     "title": "Pagina niet gevonden",
     "description": "Het lijkt erop dat dit onderdeel nog in de werkplaats is. De pagina die je zoekt bestaat niet of is verplaatst.",
-    "backToDashboard": "Terug naar dashboard"
+    "backToDashboard": "Terug naar home"
   },
   "updateBanner": {
     "updated": "WRMS Pro is bijgewerkt naar {version}",

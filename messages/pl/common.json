@@ -39,7 +39,9 @@
     "passwordComplexity": "Hasło musi mieć co najmniej 8 znaków i zawierać wielkie i małe litery, cyfry oraz znaki specjalne."
   },
   "terms": {
-    "termsOfService": "Regulamin"
+    "termsOfService": "Regulamin",
+    "privacyPolicy": "Polityka prywatności",
+    "and": "oraz"
   },
   "errorPage": {
     "title": "Coś poszło nie tak",
@@ -50,7 +52,7 @@
   "notFoundPage": {
     "title": "Nie znaleziono strony",
     "description": "Wygląda na to, że ta część jest jeszcze w warsztacie. Strona, której szukasz, nie istnieje lub została przeniesiona.",
-    "backToDashboard": "Wróć do panelu"
+    "backToDashboard": "Wróć na stronę główną"
   },
   "updateBanner": {
     "updated": "WRMS Pro zaktualizowano do wersji {version}",

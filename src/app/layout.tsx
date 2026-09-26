@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     template: '%s | WRMS Pro',
   },
   description:
-    'Self-hosted workshop management platform for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
+    'Workshop management software for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
   keywords: [
     'workshop management',
     'automotive service',
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     siteName: 'WRMS Pro',
     title: 'WRMS Pro - Workshop Management Platform',
     description:
-      'Self-hosted workshop management platform for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
+      'Workshop management software for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
     images: [
       {
         url: '/images/wrms_opengraph.png',
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'WRMS Pro - Workshop Management Platform',
     description:
-      'Self-hosted workshop management platform for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
+      'Workshop management software for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
     images: ['/images/wrms_opengraph.png'],
   },
 }

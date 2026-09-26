@@ -342,6 +342,15 @@ export function SignUpForm({
                   className="font-medium text-brand-text hover:underline"
                 >
                   {tc('terms.termsOfService')}
+                </Link>{' '}
+                {tc('terms.and')}{' '}
+                <Link
+                  prefetch={false}
+                  href="/privacy"
+                  target="_blank"
+                  className="font-medium text-brand-text hover:underline"
+                >
+                  {tc('terms.privacyPolicy')}
                 </Link>
               </Label>
             </div>

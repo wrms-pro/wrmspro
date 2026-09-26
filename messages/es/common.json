@@ -39,7 +39,9 @@
     "passwordComplexity": "La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y caracteres especiales."
   },
   "terms": {
-    "termsOfService": "Términos de servicio"
+    "termsOfService": "Términos de servicio",
+    "privacyPolicy": "Política de privacidad",
+    "and": "y"
   },
   "errorPage": {
     "title": "Algo salió mal",
@@ -50,7 +52,7 @@
   "notFoundPage": {
     "title": "Página no encontrada",
     "description": "Parece que esta pieza aún está en el taller. La página que buscas no existe o ha sido movida.",
-    "backToDashboard": "Volver al panel"
+    "backToDashboard": "Volver al inicio"
   },
   "updateBanner": {
     "updated": "WRMS Pro se ha actualizado a {version}",

@@ -5,6 +5,7 @@ import { TableActionsHead } from '@/components/table-actions-head'
 
 import { useCallback, useTransition } from "react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/confirm-dialog";
@@ -155,7 +156,12 @@ export function AdminOrganizations({
             <div key={org.id} className="flex items-start gap-2 rounded-lg border bg-card p-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="min-w-0 flex-1 truncate font-medium">{org.name}</span>
+                  <Link
+                    href={`/admin/organizations/${org.id}`}
+                    className="min-w-0 flex-1 truncate font-medium hover:underline"
+                  >
+                    {org.name}
+                  </Link>
                   {org.subscriptionStatus && (
                     <Badge variant={statusVariant(org.subscriptionStatus)} className="shrink-0">
                       {org.subscriptionStatus}
@@ -223,7 +229,11 @@ export function AdminOrganizations({
             ) : (
               data.organizations.map((org) => (
                 <TableRow key={org.id}>
-                  <TableCell className="font-medium">{org.name}</TableCell>
+                  <TableCell className="font-medium">
+                    <Link href={`/admin/organizations/${org.id}`} className="hover:underline">
+                      {org.name}
+                    </Link>
+                  </TableCell>
                   <TableCell>
                     <div>
                       <p className="text-sm">{org.ownerName}</p>

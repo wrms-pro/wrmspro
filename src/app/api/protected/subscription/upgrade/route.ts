@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { getCachedMembership } from "@/lib/cached-session";
 import { canManageBilling } from "@/lib/permissions";
 import { withTenant } from "@/lib/tenant-db";
-import { planForPriceId, planRecordFor } from "@/lib/subscription-plans";
+import { planAndIntervalForPriceId, planForPriceId, planRecordFor, priceIdForPlan } from "@/lib/subscription-plans";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { isDemoMode } from "@/lib/demo";
 import { apiError } from "@/lib/api-error";
@@ -89,15 +89,6 @@ export async function POST(request: Request) {
     }
 
     const config = await getStripeConfig();
-    const newPriceId = config.largePriceId;
-
-    if (!newPriceId) {
-      return NextResponse.json(
-        { error: "Large plan price ID not configured" },
-        { status: 500 },
-      );
-    }
-
     const stripe = await getStripeClient();
 
     // Retrieve the current subscription to get the item ID
@@ -113,6 +104,20 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "No subscription item found" },
         { status: 400 },
+      );
+    }
+
+    // The upgrade keeps the billing period. It always used the monthly Large
+    // price, so a workshop on an annual plan was moved to monthly billing.
+    const interval =
+      planAndIntervalForPriceId(currentItem.price?.id, config)?.interval ??
+      (currentItem.price?.recurring?.interval === "year" ? "year" : "month");
+    const newPriceId = priceIdForPlan("large", config, interval);
+
+    if (!newPriceId) {
+      return NextResponse.json(
+        { error: "Large plan price ID not configured" },
+        { status: 500 },
       );
     }
 
@@ -140,7 +145,7 @@ export async function POST(request: Request) {
     // Update local DB. The record is named "Large": features are read from
     // the plan name, and this used to create it as "Enterprise", which
     // matches no plan -- the upgrade was charged and the free plan given.
-    const subscriptionPlan = await planRecordFor("large", config);
+    const subscriptionPlan = await planRecordFor("large", config, interval);
 
     const updatedItem = updated.items.data[0];
 

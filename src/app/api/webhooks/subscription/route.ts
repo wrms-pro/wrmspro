@@ -80,6 +80,9 @@ export async function POST(request: Request) {
         const subscriptionPlan = await planRecordFor(planKey, config, summary.interval)
 
         const currentItem = subscription.items.data[0]
+        // The status is Stripe's own, as customer.subscription.updated records
+        // it. It used to be forced to "active" unless trialing, so a checkout
+        // whose first payment was still incomplete unlocked the paid plan.
 
         const stripeCustomerId =
           typeof subscription.customer === 'string'
@@ -94,7 +97,7 @@ export async function POST(request: Request) {
               planId: subscriptionPlan.id,
               stripeSubscriptionId: subscriptionId,
               stripeCustomerId,
-              status: subscription.status === 'trialing' ? 'trialing' : 'active',
+              status: subscription.status,
               extraUsers: extraUsersCount,
               currentPeriodStart: currentItem?.current_period_start
                 ? new Date(currentItem.current_period_start * 1000)
@@ -107,7 +110,7 @@ export async function POST(request: Request) {
               planId: subscriptionPlan.id,
               stripeSubscriptionId: subscriptionId,
               stripeCustomerId,
-              status: subscription.status === 'trialing' ? 'trialing' : 'active',
+              status: subscription.status,
               extraUsers: extraUsersCount,
               currentPeriodStart: currentItem?.current_period_start
                 ? new Date(currentItem.current_period_start * 1000)

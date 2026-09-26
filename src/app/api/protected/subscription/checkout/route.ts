@@ -48,7 +48,7 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const plan = body.plan as string;
-    const extraUsers = Math.max(0, parseInt(body.extraUsers ?? "0", 10) || 0);
+    const extraUsers = Math.min(1000, Math.max(0, parseInt(body.extraUsers ?? "0", 10) || 0));
     const interval: BillingInterval = body.interval === undefined ? "month" : body.interval;
 
     if (!isBillingInterval(interval)) {
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     const existing = await withTenant(membership.organizationId, (tx) =>
       tx.subscription.findUnique({
         where: { organizationId: membership.organizationId },
-        select: { stripeSubscriptionId: true, stripeCustomerId: true, status: true },
+        select: { stripeSubscriptionId: true, stripeCustomerId: true, status: true, currentPeriodEnd: true },
       }),
     );
 
@@ -187,6 +187,27 @@ export async function POST(request: Request) {
     // billed to the Stripe customer it already has rather than a new one.
     const hadSubscription = Boolean(existing?.stripeSubscriptionId);
 
+    // A workshop that signed up without a card is already on the free trial
+    // (a local `trialing` row with no Stripe subscription). Checkout used to
+    // start a fresh 14-day Stripe trial on top, so one that subscribed on the
+    // last day got 28 days free and one whose trial had lapsed got 14 more.
+    // It keeps only the days it has left; once they are gone it pays today.
+    // Stripe needs a trial end at least 48 hours out, so a trial closer to its
+    // end than that is simply finished early -- a day or so, never a double.
+    const MIN_TRIAL_MS = 49 * 60 * 60 * 1000;
+    let trial: { trial_period_days: number } | { trial_end: number } | null = null;
+    if (!hadSubscription) {
+      if (!existing) {
+        trial = { trial_period_days: TRIAL_DAYS };
+      } else if (
+        existing.status === "trialing" &&
+        existing.currentPeriodEnd &&
+        existing.currentPeriodEnd.getTime() - Date.now() > MIN_TRIAL_MS
+      ) {
+        trial = { trial_end: Math.floor(existing.currentPeriodEnd.getTime() / 1000) };
+      }
+    }
+
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: "subscription",
       ...(existing?.stripeCustomerId
@@ -195,7 +216,7 @@ export async function POST(request: Request) {
       line_items: lineItems,
       allow_promotion_codes: true,
       subscription_data: {
-        ...(hadSubscription ? {} : { trial_period_days: TRIAL_DAYS }),
+        ...(trial ?? {}),
         metadata: {
           plan,
           interval,

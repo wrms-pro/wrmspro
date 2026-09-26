@@ -27,9 +27,14 @@ function resolveLicensePlan(internalStatus: string, planName: string): string {
   if (internalStatus !== 'active' && internalStatus !== 'trialing') {
     return 'free'
   }
+  // The same names planForSubscription grants. This used to look for the
+  // retired "enterprise" and "pro" plans, so every renewal the sweep noticed
+  // rewrote a paying Starter/Small/Team/Large workshop's license.plan to "free".
   const lower = planName.toLowerCase()
-  if (lower.includes('enterprise')) return 'enterprise'
-  if (lower.includes('pro')) return 'pro'
+  if (lower.includes('large')) return 'large'
+  if (lower.includes('team')) return 'team'
+  if (lower.includes('small')) return 'small'
+  if (lower.includes('starter')) return 'starter'
   return 'free'
 }
 

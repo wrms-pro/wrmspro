@@ -7,7 +7,7 @@ import { withTenant } from "@/lib/tenant-db";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { apiError } from "@/lib/api-error";
 import { showableStripeError } from "@/lib/stripe-errors";
-import { planForPriceId } from "@/lib/subscription-plans";
+import { planAndIntervalForPriceId, planForPriceId, priceIdForPlan } from "@/lib/subscription-plans";
 
 export async function POST() {
   try {
@@ -59,15 +59,6 @@ export async function POST() {
     }
 
     const config = await getStripeConfig();
-    const newPriceId = config.largePriceId;
-
-    if (!newPriceId) {
-      return NextResponse.json(
-        { error: "Large plan price ID not configured" },
-        { status: 500 },
-      );
-    }
-
     const stripe = await getStripeClient();
 
     const stripeSubscription = await stripe.subscriptions.retrieve(
@@ -82,6 +73,19 @@ export async function POST() {
       return NextResponse.json(
         { error: "No subscription item found" },
         { status: 400 },
+      );
+    }
+
+    // Same billing period as the upgrade route keeps.
+    const interval =
+      planAndIntervalForPriceId(currentItem.price?.id, config)?.interval ??
+      (currentItem.price?.recurring?.interval === "year" ? "year" : "month");
+    const newPriceId = priceIdForPlan("large", config, interval);
+
+    if (!newPriceId) {
+      return NextResponse.json(
+        { error: "Large plan price ID not configured" },
+        { status: 500 },
       );
     }
 

@@ -234,7 +234,10 @@ async function linkOnboardingSubscription(
     typeof stripeSubscription.customer === "string"
       ? stripeSubscription.customer
       : stripeSubscription.customer?.id ?? null;
-  const status = stripeSubscription.status === "trialing" ? "trialing" : "active";
+  // Stripe's own status, as the subscription.updated webhook records it. This
+  // used to write "active" for anything that was not trialing, so a checkout
+  // whose first payment was still incomplete unlocked the paid plan anyway.
+  const status = stripeSubscription.status;
 
   await withTenant(organizationId, async (tx) => {
     const row = {

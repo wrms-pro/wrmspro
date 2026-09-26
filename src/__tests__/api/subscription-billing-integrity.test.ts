@@ -158,6 +158,33 @@ describe('checkout', () => {
     expect(returning.customer).toBe('cus_1')
     expect(returning.customer_email).toBeUndefined()
   })
+
+  it('keeps only the days left on a trial started without a card', async () => {
+    const trialEnd = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
+    vi.mocked(db.subscription.findUnique).mockResolvedValue({
+      stripeSubscriptionId: null,
+      stripeCustomerId: null,
+      status: 'trialing',
+      currentPeriodEnd: trialEnd,
+    } as never)
+    await checkout(checkoutRequest('starter'))
+    const data = stripe.checkout.sessions.create.mock.calls[0][0].subscription_data
+    expect(data.trial_period_days).toBeUndefined()
+    expect(data.trial_end).toBe(Math.floor(trialEnd.getTime() / 1000))
+  })
+
+  it('gives no second trial once the card-free trial has run out', async () => {
+    vi.mocked(db.subscription.findUnique).mockResolvedValue({
+      stripeSubscriptionId: null,
+      stripeCustomerId: null,
+      status: 'trialing',
+      currentPeriodEnd: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    } as never)
+    await checkout(checkoutRequest('starter'))
+    const data = stripe.checkout.sessions.create.mock.calls[0][0].subscription_data
+    expect(data.trial_period_days).toBeUndefined()
+    expect(data.trial_end).toBeUndefined()
+  })
 })
 
 describe('subscription webhook: customer.subscription.updated', () => {

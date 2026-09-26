@@ -140,7 +140,9 @@
       "avgHours": "Gj.sn. Timer",
       "workedHours": "Arbeidet",
       "blockedHours": "Ventetid",
-      "utilisation": "Utnyttelse"
+      "utilisation": "Utnyttelse",
+      "efficiency": "Effektivitet",
+      "jobsClocked": "Jobber stemplet"
     },
     "utilisationOver": "Over {days} stemplet dag(er)"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Arbeidstimer",
     "workedHours": "Arbeidet",
     "blockedHours": "Ventetid",
+    "utilisation": "Utnyttelse",
+    "efficiency": "Effektivitet",
+    "jobsClocked": "Jobber stemplet",
     "avgWorkedHours": "Avg Arbeidet",
     "avgBlockedHours": "Avg Ventetid"
   },

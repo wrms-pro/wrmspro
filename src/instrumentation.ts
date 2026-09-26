@@ -17,8 +17,10 @@ export async function register() {
     if (!shouldRunTimersInProcess()) return
 
     const {
+      checkLicenses,
       checkSubscriptions,
       processRecurringInvoices,
+      cleanupPortalSessions,
       cleanupAuditLogs,
       processReportSchedules,
       processWebhookDeliveries,
@@ -28,8 +30,10 @@ export async function register() {
       checkDueReminders,
       processScheduledMessages,
     } = await import('./cronTasks')
+    checkLicenses()
     checkSubscriptions()
     processRecurringInvoices()
+    cleanupPortalSessions()
     cleanupAuditLogs()
     processReportSchedules()
     startDemoResetCron()

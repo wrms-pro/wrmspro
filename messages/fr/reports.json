@@ -140,7 +140,9 @@
       "avgHours": "Heures Moy.",
       "workedHours": "Travaillé",
       "blockedHours": "En attente",
-      "utilisation": "Utilisation"
+      "utilisation": "Utilisation",
+      "efficiency": "Efficacité",
+      "jobsClocked": "Travaux pointés"
     },
     "utilisationOver": "Sur {days} jour(s) pointé(s)"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Heures de Main-d'œuvre",
     "workedHours": "Travaillé",
     "blockedHours": "En attente",
+    "utilisation": "Utilisation",
+    "efficiency": "Efficacité",
+    "jobsClocked": "Travaux pointés",
     "avgWorkedHours": "Avg Travaillé",
     "avgBlockedHours": "Avg En attente"
   },

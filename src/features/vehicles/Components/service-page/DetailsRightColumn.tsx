@@ -16,6 +16,7 @@ import type { useServiceActions } from './useServiceActions'
 import type { ServiceDetail } from '../service-detail/types'
 import type { BoardTechnicianOption, OrgMemberOption, WorkBayOption } from './service-page-types'
 import { useNow } from '@/hooks/use-now'
+import { lineTotal } from '@/features/inventory/Lib/partPricing'
 
 interface DetailsRightColumnProps {
   formState: ReturnType<typeof useServiceFormState>
@@ -25,6 +26,8 @@ interface DetailsRightColumnProps {
   organizationId: string
   currencyCode: string
   taxEnabled: boolean
+  /** The workshop's hourly rate, for labor added from clocked time. */
+  defaultLaborRate: number
   initialVehicle: {
     id: string
     make: string
@@ -52,6 +55,7 @@ export function DetailsRightColumn({
   organizationId,
   currencyCode,
   taxEnabled,
+  defaultLaborRate,
   initialVehicle,
   boardTechnicians,
   workBays,
@@ -65,7 +69,25 @@ export function DetailsRightColumn({
       {/* Above the invoice details on purpose: the person most likely to open
           this page on a phone is the mechanic standing at the car, and what
           they need is one button. */}
-      <TimeClockPanel serviceRecordId={record.id} jobStatus={record.status} />
+      <TimeClockPanel
+        serviceRecordId={record.id}
+        jobStatus={record.status}
+        jobLabel={record.invoiceNumber ? `${record.invoiceNumber} · ${record.title}` : record.title}
+        // An ordinary labor line at the workshop rate, added to the unsaved
+        // form like a preset is. The time entries themselves are untouched.
+        onAddLabour={(hours) =>
+          formState.dirtySetLaborItems((prev) => [
+            {
+              description: 'Labor (clocked time)',
+              hours,
+              rate: defaultLaborRate,
+              total: lineTotal(hours, defaultLaborRate),
+              pricingType: 'hourly' as const,
+            },
+            ...prev,
+          ])
+        }
+      />
       {record.publicToken && (
         <SharedLinkCard
           publicToken={record.publicToken}

@@ -38,6 +38,7 @@ model User {
   sessions               Session[]
   stockMovements         StockMovement[]
   technicians            Technician[]
+  adjustedTimeEntries    TimeEntry[]             @relation("TimeEntryAdjustedBy")
   tireMeasurements       TireMeasurement[]
   tireMovements          TireMovement[]
   tireSetAttachments     TireSetAttachment[]
@@ -324,6 +325,14 @@ model Reminder {
   notifyEmail    Boolean      @default(false)
   /// Set by the due-reminder cron once notified; cleared when dueDate changes
   notifiedAt     DateTime?
+  /// Customer-facing inspection reminder (Settings -> Inspection reminders):
+  /// when the customer was emailed, and the single-use link they book with.
+  /// Cleared with notifiedAt when the due date changes.
+  customerNotifiedAt    DateTime?
+  bookingToken          String?   @unique
+  bookingTokenExpiresAt DateTime?
+  /// The job the customer booked through the link, once they have.
+  bookedServiceRecordId String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   /// A reminder relates to a vehicle, a customer, or just the workshop
@@ -1821,12 +1830,24 @@ model TimeEntry {
   /// Denormalised so the entry still reads correctly after the technician row
   /// is gone, the same way StockMovement keeps serviceRecordLabel.
   technicianName  String?
+  /// Where the stretch came from: 'web' (clocked in the browser), 'app' (the
+  /// installed app), or 'manual' (typed in on the Timesheets page). A check
+  /// constraint in the migration holds it to those three.
+  source          String        @default("web")
+  /// The last person to correct this entry by hand, if anyone has. Null for a
+  /// stretch nobody has touched since the clock recorded it. SetNull so a
+  /// departed user does not take the record of the correction with them --
+  /// `adjustedByName` keeps it readable, as `technicianName` does.
+  adjustedById    String?
+  adjustedByName  String?
+  adjustedAt      DateTime?
   organizationId  String
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
   organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
   technician      Technician?   @relation(fields: [technicianId], references: [id])
+  adjustedBy      User?         @relation("TimeEntryAdjustedBy", fields: [adjustedById], references: [id], onDelete: SetNull)
 
   @@index([serviceRecordId, startedAt(sort: Desc)])
   @@index([technicianId, startedAt(sort: Desc)])

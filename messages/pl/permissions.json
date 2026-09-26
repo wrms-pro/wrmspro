@@ -14,7 +14,8 @@
     "reports": "Raporty",
     "work_board": "Tablica pracy",
     "ai_assistant": "Asystent AI",
-    "settings": "Ustawienia"
+    "settings": "Ustawienia",
+    "timesheets": "Karty czasu pracy"
   },
   "actions": {
     "create": "Tworzyć",

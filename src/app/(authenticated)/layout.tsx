@@ -24,7 +24,7 @@ import { UpdateBanner } from '@/components/update-banner'
 import { BroadcastLive } from '@/components/broadcast-live'
 import { CurrencySettingsProvider } from '@/components/currency-settings-context'
 import { getCachedMembership } from '@/lib/cached-session'
-import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { PermissionAction, PermissionSubject, resolveAuthorization } from '@/lib/permissions'
 import { OnlineTracker } from '@/components/online-tracker'
 import { InstallBanner } from '@/components/pwa-install-prompt'
 import { MobileBottomNav } from '@/components/mobile-bottom-nav'
@@ -131,19 +131,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const seenHints = parseHintIds(settingValues.get(SETTING_KEYS.FEATURE_HINTS_SEEN))
   const pendingHints = parseHintIds(settingValues.get(SETTING_KEYS.FEATURE_HINTS_PENDING))
 
-  // Determine which subjects the user can access (for sidebar visibility).
-  // Members without a custom role have full access.
+  // Which subjects the sidebar shows: exactly what the actions behind them
+  // would allow, decided by the same `resolveAuthorization`. A member with no
+  // role sees nothing until one is assigned (UNASSIGNED_MEMBER_ACCESS).
   const allSubjects = Object.values(PermissionSubject)
-  let visibleSubjects: string[] = allSubjects
-  if (!isOwnerOrAdmin && membership?.roleId) {
-    const userPermissions = membership.customRole?.permissions ?? []
-    visibleSubjects = allSubjects.filter((subject) =>
-      hasPermission(userPermissions, {
-        action: PermissionAction.READ,
-        subject: subject as PermissionSubject,
-      })
-    )
-  }
+  const visibleSubjects: string[] = isOwnerOrAdmin
+    ? allSubjects
+    : allSubjects.filter(
+        (subject) =>
+          resolveAuthorization(membership, [{ action: PermissionAction.READ, subject }]).allowed
+      )
 
   return (
     <NextIntlClientProvider messages={messages}>

@@ -52,6 +52,7 @@
     "reminders": "Erinnerungen",
     "allReminders": "Alle Erinnerungen",
     "auditLog": "Aktivitätsprotokoll",
+    "timesheets": "Stundenzettel",
     "aiAssistant": "KI-Assistent",
     "observations": "Beobachtungen",
     "tireHotel": "Reifenhotel",
@@ -72,7 +73,8 @@
     "vehicle": "Fahrzeug",
     "quote": "Angebot",
     "part": "Ersatzteil",
-    "inspection": "Inspektion"
+    "inspection": "Inspektion",
+    "timeEntry": "Zeiteintrag"
   },
   "purchaseWhiteLabel": "White-Label erwerben",
   "licenseExpired": "Ihre Lizenz ist abgelaufen. Funktionen können eingeschränkt sein.",
@@ -98,6 +100,7 @@
     "billing": "Abrechnung",
     "inventory": "Lagerbestand",
     "laborPresets": "Arbeitsvorlagen",
+    "timesheets": "Stundenzettel",
     "reports": "Berichte",
     "settings": "Einstellungen",
     "superAdmin": "Super Admin",

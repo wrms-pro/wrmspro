@@ -100,16 +100,16 @@ beforeEach(() => {
 
 describe('sendInvitation authorization', () => {
   it('refuses a member with no custom role', async () => {
-    // The escalation path: this is the default state of a new member, and
-    // UNASSIGNED_MEMBER_ACCESS lets them past every permission check.
+    // The escalation path: this was the default state of a new member, and
+    // UNASSIGNED_MEMBER_ACCESS used to let them past every permission check,
+    // leaving only the in-function guard. It is now 'none', so the permission
+    // check refuses them first -- the guard stays as the second line.
     signedInAs({ role: 'member', roleId: null, customRole: null })
 
     const result = await sendInvitation({ email: 'accomplice@example.com', role: 'admin' })
 
     expect(result.success).toBe(false)
-    // This one is refused by the in-function guard rather than by
-    // resolveAuthorization, so it carries the message, not the code.
-    expect(result.error).toMatch(/Only owners and admins/)
+    expect(result.code).toBe('AUTHORIZATION_ERROR')
     expect(db.teamInvitation.create).not.toHaveBeenCalled()
   })
 
@@ -147,6 +147,6 @@ describe('sendInvitation authorization', () => {
     signedInAs({ role: 'member', roleId: null, customRole: null })
     const result = await sendInvitation({ email: 'x@example.com', role: 'member' })
     expect(result.success).toBe(false)
-    expect(result.error).toMatch(/Only owners and admins/)
+    expect(result.code).toBe('AUTHORIZATION_ERROR')
   })
 })

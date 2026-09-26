@@ -10,6 +10,7 @@ import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import type { Metadata } from 'next'
 import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+import { taxLineName } from '@/lib/tax-components'
 
 /** Rewrites /api/protected/files/[orgId]/[category]/[filename] to /api/public/files/[orgId]/[token]/[category]/[filename] */
 function toPublicFileUrl(fileUrl: string, orgId: string, token: string): string {
@@ -142,6 +143,7 @@ export default async function PublicInvoicePage({
               'workshop.timezone',
               'workshop.serviceType',
               'workshop.taxLabel',
+              'workshop.taxComponents',
               'portal.enabled',
               'invoice.layoutConfig',
               'telegram.botUsername',
@@ -279,7 +281,13 @@ export default async function PublicInvoicePage({
       findings={findings}
       telegramBotLink={telegramBotLink}
       serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}
-      taxLabel={settingsMap['workshop.taxLabel']?.trim() || undefined}
+      taxLabel={taxLineName(
+        {
+          taxLabel: settingsMap['workshop.taxLabel'],
+          taxComponents: settingsMap['workshop.taxComponents'],
+        },
+        String(record.taxRate)
+      )}
     />
   )
 }

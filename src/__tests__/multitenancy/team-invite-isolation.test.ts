@@ -57,6 +57,9 @@ vi.mock('@/lib/db', () => ({
       findUnique: vi.fn(),
       findFirst: vi.fn(),
     },
+    // The invitation email reads the workshop's saved template; none saved
+    // means the built-in wording. A plain function so resetAllMocks keeps it.
+    appSetting: { findMany: async () => [] },
     // withTenant declares the organisation before the work.
     $executeRaw: vi.fn(),
     $transaction: vi.fn(),
@@ -161,6 +164,8 @@ beforeEach(() => {
 
 describe('acceptInvitation — role and org assignment correctness', () => {
   beforeEach(() => {
+    vi.mocked(getFeatures).mockResolvedValue({ maxUsers: 10 } as any)
+    vi.mocked(db.organizationMember.count).mockResolvedValue(1 as any)
     // acceptInvitation uses getCachedSession directly (not withAuth)
     mockSession.mockResolvedValue({
       user: { id: 'invited-user', email: 'invited@example.com' },
@@ -533,7 +538,10 @@ describe('cancelInvitation — org isolation and authorization', () => {
     const result = await cancelInvitation({ invitationId: 'inv-1' })
 
     expect(result.success).toBe(false)
-    expect(result.error).toBe('Only owners and admins can cancel invitations')
+    // Refused by the permission check now that a role-less member has no
+    // access (UNASSIGNED_MEMBER_ACCESS = 'none'); the owner/admin guard behind it
+    // remains, and the custom-admin tests below still reach it.
+    expect(result.code).toBe('AUTHORIZATION_ERROR')
     expect(vi.mocked(db.teamInvitation.update)).not.toHaveBeenCalled()
   })
 
@@ -778,7 +786,10 @@ describe('assignRole — org isolation and role validation', () => {
     const result = await assignRole({ memberId: 'mem-2', role: 'admin', roleId: null })
 
     expect(result.success).toBe(false)
-    expect(result.error).toBe('Only owners and admins can assign roles')
+    // Refused by the permission check now that a role-less member has no
+    // access (UNASSIGNED_MEMBER_ACCESS = 'none'); the owner/admin guard behind it
+    // remains, and the custom-admin tests below still reach it.
+    expect(result.code).toBe('AUTHORIZATION_ERROR')
     expect(vi.mocked(db.organizationMember.update)).not.toHaveBeenCalled()
   })
 

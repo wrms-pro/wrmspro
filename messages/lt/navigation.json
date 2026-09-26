@@ -52,6 +52,7 @@
     "reminders": "Priminimai",
     "allReminders": "Visi priminimai",
     "auditLog": "Audito žurnalas",
+    "timesheets": "Darbo laiko žiniaraščiai",
     "aiAssistant": "DI asistentas",
     "observations": "Pastebėjimai",
     "tireHotel": "Padangų viešbutis",
@@ -72,7 +73,8 @@
     "vehicle": "Transporto priemonė",
     "quote": "Pasiūlymas",
     "part": "Dalis",
-    "inspection": "Apžiūra"
+    "inspection": "Apžiūra",
+    "timeEntry": "Laiko įrašas"
   },
   "purchaseWhiteLabel": "Įsigyti \"White-Label\"",
   "licenseExpired": "Jūsų licencija pasibaigė. Funkcijos gali būti ribotos.",
@@ -98,6 +100,7 @@
     "billing": "Atsiskaitymai",
     "inventory": "Inventorius",
     "laborPresets": "Darbų šablonai",
+    "timesheets": "Darbo laiko žiniaraščiai",
     "reports": "Ataskaitos",
     "settings": "Nustatymai",
     "superAdmin": "Vyriausiasis administratorius",

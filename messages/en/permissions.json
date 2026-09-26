@@ -14,7 +14,8 @@
     "reports": "Reports",
     "work_board": "Work board",
     "ai_assistant": "AI assistant",
-    "settings": "Settings"
+    "settings": "Settings",
+    "timesheets": "Timesheets"
   },
   "actions": {
     "create": "Create",

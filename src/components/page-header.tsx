@@ -17,6 +17,7 @@ import { ThemeToggle } from '@/components/theme-toggle'
 import { Search } from 'lucide-react'
 import { QuickCreateMenu } from '@/components/quick-create-menu'
 import { DocsLink } from '@/components/docs-link'
+import { RunningClockIndicator } from '@/components/running-clock-indicator'
 
 function SearchTrigger() {
   const t = useTranslations('navigation')
@@ -130,6 +131,7 @@ const breadcrumbMap: Record<string, BreadcrumbSegment[]> = {
   '/settings/customer-portal': [{ key: 'settings', href: '/settings' }, { key: 'customerPortal' }],
   '/ai': [{ key: 'aiAssistant' }],
   '/audit-log': [{ key: 'auditLog' }],
+  '/timesheets': [{ key: 'timesheets' }],
   '/observations': [{ key: 'observations' }],
   '/tire-hotel': [{ key: 'tireHotel', href: '/tire-hotel' }, { key: 'allTireSets' }],
   '/tire-hotel/storage': [{ key: 'tireHotel', href: '/tire-hotel' }, { key: 'tireStorage' }],
@@ -232,6 +234,11 @@ export function PageHeader() {
           </BreadcrumbList>
         </Breadcrumb>
         <div className="ml-auto flex items-center gap-2">
+          {/* On a phone the sidebar, and the clock in its footer, is a drawer
+              nobody opens mid-job. The same clock sits here instead. */}
+          <div className="md:hidden">
+            <RunningClockIndicator variant="compact" />
+          </div>
           <ThemeToggle />
           {docsHref && <DocsLink href={docsHref} variant="header" className="hidden sm:flex" />}
           <SearchTrigger />

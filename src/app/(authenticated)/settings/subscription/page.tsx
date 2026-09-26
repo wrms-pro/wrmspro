@@ -4,6 +4,8 @@ import { withTenant } from "@/lib/tenant-db";
 import { redirect } from "next/navigation";
 import { isCloudMode, PLAN_FEATURES, type Plan } from "@/lib/features";
 import { SubscriptionSettings } from "@/features/subscription/Components/subscription-settings";
+import { getStripeConfig } from "@/lib/stripe-config";
+import { annualBillingAvailable } from "@/lib/subscription-plans";
 
 export default async function SubscriptionPage() {
   if (!isCloudMode()) {
@@ -38,7 +40,7 @@ export default async function SubscriptionPage() {
 
   const features = PLAN_FEATURES[plan];
 
-  const [customerCount, memberCount] = await Promise.all([
+  const [customerCount, memberCount, stripeConfig] = await Promise.all([
     withTenant(authContext.organizationId, (tx) =>
       tx.customer.count({
         where: { organizationId: authContext.organizationId },
@@ -47,6 +49,7 @@ export default async function SubscriptionPage() {
     db.organizationMember.count({
       where: { organizationId: authContext.organizationId },
     }),
+    getStripeConfig(),
   ]);
 
   return (
@@ -62,6 +65,7 @@ export default async function SubscriptionPage() {
       hasStripeCustomer={!!subscription?.stripeCustomerId}
       usage={{ customers: customerCount, members: memberCount }}
       features={features}
+      annualAvailable={annualBillingAvailable(stripeConfig)}
     />
   );
 }

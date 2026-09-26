@@ -140,7 +140,9 @@
       "avgHours": "Среднее часов",
       "workedHours": "Отработано",
       "blockedHours": "Ожидание",
-      "utilisation": "Загрузка"
+      "utilisation": "Загрузка",
+      "efficiency": "Эффективность",
+      "jobsClocked": "Работ с учётом времени"
     },
     "utilisationOver": "За {days} отмеченных дней"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Часы работы",
     "workedHours": "Отработано",
     "blockedHours": "Ожидание",
+    "utilisation": "Загрузка",
+    "efficiency": "Эффективность",
+    "jobsClocked": "Работ с учётом времени",
     "avgWorkedHours": "Avg Отработано",
     "avgBlockedHours": "Avg Ожидание"
   },

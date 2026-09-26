@@ -87,6 +87,10 @@
         "title": "Onderhoud",
         "description": "Voorspelde service-intervallen"
       },
+      "inspectionReminders": {
+        "title": "Keuringsherinneringen",
+        "description": "Klantherinneringen en online boeken"
+      },
       "ai": {
         "title": "AI",
         "description": "AI-provider & functies"
@@ -134,6 +138,14 @@
       "providers": {
         "title": "Providers",
         "description": "E-mail, sms, WhatsApp en Telegram"
+      },
+      "emailTemplates": {
+        "title": "E-mailsjablonen",
+        "description": "Tekst van e-mails aan klanten en team"
+      },
+      "integrations": {
+        "title": "Integraties",
+        "description": "Gekoppelde en beschikbare diensten"
       },
       "priceLists": {
         "title": "Prijslijsten",

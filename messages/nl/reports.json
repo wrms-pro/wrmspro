@@ -140,7 +140,9 @@
       "avgHours": "Gem. Uren",
       "workedHours": "Gewerkt",
       "blockedHours": "Wachttijd",
-      "utilisation": "Bezetting"
+      "utilisation": "Bezetting",
+      "efficiency": "Efficiëntie",
+      "jobsClocked": "Geklokte opdrachten"
     },
     "utilisationOver": "Over {days} geklokte dag(en)"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Arbeidsuren",
     "workedHours": "Gewerkt",
     "blockedHours": "Wachttijd",
+    "utilisation": "Bezetting",
+    "efficiency": "Efficiëntie",
+    "jobsClocked": "Geklokte opdrachten",
     "avgWorkedHours": "Avg Gewerkt",
     "avgBlockedHours": "Avg Wachttijd"
   },

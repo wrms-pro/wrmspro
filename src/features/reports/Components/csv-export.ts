@@ -25,7 +25,9 @@ function downloadCsv(
   }
 
   const lines = [
-    headers.map(escape).join(','),
+    // escapeCsv, not the global `escape`: that is URL percent-encoding, and
+    // turned every header with a space into "Parts%20Cost".
+    headers.map(escapeCsv).join(','),
     ...rows.map((r) => keys.map((k) => escapeCsv(r[k])).join(',')),
   ]
 
@@ -138,7 +140,19 @@ export function exportInventoryCsv(
 export function exportTechniciansCsv(
   data: TechnicianReport,
   currencyCode: string,
-  headers: [string, string, string, string, string, string, string, string, string] = [
+  headers: [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ] = [
     'Technician',
     'Jobs',
     'Total Revenue',
@@ -148,6 +162,8 @@ export function exportTechniciansCsv(
     'Worked Hours',
     'Blocked Hours',
     'Utilisation %',
+    'Efficiency %',
+    'Jobs Clocked',
   ]
 ) {
   const fmt = (n: number) => formatCurrency(n, currencyCode)
@@ -164,6 +180,8 @@ export function exportTechniciansCsv(
     // reading 0% is a claim that someone did nothing, and what we have is no
     // measurement.
     utilisationPercent: t.utilisationPercent != null ? String(t.utilisationPercent) : '',
+    efficiencyPercent: t.efficiencyPercent != null ? String(t.efficiencyPercent) : '',
+    jobsClocked: t.jobsClocked != null ? String(t.jobsClocked) : '',
   }))
   downloadCsv('technicians-report.csv', headers, rows, [
     'techName',
@@ -175,6 +193,8 @@ export function exportTechniciansCsv(
     'workedHours',
     'blockedHours',
     'utilisationPercent',
+    'efficiencyPercent',
+    'jobsClocked',
   ])
 }
 

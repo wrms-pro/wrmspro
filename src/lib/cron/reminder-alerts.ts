@@ -6,6 +6,7 @@ import { notify } from '@/lib/notify'
 import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
+import { emailCustomerReminders } from '@/features/vehicles/Lib/reminderBookingData'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'reminder-alerts' })
@@ -215,6 +216,15 @@ export async function runDueReminders(): Promise<void> {
       if (notified > 0) {
         log.info('Due reminders notified', { notified })
       }
+
+      // Customer-facing inspection reminders, for workshops that switched
+      // them on (Settings -> Inspection reminders). Per workshop, so one
+      // workshop's mail failure does not stop another's.
+      const sweep = await forEachOrganization('customer-reminders', (organizationId) =>
+        emailCustomerReminders(organizationId)
+      )
+      const emailed = sweep.results.reduce((sum, n) => sum + n, 0)
+      if (emailed > 0) log.info('Customer inspection reminders sent', { emailed })
     } catch (error) {
       log.error('Due-reminder sweep failed', { err: error })
     }

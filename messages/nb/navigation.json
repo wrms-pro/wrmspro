@@ -52,6 +52,7 @@
     "reminders": "Påminnelser",
     "allReminders": "Alle påminnelser",
     "auditLog": "Aktivitetslogg",
+    "timesheets": "Timelister",
     "aiAssistant": "AI-assistent",
     "observations": "Observasjoner",
     "tireHotel": "Dekkhotell",
@@ -72,7 +73,8 @@
     "vehicle": "Kjøretøy",
     "quote": "Tilbud",
     "part": "Del",
-    "inspection": "Inspeksjon"
+    "inspection": "Inspeksjon",
+    "timeEntry": "Timeføring"
   },
   "purchaseWhiteLabel": "Kjøp White-Label",
   "licenseExpired": "Lisensen din har utløpt. Funksjoner kan være begrenset.",
@@ -98,6 +100,7 @@
     "billing": "Fakturering",
     "inventory": "Lager",
     "laborPresets": "Arbeidsmaler",
+    "timesheets": "Timelister",
     "reports": "Rapporter",
     "settings": "Innstillinger",
     "superAdmin": "Super Admin",

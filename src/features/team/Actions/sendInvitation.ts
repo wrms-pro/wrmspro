@@ -10,7 +10,6 @@ import { wrapEmail, emailButton } from '@/lib/email-layout'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { revalidatePath } from 'next/cache'
 import { demoGuard } from '@/lib/demo'
-import { escapeHtml } from '@/lib/escape-html'
 import { getFeatures, FeatureGatedError } from '@/lib/features'
 import { logger } from '@/lib/logger'
 
@@ -32,6 +31,8 @@ function describeEmailFailure(error: unknown): string {
   return 'The invitation email could not be sent.'
 }
 import { appUrl } from '@/lib/app-url'
+import { renderEmailTemplate } from '@/features/email/Lib/emailTemplates'
+import { loadEmailTemplate } from '@/features/email/Lib/loadEmailTemplate'
 
 export async function sendInvitation(input: unknown) {
   return withAuth(
@@ -135,15 +136,20 @@ export async function sendInvitation(input: unknown) {
 
       let emailError: string | null = null
       try {
+        // The workshop's "Team invitation" template. The Accept button, the
+        // expiry line and the copy-paste URL below stay automatic.
+        const wording = renderEmailTemplate(
+          await loadEmailTemplate(organizationId, 'teamInvitation'),
+          { companyName: membership.organization.name, role: roleLabel, link: signupUrl }
+        )
         await sendOrgMail(organizationId, {
           from,
           to: data.email,
-          subject: `You've been invited to join ${membership.organization.name} on WRMS Pro`,
+          subject: wording.subject,
           html: wrapEmail(
             `
               <h2>Team Invitation</h2>
-              <p>You've been invited to join <strong>${escapeHtml(membership.organization.name)}</strong> on WRMS Pro as a <strong>${escapeHtml(roleLabel)}</strong>.</p>
-              <p>Click the button below to accept. If you already have a WRMS Pro account, sign in with this email address; otherwise you can create one. You will only join the team once you accept.</p>
+              ${wording.html}
               <div style="text-align: center;">
                 ${emailButton('Accept Invitation', signupUrl)}
               </div>

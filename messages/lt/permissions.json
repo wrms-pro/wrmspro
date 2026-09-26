@@ -14,7 +14,8 @@
     "reports": "Ataskaitos",
     "work_board": "Darbų lenta",
     "ai_assistant": "DI asistentas",
-    "settings": "Nustatymai"
+    "settings": "Nustatymai",
+    "timesheets": "Darbo laiko žiniaraščiai"
   },
   "actions": {
     "create": "Kurti",

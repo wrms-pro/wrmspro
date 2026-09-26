@@ -21,6 +21,7 @@ import {
   FileText,
   Package,
   ClipboardCheck,
+  Timer,
 } from "lucide-react";
 import { VehiclePickerDialog } from "@/components/vehicle-picker-dialog";
 import { NewInspectionDialog } from "@/features/inspections/Components/NewInspectionDialog";
@@ -147,6 +148,12 @@ export function QuickCreateMenu() {
           <DropdownMenuItem onSelect={handleNewInspection}>
             <ClipboardCheck className="h-4 w-4" />
             {t("quickCreate.inspection")}
+          </DropdownMenuItem>
+          {/* Opens the Timesheets page's own Add entry dialog, so there is one
+              form for manual time wherever it is started from. */}
+          <DropdownMenuItem onSelect={() => router.push("/timesheets?add=1")}>
+            <Timer className="h-4 w-4" />
+            {t("quickCreate.timeEntry")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

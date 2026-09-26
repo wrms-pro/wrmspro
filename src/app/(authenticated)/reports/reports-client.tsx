@@ -474,6 +474,8 @@ export default function ReportsClient({
               h('workedHours'),
               h('blockedHours'),
               h('utilisation'),
+              h('efficiency'),
+              h('jobsClocked'),
             ])
           break
         case 'parts':
@@ -1849,6 +1851,14 @@ export default function ReportsClient({
                       <TableHead className="text-right">
                         {t('technicians.tableHeaders.utilisation')}
                       </TableHead>
+                      {/* Billed over clocked: how much time on the clock
+                          reached an invoice. */}
+                      <TableHead className="text-right">
+                        {t('technicians.tableHeaders.efficiency')}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t('technicians.tableHeaders.jobsClocked')}
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1909,6 +1919,20 @@ export default function ReportsClient({
                             >
                               {row.utilisationPercent}%
                             </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right text-sm tabular-nums">
+                          {row.efficiencyPercent === null ? (
+                            <span aria-label="not measured">&mdash;</span>
+                          ) : (
+                            `${row.efficiencyPercent}%`
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right text-sm tabular-nums">
+                          {row.jobsClocked === null ? (
+                            <span aria-label="not measured">&mdash;</span>
+                          ) : (
+                            row.jobsClocked
                           )}
                         </TableCell>
                       </TableRow>

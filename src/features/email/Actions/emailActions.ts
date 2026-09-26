@@ -18,6 +18,10 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { requireFeature } from '@/lib/features'
 import { demoGuard } from '@/lib/demo'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+import { appUrl } from '@/lib/app-url'
+import { escapeHtml } from '@/lib/escape-html'
+import { renderEmailTemplate } from '../Lib/emailTemplates'
+import { loadEmailTemplate } from '../Lib/loadEmailTemplate'
 
 async function getWorkshopSettings(organizationId: string) {
   const orgPromise = db.organization.findUnique({
@@ -127,15 +131,24 @@ export async function sendQuoteEmail(input: {
 
       const from = await getOrgFromAddress(organizationId)
 
+      // The workshop's own wording (Settings -> Email templates), or the
+      // built-in one. The heading and the attachment stay as they are.
+      const wording = renderEmailTemplate(await loadEmailTemplate(organizationId, 'quoteSent'), {
+        quoteNumber: quoteNum,
+        quoteTitle: quote.title,
+        customerName: quote.customer?.name ?? '',
+        companyName: fromName,
+        message: message ?? '',
+      })
+
       await sendOrgMail(organizationId, {
         from,
         to: recipientEmail,
-        subject: `Quote ${quoteNum} - ${quote.title}`,
+        subject: wording.subject,
         html: wrapEmail(
           `
-            <h2>Quote ${quoteNum}</h2>
-            <p>Please find your quote attached.</p>
-            ${message ? `<p>${message}</p>` : ''}
+            <h2>Quote ${escapeHtml(quoteNum)}</h2>
+            ${wording.html}
           `,
           {
             headerText: 'Your Quote is Ready',
@@ -197,20 +210,26 @@ export async function sendNotificationEmail(input: {
     const fromName = settings['workshop.emailFromName'] || settings['workshop.name'] || 'Workshop'
     const from = await getOrgFromAddress(organizationId)
 
+    // The typed subject and message go through the workshop's "Customer
+    // message" template, which escapes them: the message used to be written
+    // into the HTML as-is.
+    const wording = renderEmailTemplate(await loadEmailTemplate(organizationId, 'customerMessage'), {
+      subject: input.subject,
+      message: input.body,
+      companyName: fromName,
+    })
+
     await sendOrgMail(organizationId, {
       from,
       to: input.recipientEmail,
-      subject: input.subject,
-      html: wrapEmail(
-        `<p style="white-space: pre-line;">${input.body}</p>`,
-        {
-          headerText: input.subject,
-          primaryColor: settings['invoice.primaryColor'] || undefined,
-          workshopName: fromName,
-          workshopPhone: settings['workshop.phone'],
-          previewText: input.subject,
-        }
-      ),
+      subject: wording.subject,
+      html: wrapEmail(wording.html, {
+        headerText: wording.subject,
+        primaryColor: settings['invoice.primaryColor'] || undefined,
+        workshopName: fromName,
+        workshopPhone: settings['workshop.phone'],
+        previewText: wording.subject,
+      }),
     })
 
     return { sent: true }
@@ -287,21 +306,32 @@ export async function sendInvoiceEmail(input: {
       const invoiceNum = record.invoiceNumber || `INV-${record.id.slice(-8).toUpperCase()}`
 
       // Build public invoice link if token exists
+      // appUrl rather than the inline expression this replaced, which read
+      // `A || B ? https://${B} : localhost` -- so with NEXT_PUBLIC_APP_URL set
+      // and no VERCEL_URL (every non-Vercel host) the button linked to
+      // https://undefined/share/...
       const publicLink = record.publicToken
-        ? `${process.env.NEXT_PUBLIC_APP_URL || process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'}/share/invoice/${organizationId}/${record.publicToken}`
+        ? appUrl(`/share/invoice/${organizationId}/${record.publicToken}`)
         : null
 
       const from = await getOrgFromAddress(organizationId)
 
+      const wording = renderEmailTemplate(await loadEmailTemplate(organizationId, 'invoiceSent'), {
+        invoiceNumber: invoiceNum,
+        jobTitle: record.title,
+        customerName: record.customer?.name ?? record.vehicle?.customer?.name ?? '',
+        companyName: fromName,
+        message: message ?? '',
+      })
+
       await sendOrgMail(organizationId, {
         from,
         to: recipientEmail,
-        subject: `Invoice ${invoiceNum} - ${record.title}`,
+        subject: wording.subject,
         html: wrapEmail(
           `
-            <h2>Invoice ${invoiceNum}</h2>
-            <p>Please find your invoice attached.</p>
-            ${message ? `<p>${message}</p>` : ''}
+            <h2>Invoice ${escapeHtml(invoiceNum)}</h2>
+            ${wording.html}
             ${publicLink ? `<p style="margin-top: 24px; text-align: center;">${emailButton('View Invoice Online', publicLink)}</p>` : ''}
           `,
           {
@@ -425,21 +455,31 @@ export async function sendInspectionEmail(input: {
       const fileName = `Inspection-${vehicleName}.pdf`
 
       // Build public link if token exists
+      // appUrl: see the same fix in sendInvoiceEmail.
       const publicLink = inspection.publicToken
-        ? `${process.env.NEXT_PUBLIC_APP_URL || process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'}/share/inspection/${organizationId}/${inspection.publicToken}`
+        ? appUrl(`/share/inspection/${organizationId}/${inspection.publicToken}`)
         : null
 
       const from = await getOrgFromAddress(organizationId)
 
+      const wording = renderEmailTemplate(
+        await loadEmailTemplate(organizationId, 'inspectionSent'),
+        {
+          vehicle: vehicleName,
+          customerName: inspection.vehicle.customer?.name ?? '',
+          companyName: fromName,
+          message: message ?? '',
+        }
+      )
+
       await sendOrgMail(organizationId, {
         from,
         to: recipientEmail,
-        subject: `Vehicle Inspection - ${vehicleName}`,
+        subject: wording.subject,
         html: wrapEmail(
           `
             <h2>Vehicle Inspection Report</h2>
-            <p>Please find the inspection report for your ${vehicleName} attached.</p>
-            ${message ? `<p>${message}</p>` : ''}
+            ${wording.html}
             ${publicLink ? `<p style="margin-top: 24px; text-align: center;">${emailButton('View Inspection Online', publicLink)}</p>` : ''}
           `,
           {

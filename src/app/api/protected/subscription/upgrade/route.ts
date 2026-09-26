@@ -3,8 +3,8 @@ import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { getCachedMembership } from "@/lib/cached-session";
 import { canManageBilling } from "@/lib/permissions";
-import { db } from "@/lib/db";
 import { withTenant } from "@/lib/tenant-db";
+import { planForPriceId, planRecordFor } from "@/lib/subscription-plans";
 import { getStripeClient, getStripeConfig } from "@/lib/stripe-config";
 import { isDemoMode } from "@/lib/demo";
 import { apiError } from "@/lib/api-error";
@@ -105,7 +105,10 @@ export async function POST(request: Request) {
       subscription.stripeSubscriptionId,
     );
 
-    const currentItem = stripeSubscription.items.data[0];
+    // The plan's item, not whichever comes first: extra seats are an item too.
+    const currentItem =
+      stripeSubscription.items.data.find((item) => planForPriceId(item.price?.id, config)) ??
+      stripeSubscription.items.data[0];
     if (!currentItem) {
       return NextResponse.json(
         { error: "No subscription item found" },
@@ -128,25 +131,16 @@ export async function POST(request: Request) {
         proration_behavior: "always_invoice",
         ...(prorationDate ? { proration_date: prorationDate } : {}),
         metadata: {
-          plan,
+          plan: "large",
           organizationId: membership.organizationId,
         },
       },
     );
 
-    // Update local DB
-    const stripePriceId = newPriceId;
-    const subscriptionPlan = await db.subscriptionPlan.upsert({
-      where: { stripePriceId },
-      create: {
-        name: "Enterprise",
-        stripePriceId,
-        price: 140,
-        interval: "year",
-        maxMembers: 50,
-      },
-      update: {},
-    });
+    // Update local DB. The record is named "Large": features are read from
+    // the plan name, and this used to create it as "Enterprise", which
+    // matches no plan -- the upgrade was charged and the free plan given.
+    const subscriptionPlan = await planRecordFor("large", config);
 
     const updatedItem = updated.items.data[0];
 
@@ -182,10 +176,10 @@ export async function POST(request: Request) {
         create: {
           organizationId: membership.organizationId,
           key: "license.plan",
-          value: plan,
+          value: "large",
           userId: session.user.id,
         },
-        update: { value: plan },
+        update: { value: "large" },
       });
     });
 

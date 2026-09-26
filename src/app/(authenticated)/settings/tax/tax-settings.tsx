@@ -17,14 +17,20 @@ import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { useConfirm } from "@/components/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from "../read-only-guard";
+import type { TaxComponent } from "@/lib/tax-components";
+import { TaxComponentsCard } from "./tax-components-card";
 
 export function TaxSettings({
   settings,
   taxBackfillCounts,
+  taxComponents = [],
 }: {
   settings: Record<string, string>;
   taxBackfillCounts: { serviceRecords: number; quotes: number };
+  /** Named taxes; while any exist, the default rate is their combined rate. */
+  taxComponents?: TaxComponent[];
 }) {
+  const rateFromComponents = taxComponents.length > 0;
   const router = useRouter();
   const t = useTranslations("settings");
   const confirm = useConfirm();
@@ -122,7 +128,9 @@ export function TaxSettings({
                       {t("currency.defaultTaxRate")}
                     </Label>
                     <p className="text-xs text-muted-foreground">
-                      {t("currency.defaultTaxRateHint")}
+                      {rateFromComponents
+                        ? "Set by the tax breakdown below."
+                        : t("currency.defaultTaxRateHint")}
                     </p>
                   </div>
                   <div className="relative">
@@ -133,6 +141,8 @@ export function TaxSettings({
                       step="0.1"
                       placeholder="0"
                       value={defaultTaxRate}
+                      readOnly={rateFromComponents}
+                      aria-readonly={rateFromComponents}
                       onChange={(e) => setDefaultTaxRate(e.target.value)}
                       className="w-28 pr-8 text-right"
                     />
@@ -260,6 +270,8 @@ export function TaxSettings({
             </div>
           </SaveButton>
         </AppCard>
+
+      {taxEnabled && <TaxComponentsCard initial={taxComponents} />}
     </div>
   );
 }

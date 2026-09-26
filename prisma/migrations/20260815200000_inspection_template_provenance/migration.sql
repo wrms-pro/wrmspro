@@ -14,7 +14,7 @@ CREATE INDEX IF NOT EXISTS "inspection_templates_organizationId_packageId_idx"
 -- Backfill the built-in library by name, which is how it was matched until now.
 -- This is the last time names are used for identity: from here the id is
 -- authoritative, so a workshop renaming its copy keeps its provenance.
-UPDATE "inspection_templates" SET "packageId" = 'torqvoice/' || v.slug,
+UPDATE "inspection_templates" SET "packageId" = 'wrms/' || v.slug,
                                   "packageVersion" = '1.0.0',
                                   "packageSource" = 'builtin'
 FROM (VALUES

@@ -1,5 +1,5 @@
 import { getCachedMembership } from '@/lib/cached-session'
-import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { PermissionAction, PermissionSubject, resolveAuthorization } from '@/lib/permissions'
 
 /**
  * Whether this user may change workshop settings.
@@ -10,9 +10,10 @@ import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permis
  * link: it reads as the app being broken rather than as a permission they do
  * not have.
  *
- * Owners, admins and super admins always qualify. A member with a custom role
- * needs UPDATE on settings; a member with no custom role keeps full access,
- * which is the default the layout applies.
+ * Owners, admins and super admins always qualify. Everyone else is decided by
+ * `resolveAuthorization`, the same rule the settings actions enforce: a role
+ * marked admin qualifies, a custom role needs UPDATE on settings, and a member
+ * with no role does not (UNASSIGNED_MEMBER_ACCESS).
  */
 export async function canEditSettings(
   userId: string,
@@ -22,10 +23,7 @@ export async function canEditSettings(
   if (!userId) return false
 
   const membership = await getCachedMembership(userId)
-  if (!membership?.roleId) return true
-
-  return hasPermission(membership.customRole?.permissions ?? [], {
-    action: PermissionAction.UPDATE,
-    subject: PermissionSubject.SETTINGS,
-  })
+  return resolveAuthorization(membership, [
+    { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
+  ]).allowed
 }

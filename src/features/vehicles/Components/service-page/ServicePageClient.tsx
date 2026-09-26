@@ -397,6 +397,7 @@ export function ServicePageClient({
                   organizationId={organizationId}
                   currencyCode={currencyCode}
                   taxEnabled={taxEnabled}
+                  defaultLaborRate={defaultLaborRate}
                   initialVehicle={initialVehicle}
                   boardTechnicians={boardTechnicians}
                   workBays={workBays}

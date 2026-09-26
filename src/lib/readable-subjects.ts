@@ -1,13 +1,15 @@
 import { getCachedMembership } from '@/lib/cached-session'
-import { PermissionAction, PermissionSubject, hasPermission } from '@/lib/permissions'
+import { PermissionAction, PermissionSubject, resolveAuthorization } from '@/lib/permissions'
 
 /**
  * The subjects this user is allowed to read.
  *
- * Owners, admins and super admins read everything. A member with no custom
- * role also reads everything -- that is the existing default and changing it
- * here would silently lock people out. Only a member holding a custom role is
- * narrowed to what that role grants.
+ * Owners, admins and super admins read everything. Everyone else gets exactly
+ * what `resolveAuthorization` -- the rule every action enforces -- would let
+ * them read: a role marked admin reads everything, a custom role reads what it
+ * grants, and a member with no role reads nothing (UNASSIGNED_MEMBER_ACCESS).
+ * Deciding it here separately is how the sidebar and search once disagreed
+ * with the actions behind them.
  *
  * Extracted from the authenticated layout, which computed exactly this to
  * decide sidebar visibility. Global search needs the same answer: a palette
@@ -21,15 +23,10 @@ export async function readableSubjects(userId: string, role: string): Promise<Se
   if (isOwnerOrAdmin) return new Set(all)
 
   const membership = await getCachedMembership(userId)
-  if (!membership?.roleId) return new Set(all)
-
-  const permissions = membership.customRole?.permissions ?? []
   return new Set(
-    all.filter((subject) =>
-      hasPermission(permissions, {
-        action: PermissionAction.READ,
-        subject: subject as PermissionSubject,
-      })
+    all.filter(
+      (subject) =>
+        resolveAuthorization(membership, [{ action: PermissionAction.READ, subject }]).allowed
     )
   )
 }

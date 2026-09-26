@@ -37,6 +37,7 @@ import { useGlassModal } from '@/components/glass-modal'
 import { createVehicle, updateVehicle } from '../Actions/vehicleActions'
 import type { VehicleDocumentScan } from '../Actions/aiAnalyzeVehicleDocument'
 import { ScanDocumentButton } from './ScanDocumentButton'
+import { lookupVehicleRegistry } from '../Actions/lookupVehicleRegistry'
 import { nameSimilarity } from '@/lib/name-similarity'
 import { Camera, Check, ChevronsUpDown, Loader2, Plus, X } from 'lucide-react'
 import { compressImage } from '@/lib/compress-image'
@@ -178,6 +179,29 @@ export function VehicleForm({
     const { url } = await res.json()
     toast.success(t('imageUploaded'), { id: toastId })
     return url
+  }
+
+  // Public registry lookups (Settings -> Integrations: NHTSA, RDW). They fill
+  // only empty fields, through the same path as a scanned document.
+  const [lookingUp, setLookingUp] = useState<'nhtsa' | 'rdw' | null>(null)
+  const lookUp = async (source: 'nhtsa' | 'rdw') => {
+    const field = formRef.current?.elements.namedItem(source === 'nhtsa' ? 'vin' : 'licensePlate') as
+      | HTMLInputElement
+      | null
+    setLookingUp(source)
+    try {
+      const result = await lookupVehicleRegistry({ source, query: field?.value ?? '' })
+      if (!result.success || !result.data) {
+        toast.error(result.error ?? 'The lookup failed.')
+        return
+      }
+      applyScan(result.data)
+      toast.success(
+        `Found ${[result.data.year, result.data.make, result.data.model].filter(Boolean).join(' ')}. Empty fields were filled in.`
+      )
+    } finally {
+      setLookingUp(null)
+    }
   }
 
   const applyScan = (data: VehicleDocumentScan) => {
@@ -536,7 +560,22 @@ export function VehicleForm({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="vin">{isMarine ? t('vinMarine') : t('vin')}</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="vin">{isMarine ? t('vinMarine') : t('vin')}</Label>
+                    {!isMarine && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="xs"
+                        className="h-auto px-0"
+                        disabled={lookingUp !== null}
+                        onClick={() => lookUp('nhtsa')}
+                      >
+                        {lookingUp === 'nhtsa' && <Loader2 className="animate-spin" aria-hidden />}
+                        Look up VIN
+                      </Button>
+                    )}
+                  </div>
                   <Input
                     id="vin"
                     name="vin"
@@ -545,9 +584,25 @@ export function VehicleForm({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="licensePlate">
-                    {isMarine ? t('licensePlateMarine') : t('licensePlate')}
-                  </Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="licensePlate">
+                      {isMarine ? t('licensePlateMarine') : t('licensePlate')}
+                    </Label>
+                    {!isMarine && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="xs"
+                        className="h-auto px-0"
+                        disabled={lookingUp !== null}
+                        onClick={() => lookUp('rdw')}
+                        title="Dutch plates, from RDW Open Data"
+                      >
+                        {lookingUp === 'rdw' && <Loader2 className="animate-spin" aria-hidden />}
+                        Look up NL plate
+                      </Button>
+                    )}
+                  </div>
                   <Input
                     id="licensePlate"
                     name="licensePlate"

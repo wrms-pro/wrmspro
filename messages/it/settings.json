@@ -87,6 +87,10 @@
         "title": "Manutenzione",
         "description": "Intervalli di servizio previsti"
       },
+      "inspectionReminders": {
+        "title": "Promemoria ispezioni",
+        "description": "Promemoria ai clienti e prenotazione online"
+      },
       "ai": {
         "title": "AI",
         "description": "Provider IA e funzionalita"
@@ -134,6 +138,14 @@
       "providers": {
         "title": "Provider",
         "description": "Email, SMS, WhatsApp e Telegram"
+      },
+      "emailTemplates": {
+        "title": "Modelli email",
+        "description": "Testo delle email a clienti e team"
+      },
+      "integrations": {
+        "title": "Integrazioni",
+        "description": "Servizi collegati e disponibili"
       },
       "priceLists": {
         "title": "Listini",

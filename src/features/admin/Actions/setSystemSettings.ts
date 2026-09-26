@@ -12,11 +12,13 @@ import {
 } from "../Schema/systemSettingsSchema";
 import { demoGuard } from "@/lib/demo";
 import { notificationBus } from "@/lib/notification-bus";
+import { withoutUntouchedSecrets } from "@/lib/secret-settings";
 
 export async function setSystemSettings(input: Record<string, string>) {
   return withSuperAdmin(async () => {
     demoGuard();
-    const data = systemSettingsUpdateSchema.parse(input);
+    // A secret still showing the mask was not changed; keep the stored one.
+    const data = withoutUntouchedSecrets(systemSettingsUpdateSchema.parse(input));
 
     // Only allow known keys, filter out license.* (readonly)
     const entries = Object.entries(data).filter(([key]) => {

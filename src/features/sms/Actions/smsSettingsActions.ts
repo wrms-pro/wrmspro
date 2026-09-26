@@ -8,6 +8,7 @@ import { ALL_ORG_SMS_KEYS, ORG_SMS_KEYS } from '../Schema/smsSettingsSchema'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { sendOrgSms } from '@/lib/sms'
 import { demoGuard } from '@/lib/demo'
+import { maskSecretSettings, withoutUntouchedSecrets } from '@/lib/secret-settings'
 
 export async function getSmsSettings() {
   return withAuth(
@@ -21,7 +22,8 @@ export async function getSmsSettings() {
       for (const s of settings) {
         map[s.key] = s.value
       }
-      return map
+      // Auth tokens and API secrets stay on the server. See lib/secret-settings.
+      return maskSecretSettings(map)
     },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
@@ -57,7 +59,8 @@ export async function setSmsSettings(entries: Record<string, string>) {
           entries[ORG_SMS_KEYS.SMS_WEBHOOK_SECRET] = randomBytes(24).toString('hex')
         }
 
-        for (const [key, value] of Object.entries(entries)) {
+        // A token or secret sent back still masked was not retyped.
+        for (const [key, value] of Object.entries(withoutUntouchedSecrets(entries))) {
           await tx.appSetting.upsert({
             where: { organizationId_key: { organizationId, key } },
             update: { value },

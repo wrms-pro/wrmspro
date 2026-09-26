@@ -14,7 +14,8 @@
     "reports": "Berichte",
     "work_board": "Auftragstafel",
     "ai_assistant": "KI-Assistent",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "timesheets": "Stundenzettel"
   },
   "actions": {
     "create": "Anlegen",

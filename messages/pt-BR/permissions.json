@@ -14,7 +14,8 @@
     "reports": "Relatórios",
     "work_board": "Quadro de trabalho",
     "ai_assistant": "Assistente de IA",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "timesheets": "Folhas de ponto"
   },
   "actions": {
     "create": "Criar",

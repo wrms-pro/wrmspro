@@ -18,6 +18,7 @@ import { retotalServiceRecord } from '../Lib/retotalServiceRecord'
 import { deleteStoredFile } from '@/lib/storage'
 import { issueInvoiceNumber } from '@/lib/document-numbers'
 import { columnFromMoney, type MoneyColumnInput, moneyFromColumn } from '@/lib/money-prisma'
+import { alertJobActivity, statusActivity } from '@/features/notifications/Lib/jobActivityAlerts'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -856,6 +857,13 @@ export async function updateServiceRecord(input: unknown) {
           }
         }
 
+        // Job activity alerts (Settings -> Alerts), each only if switched on.
+        const activity = statusActivity(existing.status, record.status)
+        if (activity) await alertJobActivity(organizationId, activity, record)
+        if (record.technicianId !== existing.technicianId) {
+          await alertJobActivity(organizationId, 'technicianChanged', record, record.techName ?? undefined)
+        }
+
         // Notify workboard if status changed
         if (record.status !== existing.status) {
           notificationBus.emit('workboard', {
@@ -923,6 +931,9 @@ export async function updateServiceStatus(recordId: string, status: string) {
           where: { id: recordId },
           data: { status },
         })
+
+        const activity = statusActivity(record.status, status)
+        if (activity) await alertJobActivity(organizationId, activity, record)
 
         notificationBus.emit('workboard', {
           type: 'job_status_changed',

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { PLAN_PRICING } from '@/lib/pricing'
+import { annualBillingAdvertised } from '@/lib/annual-billing'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
@@ -249,6 +250,8 @@ const FOCUS_LINK =
   'rounded-md transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand'
 
 export default function LandingPage() {
+  // Yearly prices only once they can be bought; see annualBillingAdvertised.
+  const showAnnual = annualBillingAdvertised()
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-brand/25">
       {/* ── Structured data ─────────────────────────────────────────── */}
@@ -974,10 +977,12 @@ export default function LandingPage() {
                 <p className="font-bold text-lg">{name}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{desc}</p>
                 <div className="mt-5 mb-1">
-                  <span className="text-4xl font-extrabold">{annual}</span>
+                  <span className="text-4xl font-extrabold">{showAnnual ? annual : price}</span>
                   <span className="text-muted-foreground text-sm">/mo</span>
                 </div>
-                <p className="text-xs text-muted-foreground mb-4">Billed annually · {price}/mo monthly</p>
+                <p className="text-xs text-muted-foreground mb-4">
+                  {showAnnual ? `Billed annually · ${price}/mo monthly` : 'Billed monthly · cancel anytime'}
+                </p>
                 <p className="text-sm font-medium text-muted-foreground mb-6">{users} included</p>
                 <Button
                   asChild
@@ -991,7 +996,7 @@ export default function LandingPage() {
           </div>
 
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            +$15/month per additional user · 10¢ per SMS · Save 20% with annual billing
+            +$15/month per additional user · 10¢ per SMS{showAnnual ? ' · Save 20% with annual billing' : ''}
           </p>
 
           <div className="mt-6 text-center">

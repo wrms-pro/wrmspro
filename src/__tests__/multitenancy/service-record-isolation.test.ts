@@ -62,11 +62,13 @@ function setupOrgAOwner() {
 
 function setupOrgAMember() {
   mockSession.mockResolvedValue({ user: { id: 'user-m', email: 'm@example.com' } } as any)
+  // A member holding a role that can read jobs. A member with no role at all
+  // can read nothing (UNASSIGNED_MEMBER_ACCESS = 'none').
   mockMembership.mockResolvedValue({
     organizationId: ORG_A,
     role: 'member',
-    roleId: null,
-    customRole: null,
+    roleId: 'role-reader',
+    customRole: { isAdmin: false, permissions: [{ action: 'read', subject: 'services' }] },
   } as any)
   mockUserFindUnique.mockResolvedValue({ isSuperAdmin: false } as any)
 }

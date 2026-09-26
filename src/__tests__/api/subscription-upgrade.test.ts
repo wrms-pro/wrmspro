@@ -62,7 +62,8 @@ function setupAuth(userId = "user-1", orgId = "org-1") {
   mockGetSession.mockResolvedValue({
     user: { id: userId, email: "user@example.com" },
   } as any);
-  mockFindMember.mockResolvedValue({ organizationId: orgId } as any);
+  // The owner: changing the plan is theirs to do (canManageBilling).
+  mockFindMember.mockResolvedValue({ organizationId: orgId, role: "owner" } as any);
 }
 
 function setupStripe() {
@@ -216,7 +217,7 @@ describe("POST /api/protected/subscription/upgrade", () => {
     expect(data.error).toBe("No subscription item found");
   });
 
-  it("successfully upgrades from pro to enterprise with proration", async () => {
+  it("upgrades to the Large plan with proration, recorded under a name that grants it", async () => {
     setupAuth("user-1", "org-1");
     setupActiveSubscription();
     setupStripe();
@@ -236,20 +237,17 @@ describe("POST /api/protected/subscription/upgrade", () => {
       items: [{ id: "si_item_1", price: "price_large" }],
       proration_behavior: "always_invoice",
       proration_date: 1700000000,
-      metadata: { plan: "enterprise", organizationId: "org-1" },
+      metadata: { plan: "large", organizationId: "org-1" },
     });
 
-    // Verify DB plan upsert
+    // The plan record is named "Large" with the locked price. Features are read
+    // from this name: the "Enterprise" record this used to create matched no
+    // plan, so the upgrade was charged and the free plan given.
+    const planData = { name: "Large", price: 250, interval: "month", maxMembers: 15 };
     expect(mockUpsertPlan).toHaveBeenCalledWith({
       where: { stripePriceId: "price_large" },
-      create: {
-        name: "Enterprise",
-        stripePriceId: "price_large",
-        price: 140,
-        interval: "year",
-        maxMembers: 50,
-      },
-      update: {},
+      create: { ...planData, stripePriceId: "price_large" },
+      update: planData,
     });
 
     // Verify DB subscription update
@@ -275,10 +273,10 @@ describe("POST /api/protected/subscription/upgrade", () => {
       create: {
         organizationId: "org-1",
         key: "license.plan",
-        value: "enterprise",
+        value: "large",
         userId: "user-1",
       },
-      update: { value: "enterprise" },
+      update: { value: "large" },
     });
   });
 

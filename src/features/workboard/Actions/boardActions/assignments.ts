@@ -20,6 +20,7 @@ import {
   serviceRecordToJob,
 } from './mappers'
 import type { WorkBoardJob, WorkBoardSettings } from './types'
+import { alertJobActivity } from '@/features/notifications/Lib/jobActivityAlerts'
 
 export async function getBoardJobs(weekStart: string) {
   return withAuth(
@@ -154,9 +155,13 @@ export async function assignTechnician(input: unknown) {
         if (data.type === 'serviceRecord') {
           const owned = await tx.serviceRecord.findFirst({
             where: { id: data.id, organizationId },
-            select: { id: true },
+            select: { id: true, technicianId: true, title: true, invoiceNumber: true, vehicleId: true },
           })
           if (!owned) throw new Error('Service record not found')
+          // Only a real change of hands alerts, not a reorder within a lane.
+          if (owned.technicianId !== data.technicianId) {
+            await alertJobActivity(organizationId, 'technicianChanged', owned, tech.name)
+          }
 
           const sr = await tx.serviceRecord.update({
             where: { id: data.id },
@@ -212,9 +217,13 @@ export async function moveJob(input: unknown) {
         if (data.type === 'serviceRecord') {
           const owned = await tx.serviceRecord.findFirst({
             where: { id: data.id, organizationId },
-            select: { id: true },
+            select: { id: true, technicianId: true, title: true, invoiceNumber: true, vehicleId: true },
           })
           if (!owned) throw new Error('Service record not found')
+          // Only a real change of hands alerts, not a reorder within a lane.
+          if (owned.technicianId !== data.technicianId) {
+            await alertJobActivity(organizationId, 'technicianChanged', owned, tech.name)
+          }
 
           const sr = await tx.serviceRecord.update({
             where: { id: data.id },
@@ -272,6 +281,7 @@ export async function unassignJob(input: unknown) {
             where: { id: data.id, organizationId },
           })
           if (!sr) throw new Error('Service record not found')
+          if (sr.technicianId) await alertJobActivity(organizationId, 'technicianChanged', sr)
 
           await tx.serviceRecord.update({
             where: { id: data.id },

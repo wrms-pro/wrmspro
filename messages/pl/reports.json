@@ -140,7 +140,9 @@
       "avgHours": "Śr. Godziny",
       "workedHours": "Przepracowane",
       "blockedHours": "Oczekiwanie",
-      "utilisation": "Wykorzystanie"
+      "utilisation": "Wykorzystanie",
+      "efficiency": "Wydajność",
+      "jobsClocked": "Zlecenia z czasem"
     },
     "utilisationOver": "Przez {days} dzień/dni z rejestracją"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Godziny Robocizny",
     "workedHours": "Przepracowane",
     "blockedHours": "Oczekiwanie",
+    "utilisation": "Wykorzystanie",
+    "efficiency": "Wydajność",
+    "jobsClocked": "Zlecenia z czasem",
     "avgWorkedHours": "Avg Przepracowane",
     "avgBlockedHours": "Avg Oczekiwanie"
   },

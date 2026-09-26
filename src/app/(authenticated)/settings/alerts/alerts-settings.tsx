@@ -15,8 +15,8 @@ import { toast } from "sonner";
 import { setSettings } from "@/features/settings/Actions/settingsActions";
 import { runLowStockCheck } from "@/features/inventory/Actions/runLowStockCheck";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
-
-import { Loader2, PackageSearch, PlayCircle, Save, } from "lucide-react";
+import { parseInvalidRecipients } from "@/features/portal/Lib/serviceRequestAlert";
+import { Activity, Loader2, PackageSearch, PlayCircle, Save, Wrench } from "lucide-react";
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from "../read-only-guard";
 
 /**
@@ -38,7 +38,8 @@ export function AlertsSettings({ settings }: { settings: Record<string, string> 
       </div>
       <ReadOnlyWrapper>
         <div className="space-y-6">
-
+          <JobActivityAlertCard settings={settings} />
+          <ServiceRequestAlertCard settings={settings} />
           <LowStockAlertCard settings={settings} />
         </div>
       </ReadOnlyWrapper>
@@ -46,6 +47,165 @@ export function AlertsSettings({ settings }: { settings: Record<string, string> 
   );
 }
 
+const JOB_ACTIVITY = [
+  {
+    key: SETTING_KEYS.ALERTS_JOB_TECHNICIAN_CHANGED,
+    label: "Technician changed",
+    hint: "A job is assigned to, moved to or taken off a technician.",
+  },
+  { key: SETTING_KEYS.ALERTS_JOB_COMPLETED, label: "Job completed", hint: "A job is marked completed." },
+  { key: SETTING_KEYS.ALERTS_JOB_PARKED, label: "Job parked", hint: "A job is set to waiting for parts." },
+  { key: SETTING_KEYS.ALERTS_JOB_RESUMED, label: "Job resumed", hint: "A parked job goes back in progress." },
+] as const;
+
+/** In-app notifications for what happens to jobs. Each is off until switched on. */
+function JobActivityAlertCard({ settings }: { settings: Record<string, string> }) {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [values, setValues] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(JOB_ACTIVITY.map((item) => [item.key, settings[item.key] === "true"])),
+  );
+
+  const handleSave = async () => {
+    setSaving(true);
+    const result = await setSettings(
+      Object.fromEntries(JOB_ACTIVITY.map((item) => [item.key, values[item.key] ? "true" : "false"])),
+    );
+    setSaving(false);
+    if (!result.success) {
+      toast.error(result.error ?? "The job activity alerts could not be saved.");
+      return;
+    }
+    router.refresh();
+    toast.success("Job activity alerts saved");
+  };
+
+  return (
+    <AppCard icon={Activity} title="Job activity" contentClassName="space-y-6">
+      <p className="text-sm text-muted-foreground">
+        Get an in-app notification when something happens to a job.
+      </p>
+      {JOB_ACTIVITY.map((item) => (
+        <div key={item.key} className="flex items-center justify-between">
+          <div className="space-y-0.5 pr-4">
+            <Label htmlFor={item.key}>{item.label}</Label>
+            <p className="text-xs text-muted-foreground">{item.hint}</p>
+          </div>
+          <Switch
+            id={item.key}
+            checked={values[item.key]}
+            onCheckedChange={(checked) => setValues((current) => ({ ...current, [item.key]: checked }))}
+          />
+        </div>
+      ))}
+      <SaveButton>
+        <Button onClick={handleSave} disabled={saving}>
+          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+          Save
+        </Button>
+      </SaveButton>
+    </AppCard>
+  );
+}
+
+function ServiceRequestAlertCard({ settings }: { settings: Record<string, string> }) {
+  const router = useRouter();
+  const t = useTranslations("settings");
+  const [saving, setSaving] = useState(false);
+
+  const [email, setEmail] = useState(
+    settings[SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL] === "true",
+  );
+  const [recipients, setRecipients] = useState(
+    settings[SETTING_KEYS.SERVICE_REQUEST_ALERTS_RECIPIENTS] || "",
+  );
+
+  // Addresses are validated on save rather than while typing, so the field does
+  // not flag a half-written address on every keystroke.
+  const invalid = parseInvalidRecipients(recipients);
+
+  const handleSave = async () => {
+    if (email && invalid.length > 0) {
+      toast.error(t("alerts.serviceRequest.invalidRecipients", { list: invalid.join(", ") }));
+      return;
+    }
+    setSaving(true);
+    await setSettings({
+      [SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL]: email ? "true" : "false",
+      [SETTING_KEYS.SERVICE_REQUEST_ALERTS_RECIPIENTS]: recipients.trim(),
+    });
+    setSaving(false);
+    router.refresh();
+    toast.success(t("alerts.serviceRequest.saved"));
+  };
+
+  return (
+    <AppCard icon={Wrench} title={t("alerts.serviceRequest.title")} contentClassName="space-y-6">
+        <p className="text-sm text-muted-foreground">
+          {t("alerts.serviceRequest.description")}
+        </p>
+
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5 pr-4">
+            <Label htmlFor="serviceRequestEmail">{t("alerts.serviceRequest.email")}</Label>
+            <p className="text-xs text-muted-foreground">
+              {t("alerts.serviceRequest.emailHint")}
+            </p>
+          </div>
+          <Switch
+            id="serviceRequestEmail"
+            checked={email}
+            onCheckedChange={setEmail}
+          />
+        </div>
+
+        {email && (
+          <>
+            <Separator />
+
+            <div className="space-y-2">
+              <Label htmlFor="serviceRequestRecipients">
+                {t("alerts.serviceRequest.recipients")}
+              </Label>
+              <Input
+                id="serviceRequestRecipients"
+                type="text"
+                placeholder="service@example.com, owner@example.com"
+                value={recipients}
+                onChange={(e) => setRecipients(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t("alerts.serviceRequest.recipientsHint")}
+              </p>
+              {invalid.length > 0 && (
+                <p className="text-xs text-destructive-text">
+                  {t("alerts.serviceRequest.invalidRecipients", { list: invalid.join(", ") })}
+                </p>
+              )}
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              {t("alerts.serviceRequest.emailSetupHint")}{" "}
+              <Link href="/settings/email" className="text-brand-text hover:underline">
+                {t("alerts.serviceRequest.emailSetupLink")}
+              </Link>
+            </p>
+          </>
+        )}
+
+        <SaveButton>
+          <Button onClick={handleSave} disabled={saving}>
+            {saving ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
+            {t("alerts.serviceRequest.save")}
+          </Button>
+        </SaveButton>
+    </AppCard>
+  );
+}
 
 function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
   const router = useRouter();

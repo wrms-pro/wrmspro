@@ -140,7 +140,9 @@
       "avgHours": "Avg Hours",
       "workedHours": "Worked",
       "blockedHours": "Waiting",
-      "utilisation": "Utilisation"
+      "utilisation": "Utilisation",
+      "efficiency": "Efficiency",
+      "jobsClocked": "Jobs clocked"
     },
     "utilisationOver": "Over {days} day(s) clocked on"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Labor Hours",
     "workedHours": "Worked",
     "blockedHours": "Waiting",
+    "utilisation": "Utilisation",
+    "efficiency": "Efficiency",
+    "jobsClocked": "Jobs clocked",
     "avgWorkedHours": "Avg Worked",
     "avgBlockedHours": "Avg Waiting"
   },

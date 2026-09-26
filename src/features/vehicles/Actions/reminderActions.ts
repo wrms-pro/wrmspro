@@ -133,11 +133,16 @@ export async function updateReminder(input: unknown) {
             description: data.description !== undefined ? data.description || null : undefined,
             dueDate: newDueDate,
             dueMileage: data.dueMileage !== undefined ? (data.dueMileage ?? null) : undefined,
-            // A rescheduled reminder should notify again when the new date comes due
-            notifiedAt:
-              newDueDate !== undefined && newDueDate?.getTime() !== reminder.dueDate?.getTime()
-                ? null
-                : undefined,
+            // A rescheduled reminder should notify again when the new date comes
+            // due -- the workshop, and the customer with a fresh booking link.
+            ...(newDueDate !== undefined && newDueDate?.getTime() !== reminder.dueDate?.getTime()
+              ? {
+                  notifiedAt: null,
+                  customerNotifiedAt: null,
+                  bookingToken: null,
+                  bookingTokenExpiresAt: null,
+                }
+              : {}),
           },
         })
         revalidateReminderPaths(reminder.vehicleId)

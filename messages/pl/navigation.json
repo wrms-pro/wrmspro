@@ -52,6 +52,7 @@
     "reminders": "Przypomnienia",
     "allReminders": "Wszystkie przypomnienia",
     "auditLog": "Dziennik audytu",
+    "timesheets": "Karty czasu pracy",
     "aiAssistant": "Asystent AI",
     "observations": "Obserwacje",
     "tireHotel": "Hotel opon",
@@ -72,7 +73,8 @@
     "vehicle": "Pojazd",
     "quote": "Wycena",
     "part": "Część",
-    "inspection": "Przegląd"
+    "inspection": "Przegląd",
+    "timeEntry": "Wpis czasu"
   },
   "purchaseWhiteLabel": "Kup White-Label",
   "licenseExpired": "Twoja licencja wygasła. Funkcje mogą być ograniczone.",
@@ -98,6 +100,7 @@
     "billing": "Rozliczenia",
     "inventory": "Magazyn",
     "laborPresets": "Szablony robocizny",
+    "timesheets": "Karty czasu pracy",
     "reports": "Raporty",
     "settings": "Ustawienia",
     "superAdmin": "Super Admin",

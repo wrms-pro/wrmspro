@@ -98,11 +98,19 @@ const pricingTiers = [
   }
 ]
 
-export function PricingPlans() {
-  const [annual, setAnnual] = useState(true)
+/**
+ * Yearly prices are shown only when they can be bought. Before annual billing
+ * existed in checkout this page defaulted to them, so the price a visitor read
+ * was not one they could pay.
+ */
+export function PricingPlans({ annualAvailable }: { annualAvailable: boolean }) {
+  const [annualChosen, setAnnual] = useState(true)
+  const annual = annualAvailable && annualChosen
 
   return (
     <>
+      {!annualAvailable && <div className="mt-10 mb-16" />}
+      {annualAvailable && (
       <div className="mt-10 mb-16 flex items-center justify-center gap-4">
         <span className={`text-sm font-medium ${!annual ? 'text-foreground' : 'text-muted-foreground'}`}>Monthly</span>
         <button 
@@ -116,6 +124,7 @@ export function PricingPlans() {
           Annually <span className="ml-1.5 inline-flex items-center rounded-full bg-brand/20 px-2.5 py-0.5 text-xs font-semibold text-brand-text">Save 20%</span>
         </span>
       </div>
+      )}
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
         {pricingTiers.map((tier, i) => (

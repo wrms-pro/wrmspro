@@ -47,4 +47,9 @@ export interface VerifyResult {
 export interface PaymentProvider {
   createCheckout(req: CheckoutRequest): Promise<CheckoutResult>;
   verifyPayment(externalId: string): Promise<VerifyResult | null>;
+  /**
+   * Prove the saved credentials work, with a read-only call that charges and
+   * creates nothing. Throws when the provider rejects them.
+   */
+  validateCredentials(): Promise<void>;
 }

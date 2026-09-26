@@ -14,7 +14,8 @@
     "reports": "Rapporter",
     "work_board": "Arbeidstavle",
     "ai_assistant": "AI-assistent",
-    "settings": "Innstillinger"
+    "settings": "Innstillinger",
+    "timesheets": "Timelister"
   },
   "actions": {
     "create": "Opprette",

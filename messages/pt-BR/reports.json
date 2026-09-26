@@ -140,7 +140,9 @@
       "avgHours": "Horas Méd.",
       "workedHours": "Trabalhado",
       "blockedHours": "Em espera",
-      "utilisation": "Utilização"
+      "utilisation": "Utilização",
+      "efficiency": "Eficiência",
+      "jobsClocked": "Serviços com ponto"
     },
     "utilisationOver": "Em {days} dia(s) com ponto"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Horas de Mão de Obra",
     "workedHours": "Trabalhado",
     "blockedHours": "Em espera",
+    "utilisation": "Utilização",
+    "efficiency": "Eficiência",
+    "jobsClocked": "Serviços com ponto",
     "avgWorkedHours": "Avg Trabalhado",
     "avgBlockedHours": "Avg Em espera"
   },

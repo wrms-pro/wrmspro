@@ -203,7 +203,7 @@ export default async function PublicInvoicePage({
     email: settingsMap['workshop.email'] || '',
   }
 
-  const currencyCode = settingsMap['workshop.currencyCode'] || 'USD'
+  const currencyCode = settingsMap['workshop.currencyCode'] || 'AUD'
   const currencyFormat: 'symbol' | 'code' =
     settingsMap['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol'
 

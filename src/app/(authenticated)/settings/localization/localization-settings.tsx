@@ -174,7 +174,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
   const [timezoneOpen, setTimezoneOpen] = useState(false)
 
   // Currency
-  const [currencyCode, setCurrencyCode] = useState(settings[SETTING_KEYS.CURRENCY_CODE] || 'USD')
+  const [currencyCode, setCurrencyCode] = useState(settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD')
   const [currencyFormat, setCurrencyFormat] = useState<'symbol' | 'code'>(
     settings[SETTING_KEYS.CURRENCY_FORMAT] === 'code' ? 'code' : 'symbol'
   )

@@ -102,7 +102,7 @@ export function ServiceRecordsTable({
   totalPages,
   search,
   type,
-  currencyCode = 'USD',
+  currencyCode = 'AUD',
   vehicleMileage,
 }: ServiceRecordsTableProps) {
   const formatCurrency = useFormatCurrency()

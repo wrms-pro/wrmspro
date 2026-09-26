@@ -210,7 +210,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         phone: settingsMap['workshop.phone'] || '',
         email: settingsMap['workshop.email'] || '',
       },
-      currencyCode: settingsMap['workshop.currencyCode'] || 'USD',
+      currencyCode: settingsMap['workshop.currencyCode'] || 'AUD',
       currencyFormat: (settingsMap['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol') as
         | 'symbol'
         | 'code',

@@ -130,8 +130,8 @@ export default async function VehicleDetailPage({
       : { records: [], total: 0, page: 1, pageSize: 10, totalPages: 0 }
 
   const currencySettings = settingsResult.success && settingsResult.data ? settingsResult.data : {}
-  const currencyCode = currencySettings[SETTING_KEYS.CURRENCY_CODE] || 'USD'
-  const unitSystem = (currencySettings[SETTING_KEYS.UNIT_SYSTEM] || 'imperial') as
+  const currencyCode = currencySettings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'
+  const unitSystem = (currencySettings[SETTING_KEYS.UNIT_SYSTEM] || 'metric') as
     | 'metric'
     | 'imperial'
 

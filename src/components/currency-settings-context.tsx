@@ -14,7 +14,7 @@ interface CurrencySettings {
 }
 
 const defaultSettings: CurrencySettings = {
-  currencyCode: "USD",
+  currencyCode: "AUD",
   currencyFormat: DEFAULT_CURRENCY_FORMAT,
 };
 
@@ -30,7 +30,7 @@ export function CurrencySettingsProvider({
   children: React.ReactNode;
 }) {
   const value: CurrencySettings = {
-    currencyCode: currencyCode || "USD",
+    currencyCode: currencyCode || "AUD",
     currencyFormat: currencyFormat === "code" ? "code" : "symbol",
   };
   return (

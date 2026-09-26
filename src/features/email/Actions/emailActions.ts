@@ -99,7 +99,7 @@ export async function sendQuoteEmail(input: {
       }
 
       const logoDataUri = await loadLogoDataUri(settings['workshop.logo'])
-      const currencyCode = settings['workshop.currencyCode'] || 'USD'
+      const currencyCode = settings['workshop.currencyCode'] || 'AUD'
       const currencyFormat: 'symbol' | 'code' =
         settings['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol'
       const fromName = settings['workshop.emailFromName'] || settings['workshop.name'] || 'Workshop'
@@ -276,7 +276,7 @@ export async function sendInvoiceEmail(input: {
       }
 
       const logoDataUri = await loadLogoDataUri(settings['workshop.logo'])
-      const currencyCode = settings['workshop.currencyCode'] || 'USD'
+      const currencyCode = settings['workshop.currencyCode'] || 'AUD'
       const currencyFormat: 'symbol' | 'code' =
         settings['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol'
       const fromName = settings['workshop.emailFromName'] || settings['workshop.name'] || 'Workshop'

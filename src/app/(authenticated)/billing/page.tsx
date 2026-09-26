@@ -30,7 +30,7 @@ export default async function BillingPage({
   ]);
 
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {};
-  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || "USD";
+  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || "AUD";
 
   if (!result.success || !result.data) {
     return (

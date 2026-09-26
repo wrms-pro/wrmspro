@@ -51,7 +51,7 @@ export default async function PurchaseOrderPage({
               partName: l.inventoryPart?.name ?? null,
             })),
           }}
-          currencyCode={settings[SETTING_KEYS.CURRENCY_CODE] || 'USD'}
+          currencyCode={settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'}
         />
       </div>
     </>

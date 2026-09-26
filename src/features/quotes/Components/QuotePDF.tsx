@@ -104,7 +104,7 @@ interface OtherAttachmentPDF {
 export function QuotePDF({
   data,
   workshop,
-  currencyCode = 'USD',
+  currencyCode = 'AUD',
   currencyFormat = 'symbol',
   logoDataUri,
   wrmsLogoDataUri,

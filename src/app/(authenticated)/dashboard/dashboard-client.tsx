@@ -258,11 +258,11 @@ const observationSeverityColors: Record<string, string> = {
 
 export function DashboardClient({
   stats,
-  currencyCode = 'USD',
+  currencyCode = 'AUD',
   upcomingReminders = [],
   vehiclesDueForService = [],
   dismissedMaintenanceVehicles = [],
-  unitSystem = 'imperial',
+  unitSystem = 'metric',
   inProgressInspections = [],
   completedInspections = [],
 

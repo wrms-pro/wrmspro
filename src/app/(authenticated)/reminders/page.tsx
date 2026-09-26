@@ -26,7 +26,7 @@ export default async function RemindersPage() {
   }
 
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {};
-  const unitSystem = (settings[SETTING_KEYS.UNIT_SYSTEM] || "imperial") as "metric" | "imperial";
+  const unitSystem = (settings[SETTING_KEYS.UNIT_SYSTEM] || "metric") as "metric" | "imperial";
   const vehicles = vehiclesResult.success && vehiclesResult.data
     ? vehiclesResult.data.map((v) => ({
         id: v.id,

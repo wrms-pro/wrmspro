@@ -79,7 +79,7 @@ const statusColors: Record<string, string> = {
 
 export function QuotesClient({
   data,
-  currencyCode = 'USD',
+  currencyCode = 'AUD',
   search,
   statusFilter,
   sortBy = '',

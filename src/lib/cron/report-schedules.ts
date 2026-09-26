@@ -130,7 +130,7 @@ export async function processOneSchedule(schedule: {
   )
   const settingsMap: Record<string, string> = {}
   for (const s of settings) settingsMap[s.key] = s.value
-  const currencyCode = settingsMap[SETTING_KEYS.CURRENCY_CODE] || 'USD'
+  const currencyCode = settingsMap[SETTING_KEYS.CURRENCY_CODE] || 'AUD'
   const currencyFormat: 'symbol' | 'code' =
     settingsMap[SETTING_KEYS.CURRENCY_FORMAT] === 'code' ? 'code' : 'symbol'
   const primaryColor = settingsMap[SETTING_KEYS.INVOICE_PRIMARY_COLOR] || '#d97706'

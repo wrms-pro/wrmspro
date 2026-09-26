@@ -61,7 +61,7 @@ function useIsLargeScreen() {
 export function QuotePageClient({
   quote,
   organizationId,
-  currencyCode = 'USD',
+  currencyCode = 'AUD',
   defaultTaxRate = 0,
   taxEnabled = true,
   defaultLaborRate = 0,

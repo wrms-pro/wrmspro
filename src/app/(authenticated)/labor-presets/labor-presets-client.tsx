@@ -76,7 +76,7 @@ export function LaborPresetsClient({
   search,
   sortBy,
   sortOrder,
-  currencyCode = 'USD',
+  currencyCode = 'AUD',
   defaultLaborRate = 0,
   inventoryParts = [],
   vehicles = [],

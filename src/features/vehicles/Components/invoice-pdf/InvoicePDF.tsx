@@ -90,7 +90,7 @@ export function InvoicePDF({
   const styles = createStyles(primaryColor, fontFamily)
   const fontBold = getFontBold(fontFamily)
 
-  const cc = invoiceSettings?.currencyCode || 'USD'
+  const cc = invoiceSettings?.currencyCode || 'AUD'
   const cf: 'symbol' | 'code' = invoiceSettings?.currencyFormat === 'code' ? 'code' : 'symbol'
   const vehicleName = data.vehicle
     ? `${data.vehicle.year} ${data.vehicle.make} ${data.vehicle.model}`

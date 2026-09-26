@@ -54,7 +54,7 @@ export default async function WorkOrdersPage({
   }
 
   const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {};
-  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || "USD";
+  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || "AUD";
   const vehicles = vehiclesResult.success && vehiclesResult.data
     ? vehiclesResult.data.map((v) => ({
         id: v.id,

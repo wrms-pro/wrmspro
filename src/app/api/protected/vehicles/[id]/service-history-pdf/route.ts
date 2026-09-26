@@ -129,11 +129,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const logoDataUri = await loadLogoDataUri(settingsMap['workshop.logo'])
 
     const invoiceSettings = {
-      currencyCode: settingsMap['workshop.currencyCode'] || 'USD',
+      currencyCode: settingsMap['workshop.currencyCode'] || 'AUD',
       currencyFormat: (settingsMap['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol') as
         | 'symbol'
         | 'code',
-      unitSystem: settingsMap['workshop.unitSystem'] || 'imperial',
+      unitSystem: settingsMap['workshop.unitSystem'] || 'metric',
       dateFormat: settingsMap['workshop.dateFormat'] || undefined,
       timezone: settingsMap['workshop.timezone'] || undefined,
     }

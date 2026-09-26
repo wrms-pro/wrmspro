@@ -20,7 +20,7 @@ export function MaintenanceSettings({ settings }: { settings: Record<string, str
   const t = useTranslations('settings');
   const [saving, setSaving] = useState(false);
 
-  const unitSystem = settings[SETTING_KEYS.UNIT_SYSTEM] || "imperial";
+  const unitSystem = settings[SETTING_KEYS.UNIT_SYSTEM] || "metric";
   const distUnit = unitSystem === "metric" ? "km" : "mi";
 
   const [enabled, setEnabled] = useState(

@@ -86,11 +86,11 @@ export default async function InventoryPartDetailPage({
         pageSize={movements.pageSize}
         totalPages={movements.totalPages}
         reason={sp.reason ?? ''}
-        currencyCode={settings[SETTING_KEYS.CURRENCY_CODE] || 'USD'}
+        currencyCode={settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'}
         markupMultiplier={Number(settings[SETTING_KEYS.INVENTORY_MARKUP_MULTIPLIER]) || 1}
         categories={categoriesResult.data ?? []}
         lowStockDefault={Number(settings[SETTING_KEYS.LOW_STOCK_DEFAULT_THRESHOLD]) || 0}
-        unitSystem={settings[SETTING_KEYS.UNIT_SYSTEM] || 'imperial'}
+        unitSystem={settings[SETTING_KEYS.UNIT_SYSTEM] || 'metric'}
       />
     </>
   )

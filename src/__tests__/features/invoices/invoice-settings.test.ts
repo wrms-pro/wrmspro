@@ -54,9 +54,9 @@ describe('readInvoiceSettings', () => {
       ['orgNumber', ''],
       ['paymentTerms', ''],
       ['footerNote', ''],
-      ['currencyCode', 'USD'],
+      ['currencyCode', 'AUD'],
       ['currencyFormat', 'symbol'],
-      ['unitSystem', 'imperial'],
+      ['unitSystem', 'metric'],
     ])('%s defaults to %s', (field, expected) => {
       expect(settings[field as keyof typeof settings]).toBe(expected)
     })

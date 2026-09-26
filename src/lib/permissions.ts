@@ -41,6 +41,16 @@ export enum PermissionSubject {
   SUPPLIERS = 'suppliers',
   /** Purchase orders and goods receipt. */
   PURCHASING = 'purchasing',
+  /**
+   * The Timesheets page: everyone's clocked time, and correcting it.
+   *
+   * Separate from SERVICES on purpose. A mechanic clocking on to their own job
+   * is a change to that job and stays gated on UPDATE SERVICES, exactly as it
+   * was. Reading every technician's hours, and rewriting them, is a payroll
+   * power -- and holding it must not quietly grant general work-order edits,
+   * nor the other way round.
+   */
+  TIMESHEETS = 'timesheets',
 }
 
 export type PermissionInput = {
@@ -237,6 +247,16 @@ export const permissionGroups: PermissionGroup[] = [
       { action: PermissionAction.MANAGE, label: 'Receive goods' },
     ],
   },
+  {
+    name: 'Timesheets',
+    subject: PermissionSubject.TIMESHEETS,
+    permissions: [
+      { action: PermissionAction.READ, label: 'View' },
+      // Add, correct, stop and delete entries. Viewing includes the CSV
+      // export: it is the same data the page already shows.
+      { action: PermissionAction.UPDATE, label: 'Edit' },
+    ],
+  },
 ]
 
 export function hasPermission(
@@ -286,12 +306,14 @@ export type MembershipForAuthorization = {
  *    log saying so. deleteRole now refuses while members are still assigned,
  *    which closes that path, but this default is why it was open.
  *
- * Changing this to "none" is a one-line edit and is the intended end state. It
- * is deliberately NOT done here: every existing member without a role would
- * lose access the moment it deployed. It needs a migration that first assigns
- * everyone an explicit role, and a product decision about what each role grants.
+ * It is now "none": a member with no role may do nothing until an owner or
+ * admin assigns one. The migration 20260926090000_explicit_role_for_roleless_members
+ * ran first and gave every existing role-less member (and every pending
+ * invitation without a role) an explicit "Full access (migrated)" role, so the
+ * switch took nobody's access away -- it only made what they had visible and
+ * narrowable.
  */
-export const UNASSIGNED_MEMBER_ACCESS: 'full' | 'none' = 'full'
+export const UNASSIGNED_MEMBER_ACCESS: 'full' | 'none' = 'none'
 
 export type AuthorizationResult = {
   allowed: boolean

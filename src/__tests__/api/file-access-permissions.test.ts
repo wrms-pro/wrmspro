@@ -148,16 +148,16 @@ describe('file access', () => {
     expect((await request('quotes')).status).toBe(200)
   })
 
-  it('lets a member with no custom role through, per the documented default', async () => {
-    // UNASSIGNED_MEMBER_ACCESS is still "full". This asserts the file route
-    // inherits that decision rather than inventing its own, so both move
-    // together when it is tightened.
+  it('refuses a member with no role, per the documented default', async () => {
+    // UNASSIGNED_MEMBER_ACCESS is now "none". This asserts the file route
+    // inherits that decision rather than inventing its own, so both moved
+    // together when it was tightened.
     vi.mocked(getCachedMembership).mockResolvedValue({
       organizationId: ORG,
       role: 'member',
       roleId: null,
       customRole: null,
     } as never)
-    expect((await request('quotes')).status).toBe(200)
+    expect((await request('quotes')).status).toBe(403)
   })
 })

@@ -43,6 +43,7 @@ export type PlanFeatures = {
   maxDocumentsPerService: number
   ai: boolean
   tireHotel: boolean
+  customerPortal: boolean
 }
 
 export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
@@ -67,6 +68,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxDocumentsPerService: 0,
     ai: false,
     tireHotel: false,
+    customerPortal: false,
   },
   starter: {
     maxOrganizations: 1,
@@ -89,6 +91,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxDocumentsPerService: 30,
     ai: true,
     tireHotel: true,
+    customerPortal: true,
   },
   small: {
     maxOrganizations: 3,
@@ -111,6 +114,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxDocumentsPerService: 30,
     ai: true,
     tireHotel: true,
+    customerPortal: true,
   },
   team: {
     maxOrganizations: 5,
@@ -133,6 +137,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxDocumentsPerService: 100,
     ai: true,
     tireHotel: true,
+    customerPortal: true,
   },
   large: {
     maxOrganizations: 10,
@@ -155,6 +160,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxDocumentsPerService: 100,
     ai: true,
     tireHotel: true,
+    customerPortal: true,
   },
   'white-label': {
     maxOrganizations: 999999,
@@ -177,6 +183,7 @@ export const PLAN_FEATURES: Record<Plan, PlanFeatures> = {
     maxDocumentsPerService: 999999,
     ai: true,
     tireHotel: true,
+    customerPortal: true,
   },
 }
 

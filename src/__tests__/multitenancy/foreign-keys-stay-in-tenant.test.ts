@@ -47,6 +47,9 @@ const GUARDED = [
     'resolvedServiceRecordId',
     'serviceRecord.findFirst',
   ],
+  // A manual time entry names both from the Add entry dialog.
+  ['features/timesheets/Actions/timesheetActions.ts', 'serviceRecordId', 'serviceRecord.findFirst'],
+  ['features/timesheets/Actions/timesheetActions.ts', 'technicianId', 'technician.findFirst'],
 ] as const
 
 const read = (file: string) =>

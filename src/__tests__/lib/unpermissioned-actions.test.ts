@@ -66,6 +66,15 @@ const NO_CHECK_NEEDED: Record<string, string> = {
     "by the plan's maxOrganizations rather than by a permission.",
 
   // --- customer-facing, authorized by a capability token ---
+  'portal/Actions/portalActions.ts::createServiceRequest':
+    'Customer portal. The caller is not a staff user; the portal session token ' +
+    '(withPortalAuth) is the authorization, and the vehicle is checked against ' +
+    'that customer.',
+  'portal/Actions/publicBookingActions.ts::createPublicBooking':
+    'Public booking widget. The caller is a member of the public, so there is no ' +
+    'membership to check a permission against. Refused unless the workshop has ' +
+    'switched its portal on and its plan includes it (isPortalOpen), and gated ' +
+    'by a Cloudflare Turnstile token verified inside the action.',
   'inspections/Actions/quoteRequestActions.ts::createQuoteRequest':
     'Public inspection share link. The token in the URL is the authorization.',
   'inspections/Actions/quoteRequestActions.ts::cancelQuoteRequest':

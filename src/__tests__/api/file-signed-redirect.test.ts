@@ -41,8 +41,11 @@ beforeEach(() => {
     organizationId: ORG,
     isSuperAdmin: false,
   } as never)
+  // An owner: the default caller is someone allowed to read the file. A
+  // member with no role is no longer that (UNASSIGNED_MEMBER_ACCESS = 'none').
   vi.mocked(getCachedMembership).mockResolvedValue({
     organizationId: ORG,
+    role: 'owner',
     roleId: null,
     customRole: null,
   } as never)

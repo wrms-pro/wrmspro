@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 /**
  * The authorization decision, on its own.
  *
@@ -120,12 +121,22 @@ describe('resolveAuthorization', () => {
       expect(result.allowed).toBe(UNASSIGNED_MEMBER_ACCESS === 'full')
     })
 
-    it('currently still grants unrestricted access', () => {
-      // Fails the day UNASSIGNED_MEMBER_ACCESS flips, which is the point: that
-      // change must be deliberate, paired with a migration assigning everyone a
-      // real role, and never a silent side effect of some other edit.
-      expect(UNASSIGNED_MEMBER_ACCESS).toBe('full')
-      expect(resolveAuthorization(unassigned, NEEDS_INVOICE_WRITE).allowed).toBe(true)
+    it('now grants nothing, and only because a migration assigned roles first', () => {
+      // The flip was deliberate: UNASSIGNED_MEMBER_ACCESS became 'none' in the
+      // same change as the migration that gave every role-less member (and
+      // pending invitation) an explicit role holding what they had before. If
+      // this constant ever moves again, it must move with a migration too.
+      expect(UNASSIGNED_MEMBER_ACCESS).toBe('none')
+      expect(resolveAuthorization(unassigned, NEEDS_INVOICE_WRITE).allowed).toBe(false)
+      const migration = readFileSync(
+        'prisma/migrations/20260926090000_explicit_role_for_roleless_members/migration.sql',
+        'utf8'
+      )
+      expect(migration).toContain('UPDATE "organization_members"')
+      expect(migration).toContain('UPDATE "team_invitations"')
+      // Not an admin role: role-less members never passed the owner/admin
+      // checks, and the migration must not start letting them.
+      expect(migration).toMatch(/'Full access \(migrated\)', false/)
     })
   })
 

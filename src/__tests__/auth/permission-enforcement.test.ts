@@ -409,11 +409,15 @@ describe('Permission bypass — privileged roles skip permission checks', () => 
     expect(result.error).not.toBe('Insufficient permissions')
   })
 
-  it('member without custom role bypasses permission checks (full access by design)', async () => {
+  it('member without a role is refused until one is assigned', async () => {
+    // UNASSIGNED_MEMBER_ACCESS = 'none'. This used to be "full access by
+    // design"; existing role-less members were given an explicit role by
+    // migration before the rule changed.
     setupMemberNoCustomRole()
     vi.mocked(db.vehicle.findMany).mockResolvedValue([])
     const result = await getVehicles()
-    expect(result.error).not.toBe('Insufficient permissions')
+    expect(result.error).toBe('Insufficient permissions')
+    expect(db.vehicle.findMany).not.toHaveBeenCalled()
   })
 
   it('super admin bypasses all permission checks even without org membership', async () => {

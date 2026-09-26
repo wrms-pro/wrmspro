@@ -62,7 +62,8 @@ function setupAuth(userId = "user-1", orgId = "org-1") {
   mockGetSession.mockResolvedValue({
     user: { id: userId, email: "user@example.com" },
   } as any);
-  mockFindMember.mockResolvedValue({ organizationId: orgId } as any);
+  // The owner: changing the plan is theirs to do (canManageBilling).
+  mockFindMember.mockResolvedValue({ organizationId: orgId, role: "owner" } as any);
 }
 
 function setupStripe() {

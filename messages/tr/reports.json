@@ -140,7 +140,9 @@
       "avgHours": "Ort. Saat",
       "workedHours": "Çalışılan",
       "blockedHours": "Beklenen",
-      "utilisation": "Kullanım"
+      "utilisation": "Kullanım",
+      "efficiency": "Verimlilik",
+      "jobsClocked": "Süre kaydedilen işler"
     },
     "utilisationOver": "{days} gün kaydı üzerinden"
   },
@@ -316,6 +318,9 @@
     "laborHours": "İşçilik Saatleri",
     "workedHours": "Çalışılan",
     "blockedHours": "Beklenen",
+    "utilisation": "Kullanım",
+    "efficiency": "Verimlilik",
+    "jobsClocked": "Süre kaydedilen işler",
     "avgWorkedHours": "Avg Çalışılan",
     "avgBlockedHours": "Avg Beklenen"
   },

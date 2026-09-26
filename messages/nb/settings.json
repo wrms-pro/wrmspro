@@ -87,6 +87,10 @@
         "title": "Vedlikehold",
         "description": "Predikerte serviceintervaller"
       },
+      "inspectionReminders": {
+        "title": "Kontrollpåminnelser",
+        "description": "Kundepåminnelser og nettbestilling"
+      },
       "ai": {
         "title": "AI",
         "description": "AI-leverandor og funksjoner"
@@ -134,6 +138,14 @@
       "providers": {
         "title": "Leverandører",
         "description": "E-post, SMS, WhatsApp og Telegram"
+      },
+      "emailTemplates": {
+        "title": "E-postmaler",
+        "description": "Tekst i e-post til kunder og team"
+      },
+      "integrations": {
+        "title": "Integrasjoner",
+        "description": "Tilkoblede og tilgjengelige tjenester"
       },
       "priceLists": {
         "title": "Prislister",

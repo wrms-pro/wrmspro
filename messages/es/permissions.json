@@ -14,7 +14,8 @@
     "reports": "Informes",
     "work_board": "Tablero de trabajo",
     "ai_assistant": "Asistente de IA",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "timesheets": "Hojas de horas"
   },
   "actions": {
     "create": "Crear",

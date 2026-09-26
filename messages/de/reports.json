@@ -140,7 +140,9 @@
       "avgHours": "Ø Stunden",
       "workedHours": "Gearbeitet",
       "blockedHours": "Wartezeit",
-      "utilisation": "Auslastung"
+      "utilisation": "Auslastung",
+      "efficiency": "Effizienz",
+      "jobsClocked": "Erfasste Aufträge"
     },
     "utilisationOver": "Über {days} erfasste(n) Tag(e)"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Arbeitsstunden",
     "workedHours": "Gearbeitet",
     "blockedHours": "Wartezeit",
+    "utilisation": "Auslastung",
+    "efficiency": "Effizienz",
+    "jobsClocked": "Erfasste Aufträge",
     "avgWorkedHours": "Avg Gearbeitet",
     "avgBlockedHours": "Avg Wartezeit"
   },

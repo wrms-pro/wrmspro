@@ -87,6 +87,10 @@
         "title": "Konserwacja",
         "description": "Przewidywane interwaly serwisowe"
       },
+      "inspectionReminders": {
+        "title": "Przypomnienia o przeglądach",
+        "description": "Przypomnienia dla klientów i rezerwacja online"
+      },
       "ai": {
         "title": "AI",
         "description": "Dostawca AI i funkcje"
@@ -134,6 +138,14 @@
       "providers": {
         "title": "Dostawcy",
         "description": "E-mail, SMS, WhatsApp i Telegram"
+      },
+      "emailTemplates": {
+        "title": "Szablony e-mail",
+        "description": "Treść e-maili do klientów i zespołu"
+      },
+      "integrations": {
+        "title": "Integracje",
+        "description": "Połączone i dostępne usługi"
       },
       "priceLists": {
         "title": "Cenniki",

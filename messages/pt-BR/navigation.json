@@ -52,6 +52,7 @@
     "reminders": "Lembretes",
     "allReminders": "Todos os lembretes",
     "auditLog": "Registro de auditoria",
+    "timesheets": "Folhas de ponto",
     "aiAssistant": "Assistente IA",
     "observations": "Observações",
     "tireHotel": "Hotel de pneus",
@@ -72,7 +73,8 @@
     "vehicle": "Veículo",
     "quote": "Orçamento",
     "part": "Peça",
-    "inspection": "Inspeção"
+    "inspection": "Inspeção",
+    "timeEntry": "Registro de horas"
   },
   "purchaseWhiteLabel": "Adquirir White-Label",
   "licenseExpired": "Sua licença expirou. Os recursos podem estar limitados.",
@@ -98,6 +100,7 @@
     "billing": "Faturamento",
     "inventory": "Estoque",
     "laborPresets": "Modelos de mão de obra",
+    "timesheets": "Folhas de ponto",
     "reports": "Relatórios",
     "settings": "Configurações",
     "superAdmin": "Super Admin",

@@ -87,6 +87,10 @@
         "title": "Техобслуживание",
         "description": "Прогнозируемые интервалы обслуживания"
       },
+      "inspectionReminders": {
+        "title": "Напоминания об осмотре",
+        "description": "Напоминания клиентам и онлайн-запись"
+      },
       "ai": {
         "title": "ИИ",
         "description": "Провайдер ИИ и функции"
@@ -134,6 +138,14 @@
       "providers": {
         "title": "Провайдеры",
         "description": "Эл. почта, SMS, WhatsApp и Telegram"
+      },
+      "emailTemplates": {
+        "title": "Шаблоны писем",
+        "description": "Текст писем клиентам и команде"
+      },
+      "integrations": {
+        "title": "Интеграции",
+        "description": "Подключённые и доступные сервисы"
       },
       "priceLists": {
         "title": "Прайс-листы",

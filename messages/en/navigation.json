@@ -52,6 +52,7 @@
     "reminders": "Reminders",
     "allReminders": "All Reminders",
     "auditLog": "Audit Log",
+    "timesheets": "Timesheets",
     "aiAssistant": "AI Assistant",
     "observations": "Observations",
     "tireHotel": "Tire Hotel",
@@ -72,7 +73,8 @@
     "vehicle": "Vehicle",
     "quote": "Quote",
     "part": "Part",
-    "inspection": "Inspection"
+    "inspection": "Inspection",
+    "timeEntry": "Time entry"
   },
   "purchaseWhiteLabel": "Purchase White-Label",
   "licenseExpired": "Your license has expired. Features may be limited.",
@@ -98,6 +100,7 @@
     "billing": "Billing",
     "inventory": "Inventory",
     "laborPresets": "Labor Presets",
+    "timesheets": "Timesheets",
     "reports": "Reports",
     "settings": "Settings",
     "superAdmin": "Super Admin",

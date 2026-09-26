@@ -140,7 +140,9 @@
       "avgHours": "Ore Medie",
       "workedHours": "Lavorato",
       "blockedHours": "In attesa",
-      "utilisation": "Utilizzo"
+      "utilisation": "Utilizzo",
+      "efficiency": "Efficienza",
+      "jobsClocked": "Lavori timbrati"
     },
     "utilisationOver": "Su {days} giorno/i timbrato/i"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Ore di Manodopera",
     "workedHours": "Lavorato",
     "blockedHours": "In attesa",
+    "utilisation": "Utilizzo",
+    "efficiency": "Efficienza",
+    "jobsClocked": "Lavori timbrati",
     "avgWorkedHours": "Avg Lavorato",
     "avgBlockedHours": "Avg In attesa"
   },

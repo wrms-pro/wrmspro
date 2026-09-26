@@ -87,6 +87,10 @@
         "title": "Bakım",
         "description": "Öngörülen servis aralıkları"
       },
+      "inspectionReminders": {
+        "title": "Muayene hatırlatmaları",
+        "description": "Müşteri hatırlatmaları ve çevrimiçi randevu"
+      },
       "ai": {
         "title": "AI",
         "description": "Yapay zeka saglayici ve ozellikler"
@@ -134,6 +138,14 @@
       "providers": {
         "title": "Sağlayıcılar",
         "description": "E-posta, SMS, WhatsApp ve Telegram"
+      },
+      "emailTemplates": {
+        "title": "E-posta şablonları",
+        "description": "Müşterilere ve ekibe giden e-postaların metni"
+      },
+      "integrations": {
+        "title": "Entegrasyonlar",
+        "description": "Bağlı ve kullanılabilir hizmetler"
       },
       "priceLists": {
         "title": "Fiyat listeleri",

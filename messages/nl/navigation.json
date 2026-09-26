@@ -52,6 +52,7 @@
     "reminders": "Herinneringen",
     "allReminders": "Alle herinneringen",
     "auditLog": "Activiteitenlog",
+    "timesheets": "Urenstaten",
     "aiAssistant": "AI-assistent",
     "observations": "Waarnemingen",
     "tireHotel": "Bandenhotel",
@@ -72,7 +73,8 @@
     "vehicle": "Voertuig",
     "quote": "Offerte",
     "part": "Onderdeel",
-    "inspection": "Keuring"
+    "inspection": "Keuring",
+    "timeEntry": "Tijdregistratie"
   },
   "purchaseWhiteLabel": "White-label aanschaffen",
   "licenseExpired": "Uw licentie is verlopen. Functies kunnen beperkt zijn.",
@@ -98,6 +100,7 @@
     "billing": "Facturatie",
     "inventory": "Voorraad",
     "laborPresets": "Arbeidssjablonen",
+    "timesheets": "Urenstaten",
     "reports": "Rapporten",
     "settings": "Instellingen",
     "superAdmin": "Super Admin",

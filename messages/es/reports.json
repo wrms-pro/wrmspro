@@ -140,7 +140,9 @@
       "avgHours": "Horas Prom.",
       "workedHours": "Trabajado",
       "blockedHours": "En espera",
-      "utilisation": "Utilización"
+      "utilisation": "Utilización",
+      "efficiency": "Eficiencia",
+      "jobsClocked": "Trabajos fichados"
     },
     "utilisationOver": "Sobre {days} día(s) fichado(s)"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Horas de Mano de Obra",
     "workedHours": "Trabajado",
     "blockedHours": "En espera",
+    "utilisation": "Utilización",
+    "efficiency": "Eficiencia",
+    "jobsClocked": "Trabajos fichados",
     "avgWorkedHours": "Avg Trabajado",
     "avgBlockedHours": "Avg En espera"
   },

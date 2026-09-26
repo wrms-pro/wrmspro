@@ -14,7 +14,8 @@
     "reports": "Report",
     "work_board": "Bacheca lavori",
     "ai_assistant": "Assistente IA",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "timesheets": "Fogli ore"
   },
   "actions": {
     "create": "Creare",

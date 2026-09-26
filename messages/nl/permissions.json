@@ -14,7 +14,8 @@
     "reports": "Rapporten",
     "work_board": "Werkbord",
     "ai_assistant": "AI-assistent",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "timesheets": "Urenstaten"
   },
   "actions": {
     "create": "Aanmaken",

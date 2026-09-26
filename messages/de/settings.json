@@ -87,6 +87,10 @@
         "title": "Wartung",
         "description": "Vorhergesagte Serviceintervalle"
       },
+      "inspectionReminders": {
+        "title": "Inspektionserinnerungen",
+        "description": "Kundenerinnerungen und Online-Buchung"
+      },
       "ai": {
         "title": "AI",
         "description": "KI-Anbieter & Funktionen"
@@ -134,6 +138,14 @@
       "providers": {
         "title": "Anbieter",
         "description": "E-Mail, SMS, WhatsApp & Telegram"
+      },
+      "emailTemplates": {
+        "title": "E-Mail-Vorlagen",
+        "description": "Texte der E-Mails an Kunden und Team"
+      },
+      "integrations": {
+        "title": "Integrationen",
+        "description": "Verbundene und verfügbare Dienste"
       },
       "priceLists": {
         "title": "Preislisten",

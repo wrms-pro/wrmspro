@@ -52,6 +52,7 @@
     "reminders": "Напоминания",
     "allReminders": "Все напоминания",
     "auditLog": "Журнал аудита",
+    "timesheets": "Табели",
     "aiAssistant": "ИИ-ассистент",
     "observations": "Наблюдения",
     "tireHotel": "Шинный отель",
@@ -72,7 +73,8 @@
     "vehicle": "Транспорт",
     "quote": "Предложение",
     "part": "Запчасть",
-    "inspection": "Осмотр"
+    "inspection": "Осмотр",
+    "timeEntry": "Запись времени"
   },
   "purchaseWhiteLabel": "Купить White-Label",
   "licenseExpired": "Ваша лицензия истекла. Функции могут быть ограничены.",
@@ -98,6 +100,7 @@
     "billing": "Счета",
     "inventory": "Склад",
     "laborPresets": "Шаблоны работ",
+    "timesheets": "Табели",
     "reports": "Отчёты",
     "settings": "Настройки",
     "superAdmin": "Суперадмин",

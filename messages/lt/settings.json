@@ -87,6 +87,10 @@
         "title": "Priežiūra",
         "description": "Numatomi aptarnavimo intervalai"
       },
+      "inspectionReminders": {
+        "title": "Apžiūros priminimai",
+        "description": "Priminimai klientams ir registracija internetu"
+      },
       "ai": {
         "title": "DI",
         "description": "DI tiekėjas ir funkcijos"
@@ -134,6 +138,14 @@
       "providers": {
         "title": "Tiekėjai",
         "description": "El. paštas, SMS, „WhatsApp“ ir „Telegram“"
+      },
+      "emailTemplates": {
+        "title": "El. laiškų šablonai",
+        "description": "Klientams ir komandai siunčiamų laiškų tekstas"
+      },
+      "integrations": {
+        "title": "Integracijos",
+        "description": "Prijungtos ir galimos paslaugos"
       },
       "priceLists": {
         "title": "Kainoraščiai",

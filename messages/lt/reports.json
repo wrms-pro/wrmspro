@@ -140,7 +140,9 @@
       "avgHours": "Vid. valandos",
       "workedHours": "Dirbta",
       "blockedHours": "Laukta",
-      "utilisation": "Panaudojimas"
+      "utilisation": "Panaudojimas",
+      "efficiency": "Efektyvumas",
+      "jobsClocked": "Užfiksuoti darbai"
     },
     "utilisationOver": "Per {days} užfiksuotą (-as) dieną (-as)"
   },
@@ -316,6 +318,9 @@
     "laborHours": "Darbo valandos",
     "workedHours": "Dirbta",
     "blockedHours": "Laukta",
+    "utilisation": "Panaudojimas",
+    "efficiency": "Efektyvumas",
+    "jobsClocked": "Užfiksuoti darbai",
     "avgWorkedHours": "Avg Dirbta",
     "avgBlockedHours": "Avg Laukta"
   },

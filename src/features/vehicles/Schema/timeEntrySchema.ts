@@ -14,7 +14,26 @@ import { TIME_ENTRY_END_REASONS } from '@/lib/labour-time'
 export const clockInSchema = z.object({
   serviceRecordId: z.string().min(1),
   technicianId: z.string().min(1).optional(),
+  /**
+   * Stop whatever clock this technician has running elsewhere and start this
+   * one, in one transaction. Without it a running clock on another job is a
+   * refusal that names the job, so the UI can ask "Switch to this job?"
+   * rather than moving someone's clock behind their back.
+   */
+  switch: z.boolean().optional(),
+  /**
+   * Which surface is clocking: the browser, or the installed app. Both write
+   * to the same stream; this only labels the stretch. `manual` is not
+   * accepted here -- it means "typed in by a manager" and only the Timesheets
+   * actions may write it.
+   */
+  source: z.enum(['web', 'app']).optional(),
 })
+
+/** Stopping your own clock, from the header, without knowing its id. */
+export const stopMyClockSchema = z
+  .object({ reason: z.enum(TIME_ENTRY_END_REASONS).optional() })
+  .optional()
 
 export const clockOutSchema = z.object({
   timeEntryId: z.string().min(1),

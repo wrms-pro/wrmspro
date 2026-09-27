@@ -1,0 +1,115 @@
+---
+title: GST and tax
+description: Set your tax rate and label, choose whether prices include GST, and handle tax-exempt customers.
+audience: [Workshop Owner, Accounts, Administrator]
+verification: verified
+keywords: [gst, goods and services tax, tax, vat, tax inclusive, tax exclusive, including gst, excluding gst, 10%, tax rate, tax exempt, abn, tax invoice, bas]
+---
+
+WRMS Pro calculates tax on every quote, work order and invoice from a rate and a mode you choose. For an Australian workshop registered for GST, that means a 10% rate labelled **GST**.
+
+## Before you start
+
+- Decide whether you enter prices **including** or **excluding** GST. Most workshops that quote retail customers "drive-away" prices work inclusive; many trade workshops work exclusive.
+- **Settings → Edit** permission.
+
+## Set up GST
+
+<Steps>
+<Step>
+### Turn tax on and set the rate
+
+Open **Settings → Tax**, turn on **Enable Tax** and enter the **Default Tax Rate (%)** — *10* for GST. New work orders and quotes use this rate.
+</Step>
+<Step>
+### Choose the tax mode
+
+On the same page, choose the **Tax mode**:
+
+- **Exclusive** — the prices you type are before GST. GST is added on top. *$100 + 10% = $110.*
+- **Inclusive** — the prices you type already include GST. WRMS Pro works out the GST inside the price and the total stays as typed. *$110 includes $10 GST.*
+</Step>
+<Step>
+### Set the tax label
+
+Enter **GST** as the **Tax label**. This is the word printed on quotes and invoices. Left blank, a generic default is used.
+</Step>
+<Step>
+### Save
+</Step>
+</Steps>
+
+<Screenshot
+  screen="Settings → Tax with GST at 10%"
+  src="/docs/screenshots/billing/wrms-tax-settings.webp"
+  alt="The Tax settings page with tax enabled, a 10% default rate, the tax mode and a Tax breakdown with GST at 10% and an ABN as the registration number."
+  width={1440}
+  height={900}
+  caption="Settings → Tax set up for an Australian workshop: GST at 10%, with the ABN as its registration number."
+/>
+
+## Tax breakdown
+
+The **Tax breakdown** card lets you name the tax and print your registration number with it. For an Australian workshop, add one line:
+
+| Name | Rate | Registration number |
+|---|---|---|
+| GST | 10 | your ABN, for example *51 824 753 556* |
+
+Quotes and invoices then show the tax line as **GST (Reg 51 824 753 556)**. With no lines, WRMS Pro uses the single **Default Tax Rate** and **Tax label**.
+
+The card can hold up to five taxes whose rates add up to the combined rate, for businesses that charge more than one tax. Australian workshops only need GST.
+
+## How totals are calculated
+
+| | Exclusive mode | Inclusive mode |
+|---|---|---|
+| Line prices you enter | before GST | including GST |
+| Discount | taken off before GST | taken off the GST-inclusive amount |
+| GST | added on top: (subtotal − discount) × 10% | worked out of the price: amount ÷ 11 |
+| Total | subtotal − discount + GST | subtotal − discount |
+| Invoice shows the tax as | an amount added to the subtotal | an amount included in the total |
+
+Money is calculated in exact cents, so totals do not drift from rounding.
+
+## Changing mode or rate later
+
+A new rate or mode applies to **new** quotes and work orders. Existing records keep the rate and mode they were created with, so invoices you have already sent do not change.
+
+If you turn tax on after you have started, **Apply tax to existing records** in **Settings → Tax** sets the default rate on existing work orders and quotes that have no tax rate. WRMS Pro tells you how many records will change before you confirm.
+
+<Warning>
+  Applying tax to existing records changes many records at once, including their totals. Export a [backup](/docs/administration/data-management) first.
+</Warning>
+
+## Tax-exempt customers
+
+Turn on **Tax exempt** on a customer record for customers you do not charge GST. You can also record the customer's own **Tax ID**, which prints in the **Bill To** section when your invoice layout includes it.
+
+## Your ABN
+
+Show your ABN on invoices in either or both of these ways:
+
+- As the registration number of your GST line in the **Tax breakdown** (see above). It prints next to the GST amount.
+- As the **Organization Number** in **Settings → Company**, entered as *ABN 51 824 753 556*, with **Organization Number** turned on under **Settings → Invoice → Visibility on Invoice**. It prints in your business details.
+
+## Reporting GST
+
+The **Tax** report shows tax collected, taxable revenue and a monthly breakdown for any date range. See [Reports](/docs/workshop/reports).
+
+<Note title="Tax invoices and BAS">
+  WRMS Pro records the GST on every invoice and reports it, but it does not prepare your BAS. Invoices are headed **INVOICE**. If you are registered for GST, ask your accountant whether your invoice layout meets the ATO's tax invoice requirements, for example the words "Tax invoice", your ABN and the GST amount.
+</Note>
+
+## Frequently asked questions
+
+<FAQ>
+<Question q="A customer's invoice shows the wrong GST amount.">
+Check the work order's tax rate (it keeps the rate it was created with) and whether your workshop is in inclusive or exclusive mode. See [Invoice problems](/docs/troubleshooting/invoice-problems).
+</Question>
+<Question q="Some items are GST-free. Can I mix rates on one invoice?">
+Tax is set per work order or quote, not per line. For a mixed invoice, ask your accountant how they want it handled; one option is separate work orders at different rates.
+</Question>
+</FAQ>
+
+<RelatedArticles pages={['/docs/billing/invoice-settings', '/docs/billing/invoices', '/docs/workshop/reports']} />

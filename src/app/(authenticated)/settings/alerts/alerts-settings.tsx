@@ -276,9 +276,9 @@ function LowStockAlertCard({ settings }: { settings: Record<string, string> }) {
       icon={PackageSearch}
       title={t("alerts.lowStock.title")}
       action={
-        docsUrl('/docs/features/low-stock-alerts') && (
+        docsUrl('/docs/inventory/low-stock') && (
           <a
-            href={docsUrl('/docs/features/low-stock-alerts') ?? undefined}
+            href={docsUrl('/docs/inventory/low-stock') ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"

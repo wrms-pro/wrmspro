@@ -1,0 +1,11 @@
+{
+  "title": "Resources",
+  "icon": "BookOpen",
+  "pages": [
+    "changelog",
+    "release-notes",
+    "faq",
+    "glossary",
+    "support"
+  ]
+}

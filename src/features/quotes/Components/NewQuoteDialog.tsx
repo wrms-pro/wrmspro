@@ -100,7 +100,7 @@ export function NewQuoteDialog({
       <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t('form.newQuote')}</DialogTitle>
-          <DocsLink href="/docs/features/quotes" variant="hint" className="self-start" />
+          <DocsLink href="/docs/billing/quotes" variant="hint" className="self-start" />
         </DialogHeader>
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="space-y-2">

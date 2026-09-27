@@ -165,7 +165,7 @@ export function ReminderFormDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? tv('editTitle') : tv('addTitle')}</DialogTitle>
-          <DocsLink href="/docs/features/reminders" variant="hint" className="self-start" />
+          <DocsLink href="/docs/customer-experience/automated-reminders" variant="hint" className="self-start" />
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Target: workshop (nothing), customer, or vehicle */}

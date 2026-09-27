@@ -225,7 +225,7 @@ export function CreateStatusReportDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
-          <DocsLink href="/docs/features/status-reports" variant="hint" className="self-start" />
+          <DocsLink href="/docs/customer-experience/job-status-updates" variant="hint" className="self-start" />
           <DialogDescription>{vehicleName}</DialogDescription>
         </DialogHeader>
         {formContent}

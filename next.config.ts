@@ -1,4 +1,6 @@
 import type { NextConfig } from 'next'
+import { createMDX } from 'fumadocs-mdx/next'
+import { LEGACY_DOC_REDIRECTS } from './src/features/docs/lib/legacy-redirects.mjs'
 import createNextIntlPlugin from 'next-intl/plugin'
 import {
   baseSecurityHeaders,
@@ -11,6 +13,8 @@ import {
 import { MARKETING_CACHE_CONTROL, MARKETING_HEADER_SOURCES } from './src/lib/public-cache'
 
 const withNextIntl = createNextIntlPlugin()
+// Compiles the documentation in content/docs (served at /docs).
+const withMDX = createMDX()
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -117,6 +121,15 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  // Documentation addresses the app linked to before /docs existed. The app's
+  // own links now use the new paths; these keep old bookmarks working.
+  async redirects() {
+    return Object.entries(LEGACY_DOC_REDIRECTS).map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    }))
+  },
   async rewrites() {
     return [
       // Old /api/files/ URLs stored in the DB before the protected/ restructure
@@ -128,4 +141,27 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withNextIntl(nextConfig)
+/**
+ * The docs plugin registers its meta loader for every `*.json` and `*.yaml`
+ * file in the app, not only the docs. That rewrote the translation files the
+ * customer portal loads (its sign-in page went to a 404). Those two rules are
+ * narrowed here to content/docs. The MDX rule and the macro rules are left
+ * alone: only the docs are .mdx, and the macro rules match only files that
+ * import `fumadocs-mdx/macro`.
+ */
+function scopeDocsLoaders(config: NextConfig): NextConfig {
+  const rules = config.turbopack?.rules
+  if (!rules) return config
+  // Turbopack matches on the project-relative path with forward slashes.
+  const docsOnly = { path: /(^|\/)content\/docs\// }
+  const scoped = Object.fromEntries(
+    Object.entries(rules).map(([glob, rule]) =>
+      ['*.json', '*.yaml'].includes(glob) && rule && typeof rule === 'object' && !Array.isArray(rule)
+        ? [glob, { ...rule, condition: docsOnly }]
+        : [glob, rule]
+    )
+  )
+  return { ...config, turbopack: { ...config.turbopack, rules: scoped } }
+}
+
+export default scopeDocsLoaders(withNextIntl(withMDX(nextConfig)))

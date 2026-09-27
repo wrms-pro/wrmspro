@@ -1,0 +1,75 @@
+---
+title: Technicians and work bays
+description: Set up the people and places you plan work around, and record how long each job really took.
+audience: [Workshop Manager, Technician]
+keywords: [mechanic, technician, add technician, bay, lift, hoist, ramp, capacity, time tracking, clock on, clock off, labour time, productivity]
+---
+
+WRMS Pro plans work around two things: **technicians** (who does it) and **work bays** (where it happens). Both appear as lanes on the [Work Board](/docs/workshop/work-board).
+
+## Technicians
+
+A technician is someone you assign jobs to. They do not need a WRMS Pro login — an apprentice or a subcontractor can be a technician. If they do log in, link the technician to their account.
+
+### Add a technician
+
+<Steps>
+<Step>Open **Work Board** and select **Add Technician**.</Step>
+<Step>Enter a **Name** and pick a **Color** for their jobs on the board.</Step>
+<Step>Under **Link to Org Member (optional)**, choose their login, or leave it as a **Standalone technician**.</Step>
+<Step>Save.</Step>
+</Steps>
+
+You can also add technicians while filling in a work order (**+ Add New** in the technician picker), and choose a **Default Technician Name** for new jobs in **Settings → Workshop**. When you set a default, WRMS Pro offers to assign that technician to existing jobs that have none.
+
+### Remove a technician
+
+Edit the technician and delete them. Their existing assignments are kept on the jobs, and time they recorded stays on invoices and in reports.
+
+## Work bays
+
+A work bay is a place: a hoist, a ramp, an alignment rack, a wash bay.
+
+<Steps>
+<Step>On the **Work Board**, select **Add work bay**.</Step>
+<Step>Enter a **Name** (for example *Hoist 1*), a **Color** and **Bookable hours per day**.</Step>
+<Step>Save. Bays appear on the board in the order you set, not alphabetically.</Step>
+</Steps>
+
+Deleting a bay does not unschedule its jobs; they move to the no-bay lane.
+
+## Track time on a job
+
+Labour lines on a work order are what you **charge**. The time clock records what the job actually **took**, so you can compare the two.
+
+<Steps>
+<Step>Open the work order and find **Time on this job**.</Step>
+<Step>Select **Clock on** when you start working.</Step>
+<Step>When you stop, choose a reason — **Paused**, **Break**, **Waiting for parts**, **Waiting for approval**, **Work finished** or **Handed over** — and select **Clock off**.</Step>
+</Steps>
+
+- A technician can have only one clock running at a time. A running-clock indicator shows in the header while you are clocked on.
+- Each stretch of work is kept separately, so a job worked, paused for lunch and resumed shows as two entries.
+- You cannot clock on to a job that is **Completed** or **Cancelled**. Reopen it first.
+
+<Screenshot
+  screen="Work order: Time on this job panel, clocked on"
+  src="/docs/screenshots/workshop/wrms-work-order-detail.webp"
+  alt="The Clocked time panel on a work order showing a technician on the clock, a Clock off button, earlier stretches and an Add hours as labour button."
+  width={1440}
+  height={900}
+  caption="The clock panel on a work order: who is on the job, for how long, and each earlier stretch."
+/>
+
+The **Technicians** report uses this clocked time to show utilisation. See [Reports](/docs/workshop/reports).
+
+## Permissions
+
+| Action | Permission |
+|---|---|
+| Add technicians or bays | **Work Board → Create** |
+| Edit them | **Work Board → Edit** |
+| Delete them | **Work Board → Delete** |
+| Clock on and off | **Services → Edit** |
+
+<RelatedArticles pages={['/docs/workshop/work-board', '/docs/workshop/reports', '/docs/getting-started/users-and-roles']} />

@@ -93,6 +93,7 @@ export default function PricingPage() {
               <Link href="/terms" className="hover:text-brand-text transition-colors">Terms</Link>
               <Link href="/privacy" className="hover:text-brand-text transition-colors">Privacy</Link>
               <Link href="/contact" className="hover:text-brand-text transition-colors">Contact</Link>
+              <Link href="/docs" className="hover:text-brand-text transition-colors">Docs</Link>
             </div>
             <span className="text-center text-sm text-muted-foreground md:text-right">
               © {new Date().getFullYear()} WRMS Pro. All rights reserved.

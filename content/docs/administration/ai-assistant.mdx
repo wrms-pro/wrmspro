@@ -1,0 +1,49 @@
+---
+title: AI assistant
+description: Optional AI features — ask questions about your workshop data, draft service descriptions and summarise a vehicle's history — using your own AI provider account.
+audience: [Workshop Owner, Administrator]
+verification: partially-verified
+planFeature: 'Plan feature: AI'
+keywords: [ai, artificial intelligence, chatgpt, openai, anthropic, claude, ai assistant, ai summary, generate description, api key]
+---
+
+WRMS Pro can use an AI service to save typing and answer questions about your data. It is off until you turn it on, and it uses an AI provider account that **your workshop** pays for.
+
+## What it can do
+
+| Feature | Where |
+|---|---|
+| **AI Assistant** chat — ask questions such as *"Which vehicles are due for service?"*, *"Show me unpaid invoices"* or *"What's the revenue this month?"* | The **AI Assistant** page |
+| Write a professional service description from the job's parts and labour | Work orders |
+| **AI Summary** of a vehicle's service history — major work, recurring issues, upcoming maintenance | Vehicle page |
+| **AI Auto-fill** of part details from a photo | Inventory part form |
+
+Your chats are private to you; other team members cannot see them.
+
+## Before you start
+
+- A plan that includes AI.
+- An account and **API key** with **OpenAI** or **Anthropic**. You pay the provider for usage.
+- **Settings → Edit** permission.
+- Read your provider's terms on how it handles data. Questions and the workshop data needed to answer them are sent to the provider.
+
+## Turn it on
+
+<Steps>
+<Step>Open **Settings → Apps & API** and select the **OpenAI** or **Anthropic** card.</Step>
+<Step>Turn on **Enable AI**.</Step>
+<Step>Choose the **AI Provider**, paste your **API Key**, and choose a **Model**. The page indicates how costly each model is to run.</Step>
+<Step>Select **Test Connection**, then **Save Settings**.</Step>
+</Steps>
+
+Until this is done, the AI Assistant shows *AI is not enabled. Configure it in Settings → Apps & API.*
+
+<Note>
+  Treat AI answers as a starting point. The records in WRMS Pro remain the source of truth, so check figures and details before you send anything to a customer.
+</Note>
+
+## Who can use it
+
+People whose role includes **AI Assistant → View**.
+
+<RelatedArticles pages={['/docs/workshop/service-history', '/docs/administration/integrations']} />

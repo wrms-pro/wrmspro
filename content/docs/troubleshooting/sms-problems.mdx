@@ -1,0 +1,41 @@
+---
+title: SMS problems
+description: Fixes for text messages that will not send, replies that never arrive, and numbers WRMS Pro does not accept.
+audience: [Administrator, Service Advisor]
+keywords: [sms not sending, text not delivered, sms failed, customer reply not showing, inbound sms, sms not configured, phone number format, 'e164', '+61']
+---
+
+## "SMS is not configured"
+
+### How to fix it
+Set up your SMS provider in **Settings → Providers → SMS**. See [SMS](/docs/customer-experience/sms).
+
+## Texts are not sending
+
+### Check this first
+- **Send Test SMS** from **Settings → Providers → SMS**.
+- The customer's mobile number. It should include the country code, such as `+61412345678`.
+
+### Likely causes
+- Provider credentials are wrong or the account is out of credit.
+- Your sender number cannot send to Australian mobiles.
+- The customer's number is missing or incomplete.
+
+### How to fix it
+1. Correct the credentials and send a test.
+2. Top up or check the account with your SMS provider.
+3. Fix the customer's number, and set **Default country code** to `+61` in **Settings → Localization**.
+4. On a failed message in **Messages**, select **Try again**.
+
+## Customer replies do not appear
+
+### Likely causes
+The **Webhook URL** from WRMS Pro has not been added to your provider as the address for incoming messages, or was added to a different number.
+
+### How to fix it
+Copy the **Webhook URL** from **Settings → Providers → SMS** and paste it into your provider's settings for your sender number. Send yourself a test and reply to it.
+
+### Still not working?
+Send support the recipient number, the time, the message status shown in **Messages**, and any error from your provider's dashboard.
+
+<RelatedArticles pages={['/docs/customer-experience/sms', '/docs/customer-experience/messages']} />

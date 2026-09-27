@@ -109,7 +109,7 @@ export function NewSmsDialog({
       <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
-          <DocsLink href="/docs/integrations/sms" variant="hint" className="self-start" />
+          <DocsLink href="/docs/customer-experience/sms" variant="hint" className="self-start" />
         </DialogHeader>
 
         {!recipient ? (

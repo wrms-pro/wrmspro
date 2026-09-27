@@ -1,0 +1,55 @@
+---
+title: Inventory overview
+description: How WRMS Pro tracks the parts you stock, from ordering them from a supplier to fitting them on a customer's car.
+audience: [Workshop Manager, Service Advisor]
+keywords: [stock, parts, inventory, stock control, spare parts]
+---
+
+Inventory in WRMS Pro keeps a running count of every part you stock. The count goes up when you receive goods and down when a part is used on a job, and every change is recorded.
+
+<Screenshot
+  screen="Inventory list"
+  src="/docs/screenshots/inventory/wrms-inventory-overview.webp"
+  alt="The Inventory page listing parts with part number, name, category, stock with Low badges, unit cost, sell price and markup, and supplier."
+  width={1440}
+  height={900}
+  caption="Inventory: every part, its stock, prices and supplier. Low stock is flagged."
+/>
+
+<Flow
+  title="How stock moves through the workshop"
+  steps={[
+    { label: 'Supplier', href: '/docs/inventory/suppliers' },
+    { label: 'Purchase order', href: '/docs/inventory/purchase-orders' },
+    { label: 'Goods received', note: 'stock goes up' },
+    { label: 'In stock', href: '/docs/inventory/parts' },
+    { label: 'Used on a work order', note: 'stock goes down', href: '/docs/inventory/parts-on-work-orders' },
+  ]}
+/>
+
+## In this section
+
+<Cards>
+  <Card title="Parts" href="/docs/inventory/parts">Add and describe the parts you stock.</Card>
+  <Card title="Stock management" href="/docs/inventory/stock-management">Adjust counts, scan barcodes, set prices in bulk.</Card>
+  <Card title="Stock movements" href="/docs/inventory/stock-movements">The history of every change to a part's quantity.</Card>
+  <Card title="Suppliers" href="/docs/inventory/suppliers">Who you buy from.</Card>
+  <Card title="Purchase orders" href="/docs/inventory/purchase-orders">Order stock and receive it in.</Card>
+  <Card title="Low stock" href="/docs/inventory/low-stock">Get told before you run out.</Card>
+  <Card title="Parts on work orders" href="/docs/inventory/parts-on-work-orders">What happens to stock when parts go on a job.</Card>
+</Cards>
+
+## Who can do what
+
+Inventory has separate permissions so you can let staff see stock without letting them change it:
+
+| Permission | Allows |
+|---|---|
+| **Inventory → View / Create / Edit / Delete** | Seeing and maintaining part records. |
+| **Inventory → Adjust stock** | Changing quantities by hand (stocktake corrections, damage). Kept separate from editing so tidying a description does not mean you can write stock off. |
+| **Suppliers → View / Create / Edit / Delete** | The supplier list. |
+| **Purchasing → Create / View / Edit / Delete purchase orders** | Raising and editing orders. |
+| **Purchasing → Send / approve POs** | Marking an order as sent. |
+| **Purchasing → Receive goods** | Booking deliveries into stock. |
+
+Online ordering from parts suppliers (such as Burson EzyParts) is not available in the current release. See [Integrations](/docs/administration/integrations).

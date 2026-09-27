@@ -1,0 +1,86 @@
+---
+title: Inspection → quote
+description: Inspect Sam's Corolla, share the report so he can see the findings for himself, and turn the defects into a priced quote.
+audience: [Technician, Service Advisor]
+keywords: [inspection to quote, health check to quote, upsell, recommended work, findings to quote, request a quote, defect quote]
+---
+
+During the 180,000 km service, the technician runs a health check and finds worn front brake pads and a weeping rear shock absorber. Here is how that becomes work Sam agrees to.
+
+**You need:** at least one inspection template, **Inspections → Create**, and **Quotes → Create**.
+
+<Flow
+  title="What happens"
+  steps={[
+    { label: 'Technician inspects' },
+    { label: 'Report shared with Sam' },
+    { label: 'Sam asks for a quote', note: 'optional' },
+    { label: 'Quote created from the inspection' },
+    { label: 'Quote sent' },
+  ]}
+/>
+
+## Part 1 — Inspect (technician)
+
+<Steps>
+<Step>
+### Start the inspection
+
+On a tablet or phone, start a new inspection for the Corolla using your service health-check template.
+</Step>
+<Step>
+### Grade as you go
+
+Work through each section. For the front pads, record the **Reading** (for example 2 mm), grade it **Fail**, describe it — *Front pads at 2 mm, replace* — and add a photo. For the rear shock, grade **Attention** with a note and a short video.
+</Step>
+<Step>
+### Complete it
+
+Select **Complete**. The result reads *Fail — major defects*.
+</Step>
+</Steps>
+
+## Part 2 — Let Sam see it (service advisor)
+
+<Steps>
+<Step>
+### Share the report
+
+On the inspection, select **Share** and send the link to Sam by SMS. He sees every check, your notes and the photos on his phone.
+</Step>
+<Step>
+### Sam may ask for a quote himself
+
+On the report, Sam can select **Request a Quote**, tick the items he wants priced and add a message. You are told in the bell and on the dashboard's **Quote Requests** card, and the inspection shows how many items he asked about.
+</Step>
+</Steps>
+
+## Part 3 — Quote the work
+
+<Steps>
+<Step>
+### Create the quote from the inspection
+
+On the inspection, select **Create quote**. The quote is linked to the inspection and to Sam's car.
+</Step>
+<Step>
+### Price it
+
+Add the pads and rotors from inventory and the labour to fit them. Add the rear shock absorbers as a separate set of lines and mark them **excluded** if you want Sam to see the price without it counting in the total yet.
+</Step>
+<Step>
+### Send it
+
+**Share** the quote with Sam by SMS, or **Email** it. → continue with [Quote → approval → work order](/docs/tutorials/quote-to-work-order).
+</Step>
+</Steps>
+
+<Screenshot screen="Completed inspection with Create quote action" />
+
+## Tips
+
+- Photos sell work. A clear photo of a 2 mm pad next to a new one does more than any description.
+- Use **Attention** for items to watch, so Sam knows they are not urgent.
+- The inspection records the quote it raised, so anyone opening it later can see what happened.
+
+<RelatedArticles pages={['/docs/workshop/inspections', '/docs/billing/quotes']} />

@@ -366,7 +366,7 @@ export function LaborPresetForm({
         <DialogHeader>
           <DialogTitle>{preset ? t('form.editPackage') : t('form.addPackage')}</DialogTitle>
           <DocsLink
-            href="/docs/configuration/work-orders/labor-presets"
+            href="/docs/workshop/labor-presets"
             variant="hint"
             className="self-start"
           />

@@ -1,0 +1,96 @@
+---
+title: Verifying signatures
+description: Check the X-WRMS-Signature header so your endpoint only accepts requests that really came from WRMS Pro, and rejects replays.
+audience: [Developer]
+keywords: [verify webhook, signature verification, hmac, sha256, webhook security, replay attack, signing secret, x-wrms-signature]
+---
+
+Anyone can send a request to your endpoint. The signature proves it came from WRMS Pro, using the secret only you and WRMS Pro know.
+
+## How the signature is made
+
+The `X-WRMS-Signature` header looks like this:
+
+```
+t=1790000000000,v1=3b0f8f0a4c…
+```
+
+- `t` is the time the request was signed, in **milliseconds** since 1 January 1970 (UTC).
+- `v1` is the HMAC-SHA256 of the string `<t>.<raw request body>`, keyed with your webhook's signing secret, written as lowercase hexadecimal.
+
+## Verify it
+
+1. Read the **raw** request body exactly as received, before any JSON parsing.
+2. Split the header on `,` and `=` to get `t` and `v1`.
+3. Reject the request if `t` is more than **5 minutes** from your current time.
+4. Compute HMAC-SHA256 of `t + "." + rawBody` with your secret.
+5. Compare it with `v1` using a constant-time comparison. Reject if they differ.
+6. Respond `2xx` quickly, then process the event.
+
+<Tabs items={['Node.js', 'Python', 'PHP']}>
+<Tab value="Node.js">
+```js
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+export function verifyWrmsSignature(rawBody, header, secret, toleranceMs = 5 * 60 * 1000) {
+  const parts = Object.fromEntries(header.split(',').map((kv) => kv.split('=')));
+  const t = Number(parts.t);
+  const v1 = (parts.v1 ?? '').toLowerCase();
+  if (!Number.isFinite(t) || !v1) return false;
+  if (Math.abs(Date.now() - t) > toleranceMs) return false;
+
+  const expected = createHmac('sha256', secret).update(`${t}.${rawBody}`).digest('hex');
+  const a = Buffer.from(expected);
+  const b = Buffer.from(v1);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+```
+</Tab>
+<Tab value="Python">
+```python
+import hmac, hashlib, time
+
+def verify_wrms_signature(raw_body: bytes, header: str, secret: str, tolerance_ms: int = 300_000) -> bool:
+    parts = dict(kv.split("=", 1) for kv in header.split(","))
+    try:
+        t = int(parts["t"])
+    except (KeyError, ValueError):
+        return False
+    v1 = parts.get("v1", "").lower()
+    if abs(int(time.time() * 1000) - t) > tolerance_ms:
+        return False
+    signed = f"{t}.".encode() + raw_body
+    expected = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, v1)
+```
+</Tab>
+<Tab value="PHP">
+```php
+function verify_wrms_signature(string $rawBody, string $header, string $secret, int $toleranceMs = 300000): bool {
+    $parts = [];
+    foreach (explode(',', $header) as $kv) {
+        [$k, $v] = array_pad(explode('=', $kv, 2), 2, '');
+        $parts[$k] = $v;
+    }
+    if (!isset($parts['t'], $parts['v1']) || !ctype_digit($parts['t'])) return false;
+    $t = (int) $parts['t'];
+    if (abs((int) round(microtime(true) * 1000) - $t) > $toleranceMs) return false;
+    $expected = hash_hmac('sha256', $t . '.' . $rawBody, $secret);
+    return hash_equals($expected, strtolower($parts['v1']));
+}
+```
+</Tab>
+</Tabs>
+
+## Common mistakes
+
+- **Parsing the JSON first.** Re-serialising changes whitespace and key order, so the signature no longer matches. Sign-check the raw bytes.
+- **Treating `t` as seconds.** It is milliseconds.
+- **Using the wrong secret** after rotating it. Rotation takes effect immediately.
+- **Clock drift.** Keep your server's clock synchronised, or requests fall outside the 5-minute window.
+
+## Avoid processing twice
+
+A retried delivery has the same `X-WRMS-Delivery` ID and the same event `id`. Store IDs you have processed and skip repeats.
+
+<RelatedArticles pages={['/docs/developer/webhooks', '/docs/developer/errors-and-retries']} />

@@ -113,7 +113,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
         <p className="text-sm text-muted-foreground">{t('tireHotel.description')}</p>
         {/* These defaults decide what every set is priced and graded against,
             and the manual is where the reasoning behind them lives. */}
-        <DocsLink href="/docs/features/tire-hotel" variant="hint" className="mt-1" />
+        <DocsLink href="/docs/workshop/tyre-hotel" variant="hint" className="mt-1" />
       </div>
       <ReadOnlyWrapper>
         <AppCard icon={Warehouse} title={t('tireHotel.cardTitle')} contentClassName="space-y-6">

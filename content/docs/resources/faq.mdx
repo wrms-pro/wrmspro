@@ -1,0 +1,79 @@
+---
+title: Frequently asked questions
+description: Short answers to the questions workshops ask most about WRMS Pro, with links to the full guides.
+keywords: [faq, questions, common questions, how do i, can i, does wrms]
+---
+
+## The product
+
+<FAQ>
+<Question q="Do I need to install anything?">
+No. WRMS Pro runs in a web browser. You can [install it to your home screen](/docs/administration/install-app) for quick access, but there is nothing to download from an app store.
+</Question>
+<Question q="Does it work without internet?">
+No. WRMS Pro needs a connection. If it drops, you see an offline page until it comes back.
+</Question>
+<Question q="Can I host WRMS Pro on my own server?">
+WRMS Pro is provided as a hosted service. Self-hosting is not covered by this documentation; ask WRMS Pro if you have a specific requirement.
+</Question>
+<Question q="Is there a free trial?">
+Yes, 14 days with full access. See [Subscription and plans](/docs/administration/subscription).
+</Question>
+<Question q="Can I run two workshops?">
+Yes. Each is a separate workshop with its own data, and you switch between them from the sidebar. See [Organisation settings](/docs/administration/organisation-settings#more-than-one-workshop).
+</Question>
+</FAQ>
+
+## Jobs and billing
+
+<FAQ>
+<Question q="How do I convert an approved quote into a work order?">
+Open the quote, select **Convert to Work Order**, choose the vehicle and select **Convert**. See [Quote → approval → work order](/docs/tutorials/quote-to-work-order).
+</Question>
+<Question q="Why can't I complete a job?">
+A **Pending** job has to be started first. Select **Start Work**, then **Complete**.
+</Question>
+<Question q="How do I record a part payment or deposit?">
+**Record Payment** on the work order with the amount received. The invoice shows as **Partial** until it is paid in full. See [Payments](/docs/billing/payments).
+</Question>
+<Question q="How do I charge GST?">
+Set a 10% rate labelled GST in **Settings → Tax**, and choose inclusive or exclusive pricing. See [GST and tax](/docs/billing/gst-tax).
+</Question>
+<Question q="Can I delete an invoice?">
+Void it instead, so the number stays accounted for. See [Invoices](/docs/billing/invoices#void-an-invoice).
+</Question>
+<Question q="Does WRMS Pro connect to Xero or MYOB?">
+Not in the current release. See [Integrations](/docs/administration/integrations).
+</Question>
+</FAQ>
+
+## Customers
+
+<FAQ>
+<Question q="Do customers need an account?">
+No. They open quotes, invoices and inspection reports from links you send. See [Share links](/docs/customer-experience/shared-links).
+</Question>
+<Question q="Can customers pay online?">
+Yes, if you connect Stripe or PayPal. See [Payments](/docs/billing/payments#let-customers-pay-online).
+</Question>
+<Question q="Does WRMS Pro send service reminders to customers automatically?">
+Reminders alert your team. To contact customers automatically, schedule a message. See [Service reminder workflow](/docs/tutorials/service-reminders).
+</Question>
+<Question q="How much does SMS cost?">
+SMS is sent through your own SMS provider account, which charges you at its rates. See [SMS](/docs/customer-experience/sms).
+</Question>
+</FAQ>
+
+## Stock and staff
+
+<FAQ>
+<Question q="When does stock go down?">
+As soon as an inventory part is added to a work order. See [Parts on work orders](/docs/inventory/parts-on-work-orders).
+</Question>
+<Question q="How do I stop technicians seeing prices?">
+Give them a custom role without **Billing**, **Invoices** or **Quotes** access. See [Roles and permissions](/docs/administration/roles-and-permissions).
+</Question>
+<Question q="A technician can't see a job. Why?">
+Their role probably lacks **Work Orders** or **Services** view. See [Access and permissions](/docs/troubleshooting/access-and-permissions).
+</Question>
+</FAQ>

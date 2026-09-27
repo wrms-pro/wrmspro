@@ -1,0 +1,38 @@
+---
+title: Recurring invoices
+description: Bill the same work on a vehicle automatically every week, month, quarter or year.
+audience: [Accounts, Workshop Manager]
+keywords: [recurring billing, repeat invoice, subscription service, maintenance contract, fleet contract, monthly invoice, scheduled invoice]
+---
+
+A recurring invoice is a template that creates a new invoice for a vehicle on a schedule — for example a monthly fleet maintenance charge.
+
+## Create one
+
+<Steps>
+<Step>Open **Billing** and switch to **Recurring**.</Step>
+<Step>Select **New Recurring Invoice**.</Step>
+<Step>Enter a **Title** and choose the **Vehicle** (both required), and optionally a **Description**.</Step>
+<Step>Choose the **Frequency** — **Weekly**, **Bi-weekly**, **Monthly**, **Quarterly** or **Yearly** — the **Start Date** and, if it should stop, an **End Date**.</Step>
+<Step>Choose the **Service Type**, a **Base Cost**, the **Tax Rate (%)** and any **Invoice Notes**.</Step>
+<Step>Add **Template Parts** and **Template Labor** lines if the invoice should itemise them.</Step>
+<Step>Select **Create**.</Step>
+</Steps>
+
+## What happens on each run
+
+On each due date, WRMS Pro creates a new work order for the vehicle from the template, already marked **Completed**, with its invoice, and moves the **Next Run** date forward. The list shows how many times each one has **Runs**.
+
+- **Pause** stops it running without deleting it; **Resume** starts it again.
+- **Process Now** runs anything that is due straight away.
+- **Delete** removes the template. Invoices already created are kept.
+
+<Note>
+  Recurring invoices are created by WRMS Pro's scheduled processing, which checks hourly. Use **Process Now** if you need one created immediately.
+</Note>
+
+## Permissions
+
+Recurring invoices are part of **Billing**.
+
+<RelatedArticles pages={['/docs/billing/invoices', '/docs/billing/billing-workflow']} />

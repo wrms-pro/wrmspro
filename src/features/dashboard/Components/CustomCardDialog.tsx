@@ -184,7 +184,7 @@ export function CustomCardDialog({
       >
         <DialogHeader>
           <DialogTitle>{widget ? t('editCard') : t('addCard')}</DialogTitle>
-          <DocsLink href="/docs/features/dashboard" variant="hint" className="self-start" />
+          <DocsLink href="/docs/workshop/dashboard" variant="hint" className="self-start" />
         </DialogHeader>
 
         <div className="space-y-5">

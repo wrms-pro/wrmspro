@@ -101,7 +101,7 @@ export function PrintLabelsDialog({
         <DialogHeader>
           <DialogTitle>{t('label.title')}</DialogTitle>
           <DialogDescription>{t('label.description')}</DialogDescription>
-          <DocsLink href="/docs/features/tire-hotel" variant="hint" className="self-start" />
+          <DocsLink href="/docs/workshop/tyre-hotel" variant="hint" className="self-start" />
         </DialogHeader>
 
         <div className="grid gap-6 md:grid-cols-2">

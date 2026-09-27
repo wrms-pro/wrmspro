@@ -1,0 +1,71 @@
+---
+title: Share links
+description: Send customers a link to their quote, invoice, inspection report or status update. They open it on any phone or computer, without an account.
+audience: [Service Advisor]
+keywords: [share link, public link, send link, customer link, view invoice online, quote link, inspection report link, revoke link, customer can't open link, no login]
+---
+
+A share link is a private web address for one document. Anyone who has the link can open it in a browser — no account, no app. It is the main way customers see and act on their paperwork.
+
+## What can be shared
+
+| Document | What the customer can do |
+|---|---|
+| **Quote** | Read it, download a PDF, **Accept Quote** or **Request Changes**. See [Quote approval](/docs/billing/quote-approval). |
+| **Invoice** | Read it, download a PDF, and pay online if you take online payments. See [Payments](/docs/billing/payments). |
+| **Inspection** | See every grade, reading, note and photo, download the report, and **Request a Quote** for selected items. |
+| **Status report** | Watch your video update, read the message and send feedback. See [Job status updates](/docs/customer-experience/job-status-updates). |
+
+Shared pages show your logo and contact details, and appear in your workshop's language when **Force this language on customer-facing pages** is on in **Settings → Localization**.
+
+<Screenshot
+  screen="Shared invoice on a phone"
+  src="/docs/screenshots/customer-experience/wrms-shared-invoice-mobile.webp"
+  alt="A shared invoice opened on a phone, showing the workshop details, invoice number, the customer, the vehicle and the service."
+  width={780}
+  height={1688}
+  device="mobile"
+  caption="What the customer sees when they open an invoice link on their phone."
+/>
+
+## Create and send a link
+
+<Steps>
+<Step>Open the quote, work order (for its invoice) or inspection and select **Share**.</Step>
+<Step>Select **Generate Public Link**.</Step>
+<Step>Send it: choose **Email** and/or **SMS** under **Notify** and select **Send Notification**, or **Copy link** to paste it into your own message.</Step>
+</Steps>
+
+Email needs an email address on the customer record; SMS needs a mobile number and [SMS set up](/docs/customer-experience/sms). If a detail is missing, the dialog says *(no email on file)* or *(no phone on file)*.
+
+## See whether it was opened
+
+The document shows when it was shared, whether it has been viewed, how many times, and when it was last opened.
+
+## Stop a link working
+
+Select **Share**, then **Revoke Link**. The old address stops working immediately. Generate a new link if you need to send it again.
+
+## Keeping links safe
+
+- Treat a share link like the document itself: anyone who has it can read it. Send it only to the customer.
+- Links contain a long random code and are not listed or searchable.
+- Revoke any link sent to the wrong person, then send a fresh one.
+- Status report links can be set to expire.
+
+## Permissions
+
+Creating or revoking a link needs permission to edit the document it belongs to. Customers need nothing but the link.
+
+## Frequently asked questions
+
+<FAQ>
+<Question q="Does the link update if I change the invoice?">
+Yes. The link always shows the current version of the document.
+</Question>
+<Question q="The customer says the link doesn't work.">
+It may have been revoked, or the invoice voided. See [Common errors](/docs/troubleshooting/common-errors#the-customer-cannot-open-a-link).
+</Question>
+</FAQ>
+
+<RelatedArticles pages={['/docs/tutorials/sharing-with-customers', '/docs/billing/quote-approval', '/docs/customer-experience/customer-portal']} />

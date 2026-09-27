@@ -1,0 +1,19 @@
+{
+  "title": "Administration",
+  "icon": "Settings",
+  "pages": [
+    "organisation-settings",
+    "users",
+    "roles-and-permissions",
+    "notifications",
+    "email-templates",
+    "integrations",
+    "security",
+    "audit-logs",
+    "data-management",
+    "subscription",
+    "custom-fields",
+    "ai-assistant",
+    "install-app"
+  ]
+}

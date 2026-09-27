@@ -68,7 +68,7 @@ export function TelegramSettingsForm({
       <ReadOnlyWrapper>
         <AppCard
           title={t("title")}
-          description={<>{t("description")}{" "} {docsUrl('/docs/integrations/telegram') && (<a href={docsUrl('/docs/integrations/telegram') ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-text hover:underline" > {t("helpLink")} <ExternalLink className="h-3 w-3" /> </a>)}</>}
+          description={<>{t("description")}{" "} {docsUrl('/docs/customer-experience/telegram') && (<a href={docsUrl('/docs/customer-experience/telegram') ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-brand-text hover:underline" > {t("helpLink")} <ExternalLink className="h-3 w-3" /> </a>)}</>}
           contentClassName="space-y-6"
         >
             <div className="flex items-center justify-between">

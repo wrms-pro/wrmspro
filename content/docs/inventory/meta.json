@@ -1,0 +1,13 @@
+{
+  "title": "Inventory",
+  "icon": "Package",
+  "pages": [
+    "parts",
+    "stock-management",
+    "stock-movements",
+    "suppliers",
+    "purchase-orders",
+    "low-stock",
+    "parts-on-work-orders"
+  ]
+}

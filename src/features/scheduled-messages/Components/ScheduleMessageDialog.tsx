@@ -198,7 +198,7 @@ export function ScheduleMessageDialog({
       <DialogContent className="sm:max-w-lg" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{isEdit ? t('editTitle') : t('title')}</DialogTitle>
-          <DocsLink href="/docs/features/messages" variant="hint" className="self-start" />
+          <DocsLink href="/docs/customer-experience/messages" variant="hint" className="self-start" />
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">

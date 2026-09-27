@@ -212,6 +212,7 @@ const FOOTER_SECTIONS = [
     heading: 'Company',
     links: [
       { label: 'Contact', href: '/contact' },
+      { label: 'Documentation', href: '/docs' },
       { label: 'Terms of service', href: '/terms' },
       { label: 'Privacy policy', href: '/privacy' },
     ],
@@ -308,6 +309,7 @@ export default function LandingPage() {
             <Link href="#hosting" className={FOCUS_LINK}>Hosting</Link>
             <Link href="/pricing" className={FOCUS_LINK}>Pricing</Link>
             <Link href="/blog" className={FOCUS_LINK}>Blog</Link>
+            <Link href="/docs" className={FOCUS_LINK}>Docs</Link>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -326,6 +328,7 @@ export default function LandingPage() {
                   <Link href="#hosting" className="text-lg font-medium">Hosting</Link>
                   <Link href="/pricing" className="text-lg font-medium">Pricing</Link>
                   <Link href="/blog" className="text-lg font-medium">Blog</Link>
+                  <Link href="/docs" className="text-lg font-medium">Docs</Link>
                   <div className="h-px bg-border my-2" />
                   <Link href="/auth/sign-in" className="text-lg font-medium text-muted-foreground">Sign in</Link>
                   <Button asChild className="w-full justify-center bg-brand text-brand-foreground rounded-full">

@@ -134,9 +134,9 @@ export function PaymentSettings({ settings, orgId }: { settings: Record<string, 
         icon={Banknote}
         title={t('payment.detailsTitle')}
         action={
-          docsUrl('/docs/configuration/payment-providers') && (
+          docsUrl('/docs/billing/payments') && (
             <a
-              href={docsUrl('/docs/configuration/payment-providers') ?? undefined}
+              href={docsUrl('/docs/billing/payments') ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"

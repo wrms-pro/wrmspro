@@ -315,7 +315,7 @@ export function ImportCustomersDialog({
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
-          <DocsLink href="/docs/tutorials/migrate-customers" variant="hint" className="self-start" />
+          <DocsLink href="/docs/getting-started/data-import" variant="hint" className="self-start" />
         </DialogHeader>
 
         {step === "upload" && (

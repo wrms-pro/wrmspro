@@ -1,0 +1,66 @@
+---
+title: Stock management
+description: Correct stock counts, book stock in by scanning barcodes, and set sell prices across many parts at once.
+audience: [Workshop Manager]
+keywords: [stocktake, stock count, adjust stock, correct quantity, write off, damaged stock, scan barcode, barcode scanner, camera scan, bulk price, markup, sell price]
+---
+
+Most stock changes happen on their own — parts go out on jobs and come in on purchase orders. This page covers the times you change stock yourself.
+
+## Correct a stock count
+
+After a stocktake, or when something is damaged or miscounted:
+
+<Steps>
+<Step>Open **Inventory** and **Edit** the part.</Step>
+<Step>Change **Quantity** to the correct figure.</Step>
+<Step>Select **Save Changes**.</Step>
+</Steps>
+
+WRMS Pro records the difference as a **Manual adjustment** in the part's [stock history](/docs/inventory/stock-movements), with who made it and when.
+
+<Note>
+  Changing a quantity by hand needs **Inventory → Adjust stock**, which is separate from **Inventory → Edit**. Someone who can tidy up part descriptions cannot necessarily write stock off.
+</Note>
+
+## Scan barcodes
+
+If your parts have barcodes, you can use your phone or tablet camera instead of searching.
+
+<Steps>
+<Step>On **Inventory**, select **Scan Parts** and allow camera access when your browser asks.</Step>
+<Step>Point the camera at the barcode.</Step>
+<Step>
+If the part is found, WRMS Pro shows **Current stock** and lets you:
+
+- **Add to Stock** — enter how many arrived;
+- **Edit Part**.
+
+If no part has that barcode, choose **Create New Part** and the barcode is filled in for you.
+</Step>
+</Steps>
+
+<Screenshot screen="Scanned Part dialog on a phone" device="mobile" />
+
+## Set sell prices in bulk
+
+To price many parts as cost plus a markup:
+
+<Steps>
+<Step>On **Inventory**, open **Apply Markup to All Parts**.</Step>
+<Step>Enter the **Markup Multiplier** — for example *1.4* for 40% markup. The dialog shows the percentage.</Step>
+<Step>Choose whether to **Override existing sell prices**. Leave it off to update only parts that have no sell price yet.</Step>
+<Step>Select **Apply**.</Step>
+</Steps>
+
+Sell price is set to unit cost × multiplier for the affected parts. Quantities do not change.
+
+## Permissions
+
+| Action | Permission |
+|---|---|
+| Change quantities, add stock from a scan | **Inventory → Adjust stock** |
+| Bulk markup, edit part details | **Inventory → Edit** |
+| Create a part from a scan | **Inventory → Create** |
+
+<RelatedArticles pages={['/docs/inventory/stock-movements', '/docs/inventory/parts', '/docs/inventory/purchase-orders']} />

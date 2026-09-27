@@ -138,7 +138,7 @@ export function NewInspectionDialog({
       <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
-          <DocsLink href="/docs/features/inspections" variant="hint" className="self-start" />
+          <DocsLink href="/docs/workshop/inspections" variant="hint" className="self-start" />
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">

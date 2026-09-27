@@ -1,0 +1,132 @@
+---
+title: Customer portal
+description: Give customers their own page where they sign in to see their vehicles, invoices, quotes and inspections, and send you service requests.
+audience: [Workshop Owner, Service Advisor]
+keywords: [customer portal, customer login, self service, customer account, magic link, sign-in link, sms code, service request, book online, portal setup, portal url, portal link]
+---
+
+The customer portal is a page for your customers, branded with your workshop's name, logo and contact details. A customer signs in with their email address and can then see everything you have done for them, and ask for more work, without calling you.
+
+<Screenshot
+  screen="Customer portal dashboard"
+  src="/docs/screenshots/customer-experience/wrms-portal-dashboard.webp"
+  alt="The customer portal dashboard for Harbour City Motors, welcoming Liam O'Connor, with Request service, Your invoices and Your vehicles shortcuts and a recent invoice."
+  width={1440}
+  height={900}
+  caption="What a customer sees after signing in: shortcuts, counts, and their recent invoices and quotes."
+/>
+
+## What customers can do
+
+| In the portal | What they see |
+|---|---|
+| **Dashboard** | Their vehicles, open invoices, pending quotes and pending service requests at a glance. |
+| **Vehicles** | Each vehicle with its **Service History** and **Inspections**, and a **Download** link for each invoice. |
+| **Invoices** | Every invoice with its date, amount and payment state (**paid**, **partial**, **unpaid** or **cancelled**). |
+| **Quotes** | Quotes you have sent, with status and **Valid Until** date. |
+| **Inspections** | Inspection reports with a count of good, fair and poor items. |
+| **Request Service** | A form to ask for a repair or check-up on one of their vehicles. |
+
+The portal is included on every paid plan.
+
+## Switch the portal on
+
+<Steps>
+<Step>Open **Settings → Customer Portal**.</Step>
+<Step>Turn on **Enable customer portal**.</Step>
+<Step>Optionally set a **Custom portal slug**, for example `harbour-city-motors`, so the address is easy to read. Use lowercase letters, numbers, hyphens and underscores, 3 to 48 characters. Leave it blank to use the default address.</Step>
+<Step>Fill in **About your workshop** and **Opening hours**. They appear on the portal's front page.</Step>
+<Step>Choose a **Portal background**: **None**, one of the templates, or a **Custom image** (JPG, PNG or WebP, up to 8 MB, at least 1600 × 900).</Step>
+<Step>Select **Copy portal URL** and share the link with your customers: on invoices, in emails, on your website or on a sign at the counter.</Step>
+</Steps>
+
+<Note>
+  The front page shows your workshop's address, phone and email from **Settings → Company**, with a **Get directions** link. Check them before you share the link.
+</Note>
+
+<Screenshot
+  screen="Settings → Customer Portal"
+  src="/docs/screenshots/customer-experience/wrms-portal-settings.webp"
+  alt="Customer Portal settings showing About your workshop, Opening hours, the Portal URL and the Online booking link, each with a copy button."
+  width={1440}
+  height={900}
+  caption="Copy your portal link and your online booking link from Settings → Customer Portal."
+/>
+
+## How customers sign in
+
+There are no passwords. The customer enters their email address and selects **Send sign-in link**. WRMS Pro emails them a link that signs them straight in. The link expires after 15 minutes.
+
+<Screenshot
+  screen="Customer portal sign-in page"
+  src="/docs/screenshots/customer-experience/wrms-portal-login.webp"
+  alt="The portal front page for Harbour City Motors with contact details on the left and the Customer login form on the right."
+  width={1440}
+  height={900}
+  caption="The portal front page: your contact details and the sign-in form."
+/>
+
+- The email address must match the one on the customer's record in WRMS Pro. A customer without an email address cannot sign in, so add one in **Customers** first.
+- If you have set up [SMS](/docs/customer-experience/sms), customers can also choose **SMS** and sign in with a 6-digit code sent to their phone. Phone numbers without a country code use the **Default country code** from **Settings → Localization**.
+- For privacy, the page always says a link was sent, even when the email address is not on file.
+
+<Screenshot
+  screen="Customer portal: vehicle history"
+  src="/docs/screenshots/customer-experience/wrms-portal-vehicle-history.webp"
+  alt="A vehicle in the customer portal showing plate, VIN, odometer in km, and its service history with invoice download."
+  width={1440}
+  height={900}
+  caption="In the portal, each vehicle shows its service history and inspections, with invoices to download."
+/>
+
+## Service requests
+
+When a customer sends a request from **Request Service**, it appears:
+
+- in your notification bell, and by email if you turn that on in **Settings → Alerts**;
+- on the **Service Requests** card on the dashboard;
+- on the customer's page, under the **Requests** tab.
+
+<Screenshot
+  screen="Customer portal: Request Service form"
+  src="/docs/screenshots/customer-experience/wrms-portal-request-service.webp"
+  alt="The Request Service form in the portal with Vehicle, Describe the issue and Preferred date fields and a Submit Request button."
+  width={1440}
+  height={900}
+  caption="The customer picks a vehicle, describes the problem and can suggest a date."
+/>
+
+The customer chooses a vehicle, describes the issue and can give a **Preferred date**. If their vehicle is not listed they can choose **My vehicle isn't listed** and enter its make, model, year and plate.
+
+On the **Requests** tab you can:
+
+- **Create Work Order** — turns the request into a work order for that vehicle. The request is marked **Work Order Created** and links to the job.
+- **Contact Customer** — message them about the request.
+- **Notes** — add a note about the request.
+- **Dismiss** — close a request you will not act on.
+
+<Warning title="Customers can read request notes">
+  Notes you add to a service request appear in the customer's portal as **Staff notes**. Keep internal comments on the work order or the customer record instead.
+</Warning>
+
+<Screenshot
+  screen="Customer portal on a phone"
+  src="/docs/screenshots/customer-experience/wrms-portal-dashboard-mobile.webp"
+  alt="The customer portal dashboard on a phone with Request service, Your invoices and Your vehicles buttons."
+  width={780}
+  height={1688}
+  device="mobile"
+  caption="The portal works on a phone, so customers can check their car from anywhere."
+/>
+
+## Turn the portal off
+
+Turn off **Enable customer portal**. The portal address then shows *Portal Not Available* and customers can no longer sign in. The [online booking page](/docs/customer-experience/online-booking) closes too. Nothing is deleted.
+
+## Troubleshooting
+
+- **A customer did not get the sign-in email** — check the email address on their record, ask them to look in junk mail, and check that your [email settings](/docs/customer-experience/customer-notifications) work.
+- **"This portal does not exist"** — the address is wrong. Copy it again from **Settings → Customer Portal**.
+- **A customer sees no vehicles** — the vehicles are not linked to their customer record. Open the vehicle and set its customer.
+
+<RelatedArticles pages={['/docs/customer-experience/online-booking', '/docs/customer-experience/shared-links', '/docs/tutorials/sharing-with-customers']} />

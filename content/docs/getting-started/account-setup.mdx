@@ -1,0 +1,101 @@
+---
+title: Account setup
+description: Create your WRMS Pro login, confirm your email address and protect the account with two-factor authentication.
+audience: [Workshop Owner, Administrator]
+verification: partially-verified
+keywords: [sign up, register, create account, verify email, verification link, password rules, 2fa, two factor, authenticator, login]
+---
+
+Your WRMS Pro account is your personal login. The workshop itself is created straight after, in [Workshop setup](/docs/getting-started/workshop-setup). If a colleague has already invited you to their workshop, use the link in their invitation email instead — see [Joining by invitation](#joining-by-invitation).
+
+## Before you start
+
+- An email address you can open now. WRMS Pro sends a verification link to it.
+- A password that meets the rules below.
+- For two-factor authentication: an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy or similar).
+
+## Create your account
+
+<Steps>
+<Step>
+### Open the sign-up page
+
+Go to the WRMS Pro website and choose **Start free trial**, or open the sign-up page directly. A short human-verification check may appear before the form submits.
+</Step>
+<Step>
+### Enter your details
+
+Enter your name, email address and a password, then submit the form.
+</Step>
+<Step>
+### Confirm your email address
+
+WRMS Pro shows the address it sent the link to. Open the email and select the link. You are signed in and taken to workshop set-up.
+
+If the email has not arrived after a few minutes, check junk or spam, then use **resend** on the verification page. A short wait is enforced between resends.
+</Step>
+</Steps>
+
+<Screenshot
+  screen="Sign-up form"
+  src="/docs/screenshots/getting-started/wrms-sign-up.webp"
+  alt="The WRMS Pro sign-up page with Full Name, Email and Password fields, the terms checkbox and a Continue with Google button."
+  width={1440}
+  height={900}
+  caption="Create an account with your name, email and a password, or continue with Google."
+/>
+
+## Password rules
+
+WRMS Pro checks passwords when you sign up, reset or change them. A password must:
+
+- be between 8 and 128 characters long;
+- include at least one uppercase letter, one lowercase letter, one number and one symbol.
+
+## Signing in with Google
+
+Select **Continue with Google** on the sign-in or sign-up page to use your Google account instead of a password. Use the same method every time: an account created with email and password signs in with email and password, and one created with Google signs in with Google.
+
+
+## Turn on two-factor authentication
+
+Two-factor authentication (2FA) asks for a six-digit code from your phone each time you sign in, so a stolen password alone is not enough. Owners and anyone with access to billing should use it.
+
+<Steps>
+<Step>
+Open **Settings → Account** and find **Two-Factor Authentication**.
+</Step>
+<Step>
+Select **Enable 2FA** and enter your password.
+</Step>
+<Step>
+Scan the QR code with your authenticator app, then enter the code it shows to confirm.
+</Step>
+<Step>
+Save the **backup codes** somewhere safe and offline. Each one works once, if you lose your phone.
+</Step>
+</Steps>
+
+From then on, WRMS Pro asks for a code after your password. To turn it off, select **Disable 2FA** and enter your password.
+
+## Joining by invitation
+
+When a workshop invites you, you receive an email with a link. The invitation is for the address it was sent to and expires after seven days.
+
+1. Open the link and create your account with **the same email address** the invitation was sent to.
+2. Verify your email as above.
+3. WRMS Pro shows **You've been invited**. Select **Join** to join that workshop, or **Create my own workshop instead**.
+
+## Changing your email or password later
+
+Both are in **Settings → Account**.
+
+- **Email:** enter the new address and your current password. WRMS Pro emails a confirmation link to the new address; the change happens only when you open it. Your old address is told about the change, and you are signed out on other devices.
+- **Password:** enter your current password and the new one twice.
+
+## Troubleshooting
+
+- **No verification email** — see [Login problems](/docs/troubleshooting/login-problems#the-verification-email-has-not-arrived).
+- **"Too many attempts"** — you have tried to sign in several times in a few seconds. Wait a moment and try again.
+
+<RelatedArticles pages={['/docs/getting-started/workshop-setup', '/docs/administration/security']} />

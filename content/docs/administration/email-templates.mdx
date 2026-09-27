@@ -1,0 +1,61 @@
+---
+title: Email templates
+description: Change the wording of the emails WRMS Pro sends to your customers and your team.
+audience: [Workshop Owner, Administrator]
+keywords: [email template, email wording, invoice email, quote email, customise email, change email text, placeholders, merge fields, portal email, invitation email]
+---
+
+WRMS Pro sends emails for you: invoices, quotes, inspection reports, messages, portal sign-in links and team invitations. **Settings → Email templates** lets you change what those emails say, so they sound like your workshop.
+
+You change the words only. The attached PDF, the **View online** button and your branding are added automatically, so rewording an email can never drop the invoice from it.
+
+## The templates
+
+| Template | Sent when |
+|---|---|
+| **Invoice sent** | You email an invoice. The invoice PDF is attached. |
+| **Quote sent** | You email a quote. The quote PDF is attached. |
+| **Inspection report sent** | You email an inspection report. The report PDF is attached. |
+| **Customer message** | You send a customer a message, such as a job status update. It wraps the message you type. |
+| **Portal sign-in** | A customer asks for a sign-in link on the [customer portal](/docs/customer-experience/customer-portal). |
+| **Team invitation** | You invite someone to join your workshop in WRMS Pro. |
+
+Templates you have changed show **In use**. The others use the built-in wording.
+
+<Screenshot
+  screen="Settings → Email templates"
+  src="/docs/screenshots/administration/wrms-email-templates.webp"
+  alt="The Email templates settings page listing each email WRMS Pro sends with an Edit button."
+  width={1440}
+  height={900}
+  caption="Settings → Email templates: every email WRMS Pro sends, ready to reword."
+/>
+
+## Change a template
+
+<Steps>
+<Step>Open **Settings → Email templates** and select **Edit** on the template.</Step>
+<Step>Change the **Subject** and the **Message**. Leave a blank line between paragraphs.</Step>
+<Step>To add a detail such as the customer's name or the invoice number, choose it under **Placeholders**. It is inserted where your cursor is, in curly brackets, for example `{invoiceNumber}`.</Step>
+<Step>Check the preview. It shows your email with sample values.</Step>
+<Step>Save.</Step>
+</Steps>
+
+To go back to the original wording, select **Restore built-in**.
+
+## Placeholders
+
+Each template lists the placeholders it can use, with a description of each: for example `{companyName}` (your workshop name), `{invoiceNumber}`, `{quoteNumber}`, `{jobTitle}` and `{vehicle}`.
+
+Two placeholders are required because the email is useless without them:
+
+- **Customer message** must keep `{message}`: it is the text you type when sending.
+- **Portal sign-in** must keep `{link}`: it is the customer's sign-in link.
+
+WRMS Pro will not save a template that uses a placeholder it does not know, or that removes a required one, and tells you which.
+
+<Tip>
+  Keep the subject short and specific, for example *Invoice {invoiceNumber} from {companyName}*. It is what customers see in their inbox.
+</Tip>
+
+<RelatedArticles pages={['/docs/customer-experience/customer-notifications', '/docs/billing/invoices', '/docs/customer-experience/customer-portal']} />

@@ -1,0 +1,61 @@
+---
+title: Service history
+description: Everything done to a vehicle, the issues your technicians have noticed, and when it is likely to be due again.
+audience: [Service Advisor, Technician, Workshop Manager]
+keywords: [history, past jobs, previous work, logbook, observations, findings, recommendations, predicted maintenance, next service, service due, history pdf, ai summary]
+---
+
+Every work order on a vehicle becomes part of its service history. Together with observations and predicted maintenance, it tells you what was done, what was noticed, and what is coming up.
+
+## Service history
+
+Open a vehicle to see its jobs, newest first, with date, title, odometer, status and total. Select one to open the work order.
+
+To give the customer a copy, download the **service history PDF** from the vehicle page. For very long histories the PDF can take a little while to produce.
+
+<Screenshot
+  screen="Vehicle page: service history list"
+  src="/docs/screenshots/workshop/wrms-vehicle-detail.webp"
+  alt="The Services tab on a vehicle page listing a completed logbook service with its date, odometer, technician and total."
+  width={1440}
+  height={900}
+  caption="Every job on a vehicle, newest first, with Export History for the owner."
+/>
+
+## Observations
+
+An observation (also called a *finding*) is something a technician noticed that was not part of the job: a weeping shock absorber, a cracked tyre sidewall, a light that will fail soon.
+
+Each observation has a description, a **severity** and a status, and can carry photos.
+
+There are three severity levels. On the customer's invoice they appear as **High**, **Medium** and **Low**.
+
+- Observations recorded on a job appear on the customer's invoice under **Observations**, with the message that these items may need attention.
+- When a later job fixes it, the observation is marked resolved and linked to that job.
+- The **Observations** page lists observations across all vehicles — useful for follow-up calls. Open it with **View all** on the dashboard's **Recent Observations** card.
+
+## Predicted maintenance
+
+When turned on, WRMS Pro estimates each vehicle's current odometer reading from the readings recorded on its past jobs, and flags vehicles approaching their next service.
+
+<Steps>
+<Step>Open **Settings → Maintenance** and turn on **Enable predicted maintenance**.</Step>
+<Step>Set the **Service interval** (for example 10,000 km) and the **Approaching threshold** (how early to warn).</Step>
+<Step>Save.</Step>
+</Steps>
+
+Vehicles then show **Predicted Mileage** and **Service Soon** or **Service Overdue**, and the dashboard shows a **Predicted Maintenance** card. **Dismiss** hides the flag for a vehicle.
+
+<Note>
+  Predictions are only as good as the odometer readings entered on each work order. Record the reading on every job.
+</Note>
+
+## AI summary
+
+If your workshop has set up the [AI assistant](/docs/administration/ai-assistant), the vehicle page offers **AI Summary**: select **Generate** for a short summary of major work, recurring issues and upcoming maintenance. It is a reading aid; the job records remain the source of truth.
+
+## Permissions
+
+Viewing history needs **Vehicles → View**. Turning on predicted maintenance needs **Settings → Edit**.
+
+<RelatedArticles pages={['/docs/workshop/vehicles', '/docs/customer-experience/automated-reminders', '/docs/billing/invoices']} />

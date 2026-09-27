@@ -1,0 +1,89 @@
+---
+title: Work Board
+description: Plan the day or week visually — one lane per technician or per work bay — and drag jobs to where they will actually happen.
+audience: [Workshop Manager, Service Advisor, Technician]
+keywords: [planner, schedule board, job board, whiteboard, allocate jobs, assign technician, bays, lifts, hoists, tv screen, presenter mode, drag and drop]
+---
+
+The Work Board replaces the whiteboard on the workshop wall. Each lane is a technician or a bay, each card is a job, and moving a card reschedules the job.
+
+## When to use it
+
+- Planning tomorrow's jobs across your technicians.
+- Seeing which hoist or bay is free.
+- Showing the day's plan on a screen in the workshop.
+
+## Before you start
+
+- **Work Board → View** to see it, and **Work Board → Edit** to move jobs.
+- At least one **technician** or **work bay**. If there are none, the board says so and offers **Add Technician** or **Add work bay**. See [Technicians and work bays](/docs/workshop/technicians).
+
+## Read the board
+
+<Screenshot
+  screen="Work Board, week view, a column per technician"
+  src="/docs/screenshots/workshop/wrms-work-board.webp"
+  alt="The Work Board in week view with a column per technician for each day and scheduled jobs shown as blocks."
+  width={1440}
+  height={900}
+  caption="The Work Board: drag a job to move it, drag its edge to change how long it takes."
+/>
+
+Use the toolbar to choose what you see:
+
+| Control | Options |
+|---|---|
+| **Today**, previous / next | Move through days or weeks. |
+| **Day** / **Week** | One day in detail, or the whole week. **Weekends** shows or hides Saturday and Sunday in week view. |
+| **Columns** | **A column per technician**, **A column per work bay**, or **A column per day**. |
+| **Rows** | **A row per technician**, **A row per work bay**, or **A single row**. |
+| **Lanes** | **Show all**, or **Only those with work**. |
+| **Layout** | **Timeline** (jobs placed by time) or **Overview** (jobs as cards). |
+
+Jobs and inspections both appear, because both occupy a technician and a bay.
+
+## Schedule and move jobs
+
+<Steps>
+<Step>Drag a job from the unassigned area onto a lane and time to schedule it.</Step>
+<Step>Drag it to another lane or day to reassign or reschedule it.</Step>
+<Step>Select a job to open its details. Choose **Edit job** to open the full work order, or **Remove from board** to take it off the plan.</Step>
+</Steps>
+
+<Note>
+  **Remove from board** only unschedules the job. The work order, its parts and its invoice are untouched.
+</Note>
+
+To add a new job straight onto the board, use **Create new Workorder**.
+
+## Show the board on a workshop screen
+
+Select **Presenter** to open a full-screen view designed for a TV in the workshop. It shows the plan without editing controls.
+
+<Screenshot screen="Work Board presenter view" />
+
+## Capacity
+
+Each technician and bay has a daily capacity in minutes (8 hours by default). The board uses it to show how full each lane is.
+
+## Permissions
+
+| Action | Permission |
+|---|---|
+| See the board | **Work Board → View** |
+| Add technicians or bays | **Work Board → Create** |
+| Move jobs, edit | **Work Board → Edit** |
+| Remove technicians or bays | **Work Board → Delete** |
+
+## Frequently asked questions
+
+<FAQ>
+<Question q="Do other people see my changes straight away?">
+The board updates for others as changes are made. If a colleague's screen looks out of date, refreshing the page loads the latest plan.
+</Question>
+<Question q="Should I plan by technician or by bay?">
+Whichever is your bottleneck. Shops with more technicians than hoists usually plan by bay; smaller shops by technician. You can switch at any time without losing anything.
+</Question>
+</FAQ>
+
+<RelatedArticles pages={['/docs/workshop/technicians', '/docs/workshop/scheduling', '/docs/workshop/work-orders']} />

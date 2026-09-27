@@ -196,7 +196,7 @@ export function StorageClient({
           {/* Somebody setting up racking for the first time is exactly who
               needs the manual, and this is the only screen they are on. */}
           <div className="mt-4 flex justify-center">
-            <DocsLink href="/docs/features/tire-hotel" variant="hint" />
+            <DocsLink href="/docs/workshop/tyre-hotel" variant="hint" />
           </div>
         </div>
       ) : (

@@ -1,0 +1,127 @@
+---
+title: Inspections
+description: Digital checklists your technicians work through on a phone or tablet, with grades, measurements, notes and photos that customers can see.
+audience: [Technician, Service Advisor, Workshop Manager]
+keywords: [vehicle inspection, digital inspection, dvi, health check, checklist, multi-point, template, defect, pass fail, photos, certificate, roadworthy, safety check, tread depth, brake measurement]
+---
+
+An inspection is a checklist completed against a vehicle. Each check gets a grade, and can carry a measurement, a note and photos. When it is done, you can share the report with the customer and turn the defects into a quote or a job.
+
+## When to use it
+
+- A multi-point health check with every service.
+- A pre-purchase inspection.
+- Checking a car before quoting for repairs.
+- Any repeatable check where you want the same items looked at every time.
+
+## Before you start
+
+- **Inspections → Create** permission.
+- At least one **inspection template**. WRMS Pro comes with ready-made checklists; if they have all been removed, the **New inspection** dialog explains that there are no templates and points you to create or restore one.
+- The vehicle must be in WRMS Pro.
+
+## Grading scales
+
+Each template uses one of two scales.
+
+| Scale | Grades | Best for |
+|---|---|---|
+| **Pass / attention / fail** | **Pass**, **Attention**, **Fail**, **Dangerous**, **Not inspected** | Service health checks and your own checklists |
+| **EU defect scale** | **No defect**, **Minor defect**, **Major defect**, **Dangerous defect**, **Not inspected** | Periodic technical inspections under European rules |
+
+<Note title="Australian workshops">
+  The ready-made regulatory checklists in WRMS Pro follow the European periodic inspection rules (Directive 2014/45/EU). They are not Australian roadworthy or safety certificate checklists. For Australian work, build your own template on the **Pass / attention / fail** scale, or adapt a workshop checklist, and check it against your state's requirements.
+</Note>
+
+## Run an inspection
+
+<Steps>
+<Step>
+### Start it
+
+Select **New inspection** (or **Quick Add → Inspection**), choose the vehicle and a template. The template marked **Default template** is pre-selected.
+</Step>
+<Step>
+### Grade each check
+
+Work through the sections. For each check, choose a grade. Depending on the check you may also need to:
+
+- enter a **Reading** (for example brake pad thickness or tread depth) — the allowed limit is shown;
+- choose an **Answer** from a list;
+- **Describe the defect** — notes are required before a defect grade is saved;
+- add a photo or video. Some checks require a photo of any defect.
+
+Common defect wording is suggested as you type, drawn from your workshop's history.
+</Step>
+<Step>
+### Save as you go
+
+The inspection saves as you work. The header shows progress, such as *12 of 40 checks graded*.
+</Step>
+<Step>
+### Complete it
+
+Select **Complete**. WRMS Pro tells you if mandatory checks are outstanding or checks are ungraded, and warns if any **dangerous** defect was recorded. Once completed, the checks are locked and the result is set.
+</Step>
+</Steps>
+
+<Screenshot screen="Inspection in progress on a phone" device="mobile" />
+
+## Results
+
+The overall result is worked out from the grades:
+
+| Result | When |
+|---|---|
+| **Pass** | No defects. |
+| **Pass with minor defects** | Only minor defects / attention items. |
+| **Fail — major defects** | At least one major defect / fail. |
+| **Fail — dangerous defects** | At least one dangerous defect. The report says the vehicle must not be used on the road until repaired. |
+| **Not completed** | Still in progress. |
+
+## After the inspection
+
+| Action | What it does |
+|---|---|
+| **Share** | Creates a link the customer can open without logging in. They see grades, notes and photos, and can **Request a Quote** for selected items. See [Share links](/docs/customer-experience/shared-links). |
+| **Create quote** | Starts a quote linked to the inspection. Available once a defect is recorded. |
+| **Create work order** | Starts a job linked to the inspection. |
+| **Download certificate** | A PDF report of the inspection. |
+| **Reopen** | Unlocks the checks. If the report was shared, the customer's link shows the changes as you make them. |
+
+For the full flow, see [Inspection to quote](/docs/tutorials/inspection-to-quote).
+
+### Certificate details
+
+For formal inspections you can record the **Inspector**, **Vehicle category**, a **Report reference**, the **Place of test** (defaults to your workshop address) and **Next test due** (6 months to 4 years ahead).
+
+## Inspection templates
+
+Open **Manage templates** from the inspections page.
+
+- **Browse checklists** to add a ready-made template. It is copied into your workshop, so you can change it freely.
+- **New template** to build your own: add sections and checks, choose how each check is recorded (grade, measurement with unit and limits, choice list), mark checks as required or photo-required, and add guidance for the technician.
+- **Duplicate**, **Export…**, **Import** and **Delete** templates. Deleting a template does not change inspections already done with it.
+
+<Screenshot screen="Inspection template builder" />
+
+## Permissions
+
+| Action | Permission |
+|---|---|
+| View | **Inspections → View** |
+| Start, grade | **Inspections → Create / Edit** |
+| Delete | **Inspections → Delete** |
+
+## Frequently asked questions
+
+<FAQ>
+<Question q="Why is the Complete button warning me?">
+Some checks are required by the template, have not been graded, or need a photo. Finish those, or grade them as **Not inspected** where that is allowed.
+</Question>
+<Question q="Can the customer approve work straight from the inspection?">
+They can ask for a quote on selected items. You then send the quote, which they can accept. See [Quote approval](/docs/billing/quote-approval).
+</Question>
+</FAQ>
+
+<RelatedArticles pages={['/docs/tutorials/inspection-to-quote', '/docs/billing/quotes', '/docs/customer-experience/shared-links']} />

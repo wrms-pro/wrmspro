@@ -20,9 +20,9 @@ export function DemoBanner({ isDemo }: { isDemo: boolean }) {
   return (
     <div className="bg-warning text-center text-xs font-medium text-warning-foreground py-1.5 px-4">
       Demo instance — data resets every few hours. Outgoing email, SMS, Telegram and team invites are disabled.{" "}
-      {docsUrl('/docs/installation') && (
+      {docsUrl('/docs/administration/install-app') && (
         <a
-          href={docsUrl('/docs/installation') ?? undefined}
+          href={docsUrl('/docs/administration/install-app') ?? undefined}
           className="underline underline-offset-2 hover:opacity-80"
         >
           {t("installOwn")} →

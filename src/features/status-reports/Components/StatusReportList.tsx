@@ -147,9 +147,9 @@ export function StatusReportList({
         <div className="flex items-center justify-between">
           <div className="flex items-baseline gap-2">
             <h3 className="text-sm font-medium">{t("title")}</h3>
-            {docsUrl('/docs/features/status-reports') && (
+            {docsUrl('/docs/customer-experience/job-status-updates') && (
               <a
-                href={docsUrl('/docs/features/status-reports') ?? undefined}
+                href={docsUrl('/docs/customer-experience/job-status-updates') ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 rounded text-[11px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

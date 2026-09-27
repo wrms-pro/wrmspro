@@ -1,0 +1,51 @@
+---
+title: Stock movements
+description: Every change to a part's quantity is recorded with the reason, the job it was used on, who made it and the balance afterwards.
+audience: [Workshop Manager, Accounts]
+keywords: [stock history, audit stock, where did the part go, stock ledger, movement history, used on, balance]
+---
+
+Stock movements answer "where did that part go?". WRMS Pro records every change to a part's quantity, and the history cannot be edited or deleted.
+
+## See a part's history
+
+Open **Inventory**, find the part, and choose **Details & history** from its row actions. **Stock history** lists every change, newest first.
+
+| Column | Shows |
+|---|---|
+| **Date** | When the change happened. |
+| **Change** | How much was added (+) or taken (−). |
+| **Balance** | The quantity straight after the change. |
+| **Reason** | Why it changed. |
+| **Used on** | The work order, for parts used on a job. |
+| **By** | Who made the change. |
+
+Filter by reason with **All reasons**.
+
+<Screenshot
+  screen="Part stock history"
+  src="/docs/screenshots/inventory/wrms-part-detail.webp"
+  alt="The detail page for a tyre part showing stock on hand, cost and sell price, supplier and its stock history."
+  width={1440}
+  height={900}
+  caption="A part: stock, prices, supplier and every movement in and out."
+/>
+
+## Reasons
+
+| Reason | Happens when |
+|---|---|
+| **Work order** | The part is added to, changed on or removed from a work order. |
+| **Work order deleted** | A work order using the part is deleted and the stock is put back. |
+| **Quote converted** | A quote with the part is converted into a work order. |
+| **Manual adjustment** | Someone changed the quantity by hand or added stock from a barcode scan. |
+| **Bulk markup** | Sell prices were changed in bulk (quantity unchanged). |
+| Purchase order receipt | Goods were received on a purchase order. |
+
+The history keeps the job's name even if the work order is later deleted, so you can still see where a part went.
+
+## Permissions
+
+Viewing history needs **Inventory → View**.
+
+<RelatedArticles pages={['/docs/inventory/parts-on-work-orders', '/docs/inventory/stock-management']} />

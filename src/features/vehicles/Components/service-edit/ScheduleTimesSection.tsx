@@ -220,9 +220,9 @@ export function ScheduleTimesSection({
           <Clock className="h-4 w-4 text-muted-foreground" />
           <h3 className="text-sm font-semibold">{t('title')}</h3>
         </div>
-        {docsUrl('/docs/configuration/work-orders/technician-assignment') && (
+        {docsUrl('/docs/workshop/technicians') && (
           <a
-            href={docsUrl('/docs/configuration/work-orders/technician-assignment') ?? undefined}
+            href={docsUrl('/docs/workshop/technicians') ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"

@@ -1,0 +1,19 @@
+{
+  "title": "Workshop Operations",
+  "icon": "Wrench",
+  "pages": [
+    "dashboard",
+    "customers",
+    "vehicles",
+    "work-orders",
+    "work-board",
+    "scheduling",
+    "technicians",
+    "timesheets",
+    "inspections",
+    "service-history",
+    "labor-presets",
+    "reports",
+    "tyre-hotel"
+  ]
+}

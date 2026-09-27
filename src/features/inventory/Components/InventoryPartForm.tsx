@@ -455,7 +455,7 @@ export function InventoryPartForm({
         <DialogHeader>
           <div className="flex items-center justify-between gap-4 pr-6">
             <DialogTitle>{part ? t('form.editPart') : t('form.addNewPart')}</DialogTitle>
-            <DocsLink href="/docs/features/inventory" className="ml-auto" />
+            <DocsLink href="/docs/inventory" className="ml-auto" />
             {/* Only meaningful for a saved part — a new one has no history yet.
                 Opens on top of this dialog rather than replacing it, so
                 in-progress edits and uploads are not discarded. */}

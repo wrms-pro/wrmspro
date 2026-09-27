@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL, absoluteUrl } from '@/lib/seo'
 import { getPosts } from '@/lib/blog'
+import { source as docsSource } from '@/features/docs/lib/source'
 
 /**
  * Only pages a stranger can open and that are worth a search result.
@@ -42,5 +43,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  return [...staticRoutes, ...postRoutes]
+  // The documentation: every page, the section overviews weighted above the
+  // articles inside them.
+  const docsRoutes: MetadataRoute.Sitemap = docsSource.getPages().map((page) => ({
+    url: absoluteUrl(page.url),
+    changeFrequency: 'monthly',
+    priority: page.url === '/docs' ? 0.8 : page.url.split('/').length <= 3 ? 0.6 : 0.5,
+  }))
+
+  return [...staticRoutes, ...postRoutes, ...docsRoutes]
 }

@@ -18,12 +18,13 @@ frontend:
         - rm -rf .next/diagnostics
         - rm -rf .next/trace
         - rm -rf .next/trace-build
-        # Turbopack links server externals (the whole Prisma client, ~72MB with
-        # every database engine) into .next/node_modules for `next start`. The
-        # deployed server runs from .next/standalone, which has its own copy,
-        # so this folder is unused -- but Amplify follows the links when it
-        # packs the artifact, and it pushed the build over the 220MB limit.
-        - rm -rf .next/node_modules
+        # Keep .next/node_modules: the server resolves Prisma through it (removing
+        # it took the site down). What is removed instead is the part of the
+        # Prisma client this app never loads -- the engines for MySQL, SQLite,
+        # SQL Server and CockroachDB, and source maps (~60MB). Amplify follows
+        # the links into node_modules when it packs the artifact, and those
+        # files pushed the build over its 230MB limit. PostgreSQL stays.
+        - find node_modules/@prisma/client/runtime -type f \( -name '*mysql*' -o -name '*sqlite*' -o -name '*sqlserver*' -o -name '*cockroachdb*' -o -name '*.map' \) -delete
         - find .next -name "*.map" -type f -delete
   artifacts:
     baseDirectory: .next

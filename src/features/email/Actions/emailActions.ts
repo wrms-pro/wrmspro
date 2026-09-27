@@ -20,6 +20,7 @@ import { demoGuard } from '@/lib/demo'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
 import { appUrl } from '@/lib/app-url'
 import { escapeHtml } from '@/lib/escape-html'
+import { taxLineName } from '@/lib/tax-components'
 import { renderEmailTemplate } from '../Lib/emailTemplates'
 import { loadEmailTemplate } from '../Lib/loadEmailTemplate'
 
@@ -43,6 +44,9 @@ async function getWorkshopSettings(organizationId: string) {
             'workshop.currencyFormat',
             'workshop.emailFromName',
             'workshop.emailEnabled',
+            'workshop.unitSystem',
+            'workshop.taxLabel',
+            'workshop.taxComponents',
             'invoice.primaryColor',
             'invoice.fontFamily',
             'invoice.showLogo',
@@ -236,6 +240,18 @@ export async function sendNotificationEmail(input: {
   })
 }
 
+/** Title and tax line for the emailed invoice PDF, matching the downloaded one. */
+function emailInvoiceLabels(settings: Record<string, string>, taxRate: unknown): Record<string, string> {
+  const labels: Record<string, string> = {}
+  if (Number(taxRate) > 0) labels.title = 'TAX INVOICE'
+  const name = taxLineName(
+    { taxLabel: settings['workshop.taxLabel'], taxComponents: settings['workshop.taxComponents'] },
+    String(taxRate)
+  )
+  if (name) labels.tax = `${name} ({rate}%)`
+  return labels
+}
+
 export async function sendInvoiceEmail(input: {
   serviceRecordId: string
   recipientEmail: string
@@ -298,7 +314,15 @@ export async function sendInvoiceEmail(input: {
           phone: settings['workshop.phone'] || '',
           email: settings['workshop.email'] || '',
         },
-        invoiceSettings: { currencyCode, currencyFormat },
+        invoiceSettings: {
+          currencyCode,
+          currencyFormat,
+          unitSystem: settings['workshop.unitSystem'] || 'metric',
+        },
+        // The same title and tax line as the downloaded PDF: this copy used to
+        // go out with no labels, so it always said "INVOICE" and a bare "Tax"
+        // even when the download said TAX INVOICE and GST (ABN ...).
+        labels: emailInvoiceLabels(settings, record.taxRate),
         logoDataUri,
         template: invoiceTemplate,
       }) as any // eslint-disable-line @typescript-eslint/no-explicit-any

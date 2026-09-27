@@ -56,7 +56,7 @@ The **Tax breakdown** card lets you name the tax and print your registration num
 |---|---|---|
 | GST | 10 | your ABN, for example *51 824 753 556* |
 
-Quotes and invoices then show the tax line as **GST (Reg 51 824 753 556)**. With no lines, WRMS Pro uses the single **Default Tax Rate** and **Tax label**.
+Quotes and invoices then show the tax line as **GST (ABN 51 824 753 556)**. You can type the number with or without the word *ABN*. With no lines, WRMS Pro uses the single **Default Tax Rate** and **Tax label**.
 
 The card can hold up to five taxes whose rates add up to the combined rate, for businesses that charge more than one tax. Australian workshops only need GST.
 
@@ -90,15 +90,27 @@ Turn on **Tax exempt** on a customer record for customers you do not charge GST.
 
 Show your ABN on invoices in either or both of these ways:
 
-- As the registration number of your GST line in the **Tax breakdown** (see above). It prints next to the GST amount.
+- As the registration number of your GST line in the **Tax breakdown** (see above). It prints as *GST (ABN …)* next to the GST amount.
 - As the **Organization Number** in **Settings → Company**, entered as *ABN 51 824 753 556*, with **Organization Number** turned on under **Settings → Invoice → Visibility on Invoice**. It prints in your business details.
 
 ## Reporting GST
 
 The **Tax** report shows tax collected, taxable revenue and a monthly breakdown for any date range. See [Reports](/docs/workshop/reports).
 
-<Note title="Tax invoices and BAS">
-  WRMS Pro records the GST on every invoice and reports it, but it does not prepare your BAS. Invoices are headed **INVOICE**. If you are registered for GST, ask your accountant whether your invoice layout meets the ATO's tax invoice requirements, for example the words "Tax invoice", your ABN and the GST amount.
+## Tax invoices
+
+When an invoice charges GST, it is titled **TAX INVOICE**, as the ATO requires for a GST-registered business. An invoice with no tax on it, for example for a tax-exempt customer, is titled **INVOICE**. This applies to the PDF, the emailed invoice and the invoice link you share.
+
+A tax invoice from WRMS Pro shows:
+
+- the words *Tax invoice*;
+- your business name and your ABN (from the **Tax breakdown** or your **Organization Number**);
+- the invoice date and number;
+- what was supplied, with quantities and prices;
+- the GST amount, or that the total includes GST.
+
+<Note title="Invoices of $1,000 or more and BAS">
+  For a tax invoice of $1,000 or more, the ATO also asks for the buyer's identity or ABN. Record it in the customer's **Tax ID** field so it prints under **Bill To**. WRMS Pro records and reports your GST but does not prepare your BAS; check your set-up with your accountant.
 </Note>
 
 ## Frequently asked questions

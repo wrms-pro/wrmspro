@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "Fatura",
+    "taxTitle": "Fatura",
     "downloadPdf": "Baixar PDF",
     "paymentReceived": "Pagamento recebido!",
     "paymentApplied": "{amount} foi aplicado a esta fatura.",

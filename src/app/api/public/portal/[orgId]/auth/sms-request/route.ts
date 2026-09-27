@@ -5,7 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { getOrgSmsProvider, sendOrgSms } from '@/lib/sms'
-import { getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
+import { DEFAULT_COUNTRY_CODE, getPhoneLookupVariants, normalizePortalPhone } from '@/lib/portal-phone'
 import { requestLogger } from '@/lib/request-context'
 
 export async function POST(request: Request, { params }: { params: Promise<{ orgId: string }> }) {
@@ -63,7 +63,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
     // Normalize the phone using the workshop's default country code as a
     // fallback. Customers don't always type the country code, and existing
     // customer records may not have it stored either.
-    const defaultCountryCode = settingMap.get(SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE) ?? null
+    const defaultCountryCode =
+      settingMap.get(SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE) || DEFAULT_COUNTRY_CODE
     const e164 = normalizePortalPhone(phone, defaultCountryCode)
     if (!e164) {
       return NextResponse.json({ success: true })

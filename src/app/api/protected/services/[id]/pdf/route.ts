@@ -175,6 +175,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     if (customTaxLabel) {
       labels.tax = `${customTaxLabel} ({rate}%)`
     }
+    // A document that charges tax is a tax invoice. Australian GST-registered
+    // businesses must say so on it (ATO); a tax-free invoice keeps the plain title.
+    if (Number(record.taxRate) > 0 && labels.taxTitle) {
+      labels.title = labels.taxTitle
+    }
 
     // Load image attachments as base64 data URIs for PDF embedding
     const imageAttachments: { fileName: string; dataUri: string; description?: string }[] = []

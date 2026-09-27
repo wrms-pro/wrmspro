@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "Faktura",
+    "taxTitle": "Faktura",
     "downloadPdf": "Last ned PDF",
     "paymentReceived": "Betaling mottatt!",
     "paymentApplied": "{amount} er registrert på denne fakturaen.",

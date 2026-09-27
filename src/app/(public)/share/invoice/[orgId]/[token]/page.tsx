@@ -118,6 +118,7 @@ export default async function PublicInvoicePage({
           organizationId: record.organizationId,
           key: {
             in: [
+              'workshop.unitSystem',
               'workshop.address',
               'workshop.phone',
               'workshop.email',

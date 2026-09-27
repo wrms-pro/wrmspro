@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "Счёт",
+    "taxTitle": "Счёт",
     "downloadPdf": "Скачать PDF",
     "paymentReceived": "Оплата получена!",
     "paymentApplied": "{amount} зачтено по этому счёту.",

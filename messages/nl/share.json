@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "Factuur",
+    "taxTitle": "Factuur",
     "downloadPdf": "PDF downloaden",
     "paymentReceived": "Betaling ontvangen!",
     "paymentApplied": "{amount} is verrekend op deze factuur.",

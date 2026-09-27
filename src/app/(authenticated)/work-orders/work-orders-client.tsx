@@ -181,7 +181,9 @@ function StatusMenu({
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
           aria-label={`${heading}: ${statusName(status)}`}
-          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium hover:bg-muted disabled:opacity-50 ${statusColors[status] || ""}`}
+          // Wraps inside its cell rather than running into the next column
+          // ("Waiting for Parts" is wider than the column on a laptop).
+          className={`inline-flex max-w-full items-center gap-1 whitespace-normal rounded-md border px-2 py-0.5 text-left text-xs font-medium hover:bg-muted disabled:opacity-50 ${statusColors[status] || ""}`}
         >
           {disabled ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
           {statusName(status)}
@@ -477,7 +479,7 @@ export function WorkOrdersClient({
                   {t("table.title")}<SortIcon column="title" />
                 </button>
               </TableHead>
-              <TableHead className="w-[110px]">
+              <TableHead className="w-[150px]">
                 <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("status")}>
                   {t("table.status")}<SortIcon column="status" />
                 </button>

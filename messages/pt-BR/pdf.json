@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "FATURA",
+    "taxTitle": "FATURA",
     "due": "Vencimento: {date}",
     "billTo": "Cobrar De",
     "customerTaxId": "CNPJ",

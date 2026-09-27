@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "INVOICE",
+    "taxTitle": "TAX INVOICE",
     "due": "Due: {date}",
     "billTo": "Bill To",
     "customerTaxId": "Tax ID",

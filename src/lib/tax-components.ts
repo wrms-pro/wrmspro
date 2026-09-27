@@ -84,6 +84,18 @@ export function serialiseTaxComponents(components: TaxComponent[]): string {
   )
 }
 
+/**
+ * How a tax's registration number reads on a document. Australian GST is
+ * registered under the business's ABN, and a tax invoice has to show it as an
+ * ABN, so a GST line reads "GST (ABN 51 824 753 556)". Any other tax keeps
+ * the generic "Reg". A number typed with its own "ABN" prefix is not doubled.
+ */
+function registrationText(c: TaxComponent): string {
+  const number = c.registrationNumber ?? ''
+  if (/^gst$/i.test(c.name.trim())) return `ABN ${number.replace(/^abn[:\s]*/i, '')}`
+  return `Reg ${number}`
+}
+
 function formatRate(rate: number): string {
   return String(units(rate) / SCALE)
 }
@@ -105,7 +117,7 @@ export function taxLineName(
 
   const part = (c: TaxComponent) =>
     `${c.name}${components.length > 1 ? ` ${formatRate(c.rate)}%` : ''}${
-      c.registrationNumber ? ` (Reg ${c.registrationNumber})` : ''
+      c.registrationNumber ? ` (${registrationText(c)})` : ''
     }`
   return components.map(part).join(' + ')
 }

@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "RECHNUNG",
+    "taxTitle": "RECHNUNG",
     "due": "Fällig: {date}",
     "billTo": "Rechnungsempfänger",
     "customerTaxId": "USt-IdNr.",

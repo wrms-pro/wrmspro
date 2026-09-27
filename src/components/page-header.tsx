@@ -38,7 +38,31 @@ function SearchTrigger() {
   )
 }
 
-type BreadcrumbSegment = { key: string; href?: string }
+/**
+ * `key` is looked up in navigation.breadcrumbs, unless `from` says the label is
+ * the sidebar's own (navigation.sidebar) or a settings page's menu title
+ * (settings nav.items.<key>.title) -- the names people already see in the
+ * menus, in every language, with no second copy to keep in step.
+ */
+type BreadcrumbSegment = { key: string; href?: string; from?: 'sidebar' | 'settings' }
+
+/** Settings pages by URL slug -> their key in the settings menu. */
+const SETTINGS_PAGES: Record<string, string> = {
+  roles: 'roles',
+  localization: 'localization',
+  support: 'support',
+  'price-lists': 'priceLists',
+  providers: 'providers',
+  'email-templates': 'emailTemplates',
+  'inspection-reminders': 'inspectionReminders',
+  alerts: 'alerts',
+  'report-schedule': 'reportSchedule',
+  integrations: 'integrations',
+  ai: 'integrations',
+  webhooks: 'webhooks',
+  install: 'install',
+  license: 'license',
+}
 
 /**
  * Pages that have a documentation page of their own, so the header can offer a
@@ -97,6 +121,16 @@ const docsMap: Record<string, string> = {
 
 const breadcrumbMap: Record<string, BreadcrumbSegment[]> = {
   '/': [{ key: 'dashboard' }],
+  '/dashboard': [{ key: 'dashboard' }],
+  '/calendar': [{ key: 'calendar', from: 'sidebar' }],
+  '/inspections': [{ key: 'inspections', from: 'sidebar' }],
+  '/messages': [{ key: 'messages', from: 'sidebar' }],
+  '/labor-presets': [{ key: 'laborPresets' }],
+  '/telegram': [{ key: 'telegram' }],
+  '/whatsapp': [{ key: 'whatsapp' }],
+  '/billing/recurring': [{ key: 'billing', href: '/billing' }, { key: 'billingHistory' }],
+  '/inventory/suppliers': [{ key: 'inventory', href: '/inventory' }, { key: 'suppliers', from: 'sidebar' }],
+  '/inventory/purchase-orders': [{ key: 'inventory', href: '/inventory' }, { key: 'purchaseOrders', from: 'sidebar' }],
   '/vehicles': [{ key: 'vehicles', href: '/vehicles' }, { key: 'allVehicles' }],
   '/customers': [{ key: 'customers', href: '/customers' }, { key: 'allCustomers' }],
   '/work-orders': [{ key: 'workOrders', href: '/work-orders' }, { key: 'allWorkOrders' }],
@@ -143,6 +177,13 @@ export function PageHeader() {
   const pathname = usePathname()
   const t = useTranslations('navigation.breadcrumbs')
   const tn = useTranslations('navigation')
+  const ts = useTranslations('settings')
+  const label = (segment: BreadcrumbSegment) =>
+    segment.from === 'sidebar'
+      ? tn(`sidebar.${segment.key}`)
+      : segment.from === 'settings'
+        ? ts(`nav.items.${segment.key}.title`)
+        : t(segment.key)
 
   // A set's own page is still the tire hotel, and somebody reading a set is
   // as likely to want the manual as somebody reading the list.
@@ -191,6 +232,29 @@ export function PageHeader() {
     // /customers/[id]
     else if (pathname.startsWith('/customers/')) {
       segments = [{ key: 'customers', href: '/customers' }, { key: 'customerDetails' }]
+    }
+    // /inventory/purchase-orders/[id]
+    else if (/^\/inventory\/purchase-orders\/[^/]+$/.test(pathname)) {
+      segments = [
+        { key: 'inventory', href: '/inventory' },
+        { key: 'purchaseOrders', href: '/inventory/purchase-orders', from: 'sidebar' },
+      ]
+    }
+    // /inventory/[id]
+    else if (/^\/inventory\/[^/]+$/.test(pathname)) {
+      segments = [{ key: 'inventory', href: '/inventory' }, { key: 'allParts' }]
+    }
+    // /inspections/[id]
+    else if (/^\/inspections\/[^/]+$/.test(pathname)) {
+      segments = [{ key: 'inspections', href: '/inspections', from: 'sidebar' }]
+    }
+    // /settings/<page> not listed above: its title from the settings menu.
+    // These used to fall through to "Home".
+    else if (SETTINGS_PAGES[pathname.split('/')[2] ?? ''] && pathname.startsWith('/settings/')) {
+      segments = [
+        { key: 'settings', href: '/settings' },
+        { key: SETTINGS_PAGES[pathname.split('/')[2]], from: 'settings' },
+      ]
     } else {
       segments = [{ key: 'home' }]
     }
@@ -213,7 +277,7 @@ export function PageHeader() {
                     <BreadcrumbPage
                       className={segments.length === 1 ? 'text-base font-semibold' : undefined}
                     >
-                      {t(segment.key)}
+                      {label(segment)}
                     </BreadcrumbPage>
                   </BreadcrumbItem>
                 )
@@ -222,9 +286,9 @@ export function PageHeader() {
                 <Fragment key={i}>
                   <BreadcrumbItem className="hidden md:block">
                     {segment.href ? (
-                      <BreadcrumbLink href={segment.href}>{t(segment.key)}</BreadcrumbLink>
+                      <BreadcrumbLink href={segment.href}>{label(segment)}</BreadcrumbLink>
                     ) : (
-                      <BreadcrumbPage>{t(segment.key)}</BreadcrumbPage>
+                      <BreadcrumbPage>{label(segment)}</BreadcrumbPage>
                     )}
                   </BreadcrumbItem>
                   <BreadcrumbSeparator className="hidden md:block" />

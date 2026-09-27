@@ -203,6 +203,11 @@ export async function buildInvoicePdfBuffer(
   if (customTaxLabel) {
     labels.tax = `${customTaxLabel} ({rate}%)`
   }
+  // A document that charges tax is a tax invoice. Australian GST-registered
+  // businesses must say so on it (ATO); a tax-free invoice keeps the plain title.
+  if (Number(invoice?.taxRate ?? record.taxRate) > 0 && labels.taxTitle) {
+    labels.title = labels.taxTitle
+  }
 
   const logoDataUri = await loadLogoDataUri(settingsMap['workshop.logo'])
 

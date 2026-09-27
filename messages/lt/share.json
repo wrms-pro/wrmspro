@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "Sąskaita",
+    "taxTitle": "Sąskaita",
     "downloadPdf": "Atsisiųsti PDF",
     "paymentReceived": "Mokėjimas gautas!",
     "paymentApplied": "{amount} buvo pritaikyta šiai sąskaitai.",

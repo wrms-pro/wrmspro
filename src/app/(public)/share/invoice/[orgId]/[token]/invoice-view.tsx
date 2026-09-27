@@ -132,6 +132,8 @@ interface InvoiceSettings {
   showBankAccount: boolean
   showOrgNumber: boolean
   dueDays: number
+  /** 'metric' or 'imperial'; the odometer's unit. */
+  unitSystem?: string
 }
 
 interface InvoiceLayoutConfig {
@@ -282,6 +284,8 @@ export function InvoiceView({
 }) {
   const t = useTranslations('share.invoice')
   const tc = useTranslations('share.common')
+  // A document that charges tax is a tax invoice (ATO); see buildInvoicePdfBuffer.
+  const docTitle = Number(record.taxRate) > 0 ? t('taxTitle') : t('title')
   const tOverlay = useTranslations('common.overlays')
   const locale = useLocale()
   const [carouselIndex, setCarouselIndex] = useState<number | null>(null)
@@ -534,7 +538,7 @@ export function InvoiceView({
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-8">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{t('title')}</h1>
+        <h1 className="text-2xl font-bold">{docTitle}</h1>
         <button
           onClick={handleDownloadPDF}
           disabled={downloading}
@@ -899,7 +903,7 @@ export function InvoiceView({
                               {headerFieldOrder.map(renderModernField)}
                             </div>
                             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                              <h3 className="text-xl font-bold uppercase">{t('title')}</h3>
+                              <h3 className="text-xl font-bold uppercase">{docTitle}</h3>
                               <div className="flex gap-3 text-sm text-gray-500">
                                 <span>{invoiceNum}</span>
                                 <span>{serviceDate}</span>
@@ -915,7 +919,7 @@ export function InvoiceView({
                           >
                             <div>{headerFieldOrder.map(renderCompactField)}</div>
                             <div className="sm:text-right">
-                              <h3 className="text-lg font-bold uppercase">{t('title')}</h3>
+                              <h3 className="text-lg font-bold uppercase">{docTitle}</h3>
                               <p className="text-sm text-gray-500">{invoiceNum}</p>
                               <p className="text-sm text-gray-500">{serviceDate}</p>
                             </div>
@@ -947,7 +951,7 @@ export function InvoiceView({
                               className="text-xl font-bold uppercase"
                               style={{ color: primaryColor }}
                             >
-                              {t('title')}
+                              {docTitle}
                             </h3>
                             <p className="mt-1 text-sm text-gray-500">{invoiceNum}</p>
                             <p className="text-sm text-gray-500">{serviceDate}</p>
@@ -1101,7 +1105,9 @@ export function InvoiceView({
                             <p key={fid} className="text-sm text-gray-500">
                               {serviceType === 'marine'
                                 ? `Engine Hours: ${vehicle.mileage.toLocaleString(locale)}`
-                                : vehicle.mileage.toLocaleString(locale)}
+                                : `${vehicle.mileage.toLocaleString(locale)} ${
+                                    invoiceSettings?.unitSystem === 'imperial' ? 'mi' : 'km'
+                                  }`}
                             </p>
                           ) : null
                         default:

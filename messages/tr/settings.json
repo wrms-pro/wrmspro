@@ -1052,7 +1052,10 @@
     "version": "Sürüm",
     "website": "Web Sitesi",
     "documentation": "Belgeler",
-    "changelog": "Değişiklik Günlüğü"
+    "changelog": "Değişiklik Günlüğü",
+    "docsDescription": "WRMS Pro’nun her bölümü için ekran görüntülü kılavuzlar: kurulum, günlük iş, faturalama, müşteri portalı ve sorun giderme.",
+    "openDocs": "Dokümantasyonu aç",
+    "popularGuides": "Popüler kılavuzlar"
   },
   "portal": {
     "title": "Müşteri Portalı",
@@ -1104,7 +1107,11 @@
         "sand": "Kum"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Online randevu bağlantısı",
+    "copyBookingUrl": "Online randevu bağlantısını kopyala",
+    "bookingUrlCopied": "Online randevu bağlantısı kopyalandı",
+    "bookingHint": "Web sitenize veya sosyal medyaya ekleyin. Herkes servis randevusu alabilir; randevular servis talebi olarak gelir."
   },
   "email": {
     "title": "E-posta Sağlayıcısı",

@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "Invoice",
+    "taxTitle": "Tax invoice",
     "downloadPdf": "Download PDF",
     "paymentReceived": "Payment received!",
     "paymentApplied": "{amount} has been applied to this invoice.",

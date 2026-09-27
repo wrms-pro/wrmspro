@@ -1,0 +1,100 @@
+---
+title: Quotes
+description: Price a job before starting it, send it to the customer to accept, and turn it into a work order when they say yes.
+audience: [Service Advisor, Workshop Manager]
+keywords: [estimate, quotation, quote, price job, send quote, quote pdf, quote validity, expiry, discount, optional items, exclude line]
+---
+
+A quote tells the customer what the work will cost before you start. It uses the same parts and labour lines as a work order, so converting an accepted quote gives you a ready-made job.
+
+## When to use it
+
+- Repairs over a certain value, or anything the customer has not already agreed to.
+- Following up an inspection that found defects.
+- Insurance or fleet work that needs sign-off.
+
+## Before you start
+
+- **Quotes → Create** permission.
+- A customer, and ideally the vehicle.
+
+## Create a quote
+
+<Steps>
+<Step>Open **Quotes** and select **New Quote**, or use **Quick Add → Quote**, or **Create quote** on an inspection.</Step>
+<Step>Give it a title and choose the customer and vehicle.</Step>
+<Step>Add parts (from inventory or typed in) and labour lines, or add a [labour preset](/docs/workshop/labor-presets).</Step>
+<Step>Apply a discount if needed — a percentage or a fixed amount.</Step>
+<Step>Check the **Valid Until** date. New quotes are given a validity period from **Settings → Invoice**.</Step>
+<Step>Add notes, photos or documents that help the customer decide, and save.</Step>
+</Steps>
+
+<Screenshot
+  screen="Quote detail page with parts and labour"
+  src="/docs/screenshots/billing/wrms-quote-detail.webp"
+  alt="Quote Q-2031 for a timing belt and water pump with parts, labour, customer and vehicle, status Sent and a Convert to Work Order button."
+  width={1440}
+  height={900}
+  caption="A quote: parts and labour, the customer and vehicle, and Convert to Work Order when it is accepted."
+/>
+
+### Optional lines
+
+You can mark a line as **excluded** to keep it on the quote without counting it in the total — useful for "while we're in there" recommendations.
+
+### Your costs stay private
+
+Each part line has a unit cost and markup for your own pricing. Customers only ever see the sell price.
+
+## Send the quote
+
+| Option | What it does |
+|---|---|
+| **Share** | Creates a public link. From the share dialog you can send it to the customer by **Email** or **SMS**. The customer can accept or request changes from the link. |
+| **Email** | Emails the quote to the customer with the PDF attached, and marks it **Sent**. |
+| **PDF** | Downloads the quote as a PDF. |
+
+The quote's **Shared Link** panel shows when it was shared, whether it has been viewed, and how many times. Emailing the quote marks it **Sent**; if you only share a link, set the status to **Sent** yourself so your list stays accurate.
+
+## Quote statuses
+
+| Status | Meaning |
+|---|---|
+| **Draft** | Being prepared. |
+| **Sent** | With the customer. |
+| **Accepted** | The customer accepted it. |
+| **Changes Requested** | The customer asked for changes, with a message. |
+| **Rejected** | You have marked it as not going ahead. |
+| **Converted** | It has been turned into a work order. |
+| **Expired** | Shown when the valid-until date has passed. An expired quote cannot be accepted. |
+
+See [Quote approval](/docs/billing/quote-approval) for how the customer responds and what you do next.
+
+## Convert to a work order
+
+When the customer accepts, select **Convert to Work Order**, choose the vehicle and select **Convert**. A new **Pending** work order is created with the quote's lines, and the quote is marked **Converted**. See [Quote to work order](/docs/tutorials/quote-to-work-order).
+
+## Permissions
+
+| Action | Permission |
+|---|---|
+| View | **Quotes → View** |
+| Create | **Quotes → Create** |
+| Edit, change status | **Quotes → Edit** |
+| Delete | **Quotes → Delete** |
+
+## Frequently asked questions
+
+<FAQ>
+<Question q="Can I quote without a vehicle?">
+Yes, but you need to choose a vehicle when you convert it into a work order.
+</Question>
+<Question q="Does a quote reserve stock?">
+No. Stock only changes when the quote is converted into a work order.
+</Question>
+<Question q="The customer wants a change after accepting. What now?">
+Edit the quote and share it again, or convert it and adjust the work order. See [Quote approval](/docs/billing/quote-approval).
+</Question>
+</FAQ>
+
+<RelatedArticles pages={['/docs/billing/quote-approval', '/docs/tutorials/inspection-to-quote', '/docs/tutorials/quote-to-work-order']} />

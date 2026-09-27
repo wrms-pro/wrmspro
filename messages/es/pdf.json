@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "FACTURA",
+    "taxTitle": "FACTURA",
     "due": "Vence: {date}",
     "billTo": "Facturar a",
     "customerTaxId": "NIF",

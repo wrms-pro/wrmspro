@@ -71,7 +71,7 @@ const QuotePartRow = memo(function QuotePartRow({
     )
   return (
     <div
-      className={`grid grid-cols-2 gap-2 sm:grid-cols-[1fr_2fr_0.6fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] ${part.excluded ? 'line-through opacity-50' : ''}`}
+      className={`grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1.8fr_0.8fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] ${part.excluded ? 'line-through opacity-50' : ''}`}
     >
       <Input
         placeholder={tPartNumber}
@@ -103,7 +103,8 @@ const QuotePartRow = memo(function QuotePartRow({
           value={part.quantity}
           aria-label={tQty}
           onChange={(e) => onUpdate(index, 'quantity', e.target.value)}
-          className={cn(part.unit && 'pr-9')}
+          // See PartsEditor: without this the quantity had no room to show.
+          className={cn('px-2', part.unit && 'pr-7')}
         />
         {part.unit && (
           <span className="pointer-events-none absolute right-2 top-1/2 max-w-8 -translate-y-1/2 truncate text-xs text-muted-foreground">
@@ -236,7 +237,7 @@ export const QuotePartsEditor = memo(function QuotePartsEditor({
       </div>
       {partItems.length > 0 && (
         <>
-          <div className="hidden grid-cols-[1fr_2fr_0.6fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] gap-2 text-xs font-medium text-muted-foreground sm:grid">
+          <div className="hidden grid-cols-[1fr_1.8fr_0.8fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] gap-2 text-xs font-medium text-muted-foreground sm:grid">
             <span>{t('parts.partNumber')}</span>
             <span>{t('parts.name')}</span>
             <span>{t('parts.qty')}</span>

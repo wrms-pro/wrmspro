@@ -157,7 +157,7 @@ export function ForecastClient({
           {unknown > 0 && <p>{t('forecast.unmeasured', { count: unknown })}</p>}
           {/* A cap nobody is told about reads as "we looked at everything". */}
           {shown < total && <p>{t('forecast.capped', { shown, total })}</p>}
-          <DocsLink href="/docs/features/tire-hotel" variant="hint" />
+          <DocsLink href="/docs/workshop/tyre-hotel" variant="hint" />
         </div>
       </div>
     </div>

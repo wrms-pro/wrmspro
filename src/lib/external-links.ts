@@ -25,7 +25,7 @@ const SITE_URL = (
   // link and every server-side license check is a cost with no upside.
   //
   // Several paths used below are not published on this host yet:
-  //   /docs  /releases  /subscriptions/white-label  /api/license/validate
+  //   /releases  /subscriptions/white-label  /api/license/validate
   // They resolve to a real 404 on a real site rather than a dead name, which
   // is recoverable; point NEXT_PUBLIC_WRMS_SITE_URL elsewhere if they land
   // on another host.
@@ -41,28 +41,26 @@ export function siteUrl(path = ''): string {
 /**
  * A documentation page.
  *
- * Call sites pass the path below /docs (`/features/inspections`), or the full
- * `/docs/...` path -- both spellings existed in the code this replaces, so
- * both are accepted rather than silently producing `/docs/docs/...`.
+ * The docs are served by this app at /docs (content/docs), so the link is a
+ * same-origin path and always resolves -- on the live site, a preview and a
+ * self-hosted install alike. Call sites pass the path below /docs
+ * (`/workshop/work-orders`) or the full `/docs/...` path; both are accepted.
+ *
+ * Still typed `string | null` so the call sites that guard on it keep
+ * compiling; it no longer returns null.
  */
 export function docsUrl(path = ''): string | null {
-  // Null until the docs are actually published (tester report issue 10: every
-  // "Read more" link was a 404). Returning null rather than a URL makes the
-  // compiler walk every call site, so none can go on linking to a dead page;
-  // set NEXT_PUBLIC_DOCS_PUBLISHED=true once /docs exists on SITE_URL.
-  if (process.env.NEXT_PUBLIC_DOCS_PUBLISHED !== 'true') return null
   const clean = path.startsWith('/') ? path : `/${path}`
-  return clean === '/'
-    ? siteUrl('/docs')
-    : siteUrl(clean.startsWith('/docs') ? clean : `/docs${clean}`)
+  if (clean === '/') return '/docs'
+  return clean.startsWith('/docs') ? clean : `/docs${clean}`
 }
 
 /**
- * Where the "what's new" link in the update banner points, or null while there
- * is no published changelog: /releases is a 404 on the product site today.
+ * Where the "what's new" link in the update banner and Settings → About point:
+ * the changelog in the documentation, unless RELEASE_NOTES_URL overrides it.
  */
 export function releaseNotesUrl(): string | null {
-  return process.env.RELEASE_NOTES_URL || null
+  return process.env.RELEASE_NOTES_URL || '/docs/resources/changelog'
 }
 
 /** The white-label subscription checkout. */

@@ -147,7 +147,8 @@
       "service_record_deleted": "Auftrag gelöscht",
       "quote_conversion": "Angebot umgewandelt",
       "manual_adjustment": "Manuelle Anpassung",
-      "bulk_markup": "Massenaufschlag"
+      "bulk_markup": "Massenaufschlag",
+      "purchase_order_receipt": "Wareneingang aus Bestellung"
     },
     "backToInventory": "Lager",
     "reason": "Grund",

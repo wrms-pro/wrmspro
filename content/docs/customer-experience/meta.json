@@ -1,0 +1,16 @@
+{
+  "title": "Customer Experience",
+  "icon": "MessagesSquare",
+  "pages": [
+    "shared-links",
+    "customer-portal",
+    "online-booking",
+    "customer-notifications",
+    "job-status-updates",
+    "messages",
+    "sms",
+    "whatsapp",
+    "telegram",
+    "automated-reminders"
+  ]
+}

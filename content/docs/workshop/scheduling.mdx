@@ -1,0 +1,59 @@
+---
+title: Scheduling
+description: Book jobs in for a date and time, and use the calendar to see work, reminders, quotes and scheduled messages across the month.
+audience: [Service Advisor, Workshop Manager]
+keywords: [booking, book in, appointment, calendar, diary, reschedule, month view, right click, schedule job]
+---
+
+In WRMS Pro, a booking is simply a work order with a date and time. You book work in from the calendar, the Work Board or the work order itself.
+
+## When to use it
+
+- A customer rings to book a service next Tuesday.
+- You want to see how busy the month looks.
+- You are checking what is due: reminders, open quotes and messages waiting to go out.
+
+## Book a job in
+
+<Tabs items={['From the calendar', 'From a work order', 'From the Work Board']}>
+<Tab value="From the calendar">
+<Steps>
+<Step>Open **Calendar** and right-click the day.</Step>
+<Step>Choose **New work order**, then pick the vehicle.</Step>
+<Step>If you had a different day selected, WRMS Pro asks which date the work order is for: **Use** the selected date or **Use today**.</Step>
+</Steps>
+</Tab>
+<Tab value="From a work order">
+Open the work order and fill in **Schedule**: date, **Start Time**, **End Time**, technician and **Work bay**. Select **Assign to Board** to place it on the Work Board.
+</Tab>
+<Tab value="From the Work Board">
+Drag an unassigned job onto a technician or bay at the right time. See [Work Board](/docs/workshop/work-board).
+</Tab>
+</Tabs>
+
+## The calendar
+
+<Screenshot screen="Calendar month view with filters" />
+
+The calendar shows a month at a time. Filters at the top switch each type on or off:
+
+| Filter | Shows |
+|---|---|
+| **Services** | Work orders, coloured by status (**Pending**, **In Progress**, **Waiting Parts**, **Completed**). |
+| **Reminders** | Reminders on their due date, marked **Upcoming**, **Overdue** or **Done**. |
+| **Quotes** | Quotes by date, with their status. |
+| **Messages** | Scheduled messages, **Queued** or **Sent**. |
+
+The summary shows the month's **Services**, **Overdue** items, **Pending Quotes** and **Revenue**. Select a day to list its events, and select an event to open it.
+
+Right-click a day for more: **New work order**, **New reminder**, **New quote** and **Schedule message**.
+
+## Working hours and week start
+
+Set the **Work Day Start**, **Work Day End** and **Week Start Day** in **Settings → Workshop** and **Settings → Localization**. The Work Board uses them to lay out the day.
+
+## Permissions
+
+The calendar is available to anyone with **Work Orders → View**. Creating items from it needs the matching create permission.
+
+<RelatedArticles pages={['/docs/workshop/work-board', '/docs/customer-experience/automated-reminders', '/docs/workshop/work-orders']} />

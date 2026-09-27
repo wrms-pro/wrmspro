@@ -1,0 +1,98 @@
+---
+title: Vehicles
+description: Register each vehicle once and WRMS Pro keeps its service history, notes, reminders and photos together for its whole life with you.
+audience: [Service Advisor, Technician, Workshop Manager]
+keywords: [car, rego, registration, number plate, license plate, vin, odometer, mileage, kilometres, archive vehicle, add vehicle, fuel log]
+---
+
+A vehicle record is the anchor for every job you do on a car. Register it once, and every work order, inspection, quote and reminder attaches to it.
+
+## When to use it
+
+- A car comes in for the first time.
+- You need to know what was done last time, and when.
+- The owner changes, or the car is sold or written off.
+
+## Before you start
+
+You need **Vehicles → Create**. Make, model and year are required. It helps to have the registration, VIN and current odometer reading.
+
+## Add a vehicle
+
+<Steps>
+<Step>Open **Vehicles** and add a new vehicle, or use **Quick Add → Vehicle**.</Step>
+<Step>Enter **Make**, **Model** and **Year**, then the **License Plate** (registration), VIN, colour and odometer.</Step>
+<Step>Choose the **Customer** it belongs to, or create a new customer from the same form.</Step>
+<Step>Optionally add a photo (JPEG, PNG or WebP, up to 5 MB).</Step>
+<Step>Save.</Step>
+</Steps>
+
+<Note>
+  Starting a work order for a car that is not in WRMS Pro yet? The **New Work Order** screen lets you add the vehicle, and a new customer, in one go. See [Work orders](/docs/workshop/work-orders#create-a-work-order).
+</Note>
+
+## Fields and options
+
+| Field | Notes |
+|---|---|
+| **Make**, **Model**, **Year** | Required. |
+| **License Plate** | The registration number. Search works on it. |
+| **VIN** | Printed on invoices and inspection reports when present. |
+| **Mileage** | Odometer reading. Each work order also records the reading at the time of the job, which is what predicted maintenance uses. |
+| Fuel type, transmission, engine size, engine code, colour | Optional details. |
+| Purchase date and price | Optional. |
+| Photo | Shown on the vehicle page. |
+
+## The vehicle page
+
+The vehicle page is the car's history file. From it you can:
+
+- start a **New Work Order**;
+- see every past job, with totals — see [Service history](/docs/workshop/service-history);
+- add **notes** (pin the important ones), **reminders** and fuel log entries;
+- see **observations** technicians have recorded;
+- download a service history PDF;
+- view **Predicted Mileage** and **Service Soon** / **Service Overdue** flags, when predicted maintenance is on;
+- generate an **AI Summary** of the history, when AI is set up.
+
+<Screenshot
+  screen="Vehicle detail page"
+  src="/docs/screenshots/workshop/wrms-vehicle-detail.webp"
+  alt="Vehicle page for a 2019 Toyota Corolla with rego DPL45K showing odometer, number of services, total spent and the Services tab."
+  width={1440}
+  height={900}
+  caption="A vehicle record with its service history, quotes, inspections, notes and reminders."
+/>
+
+## Archive or delete
+
+- **Archive** hides a vehicle from everyday lists but keeps everything. Use it when a customer sells the car or stops coming. **Unarchive** brings it back.
+- **Delete** removes the vehicle **and all of its service records, notes and reminders** permanently.
+
+<Warning title="Deleting a vehicle deletes its jobs">
+  Work orders and their invoices belong to the vehicle. Deleting the vehicle deletes them too, which removes them from your reports. Archive instead unless the vehicle was added by mistake.
+</Warning>
+
+## Permissions
+
+| Action | Permission |
+|---|---|
+| View | **Vehicles → View** |
+| Add | **Vehicles → Create** |
+| Edit, archive | **Vehicles → Edit** |
+| Delete | **Vehicles → Delete** |
+
+The **Reminders** menu item also depends on **Vehicles → View**.
+
+## Frequently asked questions
+
+<FAQ>
+<Question q="The customer sold the car to someone else who also uses us. What do I do?">
+Edit the vehicle and change its customer. The history stays with the vehicle, and future invoices go to the new owner.
+</Question>
+<Question q="Can I record engine hours instead of kilometres?">
+Yes, for marine work: set **Service Type** to *Marine* in **Settings → Company**. The labels change to vessels and engine hours.
+</Question>
+</FAQ>
+
+<RelatedArticles pages={['/docs/workshop/work-orders', '/docs/workshop/service-history', '/docs/customer-experience/automated-reminders']} />

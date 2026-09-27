@@ -1,0 +1,83 @@
+---
+title: Purchase orders
+description: Record what you have ordered from a supplier and book deliveries into stock, including part deliveries.
+audience: [Workshop Manager, Accounts]
+keywords: [po, purchase order, order parts, reorder, receive goods, delivery, goods receipt, back order, partial delivery, cancel order]
+---
+
+A purchase order (PO) records what you have ordered from one supplier. When the goods arrive, receiving them against the order adds them to stock.
+
+## When to use it
+
+- Restocking regular lines when they run low.
+- Ordering parts for a big job and tracking what has arrived.
+- Keeping a record of what you spend with each supplier.
+
+## Before you start
+
+- At least one [supplier](/docs/inventory/suppliers). Without one, WRMS Pro shows **Add a supplier before raising an order**.
+- Parts you want stock to update for should exist in [inventory](/docs/inventory/parts).
+- **Purchasing → Create purchase orders** permission.
+
+## Statuses
+
+<Flow
+  title="Purchase order status"
+  steps={[
+    { label: 'Draft', note: 'being prepared' },
+    { label: 'Sent', note: 'ordered from the supplier' },
+    { label: 'Partial', note: 'some lines arrived' },
+    { label: 'Received', note: 'everything arrived' },
+  ]}
+/>
+
+An order can also be **Cancelled** before it is complete.
+
+## Raise an order
+
+<Steps>
+<Step>Open **Purchase orders** and select **New order**.</Step>
+<Step>**Choose a supplier**.</Step>
+<Step>Select **Add line** for each item: a **Description**, the **Qty** and the unit cost. Link the line to an inventory part so receiving it updates stock. Lines are priced at cost.</Step>
+<Step>Add an expected date and **Notes** if useful. The estimated total is recalculated when you save.</Step>
+<Step>Save. The order starts as **Draft**.</Step>
+</Steps>
+
+## Send it
+
+Send the order to your supplier the way you normally do — email, phone or their trade portal — then select **Mark as sent**. The order's status changes to **Sent**.
+
+<Note>
+  **Mark as sent** records that the order has gone. It does not email the supplier for you.
+</Note>
+
+## Receive goods
+
+<Steps>
+<Step>When a delivery arrives, open the order and select **Receive goods**.</Step>
+<Step>Quantities are pre-filled with what is still outstanding. Change them to match what actually arrived.</Step>
+<Step>Select **Confirm receipt**.</Step>
+</Steps>
+
+- Stock goes up for every line linked to an inventory part.
+- If some lines are still outstanding, the order becomes **Partial** and shows what is outstanding. Receive the rest when it arrives.
+- When everything has arrived, the order becomes **Received**.
+
+<Screenshot screen="Receive goods dialog on a purchase order" />
+
+## Cancel an order
+
+Select **Cancel order**. The order stays on file as **Cancelled**. Goods already received are **not** taken back out of stock.
+
+## Permissions
+
+| Action | Permission |
+|---|---|
+| View orders | **Purchasing → View purchase orders** |
+| Raise orders | **Purchasing → Create purchase orders** |
+| Edit orders | **Purchasing → Edit purchase orders** |
+| Delete orders | **Purchasing → Delete purchase orders** |
+| Mark as sent | **Purchasing → Send / approve POs** |
+| Receive goods | **Purchasing → Receive goods** |
+
+<RelatedArticles pages={['/docs/tutorials/purchase-order-to-stock', '/docs/inventory/low-stock', '/docs/inventory/suppliers']} />

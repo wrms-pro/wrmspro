@@ -252,7 +252,7 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
         <AppCard
           title={t('title')}
           description={t('description')}
-          action={<DocsLink href="/docs/integrations/whatsapp" variant="header" />}
+          action={<DocsLink href="/docs/customer-experience/whatsapp" variant="header" />}
           contentClassName="space-y-6"
         >
           <div className="flex items-center justify-between">
@@ -531,7 +531,7 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
                           <p>{t('template.windowExplainer')}</p>
                           <p>{t('template.whatIsIt', { provider: provider?.label ?? '' })}</p>
                           <p>{t('template.whyTwo')}</p>
-                          <DocsLink href="/docs/integrations/whatsapp" variant="hint" />
+                          <DocsLink href="/docs/customer-experience/whatsapp" variant="hint" />
                         </div>
                       </div>
 

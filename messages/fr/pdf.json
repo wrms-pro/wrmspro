@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "FACTURE",
+    "taxTitle": "FACTURE",
     "due": "Échéance : {date}",
     "billTo": "Facturer à",
     "customerTaxId": "N° TVA",

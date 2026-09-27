@@ -1,0 +1,86 @@
+---
+title: Online booking
+description: Let customers book a service from your website, and book a time straight from a reminder email.
+audience: [Workshop Owner, Service Advisor]
+keywords: [online booking, book online, booking page, booking link, appointment, book a service, website booking, reminder booking, rego reminder, service reminder, booking widget]
+---
+
+WRMS Pro gives your workshop two ways for customers to book without phoning:
+
+- **Your online booking page** — a public page anyone can use, for example from your website or Facebook page. Each booking arrives as a service request for you to confirm.
+- **Booking links in reminder emails** — when a vehicle reminder comes due, the customer's email includes a link to pick a free time. That booking goes straight onto the Work Board.
+
+## Your online booking page
+
+<Screenshot
+  screen="Online booking page"
+  src="/docs/screenshots/customer-experience/wrms-online-booking.webp"
+  alt="The Harbour City Motors online booking page with sections for Your Details, Preferred Time, Vehicle Details and Service Required, and a Request Booking button."
+  width={1440}
+  height={900}
+  caption="The public booking page, headed with your workshop's name."
+/>
+
+### Before you start
+
+The booking page is part of the [customer portal](/docs/customer-experience/customer-portal): it is open only while **Enable customer portal** is on in **Settings → Customer Portal**.
+
+### Share the booking page
+
+<Steps>
+<Step>Open **Settings → Customer Portal**.</Step>
+<Step>Under **Online booking link**, select the copy button.</Step>
+<Step>Put the link on your website (a **Book online** button works well), in your Google Business profile, on social media or in your email signature.</Step>
+</Steps>
+
+### What the customer fills in
+
+1. **Your Details** — full name, contact number and email address.
+2. **Preferred Time** — a date and a time.
+3. **Vehicle Details** — rego, year, make and model.
+4. **Service Required** — what they need, such as *Logbook service, brake check*, and any **Additional Notes**.
+
+They select **Request Booking** and see a confirmation. The page is protected by a security check, so automated spam is blocked.
+
+### What happens next
+
+- If the email address or phone number matches an existing customer, the booking is added to that customer. Otherwise WRMS Pro creates the customer, and the vehicle if it is new.
+- The booking arrives as a **service request**: in your notification bell, on the **Service Requests** dashboard card and on the customer's **Requests** tab.
+- A booking is a request, not a confirmed appointment. Contact the customer to confirm the time, then select **Create Work Order** on the request and schedule the job on the [Work Board](/docs/workshop/work-board).
+
+## Booking links in reminder emails
+
+When a [reminder](/docs/customer-experience/automated-reminders) on a vehicle comes due, WRMS Pro can email the customer with a link to book a time that suits them. The booked job appears on the **Work Board** as a scheduled job.
+
+<Screenshot
+  screen="Settings → Inspection reminders"
+  src="/docs/screenshots/customer-experience/wrms-inspection-reminders.webp"
+  alt="The Inspection reminders settings page with Email customers, lead time, Direct booking and booking options."
+  width={1440}
+  height={900}
+  caption="Settings → Inspection reminders: when reminder emails go out and how customers book from them."
+/>
+
+### Set it up
+
+<Steps>
+<Step>Open **Settings → Inspection reminders**.</Step>
+<Step>Turn on **Email customers**. This applies to reminders on vehicles whose customer has an email address.</Step>
+<Step>Set **Lead time (days)**: how long before the due date the email is sent.</Step>
+<Step>Turn on **Direct booking** to include the booking link. With it off, the email asks the customer to call you.</Step>
+<Step>Set how bookings work: **Booking length (minutes)**, **Minimum notice (hours)**, **Booking window (days)** and **Link expiry (days)**.</Step>
+<Step>Tick your **Opening days** and set **Opens** and **Closes**.</Step>
+<Step>Under **Technicians who take bookings**, tick who can be booked. None ticked means any active technician.</Step>
+<Step>Set a **Fallback phone** to show when no online time suits. Leave it empty to use the workshop phone.</Step>
+<Step>Save.</Step>
+</Steps>
+
+Customers are offered only free times, based on your opening hours and your technicians' existing jobs. Each link can be used once. After that, or after it expires, the page says the link has expired or has already been used.
+
+## Troubleshooting
+
+- **The booking page shows "Page Not Found"** — the customer portal is switched off. Turn on **Enable customer portal**.
+- **Customers say no times are available** — check **Opening days**, **Opens** and **Closes**, the **Booking window** and **Minimum notice**, and that at least one technician is active.
+- **Reminder emails are not being sent** — check the customer has an email address, **Email customers** is on, and your [email settings](/docs/customer-experience/customer-notifications) work.
+
+<RelatedArticles pages={['/docs/customer-experience/customer-portal', '/docs/customer-experience/automated-reminders', '/docs/workshop/work-board']} />

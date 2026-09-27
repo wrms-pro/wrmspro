@@ -315,7 +315,7 @@ export function LocalizationSettings({ settings }: { settings: Record<string, st
                 value={defaultCountryCode}
                 onChange={(e) => setDefaultCountryCode(e.target.value)}
                 onBlur={handleCountryCodeBlur}
-                placeholder="+47"
+                placeholder="+61"
                 inputMode="tel"
                 aria-invalid={countryCodeInvalid || undefined}
                 className={cn(

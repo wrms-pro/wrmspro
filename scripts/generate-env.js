@@ -74,7 +74,10 @@ const keys = [
   'STRIPE_MODE',
   'STRIPE_STARTER_ANNUAL_PRICE_ID', 'STRIPE_SMALL_ANNUAL_PRICE_ID',
   'STRIPE_TEAM_ANNUAL_PRICE_ID', 'STRIPE_LARGE_ANNUAL_PRICE_ID',
-  'STRIPE_EXTRA_USER_ANNUAL_PRICE_ID'
+  'STRIPE_EXTRA_USER_ANNUAL_PRICE_ID',
+  // Set by Amplify for each build. Settings → About shows it as the build the
+  // workshop is running, so support can tell which release someone is on.
+  'AWS_COMMIT_ID'
 ];
 
 let envProd = '';

@@ -1,0 +1,128 @@
+---
+title: Invoices
+description: Every work order carries its own invoice, kept in step with the job. Number it, send it, share it, and void it if it was raised in error.
+audience: [Service Advisor, Accounts]
+verification: partially-verified
+keywords: [invoice, tax invoice, bill, send invoice, email invoice, invoice pdf, invoice number, due date, void invoice, cancel invoice, credit, parts-only sale, counter sale]
+---
+
+In WRMS Pro you do not create an invoice separately. Each work order has one, and it updates as you add or change parts, labour, discount and tax. When the job is ready to bill, you send the invoice from the work order.
+
+## When to use it
+
+- The job is finished and the customer needs to pay.
+- A customer wants a copy of an old invoice.
+- An invoice was raised by mistake and must be withdrawn.
+
+## Before you start
+
+- Your [invoice settings](/docs/billing/invoice-settings) and [tax settings](/docs/billing/gst-tax) should be in place — they control numbering and what is printed.
+- To email or SMS the customer, their details must be on the customer record and [email or SMS must be set up](/docs/customer-experience/customer-notifications).
+
+## Send an invoice
+
+<Steps>
+<Step>Open the work order and check the parts, labour and totals in the **Invoice Summary**.</Step>
+<Step>Check **Invoice Number**, **Invoice Date** and **Due Date** under **Invoice Details**.</Step>
+<Step>
+Choose how to send it:
+
+- **Email** — emails the invoice to the customer.
+- **Share** — select **Generate Public Link**, then send it by **Email** or **SMS** from the same dialog, or **Copy link** to paste into a message. The customer can view, download and — if you take online payments — pay from the link.
+- **PDF** — download it to print or attach yourself.
+</Step>
+</Steps>
+
+<Screenshot
+  screen="Share Invoice dialog"
+  src="/docs/screenshots/billing/wrms-share-invoice.webp"
+  alt="The Share Invoice dialog after generating a public link, with options to notify the customer by email or SMS and a Revoke Link button."
+  width={1440}
+  height={900}
+  caption="Share Invoice: create the link, then send it to the customer by email or SMS."
+/>
+
+## What is on the invoice
+
+Your logo and company details, **Bill To** (the customer, with their tax ID if recorded), the vehicle with registration and VIN, parts and labour, subtotal, discount, tax, total, amount paid and **Amount Due**, payment information (such as bank account and terms), your footer, and, where recorded:
+
+- photos, videos and documents from the job that are marked to include on the invoice;
+- **Observations** your technicians noted;
+- **Warranty** details.
+
+What appears, and in which order, is set in [Invoice settings](/docs/billing/invoice-settings).
+
+## Invoice numbers
+
+Numbers follow the **Invoice Number Format** in **Settings → Invoice**. You can include `{year}`, and set **Next Invoice Number** to continue from your previous system. Numbers are unique within your workshop.
+
+## Paid, partly paid, unpaid
+
+Whether an invoice is paid is worked out from the payments recorded against it:
+
+| Shown as | When |
+|---|---|
+| **Paid** | Payments cover the total. The shared invoice shows **PAID IN FULL**. |
+| **Partial** | Some money received, some still owed. |
+| **Unpaid** | Nothing received yet. |
+| **Voided** | Withdrawn — see below. Not counted as owed. |
+
+See [Payments](/docs/billing/payments) to record money received.
+
+<Note>
+  There is no separate "issue invoice" step. Follow up what is owed using the payment state above; the only status you set by hand is **Void**.
+</Note>
+
+<Screenshot
+  screen="Invoice Dates Expired prompt"
+  src="/docs/screenshots/billing/wrms-invoice-dates-expired.webp"
+  alt="A prompt titled Invoice Dates Expired offering Update to today's date, Proceed without changes or Choose dates manually."
+  width={1440}
+  height={900}
+  caption="Sharing or sending an old invoice first asks whether to update its dates."
+/>
+
+## Void an invoice
+
+If an invoice was raised in error, void it rather than deleting the job.
+
+<Steps>
+<Step>Open **Billing**.</Step>
+<Step>Find the invoice, open its row actions (**Invoice actions**) and choose **Void invoice**.</Step>
+<Step>Enter a **Reason** and confirm.</Step>
+</Steps>
+
+- The invoice keeps its number and stays on file, marked **Voided**. Keeping the number avoids unexplained gaps in your invoice sequence.
+- It stops counting as money owed, in Billing and in reports.
+- A voided invoice cannot be paid online; the customer's link says it has been cancelled.
+- Voiding does **not** refund money already paid. WRMS Pro warns you if payments exist. Arrange any refund separately.
+- Voiding cannot be undone.
+
+## Parts-only sales
+
+For over-the-counter sales, create a **Parts-Only Sale** from **New Work Order**. It has parts and an invoice but no vehicle, and is sent and paid the same way.
+
+## Permissions
+
+| Action | Permission |
+|---|---|
+| See billing | **Billing → View** |
+| Void | **Invoices → Void** |
+| Record payments | **Billing → Create** |
+| Edit invoice details on a job | **Work Orders → Edit** |
+
+## Frequently asked questions
+
+<FAQ>
+<Question q="Can I edit an invoice after sending it?">
+Yes — change the work order. The invoice and the shared link update to match. If the customer has already paid, check the balance afterwards.
+</Question>
+<Question q="Can I send an invoice to Xero or MYOB?">
+Not in the current release. See [Integrations](/docs/administration/integrations).
+</Question>
+<Question q="Is the invoice a valid Australian tax invoice?">
+WRMS Pro prints what you set up: your business details, the tax label and amounts, and the customer's details. Check your invoice layout against the ATO's requirements for tax invoices, and ask your accountant if you are unsure. See [GST and tax](/docs/billing/gst-tax).
+</Question>
+</FAQ>
+
+<RelatedArticles pages={['/docs/billing/payments', '/docs/billing/invoice-settings', '/docs/tutorials/work-order-to-payment', '/docs/troubleshooting/invoice-problems']} />

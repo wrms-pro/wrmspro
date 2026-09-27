@@ -78,8 +78,8 @@ describe('the tax line on a document', () => {
   const settings = { taxLabel: 'Sales tax', taxComponents: serialiseTaxComponents(GST_PST) }
 
   it('names each component, with its registration number, at the combined rate', () => {
-    expect(taxLineName(settings, '12')).toBe('GST 5% (Reg 123456789RT0001) + PST 7%')
-    expect(taxLineName(settings, 12.0)).toBe('GST 5% (Reg 123456789RT0001) + PST 7%')
+    expect(taxLineName(settings, '12')).toBe('GST 5% (ABN 123456789RT0001) + PST 7%')
+    expect(taxLineName(settings, 12.0)).toBe('GST 5% (ABN 123456789RT0001) + PST 7%')
   })
 
   it('keeps the plain label on a document issued at another rate', () => {
@@ -91,7 +91,7 @@ describe('the tax line on a document', () => {
   })
 
   it('names a single component without repeating its rate', () => {
-    expect(taxLineName({ taxComponents: serialiseTaxComponents([{ name: 'GST', rate: 10, registrationNumber: 'ABN 1' }]) }, '10')).toBe('GST (Reg ABN 1)')
+    expect(taxLineName({ taxComponents: serialiseTaxComponents([{ name: 'GST', rate: 10, registrationNumber: 'ABN 1' }]) }, '10')).toBe('GST (ABN 1)')
   })
 })
 
@@ -130,5 +130,16 @@ describe('saveTaxComponents', () => {
       where: { organizationId: 'org-a', key: 'workshop.taxComponents' },
     })
     expect(db.appSetting.upsert).not.toHaveBeenCalled()
+  })
+
+  it('prints a GST registration as an ABN and any other tax as Reg', () => {
+    const settings = {
+      taxComponents: serialiseTaxComponents([
+        { name: 'GST', rate: 10, registrationNumber: '51 824 753 556' },
+      ]),
+    }
+    expect(taxLineName(settings, '10')).toBe('GST (ABN 51 824 753 556)')
+    const vat = { taxComponents: serialiseTaxComponents([{ name: 'VAT', rate: 20, registrationNumber: 'GB123' }]) }
+    expect(taxLineName(vat, '20')).toBe('VAT (Reg GB123)')
   })
 })

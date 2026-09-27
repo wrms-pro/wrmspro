@@ -1,0 +1,19 @@
+{
+  "title": "WRMS Pro Documentation",
+  "pages": [
+    "index",
+    "---Guides---",
+    "getting-started",
+    "workshop",
+    "inventory",
+    "billing",
+    "customer-experience",
+    "administration",
+    "---Learn---",
+    "tutorials",
+    "troubleshooting",
+    "---Reference---",
+    "developer",
+    "resources"
+  ]
+}

@@ -1,0 +1,70 @@
+---
+title: Reminders and scheduled messages
+description: Use reminders so your team never forgets what is due, and scheduled messages to contact customers automatically on a date or on repeat.
+audience: [Service Advisor, Workshop Manager]
+verification: partially-verified
+keywords: [reminder, service reminder, due date, due mileage, follow up, automated reminder, recurring message, scheduled sms, scheduled email, rego reminder, next service]
+---
+
+WRMS Pro has two tools that work together:
+
+| | **Reminders** | **Scheduled messages** |
+|---|---|---|
+| Who is told | **Your team** — Owners and Admins | **The customer** |
+| How | In the app, and optionally by email | Email, SMS, WhatsApp, Telegram, or an in-app note |
+| When | When the reminder falls due | At the date and time you choose, once or on repeat |
+| Use it for | "Call Sam about the timing belt in March" | "Hi Sam, your Corolla is due for its service" |
+
+<Note>
+  Reminders can also email the customer automatically, with a link to book a time, when a reminder on their vehicle comes due. Turn that on in **Settings → Inspection reminders**. See [Online booking](/docs/customer-experience/online-booking#booking-links-in-reminder-emails).
+</Note>
+
+## Reminders
+
+A reminder is a note with a due date, a due odometer reading, or both. It can relate to a vehicle, a customer, or just the workshop.
+
+### Create a reminder
+
+<Steps>
+<Step>Open **Reminders** and add a reminder — or add it from the vehicle page, or right-click a day on the calendar and choose **New reminder**.</Step>
+<Step>Give it a title and description.</Step>
+<Step>Set the due date and/or due mileage.</Step>
+<Step>Choose what it **Relates to**: a **Vehicle**, a **Customer**, or neither (a general workshop reminder).</Step>
+<Step>Choose how to be told: in the app, by email, or both.</Step>
+</Steps>
+
+### What happens when it is due
+
+- A notification appears in the bell, if in-app was chosen.
+- An email goes to the workshop's Owners and Admins, if email was chosen.
+- The reminder shows as **Overdue** on the calendar and in **Upcoming Reminders** on the dashboard until you mark it complete.
+
+Each reminder notifies once. Changing its due date lets it notify again.
+
+## Scheduled messages
+
+A scheduled message goes to a customer at a date and time you set, and can repeat.
+
+### Schedule a message
+
+<Steps>
+<Step>Open **Messages → Scheduled** and select **Schedule message** — or right-click a day on the calendar and choose **Schedule message**, or use **Schedule instead** when writing a new message.</Step>
+<Step>Choose **Send by**: **Email**, **SMS**, **WhatsApp**, **Telegram**, or **In-app note** (a note for your team).</Step>
+<Step>Pick the **Customer**. Their details on file are used; to send somewhere else, choose **Send to another address instead**.</Step>
+<Step>For email, write a **Subject**. Write the **Message**.</Step>
+<Step>Choose the **Date** and **Time**.</Step>
+<Step>Choose **Repeat**: **Once**, **Daily**, **Weekly**, **Every 2 weeks**, **Monthly** or **Yearly**. For repeating messages, set **Repeat until**, or leave it empty to keep repeating.</Step>
+<Step>Select **Schedule**.</Step>
+</Steps>
+
+Scheduled messages appear on the calendar and in **Messages → Scheduled**, where you can edit or cancel them before they go.
+
+<Note>
+  WhatsApp messages sent more than 24 hours after the customer's last message need an approved template. WRMS Pro warns you when scheduling if it would fail. See [WhatsApp](/docs/customer-experience/whatsapp#the-24-hour-rule).
+</Note>
+
+## Permissions
+
+Reminders appear to people who can view vehicles (**Vehicles → View**). Scheduled messages are part of **Messages**.
+
+<RelatedArticles pages={['/docs/tutorials/service-reminders', '/docs/workshop/service-history', '/docs/customer-experience/messages']} />

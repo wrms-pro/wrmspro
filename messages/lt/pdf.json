@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "SĄSKAITA FAKTŪRA",
+    "taxTitle": "SĄSKAITA FAKTŪRA",
     "due": "Mokėjimo terminas: {date}",
     "billTo": "Gavėjas",
     "customerTaxId": "PVM kodas",

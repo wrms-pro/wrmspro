@@ -30,6 +30,13 @@ function stripPunctuation(input: string): string {
  * Returns null when the input is empty, all-junk, the wrong shape, or
  * outside the 1–3 digit range that real ITU E.164 country codes use.
  */
+/**
+ * The country code assumed when a workshop has not set one: WRMS Pro is an
+ * Australian product, so a customer typing 0412 345 678 is matched as +61.
+ * A workshop elsewhere sets its own in Settings -> Localization.
+ */
+export const DEFAULT_COUNTRY_CODE = '+61'
+
 export function normalizeCountryCode(input: string | null | undefined): string | null {
   if (!input) return null
   const stripped = stripPunctuation(input)

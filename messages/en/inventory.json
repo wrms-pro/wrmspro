@@ -147,7 +147,8 @@
       "service_record_deleted": "Work order deleted",
       "quote_conversion": "Quote converted",
       "manual_adjustment": "Manual adjustment",
-      "bulk_markup": "Bulk markup"
+      "bulk_markup": "Bulk markup",
+      "purchase_order_receipt": "Received on purchase order"
     },
     "backToInventory": "Inventory",
     "reason": "Reason",

@@ -1,0 +1,65 @@
+---
+title: Quote → approval → work order
+description: Send Sam the brake quote, get his acceptance on his phone, and turn it into a job with the parts already on it.
+audience: [Service Advisor]
+keywords: [convert quote, quote to job, approved quote, accepted quote to work order, customer approval workflow, authorise work]
+---
+
+Sam has the brake quote from the [inspection](/docs/tutorials/inspection-to-quote). This tutorial takes it from his phone to the workshop floor.
+
+**You need:** **Quotes → Edit** and **Work Orders → Create**. Sam's mobile number or email on his customer record.
+
+<Flow
+  title="What happens"
+  steps={[
+    { label: 'Quote shared' },
+    { label: 'Sam taps Accept Quote' },
+    { label: 'You are notified' },
+    { label: 'Convert to Work Order' },
+    { label: 'Job Pending, stock reserved' },
+  ]}
+/>
+
+<Steps>
+<Step>
+### Send the quote
+
+Open the quote and select **Share**. Select **Generate Public Link**, tick **SMS**, and select **Send Notification**. Set the quote's status to **Sent** (emailing it does this for you).
+</Step>
+<Step>
+### Sam responds
+
+Sam opens the link, reads the lines and the total, and taps **Accept Quote**. If he wanted something different — say, pads only, no rotors — he would tap **Request Changes** and type that instead.
+</Step>
+<Step>
+### See the answer
+
+A notification appears in the bell, the dashboard's **Quote Responses** card lists it, and the quote is now **Accepted**.
+
+If Sam requested changes instead, update the quote, mark the response as dealt with, and send it again. → [Quote approval](/docs/billing/quote-approval)
+</Step>
+<Step>
+### Convert it
+
+On the quote, select **Convert to Work Order**. Confirm the vehicle — the Corolla — and select **Convert**.
+
+WRMS Pro creates a **Pending** work order with the quote's parts and labour, marks the quote **Converted**, and takes the stocked parts out of inventory.
+</Step>
+<Step>
+### Hand it to the workshop
+
+Open the new work order, set the technician and schedule, and **Assign to Board**. If the car is already on the hoist from the service, the technician can **Start Work** straight away.
+</Step>
+</Steps>
+
+<Screenshot screen="Convert Quote to Work Order dialog" />
+
+## Already doing the service?
+
+Converting creates a **separate** work order for the brakes, with its own invoice. If you would rather have one invoice for everything, add the brake lines to the existing service work order instead of converting, and set the quote to **Accepted** so your records are clear.
+
+## If Sam says yes on the phone
+
+Set the quote to **Accepted** yourself and note in the quote who approved it and when, then convert as above.
+
+<RelatedArticles pages={['/docs/billing/quote-approval', '/docs/tutorials/work-order-to-payment', '/docs/inventory/parts-on-work-orders']} />

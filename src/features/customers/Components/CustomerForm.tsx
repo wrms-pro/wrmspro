@@ -206,7 +206,7 @@ export function CustomerForm({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{customer ? t('editTitle') : t('addTitle')}</DialogTitle>
-          <DocsLink href="/docs/features/customers" variant="hint" className="self-start" />
+          <DocsLink href="/docs/workshop/customers" variant="hint" className="self-start" />
           <DialogDescription className="sr-only">
             {customer ? t('editTitle') : t('addTitle')}
           </DialogDescription>

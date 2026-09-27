@@ -1,0 +1,76 @@
+---
+title: Purchase order → inventory
+description: Restock oil filters from your supplier — spot what is low, raise the order, receive a part delivery, then the rest.
+audience: [Workshop Manager]
+keywords: [restock, reorder, order stock, receive delivery, book in stock, goods inward, purchase order workflow, back order]
+---
+
+Harbour Road Automotive is running low on Corolla oil filters. This tutorial orders more from the supplier and books them into stock when they arrive — including a delivery that comes in two parts.
+
+**You need:** **Purchasing → Create purchase orders**, **Send / approve POs** and **Receive goods**; the supplier set up in [Suppliers](/docs/inventory/suppliers); the filter set up as an inventory part.
+
+<Flow
+  title="What happens"
+  steps={[
+    { label: 'Low stock noticed' },
+    { label: 'PO raised (Draft)' },
+    { label: 'Ordered (Sent)' },
+    { label: 'Part delivery (Partial)' },
+    { label: 'Rest arrives (Received)' },
+  ]}
+/>
+
+<Steps>
+<Step>
+### See what is low
+
+Check the **Low stock** figure on the dashboard, or the **Inventory** report. If [low stock alerts](/docs/inventory/low-stock) are on, a notification or email has already told you.
+</Step>
+<Step>
+### Raise the order
+
+Open **Purchase orders**, select **New order**, **Choose a supplier**, then **Add line**: the oil filter (linked to the inventory part), **Qty** 20, at your cost price. Add a line for engine oil while you are there. Save — the order is **Draft**.
+</Step>
+<Step>
+### Order it
+
+Send the order to your supplier the way you normally do — phone, email or their trade website. Then select **Mark as sent**. The order is now **Sent**.
+</Step>
+<Step>
+### Receive the first delivery
+
+Twelve filters and all the oil arrive. Open the order, select **Receive goods**, change the filter quantity to 12, leave the oil as it is, and **Confirm receipt**.
+
+Stock goes up by 12 filters and the oil. The order becomes **Partial** and shows 8 filters outstanding.
+</Step>
+<Step>
+### Receive the rest
+
+When the last 8 arrive, **Receive goods** again — quantities are pre-filled with what is outstanding — and **Confirm receipt**. The order becomes **Received**.
+</Step>
+<Step>
+### Check the stock
+
+Open the filter's **Details & history**. Each delivery appears in the stock history with the new balance.
+</Step>
+</Steps>
+
+<Screenshot
+  screen="Purchase order in Partial status with outstanding quantities"
+  src="/docs/screenshots/inventory/wrms-purchase-order-partial.webp"
+  alt="Purchase order PO-0107 to Westside Tyres & Batteries in Partial status, with ordered and received quantities for tyres and batteries."
+  width={1440}
+  height={900}
+  caption="A partly received purchase order: what arrived and what is still to come."
+/>
+
+## Then
+
+The filters go out on jobs as usual, and stock goes down automatically each time. → [Parts on work orders](/docs/inventory/parts-on-work-orders)
+
+## If something goes wrong
+
+- *A line was not linked to an inventory part* — receiving it does not change stock. Adjust the part's quantity by hand. → [Stock management](/docs/inventory/stock-management)
+- *The supplier cannot supply* — **Cancel order**. Anything already received stays in stock.
+
+<RelatedArticles pages={['/docs/inventory/purchase-orders', '/docs/inventory/low-stock']} />

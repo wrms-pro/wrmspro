@@ -156,9 +156,9 @@ export function AiSettingsForm({
           title={t("ai.title")}
           description={t("ai.description")}
           action={
-            docsUrl('/docs/integrations/ai') && (
+            docsUrl('/docs/administration/ai-assistant') && (
               <a
-                href={docsUrl('/docs/integrations/ai') ?? undefined}
+                href={docsUrl('/docs/administration/ai-assistant') ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[11px] text-muted-foreground transition-colors hover:text-foreground"

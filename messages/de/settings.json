@@ -1052,7 +1052,10 @@
     "version": "Version",
     "website": "Website",
     "documentation": "Dokumentation",
-    "changelog": "Anderungsprotokoll"
+    "changelog": "Anderungsprotokoll",
+    "docsDescription": "Anleitungen zu allen Bereichen von WRMS Pro mit Screenshots: Einrichtung, Tagesgeschäft, Abrechnung, Kundenportal und Hilfe bei Problemen.",
+    "openDocs": "Dokumentation öffnen",
+    "popularGuides": "Beliebte Anleitungen"
   },
   "portal": {
     "title": "Kundenportal",
@@ -1104,7 +1107,11 @@
         "sand": "Sand"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Link zur Online-Buchung",
+    "copyBookingUrl": "Link zur Online-Buchung kopieren",
+    "bookingUrlCopied": "Link zur Online-Buchung kopiert",
+    "bookingHint": "Auf Ihrer Website oder in sozialen Medien teilen. Jeder kann einen Service buchen; Buchungen kommen als Serviceanfragen an."
   },
   "email": {
     "title": "E-Mail-Anbieter",

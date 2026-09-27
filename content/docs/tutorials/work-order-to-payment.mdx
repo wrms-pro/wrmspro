@@ -1,0 +1,89 @@
+---
+title: Work order → invoice → payment
+description: Finish Sam's job, check the invoice, send it, and record his payment — in person or online.
+audience: [Service Advisor, Accounts]
+keywords: [complete job, close job, bill customer, invoice and pay, take payment, end of job, checkout customer, pay online]
+---
+
+The Corolla is done. Here is how to close the job out properly so the invoice, the payment and your reports all agree.
+
+**You need:** **Work Orders → Edit** and **Billing → Create**.
+
+<Flow
+  title="What happens"
+  steps={[
+    { label: 'Job Completed' },
+    { label: 'Invoice checked' },
+    { label: 'Invoice sent' },
+    { label: 'Payment recorded' },
+    { label: 'Balance zero' },
+  ]}
+/>
+
+<Steps>
+<Step>
+### Close off the work
+
+The technician selects **Clock off** with **Work finished**. On the **Work Orders** list, select **Complete** (or set **Status** to **Completed** on the job).
+
+When WRMS Pro offers to **Notify** Sam, tick **SMS** and **Send** — *"Your Corolla is ready for pickup."*
+</Step>
+<Step>
+### Check the invoice
+
+Open the work order and look at the **Invoice Summary**:
+
+- every part used is there, with the right quantity;
+- labour hours match the job — compare with **Time on this job**;
+- discount and GST are right;
+- **Invoice Number**, **Invoice Date** and **Due Date** are filled in.
+
+Add anything the customer should read to the invoice notes, and make sure photos you want Sam to see are included.
+</Step>
+<Step>
+### Send it
+
+Select **Share**, **Generate Public Link**, tick **SMS** and/or **Email**, and **Send Notification**. Sam can view it, download a PDF and — if you have online payments set up — pay by card.
+</Step>
+<Step>
+### Take payment
+
+<Tabs items={['At the counter', 'Online', 'On account']}>
+<Tab value="At the counter">
+Under **Payments**, select **Record Payment**, enter the amount, choose **Card**, **Cash** or **Transfer**, and **Save Payment**.
+</Tab>
+<Tab value="Online">
+When Sam pays from the link, the payment is recorded automatically. Refresh the work order to see it under **Payments**.
+</Tab>
+<Tab value="On account">
+Leave the invoice unpaid. It shows as **Unpaid** in **Billing** until the money arrives; record it then.
+</Tab>
+</Tabs>
+</Step>
+<Step>
+### Confirm it is settled
+
+**Balance Due** shows zero and the invoice shows as **Paid** in **Billing**. The shared invoice now reads **PAID IN FULL**.
+</Step>
+</Steps>
+
+<Screenshot
+  screen="Work order Invoice Summary showing Paid and Balance Due"
+  src="/docs/screenshots/billing/wrms-record-payment.webp"
+  alt="Invoice Summary on a work order showing parts, labour, subtotal, GST at 10%, total, the amount paid and the balance due."
+  width={1440}
+  height={900}
+  caption="After a deposit: the invoice shows what was paid and what is still due."
+/>
+
+## If something needs fixing afterwards
+
+- **Wrong amount on the job** — edit the work order; the invoice and link update. Check the balance.
+- **Invoice should never have been raised** — [void it](/docs/billing/invoices#void-an-invoice) in **Billing**.
+- **Payment recorded twice** — delete the extra payment under **Payments**.
+
+## Next
+
+Set up Sam's next visit: [Service reminder workflow](/docs/tutorials/service-reminders).
+
+<RelatedArticles pages={['/docs/billing/invoices', '/docs/billing/payments', '/docs/billing/billing-workflow']} />

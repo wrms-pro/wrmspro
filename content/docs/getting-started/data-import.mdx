@@ -1,0 +1,89 @@
+---
+title: Data import
+description: Bring your existing customers into WRMS Pro from a spreadsheet or contacts file, or move over from Invoice Ninja or LubeLog.
+audience: [Workshop Owner, Administrator]
+verification: partially-verified
+keywords: [import customers, csv, excel, spreadsheet, vcard, contacts, migrate, switch system, invoice ninja, lubelog, duplicates, merge]
+---
+
+You do not have to type your customer list in by hand. WRMS Pro can read a customer file, spot people you already have, and let you decide what to do with each one.
+
+## What you can import
+
+| Source | What comes in | Where |
+|---|---|---|
+| CSV, TSV or TXT file (for example exported from a spreadsheet) | Customers: name, email, phone, company, address | **Customers → Import** |
+| vCard (.vcf) contacts file | Customers | **Customers → Import** |
+| Invoice Ninja export (.zip) | Customers, products (as inventory), invoices (as work orders with parts and labour), documents and payments. Added alongside your data. | **Settings → Data** |
+| LubeLog backup (.zip) | Vehicles, service records with attachments, and notes. Added alongside your data. | **Settings → Data** |
+| A WRMS Pro backup | Everything in the backup — **replaces** your current data | **Settings → Data** — see [Data management](/docs/administration/data-management) |
+
+Vehicles, stock and job history cannot be imported from a spreadsheet. Add vehicles as customers come in, or ask WRMS Pro support about moving larger histories.
+
+## Import customers from a file
+
+<Steps>
+<Step>
+### Prepare the file
+
+Put one customer per row with a header row. Use clear column names such as *Name*, *Email*, *Phone*, *Company* and *Address*. Every customer needs a name.
+</Step>
+<Step>
+### Upload it
+
+Open **Customers**, select **Import**, then drag the file in or choose **Browse Files**. WRMS Pro shows how many customers it found and previews the columns.
+</Step>
+<Step>
+### Deal with duplicates
+
+WRMS Pro checks for customers you already have. For each match, choose:
+
+- **Skip** — leave the existing customer alone and ignore the row;
+- **Merge** — update the existing customer from the file;
+- **New** — create a separate customer anyway.
+
+Use **Skip All** or **Merge All** to decide for every duplicate at once.
+</Step>
+<Step>
+### Import
+
+Select **Import** to finish. The summary shows how many customers were created, merged and skipped.
+</Step>
+</Steps>
+
+<Screenshot screen="Import Customers dialog with duplicate handling" />
+
+## Moving from Invoice Ninja or LubeLog
+
+Both importers **add** records alongside what you already have; nothing is deleted. Files up to 200 MB are supported.
+
+<Tabs items={['Invoice Ninja', 'LubeLog']}>
+<Tab value="Invoice Ninja">
+<Steps>
+<Step>In Invoice Ninja, go to **Settings > Import | Export** and select **Export** to download a zip file.</Step>
+<Step>In WRMS Pro, open **Settings → Data** and find **Import from Invoice Ninja**.</Step>
+<Step>Upload the zip file and wait for **Invoice Ninja Import Complete**.</Step>
+</Steps>
+</Tab>
+<Tab value="LubeLog">
+<Steps>
+<Step>In LubeLog, go to **Settings** and select **Make Backup** to download a zip file.</Step>
+<Step>In WRMS Pro, open **Settings → Data** and find **Import from LubeLog**.</Step>
+<Step>Upload the zip file and wait for **LubeLog Import Complete**.</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+<Tip>
+  Before importing everything, import a small file first and check a handful of records to make sure the fields came across the way you expect.
+</Tip>
+
+## Who can import
+
+Importing customers needs permission to create customers. Settings imports need **Settings → Edit**.
+
+## Troubleshooting
+
+See [Import problems](/docs/troubleshooting/import-problems).
+
+<RelatedArticles pages={['/docs/workshop/customers', '/docs/administration/data-management']} />

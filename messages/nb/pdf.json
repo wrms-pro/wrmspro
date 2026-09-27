@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "FAKTURA",
+    "taxTitle": "FAKTURA",
     "due": "Forfall: {date}",
     "billTo": "Fakturert til",
     "customerTaxId": "Org.nr",

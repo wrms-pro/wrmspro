@@ -38,7 +38,31 @@ function SearchTrigger() {
   )
 }
 
-type BreadcrumbSegment = { key: string; href?: string }
+/**
+ * `key` is looked up in navigation.breadcrumbs, unless `from` says the label is
+ * the sidebar's own (navigation.sidebar) or a settings page's menu title
+ * (settings nav.items.<key>.title) -- the names people already see in the
+ * menus, in every language, with no second copy to keep in step.
+ */
+type BreadcrumbSegment = { key: string; href?: string; from?: 'sidebar' | 'settings' }
+
+/** Settings pages by URL slug -> their key in the settings menu. */
+const SETTINGS_PAGES: Record<string, string> = {
+  roles: 'roles',
+  localization: 'localization',
+  support: 'support',
+  'price-lists': 'priceLists',
+  providers: 'providers',
+  'email-templates': 'emailTemplates',
+  'inspection-reminders': 'inspectionReminders',
+  alerts: 'alerts',
+  'report-schedule': 'reportSchedule',
+  integrations: 'integrations',
+  ai: 'integrations',
+  webhooks: 'webhooks',
+  install: 'install',
+  license: 'license',
+}
 
 /**
  * Pages that have a documentation page of their own, so the header can offer a
@@ -46,57 +70,67 @@ type BreadcrumbSegment = { key: string; href?: string }
  * itself, so these stay locale-free.
  */
 const docsMap: Record<string, string> = {
-  '/work-orders': '/docs/features/work-orders',
-  '/inventory': '/docs/features/inventory',
-  '/messages': '/docs/features/messages',
-  '/reminders': '/docs/features/reminders',
+  '/work-orders': '/docs/workshop/work-orders',
+  '/inventory': '/docs/inventory',
+  '/messages': '/docs/customer-experience/messages',
+  '/reminders': '/docs/customer-experience/automated-reminders',
   // No anchor: heading slugs are translated, so an English one would not match
   // on a localized page.
-  '/observations': '/docs/features/work-orders',
-  '/billing/recurring': '/docs/features/recurring-invoices',
-  '/settings/templates': '/docs/configuration/templates',
-  '/calendar': '/docs/features/calendar',
-  '/customers': '/docs/features/customers',
-  '/vehicles': '/docs/features/vehicles',
-  '/quotes': '/docs/features/quotes',
-  '/billing': '/docs/features/invoices',
-  '/inspections': '/docs/features/inspections',
-  '/reports': '/docs/features/reports',
-  '/work-board': '/docs/configuration/work-orders/work-board',
-  '/labor-presets': '/docs/configuration/work-orders/labor-presets',
-  '/audit-log': '/docs/security/audit-logging',
-  '/settings/team': '/docs/configuration/team',
-  '/settings/customer-portal': '/docs/features/portal',
-  '/settings/email': '/docs/integrations/email',
-  '/settings/sms': '/docs/integrations/sms',
-  '/settings/webhooks': '/docs/integrations/webhooks',
-  '/settings/subscription': '/docs/configuration/subscription',
-  '/': '/docs/features/dashboard',
-  '/settings/company': '/docs/configuration/workshop-profile',
-  '/settings/workshop': '/docs/configuration/workshop-profile',
-  '/settings/localization': '/docs/configuration/localization',
-  '/settings/appearance': '/docs/configuration/localization',
-  '/settings/tax': '/docs/configuration/tax',
-  '/settings/invoice': '/docs/configuration/invoice-numbering',
-  '/settings/payment': '/docs/configuration/payment-providers',
-  '/settings/custom-fields': '/docs/configuration/custom-fields',
-  '/settings/maintenance': '/docs/configuration/predicted-maintenance',
-  '/settings/data': '/docs/configuration/backup-and-restore',
-  '/settings/alerts': '/docs/features/low-stock-alerts',
-  '/settings/ai': '/docs/integrations/ai',
-  '/settings/telegram': '/docs/integrations/telegram',
-  '/telegram': '/docs/integrations/telegram',
-  '/settings/report-schedule': '/docs/features/reports',
-  '/settings/account': '/docs/security/passkeys-and-2fa',
-  '/sales': '/docs/features/work-orders',
-  '/tire-hotel': '/docs/features/tire-hotel',
-  '/tire-hotel/storage': '/docs/features/tire-hotel',
-  '/tire-hotel/forecast': '/docs/features/tire-hotel',
-  '/settings/tire-hotel': '/docs/features/tire-hotel',
+  '/observations': '/docs/workshop/work-orders',
+  '/billing/recurring': '/docs/billing/recurring-invoices',
+  '/settings/templates': '/docs/billing/invoice-settings',
+  '/calendar': '/docs/workshop/scheduling',
+  '/customers': '/docs/workshop/customers',
+  '/vehicles': '/docs/workshop/vehicles',
+  '/quotes': '/docs/billing/quotes',
+  '/billing': '/docs/billing/invoices',
+  '/inspections': '/docs/workshop/inspections',
+  '/reports': '/docs/workshop/reports',
+  '/work-board': '/docs/workshop/work-board',
+  '/labor-presets': '/docs/workshop/labor-presets',
+  '/audit-log': '/docs/administration/audit-logs',
+  '/settings/team': '/docs/administration/users',
+  '/settings/customer-portal': '/docs/customer-experience/customer-portal',
+  '/settings/email': '/docs/customer-experience/customer-notifications',
+  '/settings/sms': '/docs/customer-experience/sms',
+  '/settings/webhooks': '/docs/developer/webhooks',
+  '/settings/subscription': '/docs/administration/subscription',
+  '/': '/docs/workshop/dashboard',
+  '/settings/company': '/docs/administration/organisation-settings',
+  '/settings/workshop': '/docs/administration/organisation-settings',
+  '/settings/localization': '/docs/administration/organisation-settings',
+  '/settings/appearance': '/docs/administration/organisation-settings',
+  '/settings/tax': '/docs/billing/gst-tax',
+  '/settings/invoice': '/docs/billing/invoice-settings',
+  '/settings/payment': '/docs/billing/payments',
+  '/settings/custom-fields': '/docs/administration/custom-fields',
+  '/settings/maintenance': '/docs/workshop/service-history',
+  '/settings/data': '/docs/administration/data-management',
+  '/settings/alerts': '/docs/inventory/low-stock',
+  '/settings/ai': '/docs/administration/ai-assistant',
+  '/settings/telegram': '/docs/customer-experience/telegram',
+  '/telegram': '/docs/customer-experience/telegram',
+  '/settings/report-schedule': '/docs/workshop/reports',
+  '/settings/account': '/docs/administration/security',
+  '/sales': '/docs/workshop/work-orders',
+  '/tire-hotel': '/docs/workshop/tyre-hotel',
+  '/tire-hotel/storage': '/docs/workshop/tyre-hotel',
+  '/tire-hotel/forecast': '/docs/workshop/tyre-hotel',
+  '/settings/tire-hotel': '/docs/workshop/tyre-hotel',
 }
 
 const breadcrumbMap: Record<string, BreadcrumbSegment[]> = {
   '/': [{ key: 'dashboard' }],
+  '/dashboard': [{ key: 'dashboard' }],
+  '/calendar': [{ key: 'calendar', from: 'sidebar' }],
+  '/inspections': [{ key: 'inspections', from: 'sidebar' }],
+  '/messages': [{ key: 'messages', from: 'sidebar' }],
+  '/labor-presets': [{ key: 'laborPresets' }],
+  '/telegram': [{ key: 'telegram' }],
+  '/whatsapp': [{ key: 'whatsapp' }],
+  '/billing/recurring': [{ key: 'billing', href: '/billing' }, { key: 'billingHistory' }],
+  '/inventory/suppliers': [{ key: 'inventory', href: '/inventory' }, { key: 'suppliers', from: 'sidebar' }],
+  '/inventory/purchase-orders': [{ key: 'inventory', href: '/inventory' }, { key: 'purchaseOrders', from: 'sidebar' }],
   '/vehicles': [{ key: 'vehicles', href: '/vehicles' }, { key: 'allVehicles' }],
   '/customers': [{ key: 'customers', href: '/customers' }, { key: 'allCustomers' }],
   '/work-orders': [{ key: 'workOrders', href: '/work-orders' }, { key: 'allWorkOrders' }],
@@ -143,12 +177,19 @@ export function PageHeader() {
   const pathname = usePathname()
   const t = useTranslations('navigation.breadcrumbs')
   const tn = useTranslations('navigation')
+  const ts = useTranslations('settings')
+  const label = (segment: BreadcrumbSegment) =>
+    segment.from === 'sidebar'
+      ? tn(`sidebar.${segment.key}`)
+      : segment.from === 'settings'
+        ? ts(`nav.items.${segment.key}.title`)
+        : t(segment.key)
 
   // A set's own page is still the tire hotel, and somebody reading a set is
   // as likely to want the manual as somebody reading the list.
   const docsHref =
     docsMap[pathname] ??
-    (/^\/tire-hotel\/[^/]+$/.test(pathname) ? '/docs/features/tire-hotel' : undefined)
+    (/^\/tire-hotel\/[^/]+$/.test(pathname) ? '/docs/workshop/tyre-hotel' : undefined)
 
   // Match exact route first
   let segments = breadcrumbMap[pathname]
@@ -191,6 +232,29 @@ export function PageHeader() {
     // /customers/[id]
     else if (pathname.startsWith('/customers/')) {
       segments = [{ key: 'customers', href: '/customers' }, { key: 'customerDetails' }]
+    }
+    // /inventory/purchase-orders/[id]
+    else if (/^\/inventory\/purchase-orders\/[^/]+$/.test(pathname)) {
+      segments = [
+        { key: 'inventory', href: '/inventory' },
+        { key: 'purchaseOrders', href: '/inventory/purchase-orders', from: 'sidebar' },
+      ]
+    }
+    // /inventory/[id]
+    else if (/^\/inventory\/[^/]+$/.test(pathname)) {
+      segments = [{ key: 'inventory', href: '/inventory' }, { key: 'allParts' }]
+    }
+    // /inspections/[id]
+    else if (/^\/inspections\/[^/]+$/.test(pathname)) {
+      segments = [{ key: 'inspections', href: '/inspections', from: 'sidebar' }]
+    }
+    // /settings/<page> not listed above: its title from the settings menu.
+    // These used to fall through to "Home".
+    else if (SETTINGS_PAGES[pathname.split('/')[2] ?? ''] && pathname.startsWith('/settings/')) {
+      segments = [
+        { key: 'settings', href: '/settings' },
+        { key: SETTINGS_PAGES[pathname.split('/')[2]], from: 'settings' },
+      ]
     } else {
       segments = [{ key: 'home' }]
     }
@@ -213,7 +277,7 @@ export function PageHeader() {
                     <BreadcrumbPage
                       className={segments.length === 1 ? 'text-base font-semibold' : undefined}
                     >
-                      {t(segment.key)}
+                      {label(segment)}
                     </BreadcrumbPage>
                   </BreadcrumbItem>
                 )
@@ -222,9 +286,9 @@ export function PageHeader() {
                 <Fragment key={i}>
                   <BreadcrumbItem className="hidden md:block">
                     {segment.href ? (
-                      <BreadcrumbLink href={segment.href}>{t(segment.key)}</BreadcrumbLink>
+                      <BreadcrumbLink href={segment.href}>{label(segment)}</BreadcrumbLink>
                     ) : (
-                      <BreadcrumbPage>{t(segment.key)}</BreadcrumbPage>
+                      <BreadcrumbPage>{label(segment)}</BreadcrumbPage>
                     )}
                   </BreadcrumbItem>
                   <BreadcrumbSeparator className="hidden md:block" />

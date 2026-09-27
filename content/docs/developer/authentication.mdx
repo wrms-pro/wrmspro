@@ -1,0 +1,26 @@
+---
+title: Authentication
+description: How requests between WRMS Pro and your systems are authenticated in the current release.
+audience: [Developer]
+keywords: [api key, authentication, auth, bearer token, oauth, signing secret, webhook authentication]
+---
+
+## Webhooks: WRMS Pro → your system
+
+Webhook requests are authenticated with a **signing secret**, not an API key.
+
+- Each webhook has its own secret, beginning `whsec_`.
+- It is shown **once**, when the webhook is created or the secret is rotated. It cannot be viewed again; if it is lost, rotate it.
+- Every request carries an `X-WRMS-Signature` header you verify with the secret. See [Verifying signatures](/docs/developer/verifying-signatures).
+- Keep the secret out of source control. Store it in your platform's secret or environment settings.
+- Rotate it (**Rotate signing secret**) if it may have been exposed. The old secret stops working immediately.
+
+## Your system → WRMS Pro
+
+<StatusBadge status="not-implemented" />
+
+There is no public API to call in the current release, so there are no API keys, tokens or OAuth applications to set up. Do not try to automate the WRMS Pro web screens with a staff login; it is not supported, and staff accounts may use two-factor authentication.
+
+This page will describe API authentication when a public API is released.
+
+<RelatedArticles pages={['/docs/developer/webhooks', '/docs/developer/api-endpoints']} />

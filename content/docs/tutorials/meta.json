@@ -1,0 +1,14 @@
+{
+  "title": "Tutorials",
+  "icon": "GraduationCap",
+  "pages": [
+    "opening-day",
+    "customer-vehicle-work-order",
+    "inspection-to-quote",
+    "quote-to-work-order",
+    "work-order-to-payment",
+    "purchase-order-to-stock",
+    "sharing-with-customers",
+    "service-reminders"
+  ]
+}

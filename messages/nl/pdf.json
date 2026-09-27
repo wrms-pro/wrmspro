@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "FACTUUR",
+    "taxTitle": "FACTUUR",
     "due": "Vervaldatum: {date}",
     "billTo": "Factuuradres",
     "customerTaxId": "Btw-nr.",

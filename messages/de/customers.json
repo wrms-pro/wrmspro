@@ -92,7 +92,7 @@
     "notes": "Notizen",
     "hideNotes": "Notizen ausblenden",
     "staffNotes": "Mitarbeiternotizen:",
-    "notesPlaceholder": "Interne Notizen hinzufügen...",
+    "notesPlaceholder": "Notiz für den Kunden (im Kundenportal sichtbar)…",
     "saveNotes": "Notizen speichern",
     "submitted": "Eingereicht am {date}",
     "preferred": "Gewünscht: {date}",

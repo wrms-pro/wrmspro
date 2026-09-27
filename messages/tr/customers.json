@@ -92,7 +92,7 @@
     "notes": "Notlar",
     "hideNotes": "Notları Gizle",
     "staffNotes": "Personel notları:",
-    "notesPlaceholder": "Dahili not ekle...",
+    "notesPlaceholder": "Müşteri için not (portalında görünür)…",
     "saveNotes": "Notları Kaydet",
     "submitted": "{date} tarihinde gönderildi",
     "preferred": "Tercih edilen: {date}",

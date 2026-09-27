@@ -147,7 +147,8 @@
       "service_record_deleted": "Ordem excluída",
       "quote_conversion": "Orçamento convertido",
       "manual_adjustment": "Ajuste manual",
-      "bulk_markup": "Margem em massa"
+      "bulk_markup": "Margem em massa",
+      "purchase_order_receipt": "Recebido do pedido de compra"
     },
     "backToInventory": "Estoque",
     "reason": "Motivo",

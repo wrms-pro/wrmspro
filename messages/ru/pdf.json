@@ -1,6 +1,7 @@
 {
   "invoice": {
     "title": "СЧЁТ",
+    "taxTitle": "СЧЁТ",
     "due": "Срок: {date}",
     "billTo": "Плательщик",
     "customerTaxId": "ИНН",

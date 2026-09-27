@@ -1,0 +1,15 @@
+{
+  "title": "Quotes & Billing",
+  "icon": "Receipt",
+  "pages": [
+    "quotes",
+    "quote-approval",
+    "invoices",
+    "payments",
+    "gst-tax",
+    "invoice-settings",
+    "price-lists",
+    "recurring-invoices",
+    "billing-workflow"
+  ]
+}

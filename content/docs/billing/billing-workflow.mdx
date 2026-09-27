@@ -1,0 +1,63 @@
+---
+title: Billing workflow
+description: A daily and weekly routine for getting finished jobs invoiced, following up what is owed, and keeping the numbers right.
+audience: [Accounts, Service Advisor, Workshop Owner]
+keywords: [accounts receivable, debtors, follow up unpaid, collect payment, outstanding, billing history, end of day, end of month, reconcile]
+---
+
+WRMS Pro gives you the figures; this page suggests a routine for using them. Adapt it to how your workshop works.
+
+<Flow
+  title="From finished job to money in the bank"
+  steps={[
+    { label: 'Job completed', href: '/docs/workshop/work-orders' },
+    { label: 'Invoice checked and sent', href: '/docs/billing/invoices' },
+    { label: 'Payment recorded', href: '/docs/billing/payments' },
+    { label: 'Unpaid followed up', note: 'Billing and Past Due report' },
+  ]}
+/>
+
+## The Billing page
+
+**Billing** lists every invoice with its number, title, vehicle, customer, date, total, amount paid and balance.
+
+- The totals at the top show **Total Revenue**, **Collected** and **Outstanding**.
+- Filter by **Paid**, **Partial** or **Unpaid**, and use **Search** to find an invoice.
+- Voided invoices are marked **Voided** and are not counted as owed.
+- **Recurring** opens [recurring invoices](/docs/billing/recurring-invoices).
+
+<Screenshot
+  screen="Billing history with Paid / Partial / Unpaid filters"
+  src="/docs/screenshots/billing/wrms-billing-history.webp"
+  alt="Billing history with total revenue, collected and outstanding amounts, filter buttons for Paid, Partial and Unpaid, and a list of invoices with balances."
+  width={1440}
+  height={900}
+  caption="Billing: what you have invoiced, what has been paid and what is still owed."
+/>
+
+## Every day
+
+1. **Invoice finished jobs.** Filter **Work Orders** by **Completed** and check each has been sent to the customer.
+2. **Record payments as they come in** — at the counter, by transfer, or check that online payments have appeared. See [Payments](/docs/billing/payments).
+3. **Check the dashboard** for accepted quotes that need converting into jobs.
+
+## Every week
+
+1. Open **Billing**, filter **Unpaid** and **Partial**, and follow up anything past due. The **Past Due Invoices** report groups them by age.
+2. Resend the invoice link by SMS or email from the work order's **Share** dialog.
+
+## Every month
+
+1. Run the **Revenue** and **Tax** reports for the month. See [Reports](/docs/workshop/reports).
+2. Reconcile **Collected** against your bank statement.
+3. Export what your accountant needs as CSV or PDF, or set up a [scheduled report](/docs/workshop/reports#scheduled-reports) so it arrives automatically.
+
+<Note>
+  The monthly **Collected** figure is currently grouped by job date rather than payment date. See the note on [Reports](/docs/workshop/reports#how-the-figures-are-worked-out).
+</Note>
+
+## Permissions
+
+The Billing page needs **Billing → View**. Voiding needs **Invoices → Void**.
+
+<RelatedArticles pages={['/docs/tutorials/work-order-to-payment', '/docs/billing/invoices', '/docs/workshop/reports']} />

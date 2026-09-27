@@ -92,7 +92,7 @@
     "notes": "Notatki",
     "hideNotes": "Ukryj notatki",
     "staffNotes": "Notatki pracownika:",
-    "notesPlaceholder": "Dodaj wewnętrzne notatki...",
+    "notesPlaceholder": "Notatka dla klienta (widoczna w jego portalu)…",
     "saveNotes": "Zapisz notatki",
     "submitted": "Wysłano {date}",
     "preferred": "Preferowany termin: {date}",

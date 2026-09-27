@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 /**
  * Link from a page, card or dialog to the matching documentation page.
  *
- * `href` is a docs path without a locale (`/docs/features/inventory`). The docs
+ * `href` is a docs path without a locale (`/docs/inventory`). The docs
  * site resolves the reader's own language, so a locale here would pin them to
  * ours. Never append a heading anchor either: heading slugs are translated, so
  * an English one does not exist on a localized page.

@@ -290,7 +290,7 @@ export function CheckInDialog({
         <DialogHeader>
           <DialogTitle>{t('checkIn.title')}</DialogTitle>
           <DialogDescription>{t('checkIn.description')}</DialogDescription>
-          <DocsLink href="/docs/features/tire-hotel" variant="hint" className="self-start" />
+          <DocsLink href="/docs/workshop/tyre-hotel" variant="hint" className="self-start" />
         </DialogHeader>
 
         <div className="space-y-5">

@@ -1,0 +1,66 @@
+---
+title: Customer notifications
+description: Send customers email and SMS updates from a job, and set up the email account WRMS Pro sends from.
+audience: [Service Advisor, Administrator]
+keywords: [notify customer, email customer, text customer, car ready, status update email, email settings, smtp, sender address, from address, email provider, resend, postmark, mailgun, sendgrid, amazon ses]
+---
+
+WRMS Pro can tell a customer about their job by email or SMS at the moments that matter, straight from the work order.
+
+## Ways to notify a customer
+
+| When | How |
+|---|---|
+| You change a work order's status | WRMS Pro asks whether to **Notify** the customer. Tick **SMS** and/or **Email** and select **Send**, or **Skip**. |
+| Any time during the job | Select **Notify** at the top of the work order. |
+| Sending a document | Use **Share** on the quote, invoice or inspection. See [Share links](/docs/customer-experience/shared-links). |
+| Sending a video update | Create a [status report](/docs/customer-experience/job-status-updates). |
+
+The work order's **Customer Notifications** panel lists what was sent and when, and by which channel.
+
+<Screenshot screen="Notify customer dialog after a status change" />
+
+If the customer has no email or phone number on file, that option is unavailable and says so. Add the details to the [customer record](/docs/workshop/customers).
+
+## Email
+
+### Use the WRMS Pro sender (default)
+
+Out of the box, emails are sent through the platform's default email service. Nothing to set up.
+
+### Send from your own email account
+
+To send from your own domain (for example `service@yourworkshop.com.au`) so replies come to you:
+
+<Steps>
+<Step>Open **Settings → Providers → Email**.</Step>
+<Step>Turn on **Use custom email provider**.</Step>
+<Step>
+Choose your provider and enter its details:
+
+| Provider | You need |
+|---|---|
+| SMTP (for example Microsoft 365, Google Workspace, your host) | **SMTP Host**, **SMTP Port**, **Username**, **Password**, TLS options |
+| Resend | **API Key** |
+| Postmark | **Server Token** |
+| Mailgun | **API Key**, **Domain**, **Region** |
+| SendGrid | **API Key** |
+| Amazon SES | **Access Key ID**, **Secret Access Key**, **AWS Region** |
+</Step>
+<Step>Enter the **From Email** and **From Name** customers will see.</Step>
+<Step>Select **Save Settings**, then **Send Test Email**.</Step>
+</Steps>
+
+<Warning title="Set up your domain's sending records">
+  Your email provider will ask you to add records (such as SPF and DKIM) to your domain so your mail is trusted. Without them, invoices can land in junk folders. Your provider's help pages explain what to add.
+</Warning>
+
+## SMS
+
+SMS needs your own SMS provider account. See [SMS](/docs/customer-experience/sms).
+
+## Permissions
+
+Sending a notification needs access to the work order. Changing email settings needs **Settings → Edit**, and a plan that includes custom email settings.
+
+<RelatedArticles pages={['/docs/customer-experience/sms', '/docs/customer-experience/job-status-updates', '/docs/troubleshooting/notification-problems']} />

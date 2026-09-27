@@ -34,6 +34,8 @@ export const MARKETING_HEADER_SOURCES = [
   '/terms',
   '/privacy',
   '/contact',
+  '/docs',
+  '/docs/:path*',
 ] as const
 
 /**

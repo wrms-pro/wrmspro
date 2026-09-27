@@ -123,7 +123,7 @@ export function TechnicianDialog({
           <DialogTitle>
             {technician ? t("editTitle") : t("addTitle")}
           </DialogTitle>
-          <DocsLink href="/docs/configuration/work-orders/technician-assignment" variant="hint" className="self-start" />
+          <DocsLink href="/docs/workshop/technicians" variant="hint" className="self-start" />
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">

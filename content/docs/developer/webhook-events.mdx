@@ -1,0 +1,96 @@
+---
+title: Webhook events
+description: The full list of events a WRMS Pro webhook can subscribe to, grouped by record type.
+audience: [Developer]
+verification: partially-verified
+keywords: [webhook events, event list, event types, customer.create, service.status, payment.create, quote.convert, inspection.complete, wildcard]
+---
+
+Subscribe to individual events, or to **All events** (`*`). The groups below match the checkboxes in **Settings → Webhooks**.
+
+## Customers
+
+| Event | Sent when |
+|---|---|
+| `customer.create` | A customer is added. |
+| `customer.update` | A customer is changed. |
+| `customer.delete` | A customer is deleted. |
+
+## Vehicles
+
+| Event | Sent when |
+|---|---|
+| `vehicle.create` | A vehicle is added. |
+| `vehicle.update` | A vehicle is changed. |
+| `vehicle.delete` | A vehicle is deleted. |
+| `vehicle.archive` | A vehicle is archived. |
+| `vehicle.unarchive` | A vehicle is unarchived. |
+
+## Service records (work orders)
+
+| Event | Sent when |
+|---|---|
+| `service.create` | A work order is created. |
+| `service.update` | A work order is changed. |
+| `service.status` | A work order's status changes. |
+| `service.delete` | A work order is deleted. |
+
+Work order statuses are `pending`, `in-progress`, `paused`, `waiting-parts`, `waiting-approval`, `completed` and `cancelled`. Older records may carry other values.
+
+## Quotes
+
+| Event | Sent when |
+|---|---|
+| `quote.create` | A quote is created. |
+| `quote.update` | A quote is changed. |
+| `quote.status` | A quote's status changes. |
+| `quote.convert` | A quote is converted into a work order. |
+| `quote.delete` | A quote is deleted. |
+
+Quote statuses are `draft`, `sent`, `accepted`, `rejected`, `changes_requested`, `converted` and `expired`.
+
+## Payments
+
+| Event | Sent when |
+|---|---|
+| `payment.create` | A payment is recorded. |
+| `payment.delete` | A payment is deleted. |
+
+## Inspections
+
+| Event | Sent when |
+|---|---|
+| `inspection.create` | An inspection is started. |
+| `inspection.complete` | An inspection is completed. |
+| `inspection.delete` | An inspection is deleted. |
+
+## Inventory
+
+| Event | Sent when |
+|---|---|
+| `inventory.create` | A part is added. |
+| `inventory.update` | A part is changed. |
+| `inventory.delete` | A part is deleted. |
+
+## Findings (observations)
+
+| Event | Sent when |
+|---|---|
+| `finding.create` | An observation is recorded on a vehicle. |
+| `finding.update` | An observation is changed. |
+| `finding.resolve` | An observation is marked resolved. |
+| `finding.delete` | An observation is deleted. |
+
+## Diagnostic
+
+| Event | Sent when |
+|---|---|
+| `ping.test` | You select **Send test** on a webhook. `data` is `{ "test": true }`. |
+
+<Note>
+  The event names above are the complete list. Build your integration to tolerate an event you expected not arriving, and use the record's id to fetch or reconcile its current state.
+</Note>
+
+There is no event for invoices being voided, for stock movements or for purchase orders in the current release.
+
+<RelatedArticles pages={['/docs/developer/webhooks', '/docs/developer/technical-reference']} />

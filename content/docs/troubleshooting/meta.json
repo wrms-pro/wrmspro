@@ -1,0 +1,18 @@
+{
+  "title": "Troubleshooting",
+  "icon": "LifeBuoy",
+  "pages": [
+    "login-problems",
+    "dashboard-problems",
+    "work-order-problems",
+    "invoice-problems",
+    "payment-problems",
+    "notification-problems",
+    "sms-problems",
+    "whatsapp-problems",
+    "import-problems",
+    "pwa-mobile-problems",
+    "access-and-permissions",
+    "common-errors"
+  ]
+}

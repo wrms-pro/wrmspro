@@ -1,0 +1,13 @@
+{
+  "title": "Getting Started",
+  "icon": "Rocket",
+  "pages": [
+    "what-is-wrms-pro",
+    "how-wrms-works",
+    "account-setup",
+    "workshop-setup",
+    "users-and-roles",
+    "first-steps-checklist",
+    "data-import"
+  ]
+}

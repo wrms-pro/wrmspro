@@ -1,0 +1,37 @@
+---
+title: Audit log
+description: A record of who created, changed and deleted what in your workshop, and when.
+audience: [Workshop Owner, Administrator]
+keywords: [audit log, audit trail, activity log, history of changes, who deleted, who changed, track staff activity, compliance]
+---
+
+The audit log answers "who did that?". WRMS Pro records changes across the workshop — customers, vehicles, work orders, quotes, payments, inspections, stock, price lists, settings and more — with the person, the time and the details.
+
+## Open the audit log
+
+Select **Audit Log** in the sidebar. It is available to people who can view settings (**Settings → View**).
+
+<Screenshot screen="Audit log with filters" />
+
+## Find an entry
+
+- **Search audit logs...** by text.
+- Filter by **All actions**, **All entities** (the type of record) and **All users**.
+
+Each row shows the **Timestamp**, **User**, **Action** and **Details**. Select a row to see **Log Details**, including the record's ID and technical details of where the change came from.
+
+## How long entries are kept
+
+Older entries are removed automatically. By default entries are kept for one year.
+
+## Tips
+
+- Check the log after someone leaves, to confirm nothing unexpected happened before their access was removed.
+- When a customer disputes a price change or a payment, the log shows who changed it and when.
+- The audit log is read-only: entries cannot be edited or deleted from the audit log screen.
+
+## Related
+
+Many audit events can also be sent to other systems as [webhooks](/docs/developer/webhooks).
+
+<RelatedArticles pages={['/docs/administration/security', '/docs/administration/roles-and-permissions']} />

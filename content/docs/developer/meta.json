@@ -1,0 +1,14 @@
+{
+  "title": "Developer",
+  "icon": "Code",
+  "pages": [
+    "authentication",
+    "api-endpoints",
+    "webhooks",
+    "webhook-events",
+    "verifying-signatures",
+    "errors-and-retries",
+    "integration-guides",
+    "technical-reference"
+  ]
+}

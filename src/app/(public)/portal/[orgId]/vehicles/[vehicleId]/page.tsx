@@ -27,16 +27,21 @@ export default async function PortalVehicleDetailPage({
   const t = await getTranslations('portal.vehicles')
   const tInvoices = await getTranslations('portal.invoices')
   const tWarranty = await getTranslations('vehicles.services.warranty.status')
-  const [result, serviceTypeSetting] = await Promise.all([
+  const [result, workshopSettings] = await Promise.all([
     getPortalVehicleDetail(vehicleId),
     withTenant(orgId, (tx) =>
-      tx.appSetting.findUnique({
-        where: { organizationId_key: { organizationId: orgId, key: 'workshop.serviceType' } },
-        select: { value: true },
+      tx.appSetting.findMany({
+        where: { organizationId: orgId, key: { in: ['workshop.serviceType', 'workshop.unitSystem'] } },
+        select: { key: true, value: true },
       })
     ),
   ])
-  const serviceType = (serviceTypeSetting?.value || 'automotive') as 'automotive' | 'marine'
+  const setting = (key: string) => workshopSettings.find((s) => s.key === key)?.value
+  const serviceType = (setting('workshop.serviceType') || 'automotive') as 'automotive' | 'marine'
+  // The workshop's own unit, as everywhere else in the app. This said "mi"
+  // whatever the workshop had chosen, so customers of a metric workshop saw
+  // their odometer in miles.
+  const distanceUnit = (setting('workshop.unitSystem') || 'metric') === 'imperial' ? 'mi' : 'km'
 
   if (!result.success || !result.data) {
     return (
@@ -72,7 +77,7 @@ export default async function PortalVehicleDetailPage({
                 <span>
                   {serviceType === 'marine'
                     ? `${v.mileage.toLocaleString()} hrs`
-                    : `${v.mileage.toLocaleString()} mi`}
+                    : `${v.mileage.toLocaleString()} ${distanceUnit}`}
                 </span>
               )}
               {v.color && <span>{v.color}</span>}

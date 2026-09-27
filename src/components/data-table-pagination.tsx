@@ -54,6 +54,11 @@ export function DataTablePagination({
   const startItem = (page - 1) * pageSize + 1;
   const endItem = Math.min(page * pageSize, total);
   const goTo = (target: number) => onNavigate({ [pageParam]: target });
+  // A list whose default page size is not one of the offered sizes (work
+  // orders show 20) rendered an empty box. The current size is always offered.
+  const sizes = pageSizes.includes(String(pageSize))
+    ? pageSizes
+    : [...pageSizes, String(pageSize)].sort((a, b) => Number(a) - Number(b));
 
   return (
     <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
@@ -67,7 +72,7 @@ export function DataTablePagination({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {pageSizes.map((size) => (
+            {sizes.map((size) => (
               <SelectItem key={size} value={size}>
                 {size}
               </SelectItem>

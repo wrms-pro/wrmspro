@@ -31,7 +31,7 @@ export async function getAiConfig(organizationId: string,
   const map = new Map(settings.map((s) => [s.key, s.value]))
 
   if (map.get(AI_KEYS.AI_ENABLED) !== 'true') {
-    throw new Error('AI is not enabled. Configure it in Settings → AI.')
+    throw new Error('AI is not enabled. Configure it in Settings → Apps & API.')
   }
 
   const provider = map.get(AI_KEYS.AI_PROVIDER)

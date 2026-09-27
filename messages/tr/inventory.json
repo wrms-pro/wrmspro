@@ -147,7 +147,8 @@
       "service_record_deleted": "İş emri silindi",
       "quote_conversion": "Teklif dönüştürüldü",
       "manual_adjustment": "Manuel düzeltme",
-      "bulk_markup": "Toplu kâr marjı"
+      "bulk_markup": "Toplu kâr marjı",
+      "purchase_order_receipt": "Satın alma siparişinden teslim alındı"
     },
     "backToInventory": "Stok",
     "reason": "Neden",

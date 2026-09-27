@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { resolvePortalOrg } from "@/lib/portal-slug";
 import { notFound } from "next/navigation";
 import { PublicBookingWidget } from "@/features/portal/Components/PublicBookingWidget";
 import { isPortalOpen } from "@/features/portal/Lib/portalAccess";
@@ -8,12 +8,12 @@ export default async function PublicBookingPage({
 }: {
   params: Promise<{ orgId: string }>;
 }) {
-  const { orgId } = await params;
+  const { orgId: orgParam } = await params;
 
-  const org = await db.organization.findUnique({
-    where: { id: orgId },
-    select: { name: true },
-  });
+  // The workshop's portal slug or its id, like the portal itself, so the link
+  // a workshop shares can be /book/harbour-city-motors rather than an id.
+  const org = await resolvePortalOrg(orgParam);
+  const orgId = org?.id ?? orgParam;
 
   // Not found, rather than a "closed" notice: a workshop that has not opened
   // its portal should not be discoverable through this URL at all.

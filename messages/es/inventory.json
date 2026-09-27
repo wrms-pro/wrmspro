@@ -147,7 +147,8 @@
       "service_record_deleted": "Orden eliminada",
       "quote_conversion": "Presupuesto convertido",
       "manual_adjustment": "Ajuste manual",
-      "bulk_markup": "Margen masivo"
+      "bulk_markup": "Margen masivo",
+      "purchase_order_receipt": "Recibido de orden de compra"
     },
     "backToInventory": "Inventario",
     "reason": "Motivo",

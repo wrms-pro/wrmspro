@@ -92,7 +92,7 @@
     "notes": "Note",
     "hideNotes": "Nascondi note",
     "staffNotes": "Note del personale:",
-    "notesPlaceholder": "Aggiungi note interne...",
+    "notesPlaceholder": "Nota per il cliente (visibile nel suo portale)…",
     "saveNotes": "Salva note",
     "submitted": "Inviata il {date}",
     "preferred": "Preferita: {date}",

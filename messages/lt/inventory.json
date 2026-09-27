@@ -147,7 +147,8 @@
       "service_record_deleted": "Užsakymas ištrintas",
       "quote_conversion": "Pasiūlymas konvertuotas",
       "manual_adjustment": "Rankinis koregavimas",
-      "bulk_markup": "Masinis antkainis"
+      "bulk_markup": "Masinis antkainis",
+      "purchase_order_receipt": "Gauta pagal pirkimo užsakymą"
     },
     "backToInventory": "Sandėlis",
     "reason": "Priežastis",

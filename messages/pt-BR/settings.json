@@ -1052,7 +1052,10 @@
     "version": "Versao",
     "website": "Site",
     "documentation": "Documentacao",
-    "changelog": "Registro de alterações"
+    "changelog": "Registro de alterações",
+    "docsDescription": "Guias para cada parte do WRMS Pro, com capturas de tela: configuração, trabalho diário, faturamento, portal do cliente e solução de problemas.",
+    "openDocs": "Abrir documentação",
+    "popularGuides": "Guias populares"
   },
   "portal": {
     "title": "Portal do cliente",
@@ -1104,7 +1107,11 @@
         "sand": "Areia"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Link de agendamento online",
+    "copyBookingUrl": "Copiar link de agendamento online",
+    "bookingUrlCopied": "Link de agendamento online copiado",
+    "bookingHint": "Coloque no seu site ou redes sociais. Qualquer pessoa pode agendar um serviço; os agendamentos chegam como solicitações de serviço."
   },
   "email": {
     "title": "Provedor de e-mail",

@@ -92,7 +92,7 @@
     "notes": "Заметки",
     "hideNotes": "Скрыть заметки",
     "staffNotes": "Заметки персонала:",
-    "notesPlaceholder": "Добавить внутренние заметки...",
+    "notesPlaceholder": "Заметка для клиента (видна в его портале)…",
     "saveNotes": "Сохранить заметки",
     "submitted": "Отправлено {date}",
     "preferred": "Предпочтительно: {date}",

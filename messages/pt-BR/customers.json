@@ -92,7 +92,7 @@
     "notes": "Observações",
     "hideNotes": "Ocultar Observações",
     "staffNotes": "Notas internas:",
-    "notesPlaceholder": "Adicionar notas internas...",
+    "notesPlaceholder": "Nota para o cliente (visível no portal dele)…",
     "saveNotes": "Salvar Observações",
     "submitted": "Enviado em {date}",
     "preferred": "Preferência: {date}",

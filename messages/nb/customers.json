@@ -92,7 +92,7 @@
     "notes": "Notater",
     "hideNotes": "Skjul notater",
     "staffNotes": "Personalnotater:",
-    "notesPlaceholder": "Legg til interne notater...",
+    "notesPlaceholder": "Notat til kunden (vises i kundeportalen)…",
     "saveNotes": "Lagre notater",
     "submitted": "Sendt inn {date}",
     "preferred": "Foretrukket: {date}",

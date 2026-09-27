@@ -147,7 +147,8 @@
       "service_record_deleted": "Ordine eliminato",
       "quote_conversion": "Preventivo convertito",
       "manual_adjustment": "Rettifica manuale",
-      "bulk_markup": "Ricarico massivo"
+      "bulk_markup": "Ricarico massivo",
+      "purchase_order_receipt": "Ricevuto da ordine d’acquisto"
     },
     "backToInventory": "Magazzino",
     "reason": "Motivo",

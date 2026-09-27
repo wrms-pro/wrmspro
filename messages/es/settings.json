@@ -1052,7 +1052,10 @@
     "version": "Version",
     "website": "Sitio web",
     "documentation": "Documentacion",
-    "changelog": "Registro de cambios"
+    "changelog": "Registro de cambios",
+    "docsDescription": "Guías de cada parte de WRMS Pro, con capturas: configuración, trabajo diario, facturación, portal de clientes y solución de problemas.",
+    "openDocs": "Abrir documentación",
+    "popularGuides": "Guías populares"
   },
   "portal": {
     "title": "Portal del cliente",
@@ -1104,7 +1107,11 @@
         "sand": "Arena"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Enlace de reserva online",
+    "copyBookingUrl": "Copiar enlace de reserva online",
+    "bookingUrlCopied": "Enlace de reserva online copiado",
+    "bookingHint": "Ponlo en tu web o redes sociales. Cualquiera puede reservar un servicio; las reservas llegan como solicitudes de servicio."
   },
   "email": {
     "title": "Proveedor de correo",

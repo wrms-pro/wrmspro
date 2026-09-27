@@ -62,6 +62,10 @@ export function CustomerPortalSettings({
 
   const portalParam = slug || orgId
   const portalUrl = `${appUrl}/portal/${portalParam}`
+  // The public booking page. It was only reachable by typing the address by
+  // hand: nothing in the app showed it. Like the portal, it takes the slug.
+  const bookingUrl = `${appUrl}/book/${portalParam}`
+  const [bookingCopied, setBookingCopied] = useState(false)
 
   const handleToggle = (checked: boolean) => {
     setEnabled(checked)
@@ -75,6 +79,13 @@ export function CustomerPortalSettings({
         toast.error(result.error ?? t('portal.failedUpdate'))
       }
     })
+  }
+
+  const handleCopyBooking = async () => {
+    await navigator.clipboard.writeText(bookingUrl)
+    setBookingCopied(true)
+    toast.success(t('portal.bookingUrlCopied'))
+    setTimeout(() => setBookingCopied(false), 2000)
   }
 
   const handleCopy = async () => {
@@ -265,6 +276,23 @@ export function CustomerPortalSettings({
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">{t('portal.shareHint')}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="booking-url">{t('portal.bookingUrl')}</Label>
+                  <div className="flex gap-2">
+                    <Input id="booking-url" value={bookingUrl} readOnly className="font-mono text-sm" />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={handleCopyBooking}
+                      aria-label={t('portal.copyBookingUrl')}
+                    >
+                      {bookingCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{t('portal.bookingHint')}</p>
                 </div>
 
                 {/* Requests are submitted here but the alert that announces them

@@ -1052,7 +1052,10 @@
     "version": "Versie",
     "website": "Website",
     "documentation": "Documentatie",
-    "changelog": "Changelog"
+    "changelog": "Changelog",
+    "docsDescription": "Handleidingen voor elk onderdeel van WRMS Pro, met schermafbeeldingen: inrichten, dagelijks werk, facturering, klantportaal en problemen oplossen.",
+    "openDocs": "Documentatie openen",
+    "popularGuides": "Populaire handleidingen"
   },
   "portal": {
     "title": "Klantenportaal",
@@ -1104,7 +1107,11 @@
         "sand": "Zand"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Link voor online boeken",
+    "copyBookingUrl": "Link voor online boeken kopiëren",
+    "bookingUrlCopied": "Link voor online boeken gekopieerd",
+    "bookingHint": "Zet deze op uw website of sociale media. Iedereen kan een onderhoudsbeurt boeken; boekingen komen binnen als serviceverzoeken."
   },
   "email": {
     "title": "E-mailprovider",

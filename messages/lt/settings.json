@@ -1052,7 +1052,10 @@
     "version": "Versija",
     "website": "Svetainė",
     "documentation": "Dokumentacija",
-    "changelog": "Pakeitimų žurnalas"
+    "changelog": "Pakeitimų žurnalas",
+    "docsDescription": "Visų WRMS Pro dalių vadovai su ekrano nuotraukomis: nustatymas, kasdienis darbas, sąskaitos, klientų portalas ir problemų sprendimas.",
+    "openDocs": "Atidaryti dokumentaciją",
+    "popularGuides": "Populiarūs vadovai"
   },
   "portal": {
     "title": "Kliento portalas",
@@ -1104,7 +1107,11 @@
         "sand": "Smėlis"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Internetinės registracijos nuoroda",
+    "copyBookingUrl": "Kopijuoti internetinės registracijos nuorodą",
+    "bookingUrlCopied": "Internetinės registracijos nuoroda nukopijuota",
+    "bookingHint": "Įdėkite ją į svetainę ar socialinius tinklus. Bet kas gali užsiregistruoti; registracijos gaunamos kaip paslaugų užklausos."
   },
   "email": {
     "title": "El. pašto tiekėjas",

@@ -1052,7 +1052,10 @@
     "version": "Version",
     "website": "Site web",
     "documentation": "Documentation",
-    "changelog": "Journal des modifications"
+    "changelog": "Journal des modifications",
+    "docsDescription": "Des guides pour chaque partie de WRMS Pro, avec captures d’écran : configuration, travail quotidien, facturation, portail client et résolution des problèmes.",
+    "openDocs": "Ouvrir la documentation",
+    "popularGuides": "Guides populaires"
   },
   "portal": {
     "title": "Portail client",
@@ -1104,7 +1107,11 @@
         "sand": "Sable"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Lien de réservation en ligne",
+    "copyBookingUrl": "Copier le lien de réservation en ligne",
+    "bookingUrlCopied": "Lien de réservation en ligne copié",
+    "bookingHint": "Ajoutez-le à votre site ou à vos réseaux sociaux. Tout le monde peut réserver ; les réservations arrivent comme demandes de service."
   },
   "email": {
     "title": "Fournisseur de messagerie",

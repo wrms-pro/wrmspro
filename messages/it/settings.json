@@ -1052,7 +1052,10 @@
     "version": "Versione",
     "website": "Sito web",
     "documentation": "Documentazione",
-    "changelog": "Registro modifiche"
+    "changelog": "Registro modifiche",
+    "docsDescription": "Guide per ogni parte di WRMS Pro, con screenshot: configurazione, lavoro quotidiano, fatturazione, portale clienti e risoluzione dei problemi.",
+    "openDocs": "Apri la documentazione",
+    "popularGuides": "Guide più usate"
   },
   "portal": {
     "title": "Portale clienti",
@@ -1104,7 +1107,11 @@
         "sand": "Sabbia"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Link di prenotazione online",
+    "copyBookingUrl": "Copia link di prenotazione online",
+    "bookingUrlCopied": "Link di prenotazione online copiato",
+    "bookingHint": "Inseriscilo nel tuo sito o sui social. Chiunque può prenotare un servizio; le prenotazioni arrivano come richieste di servizio."
   },
   "email": {
     "title": "Provider e-mail",

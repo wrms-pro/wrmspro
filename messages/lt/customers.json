@@ -92,7 +92,7 @@
     "notes": "Pastabos",
     "hideNotes": "Slėpti pastabas",
     "staffNotes": "Personalo pastabos:",
-    "notesPlaceholder": "Pridėti vidines pastabas...",
+    "notesPlaceholder": "Pastaba klientui (matoma jo portale)…",
     "saveNotes": "Išsaugoti pastabas",
     "submitted": "Pateikta {date}",
     "preferred": "Pageidaujama: {date}",

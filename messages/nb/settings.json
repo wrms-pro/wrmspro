@@ -1052,7 +1052,10 @@
     "version": "Versjon",
     "website": "Nettsted",
     "documentation": "Dokumentasjon",
-    "changelog": "Endringslogg"
+    "changelog": "Endringslogg",
+    "docsDescription": "Veiledninger for alle deler av WRMS Pro, med skjermbilder: oppsett, daglig arbeid, fakturering, kundeportalen og feilsøking.",
+    "openDocs": "Åpne dokumentasjonen",
+    "popularGuides": "Populære veiledninger"
   },
   "portal": {
     "title": "Kundeportal",
@@ -1104,7 +1107,11 @@
         "sand": "Sand"
       }
     },
-    "copyUrl": "Copy portal URL"
+    "copyUrl": "Copy portal URL",
+    "bookingUrl": "Lenke til nettbestilling",
+    "copyBookingUrl": "Kopier lenke til nettbestilling",
+    "bookingUrlCopied": "Lenke til nettbestilling kopiert",
+    "bookingHint": "Legg den på nettsiden eller i sosiale medier. Alle kan bestille service; bestillinger kommer inn som serviceforespørsler."
   },
   "email": {
     "title": "E-postleverandor",

@@ -109,7 +109,7 @@ function SortablePartRow({
         // Stacked card while the editor is narrow, one table row once its
         // container is wide enough to hold every column at a usable size
         'grid grid-cols-[auto_1fr] gap-2 rounded-lg border p-2',
-        '@2xl:grid-cols-[auto_1fr_2fr_0.6fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] @2xl:rounded-none @2xl:border-0 @2xl:p-0',
+        '@2xl:grid-cols-[auto_1fr_1.8fr_0.8fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] @2xl:rounded-none @2xl:border-0 @2xl:p-0',
         isDragging && dragEnabled && 'z-10 opacity-75'
       )}
     >
@@ -166,7 +166,10 @@ function SortablePartRow({
               value={part.quantity}
               aria-label={t('qty')}
               onChange={(e) => updatePart(index, 'quantity', e.target.value)}
-              className={cn(part.unit && 'pr-9')}
+              // Tight left padding and a short suffix gap: with the unit label
+              // taking 36px of a narrow column, the quantity itself used to have
+              // no room left and did not show at all on a laptop screen.
+              className={cn('px-2', part.unit && 'pr-7')}
             />
             {part.unit && (
               <span className="pointer-events-none absolute right-2 top-1/2 max-w-8 -translate-y-1/2 truncate text-xs text-muted-foreground">
@@ -389,7 +392,7 @@ export function PartsEditor({
 
       {partItems.length > 0 && (
         <>
-          <div className="hidden grid-cols-[auto_1fr_2fr_0.6fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] gap-2 text-xs font-medium text-muted-foreground @2xl:grid">
+          <div className="hidden grid-cols-[auto_1fr_1.8fr_0.8fr_0.9fr_0.7fr_0.9fr_0.9fr_auto] gap-2 text-xs font-medium text-muted-foreground @2xl:grid">
             <span className="w-6" />
             <span>{t('partNumber')}</span>
             <span>{t('name')}</span>

@@ -18,6 +18,12 @@ frontend:
         - rm -rf .next/diagnostics
         - rm -rf .next/trace
         - rm -rf .next/trace-build
+        # Turbopack links server externals (the whole Prisma client, ~72MB with
+        # every database engine) into .next/node_modules for `next start`. The
+        # deployed server runs from .next/standalone, which has its own copy,
+        # so this folder is unused -- but Amplify follows the links when it
+        # packs the artifact, and it pushed the build over the 220MB limit.
+        - rm -rf .next/node_modules
         - find .next -name "*.map" -type f -delete
   artifacts:
     baseDirectory: .next

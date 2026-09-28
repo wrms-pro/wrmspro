@@ -1044,7 +1044,11 @@
     "validated": "Licence validee avec succès",
     "invalid": "Cle de licence invalide",
     "failedValidate": "Échec de la validation de la licence",
-    "keyHint": "Chaque cle de licence est liée a cette organisation et ne peut pas être partagee entre plusieurs organisations."
+    "keyHint": "Chaque cle de licence est liée a cette organisation et ne peut pas être partagee entre plusieurs organisations.",
+    "cloudDescription": "La marque blanche retire la marque WRMS Pro des factures, devis et de l'application.",
+    "includedInPlan": "Inclus dans votre forfait {plan}. La marque WRMS Pro est retirée de vos factures, devis et de l'application.",
+    "notIncluded": "Votre atelier n'a pas de forfait actif, la marque WRMS Pro est donc affichée. Choisissez un forfait pour la retirer.",
+    "viewPlans": "Voir les forfaits"
   },
   "about": {
     "title": "A propos de WRMS Pro",

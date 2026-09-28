@@ -1044,7 +1044,11 @@
     "validated": "Lisans başarıyla doğrulandı",
     "invalid": "Geçersiz lisans anahtarı",
     "failedValidate": "Lisans doğrulanamadı",
-    "keyHint": "Her lisans anahtarı bu kuruluşa bağlıdır ve birden fazla kuruluşta paylaşılamaz."
+    "keyHint": "Her lisans anahtarı bu kuruluşa bağlıdır ve birden fazla kuruluşta paylaşılamaz.",
+    "cloudDescription": "Beyaz etiket, WRMS Pro markasını faturalardan, tekliflerden ve uygulamadan kaldırır.",
+    "includedInPlan": "{plan} planınıza dahil. WRMS Pro markası faturalarınızdan, tekliflerinizden ve uygulamadan kaldırıldı.",
+    "notIncluded": "Atölyenizin aktif bir planı yok, bu yüzden WRMS Pro markası gösteriliyor. Kaldırmak için bir plan seçin.",
+    "viewPlans": "Planları gör"
   },
   "about": {
     "title": "WRMS Pro Hakkında",

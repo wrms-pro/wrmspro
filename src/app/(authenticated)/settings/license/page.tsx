@@ -1,18 +1,28 @@
 import { getAuthContext } from "@/lib/get-auth-context";
 import { withTenant } from "@/lib/tenant-db";
 import { redirect } from "next/navigation";
-import { isCloudMode } from "@/lib/features";
+import { getFeatures, getSubscriptionForOrg, isCloudMode } from "@/lib/features";
 import { LicenseSettings } from "@/features/settings/Components/license-settings";
+import { LicenseStatusCloud } from "@/features/settings/Components/license-status-cloud";
 import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
 import { isDemoMode } from "@/lib/demo";
 
 export default async function LicensePage() {
-  if (isCloudMode()) {
-    redirect("/settings");
-  }
-
   const authContext = await getAuthContext();
   if (!authContext) redirect("/auth/sign-in");
+
+  if (isCloudMode()) {
+    const [features, subscription] = await Promise.all([
+      getFeatures(authContext.organizationId),
+      getSubscriptionForOrg(authContext.organizationId),
+    ]);
+    return (
+      <LicenseStatusCloud
+        whiteLabel={features.brandingRemoved}
+        planName={subscription?.plan.name ?? null}
+      />
+    );
+  }
 
   const settings = await withTenant(authContext.organizationId, (tx) =>
     tx.appSetting.findMany({

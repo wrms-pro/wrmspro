@@ -131,7 +131,9 @@ const settingsCategories: SettingsCategory[] = [
     items: [
       { key: 'data', href: '/settings/data', icon: Database },
       { key: 'install', href: '/settings/install', icon: Download },
-      { key: 'license', href: '/settings/license', icon: Key, selfHostedOnly: true },
+      // Self-hosted: enter and validate a key. Cloud: white-label comes with
+      // the plan, so the page only reports whether it is on.
+      { key: 'license', href: '/settings/license', icon: Key },
       { key: 'about', href: '/settings/about', icon: Info },
     ],
   },

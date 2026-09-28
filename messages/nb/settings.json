@@ -1044,7 +1044,11 @@
     "validated": "Lisens validert",
     "invalid": "Ugyldig lisensnokkel",
     "failedValidate": "Kunne ikke validere lisens",
-    "keyHint": "Hver lisensnokkel er knyttet til denne organisasjonen og kan ikke deles mellom flere organisasjoner."
+    "keyHint": "Hver lisensnokkel er knyttet til denne organisasjonen og kan ikke deles mellom flere organisasjoner.",
+    "cloudDescription": "White-label fjerner WRMS Pro-merkevaren fra fakturaer, tilbud og applikasjonen.",
+    "includedInPlan": "Inkludert i {plan}-planen din. WRMS Pro-merkevaren er fjernet fra fakturaer, tilbud og appen.",
+    "notIncluded": "Verkstedet ditt har ingen aktiv plan, så WRMS Pro-merkevaren vises. Velg en plan for å fjerne den.",
+    "viewPlans": "Se planer"
   },
   "about": {
     "title": "Om WRMS Pro",

@@ -1044,7 +1044,11 @@
     "validated": "Licença validada com sucesso",
     "invalid": "Chave de licença invalida",
     "failedValidate": "Falha ao validar a licença",
-    "keyHint": "Cada chave de licença esta vinculada a esta organização e nao pode ser compartilhada entre varias organizações."
+    "keyHint": "Cada chave de licença esta vinculada a esta organização e nao pode ser compartilhada entre varias organizações.",
+    "cloudDescription": "O white-label remove a marca WRMS Pro de faturas, orçamentos e do aplicativo.",
+    "includedInPlan": "Incluído no seu plano {plan}. A marca WRMS Pro foi removida das suas faturas, orçamentos e do app.",
+    "notIncluded": "Sua oficina não tem um plano ativo, por isso a marca WRMS Pro aparece. Escolha um plano para removê-la.",
+    "viewPlans": "Ver planos"
   },
   "about": {
     "title": "Sobre o WRMS Pro",

@@ -1044,7 +1044,11 @@
     "validated": "Lizenz erfolgreich validiert",
     "invalid": "Ungültiger Lizenzschlüssel",
     "failedValidate": "Lizenz konnte nicht validiert werden",
-    "keyHint": "Jeder Lizenzschlüssel ist an diese Organisation gebunden und kann nicht für mehrere Organisationen verwendet werden."
+    "keyHint": "Jeder Lizenzschlüssel ist an diese Organisation gebunden und kann nicht für mehrere Organisationen verwendet werden.",
+    "cloudDescription": "White-Label entfernt das WRMS Pro-Branding von Rechnungen, Angeboten und der Anwendung.",
+    "includedInPlan": "In Ihrem Tarif {plan} enthalten. Das WRMS Pro-Branding ist von Ihren Rechnungen, Angeboten und der App entfernt.",
+    "notIncluded": "Ihr Betrieb hat keinen aktiven Tarif, daher wird das WRMS Pro-Branding angezeigt. Wählen Sie einen Tarif, um es zu entfernen.",
+    "viewPlans": "Tarife ansehen"
   },
   "about": {
     "title": "Uber WRMS Pro",

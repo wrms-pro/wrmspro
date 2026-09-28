@@ -1044,7 +1044,11 @@
     "validated": "Licencija sėkmingai patvirtinta",
     "invalid": "Neteisingas licencijos raktas",
     "failedValidate": "Nepavyko patvirtinti licencijos",
-    "keyHint": "Kiekvienas licencijos raktas susietas su šia organizacija ir negali būti naudojamas keliose organizacijose."
+    "keyHint": "Kiekvienas licencijos raktas susietas su šia organizacija ir negali būti naudojamas keliose organizacijose.",
+    "cloudDescription": "Baltasis ženklas pašalina WRMS Pro prekės ženklą iš sąskaitų, pasiūlymų ir programos.",
+    "includedInPlan": "Įtraukta į jūsų {plan} planą. WRMS Pro prekės ženklas pašalintas iš sąskaitų, pasiūlymų ir programos.",
+    "notIncluded": "Jūsų servisas neturi aktyvaus plano, todėl rodomas WRMS Pro prekės ženklas. Pasirinkite planą, kad jį pašalintumėte.",
+    "viewPlans": "Peržiūrėti planus"
   },
   "about": {
     "title": "Apie WRMS Pro",

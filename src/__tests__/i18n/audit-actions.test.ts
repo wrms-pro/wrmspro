@@ -68,6 +68,8 @@ function emittedActions(): string[] {
 const PLATFORM_ONLY = new Set([
   "admin.user.delete",
   "admin.organization.delete",
+  "admin.organization.grantAccess",
+  "admin.organization.revokeAccess",
   "admin.superAdmin.grant",
   "admin.superAdmin.revoke",
   "admin.user.markEmailVerified",

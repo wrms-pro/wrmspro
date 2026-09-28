@@ -147,5 +147,32 @@
     "noSubscription": "Aucun abonnement actif",
     "renews": "Renouvellement",
     "cancelsAt": "Se termine le"
+  },
+  "grantAccess": {
+    "title": "Accorder l'accès",
+    "description": "Attribuer directement un forfait à cet atelier, sans Stripe.",
+    "plan": "Forfait",
+    "duration": "Durée",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Illimitée",
+      "1m": "1 mois",
+      "3m": "3 mois",
+      "6m": "6 mois",
+      "1y": "1 an"
+    },
+    "grant": "Accorder l'accès",
+    "revoke": "Retirer l'accès",
+    "revokeConfirm": "Retirer l'accès accordé ? L'atelier repasse au forfait gratuit.",
+    "granted": "Accès accordé",
+    "grantFailed": "Impossible d'accorder l'accès",
+    "revoked": "Accès retiré",
+    "revokeFailed": "Impossible de retirer l'accès",
+    "stripeNote": "Cet atelier paie via Stripe. L'accès s'applique tout de suite, mais le prochain renouvellement Stripe peut rétablir le forfait payant."
   }
 }

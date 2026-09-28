@@ -147,5 +147,32 @@
     "noSubscription": "Ingen aktivt abonnement",
     "renews": "Fornyes",
     "cancelsAt": "Avsluttes"
+  },
+  "grantAccess": {
+    "title": "Gi tilgang",
+    "description": "Gi dette verkstedet en plan direkte, uten Stripe.",
+    "plan": "Plan",
+    "duration": "Varighet",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "For alltid",
+      "1m": "1 måned",
+      "3m": "3 måneder",
+      "6m": "6 måneder",
+      "1y": "1 år"
+    },
+    "grant": "Gi tilgang",
+    "revoke": "Fjern tilgang",
+    "revokeConfirm": "Fjerne tilgangen du ga? Verkstedet går over til gratisplanen.",
+    "granted": "Tilgang gitt",
+    "grantFailed": "Kunne ikke gi tilgang",
+    "revoked": "Tilgang fjernet",
+    "revokeFailed": "Kunne ikke fjerne tilgang",
+    "stripeNote": "Dette verkstedet betaler via Stripe. Tilgangen gjelder nå, men neste fornyelse i Stripe kan sette den betalte planen tilbake."
   }
 }

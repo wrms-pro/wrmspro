@@ -147,5 +147,32 @@
     "noSubscription": "Etkin abonelik yok",
     "renews": "Yenileniyor",
     "cancelsAt": "Sona eriyor"
+  },
+  "grantAccess": {
+    "title": "Erişim ver",
+    "description": "Bu atölyeye Stripe olmadan doğrudan bir plan verin.",
+    "plan": "Plan",
+    "duration": "Süre",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Süresiz",
+      "1m": "1 ay",
+      "3m": "3 ay",
+      "6m": "6 ay",
+      "1y": "1 yıl"
+    },
+    "grant": "Erişim ver",
+    "revoke": "Erişimi kaldır",
+    "revokeConfirm": "Verilen erişim kaldırılsın mı? Atölye ücretsiz plana düşer.",
+    "granted": "Erişim verildi",
+    "grantFailed": "Erişim verilemedi",
+    "revoked": "Erişim kaldırıldı",
+    "revokeFailed": "Erişim kaldırılamadı",
+    "stripeNote": "Bu atölye Stripe ile ödüyor. Erişim hemen geçerli olur, ancak Stripe'taki sonraki yenileme ücretli planı geri getirebilir."
   }
 }

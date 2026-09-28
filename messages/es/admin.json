@@ -147,5 +147,32 @@
     "noSubscription": "Sin suscripción activa",
     "renews": "Se renueva",
     "cancelsAt": "Termina el"
+  },
+  "grantAccess": {
+    "title": "Conceder acceso",
+    "description": "Asigna un plan a este taller directamente, sin Stripe.",
+    "plan": "Plan",
+    "duration": "Duración",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Para siempre",
+      "1m": "1 mes",
+      "3m": "3 meses",
+      "6m": "6 meses",
+      "1y": "1 año"
+    },
+    "grant": "Conceder acceso",
+    "revoke": "Quitar acceso",
+    "revokeConfirm": "¿Quitar el acceso concedido? El taller pasará al plan gratuito.",
+    "granted": "Acceso concedido",
+    "grantFailed": "No se pudo conceder el acceso",
+    "revoked": "Acceso quitado",
+    "revokeFailed": "No se pudo quitar el acceso",
+    "stripeNote": "Este taller paga con Stripe. El cambio se aplica ya, pero la próxima renovación de Stripe puede restablecer el plan de pago."
   }
 }

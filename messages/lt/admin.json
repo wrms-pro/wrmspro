@@ -147,5 +147,32 @@
     "noSubscription": "Nėra aktyvios prenumeratos",
     "renews": "Atsinaujina",
     "cancelsAt": "Baigiasi"
+  },
+  "grantAccess": {
+    "title": "Suteikti prieigą",
+    "description": "Suteikite šiam servisui planą tiesiogiai, be Stripe.",
+    "plan": "Planas",
+    "duration": "Trukmė",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Visam laikui",
+      "1m": "1 mėnuo",
+      "3m": "3 mėnesiai",
+      "6m": "6 mėnesiai",
+      "1y": "1 metai"
+    },
+    "grant": "Suteikti prieigą",
+    "revoke": "Pašalinti prieigą",
+    "revokeConfirm": "Pašalinti suteiktą prieigą? Servisas grįš į nemokamą planą.",
+    "granted": "Prieiga suteikta",
+    "grantFailed": "Nepavyko suteikti prieigos",
+    "revoked": "Prieiga pašalinta",
+    "revokeFailed": "Nepavyko pašalinti prieigos",
+    "stripeNote": "Šis servisas moka per Stripe. Prieiga galioja iškart, bet kitas Stripe atnaujinimas gali grąžinti mokamą planą."
   }
 }

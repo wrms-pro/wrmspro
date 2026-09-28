@@ -27,7 +27,7 @@ import { ReadOnlyBanner, SaveButton } from '../read-only-guard'
 const PAYMENT_IDS = new Set(['stripe', 'paypal', 'vipps'])
 
 /**
- * Settings -> Apps & API. Every service, split by whether it is set up.
+ * Settings -> Apps & API -> Integrations. Every service, split by whether it is set up.
  * Setting one up happens on its existing settings page ("Connect" and
  * "Manage" go there); this page reports, filters, tests and disconnects.
  */
@@ -40,7 +40,7 @@ export function IntegrationsSettings({ integrations }: { integrations: Integrati
       <ReadOnlyBanner />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Apps &amp; API</h2>
+          <h2 className="text-lg font-semibold">Integrations</h2>
           <p className="text-sm text-muted-foreground">
             Services connected to your workshop, and the ones you can add. Each is set up once and then
             works in the background.

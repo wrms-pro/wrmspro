@@ -144,7 +144,7 @@
         "description": "Klientams ir komandai siunčiamų laiškų tekstas"
       },
       "integrations": {
-        "title": "Programos",
+        "title": "Integracijos",
         "description": "Prijungtos paslaugos, DI ir kt."
       },
       "priceLists": {

@@ -144,7 +144,7 @@
         "description": "Texte des e-mails aux clients et à l'équipe"
       },
       "integrations": {
-        "title": "Applications",
+        "title": "Intégrations",
         "description": "Services connectés, IA et plus"
       },
       "priceLists": {

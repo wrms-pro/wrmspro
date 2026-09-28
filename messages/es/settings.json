@@ -144,7 +144,7 @@
         "description": "Texto de los correos a clientes y equipo"
       },
       "integrations": {
-        "title": "Apps",
+        "title": "Integraciones",
         "description": "Servicios conectados, IA y más"
       },
       "priceLists": {

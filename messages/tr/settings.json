@@ -144,7 +144,7 @@
         "description": "Müşterilere ve ekibe giden e-postaların metni"
       },
       "integrations": {
-        "title": "Uygulamalar",
+        "title": "Entegrasyonlar",
         "description": "Bağlı hizmetler, yapay zekâ ve daha fazlası"
       },
       "priceLists": {

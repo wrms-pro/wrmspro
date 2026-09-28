@@ -147,5 +147,32 @@
     "noSubscription": "Nessun abbonamento attivo",
     "renews": "Si rinnova",
     "cancelsAt": "Termina il"
+  },
+  "grantAccess": {
+    "title": "Concedi accesso",
+    "description": "Assegna un piano a questa officina direttamente, senza Stripe.",
+    "plan": "Piano",
+    "duration": "Durata",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Per sempre",
+      "1m": "1 mese",
+      "3m": "3 mesi",
+      "6m": "6 mesi",
+      "1y": "1 anno"
+    },
+    "grant": "Concedi accesso",
+    "revoke": "Rimuovi accesso",
+    "revokeConfirm": "Rimuovere l'accesso concesso? L'officina torna al piano gratuito.",
+    "granted": "Accesso concesso",
+    "grantFailed": "Impossibile concedere l'accesso",
+    "revoked": "Accesso rimosso",
+    "revokeFailed": "Impossibile rimuovere l'accesso",
+    "stripeNote": "Questa officina paga tramite Stripe. La concessione vale subito, ma il prossimo rinnovo Stripe può ripristinare il piano a pagamento."
   }
 }

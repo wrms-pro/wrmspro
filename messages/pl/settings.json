@@ -144,7 +144,7 @@
         "description": "Treść e-maili do klientów i zespołu"
       },
       "integrations": {
-        "title": "Aplikacje",
+        "title": "Integracje",
         "description": "Połączone usługi, AI i więcej"
       },
       "priceLists": {
@@ -1044,7 +1044,11 @@
     "validated": "Licencja zweryfikowana pomyślnie",
     "invalid": "Nieprawidlowy klucz licencji",
     "failedValidate": "Nie udało się zweryfikować licencji",
-    "keyHint": "Każdy klucz licencji jest powiazany z ta organizacja i nie może być wspoldzielony między wieloma organizacjami."
+    "keyHint": "Każdy klucz licencji jest powiazany z ta organizacja i nie może być wspoldzielony między wieloma organizacjami.",
+    "cloudDescription": "White-label usuwa oznaczenia WRMS Pro z faktur, ofert i aplikacji.",
+    "includedInPlan": "W cenie planu {plan}. Oznaczenia WRMS Pro są usunięte z faktur, ofert i aplikacji.",
+    "notIncluded": "Twój warsztat nie ma aktywnego planu, dlatego widoczne są oznaczenia WRMS Pro. Wybierz plan, aby je usunąć.",
+    "viewPlans": "Zobacz plany"
   },
   "about": {
     "title": "O WRMS Pro",

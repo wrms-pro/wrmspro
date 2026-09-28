@@ -32,3 +32,20 @@ export type ToggleSuperAdminInput = z.infer<typeof toggleSuperAdminSchema>
 export type DeleteUserInput = z.infer<typeof deleteUserSchema>
 export type DeleteOrganizationInput = z.infer<typeof deleteOrganizationSchema>
 export type AdminSearchInput = z.infer<typeof adminSearchSchema>
+
+export const grantablePlans = ['starter', 'small', 'team', 'large'] as const
+export const grantDurations = ['forever', '1m', '3m', '6m', '1y'] as const
+
+export const grantOrganizationAccessSchema = z.object({
+  organizationId: z.string().min(1, 'Organization ID is required'),
+  plan: z.enum(grantablePlans),
+  duration: z.enum(grantDurations),
+})
+
+export const revokeOrganizationAccessSchema = z.object({
+  organizationId: z.string().min(1, 'Organization ID is required'),
+})
+
+export type GrantOrganizationAccessInput = z.infer<typeof grantOrganizationAccessSchema>
+export type GrantablePlan = (typeof grantablePlans)[number]
+export type GrantDuration = (typeof grantDurations)[number]

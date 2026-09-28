@@ -3,6 +3,7 @@
 import { withSuperAdmin } from "@/lib/with-super-admin";
 import { db } from "@/lib/db";
 import { withTenant } from "@/lib/tenant-db";
+import { PLAN_PRICING } from "@/lib/pricing";
 import {
   grantOrganizationAccessSchema,
   revokeOrganizationAccessSchema,
@@ -67,14 +68,26 @@ export async function grantOrganizationAccess(input: GrantOrganizationAccessInpu
         where: { name: { contains: plan, mode: "insensitive" } },
         select: { id: true, name: true, interval: true, isActive: true },
       });
-      const planRecord = candidates.sort(
-        (a, b) =>
-          Number(b.interval === "month") - Number(a.interval === "month") ||
-          Number(b.isActive) - Number(a.isActive),
-      )[0];
-      if (!planRecord) {
-        throw new Error(`No "${plan}" plan exists. Create it in the subscription plans first.`);
-      }
+      // A plan nobody has bought yet has no record, so create one the way the
+      // Stripe path does for an install with no price configured: named so
+      // planForSubscription recognises it, and with no Stripe price.
+      const pricing = PLAN_PRICING[plan];
+      const planRecord =
+        candidates.sort(
+          (a, b) =>
+            Number(b.interval === "month") - Number(a.interval === "month") ||
+            Number(b.isActive) - Number(a.isActive),
+        )[0] ??
+        (await db.subscriptionPlan.create({
+          data: {
+            name: pricing.name,
+            price: pricing.monthly,
+            interval: "month",
+            maxMembers: pricing.users,
+            stripePriceId: null,
+          },
+          select: { id: true, name: true, interval: true, isActive: true },
+        }));
 
       const now = new Date();
       const currentPeriodEnd = periodEndFor(duration, now);

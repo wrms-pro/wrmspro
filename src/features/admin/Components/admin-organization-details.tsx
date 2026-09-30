@@ -17,6 +17,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { useFormatDate } from '@/lib/use-format-date'
+import { GrantAccessCard } from './grant-access-card'
 
 type OrgDetails = {
   id: string
@@ -27,6 +28,7 @@ type OrgDetails = {
     planName: string
     currentPeriodEnd: string | null
     cancelAtPeriodEnd: boolean
+    managedByStripe: boolean
   } | null
   stats: {
     members: number
@@ -149,6 +151,14 @@ export function AdminOrganizationDetails({ org }: { org: OrgDetails }) {
             )}
           </div>
         </AppCard>
+
+      <GrantAccessCard
+        organizationId={org.id}
+        hasActiveSubscription={
+          org.subscription?.status === 'active' || org.subscription?.status === 'trialing'
+        }
+        managedByStripe={org.subscription?.managedByStripe ?? false}
+      />
 
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         {statCards.map((s) => (

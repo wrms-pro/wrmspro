@@ -147,5 +147,32 @@
   },
   "common": {
     "openMenu": "Open menu"
+  },
+  "grantAccess": {
+    "title": "Grant access",
+    "description": "Give this workshop a plan directly, without Stripe.",
+    "plan": "Plan",
+    "duration": "Duration",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Forever",
+      "1m": "1 month",
+      "3m": "3 months",
+      "6m": "6 months",
+      "1y": "1 year"
+    },
+    "grant": "Grant access",
+    "revoke": "Remove access",
+    "revokeConfirm": "Remove the access you granted? The workshop drops to the free plan.",
+    "granted": "Access granted",
+    "grantFailed": "Could not grant access",
+    "revoked": "Access removed",
+    "revokeFailed": "Could not remove access",
+    "stripeNote": "This workshop pays through Stripe. A grant here takes effect now, but Stripe's next renewal may set the paid plan back."
   }
 }

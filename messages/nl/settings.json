@@ -144,7 +144,7 @@
         "description": "Tekst van e-mails aan klanten en team"
       },
       "integrations": {
-        "title": "Apps",
+        "title": "Integraties",
         "description": "Gekoppelde diensten, AI en meer"
       },
       "priceLists": {
@@ -1044,7 +1044,11 @@
     "validated": "Licentie succesvol gevalideerd",
     "invalid": "Ongeldige licentiesleutel",
     "failedValidate": "Licentie valideren mislukt",
-    "keyHint": "Elke licentiesleutel is gekoppeld aan deze organisatie en kan niet worden gedeeld tussen meerdere organisaties."
+    "keyHint": "Elke licentiesleutel is gekoppeld aan deze organisatie en kan niet worden gedeeld tussen meerdere organisaties.",
+    "cloudDescription": "White-label verwijdert de WRMS Pro-branding van facturen, offertes en de applicatie.",
+    "includedInPlan": "Inbegrepen in je {plan}-abonnement. De WRMS Pro-branding is verwijderd van je facturen, offertes en de app.",
+    "notIncluded": "Je werkplaats heeft geen actief abonnement, dus de WRMS Pro-branding wordt getoond. Kies een abonnement om die te verwijderen.",
+    "viewPlans": "Abonnementen bekijken"
   },
   "about": {
     "title": "Over WRMS Pro",

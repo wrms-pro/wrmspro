@@ -147,5 +147,32 @@
     "noSubscription": "Geen actief abonnement",
     "renews": "Verlengt",
     "cancelsAt": "Eindigt op"
+  },
+  "grantAccess": {
+    "title": "Toegang verlenen",
+    "description": "Geef deze werkplaats direct een abonnement, zonder Stripe.",
+    "plan": "Abonnement",
+    "duration": "Duur",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Voor altijd",
+      "1m": "1 maand",
+      "3m": "3 maanden",
+      "6m": "6 maanden",
+      "1y": "1 jaar"
+    },
+    "grant": "Toegang verlenen",
+    "revoke": "Toegang intrekken",
+    "revokeConfirm": "Verleende toegang intrekken? De werkplaats valt terug naar het gratis abonnement.",
+    "granted": "Toegang verleend",
+    "grantFailed": "Kon geen toegang verlenen",
+    "revoked": "Toegang ingetrokken",
+    "revokeFailed": "Kon toegang niet intrekken",
+    "stripeNote": "Deze werkplaats betaalt via Stripe. De toegang geldt direct, maar de volgende verlenging in Stripe kan het betaalde abonnement terugzetten."
   }
 }

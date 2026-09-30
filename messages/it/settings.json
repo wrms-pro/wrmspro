@@ -144,7 +144,7 @@
         "description": "Testo delle email a clienti e team"
       },
       "integrations": {
-        "title": "App",
+        "title": "Integrazioni",
         "description": "Servizi collegati, IA e altro"
       },
       "priceLists": {
@@ -1044,7 +1044,11 @@
     "validated": "Licenza validata con successo",
     "invalid": "Chiave di licenza non valida",
     "failedValidate": "Validazione licenza non riuscita",
-    "keyHint": "Ogni chiave di licenza e legata a questa organizzazione e non puo essere condivisa tra piu organizzazioni."
+    "keyHint": "Ogni chiave di licenza e legata a questa organizzazione e non puo essere condivisa tra piu organizzazioni.",
+    "cloudDescription": "Il white-label rimuove il marchio WRMS Pro da fatture, preventivi e applicazione.",
+    "includedInPlan": "Incluso nel tuo piano {plan}. Il marchio WRMS Pro è rimosso da fatture, preventivi e app.",
+    "notIncluded": "La tua officina non ha un piano attivo, quindi il marchio WRMS Pro è visibile. Scegli un piano per rimuoverlo.",
+    "viewPlans": "Vedi i piani"
   },
   "about": {
     "title": "Informazioni su WRMS Pro",

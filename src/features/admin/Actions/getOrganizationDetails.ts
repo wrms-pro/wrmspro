@@ -17,6 +17,7 @@ export async function getOrganizationDetails(organizationId: string) {
             status: true,
             currentPeriodEnd: true,
             cancelAtPeriodEnd: true,
+            stripeSubscriptionId: true,
             plan: { select: { name: true } },
           },
         },
@@ -64,6 +65,7 @@ export async function getOrganizationDetails(organizationId: string) {
             planName: org.subscription.plan.name,
             currentPeriodEnd: org.subscription.currentPeriodEnd?.toISOString() ?? null,
             cancelAtPeriodEnd: org.subscription.cancelAtPeriodEnd,
+            managedByStripe: Boolean(org.subscription.stripeSubscriptionId),
           }
         : null,
       stats: {

@@ -147,5 +147,32 @@
     "noSubscription": "Sem assinatura ativa",
     "renews": "Renova",
     "cancelsAt": "Termina em"
+  },
+  "grantAccess": {
+    "title": "Conceder acesso",
+    "description": "Dê um plano a esta oficina diretamente, sem Stripe.",
+    "plan": "Plano",
+    "duration": "Duração",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Para sempre",
+      "1m": "1 mês",
+      "3m": "3 meses",
+      "6m": "6 meses",
+      "1y": "1 ano"
+    },
+    "grant": "Conceder acesso",
+    "revoke": "Remover acesso",
+    "revokeConfirm": "Remover o acesso concedido? A oficina volta para o plano gratuito.",
+    "granted": "Acesso concedido",
+    "grantFailed": "Não foi possível conceder o acesso",
+    "revoked": "Acesso removido",
+    "revokeFailed": "Não foi possível remover o acesso",
+    "stripeNote": "Esta oficina paga pelo Stripe. O acesso vale agora, mas a próxima renovação do Stripe pode restaurar o plano pago."
   }
 }

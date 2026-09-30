@@ -147,5 +147,32 @@
     "noSubscription": "Brak aktywnej subskrypcji",
     "renews": "Odnawia się",
     "cancelsAt": "Kończy się"
+  },
+  "grantAccess": {
+    "title": "Przyznaj dostęp",
+    "description": "Nadaj temu warsztatowi plan bezpośrednio, bez Stripe.",
+    "plan": "Plan",
+    "duration": "Czas trwania",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Bezterminowo",
+      "1m": "1 miesiąc",
+      "3m": "3 miesiące",
+      "6m": "6 miesięcy",
+      "1y": "1 rok"
+    },
+    "grant": "Przyznaj dostęp",
+    "revoke": "Odbierz dostęp",
+    "revokeConfirm": "Odebrać przyznany dostęp? Warsztat wróci do planu darmowego.",
+    "granted": "Dostęp przyznany",
+    "grantFailed": "Nie udało się przyznać dostępu",
+    "revoked": "Dostęp odebrany",
+    "revokeFailed": "Nie udało się odebrać dostępu",
+    "stripeNote": "Ten warsztat płaci przez Stripe. Dostęp działa od razu, ale następne odnowienie w Stripe może przywrócić płatny plan."
   }
 }

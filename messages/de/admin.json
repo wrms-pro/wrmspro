@@ -147,5 +147,32 @@
     "noSubscription": "Kein aktives Abonnement",
     "renews": "Verlängert sich",
     "cancelsAt": "Endet am"
+  },
+  "grantAccess": {
+    "title": "Zugang gewähren",
+    "description": "Diesem Betrieb direkt einen Tarif geben, ohne Stripe.",
+    "plan": "Tarif",
+    "duration": "Dauer",
+    "plans": {
+      "starter": "Starter",
+      "small": "Small",
+      "team": "Team",
+      "large": "Large"
+    },
+    "durations": {
+      "forever": "Unbegrenzt",
+      "1m": "1 Monat",
+      "3m": "3 Monate",
+      "6m": "6 Monate",
+      "1y": "1 Jahr"
+    },
+    "grant": "Zugang gewähren",
+    "revoke": "Zugang entziehen",
+    "revokeConfirm": "Gewährten Zugang entziehen? Der Betrieb fällt auf den kostenlosen Tarif zurück.",
+    "granted": "Zugang gewährt",
+    "grantFailed": "Zugang konnte nicht gewährt werden",
+    "revoked": "Zugang entzogen",
+    "revokeFailed": "Zugang konnte nicht entzogen werden",
+    "stripeNote": "Dieser Betrieb zahlt über Stripe. Die Freigabe gilt sofort, aber die nächste Stripe-Verlängerung kann den bezahlten Tarif wiederherstellen."
   }
 }

@@ -144,7 +144,7 @@
         "description": "Wording of emails to customers & team"
       },
       "integrations": {
-        "title": "Apps",
+        "title": "Integrations",
         "description": "Connected services, AI & more"
       },
       "priceLists": {
@@ -1044,7 +1044,11 @@
     "validated": "License validated successfully",
     "invalid": "Invalid license key",
     "failedValidate": "Failed to validate license",
-    "keyHint": "Each license key is tied to this organization and cannot be shared across multiple organizations."
+    "keyHint": "Each license key is tied to this organization and cannot be shared across multiple organizations.",
+    "cloudDescription": "White-label removes WRMS Pro branding from invoices, quotes and the application.",
+    "includedInPlan": "Included in your {plan} plan. WRMS Pro branding is removed from your invoices, quotes and the app.",
+    "notIncluded": "Your workshop has no active plan, so WRMS Pro branding is shown. Choose a plan to remove it.",
+    "viewPlans": "View plans"
   },
   "about": {
     "title": "About WRMS Pro",

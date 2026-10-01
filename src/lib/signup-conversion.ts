@@ -155,7 +155,7 @@ export function dispatchSignupConversion(onComplete?: () => void): void {
     // Google Ads conversion event. The `send_to` value must match the
     // conversion action configured in the Google Ads account:
     //   AW-<CONVERSION_ID>/<CONVERSION_LABEL>
-    window.gtag('event', SIGNUP_CONVERSION_EVENT, {
+    window.gtag('event', 'conversion', {
       send_to: `${adsId}/${adsLabel}`,
       event_callback: completeNow,
       // data minimisation: no PII, no session tokens, no auth data

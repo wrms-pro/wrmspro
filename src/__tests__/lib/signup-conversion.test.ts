@@ -37,7 +37,7 @@ afterEach(() => {
 
 describe('SIGNUP_CONVERSION_EVENT', () => {
   it('has the exact name required by the DOCX specification', () => {
-    expect(SIGNUP_CONVERSION_EVENT).toBe('conversion_event_signup')
+    expect(SIGNUP_CONVERSION_EVENT).toBe('WRMSPRO')
   })
 })
 
@@ -111,7 +111,7 @@ describe('dispatchSignupConversion() — zero-conversion paths', () => {
 })
 
 describe('dispatchSignupConversion() — successful new account (exactly 1 conversion)', () => {
-  it('calls gtag with conversion_event_signup and the correct send_to target', async () => {
+  it('calls gtag with WRMSPRO and the correct send_to target', async () => {
     process.env.NEXT_PUBLIC_GOOGLE_ADS_ID = 'AW-1234567890'
     process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL = 'XYZ/abc123'
 
@@ -119,15 +119,17 @@ describe('dispatchSignupConversion() — successful new account (exactly 1 conve
     let capturedCallback: (() => void) | undefined
 
     const gtag = vi.fn((_cmd: unknown, _event: unknown, opts: any) => {
-      capturedCallback = opts?.event_callback
+      if (opts?.event_callback) {
+        capturedCallback = opts.event_callback
+      }
     })
     ;(window as any).gtag = gtag
     ;(window as any).dataLayer = []
 
     dispatchSignupConversion(onComplete)
 
-    expect(gtag).toHaveBeenCalledTimes(1)
-    expect(gtag).toHaveBeenCalledWith('event', 'conversion_event_signup', {
+    expect(gtag).toHaveBeenCalledTimes(3)
+    expect(gtag).toHaveBeenCalledWith('event', 'WRMSPRO', {
       send_to: 'AW-1234567890/XYZ/abc123',
       event_callback: expect.any(Function),
     })
@@ -137,14 +139,14 @@ describe('dispatchSignupConversion() — successful new account (exactly 1 conve
     expect(onComplete).toHaveBeenCalledTimes(1)
   })
 
-  it('pushes conversion_event_signup to dataLayer regardless of gtag state', async () => {
+  it('pushes WRMSPRO to dataLayer regardless of gtag state', async () => {
     ;(window as any).dataLayer = []
     ;(window as any).gtag = undefined
 
     dispatchSignupConversion()
     await Promise.resolve()
 
-    expect((window as any).dataLayer).toContainEqual({ event: 'conversion_event_signup' })
+    expect((window as any).dataLayer).toContainEqual({ event: 'WRMSPRO' })
   })
 
   it('sets the session flag after dispatch so re-render/remount cannot fire again', async () => {
@@ -177,8 +179,8 @@ describe('dispatchSignupConversion() — duplicate prevention', () => {
     dispatchSignupConversion(second)
     await Promise.resolve()
 
-    // gtag must NOT have been called a second time
-    expect(gtag).toHaveBeenCalledTimes(1)
+    // gtag must NOT have been called a second time (still 3 total from first dispatch)
+    expect(gtag).toHaveBeenCalledTimes(3)
     // But onComplete must still fire (so navigation is not blocked)
     expect(second).toHaveBeenCalledTimes(1)
   })
@@ -200,7 +202,7 @@ describe('dispatchSignupConversion() — duplicate prevention', () => {
     dispatchSignupConversion()
     await Promise.resolve()
 
-    expect(gtag).toHaveBeenCalledTimes(1) // still only one
+    expect(gtag).toHaveBeenCalledTimes(3) // still only one set of 3 calls
   })
 })
 
@@ -229,7 +231,9 @@ describe('dispatchSignupConversion() — bounded timeout / Google failure', () =
 
     let capturedCallback: (() => void) | undefined
     const gtag = vi.fn((_cmd: unknown, _event: unknown, opts: any) => {
-      capturedCallback = opts?.event_callback
+      if (opts?.event_callback) {
+        capturedCallback = opts.event_callback
+      }
     })
     ;(window as any).gtag = gtag
 

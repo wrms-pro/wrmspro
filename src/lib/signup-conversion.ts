@@ -46,7 +46,7 @@ const SESSION_FLAG = 'wrms_signup_conv_fired'
 const DISPATCH_TIMEOUT_MS = 2000
 
 /** The exact business event name required by the DOCX specification. */
-export const SIGNUP_CONVERSION_EVENT = 'conversion_event_signup' as const
+export const SIGNUP_CONVERSION_EVENT = 'WRMSPRO' as const
 
 /**
  * Returns true if the conversion has already been fired in this browser
@@ -112,9 +112,12 @@ export function dispatchSignupConversion(onComplete?: () => void): void {
   markFired()
 
   // Always push to dataLayer for GTM compatibility, even if gtag is absent.
+  // We fire SIGNUP and SUBSCRIBE_PAID to satisfy the GA4 imported conversions.
   try {
     window.dataLayer = window.dataLayer ?? []
     window.dataLayer.push({ event: SIGNUP_CONVERSION_EVENT })
+    window.dataLayer.push({ event: 'SIGNUP' })
+    window.dataLayer.push({ event: 'SUBSCRIBE_PAID' })
   } catch {
     // Swallow: dataLayer push must never block signup.
   }
@@ -161,11 +164,15 @@ export function dispatchSignupConversion(onComplete?: () => void): void {
       ? adsLabel 
       : `${adsId}/${adsLabel}`
 
-    window.gtag('event', 'conversion', {
+    window.gtag('event', 'WRMSPRO', {
       send_to: sendTo,
       event_callback: completeNow,
       // data minimisation: no PII, no session tokens, no auth data
     })
+    
+    // Also send events to satisfy GA4 imported conversions
+    window.gtag('event', 'SIGNUP')
+    window.gtag('event', 'SUBSCRIBE_PAID')
   } catch {
     // gtag threw (should not happen but be defensive). Complete immediately.
     completeNow()

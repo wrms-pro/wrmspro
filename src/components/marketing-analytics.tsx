@@ -24,7 +24,7 @@ const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? ''
 
 /** Where Google Analytics may run: the marketing site, and sign-up (conversions). */
 export function analyticsAllowed(pathname: string | null): boolean {
-  return isMarketingPath(pathname) || pathname === '/auth/sign-up'
+  return isMarketingPath(pathname) || pathname === '/auth/sign-up' || pathname === '/onboarding'
 }
 
 /**

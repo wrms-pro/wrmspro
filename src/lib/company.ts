@@ -15,5 +15,5 @@ export const COMPANY = {
   addressCountry: 'AU',
   /** The address on one line, as shown in footers. */
   address: '100 George Street, Sydney NSW 2000, Australia',
-  email: 'support@wrmspro.com',
+  email: 'support@wrmspro.com.au',
 } as const

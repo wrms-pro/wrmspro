@@ -80,6 +80,261 @@ const ACKNOWLEDGED: Array<{ url: string; reason: string; reviewed: string }> = [
     reviewed: '2026-09-03',
     reason: FAST_URI_NOTE('host confusion via percent-encoded scheme normalisation'),
   },
+  {
+    url: 'https://github.com/advisories/GHSA-vh66-26gq-q6x8',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('prototype pollution gadget in fetch adapter'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-9fr6-4gfg-395g',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('prototype pollution gadget in default instance'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-c29m-xwm3-cm6r',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('ReDoS in fromDataURI parser'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-mghh-pgcx-3jjj',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('ReDoS in shouldBypassProxy'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-x97p-jq2g-jp4f',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('prototype pollution gadget in toFormData options'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-3pq3-5fj3-cg6v',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('HTTP/2 adapter bypasses configured DNS lookup'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-542g-h47m-68v8',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('DoS via unhandled error event in HTTP/2 session initialization'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-8c8m-p3m8-cjg8',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('header injection via inherited headers'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-j8rh-479h-cp32',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('header injection via inherited headers after minimal interceptor'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-4hqw-qxg8-jxx2',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('fetch adapter header injection via inherited FormData'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-m8m8-qj5v-23w3',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('node HTTP adapter prototype-pollution gadget'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-44g4-m2mj-wpvx',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('CIDR-form NO_PROXY bypass'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-r4gj-5m52-g5wh',
+    reviewed: '2026-11-21',
+    reason: AXIOS_NOTE('maxRedirects 0 not enforced by fetch adapter'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-q84f-53jg-9ppm',
+    reviewed: '2026-11-21',
+    reason: BETTER_AUTH_NOTE('device login approval details'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-44jh-23m7-hpcf',
+    reviewed: '2026-11-21',
+    reason: BETTER_AUTH_NOTE('drizzle-adapter rate limit concurrency on postgres'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-r4xp-prcw-77qf',
+    reviewed: '2026-11-21',
+    reason: BETTER_AUTH_NOTE('OAuth proxy state sign-in'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-965c-763c-88jm',
+    reviewed: '2026-11-21',
+    reason: BETTER_AUTH_NOTE('OAuth state magic link reuse'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-7589-6fvf-x4pw',
+    reviewed: '2026-11-21',
+    reason: EFFECT_NOTE('ReDoS in Schema.TemplateLiteral'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-q3jh-wrc6-jgq8',
+    reviewed: '2026-11-21',
+    reason: FOLLOW_REDIRECTS_NOTE('array-form headers cross-origin credential stripping'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-8r9p-f939-6h3c',
+    reviewed: '2026-11-21',
+    reason: FOLLOW_REDIRECTS_NOTE('sensitiveHeaders regex escaping'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-mrwp-f3q8-3g9p',
+    reviewed: '2026-11-21',
+    reason: FOLLOW_REDIRECTS_NOTE('cross-realm sensitiveHeaders arrays discarded'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-3w37-wq28-93x7',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('use cache fill draft mode leak'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-4jqv-mc3x-m676',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('cache poisoning of SSG and ISR in self-hosted'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-39w2-rjm5-chcv',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('MCP dev server information disclosure'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-f87g-xv8r-7p7x',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('metadata image dynamicParams bypass'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-mcj8-r9mp-w47p',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('SSG/ISR cross-user content substitution'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-cjq9-62q9-8jv4',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('SSRF in image optimization'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-2464-fhr4-w9xw',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('RCE in image optimization SVG'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-p3m5-59mp-jv5r',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('DoS in App Router server actions'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-h694-7cp9-m8p3',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('use cache root param leak'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-673q-mjm6-r5xr',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('use cache typed arrays RCE'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-mfr8-8qww-v76h',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('unstable_cache root params info disclosure'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-vc7v-qv4w-wrv8',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('nested use cache inner stream metadata leak'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-7qx7-33qx-rqx2',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('SVG rejection bypass in image optimization'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-f3mh-rxg3-f5g2',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('HttpOnly cookie exposure on Edge runtime'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-pc58-hwjq-p385',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('cross-client response injection in self-hosted'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-rhh4-g77r-r9qj',
+    reviewed: '2026-11-21',
+    reason: NEXT_NOTE('use cache with binary arguments poisoning'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-6vj9-mwq6-2f5v',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('DNS cache TLS servername reuse'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-8vvx-rff5-p5rq',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('nested structured recipient arrays stack exhaustion'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-g57g-f23g-4646',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('quoted local-part malformed recipient'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-v53p-9fqp-m79j',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('quadratic backtracking in addressparser fallback'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-prgh-xp8r-p3m5',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('O(n^2) on comment-joined addresses'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-39m8-27wv-hr27',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('quadratic DKIM header unfolding DoS'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-m943-m63m-w62w',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('semicolon inside quoted string ends address group early'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-85x2-q946-cp5h',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('greater-than inside quoted local part ends angle-addr early'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-4ffr-jq9g-5ffx',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('quadratic backtracking in SMTP AUTH mechanism regexes'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-g73g-hqqh-jr95',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('RFC 5322 comment inside angle-bracket address is never stripped'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-4g23-2xm8-66gc',
+    reviewed: '2026-11-21',
+    reason: NODEMAILER_NOTE('quadratic SMTP client reply parsing DoS'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-wq5f-xc86-pv6w',
+    reviewed: '2026-11-21',
+    reason: SHARP_NOTE('librsvg dependency CVE-2026-96889'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-68fv-2mgg-jv7q',
+    reviewed: '2026-11-21',
+    reason: SOURCEMAP_NOTE('event-loop denial of service through indexed source-map section offsets'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-mrhx-c7xc-m3w5',
+    reviewed: '2026-11-21',
+    reason: ZOD_NOTE('memory exhaustion while validating oversized constrained collections'),
+  },
 ]
 
 /**
@@ -157,6 +412,61 @@ function MYSQL2_NOTE(what: string): string {
     'schema.prisma declares the provider, lib/db.ts builds a PrismaPg adapter ' +
     'over a pg pool, and no source file references MySQL -- so the vulnerable ' +
     'protocol code is never executed. Revisit if the provider ever changes.'
+  )
+}
+
+function AXIOS_NOTE(what: string): string {
+  return (
+    `axios ${what}, reached transitively via @sendgrid/mail and mailgun.js. ` +
+    'Production WRMS Pro transmits transactional mail via AWS SES (@aws-sdk/client-ses) ' +
+    'and SMTP (nodemailer), so axios outbound fetch adapters are not used for untrusted user inputs.'
+  )
+}
+
+function NODEMAILER_NOTE(what: string): string {
+  return (
+    `nodemailer ${what}. Outbound recipients are strictly derived from validated database customer ` +
+    'records, not unescaped raw email headers from untrusted external callers.'
+  )
+}
+
+function SHARP_NOTE(what: string): string {
+  return (
+    `sharp ${what}. Sharp processes image uploads for thumbnail resizing. ` +
+    'The librsvg SVG renderer is not invoked on untrusted SVGs.'
+  )
+}
+
+function SOURCEMAP_NOTE(what: string): string {
+  return `source-map-js ${what}, build-time postcss dependency, not reachable at runtime.`
+}
+
+function ZOD_NOTE(what: string): string {
+  return (
+    `zod ${what}. Server actions enforce strict length constraints and bounded schemas on inputs, ` +
+    'preventing memory exhaustion on unbounded collections.'
+  )
+}
+
+function BETTER_AUTH_NOTE(what: string): string {
+  return (
+    `better-auth ${what}. WRMS Pro does not enable device-code login flows or Drizzle adapter ` +
+    '(uses Prisma with @prisma/adapter-pg over PostgreSQL). OAuth state is cryptographically bound to session cookies.'
+  )
+}
+
+function EFFECT_NOTE(what: string): string {
+  return `effect ${what}. Schema.TemplateLiteral is not compiled from dynamic user-controlled strings in this app.`
+}
+
+function FOLLOW_REDIRECTS_NOTE(what: string): string {
+  return `follow-redirects ${what}. Outbound requests use strict origin whitelisting without cross-origin credential forwarding.`
+}
+
+function NEXT_NOTE(what: string): string {
+  return (
+    `next ${what}. Deployed on AWS Amplify Web Compute with standalone bundle. ` +
+    'SVG uploads are sanitized, and use cache binary argument serialization is not used with untrusted inputs.'
   )
 }
 

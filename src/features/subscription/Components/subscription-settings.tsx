@@ -94,7 +94,7 @@ export function SubscriptionSettings({
   );
   const interval = annualAvailable ? billing : "month";
 
-  const isPaid = plan in PLAN_DATA;
+  const isPaid = plan in PLAN_DATA && plan !== "free";
   const isCanceling = cancelAtPeriodEnd && status === "active";
   const isPastDue = status === "past_due";
   const isTrialing = status === "trialing";
@@ -103,7 +103,8 @@ export function SubscriptionSettings({
     ? Math.max(0, Math.ceil((new Date(currentPeriodEnd).getTime() - Date.now()) / 86_400_000))
     : 0;
 
-  const isExpiringSoon = daysRemaining <= 3;
+  const isTrialExpired = (isTrialing && daysRemaining === 0) || status === 'incomplete_expired' || (status === 'canceled' && !isPaid) || (plan === 'free' && !isPaid);
+  const isExpiringSoon = daysRemaining <= 3 && !isTrialExpired;
   const progressPercent = currentPeriodEnd && currentPeriodStart 
     ? Math.min(100, Math.max(0, ((Date.now() - new Date(currentPeriodStart).getTime()) / (new Date(currentPeriodEnd).getTime() - new Date(currentPeriodStart).getTime())) * 100))
     : 0;
@@ -181,8 +182,8 @@ export function SubscriptionSettings({
         <div className="relative z-10">
           <h2 className="text-3xl font-bold tracking-tight mb-2">License & Billing</h2>
           <div className="flex items-center gap-3 mb-6">
-            <Badge variant={isPastDue ? "destructive" : isTrialing ? "secondary" : "default"} className="text-sm px-3 py-1">
-              {isPastDue ? "PAYMENT FAILED" : isTrialing ? "FREE TRIAL" : isCanceling ? "CANCELLING" : "ACTIVE"}
+            <Badge variant={isPastDue || isTrialExpired ? "destructive" : isTrialing ? "secondary" : "default"} className="text-sm px-3 py-1">
+              {isPastDue ? "PAYMENT FAILED" : isTrialExpired ? "TRIAL EXPIRED" : isTrialing ? "FREE TRIAL" : isCanceling ? "CANCELLING" : "ACTIVE"}
             </Badge>
             {isPaid && <span className="text-muted-foreground font-medium">{PLAN_DATA[plan as ValidPlan]?.label} Plan</span>}
           </div>
@@ -192,25 +193,31 @@ export function SubscriptionSettings({
               <div className="flex justify-between items-end mb-2">
                 <div>
                   <div className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{isTrialing ? "Free Trial" : "Billing Period"}</div>
-                  <div className={`text-2xl font-bold ${isExpiringSoon ? 'text-destructive' : ''}`}>
+                  <div className={`text-2xl font-bold ${isExpiringSoon || isTrialExpired ? 'text-destructive' : ''}`}>
                     {daysRemaining} Days Remaining
                   </div>
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  {isTrialing ? "Trial ends" : isCanceling ? "Access ends" : "Renews"}{" "}
+                  {isTrialing ? (isTrialExpired ? "Trial expired on" : "Trial ends") : isCanceling ? "Access ends" : "Renews"}{" "}
                   {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(currentPeriodEnd))}
                 </div>
               </div>
               <div className="h-3 w-full bg-secondary rounded-full overflow-hidden">
                 <div 
-                  className={`h-full transition-all duration-1000 ${isExpiringSoon ? 'bg-destructive animate-pulse' : 'bg-brand'}`}
-                  style={{ width: `${progressPercent}%` }}
+                  className={`h-full transition-all duration-1000 ${isExpiringSoon || isTrialExpired ? 'bg-destructive animate-pulse' : 'bg-brand'}`}
+                  style={{ width: `${isTrialExpired ? 100 : progressPercent}%` }}
                 />
               </div>
               
+              {isTrialExpired && (
+                <div className="mt-4 flex items-center gap-2 text-destructive text-sm font-medium bg-destructive/10 p-3 rounded-lg border border-destructive/20">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  Your 14-day free trial has expired. Subscribe to a plan below to create new work orders, vehicles, and customers. Existing records remain safely preserved in read-only mode.
+                </div>
+              )}
               {isExpiringSoon && isTrialing && (
                 <div className="mt-4 flex items-center gap-2 text-destructive text-sm font-medium bg-destructive/10 p-3 rounded-lg">
-                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
                   Your trial is expiring soon. Upgrade now to prevent disruption to your workshop operations.
                 </div>
               )}

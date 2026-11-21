@@ -111,7 +111,7 @@ export async function createOrganization(input: unknown) {
           },
         })
 
-        await startTrial(tx, created.id)
+        await startTrial(tx, created.id, undefined, userId)
 
         return created
       })

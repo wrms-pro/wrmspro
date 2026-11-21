@@ -19,6 +19,7 @@ import { deleteStoredFile } from '@/lib/storage'
 import { issueInvoiceNumber } from '@/lib/document-numbers'
 import { columnFromMoney, type MoneyColumnInput, moneyFromColumn } from '@/lib/money-prisma'
 import { alertJobActivity, statusActivity } from '@/features/notifications/Lib/jobActivityAlerts'
+import { requireActiveSubscription } from '@/lib/features'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -359,8 +360,9 @@ export async function getServiceRecord(recordId: string) {
 
 export async function createServiceRecord(input: unknown) {
   return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async ({ userId, organizationId }) => {
+      await requireActiveSubscription(organizationId, 'create work orders')
+      return withTenant(organizationId, async (tx) => {
         const data = createServiceSchema.parse(input)
 
         // Two shapes: a vehicle-linked work order, or a counter sale (no vehicle)
@@ -602,8 +604,10 @@ export async function createServiceRecord(input: unknown) {
         if (data.vehicleId) revalidatePath(`/vehicles/${data.vehicleId}`)
         revalidatePath('/services')
         return record
-      }),
+      })
+    },
     {
+      requireSubscription: true,
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.SERVICES },
       ],

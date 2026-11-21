@@ -14,6 +14,7 @@ import { copyFile, mkdir } from 'fs/promises'
 import path from 'path'
 import { logger } from '@/lib/logger'
 import { issueInvoiceNumber, issueQuoteNumber } from '@/lib/document-numbers'
+import { requireActiveSubscription } from '@/lib/features'
 
 const log = logger.child({ component: 'quotes' })
 
@@ -194,8 +195,9 @@ export async function getQuote(quoteId: string) {
 
 export async function createQuote(input: unknown) {
   return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async ({ userId, organizationId }) => {
+      await requireActiveSubscription(organizationId, 'create quotes')
+      return withTenant(organizationId, async (tx) => {
         const data = createQuoteSchema.parse(input)
 
         // Generate quote number
@@ -279,8 +281,10 @@ export async function createQuote(input: unknown) {
 
         revalidatePath('/quotes')
         return quote
-      }),
+      })
+    },
     {
+      requireSubscription: true,
       requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.QUOTES }],
       audit: ({ result }) => ({
         action: 'quote.create',

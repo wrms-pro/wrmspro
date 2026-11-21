@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { createCustomerSchema, updateCustomerSchema } from '../Schema/customerSchema'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { getFeatures, FeatureGatedError } from '@/lib/features'
+import { getFeatures, FeatureGatedError, requireActiveSubscription } from '@/lib/features'
 import { createDraftServiceRecord } from '@/features/vehicles/Actions/createDraftServiceRecord'
 import { claimWhatsappMessagesForCustomer } from '@/lib/whatsapp'
 import { nextCustomerNumber } from '@/features/customers/Lib/customerNumber'
@@ -114,6 +114,7 @@ export async function getCustomer(customerId: string) {
 export async function createCustomer(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
+      await requireActiveSubscription(organizationId, 'add new customers')
       const features = await getFeatures(organizationId)
       const { allowDuplicate, ...data } = createCustomerSchema
         .extend({ allowDuplicate: z.boolean().optional() })
@@ -173,6 +174,7 @@ export async function createCustomer(input: unknown) {
       return customer
     },
     {
+      requireSubscription: true,
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.CUSTOMERS },
       ],

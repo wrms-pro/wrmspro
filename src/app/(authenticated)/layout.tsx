@@ -37,6 +37,7 @@ import { BroadcastBanner } from '@/components/broadcast-banner'
 import { getBroadcast } from '@/lib/broadcast'
 import { TimezoneBackfill } from '@/components/timezone-backfill'
 import { DateSettingsProvider } from '@/components/date-settings-context'
+import { SubscriptionExpiredBanner } from '@/components/subscription-expired-banner'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [data, cookieStore, headersList, messages, supportEnabled, broadcast] = await Promise.all([
@@ -82,30 +83,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const isOwnerOrAdmin =
     data.role === 'owner' || data.role === 'admin' || data.role === 'super_admin'
 
-  // STRICT SAAS REQUIREMENT: No free tier. Redirect to billing if trial
-  // expired/no active sub -- unless they are already trying to manage their
-  // billing/account.
-  const enforcePaywall =
-    isCloudMode() &&
-    !!organizationId &&
-    !pathname.startsWith('/settings') &&
-    !pathname.startsWith('/auth')
-
-  // Everything below is independent of everything else, so it goes to the
-  // database as one wave rather than a queue. This layout used to await nine
-  // reads in sequence on every navigation; from Lambda to RDS each one is a
-  // round trip, and several were transactions of their own.
-  //
-  // The workshop's settings are read in a single query: feature hints (so a
-  // hint dismissed months ago never flashes up before the client can suppress
-  // it) together with the licence keys the expiry banner needs.
+  // Check subscription entitlement status
+  const checkSubscription = isCloudMode() && !!organizationId
   const [verificationSetting, features, subscription, tireHotelEnabled, membership] =
     await Promise.all([
     // email verification is mandatory
     !data.isSuperAdmin && !data.emailVerified ? { value: 'true' } : null,
     organizationId ? getFeatures(organizationId) : PLAN_FEATURES.free,
     // Shares a round trip with getFeatures via React's cache().
-    enforcePaywall && organizationId ? getSubscriptionForOrg(organizationId) : null,
+    checkSubscription && organizationId ? getSubscriptionForOrg(organizationId) : null,
     // Tire hotel is opt-in, so the nav entry only exists once a workshop has
     // switched the module on.
     organizationId ? isTireHotelEnabled(organizationId) : false,
@@ -118,10 +104,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/auth/verify-email')
   }
 
-  if (enforcePaywall && planForSubscription(subscription) === 'free') {
-    // /settings/subscription is the upgrade page. This sent people to
-    // /settings/billing, which does not exist: a lapsed trial landed on a 404
-    // inside the settings shell with no way to the page that takes payment.
+  const isSubscriptionExpired =
+    checkSubscription && planForSubscription(subscription) === 'free'
+
+  // If subscription has expired without a paid plan, direct landing to /settings/subscription
+  // while preserving read access to historical records (invoices, work orders, customers)
+  if (
+    isSubscriptionExpired &&
+    !pathname.startsWith('/settings') &&
+    !pathname.startsWith('/auth') &&
+    (pathname === '' || pathname === '/' || pathname.startsWith('/dashboard'))
+  ) {
     redirect('/settings/subscription')
   }
 
@@ -208,6 +201,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
                           inset it sits on; pages that pin their own height use
                           the same figure (see settings/layout.tsx). */}
                       <div className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+                        {isSubscriptionExpired && !pathname.startsWith('/settings/subscription') && (
+                          <SubscriptionExpiredBanner />
+                        )}
                         {children}
                       </div>
                     </SidebarInset>

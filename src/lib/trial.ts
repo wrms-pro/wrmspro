@@ -35,6 +35,26 @@ export function trialEndsAt(from: Date = new Date()): Date {
 }
 
 /**
+ * Check whether a user has already used or consumed their free trial grant.
+ * Prevents repeat free trial abuse through creating multiple organisations.
+ */
+export async function hasUserConsumedTrial(tx: Tx, userId: string): Promise<boolean> {
+  const previousOrgs = await tx.organizationMember.findMany({
+    where: { userId, role: 'owner' },
+    select: { organizationId: true },
+  })
+  if (previousOrgs.length === 0) return false
+
+  const existingSub = await tx.subscription.findFirst({
+    where: {
+      organizationId: { in: previousOrgs.map((o) => o.organizationId) },
+    },
+    select: { id: true },
+  })
+  return Boolean(existingSub)
+}
+
+/**
  * Give an organisation its trial, unless it already has a subscription.
  *
  * Idempotent: safe to call on an organisation that has since paid, which is
@@ -43,13 +63,23 @@ export function trialEndsAt(from: Date = new Date()): Date {
 export async function startTrial(
   tx: Tx,
   organizationId: string,
-  days: number = TRIAL_DAYS
+  days: number = TRIAL_DAYS,
+  userId?: string
 ): Promise<void> {
   const existing = await tx.subscription.findUnique({
     where: { organizationId },
     select: { id: true },
   })
   if (existing) return
+
+  // Prevent repeated free trials for the same user
+  let effectiveDays = days
+  if (userId) {
+    const alreadyUsed = await hasUserConsumedTrial(tx, userId)
+    if (alreadyUsed) {
+      effectiveDays = 0
+    }
+  }
 
   // findFirst + create rather than upsert: stripePriceId is the only unique
   // column on the plan, and a trial has no price id to key on.
@@ -74,9 +104,9 @@ export async function startTrial(
     data: {
       organizationId,
       planId: plan.id,
-      status: 'trialing',
+      status: effectiveDays > 0 ? 'trialing' : 'incomplete_expired',
       currentPeriodStart: now,
-      currentPeriodEnd: new Date(now.getTime() + days * 24 * 60 * 60 * 1000),
+      currentPeriodEnd: new Date(now.getTime() + effectiveDays * 24 * 60 * 60 * 1000),
     },
   })
 }

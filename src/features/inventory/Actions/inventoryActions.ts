@@ -16,6 +16,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { recordAbsoluteStockChange } from '../Lib/reconcileStock'
 import { moneyFromColumn } from '@/lib/money-prisma'
 import { deleteStoredFile } from '@/lib/storage'
+import { requireActiveSubscription } from '@/lib/features'
 
 export async function getInventoryPartsPaginated(params: {
   page?: number
@@ -174,6 +175,7 @@ async function assertSupplierInOrg(
 export async function createInventoryPart(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
+      await requireActiveSubscription(organizationId, 'create inventory parts')
       const data = createInventoryPartSchema.parse(input)
       await assertSupplierInOrg(data.supplierId, organizationId)
       const { gallery, ...rest } = data
@@ -217,6 +219,7 @@ export async function createInventoryPart(input: unknown) {
       return part
     },
     {
+      requireSubscription: true,
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.INVENTORY },
       ],

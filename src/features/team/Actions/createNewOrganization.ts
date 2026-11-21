@@ -43,7 +43,7 @@ export async function createNewOrganization(input: unknown) {
         },
       });
 
-      await startTrial(tx, created.id);
+      await startTrial(tx, created.id, undefined, userId);
 
       return created;
     });

@@ -149,6 +149,7 @@ export async function POST(request: Request) {
         break
       }
 
+      case 'customer.subscription.created':
       case 'customer.subscription.updated': {
         const subscription = event.data.object as Stripe.Subscription
         // Checkout sets subscription_data.metadata.organizationId, so the
@@ -325,6 +326,87 @@ export async function POST(request: Request) {
                 data: { status: 'past_due' },
               })
             }
+          }
+        }
+
+        break
+      }
+
+      case 'invoice.payment_succeeded': {
+        const invoice = event.data.object as Stripe.Invoice
+
+        const isNewBillingModel =
+          invoice.parent != null && invoice.parent.type === 'subscription_details'
+
+        const subscriptionDetails = isNewBillingModel
+          ? invoice.parent!.subscription_details
+          : null
+
+        const rawSubscriptionId = isNewBillingModel
+          ? subscriptionDetails?.subscription
+          : (invoice as unknown as { subscription?: string | null }).subscription
+        const subscriptionId =
+          typeof rawSubscriptionId === 'string' ? rawSubscriptionId : null
+
+        const metaOrgId = subscriptionDetails?.metadata?.organizationId ?? null
+
+        if (subscriptionId) {
+          try {
+            const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+            const summary = summariseStripeSubscription(subscription, config)
+            const planRecord = summary.plan ? await planRecordFor(summary.plan, config, summary.interval) : null
+            const orgId =
+              metaOrgId ??
+              (
+                await db.subscription.findUnique({
+                  where: { stripeSubscriptionId: subscriptionId },
+                  select: { organizationId: true },
+                })
+              )?.organizationId
+
+            if (orgId) {
+              const owner = summary.plan
+                ? ((await db.organizationMember.findFirst({
+                    where: { organizationId: orgId, role: 'owner' },
+                    select: { userId: true },
+                  })) ??
+                  (await db.organizationMember.findFirst({
+                    where: { organizationId: orgId },
+                    select: { userId: true },
+                  })))
+                : null
+
+              await withTenant(orgId, async (tx) => {
+                await tx.subscription.updateMany({
+                  where: { stripeSubscriptionId: subscriptionId, organizationId: orgId },
+                  data: {
+                    status: subscription.status === 'active' ? 'active' : subscription.status,
+                    currentPeriodStart: summary.currentPeriodStart,
+                    currentPeriodEnd: summary.currentPeriodEnd,
+                    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+                    ...(planRecord ? { planId: planRecord.id } : {}),
+                    ...(summary.extraUsers !== null ? { extraUsers: summary.extraUsers } : {}),
+                  },
+                })
+                if (summary.plan && owner) {
+                  await tx.appSetting.upsert({
+                    where: { organizationId_key: { organizationId: orgId, key: 'license.plan' } },
+                    create: {
+                      organizationId: orgId,
+                      key: 'license.plan',
+                      value: summary.plan,
+                      userId: owner.userId,
+                    },
+                    update: { value: summary.plan },
+                  })
+                }
+              })
+            }
+          } catch (syncErr) {
+            ;(await requestLogger({ route: 'webhooks/subscription' })).warn(
+              'Failed to sync subscription on invoice.payment_succeeded',
+              { subscriptionId, err: syncErr }
+            )
           }
         }
 

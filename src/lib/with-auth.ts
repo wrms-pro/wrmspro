@@ -33,6 +33,11 @@ type AuditBuilder<T> = (args: { ctx: AuthContext; result: T }) => AuditEvent | n
 
 type WithAuthOptions<T = unknown> = {
   requiredPermissions?: PermissionInput[]
+  /**
+   * When true, verifies that the organization has an active subscription or valid trial.
+   * Rejects operational mutations if the 14-day free trial has expired without payment.
+   */
+  requireSubscription?: boolean
   // Optional audit config. If provided, runs after successful action.
   audit?: AuditEvent | AuditBuilder<T>
 }
@@ -106,6 +111,11 @@ export async function withAuth<T>(
         })
         return { success: false, error: 'Insufficient permissions', code: 'AUTHORIZATION_ERROR' }
       }
+    }
+
+    if (options.requireSubscription && !isSuperAdmin) {
+      const { requireActiveSubscription } = await import('@/lib/features')
+      await requireActiveSubscription(membership.organizationId)
     }
 
     const data = await action(ctx)

@@ -9,6 +9,7 @@ import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 import { auditDetails } from '@/lib/audit'
 import { deleteStoredFile } from '@/lib/storage'
+import { requireActiveSubscription } from '@/lib/features'
 
 /**
  * A vehicle's customer has to belong to the same workshop.
@@ -204,8 +205,9 @@ export async function getVehiclesPaginated(params: {
 
 export async function createVehicle(input: unknown) {
   return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async ({ userId, organizationId }) => {
+      await requireActiveSubscription(organizationId, 'create vehicles')
+      return withTenant(organizationId, async (tx) => {
         const data = createVehicleSchema.parse(input)
         await assertCustomerInOrg(data.customerId, organizationId)
 
@@ -223,8 +225,10 @@ export async function createVehicle(input: unknown) {
           revalidatePath('/vehicles')
         })
         return vehicle
-      }),
+      })
+    },
     {
+      requireSubscription: true,
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.VEHICLES },
       ],

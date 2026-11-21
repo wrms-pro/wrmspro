@@ -24,7 +24,7 @@ export const GOOGLE_AUTH_CONFIG = {
     'openid',
     'email',
     'https://www.googleapis.com/auth/calendar.events',
-    'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
+    'https://www.googleapis.com/auth/calendar.readonly',
   ],
   scopeSeparator: ' ',
   additionalAuthorizeParams: {

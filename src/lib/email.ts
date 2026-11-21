@@ -153,7 +153,7 @@ function buildSmtpConfig(
     secureSetting !== undefined
       ? secureSetting === "true"
       : useEnvFallback
-        ? process.env.SMTP_SECURE === "true"
+        ? process.env.SMTP_SECURE === "true" || process.env.SMTP_PORT === "465"
         : false;
 
   const rejectSetting = settings.get(keys.rejectUnauthorized);

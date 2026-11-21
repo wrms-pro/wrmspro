@@ -211,6 +211,58 @@ describe('QuickBooks Online Accounting Integration Adapter', () => {
       expect(sentBody.Line[1].SalesItemLineDetail.TaxCodeRef.value).toBe('TAX')
       expect(sentBody.GlobalTaxCalculation).toBe('TaxExcluded')
     })
+
+    it('supports custom tax rates and tax-exempt lines without forcing 10% GST', async () => {
+      let sentBody: any = null
+      const mockFetch = vi.fn().mockImplementation(async (_url, options) => {
+        sentBody = JSON.parse(options.body)
+        return {
+          ok: true,
+          json: async () => ({
+            Invoice: {
+              Id: 'qbo-inv-5002',
+              DocNumber: 'INV-2026-0043',
+              SyncToken: '0',
+            },
+          }),
+        }
+      })
+      vi.stubGlobal('fetch', mockFetch)
+
+      // Line 1: Tax-exempt export fee ($100.00, 0% tax)
+      // Line 2: Standard taxable item ($50.00, 10% tax = $5.00)
+      // Total: $155.00
+      const res = await syncQuickBooksInvoice(
+        'qb-token',
+        'realm-12345',
+        {
+          qboCustomerId: 'qbo-cust-101',
+          invoiceNumber: 'INV-2026-0043',
+          issueDateIso: '2026-11-21',
+          lines: [
+            {
+              description: 'GST-Free Diagnostic Export Fee',
+              amountCents: 10000,
+              taxable: false,
+              taxRatePercent: 0,
+              taxCode: 'FRE',
+            },
+            {
+              description: 'Standard Workshop Labor',
+              amountCents: 5000,
+              taxable: true,
+              taxRatePercent: 10,
+              taxCode: 'TAX',
+            },
+          ],
+        },
+        false
+      )
+
+      expect(res.totalAmountDollars).toBe(155)
+      expect(sentBody.Line[0].SalesItemLineDetail.TaxCodeRef.value).toBe('FRE')
+      expect(sentBody.Line[1].SalesItemLineDetail.TaxCodeRef.value).toBe('TAX')
+    })
   })
 
   describe('Payment Sync', () => {

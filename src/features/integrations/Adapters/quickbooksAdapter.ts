@@ -43,7 +43,9 @@ export interface QuickBooksInvoiceLine {
   amountCents: number // Integer cents (ADR-010)
   quantity?: number
   unitPriceCents?: number
-  taxable?: boolean // Australian 10% GST
+  taxable?: boolean // Whether item is subject to tax
+  taxRatePercent?: number // Explicit tax percentage if different from default 10% (e.g. 0 for GST-free)
+  taxCode?: string // QBO TaxCode value if specified (e.g. 'TAX', 'NON', 'GST', 'FRE')
   itemType?: 'labor' | 'part' | 'fee'
 }
 
@@ -55,6 +57,7 @@ export interface QuickBooksInvoiceInput {
   lines: QuickBooksInvoiceLine[]
   customerMemo?: string
   currency?: string // Default 'AUD'
+  explicitTaxCents?: number // Optional explicit tax amount in integer cents from approved invoice
 }
 
 export interface QuickBooksPaymentInput {
@@ -207,15 +210,24 @@ export async function syncQuickBooksInvoice(
   const base = getApiBase(realmId, useSandbox)
 
   let subtotalCents = 0
-  let taxCents = 0
+  let calculatedTaxCents = 0
 
   const lines = invoice.lines.map((line, index) => {
     subtotalCents += line.amountCents
     const lineDollars = Number((line.amountCents / 100).toFixed(2))
 
-    // Australian GST: 10% on taxable items
-    const lineTaxCents = line.taxable !== false ? Math.round(line.amountCents * 0.1) : 0
-    taxCents += lineTaxCents
+    // Tax calculation: respect line.taxRatePercent if provided; default to 10% only if taxable !== false
+    let lineTaxCents = 0
+    if (line.taxable === false || line.taxRatePercent === 0) {
+      lineTaxCents = 0
+    } else if (line.taxRatePercent !== undefined) {
+      lineTaxCents = Math.round(line.amountCents * (line.taxRatePercent / 100))
+    } else {
+      lineTaxCents = Math.round(line.amountCents * 0.1) // Default 10% Australian GST
+    }
+    calculatedTaxCents += lineTaxCents
+
+    const taxCodeValue = line.taxCode || (line.taxable === false || line.taxRatePercent === 0 ? 'NON' : 'TAX')
 
     return {
       LineNum: index + 1,
@@ -226,12 +238,13 @@ export async function syncQuickBooksInvoice(
         Qty: line.quantity || 1,
         UnitPrice: line.unitPriceCents ? Number((line.unitPriceCents / 100).toFixed(2)) : lineDollars,
         TaxCodeRef: {
-          value: line.taxable !== false ? 'TAX' : 'NON',
+          value: taxCodeValue,
         },
       },
     }
   })
 
+  const taxCents = invoice.explicitTaxCents !== undefined ? invoice.explicitTaxCents : calculatedTaxCents
   const totalCents = subtotalCents + taxCents
   const totalAmountDollars = Number((totalCents / 100).toFixed(2))
 

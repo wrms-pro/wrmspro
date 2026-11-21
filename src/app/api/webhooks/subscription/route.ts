@@ -320,10 +320,12 @@ export async function POST(request: Request) {
               where: { stripeSubscriptionId: subscriptionId },
             })
 
-            if (existing) {
-              await db.subscription.update({
-                where: { stripeSubscriptionId: subscriptionId },
-                data: { status: 'past_due' },
+            if (existing && existing.organizationId) {
+              await withTenant(existing.organizationId, async (tx) => {
+                await tx.subscription.update({
+                  where: { stripeSubscriptionId: subscriptionId, organizationId: existing.organizationId },
+                  data: { status: 'past_due' },
+                })
               })
             }
           }

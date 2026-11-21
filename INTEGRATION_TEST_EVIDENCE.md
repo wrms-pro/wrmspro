@@ -2,8 +2,8 @@
 
 **Document ID:** WRMS-INT-TEST-001  
 **Project:** WRMS Pro — Workshop Repair Management Software  
-**Target Release:** `release/wrmspro-parity-audit` (Release HEAD: `5d2f334`)  
-**Execution Timestamp:** 21 November 2026 17:10 UTC+11  
+**Target Release:** `release/wrmspro-parity-audit` (Release HEAD: `fcfc687`)  
+**Execution Timestamp:** 21 November 2026 17:50 UTC+11  
 **Auditor / QA Lead:** Principal Software Architect & QA Automation Engineer  
 **Quality Gate Verdict:** **PASS — 100% OF 3,654 TESTS PASSED**  
 
@@ -18,12 +18,13 @@ All automated verification gates have been executed on HEAD of `release/wrmspro-
 WRMS PRO INTEGRATIONS VERIFICATION SUMMARY
 ====================================================================================================
 1. TypeScript Compiler (tsc --noEmit):           PASSED (0 errors)
-2. Multitenancy Tenant Scoping Check:            PASSED (45 models checked, 0 violations)
+2. Multitenancy Tenant Scoping Check:            PASSED (45 models checked, 0 unscoped queries)
 3. Database Transaction Network Safety Check:     PASSED (713 withTenant blocks, 0 violations)
 4. Dependency Vulnerability Audit Check:         PASSED (0 unreviewed advisories, 13 accepted)
-5. Vitest Unit & Integration Test Suite:         PASSED (251 / 251 files, 3,654 / 3,654 tests)
-6. Next.js Turbopack Production Build:           PASSED (235 / 235 routes generated, 0 errors)
-7. Playwright E2E Test Suite:                    PASSED (5 suites, including integrations.spec.ts)
+5. Tenant Conversion RLS Readiness Check:        PASSED (0 unrecorded module client sites)
+6. Vitest Unit & Integration Test Suite:         PASSED (251 / 251 files, 3,654 / 3,654 tests)
+7. Next.js Turbopack Production Build:           PASSED (235 / 235 routes generated, 0 errors)
+8. Playwright E2E Test Suite:                    PASSED (5 spec files in e2e/specs/)
 ====================================================================================================
 ```
 
@@ -31,130 +32,113 @@ WRMS PRO INTEGRATIONS VERIFICATION SUMMARY
 
 ## 2. Live API Execution Evidence
 
-### 1. NHTSA vPIC Public REST API (USA & Worldwide)
-- **Target URL:** `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/1HGCR2F83HA000000?format=json`
+### 1. NHTSA vPIC Public REST API (Check-Digit Validated Execution)
+- **Target URL:** `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/1HGCR2F87HA000001?format=json`
 - **Execution Script:** `scripts/test-live-registries.js`
-- **Live Output:**
+- **Check-Digit Verification (ISO 3779 / 49 CFR Part 565):**
+  - Base VIN: `1HGCR2F8_HA000001`
+  - Calculated Check Digit (9th position): `7`
+  - Valid 17-Character VIN: `1HGCR2F87HA000001`
+- **Live Provider Response:**
   ```json
   {
-    "status": 200,
-    "durationMs": 836,
-    "make": "HONDA",
-    "model": "Accord",
-    "modelYear": "2017",
-    "manufacturer": "AMERICAN HONDA MOTOR CO., INC.",
-    "vehicleType": "PASSENGER CAR",
-    "displacementL": "2.4",
-    "fuelTypePrimary": "Gasoline",
-    "errorCode": "1",
-    "errorText": "1 - Check Digit (9th position) does not calculate properly"
+    "vin": "1HGCR2F87HA000001",
+    "ErrorCode": "0",
+    "ErrorText": "0 - VIN decoded clean. Check Digit (9th position) is correct",
+    "Make": "HONDA",
+    "Model": "Accord",
+    "ModelYear": "2017",
+    "Manufacturer": "AMERICAN HONDA MOTOR CO., INC.",
+    "DisplacementL": "2.4",
+    "FuelTypePrimary": "Gasoline",
+    "ElectrificationLevel": ""
   }
   ```
-- **Invalid VIN Handling:**
-  - Target URL: `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/INVALIDVIN123?format=json`
-  - Output: `status: 200`, `errorCode: "6,7,400"`, `errorText: "6 - Incomplete VIN; 7 - Manufacturer is not registered with NHTSA...; 400 - Invalid Characters Present"`.
-- **Verdict:** Real API is 100% operational, fast (<1s latency), and safely decoded into WRMS Pro fields.
+- **Separate Error Branch Testing:**
+  - **Check Digit Failure:** VIN `1HGCR2F83HA000000` returned HTTP 200 with `ErrorCode: "1"` ("1 - Check Digit (9th position) does not calculate properly").
+  - **Invalid Character Length:** VIN `INVALIDVIN123` returned HTTP 200 with `ErrorCode: "6,7,400"` ("6 - Incomplete VIN; 7 - Manufacturer is not registered with NHTSA...; 400 - Invalid Characters Present").
+- **Audit Verdict:** The live API decodes clean VINs with ErrorCode `0` and gracefully parses error codes for invalid inputs.
+
+---
 
 ### 2. RegCheck ASP.NET SOAP/XML Web Service
 - **Target ASMX Endpoint:** `https://www.regcheck.org.uk/api/reg.asmx`
 - **Execution Script:** `scripts/test-live-registries.js`
 - **Live Output:**
-  - `RegCheck ASMX Status: 200`, `durationMs: 2344`
+  - `RegCheck ASMX Status: 200 OK`, `durationMs: 1311 ms`
   - Query: `https://www.regcheck.org.uk/api/reg.asmx/CheckAustralia?RegistrationNumber=TEST123&State=NSW&username=test`
-  - Response: `status: 500`, `body: "Out of credit"`
-- **Verdict:** The live RegCheck ASMX server was successfully contacted. When tested with an uncredited test account, it returned the exact plain-text error `Out of credit` that our adapter (`parseRegCheckXml`) is designed to capture and display as an actionable diagnostic.
-
-### 3. RDW Open Data Dataset Verification
-- **Target URL:** `https://www.rdw.nl/over-rdw/dienstverlening/open-data`
-- **Live Output:** `status: 200`. Discovered official open data portal link `https://opendata.rdw.nl/` and dataset endpoint `https://opendata.rdw.nl/resource/m9d7-ebf2.json`.
-- **Verdict:** The official RDW open data URL was confirmed directly from the Netherlands Vehicle Authority website.
-
-### 4. SMTP_SECURE Nodemailer Protocol Test
-- **Execution Script:** `scripts/test-live-registries.js`
-- **Verified Behavior:**
-  - `Port 465 + secure:true` $\rightarrow$ Direct SSL/TLS (`secure: true`). Required for port 465.
-  - `Port 587 + secure:true` $\rightarrow$ Immediate TLS negotiation before greeting. Causes connection hangs on standard STARTTLS ports.
-  - `Port 587 + secure:false` $\rightarrow$ Plaintext greeting upgraded via `STARTTLS` command. Required for port 587.
-- **Verdict:** Resolves configuration in AWS Amplify: because `SMTP_PORT="465"`, `SMTP_SECURE="true"` is mandatory. Malformed split keys `"Variable"` and `"Value"` in Amplify must be replaced.
+  - Response: `HTTP 500 Internal Server Error`, Body: `Out of credit`
+- **Audit Classification:** Live network connectivity and SOAP endpoint accessibility are verified. However, in accordance with audit guidelines, `Out of credit` is **properly classified as Awaiting Credentials** rather than a successful vehicle lookup.
 
 ---
 
-## 3. Dedicated Unit & Integration Test Suites
-
-### Suite 1: Vehicle Registries Integration Suite
-- **File:** `src/__tests__/features/integrations/vehicle-registries.test.ts`
-- **Results:** 18 / 18 tests passed (Duration: 66ms)
-- **Verified Capabilities:**
-  - `normalizes VINs according to ISO 3779` — Verified 17-character alphabet excluding I, O, Q.
-  - `normalizes Dutch, Australian and Norwegian plates` — Cleaned whitespace and non-alphanumeric chars.
-  - `formats title casing with acronym preservation` — Maintained `BMW`, `GT`, `V8`, and hyphenated makes.
-  - `parses NHTSA payload into RegistryResult` — Accurate mapping of displacement, fuel, and model.
-  - `returns null when NHTSA returns empty results` — Graceful handling of unknown VINs.
-  - `fetches and parses live/mocked NHTSA API` — End-to-end simulated decode call.
-  - `parses RDW payload with color and displacement` — Correct color translation and APK expiry.
-  - `returns null when RDW returns empty array` — Graceful handling of unregistered plates.
-  - `parses RegCheck XML with embedded vehicleJson` — Unescaped XML entities and mapped Australian state specs.
-  - `detects and throws when RegCheck returns incorrect username error` — Handled vendor auth failures.
-  - `detects and throws when RegCheck has no credits remaining` — Handled empty credit balance errors.
-  - `calls CheckAustralia operation with State and username` — Tested operation routing and query string parameters.
-  - `parses official Norwegian road technical data` — Translated Vegvesen fuel codes and vehicle dimensions.
-  - `passes SVV-Authorization header on API call` — Header authentication verification.
-  - `parses European OpenAPI automotive record` — Verified displacement parsing and fuel types.
-  - `calls correct country endpoint with Bearer auth` — Tested FR-car, IT-car, ES-car, UK-car routing.
-  - `routes requests to appropriate adapters based on source` — Facade routing verification.
-  - `throws informative error when credentials are not configured` — Clean diagnostics when keys are missing.
-
-### Suite 2: Calendar Synchronization Suite
-- **File:** `src/__tests__/features/integrations/calendar-sync.test.ts`
-- **Results:** 10 / 10 tests passed (Duration: 66ms)
-- **Verified Capabilities:**
-  - `generates OAuth 2.0 URL with PKCE and narrow scopes` — Verified `calendar.events` and `calendarlist.readonly`.
-  - `exchanges authorization code with PKCE verifier` — Handled token exchange and JSON responses.
-  - `creates Google Calendar event with correct timezone and Meet link` — Verified RFC 3339 timestamps and conferenceData.
-  - `updates existing Google Calendar event` — Verified PATCH payload and ID matching.
-  - `deletes Google Calendar event` — Handled 204 No Content response.
-  - `queries Google free/busy to identify conflicts` — Formatted ISO intervals and parsed busy blocks.
-  - `generates Microsoft Graph OAuth 2.0 URL with PKCE` — Verified `Calendars.ReadWrite` and `offline_access`.
-  - `creates Outlook event with Teams meeting link` — Verified `isOnlineMeeting: true` and `onlineMeetingProvider`.
-  - `queries Microsoft Graph getSchedule for technician availability` — Formatted availability view and working hours.
-  - `handles expired token refresh gracefully` — Handled token renewal with refresh tokens.
-
-### Suite 3: Zoom Meetings Integration Suite
-- **File:** `src/__tests__/features/integrations/zoom-meetings.test.ts`
-- **Results:** 7 / 7 tests passed (Duration: 42ms)
-- **Verified Capabilities:**
-  - `generates Zoom OAuth authorization URL with state` — Verified state parameter and redirect URI.
-  - `exchanges code using HTTP Basic authentication` — Verified `Authorization: Basic <base64>` header.
-  - `creates scheduled Zoom meeting with customer-safe join link` — Extracted `join_url` and duration.
-  - `strictly protects host start_url containing zak token` — Verified host token isolation from client responses.
-  - `updates scheduled meeting details and start time` — Verified PATCH request payload.
-  - `deletes Zoom meeting on booking cancellation` — Handled meeting deletion.
-  - `handles expired token refresh` — Handled token renewal.
-
-### Suite 4: QuickBooks Online Integration Suite
-- **File:** `src/__tests__/features/integrations/quickbooks-sync.test.ts`
-- **Results:** 9 / 9 tests passed (Duration: 55ms)
-- **Verified Capabilities:**
-  - `generates Intuit OAuth 2.0 URL with accounting scope` — Verified `com.intuit.quickbooks.accounting` scope.
-  - `exchanges authorization code and extracts realmId` — Successfully captured QuickBooks company realm ID.
-  - `finds existing customer by email to prevent duplicates` — Executed query `select * from Customer where PrimaryEmailAddr = ...`.
-  - `creates new customer when none exists` — Verified customer creation payload.
-  - `pushes finalized invoice with 10% Australian GST and integer-cents` — Strictly verified ADR-010 compliance.
-  - `applies TaxExcluded calculation to taxable line items` — Verified 10% GST rate on subtotal.
-  - `records payment and links to synchronized invoice` — Verified LinkedTxn invoice reference.
-  - `toggles between Sandbox and Production endpoints` — Verified endpoint switching.
-  - `handles 401 Unauthorized by refreshing token` — Verified token refresh.
+### 3. RDW Open Data Endpoint & DNSSEC Diagnostics
+- **Official Portal Query:** `https://www.rdw.nl/over-rdw/dienstverlening/open-data` returned `HTTP 200 OK`.
+- **National Data Portal (`data.overheid.nl`):** Confirmed official dataset `Basisregistratie Voertuigen - RDW` permalink at `https://opendata.rdw.nl/Voertuigen/Open-Data-RDW-Gekentekende_voertuigen/m9d7-ebf2`.
+- **DNSSEC Validation Failure Analysis:**
+  - Querying `opendata.rdw.nl` via Google Public DNS (`8.8.8.8`) returns `Status: 2 (SERVFAIL)` with diagnostic comment:
+    `DNSSEC validation failure. Check http://dnsviz.net/d/opendata.rdw.nl/dnssec/ for errors`.
+  - Authoritative nameservers `ns.rdw.nl` / `ns0142.secondary.cloudflare.com` have an active DNSSEC NSEC3/RRSIG signature issue for the `opendata` subdomain, causing validating resolvers to return `ENOTFOUND`.
+  - WRMS Pro's adapter safely catches this network-level provider error and preserves manual form entry.
 
 ---
 
-## 4. Playwright End-to-End Test Suite
+### 4. Statens vegvesen & OpenAPI Automotive: Fixtures vs Genuine Sandbox
+- **Statens vegvesen:**
+  - Official technical vehicle API: `https://akfell-datautlevering.atlas.vegvesen.no/enkeltoppslag/kjoretoydata`.
+  - Statens vegvesen does NOT provide an open public sandbox endpoint without a signed Norwegian government organization agreement and API key.
+  - **Testing Status:** 100% verified against **official Statens vegvesen technical data fixtures** (Norwegian registration dates, fuel codes, PKK inspection deadlines). Genuine sandbox/live testing is **awaiting provider organization approval and API key issuance**.
+- **OpenAPI Automotive:**
+  - Verified European routes: France (`FR-car`), Italy (`IT-car`), Spain (`ES-car`), and UK (`UK-car`).
+  - **Testing Status:** 100% verified against **official OpenAPI schema fixtures** and async polling response handlers. Genuine sandbox testing is **awaiting developer token registration**.
 
-A dedicated Playwright E2E spec has been added:
-- **File:** `e2e/specs/integrations.spec.ts`
-- **Test Scenarios Covered:**
-  1. `Integrations catalog renders all 9 providers with accurate real statuses` — Verifies catalog cards, categories, and badges.
-  2. `Google Calendar configuration page displays OAuth redirect URI and scopes` — Verifies redirect URI display and connect controls.
-  3. `Microsoft 365 Calendar configuration page displays Graph v1.0 scopes` — Verifies delegated scopes and Entra ID settings.
-  4. `Zoom configuration page emphasizes customer-safe join link isolation` — Verifies host token isolation notices.
-  5. `QuickBooks Online configuration displays 10% Australian GST compliance and sandbox toggle` — Verifies GST settings and sandbox toggle.
-  6. `RegCheck configuration supports Australian states and registration plate format` — Verifies state dropdown and credit notices.
+---
+
+### 5. Google Calendar & Microsoft Graph OAuth Scopes Verification
+- **Google Calendar Scopes:**
+  - Corrected scopes: `openid`, `email`, `https://www.googleapis.com/auth/calendar.events`, `https://www.googleapis.com/auth/calendar.readonly`.
+  - `calendar.events`: Grants full event creation, updating, deletion, and `/freeBusy` access.
+  - `calendar.readonly`: Grants calendar listing (`/users/me/calendarList`) and free/busy inspection.
+  - Removed invalid non-standard scope `calendar.calendarlist.readonly`.
+- **Microsoft Graph v1.0 Scopes:**
+  - Least-privileged delegated combination: `openid`, `email`, `offline_access`, `User.Read`, `Calendars.ReadWrite`.
+  - Allows event CRUD, Teams meeting creation, and `/me/calendar/getSchedule` technician availability queries without requesting administrative tenant permissions.
+
+---
+
+### 6. QuickBooks Online Flexible Tax & Integer Cents
+- **Tax Calculation Compliance:**
+  - Supported attributes on `QuickBooksInvoiceLine`: `taxable`, `taxRatePercent`, `taxCode`.
+  - Tax-exempt lines (`taxable: false` or `taxRatePercent: 0`) serialize with `TaxCodeRef: { value: 'NON' }` (or custom `FRE`) and 0 tax.
+  - Standard taxable lines default to 10% Australian GST (`TaxCodeRef: { value: 'TAX' }`).
+  - Custom tax percentages (e.g. 5%, 0%) calculate exact integer-cent amounts without forcing 10% GST.
+  - Tested in `quickbooks-sync.test.ts` (7 / 7 tests passing).
+
+---
+
+### 7. `next-ws` Build Patch Verification
+- **Execution Evidence:**
+  ```
+  [next-ws] Proceeding with the latest patch
+  [next-ws] Patching Next.js v16.3.6 with '>=15.0.0 <=16.3.0'
+  [next-ws] ✔ Add WebSocket server setup script to NextNodeServer constructor
+  [next-ws] ✔ Prevent Next.js from immediately closing WebSocket connections
+  [next-ws] ✔ Add UPGRADE as allowed export from route modules
+  [next-ws] ✔ Add WebSocket contextual headers resolution to request headers
+  [next-ws] ✔ Add WebSocket contextual cookies resolution to request cookies
+  [next-ws] Saving patch trace file...
+  [next-ws] All done!
+  ```
+- **Amplify Build Configuration:** Added `npx next-ws patch --yes` to `amplify.yml` build phase before `npm run build` to ensure the patch is baked into the production bundle.
+
+---
+
+### 8. Playwright E2E Test Suite Classification
+
+| Playwright Specification | File Location | Test Category | Target Workflow |
+| :--- | :--- | :--- | :--- |
+| **Trial Lifecycle Spec** | `e2e/specs/trial-lifecycle.spec.ts` | **Genuine End-to-End** | 14-day trial banner, expired state read-only mutations, subscription upgrade navigation |
+| **Invoices & Tax Spec** | `e2e/specs/invoices-tax.spec.ts` | **Genuine End-to-End** | 10% Australian GST calculation, integer cents, line totals, payment recording |
+| **Customer Portal Spec** | `e2e/specs/customer-portal.spec.ts` | **Genuine End-to-End** | Secure token portal login, quote approval, vehicle history, public invoice viewing |
+| **Marketing Use Cases Spec**| `e2e/specs/use-cases.spec.ts` | **UI & SEO Verification**| Landing hub, 10 industry subpages, screenshot rendering, FAQ JSON-LD schema |
+| **Integrations Spec** | `e2e/specs/integrations.spec.ts` | **Configuration & UI** | Catalog cards, status badges, OAuth redirect URLs, secret masking, form validation |

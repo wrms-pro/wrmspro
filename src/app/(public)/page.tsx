@@ -195,6 +195,7 @@ const FOOTER_SECTIONS = [
     links: [
       { label: 'Features', href: '#features' },
       { label: 'How it works', href: '#workflow' },
+      { label: 'Use Cases', href: '/use-cases' },
       { label: 'Pricing', href: '/pricing' },
       { label: 'Blog', href: '/blog' },
     ],
@@ -306,6 +307,7 @@ export default function LandingPage() {
           <div className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
             <Link href="#features" className={FOCUS_LINK}>Features</Link>
             <Link href="#workflow" className={FOCUS_LINK}>How it works</Link>
+            <Link href="/use-cases" className={FOCUS_LINK}>Use Cases</Link>
             <Link href="#hosting" className={FOCUS_LINK}>Hosting</Link>
             <Link href="/pricing" className={FOCUS_LINK}>Pricing</Link>
             <Link href="/blog" className={FOCUS_LINK}>Blog</Link>
@@ -325,6 +327,7 @@ export default function LandingPage() {
                 <div className="flex flex-col gap-6 mt-6">
                   <Link href="#features" className="text-lg font-medium">Features</Link>
                   <Link href="#workflow" className="text-lg font-medium">How it works</Link>
+                  <Link href="/use-cases" className="text-lg font-medium text-brand-text">Use Cases</Link>
                   <Link href="#hosting" className="text-lg font-medium">Hosting</Link>
                   <Link href="/pricing" className="text-lg font-medium">Pricing</Link>
                   <Link href="/blog" className="text-lg font-medium">Blog</Link>

@@ -24,6 +24,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
+    { url: absoluteUrl('/use-cases'), changeFrequency: 'weekly', priority: 0.9 },
+    { url: absoluteUrl('/use-cases/independent-mechanics'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/auto-repair-workshops'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/multi-bay-workshops'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/large-service-centres'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/tyre-shops'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/parts-inventory-management'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/fleet-maintenance'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/customer-management'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/servicing-inspections'), changeFrequency: 'monthly', priority: 0.85 },
+    { url: absoluteUrl('/use-cases/billing-invoicing'), changeFrequency: 'monthly', priority: 0.85 },
     { url: absoluteUrl('/pricing'), changeFrequency: 'monthly', priority: 0.9 },
     {
       url: absoluteUrl('/blog'),

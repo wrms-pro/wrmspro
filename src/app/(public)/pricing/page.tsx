@@ -39,8 +39,12 @@ export default function PricingPage() {
           </Link>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
             <Link href="/#features" className="hover:text-foreground transition-colors">Features</Link>
-            <Link href="/#workflow" className="hover:text-foreground transition-colors">Workflow</Link>
+            <Link href="/#workflow" className="hover:text-foreground transition-colors">How it works</Link>
+            <Link href="/use-cases" className="hover:text-foreground transition-colors">Use Cases</Link>
+            <Link href="/#hosting" className="hover:text-foreground transition-colors">Hosting</Link>
             <Link href="/pricing" className="text-foreground font-semibold">Pricing</Link>
+            <Link href="/blog" className="hover:text-foreground transition-colors">Blog</Link>
+            <Link href="/docs" className="hover:text-foreground transition-colors">Docs</Link>
           </div>
           <div className="flex items-center gap-4">
             <Link href="/auth/sign-in" className="text-sm font-medium hover:text-brand-text transition-colors">

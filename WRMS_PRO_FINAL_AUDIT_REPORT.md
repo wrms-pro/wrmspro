@@ -29,7 +29,7 @@ All verified defects in subscription trial handling have been permanently resolv
 | **Internationalization** | next-intl 4.11 | next-intl 4.13.4 (12 locales) | `messages/` directory, 433 tests passed |
 | **Styling** | Tailwind CSS 4 | Tailwind CSS 4.3.3 + shadcn/ui | `@tailwindcss/postcss: 4.3.3` |
 | **Linter / Formatter** | Biome 2.3.15 | Biome 2.3.15 | `package.json: "@biomejs/biome": "2.3.15"` |
-| **Unit Testing** | Vitest 4.1.9 | Vitest 4.1.9 | 247 test files, 3,613 tests passed |
+| **Unit Testing** | Vitest 4.1.9 | Vitest 4.1.9 | 251 test files, 3,654 tests passed |
 | **E2E Testing** | Missing | Playwright 1.50+ | `playwright.config.ts`, `e2e/specs/` |
 | **Payments** | Stripe 20.3.1 | Stripe 20.3.1 (Live & Test mode) | Webhook signature verification verified |
 | **Hosting & Region** | AWS Sydney | AWS Amplify (`wrmspro-sydney`) in `ap-southeast-2` | AWS CLI describe-app verified |
@@ -79,14 +79,21 @@ All verified defects in subscription trial handling have been permanently resolv
 
 ---
 
+### Defect 4: Advertised External Integrations Blocked / Incomplete
+- **Severity**: High (P1)
+- **Root Cause**: Advertised integrations (Google Calendar, Microsoft 365, Zoom, QuickBooks Online, RegCheck, Statens vegvesen, OpenAPI Automotive) displayed "Coming soon" with no active adapters, OAuth callback routes, or configuration interfaces.
+- **Resolution**: Implemented cleanroom, proprietary server adapters in `src/features/integrations/Adapters/`, OAuth 2.0 PKCE handlers in `/api/integrations/oauth/`, dedicated settings UI at `/settings/integrations/[id]`, and 10% Australian GST accounting compliance in QuickBooks.
+
+---
+
 ## 5. Automated Verification Metrics
 
 | Test Gate | Scope / Command | Result |
 | :--- | :--- | :--- |
-| **Unit & Integration Suite** | `npm test` | **247 / 247 test files passed, 3,613 / 3,613 tests passed (100%)** |
+| **Unit & Integration Suite** | `npm test` | **251 / 251 test files passed, 3,654 / 3,654 tests passed (100%)** |
 | **TypeScript Typecheck** | `npm run typecheck` | **0 errors** |
 | **Multi-Tenancy Guard** | `npm run check:tenancy` | **45 models checked, 0 violations, 0 unscoped queries** |
-| **Transaction Network Guard** | `npm run check:network-in-tx` | **700 withTenant blocks checked, 0 violations** |
+| **Transaction Network Guard** | `npm run check:network-in-tx` | **713 withTenant blocks checked, 0 violations** |
 | **Query Bounds Guard** | `npm run check:queries` | **150 calls on 55 models, 0 unbounded reads** |
 | **Dependency Health Guard** | `npm run check:deps` | **13 reviewed/accepted, 0 unreviewed, dependencies healthy** |
 | **Full Production Build** | `npm run build` | **Compiled successfully, all 235 routes static-generated** |
@@ -104,3 +111,4 @@ The software code on branch `release/wrmspro-parity-audit` is functionally compl
 2. **Execute Production Credential Rotation** for RDS database password and Better Auth secret (Approval Item 2).
 3. **Add CNAME DNS Record** for `app.wrmspro.com.au` in Route 53 (Approval Item 3).
 4. **Fix Amplify Environment Variable Typo** for `SMTP_SECURE` in AWS Console (Approval Item 4).
+5. **Register External OAuth Apps** in Google, Microsoft, Zoom, and Intuit Developer Portals (INTEGRATIONS_APPROVALS_REQUIRED.md).

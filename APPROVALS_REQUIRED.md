@@ -145,11 +145,13 @@
 
 ---
 
-### 7. External Blocked Integrations (docs/integrations-blocked.md)
-- **Xero**: Blocked on Origo One developer account, OAuth client ID/secret, and commercial decision regarding one Xero organization per workshop vs platform-wide connection.
-- **MYOB**: Blocked on developer key/secret and product selection (AccountRight vs Essentials).
-- **Burson EzyParts**: Blocked on Burson trade API availability and credentials.
-- **Current Status**: All blocked integrations throw `IntegrationBlockedError`. No fake or simulated states are presented to users.
+### 7. External Integrations Implementation & Credentials Status
+- **Core 9 Advertised Integrations Status:**
+  - **NHTSA vPIC & RDW Open Data:** Fully functional built-in public registries (no credentials needed).
+  - **RegCheck, Statens vegvesen & OpenAPI Automotive:** Fully implemented with dedicated adapters, error normalization, and Australian state rego support.
+  - **Google Calendar, Microsoft 365, Zoom & QuickBooks Online:** Fully implemented with RFC 7636 PKCE OAuth 2.0 Web Server flows, 10% Australian GST & integer cents compliance, customer-safe join URLs, and dedicated configuration UI at `/settings/integrations/[id]`.
+- **Pre-Release Action Required:** Platform developer app credentials must be registered in Google Cloud Console, Microsoft Entra ID, Zoom Marketplace, and Intuit Developer Portal (full instructions in `INTEGRATIONS_APPROVALS_REQUIRED.md`).
+- **Unimplemented Third-Party Vendors (Xero, MYOB, Burson EzyParts):** Safely gated with clear documentation. No fake or simulated states are presented to users.
 
 ---
 
@@ -162,6 +164,7 @@
 | **3** | Fix `SMTP_SECURE="true"` environment variable | AWS Amplify Console | Required (Item 4) | **PENDING APPROVAL** |
 | **4** | Execute zero-downtime RDS credential rotation | AWS RDS & Amplify Console | Required (Item 2) | **PENDING APPROVAL** |
 | **5** | Resolve Self-Hosting marketing copy decision | Leadership Decision | Required (Item 6) | **PENDING APPROVAL** |
-| **6** | Create reviewable Pull Request from `release/wrmspro-parity-audit` to `main` | GitHub PR | Authorized after 1-5 | **READY TO OPEN** |
-| **7** | Trigger Amplify automated build and deployment | AWS Amplify (`main`) | Authorized after PR merge | **READY TO DEPLOY** |
-| **8** | Post-deployment smoke test on live domains | `https://www.wrmspro.com.au/` | Deployment complete | **READY TO VERIFY** |
+| **6** | Register OAuth apps for Google, M365, Zoom, QuickBooks | External Developer Consoles | Required (INTEGRATIONS_APPROVALS_REQUIRED.md) | **PENDING REGISTRATION** |
+| **7** | Create reviewable Pull Request from `release/wrmspro-parity-audit` to `main` | GitHub PR | Authorized after 1-6 | **READY TO OPEN** |
+| **8** | Trigger Amplify automated build and deployment | AWS Amplify (`main`) | Authorized after PR merge | **READY TO DEPLOY** |
+| **9** | Post-deployment smoke test on live domains | `https://www.wrmspro.com.au/` | Deployment complete | **READY TO VERIFY** |

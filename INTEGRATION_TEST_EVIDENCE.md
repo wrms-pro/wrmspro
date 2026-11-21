@@ -2,8 +2,8 @@
 
 **Document ID:** WRMS-INT-TEST-001  
 **Project:** WRMS Pro — Workshop Repair Management Software  
-**Target Release:** `release/wrmspro-parity-audit` (Release HEAD: `8f8bb19`)  
-**Execution Timestamp:** 21 November 2026 18:05 UTC+11  
+**Target Release:** `release/wrmspro-parity-audit` (Release HEAD: `2ebf5f0`)  
+**Execution Timestamp:** 21 November 2026 18:25 UTC+11  
 **Auditor / QA Lead:** Principal Software Architect & QA Automation Engineer  
 **Quality Gate Verdict:** **PASS — 100% OF 3,655 TESTS PASSED**  
 
@@ -30,7 +30,7 @@ WRMS PRO INTEGRATIONS & SYSTEM QUALITY GATE SUMMARY
 
 ---
 
-## 2. Live API Execution Evidence & Diagnostics
+## 2. Live API Execution Evidence & Provider Diagnostics
 
 ### 1. NHTSA vPIC Public REST API (Check-Digit Validated Execution)
 - **Target URL:** `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/1HGCR2F87HA000001?format=json`
@@ -58,7 +58,7 @@ WRMS PRO INTEGRATIONS & SYSTEM QUALITY GATE SUMMARY
 - **Separate Error Handling Execution:**
   - **Check Digit Failure:** VIN `1HGCR2F83HA000000` returned HTTP 200 with `ErrorCode: "1"` ("1 - Check Digit (9th position) does not calculate properly").
   - **Invalid Characters & Length:** VIN `INVALIDVIN123` returned HTTP 200 with `ErrorCode: "6,7,400"` ("6 - Incomplete VIN; 7 - Manufacturer is not registered with NHTSA...; 400 - Invalid Characters Present").
-- **Audit Verdict:** The live API decodes clean VINs with ErrorCode `0` and gracefully parses error codes for invalid inputs.
+- **Audit Verdict:** **LIVE API VERIFIED**. Decodes clean VINs with ErrorCode `0` and gracefully parses error codes for invalid inputs.
 
 ---
 
@@ -69,7 +69,7 @@ WRMS PRO INTEGRATIONS & SYSTEM QUALITY GATE SUMMARY
   - `RegCheck ASMX Status: 200 OK`, `durationMs: 1311 ms`
   - Query: `https://www.regcheck.org.uk/api/reg.asmx/CheckAustralia?RegistrationNumber=TEST123&State=NSW&username=test`
   - Response: `HTTP 500 Internal Server Error`, Body: `Out of credit`
-- **Audit Classification:** Live network connectivity and SOAP endpoint accessibility are verified. However, in accordance with audit guidelines, `Out of credit` is **properly classified as Awaiting Credentials** rather than a successful vehicle lookup.
+- **Audit Classification:** **AWAITING CREDENTIALS**. Live network connectivity and SOAP endpoint accessibility are verified, but lookup is gated on account credits.
 
 ---
 
@@ -81,6 +81,7 @@ WRMS PRO INTEGRATIONS & SYSTEM QUALITY GATE SUMMARY
     `DNSSEC validation failure. Check http://dnsviz.net/d/opendata.rdw.nl/dnssec/ for errors`.
   - Authoritative nameservers `ns.rdw.nl` / `ns0142.secondary.cloudflare.com` have an active DNSSEC NSEC3/RRSIG signature issue for the `opendata` subdomain, causing validating resolvers to return `ENOTFOUND` or `TIMEOUT`.
   - WRMS Pro's adapter safely catches this network-level provider error and preserves manual form entry.
+- **Audit Classification:** **AWAITING PROVIDER DNSSEC RESOLUTION**. In accordance with audit instructions, RDW is NOT classified as live-verified until an actual vehicle registration lookup succeeds.
 
 ---
 
@@ -88,10 +89,10 @@ WRMS PRO INTEGRATIONS & SYSTEM QUALITY GATE SUMMARY
 - **Statens vegvesen (Norway):**
   - Official technical vehicle API: `https://akfell-datautlevering.atlas.vegvesen.no/enkeltoppslag/kjoretoydata`.
   - Statens vegvesen does NOT provide an open public sandbox endpoint without a signed Norwegian government organization agreement and API key.
-  - **Testing Status:** 100% verified against **official Statens vegvesen technical data fixtures** (Norwegian registration dates, fuel codes, PKK inspection deadlines). Genuine sandbox/live testing is **awaiting provider organization approval and API key issuance**.
+  - **Testing Status:** 100% verified against **official Statens vegvesen technical data fixtures** (Norwegian registration dates, fuel codes, PKK inspection deadlines). Genuine sandbox/live testing is **awaiting provider organization approval and API key issuance (`SVV_API_KEY`)**.
 - **OpenAPI Automotive (Europe):**
   - Verified European routes: France (`FR-car`), Italy (`IT-car`), Spain (`ES-car`), and UK (`UK-car`).
-  - **Testing Status:** 100% verified against **official OpenAPI schema fixtures** and async polling response handlers. Genuine sandbox testing is **awaiting developer token registration**.
+  - **Testing Status:** 100% verified against **official OpenAPI schema fixtures** and async polling response handlers. Genuine sandbox testing is **awaiting developer token registration (`OPENAPI_AUTOMOTIVE_TOKEN`)**.
 
 ---
 

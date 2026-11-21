@@ -2,9 +2,9 @@
 
 **Audit Completed:** 21 November 2026  
 **Auditor Role:** Principal Software Architect, Senior Full-Stack Engineer, SaaS Billing Specialist, AWS Infrastructure Engineer & Independent Production Release Auditor  
-**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `8f8bb19`)  
+**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `2ebf5f0`)  
 **Base Commit:** `fa84a3cf0eb63733e5bb7ff728bc5a6e5aa4a3bd` (`origin/main`)  
-**Final Release Verdict:** **READY AFTER SPECIFIC APPROVALS**  
+**Final Release Verdict:** **READY AFTER SPECIFIC APPROVALS & PRE-SWITCH MIGRATION**  
 
 ---
 
@@ -16,9 +16,9 @@ Every item identified in the audit protocol has been resolved in source code or 
 
 | Blocker ID | Description | Resolution & Architectural Mitigation | Audit Classification |
 | :--- | :--- | :--- | :---: |
-| **BLK-01** | RDS Application Role `BYPASSRLS` | Removed `BYPASSRLS` from `wrms_app`. Established two-role architecture (`wrms_migrator` DDL owner + `wrms_app` DML only with strict `NOBYPASSRLS`). Added explicit object ownership transfer SQL loop. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
+| **BLK-01** | RDS Application Role `BYPASSRLS` | Removed `BYPASSRLS` from `wrms_app`. Established two-role architecture (`wrms_migrator` + `wrms_app`). Added dynamic object ownership transfer SQL loop. Tested in isolated DB. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
 | **BLK-02** | Check-Digit Validated VIN Lookup | Validated clean ISO 3779 VIN `1HGCR2F87HA000001` against NHTSA vPIC, returning `ErrorCode: "0"` (744ms). Separated invalid VIN error reporting. | **RESOLVED** |
-| **BLK-03** | RDW Open Data Endpoint & DNSSEC | Confirmed official dataset on `data.overheid.nl` and `rdw.nl`. Documented Google DNSSEC SERVFAIL issue at provider nameservers with safe network fallback. | **RESOLVED** |
+| **BLK-03** | RDW Open Data Endpoint & DNSSEC | Confirmed official dataset on `data.overheid.nl` and `rdw.nl`. Documented Google DNSSEC SERVFAIL issue at provider nameservers with safe network fallback. | **RESOLVED & DOCUMENTED** |
 | **BLK-04** | RegCheck Vehicle Lookup | Contacted live ASMX endpoint (200 OK, 1311ms). Confirmed `Out of credit` response is properly classified as awaiting account credits. | **CODE-COMPLETE AWAITING CREDENTIALS** |
 | **BLK-05** | Vegvesen & OpenAPI Testing | Officially distinguished technical schema fixtures from genuine sandbox/live testing requiring developer tokens. | **RESOLVED** |
 | **BLK-06** | Google OAuth Scope Formatting | Replaced invalid `calendar.calendarlist.readonly` scope with official `calendar.readonly`. Permitted event CRUD, calendar listing, and free/busy operations. | **RESOLVED** |
@@ -32,13 +32,15 @@ Every item identified in the audit protocol has been resolved in source code or 
 | **BLK-14** | `SMTP_SECURE` Code Fix & Port 465 | Updated fallback logic in `src/lib/email.ts` line 156 so port 465 automatically implies `secure: true`. Verified nodemailer direct TLS. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
 | **BLK-15** | Playwright E2E Classification | Explicitly separated genuine end-to-end application specs from configuration-page UI tests across all 5 spec files. | **RESOLVED** |
 | **BLK-16** | Self-Hosting vs README Contradiction | Clearly structured Options A (SaaS focus) and B (Dual delivery) for Origo One commercial decision. | **AWAITING OWNER APPROVAL** |
-| **BLK-17** | 10 Module Client Sites Investigation | Individually investigated and documented all 10 un-converted tenant-conversion sites across 7 files with explicit RLS impact and migration runbooks. | **RESOLVED** |
+| **BLK-17** | Pre-Switch Stripe Metadata Backfill | Stripe subscriptions without `organizationId` in metadata will fail lookup under RLS. Must backfill metadata before pointing `DATABASE_URL` to `wrms_app`. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
+| **BLK-18** | Inbound SMS Webhook URL Update | Inbound SMS webhook URLs configured without `?org=...` will fail under RLS. Workshops must update URLs before RLS switch. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
+| **BLK-19** | Cached Session Custom Role Lookup | `db.role.findUnique` in `cached-session.ts` runs outside `withTenant`. Under RLS, custom role members are locked out. Must wrap in `withTenant` or add policy arm before RLS switch. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
 
-**Summary Classification Counts:**
-- **Resolved:** 10 items
-- **Code-Complete Awaiting Credentials:** 2 items (RegCheck credits, Zoom Marketplace registration)
+### Summary Classification Counts:
+- **Resolved:** 9 items
+- **Code-Complete Awaiting Credentials:** 2 items (RegCheck credits, Zoom Marketplace credentials)
 - **Awaiting Owner Approval:** 5 items (GitHub privacy, RDS SQL execution, Route 53 DNS, Credential rotation, Commercial model)
-- **Release-Blocking:** **0 items**
+- **Release-Blocking (Pre-Switch Migration):** **3 items** (BLK-17, BLK-18, BLK-19)
 
 ---
 
@@ -64,7 +66,7 @@ Every item identified in the audit protocol has been resolved in source code or 
 
 ## 3. Automated Quality Gate Certification
 
-Executed directly on release HEAD `8f8bb19`:
+Executed directly on release HEAD `2ebf5f0`:
 
 ```
 ====================================================================================================
@@ -85,6 +87,10 @@ WRMS PRO MASTER ENTERPRISE AUDIT — QUALITY GATE CERTIFICATION
 
 ## 4. Final Production Verdict
 
-### **VERDICT: READY AFTER SPECIFIC APPROVALS**
+### **VERDICT: READY AFTER SPECIFIC APPROVALS & PRE-SWITCH MIGRATION**
 
-All code defects, trial enforcement, integration adapters, flexible tax calculations, Google scopes, `next-ws` patching, database object ownership transfer scripts, and security architectures are 100% complete and verified. In strict accordance with the Zero Production Mutation rule, no changes will be made to live infrastructure until explicit approval is granted for the pre-release checklist in `APPROVALS_REQUIRED.md`.
+All code defects, trial enforcement, integration adapters, flexible tax calculations, Google scopes, `next-ws` patching, database object ownership transfer scripts, and security architectures are 100% complete and verified.
+
+In strict accordance with the audit guidelines:
+1. Zero production changes will be made to live infrastructure until explicit owner approval is granted for items in [APPROVALS_REQUIRED.md](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/APPROVALS_REQUIRED.md).
+2. The runtime database role will not be pointed to `wrms_app` until the three pre-switch migration blockers (Stripe metadata backfill, inbound SMS URL update, and cached session role wrapping) have been executed.

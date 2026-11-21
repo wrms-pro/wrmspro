@@ -1,7 +1,7 @@
 # WRMS Pro — Release and Rollback Plan
 
 **Target Release:** v2.4.0 (Enterprise Parity & Trial Enforcement Release)  
-**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `8f8bb19`)  
+**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `2ebf5f0`)  
 **Base Commit:** `fa84a3cf0eb63733e5bb7ff728bc5a6e5aa4a3bd`  
 **Target Upstream:** `origin/main`  
 
@@ -30,6 +30,11 @@
    - Added flexible tax calculations in QuickBooks sync.
    - Updated email transport to default to port 465 `secure: true`.
    - Patched `amplify.yml` with `npx next-ws patch --yes`.
+7. `2ebf5f0`: `docs(audit): finalize database object ownership, RLS verification, and release clearance`
+   - Produced catalog inventory of all 84 database tables (reconciling 45 tenant tables, 41 standard policies, 1 audit policy, 3 excluded tables).
+   - Documented dynamic PL/pgSQL ownership transfer loop avoiding `ALTER SCHEMA OWNER` trap.
+   - Executed isolated database test suite proving `NOBYPASSRLS`, `FORCE RLS`, and 9 isolation cases.
+   - Investigated the 3 excluded tables and reconciled the 10 unconverted sites into 3 pre-switch migration blockers.
 
 ---
 
@@ -47,12 +52,16 @@
 ## 3. Production Deployment Checklist
 1. Review pull request from `release/wrmspro-parity-audit` into `main`.
 2. Confirm GitHub repository privacy is set to **Private** (Approval Item 1).
-3. Execute database two-role and ownership transfer SQL in AWS RDS Console (Approval Item 2).
-4. Configure Route 53 CNAME record for `app.wrmspro.com.au` pointing to `d1srbl925fmf13.cloudfront.net.` (Approval Item 3).
-5. Rotate credentials in AWS Amplify Console: `DATABASE_URL` (to `wrms_app`), `BETTER_AUTH_SECRET`, Stripe keys, and `SMTP_SECURE="true"` (Approval Items 4 & 5).
-6. Merge pull request into `main`.
-7. Monitor AWS Amplify deployment for `wrmspro-sydney` (`d52y314qk6bhe`).
-8. Execute live smoke tests:
+3. Complete the three pre-switch migration blockers:
+   - Backfill `organizationId` into active Stripe subscription metadata (BLK-17).
+   - Update workshop SMS webhook URLs to include `?org=...` (BLK-18).
+   - Wrap `db.role.findUnique` in `cached-session.ts` inside `withTenant` or add policy arm (BLK-19).
+4. Execute database two-role and ownership transfer SQL in AWS RDS Console (Approval Item 2).
+5. Configure Route 53 CNAME record for `app.wrmspro.com.au` pointing to `d1srbl925fmf13.cloudfront.net.` (Approval Item 3).
+6. Rotate credentials in AWS Amplify Console: `DATABASE_URL` (to `wrms_app`), `BETTER_AUTH_SECRET`, Stripe keys, and `SMTP_SECURE="true"` (Approval Items 4 & 5).
+7. Merge pull request into `main`.
+8. Monitor AWS Amplify deployment for `wrmspro-sydney` (`d52y314qk6bhe`).
+9. Execute live smoke tests:
    - Check `/api/health` returns HTTP 200.
    - Check `https://www.wrmspro.com.au/use-cases` renders cleanly.
    - Check `https://www.wrmspro.com.au/pricing` displays Australian plans ($85, $115, $150, $250).
@@ -61,7 +70,7 @@
 ---
 
 ## 4. Emergency Rollback Plan
-In the unlikely event that a production blocker is encountered:
+In the event that an issue arises during deployment:
 1. **Immediate Amplify Rollback**:
    - In AWS Amplify Console under `wrmspro-sydney` > `main` > Deployments:
    - Select previous successful deployment Job ID `21` (commit `fa84a3c`) and click **Redeploy this version**.
@@ -73,7 +82,7 @@ In the unlikely event that a production blocker is encountered:
      git push origin main
      ```
 3. **Database Reversal**:
-   - If runtime role `wrms_app` encounters permission issues, temporarily point `DATABASE_URL` back to the migration owner or master role while resolving permissions:
+   - If runtime role `wrms_app` encounters permission issues, point `DATABASE_URL` in Amplify back to `wrms_migrator` or master role while resolving permissions:
      ```sql
      -- Revert table ownership to postgres if needed
      DO $$

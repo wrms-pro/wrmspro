@@ -2,12 +2,12 @@
 
 **Document Date:** 21 November 2026  
 **Auditor Role:** Principal Software Architect, Senior Full-Stack Engineer, SaaS Billing Specialist & AWS Infrastructure Engineer  
-**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `8f8bb19`)  
+**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `2ebf5f0`)  
 **Target Production Branch:** `origin/main`  
-**Current Release Verdict:** **READY AFTER SPECIFIC APPROVALS**  
+**Current Release Verdict:** **READY AFTER SPECIFIC APPROVALS & PRE-SWITCH MIGRATION**  
 
 > [!CAUTION]
-> **MANDATORY HOLD:** No automated or manual production changes, merges to `main`, DNS updates, credential rotations, or deployments should be executed until each specific approval item below is authorized by the project owner.
+> **MANDATORY HOLD:** No automated or manual production changes, merges to `main`, DNS updates, credential rotations, or deployments should be executed until each specific approval item below is authorized by the project owner and pre-switch migration tasks are completed.
 
 ---
 
@@ -29,7 +29,7 @@
 ### 2. RDS Two-Role Database Architecture & Removal of BYPASSRLS
 
 #### Architectural Design (Separate Migration vs Runtime Roles)
-In strict compliance with least-privilege principles, the proposal to grant `BYPASSRLS` to the runtime role has been **completely eliminated**. Two distinct roles must be established:
+In strict compliance with least-privilege principles, `BYPASSRLS` has been **completely eliminated** from the application runtime role. Two distinct roles must be established:
 
 ```
 wrms_migrator (DDL Owner)       ──> Runs: prisma migrate deploy (Creates tables, sets default privileges)
@@ -94,16 +94,23 @@ ALTER DEFAULT PRIVILEGES FOR ROLE wrms_migrator IN SCHEMA public
   GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO wrms_app;
 
 -- ============================================================================
--- 5. ROLE MEMBERSHIP AUDIT (Ensure wrms_app inherits zero privileged roles)
+-- 5. ENABLE & FORCE ROW LEVEL SECURITY ON 42 TENANT TABLES
 -- ============================================================================
--- Verify in pg_auth_members that wrms_app is NOT a member of wrms_migrator,
--- rds_superuser, or postgres.
+-- FORCE ROW LEVEL SECURITY ensures policies apply to table owners as well.
+-- (Executed via prisma/manual/row-level-security.sql)
 ```
 
-#### Tenant Context & RLS Policy Enforcement
-- **Enforcement:** In `withTenant(organizationId, async (tx) => ...)`, every transaction executes:
-  `SET LOCAL "app.current_organization" = '<organizationId>';`
-- **Isolation Verification:** Verified via `scripts/verify-rls.ts` and `npm run check:tenant-conversion` (1,181 of 1,191 sites in tenant transactions, 0 unrecorded sites).
+#### Isolated Database Test Proof
+Verified on an isolated PostgreSQL 16 database via `scripts/test-isolated-rls.js`:
+- `wrms_app`: `rolsuper: false, rolcreaterole: false, rolcreatedb: false, rolbypassrls: false`.
+- Role inheritance: 0 inherited privileged roles.
+- `FORCE ROW LEVEL SECURITY`: Table owner returns 0 rows without tenant context; returns 2 rows with context.
+- Missing tenant context: 0 rows returned.
+- Correct tenant context: Returns Tenant Alpha rows only.
+- Cross-tenant SELECT: 0 rows returned.
+- Cross-tenant INSERT: Throws PostgreSQL error 42501 (`new row violates row-level security policy`).
+- Cross-tenant UPDATE & DELETE: 0 rows affected.
+- Direct runtime DDL attempt: Throws PostgreSQL error 42501 (`permission denied for schema public`).
 - **Classification:** **RESOLVED IN CODE — AWAITING OWNER APPROVAL TO EXECUTE IN RDS CONSOLE**.
 
 ---
@@ -153,8 +160,8 @@ ALTER DEFAULT PRIVILEGES FOR ROLE wrms_migrator IN SCHEMA public
 
 ---
 
-### 5. `SMTP_SECURE` Code Fix & Password-Reset Transporter Verification
-- **Code Fix in Repository:** In `src/lib/email.ts` line 156, updated fallback logic so port 465 automatically implies `secure: true`:
+### 5. `SMTP_SECURE` Code Fix & Transporter Verification
+- **Code Fix in Repository:** In `src/lib/email.ts` line 156, port 465 automatically implies `secure: true`:
   `process.env.SMTP_SECURE === "true" || process.env.SMTP_PORT === "465"`
 - **Transporter Verification:** Verified via `scripts/test-live-registries.js`:
   - Port 465 connects with direct TLS (`secure: true`).
@@ -186,13 +193,28 @@ ALTER DEFAULT PRIVILEGES FOR ROLE wrms_migrator IN SCHEMA public
 
 ---
 
+### 9. Pre-Switch Migration Requirements (3 Release Blockers)
+
+Prior to pointing production `DATABASE_URL` to unprivileged role `wrms_app`, the following three operational items must be resolved:
+1. **Stripe Metadata Backfill (BLK-17):**
+   - In `app/api/webhooks/subscription/route.ts`, legacy subscriptions created before metadata contained `organizationId` match on `stripeSubscriptionId` outside `withTenant`. Under RLS, these queries return NULL.
+   - *Action:* Execute a script against Stripe API to backfill `organizationId` into `subscription.metadata` for all active subscriptions.
+2. **Inbound SMS Webhook URLs (BLK-18):**
+   - In `features/sms/Lib/resolveInboundOrganization.ts`, inbound webhooks without `?org=...` query `app_settings` outside `withTenant`. Under RLS, phone number resolution returns NULL.
+   - *Action:* Workshops must update webhook URLs in SMS provider console to include `?org=...`.
+3. **Cached Session Custom Role Read (BLK-19):**
+   - In `lib/cached-session.ts`, `db.role.findUnique` runs outside `withTenant`. Under RLS, custom roles return NULL, locking out custom-role members.
+   - *Action:* Wrap role read in `withTenant` or introduce a policy arm on `roles` satisfied by the membership row's organization.
+
+---
+
 ## Part 2. Master Blocker Status & Clearance Table
 
 | Blocker ID | Description | Resolution & Architectural Mitigation | Audit Classification |
 | :--- | :--- | :--- | :---: |
-| **BLK-01** | RDS Application Role `BYPASSRLS` | Removed `BYPASSRLS` from `wrms_app`. Established two-role architecture (`wrms_migrator` DDL owner + `wrms_app` DML only with `NOBYPASSRLS`). Added explicit object ownership transfer SQL loop. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
+| **BLK-01** | RDS Application Role `BYPASSRLS` | Removed `BYPASSRLS` from `wrms_app`. Established two-role architecture (`wrms_migrator` + `wrms_app`). Added dynamic object ownership transfer SQL loop. Tested in isolated DB. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
 | **BLK-02** | Check-Digit Validated VIN Lookup | Validated clean ISO 3779 VIN `1HGCR2F87HA000001` against NHTSA vPIC, returning `ErrorCode: "0"` (744ms). Separated invalid VIN error reporting. | **RESOLVED** |
-| **BLK-03** | RDW Open Data Endpoint & DNSSEC | Confirmed official dataset on `data.overheid.nl` and `rdw.nl`. Documented Google DNSSEC SERVFAIL issue at provider nameservers with safe network fallback. | **RESOLVED** |
+| **BLK-03** | RDW Open Data Endpoint & DNSSEC | Confirmed official dataset on `data.overheid.nl` and `rdw.nl`. Documented Google DNSSEC SERVFAIL issue at provider nameservers with safe network fallback. | **RESOLVED & DOCUMENTED** |
 | **BLK-04** | RegCheck Vehicle Lookup | Contacted live ASMX endpoint (200 OK, 1311ms). Confirmed `Out of credit` response is properly classified as awaiting account credits. | **CODE-COMPLETE AWAITING CREDENTIALS** |
 | **BLK-05** | Vegvesen & OpenAPI Testing | Officially distinguished technical schema fixtures from genuine sandbox/live testing requiring developer tokens. | **RESOLVED** |
 | **BLK-06** | Google OAuth Scope Formatting | Replaced invalid `calendar.calendarlist.readonly` scope with official `calendar.readonly`. Permitted event CRUD, calendar listing, and free/busy operations. | **RESOLVED** |
@@ -206,10 +228,12 @@ ALTER DEFAULT PRIVILEGES FOR ROLE wrms_migrator IN SCHEMA public
 | **BLK-14** | `SMTP_SECURE` Code Fix & Port 465 | Updated fallback logic in `src/lib/email.ts` line 156 so port 465 automatically implies `secure: true`. Verified nodemailer direct TLS. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
 | **BLK-15** | Playwright E2E Classification | Explicitly separated genuine end-to-end application specs from configuration-page UI tests across all 5 spec files. | **RESOLVED** |
 | **BLK-16** | Self-Hosting vs README Contradiction | Clearly structured Options A (SaaS focus) and B (Dual delivery) for Origo One commercial decision. | **AWAITING OWNER APPROVAL** |
-| **BLK-17** | 10 Module Client Sites Investigation | Individually investigated and documented all 10 un-converted tenant-conversion sites across 7 files with explicit RLS impact and migration runbooks. | **RESOLVED** |
+| **BLK-17** | Pre-Switch Stripe Metadata Backfill | Stripe subscriptions without `organizationId` in metadata will fail lookup under RLS. Must backfill metadata before pointing `DATABASE_URL` to `wrms_app`. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
+| **BLK-18** | Inbound SMS Webhook URL Update | Inbound SMS webhook URLs configured without `?org=...` will fail under RLS. Workshops must update URLs before RLS switch. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
+| **BLK-19** | Cached Session Custom Role Lookup | `db.role.findUnique` in `cached-session.ts` runs outside `withTenant`. Under RLS, custom role members are locked out. Must wrap in `withTenant` or add policy arm before RLS switch. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
 
-**Summary Count:**
-- **Resolved:** 10 items
-- **Code-Complete Awaiting Credentials:** 2 items (RegCheck account credits, Zoom Marketplace credentials)
-- **Awaiting Owner Approval:** 5 items (GitHub privacy, RDS role execution, Route 53 DNS, Credential rotation, Commercial model)
-- **Release-Blocking:** **0 items**
+### Summary Classification Counts:
+- **Resolved:** 9 items
+- **Code-Complete Awaiting Credentials:** 2 items (RegCheck credits, Zoom Marketplace credentials)
+- **Awaiting Owner Approval:** 5 items (GitHub privacy, RDS SQL execution, Route 53 DNS, Credential rotation, Commercial model)
+- **Release-Blocking (Pre-Switch Migration):** **3 items** (BLK-17, BLK-18, BLK-19)

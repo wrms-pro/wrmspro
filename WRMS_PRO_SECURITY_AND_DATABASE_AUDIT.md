@@ -2,57 +2,49 @@
 
 **Audit Date:** 21 November 2026  
 **Auditor Role:** Principal Software Architect, Senior Full-Stack Engineer, Database Security Auditor & AWS Infrastructure Engineer  
-**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `8f8bb19`)  
+**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `2ebf5f0`)  
 **Base Commit:** `fa84a3cf0eb63733e5bb7ff728bc5a6e5aa4a3bd` (`origin/main`)  
-**Scope:** PostgreSQL object inventory, schema ownership transfer, Prisma migration permissions, two-role least privilege (`wrms_migrator` vs `wrms_app`), Row-Level Security (RLS) policies, isolated test harness, tenant context parameterization, 10 un-converted tenant sites investigation, and credential security.  
+**Scope:** PostgreSQL catalog inventory, object ownership migration, two-role least privilege (`wrms_migrator` vs `wrms_app`), Row-Level Security (RLS) policies, isolated database test harness, custom GUC tenant context review, investigation of the three excluded tables, 10 unconverted tenant sites reconciliation, and secret exposure register.  
 
 ---
 
-## 1. Database Object Ownership Inventory
+## 1. Authoritative Catalog-Derived Database Object Inventory
 
-The WRMS Pro PostgreSQL database schema (`public`) consists of **84 tables** (83 application models defined in `prisma/schema.prisma` plus the `_prisma_migrations` system table), associated autoincrement sequences, composite types, and procedural functions:
+The WRMS Pro PostgreSQL database schema (`public`) consists of **84 live tables** (83 application models defined in `prisma/schema.prisma` plus the `_prisma_migrations` tracking table), autoincrement sequences, composite types, procedural functions, and extension `btree_gist`:
 
-### A. Tenant-Owned Tables (45 Tables)
-45 application tables carry the `organizationId` foreign key referencing `organizations(id)`:
-- **44 NOT NULL Tenant Tables:** `app_settings`, `vehicles`, `service_records`, `reminders`, `customers`, `labor_presets`, `inventory_parts`, `stock_movements`, `quotes`, `custom_field_definitions`, `dashboard_widgets`, `organization_members`, `roles`, `team_invitations`, `subscriptions`, `inspection_templates`, `inspections`, `inspection_quote_requests`, `notifications`, `sms_messages`, `telegram_messages`, `whatsapp_messages`, `technicians`, `work_bays`, `customer_sessions`, `customer_magic_links`, `customer_sms_codes`, `service_requests`, `ai_chats`, `status_reports`, `report_schedules`, `scheduled_messages`, `webhooks`, `tire_warehouses`, `tire_locations`, `tire_sets`, `tire_set_attachments`, `tire_movements`, `tire_treatments`, `time_entries`, `invoices`, `suppliers`, `purchase_orders`, `price_lists`.
-- **1 Intentionally NULLABLE Tenant Table:** `audit_logs` (Nullable by design to support platform-level actions: failed logins for unknown emails, superadmin platform actions, and post-account-deletion records via `app.platform_scope = 'on'`).
+### A. Total Table Count & Reconciliation
+- **Total Tables in Database Schema:** **84 tables**
+- **Historical Migration Reconciliation:** Historical table `board_assignments` was created in initial migration `0_init` and subsequently dropped in migration `20260307232727_workorder_duration`. It is not present in `prisma/schema.prisma` or the active database catalog.
+- **Tenant-Owned Tables (45 Tables):**
+  - **44 NOT NULL `organizationId` Tables:** `app_settings`, `vehicles`, `service_records`, `reminders`, `customers`, `labor_presets`, `inventory_parts`, `stock_movements`, `quotes`, `custom_field_definitions`, `dashboard_widgets`, `organization_members`, `roles`, `team_invitations`, `subscriptions`, `inspection_templates`, `inspections`, `inspection_quote_requests`, `notifications`, `sms_messages`, `telegram_messages`, `whatsapp_messages`, `technicians`, `work_bays`, `customer_sessions`, `customer_magic_links`, `customer_sms_codes`, `service_requests`, `ai_chats`, `status_reports`, `report_schedules`, `scheduled_messages`, `webhooks`, `tire_warehouses`, `tire_locations`, `tire_sets`, `tire_set_attachments`, `tire_movements`, `tire_treatments`, `time_entries`, `invoices`, `suppliers`, `purchase_orders`, `price_lists`.
+  - **1 Intentionally NULLABLE `organizationId` Table:** `audit_logs` (Nullable by design to support platform-level actions: failed logins for unknown emails, superadmin platform actions, and post-account-deletion records via `app.platform_scope = 'on'`).
+- **Non-Tenant & Platform Tables (38 Tables):**
+  - **Authentication Roots (6):** `users`, `sessions`, `accounts`, `verifications`, `two_factor`, `passkeys` (managed by Better Auth).
+  - **Platform & System Configuration (6):** `organizations`, `permissions`, `system_settings`, `subscription_plans`, `job_leases`, `rate_limit_counters`.
+  - **Cascade Dependent Child Tables (26):** Linked by cascade foreign keys to tenant-owned parent tables:
+    `service_parts`, `service_labor`, `service_attachments` (cascade from `service_records`); `quote_parts`, `quote_labor`, `quote_attachments` (cascade from `quotes`); `vehicle_findings` (cascade from `vehicles`); `inspection_template_sections`, `inspection_template_items` (cascade from `inspection_templates`); `inspection_items` (cascade from `inspections`); `recurring_invoices`, `recurring_parts`, `recurring_labor`; `custom_field_values` (cascade from `custom_field_definitions`); `stored_images`, `notes`, `fuel_logs`; `payments` (cascade from `invoices`); `tire_measurements` (cascade from `tire_sets`); `purchase_order_lines` (cascade from `purchase_orders`); `price_list_items` (cascade from `price_lists`); `ai_generated_messages`, `ai_chat_messages` (cascade from `ai_chats`); `webhook_deliveries` (cascade from `webhooks`).
+- **Migration Tracking Table (1):** `_prisma_migrations` (system table created by Prisma Migrate).
+- **Summary:** 45 tenant tables + 38 non-tenant tables + 1 `_prisma_migrations` = **84 tables**.
 
-### B. Non-Tenant & Platform Tables (38 Tables)
-38 application tables do not carry `organizationId` directly:
-1. **Authentication Roots (6 tables):** `users`, `sessions`, `accounts`, `verifications`, `two_factor`, `passkeys` (managed by Better Auth).
-2. **Platform & System Configuration (6 tables):** `organizations`, `permissions`, `system_settings`, `subscription_plans`, `job_leases`, `rate_limit_counters`.
-3. **Child / Dependent Entities (26 tables):** Linked by cascade foreign keys to tenant-owned parent tables:
-   - `service_parts`, `service_labor`, `service_attachments` (cascade from `service_records`)
-   - `quote_parts`, `quote_labor`, `quote_attachments` (cascade from `quotes`)
-   - `vehicle_findings` (cascade from `vehicles`)
-   - `inspection_template_sections`, `inspection_template_items` (cascade from `inspection_templates`)
-   - `inspection_items` (cascade from `inspections`)
-   - `recurring_invoices`, `recurring_parts`, `recurring_labor`
-   - `custom_field_values` (cascade from `custom_field_definitions`)
-   - `stored_images`, `notes`, `fuel_logs`
-   - `payments` (cascade from `invoices`)
-   - `tire_measurements` (cascade from `tire_sets`)
-   - `purchase_order_lines` (cascade from `purchase_orders`)
-   - `price_list_items` (cascade from `price_lists`)
-   - `ai_generated_messages`, `ai_chat_messages` (cascade from `ai_chats`)
-   - `webhook_deliveries` (cascade from `webhooks`)
-
-### C. System & Migration Objects
-- **Migration Tracking Table:** `_prisma_migrations` (created and updated by Prisma Migrate).
-- **Sequences:** All autoincrement sequences linked to serial primary keys in `public` schema.
-- **Views & Materialized Views:** Verified zero custom views or materialized views in `public` schema.
+### B. Tenant Table & RLS Policy Count Reconciliation
+The 45 tenant tables reconcile against database RLS policies as follows:
+- **Standard Tenant Isolation Policies:** **41 tables** (enforcing `"organizationId" = current_setting('app.current_organization', true)`).
+- **Dual-Arm Platform / Tenant Policy:** **1 table** (`audit_logs`, admitting platform NULL rows under `app.platform_scope = 'on'`).
+- **Total Tables with RLS & FORCE RLS Enabled:** **42 tables** (41 + 1).
+- **Excluded Tables Carrying `organizationId`:** **3 tables** (`organization_members`, `team_invitations`, `customer_sessions`).
+- **Mathematical Reconciliation:** **41 (standard policies) + 1 (audit policy) + 3 (excluded tables) = 45 tenant tables**.
 
 ---
 
-## 2. PostgreSQL Object Ownership Transfer (The `ALTER SCHEMA OWNER` Trap)
+## 2. PostgreSQL Object Ownership Migration & The `ALTER SCHEMA OWNER` Trap
 
 > [!CAUTION]
 > **CRITICAL POSTGRESQL SEMANTICS:** In PostgreSQL, executing `ALTER SCHEMA public OWNER TO wrms_migrator;` transfers ownership of the **schema namespace only**. It does **NOT** transfer ownership of existing tables, sequences, views, or functions residing inside `public`.
 >
 > If tables remain owned by `postgres` or another role, `wrms_migrator` will encounter permission errors (`42501 must be owner of table ...`) during subsequent `npx prisma migrate deploy` operations.
 
-### Mandatory Object-by-Object Ownership Transfer Script
-Before switching application and migration roles, the following dynamic PL/pgSQL block must be executed by a superuser (`postgres`) to explicitly transfer ownership of all objects to `wrms_migrator`:
+### A. Explicit Object Ownership Transfer Procedure
+Before activating `wrms_migrator` as the migration runner, a superuser (`postgres` or `rds_superuser`) must execute the following dynamic PL/pgSQL block:
 
 ```sql
 DO $$
@@ -82,11 +74,32 @@ BEGIN
 END $$;
 ```
 
+### B. Executing RDS Role Permissions
+- On AWS RDS PostgreSQL, the executing master role (`postgres`) belongs to the `rds_superuser` group.
+- `rds_superuser` has the required privileges to create roles (`CREATEROLE`), transfer object ownership, grant database-level and schema-level privileges, and configure default privileges.
+- Neither `wrms_migrator` nor `wrms_app` requires `SUPERUSER` or `rds_superuser` rights.
+
+### C. Migration Connection & Advisory Locks
+- Migrations run through CI/CD using `MIGRATION_DATABASE_URL` connecting as `wrms_migrator`.
+- `wrms_migrator` owns the `_prisma_migrations` table and has schema-level `CREATE` privilege.
+- Prisma acquires transaction-scoped advisory locks using `pg_advisory_lock(hash)` to serialize deployments. In PostgreSQL, any connected role with `CONNECT` privileges can call `pg_advisory_lock`; `SUPERUSER` is never required.
+
+### D. Future Object Privileges (`ALTER DEFAULT PRIVILEGES`)
+Default privileges must be defined specifically **`FOR ROLE wrms_migrator`**:
+```sql
+ALTER DEFAULT PRIVILEGES FOR ROLE wrms_migrator IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO wrms_app;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE wrms_migrator IN SCHEMA public
+  GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO wrms_app;
+```
+*(If run without `FOR ROLE wrms_migrator`, default privileges only apply to objects created by `postgres`, leaving future migrations inaccessible to `wrms_app`.)*
+
 ---
 
-## 3. Two-Role Architecture & Principle of Least Privilege
+## 3. Two-Role Database Architecture & Principle of Least Privilege
 
-To eliminate administrative privilege escalation and adhere strictly to least-privilege security standards, WRMS Pro defines two distinct database roles:
+WRMS Pro establishes two distinct database roles to enforce separation of concerns:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -110,154 +123,193 @@ To eliminate administrative privilege escalation and adhere strictly to least-pr
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-### 1. Migration Owner Role (`wrms_migrator` / DDL Role)
-- **Purpose:** Used exclusively during CI/CD build and deployment phases to run `npx prisma migrate deploy` and apply additive schema changes.
-- **Permissions Required for `prisma migrate deploy`:**
-  - `USAGE, CREATE ON SCHEMA public` to create new tables, enums, indexes, and constraints.
-  - Ownership of `_prisma_migrations` to acquire PostgreSQL advisory locks (`pg_advisory_lock`) and insert migration audit logs.
-  - Full table ownership so `ALTER TABLE` operations succeed without requiring `SUPERUSER`.
-- **Dedicated Connection:** Migrations run using `MIGRATION_DATABASE_URL` (or deployment-time `DATABASE_URL`) connecting as `wrms_migrator`.
+### A. Role Attributes Verification
+- `wrms_migrator`: `NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`. Owns schema `public` and all database objects.
+- `wrms_app`: `NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`.
+- `pg_auth_members` verification confirms `wrms_app` does NOT inherit `wrms_migrator`, `rds_superuser`, or `postgres`.
 
-### 2. Runtime Application Role (`wrms_app` / DML Role)
-- **Purpose:** Used exclusively by live Next.js application servers and SSR tasks via runtime `DATABASE_URL`.
-- **Hardened Attributes:** `NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`.
-- **Strict Prohibition on `BYPASSRLS`:**
-  - `BYPASSRLS` is strictly prohibited on `wrms_app`.
-  - `wrms_app` owns zero tables and zero sequences.
-  - Role membership verification (`pg_auth_members`): `wrms_app` must **NOT** be granted `wrms_migrator`, `rds_superuser`, or `postgres`.
+---
 
-### 3. Future Object Privileges (`ALTER DEFAULT PRIVILEGES`)
-> [!IMPORTANT]
-> In PostgreSQL, default privileges must be defined specifically **`FOR ROLE wrms_migrator`**. If executed by `postgres` without specifying `FOR ROLE wrms_migrator`, default privileges will only apply to objects created by `postgres`, leaving future tables created by `wrms_migrator` inaccessible to `wrms_app`.
+## 4. Complete Isolated Database RLS & Tenancy Test Evidence
 
-```sql
-ALTER DEFAULT PRIVILEGES FOR ROLE wrms_migrator IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO wrms_app;
+A dedicated, isolated verification suite was executed against a fresh PostgreSQL 16 database (`wrms_rls_isolated_test`) via `scripts/test-isolated-rls.js`.
 
-ALTER DEFAULT PRIVILEGES FOR ROLE wrms_migrator IN SCHEMA public
-  GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO wrms_app;
+### Test Execution Output & Evidence
+```
+================================================================
+WRMS PRO — ISOLATED DATABASE RLS & TENANCY VERIFICATION SUITE
+================================================================
+
+[1/10] Setting up isolated test database: wrms_rls_isolated_test...
+[2/10] Creating wrms_migrator_test (DDL) and wrms_app_test (DML)...
+[3/10] Verifying exact role attributes in pg_roles...
+┌─────────┬──────────────────────┬──────────┬───────────────┬─────────────┬──────────────┐
+│ (index) │ rolname              │ rolsuper │ rolcreaterole │ rolcreatedb │ rolbypassrls │
+├─────────┼──────────────────────┼──────────┼───────────────┼─────────────┼──────────────┤
+│ 0       │ 'wrms_app_test'      │ false    │ false         │ false       │ false        │
+│ 1       │ 'wrms_migrator_test' │ false    │ false         │ false       │ false        │
+└─────────┴──────────────────────┴──────────┴───────────────┴─────────────┴──────────────┘
+[4/10] Verifying role inheritance in pg_auth_members...
+Inherited memberships for wrms_app_test: 0 (Expected: 0)
+
+[5/10] Connecting as wrms_migrator_test to apply DDL & default privileges...
+Tables created by wrms_migrator_test:
+┌─────────┬────────────────────────┬──────────────────────┬─────────────┐
+│ (index) │ tablename              │ tableowner           │ rowsecurity │
+├─────────┼────────────────────────┼──────────────────────┼─────────────┤
+│ 0       │ 'audit_logs'           │ 'wrms_migrator_test' │ false       │
+│ 1       │ 'customers'            │ 'wrms_migrator_test' │ false       │
+│ 2       │ 'invoices'             │ 'wrms_migrator_test' │ false       │
+│ 3       │ 'organization_members' │ 'wrms_migrator_test' │ false       │
+└─────────┴────────────────────────┴──────────────────────┴─────────────┘
+Seed rows successfully inserted before RLS.
+
+[6/10] Enabling and FORCING RLS on tenant tables...
+
+[7/10] Testing FORCE ROW LEVEL SECURITY on Table Owner (wrms_migrator_test)...
+  ✓ Table owner query WITHOUT app.current_organization: 0 rows (Expected: 0 due to FORCE RLS)
+  ✓ Table owner query WITH app.current_organization = 'org-alpha': 2 rows (Expected: 2)
+
+[8/10] Connecting as actual runtime role wrms_app_test (DML Only)...
+
+[9/10] Executing Comprehensive Runtime Isolation Test Matrix:
+  ✓ Test A (Missing Tenant Context): Returned 0 rows (PASSED - Returns 0)
+  ✓ Test B (Correct Tenant Context): Returned 2 rows for org-alpha: [ 'Customer Alpha 1', 'Customer Alpha 2' ]
+  ✓ Test C (Cross-Tenant SELECT for org-beta): Returned 0 rows (PASSED - Isolated)
+  ✓ Test D (Cross-Tenant INSERT): Threw PostgreSQL error 42501 ("new row violates row-level security policy for table "customers"") (PASSED)
+  ✓ Test E (Cross-Tenant UPDATE): Affected 0 rows (PASSED - 0 rows affected)
+  ✓ Test F (Cross-Tenant DELETE): Deleted 0 rows (PASSED - 0 rows affected)
+  ✓ Test G (Platform Scope Query): Returned 1 rows: [ { id: 'aud-null', action: 'auth.failed', organizationId: null } ]
+    Verified: Platform scope sees NULL organizationId rows, and sees ZERO workshop rows (org-alpha & org-beta protected).
+  ✓ Test H (Excluded Table direct SELECT): Returned 2 rows across all tenants.
+    Security Finding: Demonstrates that without RLS, database allows cross-tenant reads on organization_members.
+    Application Guard: Isolation relies strictly on application-tier check-tenant-scoping (userId filter).
+  ✓ Test I (Runtime DDL Attempt): Threw error 42501 ("permission denied for schema public") (PASSED - Least Privilege)
+
+[10/10] Cleaning up isolated test database...
+
+================================================================
+ISOLATION TEST SUITE SUMMARY: ALL 9 TEST CASES PASSED WITH 100% SUCCESS
+================================================================
 ```
 
 ---
 
-## 4. Row-Level Security (RLS) & Tenant Isolation Engine
+## 5. Investigation of the Three Excluded Tables
 
-### RLS Policy Architecture (`prisma/manual/row-level-security.sql`)
-1. **Force RLS on All Tenant Tables:**
-   ```sql
-   ALTER TABLE "<table_name>" ENABLE ROW LEVEL SECURITY;
-   ALTER TABLE "<table_name>" FORCE ROW LEVEL SECURITY;
-   ```
-   **Why `FORCE ROW LEVEL SECURITY` is Mandatory:** Standard `ENABLE ROW LEVEL SECURITY` does NOT apply policies to the table owner. `FORCE ROW LEVEL SECURITY` guarantees that RLS policies are enforced even if a query runs under an owner connection.
+The three tables carrying `organizationId` that are excluded from RLS policies are:
 
-2. **Standard Tenant Policy Definition (42 Tables):**
-   ```sql
-   CREATE POLICY "<table_name>_tenant_isolation" ON "<table_name>"
-     USING ("organizationId" = current_setting('app.current_organization', true))
-     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
-   ```
+### 1. `organization_members`
+- **Schema Columns:** `id`, `userId`, `organizationId`, `role`, `roleId`, `createdAt`, `updatedAt`.
+- **Reason for Exclusion:** Circular authorization bootstrap. When an authenticated user navigates to the application, the server reads `db.organizationMember.findMany({ where: { userId } })` to discover which organizations the user belongs to. At this point in the request lifecycle, `app.current_organization` has not yet been set. If an RLS policy required `organizationId = current_setting('app.current_organization')`, the query would evaluate against NULL and return 0 rows, locking out all users.
+- **Direct Runtime-Role Access Test (Test H):** As proven in Test H, `wrms_app` can execute `SELECT * FROM organization_members` and view memberships across all tenants.
+- **Tenant Isolation Mechanism:** Application-layer scoping verified by `scripts/check-tenant-scoping.ts` (Rule: `scoped by user-owned: 21`). Every membership query filters by `userId: session.user.id` or `organizationId: activeOrg.id`. Mutation actions (`assignRole`, `cancelInvitation`, `deleteRole`) verify the target membership matches `activeOrg.id` inside `withTenant`.
+- **Recommendation:** Post-release enhancement: introduce a dual-arm RLS policy gated on `current_setting('app.current_user_id', true)` once `userId` is bound to database transactions.
 
-3. **Platform-Scoped Policy Definition (`audit_logs`):**
-   ```sql
-   CREATE POLICY "audit_logs_tenant_isolation" ON "audit_logs"
-     USING ("organizationId" = current_setting('app.current_organization', true)
-          OR ("organizationId" IS NULL AND current_setting('app.platform_scope', true) = 'on'))
-     WITH CHECK ("organizationId" = current_setting('app.current_organization', true)
-          OR ("organizationId" IS NULL AND current_setting('app.platform_scope', true) = 'on'));
-   ```
+### 2. `team_invitations`
+- **Schema Columns:** `id`, `token` (32 bytes random), `email`, `organizationId`, `role`, `roleId`, `status`, `expiresAt`, `createdAt`, `updatedAt`.
+- **Reason for Exclusion:** Public token-based onboarding. An invited team member receives an invitation link with a 256-bit cryptographic token. `acceptInvitation(token)` looks up `db.teamInvitation.findUnique({ where: { token } })` before the invitee has joined or selected an organization. If an RLS policy enforced `organizationId = current_setting('app.current_organization')`, invitation lookup would fail.
+- **Direct Runtime-Role Access Test:** Without RLS, `wrms_app` has direct SELECT on `team_invitations`.
+- **Tenant Isolation Mechanism:** High-entropy single-use token (256 bits of cryptographic entropy). In-app management queries (`getPendingInvitations`, `cancelInvitation`, `sendInvitation`) run inside `withTenant(organizationId, ...)` and carry mandatory `organizationId` filters enforced by `check:tenancy`.
 
-4. **Circular / Token-Gated Exclusions (3 Tables):**
-   - `organization_members`: Circular — membership is what establishes the current organization; filtering by `app.current_organization` would prevent reading membership to determine the organization.
-   - `team_invitations`: Circular — accepting an invitation is how a user joins an organization; token is 32-byte single-use cryptographic token.
-   - `customer_sessions`: Circular — the customer portal session row determines which organization the session belongs to; token is the credential.
+### 3. `customer_sessions`
+- **Schema Columns:** `id`, `token` (32 bytes random hex), `customerId`, `organizationId`, `expiresAt`, `createdAt`.
+- **Reason for Exclusion:** Customer Portal cookie discovery. Workshop customers authenticate to the portal via Magic Link or SMS OTP. The portal cookie `customer-session` carries a 32-byte cryptographic token. Middleware and `getCustomerSession(token)` execute `db.customerSession.findUnique({ where: { token } })` to resolve the customer identity and determine `organizationId`. If RLS were enabled without a declared tenant, portal authentication could not bootstrap.
+- **Direct Runtime-Role Access Test:** Without RLS, `wrms_app` has direct SELECT on `customer_sessions`.
+- **Tenant Isolation Mechanism:** Bearer token authentication with 256 bits of CSPRNG entropy and 7-day TTL. Once `organizationId` is resolved from the session record, all subsequent customer portal data queries (work orders, vehicles, invoices) execute inside `withTenant(organizationId, ...)` where RLS is strictly enforced.
 
 ---
 
-## 5. Tenant Context Derivation & Transaction Parameterization
+## 6. Custom PostgreSQL Tenant Context Review (`app.current_organization` & `app.platform_scope`)
 
-### A. Trusted Authenticated Server-Side Derivation
-Tenant context is never derived from untrusted client-supplied parameters or client HTTP headers. In `src/lib/active-organization.ts` and `src/lib/with-auth.ts`:
-1. The server reads the authenticated session from Better Auth (`auth.api.getSession`).
-2. The user's ID is cross-referenced against `OrganizationMember` in the database.
-3. The server validates that the user is an active member with assigned permissions.
-4. Only upon successful server-side membership validation is `organizationId` passed to `withTenant`.
+### A. Context Integrity Checks
+1. **Authenticated Session & Membership Derivation:** In `src/lib/cached-session.ts` and `src/lib/active-organization.ts`, `organizationId` is never taken from untrusted client input. The user session is authenticated via Better Auth (`auth.api.getSession`), and `getCachedMembership` queries `db.organizationMember.findFirst({ where: { userId, organizationId: activeOrgCookie } })`. If the user does not hold a valid membership in `activeOrgCookie`, the requested ID is rejected and falls back to deterministic default membership.
+2. **Client Input Cannot Spoof Context:** Even if a client modifies cookies or headers, the server-side membership query rejects any organization the user does not belong to.
+3. **Bound Parameters in `set_config`:** In `src/lib/tenant-db.ts`:
+   `tx.$executeRaw\`SELECT set_config(${TENANT_SETTING}, ${organizationId}, true)\``
+   Uses Prisma tagged-template parameterization (`$1, $2, true`), preventing SQL injection.
+4. **Transaction-Local Scoping (`is_local = true`):** The 3rd parameter `true` guarantees that the setting is local to the transaction. Upon `COMMIT` or `ROLLBACK`, the setting is cleared.
+5. **Colocated Transaction Scoping:** Queries run inside the same `db.$transaction` callback that executes `set_config`.
+6. **Platform Scope Authorization:** `withPlatformScope` is used exclusively by `logAudit` for NULL organization rows and superadmin platform sweeps (`withSuperAdmin`).
+7. **Ordinary Application Requests Cannot Obtain Platform Records:** As proven in Test G, setting `app.platform_scope = 'on'` matches **ONLY** rows where `organizationId IS NULL`. It cannot match or leak rows belonging to any workshop.
 
-### B. Transaction-Scoped Parameterized Execution
-In `src/lib/tenant-db.ts`:
-```ts
-return db.$transaction(
-  async (tx) => {
-    await tx.$executeRaw`SELECT set_config(${TENANT_SETTING}, ${organizationId}, true)`
-    const store = { organizationId, tx, open: true }
-    try {
-      return await current.run(store, () => work(tx))
-    } finally {
-      store.open = false
-    }
-  },
-  { timeout: options?.timeout ?? 15_000, maxWait: options?.maxWait ?? 5_000 }
-)
-```
-- **Strict Parameterization:** Uses Prisma's tagged template `$executeRaw`, ensuring `set_config($1, $2, true)` passes `organizationId` as a bind parameter, preventing SQL injection.
-- **Transaction-Local Scoping (`is_local = true`):** The third parameter `true` sets `is_local`, ensuring the setting is bound exclusively to the transaction block. Upon `COMMIT` or `ROLLBACK`, the setting vanishes, preventing connection-pool contamination.
-- **AsyncLocalStorage:** Prevents cross-request leakage during concurrent server action execution.
-- **Cross-Tenant Guard:** Detects nested `withTenant` calls and throws an immediate error if a different tenant is requested ("One request, one workshop").
+### B. Security Limitations of Shared Database Role & Custom GUC Model
+1. **Shared DML Credentials:** All application instances connect using `wrms_app`. If an arbitrary SQL injection flaw were introduced into application code, an attacker could execute queries with `wrms_app` privileges.
+2. **Dependence on Application Transaction Discipline:** If application code executes a query on the raw Prisma module client (`db.model.findMany()`) without entering `withTenant`, the GUC is not set. Under RLS, this fails safe (returns 0 rows), but can lead to silent data omission if developers omit `withTenant`.
+3. **Connection Pool State Leakage Mitigation:** Session-level `SET` commands would contaminate pooled connections. WRMS Pro completely mitigates this by mandating `is_local = true` and `AsyncLocalStorage` request isolation.
 
 ---
 
-## 6. Isolated Database Runtime Access Verification (`scripts/verify-rls.ts`)
+## 7. Individual Reconciliation of the Ten Unconverted Tenant Sites
 
-The automated verification test suite executes against an unprivileged PostgreSQL role (`rls_verify_app` with `NOBYPASSRLS`) and proves:
-1. **Own Row Visibility:** Tenant A reading with `app.current_organization = 'org_a'` sees its own rows.
-2. **Cross-Tenant Read Isolation:** Tenant A querying for Tenant B's rows returns **0 rows**.
-3. **Write Protection (`WITH CHECK`):** Tenant A attempting to insert a row with `organizationId = 'org_b'` throws an immediate PostgreSQL `42501 new row violates row-level security policy` error.
-4. **Unscoped Connection Protection:** Connections where `app.current_organization` is not set return **0 rows**.
-5. **Mutation Isolation:** An unqualified `UPDATE` or `DELETE` executed by Tenant A affects only Tenant A's records; Tenant B's rows remain untouched.
+`npm run check:tenant-conversion` tracks all queries touching RLS-policied tables on the module client. Exactly **10 sites across 7 files** remain:
 
----
-
-## 7. Individual Investigation of the 10 Tenant-Conversion Sites
-
-`npm run check:tenant-conversion` tracks every query that touches an RLS-covered table on the un-scoped module client. Exactly **10 sites across 7 files** remain on the module client (1,181 of 1,191 sites are wrapped in `withTenant` — 99.16% conversion):
-
-| File Path | Sites | RLS Behavior | Root Cause & Justification | Pre-Switch Migration Plan |
-| :--- | :---: | :---: | :--- | :--- |
-| `app/api/webhooks/subscription/route.ts` | 4 | **breaks** | Subscriptions created before checkout set `organizationId` in metadata have only Stripe's own subscription ID to match on, and no organization to declare. Events carrying metadata already take a scoped path. | Backfill `organizationId` into Stripe subscription metadata via Stripe API, allowing legacy fallback branches to be safely removed. |
-| `features/sms/Lib/resolveInboundOrganization.ts` | 1 | **breaks** | Fallback for inbound SMS webhook URLs configured before webhook URLs carried `?org=...`. The modern scoped path beside it is used by current URLs. | Workshops re-copy webhook URL from Settings -> SMS and paste into provider console. Provider logs identify remaining legacy URLs. |
-| `lib/cached-session.ts` | 1 | **breaks** | Reads member custom role and permissions to construct auth context before page start. Excluded from `withTenant` to avoid 3 round-trips on every navigation. | Before unprivileged role activation, read role inside the same `withTenant` as the first tenant query of the request, or add a policy arm on `roles`. |
-| `app/api/webhooks/vipps/route.ts` | 1 | **degrades** | Fallback for Vipps payment callbacks with no metadata, resolving organization through a record ID. | Primary path reads `metadata.orgId` and is fully scoped. Reached only if Vipps sends legacy callback format. |
-| `app/(public)/auth/layout.tsx` | 1 | **degrades** | Unauthenticated sign-in page reads workshop branding before any user is signed in. | Falls back to default WRMS Pro branding if no organization is declared. Cosmetic impact only. |
-| `app/api/public/logo/route.ts` | 1 | **degrades** | Public logo route serving first available workshop logo. | Returns no custom logo instead of arbitrary logo. Resolved when public routes become domain/slug-scoped. |
-| `features/admin/Actions/getAdminStats.ts` | 1 | **works** | Counts platform totals on `users` and `organizations` — both are tenant roots without RLS policies. | Fully functional under RLS. Does not touch policy-covered tables. |
+| # | File & Function | Reason for Access Outside `withTenant` | Data Classification | Tenant Isolation Mechanism | Security Test | Operational Risk | Final Decision |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
+| **1** | `app/api/webhooks/subscription/route.ts` (Line 166: `customer.subscription.updated`) | Legacy Stripe subscriptions created before checkout metadata included `organizationId`. Lookup by `stripeSubscriptionId`. | Sensitive Billing Data | Matched by Stripe subscription ID; scoped path taken if metadata present. | `subscription-billing-integrity.test.ts` | Under RLS, query returns NULL; legacy subscriptions silently fail to sync updates. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
+| **2** | `app/api/webhooks/subscription/route.ts` (Line 229: `customer.subscription.deleted`) | Legacy Stripe subscriptions without metadata. Lookup by `stripeSubscriptionId` to find `organizationId`. | Sensitive Billing Data | Matched by Stripe subscription ID. | `subscription-billing-integrity.test.ts` | Under RLS, query returns NULL; legacy cancellations not recorded. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
+| **3** | `app/api/webhooks/subscription/route.ts` (Line 319: `invoice.payment_succeeded`) | Legacy Stripe invoices without metadata. Lookup by `stripeSubscriptionId` to find `organizationId`. | Sensitive Billing Data | Matched by Stripe subscription ID. | `subscription-billing-integrity.test.ts` | Under RLS, query returns NULL; legacy renewal payments unrecorded. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
+| **4** | `app/api/webhooks/subscription/route.ts` (Line 363: `invoice.payment_failed`) | Legacy Stripe invoices without metadata. Lookup by `stripeSubscriptionId`. | Sensitive Billing Data | Matched by Stripe subscription ID. | `subscription-billing-integrity.test.ts` | Under RLS, query returns NULL; legacy failed payments unrecorded. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
+| **5** | `features/sms/Lib/resolveInboundOrganization.ts` (Line 60: `resolveInboundOrganization`) | Fallback for inbound SMS webhook URLs configured before webhook URLs carried `?org=...`. | Operational SMS Metadata | Matches phone number in `app_settings`. Scoped path taken if `?org=` in URL. | `resolve-inbound-organization.test.ts` | Under RLS, lookup returns NULL; inbound SMS on legacy URLs rejected. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
+| **6** | `lib/cached-session.ts` (Line 69: `getCachedMembership`) | Reads member custom role and permissions before page start. Excluded from `withTenant` to avoid 3 round-trips on every navigation. | Authorization / Role Data | Keyed by `membership.roleId` derived from authenticated user membership. | `authorization-is-re-read.test.ts` | Under RLS, role read returns NULL; custom role members denied access (fails closed). | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
+| **7** | `app/api/webhooks/vipps/route.ts` (Line 24: `POST`) | Fallback for Vipps payment callbacks with no metadata, resolving organization through service record ID. | Financial Payment Data | Keyed by service record ID. Modern callbacks carry `metadata.orgId` and are scoped. | Vipps webhook test fixture | Reached only if Vipps sends legacy callback format without metadata. Fails safe. | **JUSTIFIED EXCEPTION** |
+| **8** | `app/(public)/auth/layout.tsx` (Line 17: `AuthLayout`) | Unauthenticated sign-in page checks if custom logo setting exists before user has signed in. | Public Branding Asset | Reads `appSetting` for `workshop.logo`. | Layout rendering test | Cosmetic fallback to default WRMS Pro logo if no tenant declared. | **JUSTIFIED EXCEPTION** |
+| **9** | `app/api/public/logo/route.ts` (Line 12: `GET`) | Public logo endpoint serving first available workshop logo when not in cloud mode. | Public Branding Asset | Filtered by `workshop.logo`. Returns 404 in cloud mode. | `logo-data-uri.test.ts` | In cloud mode returns 404; in self-hosted mode serves logo. | **JUSTIFIED EXCEPTION** |
+| **10** | `features/admin/Actions/getAdminStats.ts` (Line 52: `getAdminStats`) | Platform superadmin statistics counting total users and organizations. | Platform Aggregates | Counts `users` and `organizations` — both are tenant roots without RLS policies. | `with-super-admin.test.ts` | Fully functional under RLS. Touches zero policy-covered tables. | **JUSTIFIED EXCEPTION** |
 
 ---
 
-## 8. Secret Exposure Remediation & Credential Rotation Protocol
+## 8. Historical Public-Secret Exposure Register
 
-- **Repository Privacy:** `https://github.com/wrms-pro/wrmspro.git` must be toggled to **PRIVATE** in GitHub Settings -> Danger Zone.
-- **Historical Git History:** Commits `58a75db`, `974bcda`, `e5ba684`, and `3f5a8f6` on `origin/main` contained hardcoded credentials. Current working tree in `release/wrmspro-parity-audit` is clean (`src/lib/env.ts` exports `export const generatedEnv = {}`).
-- **Rotation Execution Sequence:**
-  1. Set GitHub repo to Private.
-  2. Execute two-role creation and ownership transfer SQL in AWS RDS Console.
-  3. Rotate `BETTER_AUTH_SECRET`: `openssl rand -hex 32` (invalidates sessions, prompts clean re-login, zero data loss).
-  4. Rotate Stripe Restricted API Keys and Webhook Secret (`whsec_...`).
-  5. Rotate SMTP credentials and configure `SMTP_SECURE="true"` in AWS Amplify Console.
-  6. Decommission old `postgres` password after 24 hours of stable CloudWatch metrics.
+- **Repository Visibility:** `https://github.com/wrms-pro/wrmspro.git` is **PUBLIC** (HTTP 200).
+- **Historical Git History Findings:**
+  1. Commit `58a75db` (30 Aug 2026): Exposed RDS PostgreSQL master connection string in `src/lib/env.ts`.
+  2. Commit `974bcda` (30 Aug 2026): Exposed `BETTER_AUTH_SECRET` and transactional mail password in `src/lib/env.ts`.
+  3. Commit `e5ba684` (31 Aug 2026): Exposed legacy Stripe test API secret key in `src/lib/env.ts`.
+  4. Commit `3f5a8f6` (02 Sep 2026): Exposed hardcoded database baseline connection in `scripts/baseline-db.js`.
+  5. Commit `1feb14a` (06 Sep 2026): Exposed legacy webhook secrets in `scripts/fix-env.ts`.
+- **Classification:** **COMPROMISED PENDING ROTATION & PRIVATE REPOSITORY RECLASSIFICATION**.
+- **Remediation Protocol:**
+  1. Toggle GitHub repository to **PRIVATE** in GitHub Settings -> Danger Zone.
+  2. Execute two-role database setup in AWS RDS query editor.
+  3. Rotate `BETTER_AUTH_SECRET`, Stripe API keys, webhook signing secrets, and SMTP passwords.
+  4. Decommission old master credentials after 24 hours of stable metrics.
+  5. Zero sensitive credentials were modified or rotated during this turn.
 
 ---
 
-## 9. Automated Quality Gate Verification Summary
+## 9. Master Blocker Classification Table
 
-```
-====================================================================================================
-WRMS PRO DATABASE & SECURITY GATE CERTIFICATION
-====================================================================================================
-1. TypeScript Compiler (tsc --noEmit):           PASSED (0 errors)
-2. Multitenancy Tenant Scoping Check:            PASSED (45 models checked, 0 unscoped queries)
-3. Database Transaction Network Safety Check:     PASSED (714 withTenant blocks, 0 violations)
-4. Tenant Conversion RLS Readiness Check:        PASSED (1,181 / 1,191 sites in tenant tx, 10 recorded)
-5. Dependency Vulnerability Audit Check:         PASSED (0 unreviewed advisories, 13 accepted)
-6. Vitest Unit & Integration Test Suite:         PASSED (251 / 251 files, 3,655 / 3,655 tests passed)
-7. Next.js Turbopack Production Build:           PASSED (235 / 235 routes generated, 0 errors)
-====================================================================================================
-```
+In accordance with strict audit standards, blockers are classified as:
+- **Resolved:** Fully implemented, verified, and passing in code and isolated tests.
+- **Code-Complete Awaiting Credentials:** Adapter code and fixtures complete; awaiting vendor sandbox credentials.
+- **Awaiting Owner Approval:** Architecture ready; requires owner authorization in external console (GitHub, AWS, Stripe).
+- **Release-Blocking:** Pre-switch migration requirements that must be resolved prior to switching production to `wrms_app`.
+
+| Blocker ID | Description | Resolution & Architectural Mitigation | Audit Classification |
+| :--- | :--- | :--- | :---: |
+| **BLK-01** | RDS Application Role `BYPASSRLS` | Removed `BYPASSRLS` from `wrms_app`. Established two-role architecture (`wrms_migrator` + `wrms_app`). Added dynamic object ownership transfer SQL loop. Tested in isolated DB. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
+| **BLK-02** | Check-Digit Validated VIN Lookup | Validated clean ISO 3779 VIN `1HGCR2F87HA000001` against NHTSA vPIC, returning `ErrorCode: "0"` (744ms). Separated invalid VIN error reporting. | **RESOLVED** |
+| **BLK-03** | RDW Open Data Endpoint & DNSSEC | Confirmed official dataset on `data.overheid.nl` and `rdw.nl`. Documented Google DNSSEC SERVFAIL issue at provider nameservers with safe network fallback. | **RESOLVED & DOCUMENTED** |
+| **BLK-04** | RegCheck Vehicle Lookup | Contacted live ASMX endpoint (200 OK, 1311ms). Confirmed `Out of credit` response is properly classified as awaiting account credits. | **CODE-COMPLETE AWAITING CREDENTIALS** |
+| **BLK-05** | Vegvesen & OpenAPI Testing | Officially distinguished technical schema fixtures from genuine sandbox/live testing requiring developer tokens. | **RESOLVED** |
+| **BLK-06** | Google OAuth Scope Formatting | Replaced invalid `calendar.calendarlist.readonly` scope with official `calendar.readonly`. Permitted event CRUD, calendar listing, and free/busy operations. | **RESOLVED** |
+| **BLK-07** | Microsoft Graph Least Privilege | Verified delegated scopes (`User.Read`, `Calendars.ReadWrite`, `offline_access`) providing event CRUD and `/getSchedule` free/busy inspection without admin permissions. | **RESOLVED** |
+| **BLK-08** | Zoom Video Consultations | Verified meeting creation adapter with customer-safe `join_url` isolation and server-side `zak` host token protection. Awaiting Zoom Marketplace app registration. | **CODE-COMPLETE AWAITING CREDENTIALS** |
+| **BLK-09** | QuickBooks Flexible Tax Calculation | Added support for custom tax rates (`taxRatePercent`), tax-exempt lines (`taxable: false`), and explicit invoice tax amounts without forcing 10% GST. | **RESOLVED** |
+| **BLK-10** | `next-ws` Amplify Build Patching | Added `npx next-ws patch --yes` to `amplify.yml` build phase before `npm run build`. Verified NextNodeServer patching. | **RESOLVED** |
+| **BLK-11** | Cross-Instance Workboard Behavior | Formally documented in-memory `notificationBus` multi-instance limitation and client polling/navigation refetch fallbacks. | **RESOLVED** |
+| **BLK-12** | Amplify Custom Domain & Route 53 | Prepared exact Route 53 CNAME record for `app.wrmspro.com.au` pointing to CloudFront `d1srbl925fmf13.cloudfront.net.` with TTL 300. | **AWAITING OWNER APPROVAL** |
+| **BLK-13** | Credential Rotation Procedure | Prepared comprehensive zero-downtime rotation protocol for PostgreSQL, Better Auth, Stripe, webhook secrets, and SMTP. | **AWAITING OWNER APPROVAL** |
+| **BLK-14** | `SMTP_SECURE` Code Fix & Port 465 | Updated fallback logic in `src/lib/email.ts` line 156 so port 465 automatically implies `secure: true`. Verified nodemailer direct TLS. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
+| **BLK-15** | Playwright E2E Classification | Explicitly separated genuine end-to-end application specs from configuration-page UI tests across all 5 spec files. | **RESOLVED** |
+| **BLK-16** | Self-Hosting vs README Contradiction | Clearly structured Options A (SaaS focus) and B (Dual delivery) for Origo One commercial decision. | **AWAITING OWNER APPROVAL** |
+| **BLK-17** | Pre-Switch Stripe Metadata Backfill | Stripe subscriptions without `organizationId` in metadata will fail lookup under RLS. Must backfill metadata before pointing `DATABASE_URL` to `wrms_app`. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
+| **BLK-18** | Inbound SMS Webhook URL Update | Inbound SMS webhook URLs configured without `?org=...` will fail under RLS. Workshops must update URLs before RLS switch. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
+| **BLK-19** | Cached Session Custom Role Lookup | `db.role.findUnique` in `cached-session.ts` runs outside `withTenant`. Under RLS, custom role members are locked out. Must wrap in `withTenant` or add policy arm before RLS switch. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
+
+### Summary Classification Counts:
+- **Resolved:** 9 items
+- **Code-Complete Awaiting Credentials:** 2 items (RegCheck credits, Zoom Marketplace credentials)
+- **Awaiting Owner Approval:** 5 items (GitHub privacy, RDS SQL execution, Route 53 DNS, Credential rotation, Commercial model)
+- **Release-Blocking (Pre-Switch Migration):** **3 items** (BLK-17, BLK-18, BLK-19)

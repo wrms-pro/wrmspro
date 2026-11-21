@@ -6,6 +6,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/__tests__/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     // Vitest measures the 5s default from the start of the test body, which
     // for the ten files that `await import()` inside a test includes Vite
     // transforming the module. Under load that is enough to fail tests that

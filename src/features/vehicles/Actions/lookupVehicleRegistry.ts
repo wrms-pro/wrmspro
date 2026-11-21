@@ -3,48 +3,94 @@
 import { z } from 'zod'
 import { AppError } from '@/lib/errors'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
-import { lookupRegistry, normaliseDutchPlate, normaliseVin } from '../Lib/vehicleRegistry'
+import {
+  lookupRegistry,
+  normaliseAustralianPlate,
+  normaliseDutchPlate,
+  normaliseNorwegianPlate,
+  normaliseVin,
+  type RegistrySource,
+} from '../Lib/vehicleRegistry'
 
-const input = z.object({
-  source: z.enum(['nhtsa', 'rdw']),
-  query: z.string().trim().min(1).max(40),
+const inputSchema = z.object({
+  source: z.enum(['nhtsa', 'rdw', 'regcheck', 'vegvesen', 'openapi-automotive']),
+  query: z.string().trim().min(1).max(50),
+  country: z.string().trim().max(10).optional(),
+  state: z.string().trim().max(10).optional(),
 })
 
 /**
- * Fill a vehicle's details from a public registry: a VIN through NHTSA, a
- * Dutch plate through RDW. Server-side so the browser talks only to WRMS Pro,
- * and read-only -- nothing is saved until the form is.
+ * Fill vehicle details from an integrated vehicle registry:
+ *  - NHTSA (VIN decoding, worldwide)
+ *  - RDW (Netherlands plate lookup)
+ *  - RegCheck (Australia, NZ, USA, UK, Europe plate lookup)
+ *  - Statens vegvesen (Norway technical plate & VIN lookup)
+ *  - OpenAPI Automotive (France, Italy, Spain, Portugal, UK plate lookup)
  */
 export async function lookupVehicleRegistry(raw: unknown) {
   return withAuth(
-    async () => {
-      const { source, query } = input.parse(raw)
+    async ({ organizationId }) => {
+      const { source, query, country, state } = inputSchema.parse(raw)
+
       if (source === 'nhtsa' && !normaliseVin(query)) {
         throw new AppError('VALIDATION_ERROR', 'Enter the full 17-character VIN first.')
       }
       if (source === 'rdw' && !normaliseDutchPlate(query)) {
-        throw new AppError('VALIDATION_ERROR', 'Enter the number plate first.')
+        throw new AppError('VALIDATION_ERROR', 'Enter a valid Dutch number plate (e.g. 12-AB-34).')
       }
+      if (source === 'regcheck' && !normaliseAustralianPlate(query)) {
+        throw new AppError('VALIDATION_ERROR', 'Enter a valid registration number first.')
+      }
+      if (source === 'vegvesen' && !normaliseNorwegianPlate(query) && !normaliseVin(query)) {
+        throw new AppError('VALIDATION_ERROR', 'Enter a valid Norwegian license plate or 17-character VIN.')
+      }
+
+      // Read tenant integration settings for vehicle providers
+      const settingsRows = await withTenant(organizationId, (tx) =>
+        tx.appSetting.findMany({
+          where: {
+            organizationId,
+            key: { startsWith: 'vehicle.' },
+          },
+          select: { key: true, value: true },
+        })
+      )
+      const credentials = Object.fromEntries(settingsRows.map((r) => [r.key, r.value]))
+
       let result: Awaited<ReturnType<typeof lookupRegistry>>
       try {
-        result = await lookupRegistry(source, query)
-      } catch {
+        result = await lookupRegistry(source as RegistrySource, query, {
+          credentials,
+          country,
+          state,
+        })
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err)
+        if (message.includes('required') || message.includes('configure') || message.includes('API key') || message.includes('username')) {
+          throw new AppError('VALIDATION_ERROR', message)
+        }
         throw new AppError(
           'CONFLICT',
-          `${source === 'nhtsa' ? 'NHTSA' : 'RDW'} did not answer. Try again in a moment, or fill the details in by hand.`
+          `Registry lookup via ${source.toUpperCase()} failed. ${message}`
         )
       }
+
       if (!result) {
-        throw new AppError(
-          'NOT_FOUND',
-          source === 'nhtsa' ? 'No vehicle found for that VIN.' : 'No Dutch registration found for that plate.'
-        )
+        const notFoundMessage: Record<RegistrySource, string> = {
+          nhtsa: 'No vehicle found for that VIN in the NHTSA database.',
+          rdw: 'No registration found for that plate in RDW Open Data.',
+          regcheck: 'No registration found for that plate in RegCheck.',
+          vegvesen: 'No vehicle found for that plate or VIN in Statens vegvesen.',
+          'openapi-automotive': 'No vehicle found for that plate in OpenAPI Automotive.',
+        }
+        throw new AppError('NOT_FOUND', notFoundMessage[source as RegistrySource])
       }
+
       return result
     },
     {
-      // Looking a vehicle up is part of adding or editing one.
       requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.VEHICLES }],
     }
   )

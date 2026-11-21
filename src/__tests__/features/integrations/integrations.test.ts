@@ -78,15 +78,31 @@ describe('integrationCatalog', () => {
     expect(list.vipps.status).toBe('available')
   })
 
-  it('never offers to connect a service that has no real integration', () => {
+  it('correctly reports availability and settings link for all implemented integrations', () => {
     const list = byId(integrationCatalog({}, ALL))
     for (const id of ['google-calendar', 'microsoft-365', 'zoom', 'quickbooks', 'vegvesen', 'regcheck', 'openapi-automotive']) {
-      expect(list[id], id).toMatchObject({ status: 'needs-credentials', canDisconnect: false, canTest: false })
-      expect(list[id].manageHref, id).toBeUndefined()
-      expect(list[id].blockedReason, id).toMatch(/Needs/)
+      expect(list[id], id).toMatchObject({ status: 'available', canDisconnect: false, canTest: false })
+      expect(list[id].manageHref, id).toBe(`/settings/integrations/${id}`)
     }
     expect(list.nhtsa.status).toBe('built-in')
     expect(list.rdw.status).toBe('built-in')
+  })
+
+  it('marks integrations as connected when their credentials are saved', () => {
+    const settings = {
+      'vehicle.regcheck.username': 'testuser',
+      'vehicle.vegvesen.apiKey': 'testkey',
+      'vehicle.openapi.token': 'testtoken',
+      'calendar.google.accessToken': 'ya29.test',
+      'calendar.microsoft.accessToken': 'ms.test',
+      'video.zoom.accessToken': 'zoom.test',
+      'accounting.quickbooks.accessToken': 'qb.test',
+      'accounting.quickbooks.realmId': '123456',
+    }
+    const list = byId(integrationCatalog(settings, ALL))
+    for (const id of ['google-calendar', 'microsoft-365', 'zoom', 'quickbooks', 'vegvesen', 'regcheck', 'openapi-automotive']) {
+      expect(list[id], id).toMatchObject({ status: 'connected', canDisconnect: true, canTest: true })
+    }
   })
 
   it('marks plan-locked services as locked, not available', () => {
@@ -140,9 +156,31 @@ describe('integration actions', () => {
   })
 
   it('refuses to disconnect something this page does not own', async () => {
-    const result = await disconnectIntegration({ id: 'quickbooks' })
+    const result = await disconnectIntegration({ id: 'unknown-service-provider' })
     expect(result.success).toBe(false)
     expect(db.appSetting.deleteMany).not.toHaveBeenCalled()
+  })
+
+  it('disconnects QuickBooks: removes its tokens and realmId', async () => {
+    vi.mocked(db.appSetting.findMany).mockResolvedValue([] as never)
+    const result = await disconnectIntegration({ id: 'quickbooks' })
+    expect(result.success).toBe(true)
+    expect(vi.mocked(db.appSetting.deleteMany).mock.calls[0][0]).toEqual({
+      where: {
+        organizationId: 'org-a',
+        key: {
+          in: [
+            'accounting.quickbooks.clientId',
+            'accounting.quickbooks.clientSecret',
+            'accounting.quickbooks.realmId',
+            'accounting.quickbooks.accessToken',
+            'accounting.quickbooks.refreshToken',
+            'accounting.quickbooks.expiresAt',
+            'accounting.quickbooks.useSandbox',
+          ],
+        },
+      },
+    })
   })
 
   it('tests a payment provider against the provider, and says plainly when it fails', async () => {

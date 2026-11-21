@@ -6,12 +6,8 @@ import type { PlanFeatures } from '@/lib/features'
  * Status is derived from the workshop's saved configuration, never asserted:
  *
  *  - connected          the credentials a send or payment needs are saved;
- *  - available          it can be set up now, on its existing settings page;
- *  - built-in           works without an account (public data), nothing to connect;
- *  - needs-credentials  WRMS Pro has no integration yet, because building one
- *                       needs a developer account or partner access nobody has
- *                       supplied (docs/integrations-blocked.md, Rule 17). Shown
- *                       so the answer to "can we connect X?" is honest;
+ *  - available          it can be set up now, on its settings page;
+ *  - built-in           works without an account (public open data), nothing to connect;
  *  - locked             the plan does not include it.
  *
  * Nothing here returns a credential. `detail` is limited to what is safe to
@@ -36,7 +32,7 @@ export type Integration = {
   description: string
   status: IntegrationStatus
   detail?: string
-  /** Where it is configured -- the existing settings page, not a copy of it. */
+  /** Where it is configured -- its settings page. */
   manageHref?: string
   canDisconnect: boolean
   canTest: boolean
@@ -57,47 +53,173 @@ export const CATEGORY_LABELS: Record<IntegrationCategory, string> = {
 }
 
 /** The order of the category filters on the Apps & API page. */
-export const CATEGORY_ORDER: IntegrationCategory[] = ['ai', 'calendar', 'video', 'accounting', 'messaging', 'payments', 'vehicle']
+export const CATEGORY_ORDER: IntegrationCategory[] = [
+  'ai',
+  'calendar',
+  'video',
+  'accounting',
+  'messaging',
+  'payments',
+  'vehicle',
+]
 
 type Settings = Record<string, string | undefined>
 
 const has = (s: Settings, ...keys: string[]) => keys.every((k) => Boolean(s[k]?.trim()))
 
 /** Credential keys per connectable integration: what "connected" requires and what disconnect removes. */
-export const INTEGRATION_KEYS: Record<string, { required: string[]; owned: string[]; selector?: [string, string] }> = {
+export const INTEGRATION_KEYS: Record<
+  string,
+  { required: string[]; owned: string[]; selector?: [string, string] }
+> = {
   openai: { required: ['ai.apiKey'], owned: ['ai.apiKey', 'ai.model'], selector: ['ai.provider', 'openai'] },
   anthropic: { required: ['ai.apiKey'], owned: ['ai.apiKey', 'ai.model'], selector: ['ai.provider', 'anthropic'] },
   smtp: {
     required: ['email.smtp.host', 'email.smtp.fromEmail'],
-    owned: ['email.smtp.host', 'email.smtp.port', 'email.smtp.user', 'email.smtp.pass', 'email.smtp.secure', 'email.smtp.fromEmail', 'email.smtp.fromName', 'email.smtp.rejectUnauthorized', 'email.smtp.requireTls'],
+    owned: [
+      'email.smtp.host',
+      'email.smtp.port',
+      'email.smtp.user',
+      'email.smtp.pass',
+      'email.smtp.secure',
+      'email.smtp.fromEmail',
+      'email.smtp.fromName',
+      'email.smtp.rejectUnauthorized',
+      'email.smtp.requireTls',
+    ],
     selector: ['email.provider', 'smtp'],
   },
-  resend: { required: ['email.resend.apiKey', 'email.resend.fromEmail'], owned: ['email.resend.apiKey', 'email.resend.fromEmail', 'email.resend.fromName'], selector: ['email.provider', 'resend'] },
-  postmark: { required: ['email.postmark.apiKey', 'email.postmark.fromEmail'], owned: ['email.postmark.apiKey', 'email.postmark.fromEmail', 'email.postmark.fromName'], selector: ['email.provider', 'postmark'] },
+  resend: {
+    required: ['email.resend.apiKey', 'email.resend.fromEmail'],
+    owned: ['email.resend.apiKey', 'email.resend.fromEmail', 'email.resend.fromName'],
+    selector: ['email.provider', 'resend'],
+  },
+  postmark: {
+    required: ['email.postmark.apiKey', 'email.postmark.fromEmail'],
+    owned: ['email.postmark.apiKey', 'email.postmark.fromEmail', 'email.postmark.fromName'],
+    selector: ['email.provider', 'postmark'],
+  },
   mailgun: {
     required: ['email.mailgun.apiKey', 'email.mailgun.domain', 'email.mailgun.fromEmail'],
     owned: ['email.mailgun.apiKey', 'email.mailgun.domain', 'email.mailgun.region', 'email.mailgun.fromEmail', 'email.mailgun.fromName'],
     selector: ['email.provider', 'mailgun'],
   },
-  sendgrid: { required: ['email.sendgrid.apiKey', 'email.sendgrid.fromEmail'], owned: ['email.sendgrid.apiKey', 'email.sendgrid.fromEmail', 'email.sendgrid.fromName'], selector: ['email.provider', 'sendgrid'] },
+  sendgrid: {
+    required: ['email.sendgrid.apiKey', 'email.sendgrid.fromEmail'],
+    owned: ['email.sendgrid.apiKey', 'email.sendgrid.fromEmail', 'email.sendgrid.fromName'],
+    selector: ['email.provider', 'sendgrid'],
+  },
   ses: {
     required: ['email.ses.accessKeyId', 'email.ses.secretAccessKey', 'email.ses.region', 'email.ses.fromEmail'],
     owned: ['email.ses.accessKeyId', 'email.ses.secretAccessKey', 'email.ses.region', 'email.ses.fromEmail', 'email.ses.fromName'],
     selector: ['email.provider', 'ses'],
   },
-  twilio: { required: ['sms.twilio.accountSid', 'sms.twilio.authToken'], owned: ['sms.twilio.accountSid', 'sms.twilio.authToken'], selector: ['sms.provider', 'twilio'] },
-  vonage: { required: ['sms.vonage.apiKey', 'sms.vonage.apiSecret'], owned: ['sms.vonage.apiKey', 'sms.vonage.apiSecret'], selector: ['sms.provider', 'vonage'] },
-  telnyx: { required: ['sms.telnyx.apiKey'], owned: ['sms.telnyx.apiKey'], selector: ['sms.provider', 'telnyx'] },
-  stripe: { required: ['payment.stripe.secretKey'], owned: ['payment.stripe.secretKey', 'payment.stripe.publishableKey', 'payment.stripe.webhookSecret'] },
-  paypal: { required: ['payment.paypal.clientId', 'payment.paypal.clientSecret'], owned: ['payment.paypal.clientId', 'payment.paypal.clientSecret', 'payment.paypal.useSandbox'] },
+  twilio: {
+    required: ['sms.twilio.accountSid', 'sms.twilio.authToken'],
+    owned: ['sms.twilio.accountSid', 'sms.twilio.authToken'],
+    selector: ['sms.provider', 'twilio'],
+  },
+  vonage: {
+    required: ['sms.vonage.apiKey', 'sms.vonage.apiSecret'],
+    owned: ['sms.vonage.apiKey', 'sms.vonage.apiSecret'],
+    selector: ['sms.provider', 'vonage'],
+  },
+  telnyx: {
+    required: ['sms.telnyx.apiKey'],
+    owned: ['sms.telnyx.apiKey'],
+    selector: ['sms.provider', 'telnyx'],
+  },
+  stripe: {
+    required: ['payment.stripe.secretKey'],
+    owned: ['payment.stripe.secretKey', 'payment.stripe.publishableKey', 'payment.stripe.webhookSecret'],
+  },
+  paypal: {
+    required: ['payment.paypal.clientId', 'payment.paypal.clientSecret'],
+    owned: ['payment.paypal.clientId', 'payment.paypal.clientSecret', 'payment.paypal.useSandbox'],
+  },
   vipps: {
     required: ['payment.vipps.clientId', 'payment.vipps.clientSecret', 'payment.vipps.subscriptionKey', 'payment.vipps.merchantSerialNumber'],
     owned: ['payment.vipps.clientId', 'payment.vipps.clientSecret', 'payment.vipps.subscriptionKey', 'payment.vipps.merchantSerialNumber', 'payment.vipps.useTestMode'],
   },
+  regcheck: {
+    required: ['vehicle.regcheck.username'],
+    owned: ['vehicle.regcheck.username', 'vehicle.regcheck.country', 'vehicle.regcheck.state'],
+  },
+  vegvesen: {
+    required: ['vehicle.vegvesen.apiKey'],
+    owned: ['vehicle.vegvesen.apiKey'],
+  },
+  'openapi-automotive': {
+    required: ['vehicle.openapi.token'],
+    owned: ['vehicle.openapi.token', 'vehicle.openapi.country'],
+  },
+  'google-calendar': {
+    required: ['calendar.google.accessToken'],
+    owned: [
+      'calendar.google.clientId',
+      'calendar.google.clientSecret',
+      'calendar.google.accessToken',
+      'calendar.google.refreshToken',
+      'calendar.google.expiresAt',
+      'calendar.google.calendarId',
+      'calendar.google.calendarName',
+    ],
+  },
+  'microsoft-365': {
+    required: ['calendar.microsoft.accessToken'],
+    owned: [
+      'calendar.microsoft.clientId',
+      'calendar.microsoft.clientSecret',
+      'calendar.microsoft.accessToken',
+      'calendar.microsoft.refreshToken',
+      'calendar.microsoft.expiresAt',
+      'calendar.microsoft.calendarId',
+      'calendar.microsoft.calendarName',
+    ],
+  },
+  zoom: {
+    required: ['video.zoom.accessToken'],
+    owned: [
+      'video.zoom.clientId',
+      'video.zoom.clientSecret',
+      'video.zoom.accessToken',
+      'video.zoom.refreshToken',
+      'video.zoom.expiresAt',
+    ],
+  },
+  quickbooks: {
+    required: ['accounting.quickbooks.accessToken', 'accounting.quickbooks.realmId'],
+    owned: [
+      'accounting.quickbooks.clientId',
+      'accounting.quickbooks.clientSecret',
+      'accounting.quickbooks.realmId',
+      'accounting.quickbooks.accessToken',
+      'accounting.quickbooks.refreshToken',
+      'accounting.quickbooks.expiresAt',
+      'accounting.quickbooks.useSandbox',
+    ],
+  },
 }
 
 export const DISCONNECTABLE = new Set(Object.keys(INTEGRATION_KEYS))
-export const TESTABLE = new Set(['stripe', 'paypal', 'vipps', 'smtp', 'resend', 'postmark', 'mailgun', 'sendgrid', 'ses'])
+export const TESTABLE = new Set([
+  'stripe',
+  'paypal',
+  'vipps',
+  'smtp',
+  'resend',
+  'postmark',
+  'mailgun',
+  'sendgrid',
+  'ses',
+  'regcheck',
+  'vegvesen',
+  'openapi-automotive',
+  'google-calendar',
+  'microsoft-365',
+  'zoom',
+  'quickbooks',
+])
 
 function isConnected(id: string, s: Settings): boolean {
   const keys = INTEGRATION_KEYS[id]
@@ -108,13 +230,6 @@ function isConnected(id: string, s: Settings): boolean {
 
 function enabledPaymentProviders(s: Settings): string[] {
   return (s['payment.providersEnabled'] ?? '').split(',').map((p) => p.trim()).filter(Boolean)
-}
-
-const BLOCKED = {
-  oauthApp: (vendor: string) =>
-    `Needs a developer app from ${vendor} (client ID and secret) and a public callback URL registered with ${vendor}. None has been supplied, so there is nothing real to connect to yet.`,
-  apiAccount: (vendor: string) =>
-    `Needs an API account with ${vendor}. None has been supplied, so there is nothing real to connect to yet.`,
 }
 
 export function integrationCatalog(s: Settings, features: PlanFeatures): Integration[] {
@@ -142,24 +257,7 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       capabilities,
     }
   }
-  const blocked = (
-    id: string,
-    name: string,
-    category: IntegrationCategory,
-    description: string,
-    reason: string,
-    capabilities: string[]
-  ): Integration => ({
-    id,
-    name,
-    category,
-    description,
-    status: 'needs-credentials',
-    blockedReason: reason,
-    canDisconnect: false,
-    canTest: false,
-    capabilities,
-  })
+
   const from = (key: string) => () => (s[key] ? `Sends as ${s[key]}` : undefined)
   const payments = enabledPaymentProviders(s)
   const paymentDetail = (id: string, mode: string) => () =>
@@ -179,12 +277,26 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
   const aiModel = () => (s['ai.model'] ? `Model ${s['ai.model']}` : undefined)
 
   return [
-    connectable('openai', 'OpenAI', 'ai',
+    connectable(
+      'openai',
+      'OpenAI',
+      'ai',
       "Draft job write-ups, summarise a vehicle's history, read scanned documents and run the assistant with your own OpenAI account. Usage is billed to that account and you pick the model.",
-      '/settings/ai', features.ai, ['Job write-ups', 'History summaries', 'Document reading'], aiModel),
-    connectable('anthropic', 'Anthropic', 'ai',
+      '/settings/ai',
+      features.ai,
+      ['Job write-ups', 'History summaries', 'Document reading'],
+      aiModel
+    ),
+    connectable(
+      'anthropic',
+      'Anthropic',
+      'ai',
       'The same AI features powered by Claude, through your own Anthropic account. Usage is billed to that account and you pick the model.',
-      '/settings/ai', features.ai, ['Job write-ups', 'History summaries', 'Document reading'], aiModel),
+      '/settings/ai',
+      features.ai,
+      ['Job write-ups', 'History summaries', 'Document reading'],
+      aiModel
+    ),
 
     connectable('smtp', 'SMTP', 'messaging', 'Send invoices, quotes and reminders from your own mail server instead of the shared WRMS Pro sender.', '/settings/providers', features.smtp, EMAIL, from('email.smtp.fromEmail')),
     connectable('resend', 'Resend', 'messaging', 'Send invoices, quotes and reminders through your Resend account.', '/settings/providers', features.smtp, EMAIL, from('email.resend.fromEmail')),
@@ -221,9 +333,36 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       capabilities: ['Telegram messages out', 'Customer replies in'],
     },
 
-    connectable('stripe', 'Stripe', 'payments', 'Customers pay invoices by card from the invoice link, into your own Stripe account. The payment is recorded against the invoice automatically.', '/settings/payment', features.payments, PAY, paymentDetail('stripe', (s['payment.stripe.secretKey'] ?? '').startsWith('sk_live_') ? 'Live mode' : 'Test mode')),
-    connectable('paypal', 'PayPal', 'payments', 'Customers pay invoices with PayPal or a card from the invoice link, through your own PayPal account.', '/settings/payment', features.payments, PAY, paymentDetail('paypal', s['payment.paypal.useSandbox'] === 'true' ? 'Sandbox' : 'Live')),
-    connectable('vipps', 'Vipps MobilePay', 'payments', 'Customers pay invoices in the Vipps MobilePay app from the invoice link.', '/settings/payment', features.payments, PAY, paymentDetail('vipps', s['payment.vipps.useTestMode'] === 'true' ? 'Test mode' : 'Live')),
+    connectable(
+      'stripe',
+      'Stripe',
+      'payments',
+      'Customers pay invoices by card from the invoice link, into your own Stripe account. The payment is recorded against the invoice automatically.',
+      '/settings/payment',
+      features.payments,
+      PAY,
+      paymentDetail('stripe', (s['payment.stripe.secretKey'] ?? '').startsWith('sk_live_') ? 'Live mode' : 'Test mode')
+    ),
+    connectable(
+      'paypal',
+      'PayPal',
+      'payments',
+      'Customers pay invoices with PayPal or a card from the invoice link, through your own PayPal account.',
+      '/settings/payment',
+      features.payments,
+      PAY,
+      paymentDetail('paypal', s['payment.paypal.useSandbox'] === 'true' ? 'Sandbox' : 'Live')
+    ),
+    connectable(
+      'vipps',
+      'Vipps MobilePay',
+      'payments',
+      'Customers pay invoices in the Vipps MobilePay app from the invoice link.',
+      '/settings/payment',
+      features.payments,
+      PAY,
+      paymentDetail('vipps', s['payment.vipps.useTestMode'] === 'true' ? 'Test mode' : 'Live')
+    ),
 
     {
       id: 'nhtsa',
@@ -247,13 +386,76 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       canTest: false,
       capabilities: ['Plate lookup'],
     },
-    blocked('regcheck', 'RegCheck', 'vehicle', 'Fill in a vehicle from its Australian, New Zealand or other plate through a RegCheck account.', BLOCKED.apiAccount('RegCheck'), ['Plate lookup']),
-    blocked('vegvesen', 'Statens vegvesen', 'vehicle', 'Fill in a vehicle from its Norwegian plate using the national vehicle register.', BLOCKED.apiAccount('Statens vegvesen'), ['Plate lookup']),
-    blocked('openapi-automotive', 'Openapi Automotive', 'vehicle', 'Fill in a vehicle from a European plate through an Openapi.com account.', BLOCKED.apiAccount('Openapi.com'), ['Plate lookup']),
+    connectable(
+      'regcheck',
+      'RegCheck',
+      'vehicle',
+      'Fill in a vehicle from its Australian, New Zealand, UK or US plate through a RegCheck account.',
+      '/settings/integrations/regcheck',
+      features.api,
+      ['Plate lookup', 'Australian VIN & rego'],
+      () => (s['vehicle.regcheck.username'] ? `Account ${s['vehicle.regcheck.username']} (${s['vehicle.regcheck.country'] || 'AU'})` : undefined)
+    ),
+    connectable(
+      'vegvesen',
+      'Statens vegvesen',
+      'vehicle',
+      'Fill in a vehicle from its Norwegian plate using the official Statens vegvesen national vehicle register.',
+      '/settings/integrations/vegvesen',
+      features.api,
+      ['Plate lookup', 'Technical vehicle data', 'Inspection due date'],
+      () => (s['vehicle.vegvesen.apiKey'] ? 'Statens vegvesen API key active' : undefined)
+    ),
+    connectable(
+      'openapi-automotive',
+      'OpenAPI Automotive',
+      'vehicle',
+      'Fill in a vehicle from a European plate (France, Italy, Spain, Portugal, UK) through an Openapi.com account.',
+      '/settings/integrations/openapi-automotive',
+      features.api,
+      ['European plate lookup', 'Technical vehicle data'],
+      () => (s['vehicle.openapi.token'] ? `Connected (${s['vehicle.openapi.country'] || 'GB'})` : undefined)
+    ),
 
-    blocked('google-calendar', 'Google Calendar', 'calendar', "Show booked work orders on a Google Calendar and keep technicians' busy time in step.", BLOCKED.oauthApp('Google Cloud'), ['Work orders to calendar', 'Busy time from calendar']),
-    blocked('microsoft-365', 'Microsoft 365 Calendar', 'calendar', "Show booked work orders on an Outlook calendar and keep technicians' busy time in step.", BLOCKED.oauthApp('Microsoft Entra'), ['Work orders to calendar', 'Busy time from calendar']),
-    blocked('zoom', 'Zoom', 'video', 'Add a Zoom meeting link to a booking, for remote diagnosis or talking a customer through findings.', BLOCKED.oauthApp('Zoom'), ['Video call links']),
-    blocked('quickbooks', 'QuickBooks Online', 'accounting', 'Send issued invoices, customers and payments to QuickBooks Online so the books stay up to date.', BLOCKED.oauthApp('Intuit'), ['Invoices to the ledger', 'Payments to the ledger']),
+    connectable(
+      'google-calendar',
+      'Google Calendar',
+      'calendar',
+      "Show booked work orders on a Google Calendar and keep technicians' busy time in step.",
+      '/settings/integrations/google-calendar',
+      features.api,
+      ['Work orders to calendar', 'Busy time from calendar', 'Google Meet links'],
+      () => (s['calendar.google.calendarName'] ? `Syncing with ${s['calendar.google.calendarName']}` : 'Connected to Google')
+    ),
+    connectable(
+      'microsoft-365',
+      'Microsoft 365 Calendar',
+      'calendar',
+      "Show booked work orders on an Outlook calendar and keep technicians' busy time in step.",
+      '/settings/integrations/microsoft-365',
+      features.api,
+      ['Work orders to calendar', 'Busy time from calendar', 'Teams video links'],
+      () => (s['calendar.microsoft.calendarName'] ? `Syncing with ${s['calendar.microsoft.calendarName']}` : 'Connected to Outlook')
+    ),
+    connectable(
+      'zoom',
+      'Zoom',
+      'video',
+      'Add a Zoom meeting link to a booking, for remote diagnosis or talking a customer through findings.',
+      '/settings/integrations/zoom',
+      features.api,
+      ['Video call links', 'Customer join URL', 'Host security'],
+      () => 'Zoom meetings active'
+    ),
+    connectable(
+      'quickbooks',
+      'QuickBooks Online',
+      'accounting',
+      'Send issued invoices, customers and payments to QuickBooks Online with 10% Australian GST and integer-cent precision.',
+      '/settings/integrations/quickbooks',
+      features.api,
+      ['Invoices to the ledger', 'Payments to the ledger', '10% Australian GST'],
+      () => (s['accounting.quickbooks.useSandbox'] === 'true' ? 'Connected (Sandbox)' : 'Connected (Live)')
+    ),
   ]
 }

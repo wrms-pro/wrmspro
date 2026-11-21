@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input'
 import { testOrgEmailConnection } from '@/features/email/Actions/emailSettingsActions'
 import {
   disconnectIntegration,
-  testPaymentConnection,
+  testIntegrationConnection,
 } from '@/features/integrations/Actions/integrationActions'
 import { IntegrationLogo } from '@/features/integrations/Components/IntegrationLogo'
 import {
@@ -173,19 +173,22 @@ function IntegrationCard({ integration }: { integration: Integration }) {
   const confirm = useConfirm()
   const [busy, setBusy] = useState<'test' | 'disconnect' | null>(null)
   const isPayment = PAYMENT_IDS.has(integration.id)
+  const isEmail = ['smtp', 'resend', 'postmark', 'mailgun', 'sendgrid', 'ses'].includes(integration.id)
 
   async function test() {
     setBusy('test')
     try {
-      const result = isPayment ? await testPaymentConnection({ id: integration.id }) : await testOrgEmailConnection()
+      const result = isEmail
+        ? await testOrgEmailConnection()
+        : await testIntegrationConnection({ id: integration.id })
       if (!result.success) {
         toast.error(result.error ?? `${integration.name} could not be reached.`)
         return
       }
       toast.success(
-        isPayment
-          ? `${integration.name} accepted the saved credentials.`
-          : `Test email sent to ${(result.data as { sentTo?: string })?.sentTo ?? 'you'}.`
+        isEmail
+          ? `Test email sent to ${(result.data as { sentTo?: string })?.sentTo ?? 'you'}.`
+          : `${integration.name} accepted the saved credentials.`
       )
     } finally {
       setBusy(null)
@@ -260,7 +263,7 @@ function IntegrationCard({ integration }: { integration: Integration }) {
               {integration.canTest && (
                 <Button type="button" variant="ghost" size="sm" onClick={test} disabled={busy !== null}>
                   {busy === 'test' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                  {isPayment ? 'Test' : 'Send test'}
+                  {isPayment ? 'Test' : isEmail ? 'Send test' : 'Check connection'}
                 </Button>
               )}
               {integration.canDisconnect && (

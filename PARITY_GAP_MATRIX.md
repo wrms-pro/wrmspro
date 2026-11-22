@@ -265,84 +265,109 @@ PRISMA MODEL AUDIT SUMMARY:
 
 ---
 
-## 3. Formal Exclusion Proposals (Awaiting Owner Approval)
+## 3. Formal Exclusion Approvals (Owner Approved: 22 November 2026)
 
-In strict adherence to **Rule R1 (License Isolation)**, **Rule R2 (Zero TorqVoice Brand / Vendor Calls)**, **Rule R5 (Australian Context)**, and **BLK-16 (Commercial SaaS Model)**, the following 7 items are formally proposed for exclusion:
+In strict adherence to **Rule R1 (License Isolation)**, **Rule R2 (Zero TorqVoice Brand / Vendor Calls)**, **Rule R5 (Australian Context)**, and **BLK-16 (Commercial SaaS Model)**, the owner formally APPROVED on 22 November 2026 all 7 proposed exclusions:
 
-| Proposed Exclusion | Area | Architectural & Commercial Reason | Risk if Implemented | Recommended Action |
+| Approved Exclusion | Area | Architectural & Commercial Reason | Risk Mitigated | Approved Resolution |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. `torqvoice-codes` Connector** | Integrations | **Violation of Rule R2:** This connector calls `https://api.torqvoice.com/v1/dtc`, which is a proprietary hosted service owned and billed by TorqVoice. | Runtime dependency on competitor's cloud; brand leakage. | **EXCLUDE:** Replace with a native, bundled open-standard generic OBD-II/DTC fault code dictionary. |
-| **2. Vipps Mobile Payment** | Integrations | **Norwegian Jurisdiction (R5):** Vipps is a Norwegian domestic bank-backed payment method. Irrelevant for Australian workshops. | Cluttered UI; unnecessary Norwegian SDK dependencies. | **EXCLUDE:** Rely on Stripe and PayPal for Australian AUD payments. |
-| **3. Fiken Accounting** | Integrations | **Norwegian Jurisdiction (R5):** Fiken is an SME accounting tool exclusively for Norway. Australia uses Xero, MYOB, and QuickBooks. | Wasted engineering effort; zero Australian user utility. | **EXCLUDE:** Prioritise Xero, QuickBooks, and Zoho Books. |
-| **4. Paystack Payment Gateway**| Integrations | **African Jurisdiction (R5):** Paystack serves Nigeria, Ghana, Kenya, South Africa. Not applicable to Australian workshops. | Maintenance burden without user base. | **EXCLUDE:** Standardize on Stripe and PayPal. |
-| **5. Local-Folder Backup** | Storage / Data | **Serverless AWS Amplify Architecture (R4):** In AWS Amplify Lambda containers, local disk is ephemeral `/tmp`. Local backups vanish on container shutdown. | Customer illusion of safety; data loss on container recycling. | **EXCLUDE:** Restrict remote backups to S3-compatible cloud storage (AWS S3, Cloudflare R2, MinIO). |
-| **6. App-Setup Wizard (`/app-setup`)**| Public Routes | **Self-Host Licensing (BLK-16):** `/app-setup` is the Docker initial installation screen for self-hosters. WRMS Pro is provisioned as SaaS. | Exposes unauthenticated database creation wizard. | **EXCLUDE:** Onboarding handled securely via `/onboarding` with Stripe trial attachment. |
-| **7. Marine / Boat Terminology**| Terminology | **Product Scope (R5):** TorqVoice contains dual-mode car/boat strings (`titleMarine`, hull numbers). WRMS Pro is marketed as automotive workshop management. | Cognitive confusion for Australian mechanics. | **EXCLUDE:** Retain clean automotive terminology (VIN, Registration, Make, Model, Odometer). |
+| **1. `torqvoice-codes` Connector** | Integrations | **Violation of Rule R2:** This connector calls `https://api.torqvoice.com/v1/dtc`, which is a proprietary hosted service owned and billed by TorqVoice. | Runtime dependency on competitor's cloud; brand leakage. | **EXCLUDED:** Replaced with a native, bundled open-standard generic OBD-II/DTC fault code dictionary. |
+| **2. Vipps Mobile Payment** | Integrations | **Norwegian Jurisdiction (R5):** Vipps is a Norwegian domestic bank-backed payment method. Irrelevant for Australian workshops. | Cluttered UI; unnecessary Norwegian SDK dependencies. | **EXCLUDED:** Rely on Stripe and PayPal for Australian AUD payments. |
+| **3. Fiken Accounting** | Integrations | **Norwegian Jurisdiction (R5):** Fiken is an SME accounting tool exclusively for Norway. Australia uses Xero, MYOB, and QuickBooks. | Wasted engineering effort; zero Australian user utility. | **EXCLUDED:** Prioritise Xero, QuickBooks, and Zoho Books. (MYOB noted as future proposal). |
+| **4. Paystack Payment Gateway**| Integrations | **African Jurisdiction (R5):** Paystack serves Nigeria, Ghana, Kenya, South Africa. Not applicable to Australian workshops. | Maintenance burden without user base. | **EXCLUDED:** Standardize on Stripe and PayPal. |
+| **5. Local-Folder Backup** | Storage / Data | **Serverless AWS Amplify Architecture (R4):** In AWS Amplify Lambda containers, local disk is ephemeral `/tmp`. Local backups vanish on container shutdown. | Customer illusion of safety; data loss on container recycling. | **EXCLUDED:** Restrict remote backups to S3-compatible cloud storage (AWS S3, Cloudflare R2, MinIO). |
+| **6. App-Setup Wizard (`/app-setup`)**| Public Routes | **Self-Host Licensing (BLK-16):** `/app-setup` is the Docker initial installation screen for self-hosters. WRMS Pro is provisioned as SaaS. | Exposes unauthenticated database creation wizard. | **EXCLUDED:** Onboarding handled securely via `/onboarding` with Stripe trial attachment. |
+| **7. Marine / Boat Terminology**| Terminology | **Product Scope (R5):** TorqVoice contains dual-mode car/boat strings (`titleMarine`, hull numbers). WRMS Pro is marketed as automotive workshop management. | Cognitive confusion for Australian mechanics. | **EXCLUDED:** Retain clean automotive terminology (VIN, Registration, Make, Model, Odometer). |
 
 ---
 
-## 4. Implementation Wave Execution Plan
+## 4. Multi-Tenant RLS & Background Execution Architecture Plan
 
-Upon Owner Approval of this Phase 0 Gap Matrix and the proposed exclusions, engineering will proceed in four strict sequential waves. Each module will satisfy the **Definition of Done**:
+### 4.1 Missing 37 Prisma Models RLS Policy & Tenancy Plan
+
+Every additive model enforces multi-tenant isolation with PostgreSQL `ENABLE ROW LEVEL SECURITY` and `FORCE ROW LEVEL SECURITY`, with runtime permissions granted strictly to `wrms_app`:
+
+| Model Name | Wave | Schema Domain | Primary Tenant Key | RLS Policy Type | Runtime Grants (`wrms_app`) |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| `WorkOrderStatus` | Wave 1 | Service Records | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `WorkshopClosure` | Wave 1 | Scheduling | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `TechnicianAbsence` | Wave 1 | Technicians | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `ConditionMark` | Wave 2 | Inspections | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `ConditionMarkType` | Wave 2 | Inspections | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `VehicleSafetyReport` | Wave 2 | Vehicles | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `VehicleInspectionStatus` | Wave 2 | Inspections | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `ServiceConcern` | Wave 2 | Service Records | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `ServiceRecordHelper` | Wave 2 | Service Records | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `RepairDataCache` | Wave 2 | Vehicles | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `DocumentDesign` | Wave 3 | Invoices / Design | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `DocumentDesignSnapshot` | Wave 3 | Invoices / Design | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `DocumentAssetSnapshot` | Wave 3 | Invoices / Design | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `ImportBatch` | Wave 3 | Data Import | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `InspectionReminderCampaign` | Wave 3 | Reminders | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `InspectionReminderSend` | Wave 3 | Reminders | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `BackupRun` | Wave 3 | Backups | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `PlatformBackup` | Wave 3 | Backups | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `Appointment` | Wave 3 | Appointments | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `AppointmentNotification` | Wave 3 | Appointments | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `ExternalCalendarEvent` | Wave 3 | Calendar | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `InspectionAttachment` | Wave 2 | Inspections | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `MemberSignature` | Wave 3 | Team / Signatures | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `TechnicianLoginCode` | Wave 3 | Floor Auth | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `TechnicianSetupCode` | Wave 3 | Floor Auth | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `UserDevice` | Wave 3 | Security | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `PushDevice` | Wave 3 | Notifications | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `PortalMessage` | Wave 3 | Customer Portal | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `EmailMessage` | Wave 3 | Messaging | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `EmailAttachment` | Wave 3 | Messaging | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `EmailTemplate` | Wave 3 | Templates | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `IntegrationConnection` | Wave 4 | Integrations | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `IntegrationJob` | Wave 4 | Integrations | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `IntegrationLink` | Wave 4 | Integrations | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `IntegrationLog` | Wave 4 | Integrations | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `PlatformMailUsage` | Wave 3 | Billing Ledger | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+| `PlatformSmsUsage` | Wave 3 | Billing Ledger | `organizationId` | Direct tenant comparison | SELECT, INSERT, UPDATE, DELETE |
+
+### 4.2 Background Cron Jobs Execution Architecture (8 Missing Jobs)
+
+| Job Name | Wave | Path / Route | Schedule | Purpose & Distributed Lease Strategy |
+| :--- | :---: | :--- | :--- | :--- |
+| `workshop-holidays` | Wave 1 | `/api/cron/workshop-holidays` | Daily 02:00 AEST | Nager.Date AU public holidays refresh; leased via `job_leases`. |
+| `appointment-notifications` | Wave 3 | `/api/cron/appointment-notifications` | Every 10 min | Automated 24h & 2h appointment SMS/Email reminders; leased via `job_leases`. |
+| `backup-runs` | Wave 3 | `/api/cron/backup-runs` | Daily 03:00 AEST | Automated encrypted S3 backup creation & retention prune; leased via `job_leases`. |
+| `sweep-orphan-files` | Wave 3 | `/api/cron/sweep-orphan-files` | Hourly | Cleans uncommitted S3 upload parts older than 24h; leased via `job_leases`. |
+| `heartbeat` | Wave 3 | `/api/cron/heartbeat` | Every 5 min | Platform uptime probe and health status heartbeat; leased via `job_leases`. |
+| `integration-jobs` | Wave 4 | `/api/cron/integration-jobs` | Every 1 min | Worker queue for Xero / QuickBooks / Calendar async sync; leased via `job_leases`. |
+| `sync-subscriptions` | Wave 4 | `/api/cron/sync-subscriptions` | Every 6 hours | Periodic verification of Stripe customer subscriptions; leased via `job_leases`. |
+| `tick-summary` | Wave 4 | `/api/cron/tick-summary` | Hourly | Rolls up analytics, SMS usage, and revenue metrics; leased via `job_leases`. |
+
+---
+
+## 5. Implementation Wave Execution Plan
+
+With Phase 0 and all 7 exclusions formally APPROVED by the owner, engineering proceeds in four sequential waves. Each module satisfies the **Definition of Done**:
 1. Additive reviewed Prisma migration with `NOT NULL` constraints where applicable.
 2. PostgreSQL RLS policies (`ENABLE` and `FORCE ROW LEVEL SECURITY`) with unprivileged runtime grants in `full-schema-row-level-security.sql`.
-3. Tenant isolation CI verification (updating table count from 71 to $71 + N$ in `scripts/check-full-isolation.ts`).
+3. Tenant isolation CI verification (updating table count in `scripts/check-full-isolation.ts`).
 4. Stable Server Actions wrapped in `withAuth` and `withTenant`, guarded by `requireActiveSubscription` and audited.
 5. WRMS Pro standard UI (warm red tokens, 4 async states, WCAG 2.2 AA accessibility, responsive sheets).
 6. Next-intl strings across all 12 locales.
 7. Automated Vitest unit test suite + Playwright end-to-end spec.
 8. Zero TorqVoice brand grep clean.
 
-```
-┌───────────────────────────────────────────────────────────────────────────────────────┐
-│ WAVE 1: WORKSHOP WORKFLOW SETTINGS (Highest Daily Operational Impact)                  │
-│ 1. Work Order Statuses: 3 stages (Pending/In Progress/Completed), custom org statuses, │
-│    colour badge, notify offers with SMS/WhatsApp triggers & audit trail.              │
-│ 2. Opening Hours & Holidays: Weekly schedule, AU public holidays (Nager.Date), .ics  │
-│    holiday calendar sync, workshop closures, technician leave & availability engine.   │
-│ 3. Warranty Tracking: Modes (Nothing/Included/No warranty), months + km limit,         │
-│    Australian Consumer Law statutory text, document snapshotting, PDF/portal display. │
-├───────────────────────────────────────────────────────────────────────────────────────┤
-│ WAVE 2: VEHICLE & JOB TOOLS (Workshop Floor Operations)                               │
-│ 4. Condition Map: Interactive SVG vehicle damage panel marking & inspection report.    │
-│ 5. Fault Codes: Native OBD-II DTC diagnostic code lookup & repair notes.              │
-│ 6. Meters: Vehicle odometer / engine hours history, sanity bounds, reading rollback.  │
-│ 7. Equipment Register: Workshop asset registry, serials, and calibration dates.        │
-│ 8. Customer Reference Numbers: Sequential per-org customer numbering.                 │
-├───────────────────────────────────────────────────────────────────────────────────────┤
-│ WAVE 3: PLATFORM & OPERATIONS (Enterprise Data Management)                            │
-│ 9. Data Import: CSV/Excel customer, vehicle, inventory import with dry-run mapping.   │
-│ 10. Inspection Reminders: Automated rego/service campaigns with booking links.         │
-│ 11. Invoice Designer: Section visibility & ordering in existing template engine.      │
-│ 12. Realtime Bus: Cross-process PostgreSQL LISTEN/NOTIFY event propagation.           │
-│ 13. Data Settings: Streamed backups, S3 destination, encrypted storage, safe restore. │
-│ 14. Remaining Settings: Share links, shortcuts, digital signatures, technician PINs.  │
-│ 15. Demo Guard: AST enforcement ensuring zero real outbound communications in demo.   │
-├───────────────────────────────────────────────────────────────────────────────────────┤
-│ WAVE 4: INTEGRATIONS (Australian Market & Enterprise Connectors)                      │
-│ 16. Xero Accounting: OAuth2 PKCE, invoices, payments, contacts, 10% AUD GST sync.     │
-│ 17. PayPal Payments: Customer portal AUD online invoice settlement.                   │
-│ 18. Zoho Books: Cloud accounting synchronization adapter.                             │
-│ 19. Speech-to-Text & Custom LLM: Whisper voice notes & OpenAI-compatible endpoint.    │
-│ 20. Multi-Provider SMS & WhatsApp: Telnyx, Vonage, and Meta Cloud API connectors.     │
-│ 21. S3 Backup Destination: Multi-cloud offsite backup storage connector.              │
-└───────────────────────────────────────────────────────────────────────────────────────┘
-```
-
 ---
 
-## 5. Master Phase 0 Release Gate Verdict
+## 6. Master Phase 0 Release Gate Verdict
 
 ```
 ========================================================================================
 PHASE 0 AUDIT VERDICT:
-GAP MATRIX COMPLETE — AWAITING OWNER APPROVAL OF MATRIX & EXCLUSIONS
+APPROVED BY OWNER (22 NOVEMBER 2026) — COMMENCING WAVE 1
 ========================================================================================
 - Code Verification Status:       BASELINE CLEAN (253 test files, 3,687 tests passing)
-- Baseline Branch Integrity:      VERIFIED (release/wrmspro-parity-audit at 48a5deb)
+- Baseline Branch Integrity:      VERIFIED (release/wrmspro-parity-audit at 7fff935)
 - Parity Diff Completeness:       100% of Features, Routes, Schema & Integrations Audited
-- Missing Features Identified:    14 Feature Modules, 5 Settings Pages, 37 Prisma Models
-- Exclusions Proposed:            7 Items (TorqVoice API, Vipps, Fiken, Paystack, Local Disk, App-Setup, Marine)
-- Next Action:                    OWNER REVIEW & FORMAL APPROVAL TO COMMENCE WAVE 1
+- Exclusions Status:              ALL 7 EXCLUSIONS APPROVED BY OWNER
+- Parity Architecture Plan:       37 Prisma Models + 8 Crons Enumerated with Multi-Tenant RLS
+- Current Execution Phase:        WAVE 1 (WORKSHOP WORKFLOW SETTINGS) IN PROGRESS
 ========================================================================================
 ```

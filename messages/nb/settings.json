@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "Merketyper",
         "description": "Gi de innebygde typene nytt navn eller ny farge, skjul dem du aldri bruker, og legg til egne. Hver type har en form i tillegg til en farge, så den er lesbar også på en svart-hvitt utskrift."
+      },
+      "shortcuts": {
+        "title": "Snarveier",
+        "description": "Tastatursnarveier"
+      },
+      "shareLinks": {
+        "title": "Delingslenker",
+        "description": "Offentlige kundelenker og utløp"
+      },
+      "dataImport": {
+        "title": "Regnearkimport",
+        "description": "Importer kunder, kjøretøy og deler"
       }
     },
     "pro": "PRO"

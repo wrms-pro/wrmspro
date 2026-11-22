@@ -4,7 +4,7 @@
 Accepted / Awaiting Owner Formal Sign-Off
 
 ## Context
-TorqVoice utilized a simplified 3-stage work order state model: `Pending`, `In Progress`, and `Completed`. In real-world Australian automotive workshop operations, this 3-stage paradigm is inadequate for handling:
+The legacy reference architecture utilized a simplified 3-stage work order state model: `Pending`, `In Progress`, and `Completed`. In real-world Australian automotive workshop operations, this 3-stage paradigm is inadequate for handling:
 1. Lead and quote capture prior to confirmed workshop bay scheduling.
 2. Distinct booking and intake phases (e.g. key drop-off, pre-inspection).
 3. Floor execution by technicians vs. administrative quality review, road testing, and invoicing approval.

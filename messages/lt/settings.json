@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "Žymų tipai",
         "description": "Pervadinkite ar perspalvinkite įtaisytus tipus, paslėpkite nenaudojamus ir pridėkite savų. Kiekvienas tipas turi formą ir spalvą, todėl skaitomas ir nespalvotame spaudinyje."
+      },
+      "shortcuts": {
+        "title": "Spartieji klavišai",
+        "description": "Klaviatūros spartieji klavišai"
+      },
+      "shareLinks": {
+        "title": "Bendrinimo nuorodos",
+        "description": "Viešos nuorodos klientams ir galiojimas"
+      },
+      "dataImport": {
+        "title": "Importuoti skaičiuoklę",
+        "description": "Importuoti klientus, automobilius ir dalis"
       }
     },
     "pro": "PRO"

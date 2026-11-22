@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "Rodzaje oznaczeń",
         "description": "Zmień nazwę lub kolor wbudowanych rodzajów, ukryj nieużywane i dodaj własne. Każdy rodzaj ma kształt oprócz koloru, więc jest czytelny także na czarno-białym wydruku."
+      },
+      "shortcuts": {
+        "title": "Skróty",
+        "description": "Skróty klawiszowe"
+      },
+      "shareLinks": {
+        "title": "Linki do udostępniania",
+        "description": "Publiczne linki dla klientów i wygasanie"
+      },
+      "dataImport": {
+        "title": "Import arkusza",
+        "description": "Importuj klientów, pojazdy i części"
       }
     },
     "pro": "PRO"

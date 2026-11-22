@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "Condition Marks",
         "description": "Vehicle map markers, shapes & damage types"
+      },
+      "shortcuts": {
+        "title": "Shortcuts",
+        "description": "Keyboard shortcuts"
+      },
+      "shareLinks": {
+        "title": "Share Links",
+        "description": "Public customer links & expiry"
+      },
+      "dataImport": {
+        "title": "Spreadsheet Import",
+        "description": "Import customers, vehicles & parts"
       }
     },
     "pro": "PRO"

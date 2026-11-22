@@ -114,11 +114,11 @@ model Verification {
 }
 
 model TwoFactor {
-  id          String @id @default(cuid())
-  secret      String
-  backupCodes String
-  userId      String @unique
-  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                      String    @id @default(cuid())
+  secret                  String
+  backupCodes             String
+  userId                  String    @unique
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Written by better-auth's two-factor plugin (1.6+). Missing, every attempt
   /// to turn 2FA on failed with a 500 -- tester report issue 11.
   verified                Boolean?  @default(true)
@@ -148,49 +148,50 @@ model Passkey {
 }
 
 model Vehicle {
-  id                     String               @id @default(cuid())
-  make                   String
-  model                  String
-  year                   Int
-  vin                    String?
-  licensePlate           String?
-  color                  String?
-  bodyType               String?
-  mileage                Int                  @default(0)
-  fuelType               String?              @default("gasoline")
-  transmission           String?              @default("automatic")
-  engineSize             String?
-  engineCode             String?
-  purchaseDate           DateTime?
-  purchasePrice          Decimal?             @db.Decimal(19, 4)
-  imageUrl               String?
-  isArchived             Boolean              @default(false)
-  archiveReason          String?
-  maintenanceDismissed   Boolean              @default(false)
-  maintenanceDismissedAt DateTime?
-  readingJobId           String?
-  readingBeforeJob       Int?
-  createdAt              DateTime             @default(now())
-  updatedAt              DateTime             @updatedAt
-  userId                 String
-  organizationId         String
-  customerId             String?
-  aiMessages             AiGeneratedMessage[]
-  conditionMarks         ConditionMark[]
-  fuelLogs               FuelLog[]
-  inspections            Inspection[]
-  notes                  Note[]
-  quotes                 Quote[]
-  recurringInvoices      RecurringInvoice[]
-  reminders              Reminder[]
-  scheduledMessages      ScheduledMessage[]
-  serviceRecords         ServiceRecord[]
-  serviceRequests        ServiceRequest[]
-  tireSets               TireSet[]
-  findings               VehicleFinding[]
-  customer               Customer?            @relation(fields: [customerId], references: [id])
-  organization           Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user                   User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                      String                   @id @default(cuid())
+  make                    String
+  model                   String
+  year                    Int
+  vin                     String?
+  licensePlate            String?
+  color                   String?
+  bodyType                String?
+  mileage                 Int                      @default(0)
+  fuelType                String?                  @default("gasoline")
+  transmission            String?                  @default("automatic")
+  engineSize              String?
+  engineCode              String?
+  purchaseDate            DateTime?
+  purchasePrice           Decimal?                 @db.Decimal(19, 4)
+  imageUrl                String?
+  isArchived              Boolean                  @default(false)
+  archiveReason           String?
+  maintenanceDismissed    Boolean                  @default(false)
+  maintenanceDismissedAt  DateTime?
+  readingJobId            String?
+  readingBeforeJob        Int?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  userId                  String
+  organizationId          String
+  customerId              String?
+  aiMessages              AiGeneratedMessage[]
+  conditionMarks          ConditionMark[]
+  fuelLogs                FuelLog[]
+  inspections             Inspection[]
+  notes                   Note[]
+  quotes                  Quote[]
+  recurringInvoices       RecurringInvoice[]
+  reminders               Reminder[]
+  scheduledMessages       ScheduledMessage[]
+  serviceRecords          ServiceRecord[]
+  serviceRequests         ServiceRequest[]
+  tireSets                TireSet[]
+  findings                VehicleFinding[]
+  customer                Customer?                @relation(fields: [customerId], references: [id])
+  organization            Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user                    User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inspectionReminderSends InspectionReminderSend[]
 
   @@index([organizationId])
   @@index([readingJobId])
@@ -198,91 +199,91 @@ model Vehicle {
 }
 
 model ServiceRecord {
-  id                 String              @id @default(cuid())
-  title              String
-  description        String?
-  type               String              @default("maintenance")
-  status             String              @default("completed")
-  cost               Decimal             @default(0) @db.Decimal(19, 4)
-  mileage            Int?
-  serviceDate        DateTime            @default(now())
-  startDateTime      DateTime?
-  endDateTime        DateTime?
-  shopName           String?
-  techName           String?
-  parts              String?
-  laborHours         Decimal?            @db.Decimal(19, 4)
-  diagnosticNotes    String?
-  invoiceNotes       String?
-  subtotal           Decimal             @default(0) @db.Decimal(19, 4)
-  taxRate            Decimal             @default(0) @db.Decimal(19, 4)
-  taxAmount          Decimal             @default(0) @db.Decimal(19, 4)
-  taxInclusive       Boolean             @default(false)
-  totalAmount        Decimal             @default(0) @db.Decimal(19, 4)
-  invoiceNumber      String?
-  invoiceDate        DateTime?
-  invoiceDueDate     DateTime?
-  discountType       String?
-  discountValue      Decimal             @default(0) @db.Decimal(19, 4)
-  discountAmount     Decimal             @default(0) @db.Decimal(19, 4)
-  manuallyPaid       Boolean             @default(false)
-  warrantyStatus     String?
-  warrantyMonths     Int?
-  warrantyMileage    Int?
+  id                    String              @id @default(cuid())
+  title                 String
+  description           String?
+  type                  String              @default("maintenance")
+  status                String              @default("completed")
+  cost                  Decimal             @default(0) @db.Decimal(19, 4)
+  mileage               Int?
+  serviceDate           DateTime            @default(now())
+  startDateTime         DateTime?
+  endDateTime           DateTime?
+  shopName              String?
+  techName              String?
+  parts                 String?
+  laborHours            Decimal?            @db.Decimal(19, 4)
+  diagnosticNotes       String?
+  invoiceNotes          String?
+  subtotal              Decimal             @default(0) @db.Decimal(19, 4)
+  taxRate               Decimal             @default(0) @db.Decimal(19, 4)
+  taxAmount             Decimal             @default(0) @db.Decimal(19, 4)
+  taxInclusive          Boolean             @default(false)
+  totalAmount           Decimal             @default(0) @db.Decimal(19, 4)
+  invoiceNumber         String?
+  invoiceDate           DateTime?
+  invoiceDueDate        DateTime?
+  discountType          String?
+  discountValue         Decimal             @default(0) @db.Decimal(19, 4)
+  discountAmount        Decimal             @default(0) @db.Decimal(19, 4)
+  manuallyPaid          Boolean             @default(false)
+  warrantyStatus        String?
+  warrantyMonths        Int?
+  warrantyMileage       Int?
   warrantyExpiresAt     DateTime?
   warrantyNotes         String?
   conditionMapOnInvoice Boolean?
   customStatusId        String?
-  customStatusSince  DateTime?
-  publicToken        String?             @unique
-  sharedAt           DateTime?
-  viewCount          Int                 @default(0)
-  lastViewedAt       DateTime?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  customStatusSince     DateTime?
+  publicToken           String?             @unique
+  sharedAt              DateTime?
+  viewCount             Int                 @default(0)
+  lastViewedAt          DateTime?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
   /// The stored set this job is about, when it came out of the tire hotel.
   /// Without it a tire-change work order says nothing about which tires, and
   /// the technician has to go and ask.
-  tireSetId          String?
+  tireSetId             String?
   /// Null for parts-only / counter sales; such records use customerId
   /// (or neither, for anonymous walk-in sales)
-  vehicleId          String?
+  vehicleId             String?
   /// Direct customer for records without a vehicle. Vehicle-linked records
   /// leave this null and resolve the customer through the vehicle, so
   /// reassigning a vehicle keeps invoices following the vehicle's customer.
-  customerId         String?
+  customerId            String?
   /// Set when the job came straight from an inspection, so the inspection can
   /// show what was raised from it. SetNull: deleting the inspection must not
   /// take the job — and its invoice — with it.
-  inspectionId       String?
+  inspectionId          String?
   /// Denormalized from the vehicle historically; now the canonical scope so
   /// records exist without a vehicle. Nullable to mirror Vehicle.organizationId.
-  organizationId     String
-  technicianId       String?
+  organizationId        String
+  technicianId          String?
   /// Where in the shop the job is booked in: a lift, a ramp, an alignment
   /// stand. Independent of the technician, because a shop plans its bays and
   /// its people separately and the work board can lane by either.
-  workBayId          String?
-  sortOrder          Int                 @default(0)
-  invoice            Invoice?
-  payments           Payment[]
-  attachments        ServiceAttachment[]
-  conditionMarks     ConditionMark[]
-  laborItems         ServiceLabor[]
-  partItems          ServicePart[]
-  customStatus       WorkOrderStatus?    @relation(fields: [customStatusId], references: [id], onDelete: SetNull)
-  customer           Customer?           @relation(fields: [customerId], references: [id])
-  inspection         Inspection?         @relation(fields: [inspectionId], references: [id])
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  technician         Technician?         @relation(fields: [technicianId], references: [id])
-  tireSet            TireSet?            @relation(fields: [tireSetId], references: [id])
-  vehicle            Vehicle?            @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-  workBay            WorkBay?            @relation(fields: [workBayId], references: [id])
-  statusReports      StatusReport[]
-  stockMovements     StockMovement[]
-  timeEntries        TimeEntry[]
-  resolvedFindings   VehicleFinding[]    @relation("FindingResolvedIn")
-  discoveredFindings VehicleFinding[]    @relation("FindingDiscoveredIn")
+  workBayId             String?
+  sortOrder             Int                 @default(0)
+  invoice               Invoice?
+  payments              Payment[]
+  attachments           ServiceAttachment[]
+  conditionMarks        ConditionMark[]
+  laborItems            ServiceLabor[]
+  partItems             ServicePart[]
+  customStatus          WorkOrderStatus?    @relation(fields: [customStatusId], references: [id], onDelete: SetNull)
+  customer              Customer?           @relation(fields: [customerId], references: [id])
+  inspection            Inspection?         @relation(fields: [inspectionId], references: [id])
+  organization          Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  technician            Technician?         @relation(fields: [technicianId], references: [id])
+  tireSet               TireSet?            @relation(fields: [tireSetId], references: [id])
+  vehicle               Vehicle?            @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  workBay               WorkBay?            @relation(fields: [workBayId], references: [id])
+  statusReports         StatusReport[]
+  stockMovements        StockMovement[]
+  timeEntries           TimeEntry[]
+  resolvedFindings      VehicleFinding[]    @relation("FindingResolvedIn")
+  discoveredFindings    VehicleFinding[]    @relation("FindingDiscoveredIn")
 
   @@index([vehicleId])
   @@index([technicianId])
@@ -295,26 +296,26 @@ model ServiceRecord {
 }
 
 model WorkOrderStatus {
-  id              String          @id @default(cuid())
+  id              String    @id @default(cuid())
   name            String
   /// 'pending' | 'in-progress' | 'completed': the stage it sits under.
   stage           String
   /// A colour name from the app's palette, not a hex value, so it follows the theme.
-  color           String          @default("slate")
-  sortOrder       Int             @default(0)
+  color           String    @default("slate")
+  sortOrder       Int       @default(0)
   /// Offer to tell the customer when a job reaches this status.
-  notifyCustomer  Boolean         @default(false)
+  notifyCustomer  Boolean   @default(false)
   /// The message that offer starts from, with {tokens}. Null uses default template.
   messageTemplate String?
   /// Removed from the menus but kept, so jobs that carry it still say what it was.
   archivedAt      DateTime?
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  organizationId  String
-  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  serviceRecords  ServiceRecord[]
+  serviceRecords ServiceRecord[]
 
   @@index([organizationId, stage, sortOrder])
   @@map("work_order_statuses")
@@ -354,35 +355,35 @@ model FuelLog {
 }
 
 model Reminder {
-  id             String       @id @default(cuid())
-  title          String
-  description    String?
-  dueDate        DateTime?
-  dueMileage     Int?
-  isCompleted    Boolean      @default(false)
+  id                    String       @id @default(cuid())
+  title                 String
+  description           String?
+  dueDate               DateTime?
+  dueMileage            Int?
+  isCompleted           Boolean      @default(false)
   /// Per-reminder notification channels, chosen when creating the reminder
-  notifyInApp    Boolean      @default(true)
-  notifyEmail    Boolean      @default(false)
+  notifyInApp           Boolean      @default(true)
+  notifyEmail           Boolean      @default(false)
   /// Set by the due-reminder cron once notified; cleared when dueDate changes
-  notifiedAt     DateTime?
+  notifiedAt            DateTime?
   /// Customer-facing inspection reminder (Settings -> Inspection reminders):
   /// when the customer was emailed, and the single-use link they book with.
   /// Cleared with notifiedAt when the due date changes.
   customerNotifiedAt    DateTime?
-  bookingToken          String?   @unique
+  bookingToken          String?      @unique
   bookingTokenExpiresAt DateTime?
   /// The job the customer booked through the link, once they have.
   bookedServiceRecordId String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
   /// A reminder relates to a vehicle, a customer, or just the workshop
   /// (both null). organizationId is the canonical scope for all three.
-  vehicleId      String?
-  customerId     String?
-  organizationId String
-  customer       Customer?    @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  vehicle        Vehicle?     @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  vehicleId             String?
+  customerId            String?
+  organizationId        String
+  customer              Customer?    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vehicle               Vehicle?     @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
   @@index([vehicleId])
   @@index([customerId])
@@ -418,42 +419,43 @@ model VehicleFinding {
 }
 
 model Customer {
-  id                String             @id @default(cuid())
+  id                      String                   @id @default(cuid())
   /// Human-facing customer number: auto-assigned sequentially on create,
   /// editable afterwards. Unique per organization (nulls allowed for
   /// legacy customers).
-  customerNumber    String?
-  name              String
-  email             String?
-  phone             String?
-  address           String?
-  company           String?
-  taxId             String?
-  taxExempt         Boolean            @default(false)
-  notes             String?
-  telegramChatId    String?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  userId            String
-  organizationId    String
+  customerNumber          String?
+  name                    String
+  email                   String?
+  phone                   String?
+  address                 String?
+  company                 String?
+  taxId                   String?
+  taxExempt               Boolean                  @default(false)
+  notes                   String?
+  telegramChatId          String?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  userId                  String
+  organizationId          String
   /// Which price list this customer buys on. Null means the workshop's normal
   /// prices, which is what every customer had before price lists existed.
-  priceListId       String?
-  customerSessions  CustomerSession[]
-  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  priceList         PriceList?         @relation(fields: [priceListId], references: [id])
-  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  invoices          Invoice[]
-  quotes            Quote[]
-  reminders         Reminder[]
-  scheduledMessages ScheduledMessage[]
-  serviceRecords    ServiceRecord[]
-  serviceRequests   ServiceRequest[]
-  smsMessages       SmsMessage[]
-  telegramMessages  TelegramMessage[]
-  tireSets          TireSet[]
-  vehicles          Vehicle[]
-  whatsappMessages  WhatsappMessage[]
+  priceListId             String?
+  customerSessions        CustomerSession[]
+  organization            Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  priceList               PriceList?               @relation(fields: [priceListId], references: [id])
+  user                    User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoices                Invoice[]
+  quotes                  Quote[]
+  reminders               Reminder[]
+  scheduledMessages       ScheduledMessage[]
+  serviceRecords          ServiceRecord[]
+  serviceRequests         ServiceRequest[]
+  smsMessages             SmsMessage[]
+  telegramMessages        TelegramMessage[]
+  tireSets                TireSet[]
+  vehicles                Vehicle[]
+  whatsappMessages        WhatsappMessage[]
+  inspectionReminderSends InspectionReminderSend[]
 
   @@unique([organizationId, customerNumber])
   @@index([organizationId])
@@ -844,53 +846,64 @@ model DashboardWidget {
 }
 
 model Organization {
-  id                     String                  @id @default(cuid())
-  name                   String
-  portalSlug             String?                 @unique
-  createdAt              DateTime                @default(now())
-  updatedAt              DateTime                @updatedAt
-  settings               AppSetting[]
-  auditLogs              AuditLog[]
-  customFieldDefinitions CustomFieldDefinition[]
-  customers              Customer[]
-  inspectionTemplates    InspectionTemplate[]
-  inventoryParts         InventoryPart[]
-  invoices               Invoice[]
-  laborPresets           LaborPreset[]
-  members                OrganizationMember[]
-  priceLists             PriceList[]
-  purchaseOrders         PurchaseOrder[]
-  quotes                 Quote[]
-  reminders              Reminder[]
-  reportSchedules        ReportSchedule[]
-  roles                  Role[]
-  scheduledMessages      ScheduledMessage[]
-  serviceRecords         ServiceRecord[]
-  smsMessages            SmsMessage[]
-  statusReports          StatusReport[]
-  stockMovements         StockMovement[]
-  subscription           Subscription?
-  suppliers              Supplier[]
-  invitations            TeamInvitation[]
-  technicians            Technician[]
-  telegramMessages       TelegramMessage[]
-  timeEntries            TimeEntry[]
-  tireLocations          TireLocation[]
-  tireMovements          TireMovement[]
-  tireSetAttachments     TireSetAttachment[]
-  tireSets               TireSet[]
-  tireTreatments         TireTreatment[]
-  tireWarehouses         TireWarehouse[]
-  vehicles               Vehicle[]
-  webhooks               Webhook[]
-  whatsappMessages       WhatsappMessage[]
-  workBays               WorkBay[]
-  workOrderStatuses      WorkOrderStatus[]
-  workshopClosures       WorkshopClosure[]
-  technicianAbsences     TechnicianAbsence[]
-  conditionMarks         ConditionMark[]
-  conditionMarkTypes     ConditionMarkType[]
-  equipment              Equipment[]
+  id                          String                       @id @default(cuid())
+  name                        String
+  portalSlug                  String?                      @unique
+  createdAt                   DateTime                     @default(now())
+  updatedAt                   DateTime                     @updatedAt
+  settings                    AppSetting[]
+  auditLogs                   AuditLog[]
+  customFieldDefinitions      CustomFieldDefinition[]
+  customers                   Customer[]
+  inspectionTemplates         InspectionTemplate[]
+  inventoryParts              InventoryPart[]
+  invoices                    Invoice[]
+  laborPresets                LaborPreset[]
+  members                     OrganizationMember[]
+  priceLists                  PriceList[]
+  purchaseOrders              PurchaseOrder[]
+  quotes                      Quote[]
+  reminders                   Reminder[]
+  reportSchedules             ReportSchedule[]
+  roles                       Role[]
+  scheduledMessages           ScheduledMessage[]
+  serviceRecords              ServiceRecord[]
+  smsMessages                 SmsMessage[]
+  statusReports               StatusReport[]
+  stockMovements              StockMovement[]
+  subscription                Subscription?
+  suppliers                   Supplier[]
+  invitations                 TeamInvitation[]
+  technicians                 Technician[]
+  telegramMessages            TelegramMessage[]
+  timeEntries                 TimeEntry[]
+  tireLocations               TireLocation[]
+  tireMovements               TireMovement[]
+  tireSetAttachments          TireSetAttachment[]
+  tireSets                    TireSet[]
+  tireTreatments              TireTreatment[]
+  tireWarehouses              TireWarehouse[]
+  vehicles                    Vehicle[]
+  webhooks                    Webhook[]
+  whatsappMessages            WhatsappMessage[]
+  workBays                    WorkBay[]
+  workOrderStatuses           WorkOrderStatus[]
+  workshopClosures            WorkshopClosure[]
+  technicianAbsences          TechnicianAbsence[]
+  conditionMarks              ConditionMark[]
+  conditionMarkTypes          ConditionMarkType[]
+  equipment                   Equipment[]
+  importBatches               ImportBatch[]
+  importRowErrors             ImportRowError[]
+  inspectionReminderCampaigns InspectionReminderCampaign[]
+  inspectionReminderSends     InspectionReminderSend[]
+  documentDesigns             DocumentDesign[]
+  documentDesignSnapshots     DocumentDesignSnapshot[]
+  realtimeActivities          RealtimeActivity[]
+  backupDestinations          BackupDestination[]
+  backupRuns                  BackupRun[]
+  memberSignatures            MemberSignature[]
+  technicianLoginCodes        TechnicianLoginCode[]
 
   @@map("organizations")
 }
@@ -1163,25 +1176,25 @@ model Inspection {
 }
 
 model InspectionItem {
-  id                String     @id @default(cuid())
+  id                String          @id @default(cuid())
   name              String
   section           String
-  sortOrder         Int        @default(0)
-  condition         String     @default("not_inspected")
+  sortOrder         Int             @default(0)
+  condition         String          @default("not_inspected")
   notes             String?
-  imageUrls         String[]   @default([])
+  imageUrls         String[]        @default([])
   description       String?
   code              String?
   sectionCode       String?
-  inputType         String     @default("condition")
+  inputType         String          @default("condition")
   unit              String?
   minValue          Float?
   maxValue          Float?
-  choices           String[]   @default([])
-  required          Boolean    @default(false)
-  photoRequired     Boolean    @default(false)
+  choices           String[]        @default([])
+  required          Boolean         @default(false)
+  photoRequired     Boolean         @default(false)
   defaultSeverity   String?
-  defectSuggestions String[]   @default([])
+  defectSuggestions String[]        @default([])
   measuredValue     Float?
   textValue         String?
   inspectionId      String
@@ -1310,36 +1323,37 @@ model WhatsappMessage {
 }
 
 model Technician {
-  id             String          @id @default(cuid())
+  id             String                @id @default(cuid())
   name           String
-  color          String          @default("#3b82f6")
-  isActive       Boolean         @default(true)
-  sortOrder      Int             @default(0)
-  dailyCapacity  Int             @default(480)
+  color          String                @default("#3b82f6")
+  isActive       Boolean               @default(true)
+  sortOrder      Int                   @default(0)
+  dailyCapacity  Int                   @default(480)
   userId         String?
   organizationId String
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
   inspections    Inspection[]
   serviceRecords ServiceRecord[]
   statusReports  StatusReport[]
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user           User?           @relation(fields: [userId], references: [id])
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?                 @relation(fields: [userId], references: [id])
   timeEntries    TimeEntry[]
   absences       TechnicianAbsence[]
+  loginCodes     TechnicianLoginCode[]
 
   @@index([organizationId])
   @@map("technicians")
 }
 
 model WorkshopClosure {
-  id            String       @id @default(cuid())
+  id            String   @id @default(cuid())
   name          String
-  startDate     DateTime     @db.Date
-  endDate       DateTime     @db.Date
+  startDate     DateTime @db.Date
+  endDate       DateTime @db.Date
   startTime     String?
   endTime       String?
-  repeatsYearly Boolean      @default(false)
+  repeatsYearly Boolean  @default(false)
 
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -1352,12 +1366,12 @@ model WorkshopClosure {
 }
 
 model TechnicianAbsence {
-  id        String    @id @default(cuid())
-  startDate DateTime  @db.Date
-  endDate   DateTime  @db.Date
+  id        String   @id @default(cuid())
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
   startTime String?
   endTime   String?
-  reason    String    @default("holiday")
+  reason    String   @default("holiday")
   note      String?
 
   technicianId String
@@ -1999,45 +2013,45 @@ model RateLimitCounter {
 }
 
 model Invoice {
-  id              String        @id @default(cuid())
-  invoiceNumber   String?
+  id                String        @id @default(cuid())
+  invoiceNumber     String?
   /// draft | issued | paid | void -- see src/features/invoices/Lib/invoiceStatus.ts
-  status          String        @default("draft")
+  status            String        @default("draft")
   /// Set when the invoice is voided. The number stays consumed on purpose: a
   /// gap in an invoice sequence is what an auditor asks about.
-  voidedAt        DateTime?
-  voidReason      String?
+  voidedAt          DateTime?
+  voidReason        String?
   /// Denormalised rather than a relation, so deleting a staff account neither
   /// takes the reason with it nor is blocked by it.
-  voidedBy        String?
-  subtotal        Decimal       @default(0) @db.Decimal(19, 4)
-  taxRate         Decimal       @default(0) @db.Decimal(19, 4)
-  taxAmount       Decimal       @default(0) @db.Decimal(19, 4)
-  taxInclusive    Boolean       @default(false)
-  totalAmount     Decimal       @default(0) @db.Decimal(19, 4)
-  invoiceDate     DateTime?
-  invoiceDueDate  DateTime?
-  discountType    String?
-  discountValue   Decimal       @default(0) @db.Decimal(19, 4)
-  discountAmount  Decimal       @default(0) @db.Decimal(19, 4)
+  voidedBy          String?
+  subtotal          Decimal       @default(0) @db.Decimal(19, 4)
+  taxRate           Decimal       @default(0) @db.Decimal(19, 4)
+  taxAmount         Decimal       @default(0) @db.Decimal(19, 4)
+  taxInclusive      Boolean       @default(false)
+  totalAmount       Decimal       @default(0) @db.Decimal(19, 4)
+  invoiceDate       DateTime?
+  invoiceDueDate    DateTime?
+  discountType      String?
+  discountValue     Decimal       @default(0) @db.Decimal(19, 4)
+  discountAmount    Decimal       @default(0) @db.Decimal(19, 4)
   manuallyPaid      Boolean       @default(false)
   warrantyStatus    String?
   warrantyMonths    Int?
   warrantyMileage   Int?
   warrantyExpiresAt DateTime?
   warrantyNotes     String?
-  publicToken     String?       @unique
-  viewCount       Int           @default(0)
-  lastViewedAt    DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  organizationId  String
-  serviceRecordId String        @unique
-  customerId      String?
-  customer        Customer?     @relation(fields: [customerId], references: [id])
-  organization    Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  serviceRecord   ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
-  payments        Payment[]
+  publicToken       String?       @unique
+  viewCount         Int           @default(0)
+  lastViewedAt      DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  organizationId    String
+  serviceRecordId   String        @unique
+  customerId        String?
+  customer          Customer?     @relation(fields: [customerId], references: [id])
+  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  serviceRecord     ServiceRecord @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  payments          Payment[]
 
   @@unique([organizationId, invoiceNumber])
   @@index([organizationId])
@@ -2263,4 +2277,211 @@ model Equipment {
 
   @@index([organizationId])
   @@map("equipment")
+}
+
+/// A batch upload of customer, vehicle, or inventory part spreadsheet data.
+model ImportBatch {
+  id             String           @id @default(cuid())
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  entityType     String /// "customers", "vehicles", "inventory"
+  filename       String
+  status         String           @default("pending") /// "pending", "previewing", "importing", "completed", "failed", "undone"
+  totalRows      Int              @default(0)
+  importedRows   Int              @default(0)
+  failedRows     Int              @default(0)
+  columnMapping  Json             @default("{}")
+  dryRun         Boolean          @default(false)
+  metadata       Json             @default("{}")
+  createdById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  errors         ImportRowError[]
+
+  @@index([organizationId])
+  @@map("import_batches")
+}
+
+/// A row-level error encountered during a spreadsheet data import.
+model ImportRowError {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  batchId        String
+  batch          ImportBatch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  rowNumber      Int
+  rowData        Json         @default("{}")
+  error          String
+  createdAt      DateTime     @default(now())
+
+  @@index([batchId])
+  @@index([organizationId])
+  @@map("import_row_errors")
+}
+
+/// A recurring inspection or registration reminder campaign per vehicle.
+model InspectionReminderCampaign {
+  id             String                   @id @default(cuid())
+  organizationId String
+  organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  intervalMonths Int                      @default(12)
+  advanceDays    Int                      @default(14)
+  channels       Json                     @default("[\"sms\",\"email\"]")
+  template       String?
+  isActive       Boolean                  @default(true)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  sends          InspectionReminderSend[]
+
+  @@index([organizationId])
+  @@map("inspection_reminder_campaigns")
+}
+
+/// An individual dispatch of an inspection or registration reminder.
+model InspectionReminderSend {
+  id             String                     @id @default(cuid())
+  organizationId String
+  organization   Organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaignId     String
+  campaign       InspectionReminderCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  vehicleId      String?
+  vehicle        Vehicle?                   @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  customerId     String?
+  customer       Customer?                  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  channel        String                     @default("sms")
+  recipient      String
+  status         String                     @default("sent")
+  token          String?                    @unique
+  sentAt         DateTime                   @default(now())
+
+  @@index([campaignId])
+  @@index([organizationId])
+  @@map("inspection_reminder_sends")
+}
+
+/// A document layout and section arrangement design template.
+model DocumentDesign {
+  id               String                   @id @default(cuid())
+  organizationId   String
+  organization     Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name             String
+  documentType     String                   @default("invoice") /// "quote", "invoice", "work_order", "inspection"
+  sections         Json                     @default("[]")
+  showWarranty     Boolean                  @default(true)
+  showConditionMap Boolean                  @default(true)
+  customCss        String?
+  isDefault        Boolean                  @default(false)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  snapshots        DocumentDesignSnapshot[]
+
+  @@index([organizationId])
+  @@map("document_designs")
+}
+
+/// An immutable design snapshot attached to a historical document.
+model DocumentDesignSnapshot {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  designId       String?
+  design         DocumentDesign? @relation(fields: [designId], references: [id], onDelete: SetNull)
+  documentId     String
+  documentType   String          @default("invoice")
+  config         Json            @default("{}")
+  createdAt      DateTime        @default(now())
+
+  @@index([documentId])
+  @@index([organizationId])
+  @@map("document_design_snapshots")
+}
+
+/// Ephemeral realtime activity event logged for cross-instance propagation.
+model RealtimeActivity {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  channel        String
+  event          String
+  payload        Json         @default("{}")
+  createdAt      DateTime     @default(now())
+
+  @@index([channel])
+  @@index([organizationId, createdAt])
+  @@map("realtime_activities")
+}
+
+/// Remote S3-compatible backup destination configured by the workshop.
+model BackupDestination {
+  id                   String       @id @default(cuid())
+  organizationId       String
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                 String
+  provider             String       @default("s3") /// "s3", "r2", "minio"
+  bucket               String
+  region               String       @default("ap-southeast-2")
+  endpoint             String?
+  encryptedCredentials String
+  isActive             Boolean      @default(true)
+  schedule             String?      @default("daily")
+  retentionDays        Int          @default(30)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  runs                 BackupRun[]
+
+  @@index([organizationId])
+  @@map("backup_destinations")
+}
+
+/// A single execution run of an encrypted remote backup.
+model BackupRun {
+  id             String            @id @default(cuid())
+  organizationId String
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  destinationId  String
+  destination    BackupDestination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  status         String            @default("running") /// "running", "completed", "failed"
+  byteSize       BigInt?
+  checksum       String?
+  durationMs     Int?
+  error          String?
+  createdAt      DateTime          @default(now())
+
+  @@index([destinationId])
+  @@index([organizationId])
+  @@map("backup_runs")
+}
+
+/// Touch or mouse digital signature capture for workshop members or customers.
+model MemberSignature {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  memberId       String
+  signatureData  String /// Encoded vector or image data
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, memberId])
+  @@index([organizationId])
+  @@map("member_signatures")
+}
+
+/// Technician floor quick-PIN login and tablet kiosk setup code.
+model TechnicianLoginCode {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  technicianId   String
+  technician     Technician   @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  hashedPin      String
+  kioskToken     String?      @unique
+  expiresAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, technicianId])
+  @@index([organizationId])
+  @@map("technician_login_codes")
 }

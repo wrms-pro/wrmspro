@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "Tipos de marca",
         "description": "Renomeie ou recolora os tipos incorporados, oculte os que nunca usa e adicione os seus. Cada tipo tem uma forma além de uma cor, para se distinguir também em uma impressão em preto e branco."
+      },
+      "shortcuts": {
+        "title": "Atalhos",
+        "description": "Atalhos de teclado"
+      },
+      "shareLinks": {
+        "title": "Links de compartilhamento",
+        "description": "Links públicos de clientes e expiração"
+      },
+      "dataImport": {
+        "title": "Importar planilha",
+        "description": "Importar clientes, veículos e peças"
       }
     },
     "pro": "PRO"

@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "Markeringstypen",
         "description": "Hernoem of herkleur de ingebouwde typen, verberg wat u nooit gebruikt en voeg eigen typen toe. Elk type heeft naast een kleur een vorm, zodat het ook op een zwart-witafdruk leesbaar is."
+      },
+      "shortcuts": {
+        "title": "Sneltoetsen",
+        "description": "Toetsenbord sneltoetsen"
+      },
+      "shareLinks": {
+        "title": "Deellinks",
+        "description": "Openbare klantenlinks & verloop"
+      },
+      "dataImport": {
+        "title": "Spreadsheet importeren",
+        "description": "Importeer klanten, voertuigen & onderdelen"
       }
     },
     "pro": "PRO"

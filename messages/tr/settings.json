@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "İşaret türleri",
         "description": "Yerleşik türleri yeniden adlandırın veya renklendirin, hiç kullanmadıklarınızı gizleyin ve kendi türlerinizi ekleyin. Her türün rengin yanında bir şekli vardır; böylece siyah-beyaz baskıda da okunur."
+      },
+      "shortcuts": {
+        "title": "Kısayollar",
+        "description": "Klavye kısayolları"
+      },
+      "shareLinks": {
+        "title": "Paylaşım Bağlantıları",
+        "description": "Müşteri bağlantıları ve geçerlilik süresi"
+      },
+      "dataImport": {
+        "title": "E-tablo İçe Aktar",
+        "description": "Müşterileri, araçları ve parçaları içe aktar"
       }
     },
     "pro": "PRO"

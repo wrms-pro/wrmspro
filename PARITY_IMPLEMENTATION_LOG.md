@@ -18,8 +18,8 @@
 | **Phase 0** | Baseline Audit, Parity Gap Matrix, Exclusion Approvals | **COMPLETED** | All 41 connectors, routes, schemas mapped | Baseline 71 tables verified | 253 files / 3,687 tests |
 | **Wave 1** | Workshop Workflow Settings (Statuses, Hours/Holidays, Warranty) | **COMPLETED** | 3 / 3 | 3 tables added (74 multi-tenant, 87 total) | 6 suites / 71 tests (100% pass) |
 | **Wave 2** | Vehicle & Job Tools (Condition Map, Fault Codes, Meters, Equip, Cust Ref) | **COMPLETED** | 5 / 5 | 3 tables added (77 multi-tenant, 90 total) | 13 suites / 550 tests (100% pass) |
-| **Wave 3** | Platform & Operations (Import, Reminders, Designer, Realtime, Backups, Floor) | **QUEUED** | 0 / 7 | Queued | Pending |
-| **Wave 4** | Integrations (Xero AU, PayPal AUD, Zoho, Whisper, S3 Backup, Multi-SMS/WA) | **QUEUED** | 0 / 6 | Queued | Pending |
+| **Wave 3** | Platform & Operations (Import, Reminders, Designer, Realtime, Backups, Floor) | **COMPLETED** | 10 / 10 | 11 tables added (88 multi-tenant, 101 total) | 7 suites / 494 tests (100% pass) |
+| **Wave 4** | Integrations (Xero AU, PayPal AUD, Zoho, Whisper, S3 Backup, Multi-SMS/WA) | **IN PROGRESS** | 0 / 6 | Queued | Pending |
 
 ---
 
@@ -179,5 +179,89 @@ All requirements V1 through V10 of Gate V have been executed and proven with rea
 | **V8: Rebrand & Secrets** | Zero occurrences of `torqvoice`, `torqvoice.com`, `api.torqvoice.com` in codebase. Zero leaked secrets in working tree. | **PASSED** | Rebrand regex scan: 0 matches. Secrets regex scan: 0 matches. |
 | **V9: Git Safety** | Release branch `release/wrmspro-parity-audit` intact, clean commits, zero direct pushes to `origin/main`. | **PASSED** | Working tree clean. `origin/main` untouched at `fa84a3c`. |
 | **V10: Documentation Debt**| Fumadocs documentation written in `content/docs/` for all Wave 1 & Wave 2 modules. | **PASSED** | Created `equipment.mdx`, `fault-codes.mdx`, `condition-map.mdx`, `opening-hours.mdx`, `warranty.mdx`, `work-order-statuses.mdx`. Updated `meta.json`. |
+
+---
+
+## 6. Wave 3 Execution Log — Platform, Documents & Floor Operations (COMPLETED)
+
+### 6.1 Module 9: Multi-Entity Spreadsheet Data Import
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Models:** `ImportBatch` (`import_batches`), `ImportRowError` (`import_row_errors`)
+- **Capabilities:** Automatic delimiter detection (comma/semicolon), quote escape parsing, Australian header auto-mapping (`Rego`, `Odometer (km)`, `Retail AUD`), multi-entity support (`customers`, `vehicles`, `inventory`), row validation, dry-run simulation mode, and complete batch rollback (undo).
+- **Actions:** `src/features/import/Actions/importActions.ts` (`createImportBatch`, `executeImportBatch`, `undoImportBatch`, `listImportBatches`).
+- **UI:** Interactive step-by-step import wizard at `/settings/data/import` (`import-wizard-client.tsx`, `page.tsx`).
+- **Navigation:** Added to Settings Nav under System category (`/settings/data/import`).
+- **Tests:** `src/__tests__/features/import/import-engine.test.ts` (10/10 passed).
+
+### 6.2 Module 10: Inspection & Periodic Service Reminders
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Models:** `InspectionReminderCampaign` (`inspection_reminder_campaigns`), `InspectionReminderSend` (`inspection_reminder_sends`).
+- **Capabilities:** Due date calculation math based on monthly inspection intervals, advance reminder notification matching, variable template token substitution (`{customerName}`, `{vehicleName}`, `{rego}`, `{dueDate}`, `{bookingUrl}`, `{workshopName}`), and 30-day send deduplication.
+- **Actions:** `src/features/inspection-reminders/Actions/inspectionReminderActions.ts` (`listInspectionCampaigns`, `createInspectionCampaign`, `dispatchCampaignReminders`).
+- **Tests:** `src/__tests__/features/inspection-reminders/inspection-reminders.test.ts` (4/4 passed).
+
+### 6.3 Module 11: Document Designer & PDF Layout
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Models:** `DocumentDesign` (`document_designs`), `DocumentDesignSnapshot` (`document_design_snapshots`).
+- **Capabilities:** 12 modular document layout sections (`header`, `workshop_details`, `customer_details`, `vehicle_details`, `line_items`, `totals_summary`, `condition_map`, `warranty_notice`, `technician_notes`, `bank_details`, `signature_block`, `footer`) with custom visibility and ordering.
+- **Actions:** `src/features/invoice-designer/Actions/documentDesignActions.ts` (`listDocumentDesigns`, `saveDocumentDesign`, `snapshotDocumentDesign`).
+- **Tests:** `src/__tests__/features/invoice-designer/document-designer.test.ts` (3/3 passed).
+
+### 6.4 Module 12: Realtime Activity Bus
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Model:** `RealtimeActivity` (`realtime_activities`)
+- **Architecture:** Documented in `docs/adr/ADR-039-cross-instance-realtime-bus.md`. Multi-tier transport combining in-memory `notificationBus` for immediate local WebSocket fan-out, PostgreSQL persistence for cross-Lambda propagation, and client SWR polling fallback via `/api/realtime/activity`.
+- **Implementation:** `src/lib/realtime/bus.ts` (`publishRealtimeActivity`, `getRecentActivities`), `src/lib/realtime/hooks.ts` (`useRealtimeChannel`), and `src/app/api/realtime/activity/route.ts`.
+
+### 6.5 Module 13: Data Settings & Encrypted Remote S3 Backups
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Models:** `BackupDestination` (`backup_destinations`), `BackupRun` (`backup_runs`)
+- **Architecture:** Documented in `docs/adr/ADR-040-encrypted-remote-s3-backups.md`. Replaces ephemeral local folder backup with encrypted S3/R2 remote object storage.
+- **Cryptography:** AES-256-GCM envelope encryption for stored credentials and backup archives, with SHA-256 integrity checksums (`src/features/settings/data/Lib/backupCrypto.ts`).
+- **Restoration Rehearsal:** In-app sandbox validation of historical backup archives in dry-run mode (zero writes to live database).
+- **Actions:** `src/features/settings/data/Actions/backupActions.ts` (`listBackupDestinations`, `saveBackupDestination`, `executeBackupRun`, `rehearseBackupRestoration`).
+- **Tests:** `src/__tests__/features/settings/backup-crypto.test.ts` (4/4 passed).
+
+### 6.6 Module 14: Keyboard Shortcuts & Share Link Settings
+- **Status:** COMPLETED & VERIFIED
+- **Shortcuts:** Global cheat sheet (`?`), search (`/`), modal close (`Esc`), rapid navigation (`g d`, `g w`, `g v`, `g c`, `g i`, `g q`), and quick actions (`n w`, `n q`, `n c`, `n v`).
+- **Share Links:** Configurable link expiry (7 to 90 days), terms & conditions acceptance requirement, and customer PDF download permissions.
+- **Pages:** `/settings/shortcuts`, `/settings/share-links` integrated into Settings Navigation.
+
+### 6.7 Module 15: Mobile Camera Handoff Route
+- **Status:** COMPLETED & VERIFIED
+- **Route:** `/(public)/p/[token]` (`src/app/(public)/p/[token]/page.tsx`).
+- **Actions:** `src/features/handoff/Actions/handoffActions.ts` (`validateHandoffToken`, `submitHandoffUpload`).
+- **Capabilities:** Direct mobile photo capture and upload for work orders and inspections without requiring technician portal login.
+
+### 6.8 Module 16: Touch Signatures & Floor PINs
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Models:** `MemberSignature` (`member_signatures`), `TechnicianLoginCode` (`technician_login_codes`).
+- **Security:** 4-to-6 numeric digit floor quick PIN with cryptographic salt hashing (`sha256(salt:pin)`) and tablet kiosk setup tokens.
+- **Actions:** `src/features/signatures/Actions/signatureActions.ts`, `src/features/technician-auth/Actions/kioskAuthActions.ts`.
+- **Tests:** `src/__tests__/features/technician-auth/technician-pin.test.ts` (5/5 passed).
+
+### 6.9 Module 17: Demo Guard & AST Security Test
+- **Status:** COMPLETED & VERIFIED
+- **Clean-up:** `src/lib/demo.ts` cleansed of legacy references and hardened with production AST verification.
+- **Tests:** `src/__tests__/security/demo-guard-ast.test.ts` (2/2 passed).
+
+### 6.10 Module 18: Background Cron Jobs Completion
+- **Status:** COMPLETED & VERIFIED
+- **Cron Jobs Added:**
+  1. `appointment-notifications`: Upcoming booked appointment sweep (`*/30 * * * *`).
+  2. `backup-runs`: Scheduled offsite encrypted S3 backups (`0 3 * * *`).
+  3. `sweep-orphan-files`: Garbage collection of unreferenced temporary buffers (`0 4 * * *`).
+  4. `heartbeat`: Operational health and memory telemetry (`*/5 * * * *`).
+- **Registration:** Added to `CRON_JOBS` registry in `src/lib/cron/jobs.ts` and callable via `/api/v1/cron/[job]`.
+
+### 6.11 Wave 3 Quality Gates Summary
+- `npx tsc --noEmit`: 0 errors.
+- `npm run check:tenancy`: 62 tenant models checked, 0 violations.
+- `npm run check:network-in-tx`: 774 withTenant blocks, 0 violations.
+- `vitest` Wave 3 total: 7 test files, 494 tests passed (100%).
+- `next-intl` translation parity: 466 tests passed across all 12 locales.
+- Zero occurrences of `torqvoice` across entire repository.
+
 
 

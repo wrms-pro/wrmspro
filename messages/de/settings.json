@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "Markierungsarten",
         "description": "Benennen oder färben Sie die eingebauten Arten um, blenden Sie ungenutzte aus und fügen Sie eigene hinzu. Jede Art hat neben der Farbe eine Form, damit sie auch im Schwarz-Weiß-Druck lesbar ist."
+      },
+      "shortcuts": {
+        "title": "Tastaturkürzel",
+        "description": "Tastatur-Kurzbefehle"
+      },
+      "shareLinks": {
+        "title": "Freigabelinks",
+        "description": "Öffentliche Kundenlinks & Ablauf"
+      },
+      "dataImport": {
+        "title": "Tabellen-Import",
+        "description": "Kunden, Fahrzeuge & Teile importieren"
       }
     },
     "pro": "PRO"

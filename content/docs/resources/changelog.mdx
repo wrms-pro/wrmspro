@@ -8,10 +8,18 @@ keywords: [changelog, what's new, updates, new features, improvements, fixes, re
   Dates are when the change was completed. WRMS Pro updates itself; there is nothing to install.
 </Note>
 
-## 22 November 2026 — Master Module Parity (Waves 1 & 2)
+## 22 November 2026 — Master Module Parity (Waves 1, 2 & 3)
 
 ### New
 
+- **Spreadsheet data import wizard.** Self-service CSV migration for customers, vehicle fleets, and inventory with Australian column auto-matching, dry-run validation, and full batch rollback (undo). See [Spreadsheet data import](/docs/administration/data-import).
+- **Inspection & registration reminders.** Periodic vehicle inspection campaigns with automated due date calculation, advance notification windows, and 30-day send deduplication.
+- **Document designer & PDF layout.** 12 modular document sections with granular visibility control, custom ordering, and immutable snapshotting on quote acceptance and invoice settlement.
+- **Encrypted remote offsite backups.** AES-256-GCM encrypted remote backups to S3/R2 with SHA-256 integrity checksums and safe dry-run restoration rehearsal. See [Encrypted remote backups](/docs/administration/backup-destinations).
+- **Public share link security.** Global expiration policies (7–90 days), mandatory terms acceptance, and PDF download permissions. See [Public share links](/docs/administration/share-links).
+- **Keyboard shortcuts.** Fast 2-key navigation and quick actions with built-in cheat sheet (`?`). See [Keyboard shortcuts](/docs/administration/shortcuts).
+- **Mobile photo handoff.** Camera upload flow (`/p/[token]`) for capturing check-in photos directly into work orders.
+- **Technician floor PINs.** 4-to-6 digit floor quick PINs with cryptographic salt and tablet kiosk pairing.
 - **Work order statuses & stages.** Customizable status tags mapped to 6 workflow stages (`lead`, `booked`, `in_progress`, `review`, `completed`, `cancelled`) with automated customer notifications. See [Work order statuses](/docs/administration/work-order-statuses).
 - **Workshop calendar & operating hours.** Weekly schedules, Nager.Date Australian national and state public holidays, workshop closures, and technician leave. See [Opening hours](/docs/administration/opening-hours).
 - **Warranty tracking & ACL compliance.** Non-excludable Australian Consumer Law statutory text guarantees, commercial warranty tracking by months and kilometres, and permanent document snapshotting. See [Warranty](/docs/administration/warranty).

@@ -166,6 +166,18 @@
       "conditionMarks": {
         "title": "Types de marque",
         "description": "Renommez ou recolorez les types intégrés, masquez ceux que vous n'utilisez jamais et ajoutez les vôtres. Chaque type a une forme en plus d'une couleur, pour rester lisible sur une impression en noir et blanc."
+      },
+      "shortcuts": {
+        "title": "Raccourcis",
+        "description": "Raccourcis clavier"
+      },
+      "shareLinks": {
+        "title": "Liens de partage",
+        "description": "Liens publics clients et expiration"
+      },
+      "dataImport": {
+        "title": "Importation tableur",
+        "description": "Importer clients, véhicules et pièces"
       }
     },
     "pro": "PRO"

@@ -1,0 +1,24 @@
+---
+title: Spreadsheet Data Import
+description: Import customers, vehicles, and inventory parts from CSV spreadsheets with auto-mapping and dry-run validation.
+---
+
+# Spreadsheet Data Import
+
+WRMS Pro provides an automated data import wizard allowing workshops to migrate records from legacy shop software or bulk spreadsheets.
+
+## Supported Entities
+- **Customers**: Name, email, mobile phone, street address, customer number, and notes.
+- **Vehicles**: Make, model, year, VIN, Australian registration plate, odometer reading (km), exterior color, and fuel type.
+- **Inventory Parts**: Part number, name/description, cost price (AUD), retail selling price (AUD), stock on hand, and barcode.
+
+## Import Workflow
+1. Navigate to **Settings $\rightarrow$ Data $\rightarrow$ Spreadsheet Import** (`/settings/data/import`).
+2. Select the entity type and upload your `.csv` file.
+3. The engine automatically detects delimiters (comma or semicolon) and suggests column mappings based on Australian terminology (`Rego`, `Odometer`, `Retail AUD`).
+4. Review the first 5 sample rows in the interactive preview table.
+5. Click **Run Validation Dry-Run** to verify records without writing to the database. Any missing required fields or numerical anomalies are flagged with line numbers.
+6. Click **Execute Full Import** to commit records to the database.
+
+## Safe Rollback (Undo)
+Every executed batch records the created IDs. If an import was performed erroneously, click **Undo Import** in the Recent Import Batches table to safely remove the imported records while leaving existing workshop data intact.

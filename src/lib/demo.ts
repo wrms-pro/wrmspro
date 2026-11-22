@@ -23,7 +23,7 @@ export const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD || "demo";
  */
 export function demoGuard(): void {
   if (isDemoMode) {
-    throw new Error("This action is disabled on the demo. Install WRMS Pro on your own server to use it.");
+    throw new Error("This action is disabled on the public demo. Start your 14-day free trial on wrmspro.com.au to access all features.");
   }
 }
 
@@ -32,7 +32,7 @@ export function demoGuard(): void {
  * shouldn't be able to paste real API keys into a shared demo DB.
  */
 const DEMO_BLOCKED_SETTING_KEY_PATTERNS: RegExp[] = [
-  /^payment\.(stripe|vipps|paypal)\./,
+  /^payment\.(stripe|paypal)\./,
   /^payment\.providersEnabled$/,
 ];
 

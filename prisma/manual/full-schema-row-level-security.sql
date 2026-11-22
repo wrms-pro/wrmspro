@@ -705,3 +705,104 @@ CREATE POLICY "equipment_tenant_isolation" ON "equipment"
   WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 GRANT SELECT, INSERT, UPDATE, DELETE ON "equipment" TO wrms_app;
 
+-- ─── Wave 3 Additive Tenant Tables ──────────────────────────────────────────
+
+-- Table: import_batches
+ALTER TABLE "import_batches" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "import_batches" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "import_batches_tenant_isolation" ON "import_batches";
+CREATE POLICY "import_batches_tenant_isolation" ON "import_batches"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "import_batches" TO wrms_app;
+
+-- Table: import_row_errors
+ALTER TABLE "import_row_errors" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "import_row_errors" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "import_row_errors_tenant_isolation" ON "import_row_errors";
+CREATE POLICY "import_row_errors_tenant_isolation" ON "import_row_errors"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "import_row_errors" TO wrms_app;
+
+-- Table: inspection_reminder_campaigns
+ALTER TABLE "inspection_reminder_campaigns" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "inspection_reminder_campaigns" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inspection_reminder_campaigns_tenant_isolation" ON "inspection_reminder_campaigns";
+CREATE POLICY "inspection_reminder_campaigns_tenant_isolation" ON "inspection_reminder_campaigns"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "inspection_reminder_campaigns" TO wrms_app;
+
+-- Table: inspection_reminder_sends
+ALTER TABLE "inspection_reminder_sends" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "inspection_reminder_sends" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inspection_reminder_sends_tenant_isolation" ON "inspection_reminder_sends";
+CREATE POLICY "inspection_reminder_sends_tenant_isolation" ON "inspection_reminder_sends"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "inspection_reminder_sends" TO wrms_app;
+
+-- Table: document_designs
+ALTER TABLE "document_designs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "document_designs" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "document_designs_tenant_isolation" ON "document_designs";
+CREATE POLICY "document_designs_tenant_isolation" ON "document_designs"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "document_designs" TO wrms_app;
+
+-- Table: document_design_snapshots
+ALTER TABLE "document_design_snapshots" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "document_design_snapshots" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "document_design_snapshots_tenant_isolation" ON "document_design_snapshots";
+CREATE POLICY "document_design_snapshots_tenant_isolation" ON "document_design_snapshots"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "document_design_snapshots" TO wrms_app;
+
+-- Table: realtime_activities
+ALTER TABLE "realtime_activities" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "realtime_activities" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "realtime_activities_tenant_isolation" ON "realtime_activities";
+CREATE POLICY "realtime_activities_tenant_isolation" ON "realtime_activities"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "realtime_activities" TO wrms_app;
+
+-- Table: backup_destinations
+ALTER TABLE "backup_destinations" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "backup_destinations" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "backup_destinations_tenant_isolation" ON "backup_destinations";
+CREATE POLICY "backup_destinations_tenant_isolation" ON "backup_destinations"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "backup_destinations" TO wrms_app;
+
+-- Table: backup_runs
+ALTER TABLE "backup_runs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "backup_runs" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "backup_runs_tenant_isolation" ON "backup_runs";
+CREATE POLICY "backup_runs_tenant_isolation" ON "backup_runs"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "backup_runs" TO wrms_app;
+
+-- Table: member_signatures
+ALTER TABLE "member_signatures" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "member_signatures" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "member_signatures_tenant_isolation" ON "member_signatures";
+CREATE POLICY "member_signatures_tenant_isolation" ON "member_signatures"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "member_signatures" TO wrms_app;
+
+-- Table: technician_login_codes
+ALTER TABLE "technician_login_codes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "technician_login_codes" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "technician_login_codes_tenant_isolation" ON "technician_login_codes";
+CREATE POLICY "technician_login_codes_tenant_isolation" ON "technician_login_codes"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "technician_login_codes" TO wrms_app;
+

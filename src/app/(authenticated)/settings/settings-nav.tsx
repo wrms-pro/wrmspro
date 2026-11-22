@@ -41,6 +41,9 @@ import {
   Wrench,
   BellRing,
   LifeBuoy,
+  FileSpreadsheet,
+  Keyboard,
+  Share2,
 } from 'lucide-react'
 
 type SettingsNavItem = {
@@ -77,6 +80,7 @@ const settingsCategories: SettingsCategory[] = [
       { key: 'account', href: '/settings/account', icon: UserCog },
       { key: 'team', href: '/settings/team', icon: UsersRound },
       { key: 'roles', href: '/settings/roles', icon: ShieldCheck },
+      { key: 'shortcuts', href: '/settings/shortcuts', icon: Keyboard },
       { key: 'localization', href: '/settings/localization', icon: Globe },
       { key: 'support', href: '/settings/support', icon: LifeBuoy, supportOnly: true },
     ],
@@ -96,6 +100,7 @@ const settingsCategories: SettingsCategory[] = [
     items: [
       { key: 'providers', href: '/settings/providers', icon: MessagesSquare },
       { key: 'emailTemplates', href: '/settings/email-templates', icon: Mail },
+      { key: 'shareLinks', href: '/settings/share-links', icon: Share2 },
       {
         key: 'customerPortal',
         href: '/settings/customer-portal',
@@ -136,7 +141,8 @@ const settingsCategories: SettingsCategory[] = [
   {
     key: 'system',
     items: [
-      { key: 'data', href: '/settings/data', icon: Database },
+      { key: 'data', href: '/settings/data', icon: Database, alsoActiveFor: ['/settings/data/import'] },
+      { key: 'dataImport', href: '/settings/data/import', icon: FileSpreadsheet },
       { key: 'install', href: '/settings/install', icon: Download },
       // Self-hosted: enter and validate a key. Cloud: white-label comes with
       // the plan, so the page only reports whether it is on.

@@ -63,8 +63,7 @@
     "suv": "Visureigis",
     "van": "Furgonas",
     "pickup": "Pikapas",
-    "motorcycle": "Motociklas",
-    "boat": "Valtis"
+    "motorcycle": "Motociklas"
   },
   "kinds": {
     "dent": "Įlenkimas",
@@ -134,19 +133,7 @@
     "exhaust": "Išmetimo sistema",
     "handlebars": "Vairas",
     "headlamp": "Žibintas",
-    "tail": "Galas",
-    "bow": "Laivo priekis",
-    "stern": "Laivagalis",
-    "transom": "Transomas",
-    "port_hull": "Korpusas, kairysis bortas",
-    "starboard_hull": "Korpusas, dešinysis bortas",
-    "deck": "Denis",
-    "cabin": "Kajutė",
-    "windscreen": "Priekinis stiklas",
-    "gunwale_port": "Kairiojo borto kraštas",
-    "gunwale_starboard": "Dešiniojo borto kraštas",
-    "keel": "Kilis",
-    "outboard": "Pakabinamas variklis"
+    "tail": "Galas"
   },
   "print": {
     "previous": "užfiksuota anksčiau"

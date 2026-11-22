@@ -103,7 +103,7 @@ Return ONLY valid JSON, no markdown fence, no commentary. Omit any field you can
 }
 
 "year" is the year from the date of first registration (field B), as a number.
-"fuelType" must be one of the listed values, translated from whatever the document says (Benzin/Essence/Bensin means gasoline, two-stroke only for outboard marine engines). Use "other" for anything that does not fit.
+"fuelType" must be one of the listed values, translated from whatever the document says (Benzin/Essence/Bensin means gasoline). Use "other" for anything that does not fit.
 Leave "make", "model", "vin", "licensePlate" and the owner details in their original form. Do not translate them.`
 
       const userText =

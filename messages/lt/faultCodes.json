@@ -61,7 +61,6 @@
     "title": "Kas negerai su kodo {code} reikšme?",
     "reasons": {
       "wrong_for_vehicle": "Netinka šiam automobiliui",
-      "wrong_for_vehicleMarine": "Netinka šiam laivui",
       "text_mismatch": "Tekstas neatitinka kodo",
       "wrong_position": "Netinkama pusė ar padėtis",
       "bad_translation": "Blogas vertimas",
@@ -85,26 +84,21 @@
     "yourFixes": "Jūsų sprendimai kodui {code}",
     "whatFixedIt": "Kas padėjo",
     "placeholder": "Nutrintas laidas prie galinio lambda zondo jungties už pavarų dėžės. Sutaisyta, kodas išsitrynė po bandomojo važiavimo.",
-    "placeholderMarine": "Korozijos pažeisti kontaktai trimo jutiklio jungtyje. Išvalyti ir užsandarinti, kodas išsitrynė po bandomojo plaukimo.",
     "photos": "Nuotraukos (nebūtina)",
     "photosHint": "Iki {max} nuotraukų. Į kadrą neturi patekti veidai, valstybiniai numeriai ir kliento duomenys.",
-    "photosHintMarine": "Iki {max} nuotraukų. Į kadrą neturi patekti veidai, laivo registracijos numeriai ir kliento duomenys.",
     "addPhotos": "Pridėti nuotraukų",
     "removePhoto": "Pašalinti {n} nuotrauką",
     "tooManyPhotos": "Ne daugiau kaip {max} nuotraukos",
     "notAPhoto": "{name} nėra nuotrauka",
     "photoTooBig": "{name} didesnis nei 15 MB",
     "vehicle": "Transporto priemonė",
-    "vehicleMarine": "Laivas",
     "vehicleOptional": "Transporto priemonė (nebūtina)",
-    "vehicleOptionalMarine": "Laivas (nebūtina)",
     "make": "Markė",
     "model": "Modelis",
     "year": "Metai",
     "vehicleHint": "Dalijamasi tik marke, modeliu, metais ir varikliu, niekada valstybiniu numeriu, VIN, klientu ar jūsų serviso pavadinimu.",
     "meaning": "Reikšmė",
     "meaningHint": "Kituose valdymo blokuose šis kodas reiškia ką kita. Jūsų sprendimu dalijamasi tik šiai reikšmei.",
-    "vehicleHintMarine": "Dalijamasi tik marke, modeliu, metais ir varikliu, niekada registracijos numeriu, korpuso numeriu, klientu ar jūsų serviso pavadinimu.",
     "send": "Pasidalyti sprendimu",
     "sent": "Ačiū. Jūsų sprendimas laukia peržiūros.",
     "shareAnother": "Pasidalyti kitu sprendimu",
@@ -158,7 +152,6 @@
     "unavailable": "Kitų servisų sprendimai šiuo metu nepasiekiami.",
     "sharedOn": "Pasidalyta {date}",
     "unknownVehicle": "Transporto priemonė nenurodyta",
-    "unknownVehicleMarine": "Laivas nenurodytas",
     "writtenIn": "Kalba: {language}",
     "photo": "Nuotrauka {n} iš {count}",
     "openPhoto": "Atidaryti {n} nuotrauką"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Matytas {date}",
     "seenBeforeTitle": "Jau nuskaitytas šiame automobilyje, paskutinį kartą {date}",
-    "seenBeforeTitleMarine": "Jau nuskaitytas šiame laive, paskutinį kartą {date}",
     "updatedMeaning": "Nauja reikšmė",
     "updatedMeaningTitle": "Dabar reikšmė yra: {meaning}. Bakstelėkite, kad ją naudotumėte.",
     "taken": "Reikšmė atnaujinta",
@@ -335,7 +327,6 @@
       "faulty": "Su gedimu"
     },
     "unknownVehicle": "Transporto priemonė nenurodyta",
-    "unknownVehicleMarine": "Laivas nenurodytas",
     "status": {
       "pending": "Laukia peržiūros",
       "published": "Paskelbta",
@@ -353,7 +344,6 @@
       "idle": "Laisva eiga",
       "rpm_2500": "2500 aps./min",
       "driving": "Važiuojant",
-      "drivingMarine": "Plaukiant",
       "under_load": "Su apkrova"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "Ką ji rodo?",
       "kindHint": {
         "good": "Kaip atrodo tvarkingame automobilyje",
-        "goodMarine": "Kaip atrodo tvarkingame variklyje",
-        "faulty": "Kaip atrodė esant gedimui",
-        "faultyMarine": "Kaip atrodė esant gedimui"
+        "faulty": "Kaip atrodė esant gedimui"
       },
       "measured": "Ką matavote?",
       "measuredPlaceholder": "Alkūninio veleno jutiklis ir įsiurbimo skirstomasis velenas",
@@ -441,7 +429,6 @@
       "csvTip": "Patarimas: pridėkite ir CSV eksportą, kad kiti matytų oscilogramą čia neatidarę PicoScope. PicoScope programoje pasirinkite Išsaugoti kaip ir CSV.",
       "note": "Pastabos (neprivaloma)",
       "notePlaceholder": "Kur matavote, kokią skalę naudojote ir į ką žiūrėti. Pavyzdžiui: 2 kontaktas iš jutiklio jungties galo, trūkstamų dantų tarpas matosi kartą per apsisukimą.",
-      "notePlaceholderMarine": "Kur matavote, kokią skalę naudojote ir į ką žiūrėti.",
       "sending": "Siunčiama {percent} %",
       "send": "Dalintis oscilograma",
       "sent": "Ačiū. Jūsų oscilograma laukia peržiūros.",
@@ -587,8 +574,7 @@
     "noMake": "Gamintojas nerastas",
     "useMake": "Naudoti {name}",
     "groups": {
-      "cars": "Automobiliai ir furgonai",
-      "marine": "Laivai ir varikliai"
+      "cars": "Automobiliai ir furgonai"
     }
   },
   "makeCodes": {

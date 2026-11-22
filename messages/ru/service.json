@@ -51,7 +51,6 @@
     "date": "Дата",
     "type": "Тип",
     "mileage": "Пробег",
-    "mileageMarine": "Моточасы",
     "status": "Статус",
     "technician": "Механик",
     "invoiceNumber": "Номер счёта",

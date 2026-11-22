@@ -61,7 +61,6 @@
     "title": "Wat klopt er niet aan de betekenis van {code}?",
     "reasons": {
       "wrong_for_vehicle": "Verkeerd voor deze auto",
-      "wrong_for_vehicleMarine": "Verkeerd voor dit vaartuig",
       "text_mismatch": "Tekst past niet bij de code",
       "wrong_position": "Verkeerde kant of positie",
       "bad_translation": "Slechte vertaling",
@@ -85,26 +84,21 @@
     "yourFixes": "Uw oplossingen voor {code}",
     "whatFixedIt": "Wat het oploste",
     "placeholder": "Doorgeschuurde draad bij de stekker van de achterste lambdasonde achter de versnellingsbak. Gerepareerd, code gewist na een proefrit.",
-    "placeholderMarine": "Gecorrodeerde pinnen in de stekker van de trimsensor. Gereinigd en afgedicht, code gewist na een proefvaart.",
     "photos": "Foto's (optioneel)",
     "photosHint": "Maximaal {max} foto's. Houd gezichten, kentekens en klantgegevens buiten beeld.",
-    "photosHintMarine": "Maximaal {max} foto's. Houd gezichten, registratienummers en klantgegevens buiten beeld.",
     "addPhotos": "Foto's toevoegen",
     "removePhoto": "Foto {n} verwijderen",
     "tooManyPhotos": "Maximaal {max} foto's",
     "notAPhoto": "{name} is geen foto",
     "photoTooBig": "{name} is groter dan 15 MB",
     "vehicle": "Voertuig",
-    "vehicleMarine": "Vaartuig",
     "vehicleOptional": "Voertuig (optioneel)",
-    "vehicleOptionalMarine": "Vaartuig (optioneel)",
     "make": "Merk",
     "model": "Model",
     "year": "Bouwjaar",
     "vehicleHint": "Alleen merk, model, bouwjaar en motor worden gedeeld, nooit het kenteken, het VIN, de klant of de naam van uw werkplaats.",
     "meaning": "Betekenis",
     "meaningHint": "Deze code betekent in andere regeleenheden iets anders. Uw oplossing wordt alleen voor deze betekenis gedeeld.",
-    "vehicleHintMarine": "Alleen merk, model, bouwjaar en motor worden gedeeld, nooit het registratienummer, het rompnummer, de klant of de naam van uw werkplaats.",
     "send": "Oplossing delen",
     "sent": "Bedankt. Uw oplossing wacht op controle.",
     "shareAnother": "Nog een oplossing delen",
@@ -158,7 +152,6 @@
     "unavailable": "Oplossingen van andere werkplaatsen zijn nu niet beschikbaar.",
     "sharedOn": "Gedeeld op {date}",
     "unknownVehicle": "Voertuig niet opgegeven",
-    "unknownVehicleMarine": "Vaartuig niet opgegeven",
     "writtenIn": "Taal: {language}",
     "photo": "Foto {n} van {count}",
     "openPhoto": "Foto {n} openen"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Gezien {date}",
     "seenBeforeTitle": "Eerder uitgelezen bij dit voertuig, laatst op {date}",
-    "seenBeforeTitleMarine": "Eerder uitgelezen bij dit vaartuig, laatst op {date}",
     "updatedMeaning": "Nieuwe betekenis",
     "updatedMeaningTitle": "De betekenis luidt nu: {meaning}. Tik om die te gebruiken.",
     "taken": "Betekenis bijgewerkt",
@@ -335,7 +327,6 @@
       "faulty": "Defect"
     },
     "unknownVehicle": "Voertuig niet opgegeven",
-    "unknownVehicleMarine": "Boot niet opgegeven",
     "status": {
       "pending": "Wacht op controle",
       "published": "Gepubliceerd",
@@ -353,7 +344,6 @@
       "idle": "Stationair",
       "rpm_2500": "2500 tpm",
       "driving": "Tijdens het rijden",
-      "drivingMarine": "Tijdens het varen",
       "under_load": "Onder belasting"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "Wat laat het zien?",
       "kindHint": {
         "good": "Hoe het eruitziet bij een gezonde auto",
-        "goodMarine": "Hoe het eruitziet bij een gezonde motor",
-        "faulty": "Hoe het eruitzag met de storing",
-        "faultyMarine": "Hoe het eruitzag met de storing"
+        "faulty": "Hoe het eruitzag met de storing"
       },
       "measured": "Wat heb je gemeten?",
       "measuredPlaceholder": "Krukassensor en inlaatnokkenas",
@@ -441,7 +429,6 @@
       "csvTip": "Tip: voeg ook een CSV-export toe, zodat anderen het meetbeeld hier zien zonder PicoScope te openen. Kies in PicoScope Opslaan als en dan CSV.",
       "note": "Opmerkingen (optioneel)",
       "notePlaceholder": "Waar je hebt gemeten, welk bereik je gebruikte en waar je op moet letten. Bijvoorbeeld: pin 2 achter in de sensorstekker gemeten, de opening van de ontbrekende tanden komt één keer per omwenteling.",
-      "notePlaceholderMarine": "Waar je hebt gemeten, welk bereik je gebruikte en waar je op moet letten.",
       "sending": "Versturen {percent}%",
       "send": "Meetbeeld delen",
       "sent": "Bedankt. Je meetbeeld wacht op controle.",
@@ -587,8 +574,7 @@
     "noMake": "Geen merk gevonden",
     "useMake": "{name} gebruiken",
     "groups": {
-      "cars": "Auto’s en bestelwagens",
-      "marine": "Boten en motoren"
+      "cars": "Auto’s en bestelwagens"
     }
   },
   "makeCodes": {

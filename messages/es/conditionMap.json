@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Furgoneta",
     "pickup": "Pickup",
-    "motorcycle": "Motocicleta",
-    "boat": "Embarcación"
+    "motorcycle": "Motocicleta"
   },
   "kinds": {
     "dent": "Abolladura",
@@ -134,19 +133,7 @@
     "exhaust": "Escape",
     "handlebars": "Manillar",
     "headlamp": "Faro",
-    "tail": "Cola",
-    "bow": "Proa",
-    "stern": "Popa",
-    "transom": "Espejo de popa",
-    "port_hull": "Casco babor",
-    "starboard_hull": "Casco estribor",
-    "deck": "Cubierta",
-    "cabin": "Cabina",
-    "windscreen": "Parabrisas",
-    "gunwale_port": "Regala babor",
-    "gunwale_starboard": "Regala estribor",
-    "keel": "Quilla",
-    "outboard": "Fueraborda"
+    "tail": "Cola"
   },
   "print": {
     "previous": "registrado antes"

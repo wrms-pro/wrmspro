@@ -61,7 +61,6 @@
     "title": "Hva er galt med betydningen av {code}?",
     "reasons": {
       "wrong_for_vehicle": "Feil for denne bilen",
-      "wrong_for_vehicleMarine": "Feil for dette fartøyet",
       "text_mismatch": "Teksten passer ikke til koden",
       "wrong_position": "Feil side eller posisjon",
       "bad_translation": "Dårlig oversettelse",
@@ -85,26 +84,21 @@
     "yourFixes": "Dine løsninger for {code}",
     "whatFixedIt": "Hva løste det",
     "placeholder": "Gnagd ledning ved pluggen til den bakre lambdasonden bak girkassen. Reparert, koden forsvant etter prøvekjøring.",
-    "placeholderMarine": "Korroderte pinner i pluggen til trimsensoren. Rengjort og tettet, koden forsvant etter en prøvetur på sjøen.",
     "photos": "Bilder (valgfritt)",
     "photosHint": "Opptil {max} bilder. Hold ansikter, skilt og kundeopplysninger utenfor bildet.",
-    "photosHintMarine": "Opptil {max} bilder. Hold ansikter, registreringsnumre og kundeopplysninger utenfor bildet.",
     "addPhotos": "Legg til bilder",
     "removePhoto": "Fjern bilde {n}",
     "tooManyPhotos": "Høyst {max} bilder",
     "notAPhoto": "{name} er ikke et bilde",
     "photoTooBig": "{name} er større enn 15 MB",
     "vehicle": "Kjøretøy",
-    "vehicleMarine": "Fartøy",
     "vehicleOptional": "Kjøretøy (valgfritt)",
-    "vehicleOptionalMarine": "Fartøy (valgfritt)",
     "make": "Merke",
     "model": "Modell",
     "year": "År",
     "vehicleHint": "Bare merke, modell, år og motor deles, aldri skiltnummer, VIN, kunde eller navnet på verkstedet ditt.",
     "meaning": "Betydning",
     "meaningHint": "Denne koden betyr noe annet i andre styreenheter. Løsningen din deles bare for denne betydningen.",
-    "vehicleHintMarine": "Bare merke, modell, år og motor deles, aldri registreringsnummer, skrognummer, kunde eller navnet på verkstedet ditt.",
     "send": "Del løsning",
     "sent": "Takk. Løsningen din venter på gjennomgang.",
     "shareAnother": "Del en løsning til",
@@ -158,7 +152,6 @@
     "unavailable": "Løsninger fra andre verksteder er ikke tilgjengelige akkurat nå.",
     "sharedOn": "Delt {date}",
     "unknownVehicle": "Kjøretøy ikke oppgitt",
-    "unknownVehicleMarine": "Fartøy ikke oppgitt",
     "writtenIn": "Skrevet på {language}",
     "photo": "Bilde {n} av {count}",
     "openPhoto": "Åpne bilde {n}"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Sett {date}",
     "seenBeforeTitle": "Lest ut på denne bilen før, sist {date}",
-    "seenBeforeTitleMarine": "Lest ut på dette fartøyet før, sist {date}",
     "updatedMeaning": "Ny betydning",
     "updatedMeaningTitle": "Betydningen er nå: {meaning}. Trykk for å bruke den.",
     "taken": "Betydningen er oppdatert",
@@ -335,7 +327,6 @@
       "faulty": "Feil"
     },
     "unknownVehicle": "Kjøretøy ikke oppgitt",
-    "unknownVehicleMarine": "Båt ikke oppgitt",
     "status": {
       "pending": "Venter på gjennomgang",
       "published": "Publisert",
@@ -353,7 +344,6 @@
       "idle": "Tomgang",
       "rpm_2500": "2500 o/min",
       "driving": "Under kjøring",
-      "drivingMarine": "Under fart",
       "under_load": "Under belastning"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "Hva viser den?",
       "kindHint": {
         "good": "Slik ser det ut på en bil uten feil",
-        "goodMarine": "Slik ser det ut på en motor uten feil",
-        "faulty": "Slik så det ut med feilen",
-        "faultyMarine": "Slik så det ut med feilen"
+        "faulty": "Slik så det ut med feilen"
       },
       "measured": "Hva målte du?",
       "measuredPlaceholder": "Veivakselsensor og innsugskamaksel",
@@ -440,8 +428,7 @@
       "previewHint": "Slik ser andre verksteder den.",
       "csvTip": "Tips: legg også ved en CSV-eksport, så kan andre se kurven her uten å åpne PicoScope. I PicoScope velger du Lagre som og CSV.",
       "note": "Merknader (valgfritt)",
-      "notePlaceholder": "Hvor du målte, hvilket område du brukte og hva man skal se etter. For eksempel: bakmålt pinne 2 i sensorpluggen, hullet for de manglende tennene vises én gang per omdreining.",
-      "notePlaceholderMarine": "Hvor du målte, hvilket område du brukte og hva man skal se etter.",
+      "notePlaceholder": "Hvor du målte, hvilket område du brukte og hva man skal se etter. For eksempel: bakmålt pinne 2 i sensorpluggen, sporet for de manglende tennene vises én gang per omdreining.",
       "sending": "Sender {percent} %",
       "send": "Del målekurve",
       "sent": "Takk. Målekurven din venter på gjennomgang.",
@@ -587,8 +574,7 @@
     "noMake": "Fant ingen merker",
     "useMake": "Bruk {name}",
     "groups": {
-      "cars": "Biler og varebiler",
-      "marine": "Båter og motorer"
+      "cars": "Biler og varebiler"
     }
   },
   "makeCodes": {

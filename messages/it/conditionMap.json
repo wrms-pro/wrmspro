@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Furgone",
     "pickup": "Pick-up",
-    "motorcycle": "Motocicletta",
-    "boat": "Barca"
+    "motorcycle": "Motocicletta"
   },
   "kinds": {
     "dent": "Ammaccatura",
@@ -134,19 +133,7 @@
     "exhaust": "Scarico",
     "handlebars": "Manubrio",
     "headlamp": "Faro",
-    "tail": "Coda",
-    "bow": "Prua",
-    "stern": "Poppa",
-    "transom": "Specchio di poppa",
-    "port_hull": "Scafo sinistra",
-    "starboard_hull": "Scafo dritta",
-    "deck": "Coperta",
-    "cabin": "Cabina",
-    "windscreen": "Parabrezza",
-    "gunwale_port": "Falchetta sinistra",
-    "gunwale_starboard": "Falchetta dritta",
-    "keel": "Chiglia",
-    "outboard": "Fuoribordo"
+    "tail": "Coda"
   },
   "print": {
     "previous": "registrato in precedenza"

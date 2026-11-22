@@ -241,12 +241,12 @@ export function NewInspectionDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>{serviceType === 'marine' ? 'Engine Hours' : 'Mileage'} (optional)</Label>
+            <Label>{'Mileage'} (optional)</Label>
             <Input
               type="number"
               value={mileage}
               onChange={(e) => setMileage(e.target.value)}
-              placeholder={serviceType === 'marine' ? 'Current engine hours' : 'Current mileage'}
+              placeholder="Current mileage"
               min={0}
             />
           </div>

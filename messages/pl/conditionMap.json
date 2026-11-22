@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Van",
     "pickup": "Pickup",
-    "motorcycle": "Motocykl",
-    "boat": "Łódź"
+    "motorcycle": "Motocykl"
   },
   "kinds": {
     "dent": "Wgniecenie",
@@ -134,19 +133,7 @@
     "exhaust": "Wydech",
     "handlebars": "Kierownica",
     "headlamp": "Reflektor",
-    "tail": "Tył",
-    "bow": "Dziób",
-    "stern": "Rufa",
-    "transom": "Pawęż",
-    "port_hull": "Kadłub, lewa burta",
-    "starboard_hull": "Kadłub, prawa burta",
-    "deck": "Pokład",
-    "cabin": "Kabina",
-    "windscreen": "Szyba przednia",
-    "gunwale_port": "Nadburcie lewe",
-    "gunwale_starboard": "Nadburcie prawe",
-    "keel": "Kil",
-    "outboard": "Silnik zaburtowy"
+    "tail": "Tył"
   },
   "print": {
     "previous": "zarejestrowane wcześniej"

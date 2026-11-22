@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Transporter",
     "pickup": "Pickup",
-    "motorcycle": "Motorrad",
-    "boat": "Boot"
+    "motorcycle": "Motorrad"
   },
   "kinds": {
     "dent": "Delle",
@@ -134,19 +133,7 @@
     "exhaust": "Auspuff",
     "handlebars": "Lenker",
     "headlamp": "Scheinwerfer",
-    "tail": "Heck",
-    "bow": "Bug",
-    "stern": "Heck",
-    "transom": "Spiegel (Heck)",
-    "port_hull": "Rumpf Backbord",
-    "starboard_hull": "Rumpf Steuerbord",
-    "deck": "Deck",
-    "cabin": "Kabine",
-    "windscreen": "Windschutzscheibe",
-    "gunwale_port": "Dollbord Backbord",
-    "gunwale_starboard": "Dollbord Steuerbord",
-    "keel": "Kiel",
-    "outboard": "Außenborder"
+    "tail": "Heck"
   },
   "print": {
     "previous": "früher erfasst"

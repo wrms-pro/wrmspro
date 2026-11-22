@@ -210,9 +210,7 @@
     "serviceType": "Hizmet Türü",
     "serviceTypeDescription": "Atölyenizin sunduğu hizmet türünü seçin. Bu, uygulama genelinde alan etiketlerini değiştirir.",
     "automotive": "Otomotiv",
-    "automotiveDescription": "Arabalar, kamyonlar ve diğer kara taşıtları",
-    "marineService": "Marine",
-    "marineServiceDescription": "Tekneler, yatlar ve deniz taşıtları"
+    "automotiveDescription": "Arabalar, kamyonlar ve diğer kara taşıtları"
   },
   "account": {
     "profileTitle": "Profil",

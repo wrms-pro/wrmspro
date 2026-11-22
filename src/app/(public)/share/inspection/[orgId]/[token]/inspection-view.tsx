@@ -104,7 +104,6 @@ export function InspectionView({
   hasExistingQuoteRequest,
   quoteShareUrl,
   portalUrl,
-  serviceType = "automotive",
 }: {
   inspection: InspectionRecord;
   workshop: { name: string; address: string; phone: string; email: string };
@@ -118,7 +117,7 @@ export function InspectionView({
   hasExistingQuoteRequest: boolean;
   quoteShareUrl?: string;
   portalUrl?: string;
-  serviceType?: "automotive" | "marine";
+  
 }) {
   const t = useTranslations("share.inspection");
   const tc = useTranslations("share.common");
@@ -330,7 +329,7 @@ export function InspectionView({
           <dl className="space-y-1.5">
             <div>
               <dt className="text-xs text-gray-500">
-                {serviceType === "marine" ? t("vesselLabel") : t("vehicle")}
+                {t("vehicle")}
               </dt>
               <dd className="font-semibold">
                 {inspection.vehicle.year} {inspection.vehicle.make} {inspection.vehicle.model}
@@ -339,7 +338,7 @@ export function InspectionView({
             {inspection.vehicle.vin && (
               <div>
                 <dt className="text-xs text-gray-500">
-                  {serviceType === "marine" ? "HIN" : "VIN"}
+                  {"VIN"}
                 </dt>
                 <dd className="font-mono text-sm break-all">{inspection.vehicle.vin}</dd>
               </div>
@@ -353,7 +352,7 @@ export function InspectionView({
             {inspection.mileage !== null && (
               <div>
                 <dt className="text-xs text-gray-500">
-                  {serviceType === "marine" ? t("engineHoursLabel") : t("odometerLabel")}
+                  {t("odometerLabel")}
                 </dt>
                 <dd className="text-sm">{inspection.mileage.toLocaleString()}</dd>
               </div>

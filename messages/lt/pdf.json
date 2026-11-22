@@ -9,7 +9,6 @@
     "vin": "VIN: {vin}",
     "plate": "Valst. Nr.: {plate}",
     "mileage": "Rida: {mileage}",
-    "mileageMarine": "Variklio valandos: {mileage}",
     "km": "km",
     "mi": "mi",
     "service": "Paslauga",
@@ -109,7 +108,6 @@
     "vin": "VIN: {vin}",
     "plate": "Valst. Nr.: {plate}",
     "mileage": "Rida: {mileage}",
-    "mileageMarine": "Variklio valandos: {mileage}",
     "customer": "Klientas",
     "inspectionDetails": "Apžiūros informacija",
     "statusCompleted": "Užbaigta",
@@ -167,8 +165,7 @@
     "serviceTitle": "Paslauga",
     "type": "Tipas",
     "status": "Būsena",
-    "mileageCol": "Rida",
-    "mileageColMarine": "Variklio val."
+    "mileageCol": "Rida"
   },
   "common": {
     "poweredBy": "Sukurta su"

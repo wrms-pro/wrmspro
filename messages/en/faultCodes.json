@@ -61,7 +61,6 @@
     "title": "What is wrong with the meaning of {code}?",
     "reasons": {
       "wrong_for_vehicle": "Wrong for this car",
-      "wrong_for_vehicleMarine": "Wrong for this vessel",
       "text_mismatch": "Text doesn't match the code",
       "wrong_position": "Wrong side or position",
       "bad_translation": "Bad translation",
@@ -85,26 +84,21 @@
     "yourFixes": "Your fixes for {code}",
     "whatFixedIt": "What fixed it",
     "placeholder": "Chafed wire at the rear O2 sensor plug behind the gearbox. Repaired it, code cleared after a test drive.",
-    "placeholderMarine": "Corroded pins in the trim sensor plug. Cleaned and sealed them, code cleared after a sea trial.",
     "photos": "Photos (optional)",
     "photosHint": "Up to {max} photos. Keep faces, number plates and customer details out of the picture.",
-    "photosHintMarine": "Up to {max} photos. Keep faces, registration numbers and customer details out of the picture.",
     "addPhotos": "Add photos",
     "removePhoto": "Remove photo {n}",
     "tooManyPhotos": "At most {max} photos",
     "notAPhoto": "{name} is not a photo",
     "photoTooBig": "{name} is larger than 15 MB",
     "vehicle": "Vehicle",
-    "vehicleMarine": "Vessel",
     "vehicleOptional": "Vehicle (optional)",
-    "vehicleOptionalMarine": "Vessel (optional)",
     "make": "Make",
     "model": "Model",
     "year": "Year",
     "vehicleHint": "Only make, model, year and engine are shared, never the plate, VIN, customer or your workshop's name.",
     "meaning": "Meaning",
     "meaningHint": "This code means something else in other control units. Your fix is shared for this meaning only.",
-    "vehicleHintMarine": "Only make, model, year and engine are shared, never the registration, hull number, customer or your workshop's name.",
     "send": "Share fix",
     "sent": "Thanks. Your fix is waiting for review.",
     "shareAnother": "Share another fix",
@@ -158,7 +152,6 @@
     "unavailable": "Fixes from other workshops are not available right now.",
     "sharedOn": "Shared {date}",
     "unknownVehicle": "Vehicle not given",
-    "unknownVehicleMarine": "Vessel not given",
     "writtenIn": "Written in {language}",
     "photo": "Photo {n} of {count}",
     "openPhoto": "Open photo {n}"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Seen {date}",
     "seenBeforeTitle": "Read on this vehicle before, last on {date}",
-    "seenBeforeTitleMarine": "Read on this vessel before, last on {date}",
     "updatedMeaning": "Updated meaning",
     "updatedMeaningTitle": "The meaning now reads: {meaning}. Tap to use it.",
     "taken": "Meaning updated",
@@ -335,7 +327,6 @@
       "faulty": "Faulty"
     },
     "unknownVehicle": "Vehicle not given",
-    "unknownVehicleMarine": "Vessel not given",
     "status": {
       "pending": "Waiting for review",
       "published": "Published",
@@ -353,7 +344,6 @@
       "idle": "Idle",
       "rpm_2500": "2500 rpm",
       "driving": "Driving",
-      "drivingMarine": "Under way",
       "under_load": "Under load"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "What does it show?",
       "kindHint": {
         "good": "How it looks on a healthy car",
-        "goodMarine": "How it looks on a healthy engine",
-        "faulty": "What it looked like with the fault",
-        "faultyMarine": "What it looked like with the fault"
+        "faulty": "What it looked like with the fault"
       },
       "measured": "What did you measure?",
       "measuredPlaceholder": "Crankshaft sensor and inlet camshaft",
@@ -441,7 +429,6 @@
       "csvTip": "Tip: add a CSV export too, so others can see the waveform here without opening PicoScope. In PicoScope, use Save As and pick CSV.",
       "note": "Notes (optional)",
       "notePlaceholder": "Where you probed, the scale you used and what to look for. For example: back-probed pin 2 at the sensor plug, the gap for the missing teeth shows once per turn.",
-      "notePlaceholderMarine": "Where you probed, the scale you used and what to look for.",
       "sending": "Sending {percent}%",
       "send": "Share waveform",
       "sent": "Thanks. Your waveform is waiting for review.",
@@ -587,8 +574,7 @@
     "noMake": "No make found",
     "useMake": "Use {name}",
     "groups": {
-      "cars": "Cars and vans",
-      "marine": "Boats and engines"
+      "cars": "Cars and vans"
     }
   },
   "makeCodes": {

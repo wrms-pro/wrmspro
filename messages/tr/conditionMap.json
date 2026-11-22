@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Panelvan",
     "pickup": "Pikap",
-    "motorcycle": "Motosiklet",
-    "boat": "Tekne"
+    "motorcycle": "Motosiklet"
   },
   "kinds": {
     "dent": "Göçük",
@@ -134,19 +133,7 @@
     "exhaust": "Egzoz",
     "handlebars": "Gidon",
     "headlamp": "Far",
-    "tail": "Kuyruk",
-    "bow": "Pruva",
-    "stern": "Kıç",
-    "transom": "Ayna (kıç)",
-    "port_hull": "İskele gövde",
-    "starboard_hull": "Sancak gövde",
-    "deck": "Güverte",
-    "cabin": "Kabin",
-    "windscreen": "Ön cam",
-    "gunwale_port": "İskele küpeşte",
-    "gunwale_starboard": "Sancak küpeşte",
-    "keel": "Omurga",
-    "outboard": "Dıştan takma motor"
+    "tail": "Kuyruk"
   },
   "print": {
     "previous": "daha önce kaydedildi"

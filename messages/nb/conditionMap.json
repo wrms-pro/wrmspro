@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Varebil",
     "pickup": "Pickup",
-    "motorcycle": "Motorsykkel",
-    "boat": "Båt"
+    "motorcycle": "Motorsykkel"
   },
   "kinds": {
     "dent": "Bulk",
@@ -134,19 +133,7 @@
     "exhaust": "Eksos",
     "handlebars": "Styre",
     "headlamp": "Frontlykt",
-    "tail": "Hekk",
-    "bow": "Baug",
-    "stern": "Akter",
-    "transom": "Akterspeil",
-    "port_hull": "Skrog babord",
-    "starboard_hull": "Skrog styrbord",
-    "deck": "Dekk",
-    "cabin": "Kahytt",
-    "windscreen": "Vindskjerm",
-    "gunwale_port": "Ripe babord",
-    "gunwale_starboard": "Ripe styrbord",
-    "keel": "Kjøl",
-    "outboard": "Påhengsmotor"
+    "tail": "Hekk"
   },
   "print": {
     "previous": "registrert tidligere"

@@ -45,7 +45,6 @@
       "plate": "Kennzeichen",
       "vehicle": "Fahrzeug",
       "mileage": "Kilometerstand",
-      "mileageMarine": "Betriebsstunden",
       "services": "Wartungen"
     },
     "noVehicles": "Diesem Kunden sind keine Fahrzeuge zugewiesen"

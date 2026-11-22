@@ -1,5 +1,4 @@
 import type { BodyDrawing, BodyType } from '../Lib/drawingTypes'
-import { boat } from './boat'
 import { estate } from './estate'
 import { hatchback } from './hatchback'
 import { motorcycle } from './motorcycle'
@@ -16,7 +15,6 @@ export const BODY_DRAWINGS: Record<BodyType, BodyDrawing> = {
   van,
   pickup,
   motorcycle,
-  boat,
 }
 
 export function getBodyDrawing(body: BodyType): BodyDrawing {

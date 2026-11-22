@@ -37,7 +37,7 @@ export default async function PortalVehicleDetailPage({
     ),
   ])
   const setting = (key: string) => workshopSettings.find((s) => s.key === key)?.value
-  const serviceType = (setting('workshop.serviceType') || 'automotive') as 'automotive' | 'marine'
+  // Automotive workshop
   // The workshop's own unit, as everywhere else in the app. This said "mi"
   // whatever the workshop had chosen, so customers of a metric workshop saw
   // their odometer in miles.
@@ -65,19 +65,15 @@ export default async function PortalVehicleDetailPage({
             <div className="mt-1 flex flex-wrap gap-3 text-sm text-muted-foreground">
               {v.licensePlate && (
                 <span>
-                  {serviceType === 'marine'
-                    ? `Reg: ${v.licensePlate}`
-                    : t('plate', { plate: v.licensePlate })}
+                  {t('plate', { plate: v.licensePlate })}
                 </span>
               )}
               {v.vin && (
-                <span>{serviceType === 'marine' ? `HIN: ${v.vin}` : t('vin', { vin: v.vin })}</span>
+                <span>{t('vin', { vin: v.vin })}</span>
               )}
               {v.mileage > 0 && (
                 <span>
-                  {serviceType === 'marine'
-                    ? `${v.mileage.toLocaleString()} hrs`
-                    : `${v.mileage.toLocaleString()} ${distanceUnit}`}
+                  {v.mileage.toLocaleString()} {distanceUnit}
                 </span>
               )}
               {v.color && <span>{v.color}</span>}

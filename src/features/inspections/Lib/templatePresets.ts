@@ -531,55 +531,6 @@ const EV_HYBRID: PresetSection[] = [
   },
 ]
 
-const MARINE: PresetSection[] = [
-  {
-    name: 'Hull and structure',
-    items: [
-      { name: 'Hull below the waterline', photoRequired: true },
-      { name: 'Keel and skeg' },
-      { name: 'Through-hull fittings and seacocks' },
-      { name: 'Anodes', inputType: 'measurement', unit: '%', minValue: 50, defaultSeverity: 'attention' },
-      { name: 'Rudder and bearings' },
-      { name: 'Deck and fittings' },
-    ],
-  },
-  {
-    name: 'Propulsion',
-    items: [
-      { name: 'Engine hours', inputType: 'measurement', unit: 'h', required: true },
-      { name: 'Engine oil' },
-      { name: 'Gearbox oil' },
-      { name: 'Cooling system and impeller' },
-      { name: 'Fuel system and filters' },
-      { name: 'Propeller and shaft' },
-      { name: 'Stern gland' },
-      { name: 'Exhaust and water lock' },
-    ],
-  },
-  {
-    name: 'Electrical',
-    items: [
-      { name: 'Starter battery', inputType: 'measurement', unit: 'V', minValue: 12.4, defaultSeverity: 'attention' },
-      { name: 'Service battery bank' },
-      { name: 'Shore power and galvanic isolator' },
-      { name: 'Navigation lights' },
-      { name: 'Bilge pumps and float switches', required: true },
-    ],
-  },
-  {
-    name: 'Safety equipment',
-    description: 'Required equipment varies by flag state and by area of operation.',
-    items: [
-      { name: 'Life jackets — quantity and service date', inputType: 'measurement', unit: 'pcs', required: true },
-      { name: 'Life raft service date', inputType: 'text' },
-      { name: 'Fire extinguishers — service date', required: true },
-      { name: 'Flares in date' },
-      { name: 'VHF radio and DSC' },
-      { name: 'EPIRB registration and battery date', inputType: 'text' },
-      { name: 'Gas system and locker' },
-    ],
-  },
-]
 
 /* -------------------------------------------------------------------------- */
 /* The gallery                                                                */
@@ -683,18 +634,6 @@ export const TEMPLATE_PRESETS: TemplatePreset[] = [
     sections: EV_HYBRID,
   },
   {
-    id: 'marine',
-    name: 'Marine vessel inspection',
-    description:
-      'Hull, propulsion, electrical and safety equipment for a boat, with engine hours in place of an odometer reading.',
-    country: null,
-    standard: 'custom',
-    standardLabel: 'Specialist checklist',
-    severityScale: 'basic',
-    group: 'specialist',
-    sections: MARINE,
-  },
-  {
     id: 'blank',
     name: 'Blank template',
     description: 'Start from nothing and build the checklist your workshop actually uses.',
@@ -721,7 +660,7 @@ export const PRESET_GROUPS: { key: TemplatePreset['group']; label: string; descr
   {
     key: 'specialist',
     label: 'Specialist',
-    description: 'Checklists for drivetrains and vessels that need their own procedure.',
+    description: 'Checklists for specialized drivetrains that need their own procedure.',
   },
 ]
 
@@ -804,6 +743,7 @@ export function countPresetItems(preset: TemplatePreset): number {
  * accepts anything, so a workshop outside it is not blocked.
  */
 export const TEMPLATE_COUNTRIES: { code: string; name: string }[] = [
+  { code: 'AU', name: 'Australia' },
   { code: 'AT', name: 'Austria' },
   { code: 'BE', name: 'Belgium' },
   { code: 'BG', name: 'Bulgaria' },

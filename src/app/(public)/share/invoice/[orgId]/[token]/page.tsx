@@ -281,7 +281,7 @@ export default async function PublicInvoicePage({
       customFields={customFields}
       findings={findings}
       telegramBotLink={telegramBotLink}
-      serviceType={(settingsMap['workshop.serviceType'] || 'automotive') as 'automotive' | 'marine'}
+      
       taxLabel={taxLineName(
         {
           taxLabel: settingsMap['workshop.taxLabel'],

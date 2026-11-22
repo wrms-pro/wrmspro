@@ -253,7 +253,6 @@ export function InvoiceView({
   customFields = [],
   findings = [],
   telegramBotLink,
-  serviceType = 'automotive',
   taxLabel,
 }: {
   record: InvoiceRecord
@@ -279,7 +278,7 @@ export function InvoiceView({
   customFields?: CustomField[]
   findings?: Array<{ description: string; severity: string; notes: string | null }>
   telegramBotLink?: string
-  serviceType?: 'automotive' | 'marine'
+  
   taxLabel?: string
 }) {
   const t = useTranslations('share.invoice')
@@ -1087,27 +1086,20 @@ export function InvoiceView({
                         case 'vin':
                           return vehicle.vin ? (
                             <p key={fid} className="text-sm text-gray-500">
-                              {serviceType === 'marine'
-                                ? `HIN: ${vehicle.vin}`
-                                : t('vin', { vin: vehicle.vin })}
+                              {t('vin', { vin: vehicle.vin })}
                             </p>
                           ) : null
                         case 'license_plate':
                           return vehicle.licensePlate ? (
                             <p key={fid} className="text-sm text-gray-500">
-                              {serviceType === 'marine'
-                                ? `Reg: ${vehicle.licensePlate}`
-                                : t('plate', { plate: vehicle.licensePlate })}
+                              {t('plate', { plate: vehicle.licensePlate })}
                             </p>
                           ) : null
                         case 'mileage':
                           return vehicle.mileage > 0 ? (
                             <p key={fid} className="text-sm text-gray-500">
-                              {serviceType === 'marine'
-                                ? `Engine Hours: ${vehicle.mileage.toLocaleString(locale)}`
-                                : `${vehicle.mileage.toLocaleString(locale)} ${
-                                    invoiceSettings?.unitSystem === 'imperial' ? 'mi' : 'km'
-                                  }`}
+                              {vehicle.mileage.toLocaleString(locale)}{' '}
+                              {invoiceSettings?.unitSystem === 'imperial' ? 'mi' : 'km'}
                             </p>
                           ) : null
                         default:

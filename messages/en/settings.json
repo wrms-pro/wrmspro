@@ -210,9 +210,7 @@
     "serviceType": "Service Type",
     "serviceTypeDescription": "Select the type of service your workshop provides. This changes field labels throughout the application.",
     "automotive": "Automotive",
-    "automotiveDescription": "Cars, trucks, and other road vehicles",
-    "marineService": "Marine",
-    "marineServiceDescription": "Boats, yachts, and marine vessels"
+    "automotiveDescription": "Cars, trucks, and other road vehicles"
   },
   "account": {
     "profileTitle": "Profile",

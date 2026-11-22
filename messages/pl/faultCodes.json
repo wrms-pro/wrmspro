@@ -61,7 +61,6 @@
     "title": "Co jest nie tak ze znaczeniem kodu {code}?",
     "reasons": {
       "wrong_for_vehicle": "Nie pasuje do tego auta",
-      "wrong_for_vehicleMarine": "Nie pasuje do tej jednostki",
       "text_mismatch": "Tekst nie pasuje do kodu",
       "wrong_position": "Zła strona lub położenie",
       "bad_translation": "Złe tłumaczenie",
@@ -85,26 +84,21 @@
     "yourFixes": "Twoje rozwiązania dla {code}",
     "whatFixedIt": "Co pomogło",
     "placeholder": "Przetarty przewód przy wtyczce tylnej sondy lambda za skrzynią biegów. Naprawiony, kod zniknął po jeździe próbnej.",
-    "placeholderMarine": "Skorodowane piny we wtyczce czujnika trymu. Wyczyszczone i uszczelnione, kod zniknął po próbnym rejsie.",
     "photos": "Zdjęcia (opcjonalnie)",
     "photosHint": "Do {max} zdjęć. Nie pokazuj twarzy, tablic rejestracyjnych ani danych klienta.",
-    "photosHintMarine": "Do {max} zdjęć. Nie pokazuj twarzy, numerów rejestracyjnych jednostki ani danych klienta.",
     "addPhotos": "Dodaj zdjęcia",
     "removePhoto": "Usuń zdjęcie {n}",
     "tooManyPhotos": "Najwyżej {max} zdjęcia",
     "notAPhoto": "{name} nie jest zdjęciem",
     "photoTooBig": "{name} ma więcej niż 15 MB",
     "vehicle": "Pojazd",
-    "vehicleMarine": "Jednostka",
     "vehicleOptional": "Pojazd (opcjonalnie)",
-    "vehicleOptionalMarine": "Jednostka (opcjonalnie)",
     "make": "Marka",
     "model": "Model",
     "year": "Rok",
     "vehicleHint": "Udostępniane są tylko marka, model, rok i silnik, nigdy tablica rejestracyjna, VIN, klient ani nazwa twojego warsztatu.",
     "meaning": "Znaczenie",
     "meaningHint": "W innych sterownikach ten kod znaczy co innego. Twoje rozwiązanie jest udostępniane tylko dla tego znaczenia.",
-    "vehicleHintMarine": "Udostępniane są tylko marka, model, rok i silnik, nigdy numer rejestracyjny, numer kadłuba, klient ani nazwa twojego warsztatu.",
     "send": "Udostępnij rozwiązanie",
     "sent": "Dziękujemy. Twoje rozwiązanie czeka na sprawdzenie.",
     "shareAnother": "Udostępnij kolejne rozwiązanie",
@@ -158,7 +152,6 @@
     "unavailable": "Rozwiązania innych warsztatów są teraz niedostępne.",
     "sharedOn": "Udostępniono {date}",
     "unknownVehicle": "Nie podano pojazdu",
-    "unknownVehicleMarine": "Nie podano jednostki",
     "writtenIn": "Język: {language}",
     "photo": "Zdjęcie {n} z {count}",
     "openPhoto": "Otwórz zdjęcie {n}"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Widziany {date}",
     "seenBeforeTitle": "Odczytany już w tym pojeździe, ostatnio {date}",
-    "seenBeforeTitleMarine": "Odczytany już w tej jednostce, ostatnio {date}",
     "updatedMeaning": "Nowe znaczenie",
     "updatedMeaningTitle": "Znaczenie brzmi teraz: {meaning}. Dotknij, aby go użyć.",
     "taken": "Znaczenie zaktualizowane",
@@ -335,7 +327,6 @@
       "faulty": "Wadliwy"
     },
     "unknownVehicle": "Pojazd nie podany",
-    "unknownVehicleMarine": "Łódź nie podana",
     "status": {
       "pending": "Czeka na sprawdzenie",
       "published": "Opublikowany",
@@ -353,7 +344,6 @@
       "idle": "Bieg jałowy",
       "rpm_2500": "2500 obr./min",
       "driving": "Podczas jazdy",
-      "drivingMarine": "Podczas pływania",
       "under_load": "Pod obciążeniem"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "Co pokazuje?",
       "kindHint": {
         "good": "Jak wygląda w sprawnym samochodzie",
-        "goodMarine": "Jak wygląda w sprawnym silniku",
-        "faulty": "Jak wyglądał przy usterce",
-        "faultyMarine": "Jak wyglądał przy usterce"
+        "faulty": "Jak wyglądał przy usterce"
       },
       "measured": "Co mierzyłeś?",
       "measuredPlaceholder": "Czujnik wału korbowego i wałek rozrządu dolotu",
@@ -441,7 +429,6 @@
       "csvTip": "Wskazówka: dodaj też eksport CSV, aby inni widzieli przebieg tutaj bez otwierania PicoScope. W PicoScope wybierz Zapisz jako i CSV.",
       "note": "Uwagi (opcjonalnie)",
       "notePlaceholder": "Gdzie mierzyłeś, jaki zakres ustawiłeś i na co zwrócić uwagę. Na przykład: pin 2 od tyłu wtyczki czujnika, przerwa po brakujących zębach pojawia się raz na obrót.",
-      "notePlaceholderMarine": "Gdzie mierzyłeś, jaki zakres ustawiłeś i na co zwrócić uwagę.",
       "sending": "Wysyłanie {percent}%",
       "send": "Udostępnij przebieg",
       "sent": "Dziękujemy. Twój przebieg czeka na sprawdzenie.",
@@ -587,8 +574,7 @@
     "noMake": "Nie znaleziono marki",
     "useMake": "Użyj {name}",
     "groups": {
-      "cars": "Samochody i dostawczaki",
-      "marine": "Łodzie i silniki"
+      "cars": "Samochody i dostawczaki"
     }
   },
   "makeCodes": {

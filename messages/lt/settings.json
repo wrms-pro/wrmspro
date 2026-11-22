@@ -210,9 +210,7 @@
     "serviceType": "Paslaugos tipas",
     "serviceTypeDescription": "Pasirinkite paslaugos tipą, kurį teikia jūsų dirbtuvės. Tai pakeičia laukų pavadinimus visoje programoje.",
     "automotive": "Automobiliai",
-    "automotiveDescription": "Automobiliai, sunkvežimiai ir kitos kelių transporto priemonės",
-    "marineService": "Jūrinės",
-    "marineServiceDescription": "Valtys, jachtos ir jūrinės transporto priemonės"
+    "automotiveDescription": "Automobiliai, sunkvežimiai ir kitos kelių transporto priemonės"
   },
   "account": {
     "profileTitle": "Profilis",

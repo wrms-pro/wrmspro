@@ -210,9 +210,7 @@
     "serviceType": "Dienstleistungstyp",
     "serviceTypeDescription": "Wählen Sie die Art der Dienstleistung, die Ihre Werkstatt anbietet. Dies ändert die Feldbezeichnungen in der gesamten Anwendung.",
     "automotive": "Automobil",
-    "automotiveDescription": "Autos, LKWs und andere Straßenfahrzeuge",
-    "marineService": "Marine",
-    "marineServiceDescription": "Boote, Yachten und Wasserfahrzeuge"
+    "automotiveDescription": "Autos, LKWs und andere Straßenfahrzeuge"
   },
   "account": {
     "profileTitle": "Profil",

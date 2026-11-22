@@ -60,8 +60,7 @@
     "suv": "SUV",
     "van": "Van",
     "pickup": "Pickup",
-    "motorcycle": "Motorcycle",
-    "boat": "Boat"
+    "motorcycle": "Motorcycle"
   },
   "kinds": {
     "dent": "Dent",
@@ -131,19 +130,7 @@
     "exhaust": "Exhaust",
     "handlebars": "Handlebars",
     "headlamp": "Headlamp",
-    "tail": "Tail",
-    "bow": "Bow",
-    "stern": "Stern",
-    "transom": "Transom",
-    "port_hull": "Port hull",
-    "starboard_hull": "Starboard hull",
-    "deck": "Deck",
-    "cabin": "Cabin",
-    "windscreen": "Windscreen",
-    "gunwale_port": "Port gunwale",
-    "gunwale_starboard": "Starboard gunwale",
-    "keel": "Keel",
-    "outboard": "Outboard"
+    "tail": "Tail"
   },
   "print": {
     "previous": "recorded earlier"

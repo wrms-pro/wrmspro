@@ -64,7 +64,6 @@ import {
   Plus,
   Receipt,
   Settings,
-  Ship,
   ShieldCheck,
   Timer,
   Truck,
@@ -126,8 +125,6 @@ export function AppSidebar({
   const [creatingOrg, setCreatingOrg] = React.useState(false)
 
   const serviceType = useServiceType()
-  const isMarine = serviceType === 'marine'
-
   const canAccess = (subject: string) => !visibleSubjects || visibleSubjects.includes(subject)
 
   const clientItems = [
@@ -147,9 +144,9 @@ export function AppSidebar({
 
   const workshopItems = [
     {
-      titleKey: isMarine ? ('sidebar.vessels' as const) : ('sidebar.vehicles' as const),
+      titleKey: 'sidebar.vehicles' as const,
       url: '/vehicles',
-      icon: isMarine ? Ship : Car,
+      icon: Car,
       subject: 'vehicles',
     },
     { titleKey: 'sidebar.reminders' as const, url: '/reminders', icon: Bell, subject: 'vehicles' },

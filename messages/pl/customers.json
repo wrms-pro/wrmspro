@@ -45,7 +45,6 @@
       "plate": "Tablica",
       "vehicle": "Pojazd",
       "mileage": "Przebieg",
-      "mileageMarine": "Godziny Pracy",
       "services": "Usługi"
     },
     "noVehicles": "Brak pojazdów przypisanych do tego klienta"

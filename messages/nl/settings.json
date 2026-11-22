@@ -210,9 +210,7 @@
     "serviceType": "Servicetype",
     "serviceTypeDescription": "Selecteer het type service dat uw werkplaats biedt. Dit verandert de veldlabels in de hele applicatie.",
     "automotive": "Auto",
-    "automotiveDescription": "Auto's, vrachtwagens en andere wegvoertuigen",
-    "marineService": "Marine",
-    "marineServiceDescription": "Boten, jachten en vaartuigen"
+    "automotiveDescription": "Auto's, vrachtwagens en andere wegvoertuigen"
   },
   "account": {
     "profileTitle": "Profiel",

@@ -194,10 +194,9 @@ export function isView(value: unknown): value is View {
  */
 export function bodyTypeFor(
   vehicle: { bodyType?: string | null },
-  hints: { serviceType?: string | null; registryBody?: string | null } = {}
+  hints: { registryBody?: string | null } = {}
 ): BodyType {
   if (isBodyType(vehicle.bodyType)) return vehicle.bodyType
-  if (hints.serviceType === 'marine') return 'boat'
   const guess = guessBodyType(hints.registryBody)
   return guess ?? 'sedan'
 }
@@ -207,7 +206,6 @@ export function guessBodyType(text: string | null | undefined): BodyType | null 
   if (!text) return null
   const t = text.toLowerCase()
   if (/motor ?cycle|moped|scooter|\bmc\b|bike/.test(t)) return 'motorcycle'
-  if (/boat|vessel|yacht|dinghy|rib\b/.test(t)) return 'boat'
   if (/pick ?up|ute\b|flatbed/.test(t)) return 'pickup'
   if (/van|panel|minibus|transporter|kasse/.test(t)) return 'van'
   if (/suv|4x4|off ?road|crossover|jeep/.test(t)) return 'suv'

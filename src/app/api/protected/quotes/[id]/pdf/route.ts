@@ -88,14 +88,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const settingsMap: Record<string, string> = {}
     for (const s of settings) settingsMap[s.key] = s.value
 
-    // Override labels for marine service type
-    const serviceType = settingsMap['workshop.serviceType'] || 'automotive'
-    if (serviceType === 'marine') {
-      if (pdfMessages.quote.vinMarine) labels.vin = pdfMessages.quote.vinMarine
-      if (pdfMessages.quote.plateMarine) labels.plate = pdfMessages.quote.plateMarine
-      if (pdfMessages.quote.vehicleMarine) labels.vehicle = pdfMessages.quote.vehicleMarine
-    }
-
     // Custom tax label override (e.g. "VAT", "MVA", "GST", "MwSt.")
     // The workshop's label, or the named tax components when this document's
     // rate is their combined rate (lib/tax-components).

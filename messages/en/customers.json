@@ -45,7 +45,6 @@
       "plate": "Plate",
       "vehicle": "Vehicle",
       "mileage": "Mileage",
-      "mileageMarine": "Engine Hours",
       "services": "Services"
     },
     "noVehicles": "No vehicles assigned to this customer"

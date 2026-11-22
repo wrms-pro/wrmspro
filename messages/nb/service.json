@@ -51,7 +51,6 @@
     "date": "Dato",
     "type": "Type",
     "mileage": "Kilometerstand",
-    "mileageMarine": "Motortimer",
     "status": "Status",
     "technician": "Tekniker",
     "invoiceNumber": "Fakturanummer",

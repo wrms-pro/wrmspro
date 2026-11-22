@@ -45,7 +45,6 @@
       "plate": "Kenteken",
       "vehicle": "Voertuig",
       "mileage": "Kilometerstand",
-      "mileageMarine": "Motoruren",
       "services": "Services"
     },
     "noVehicles": "Geen voertuigen gekoppeld aan deze klant"

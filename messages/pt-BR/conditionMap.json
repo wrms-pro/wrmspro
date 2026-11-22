@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Van",
     "pickup": "Picape",
-    "motorcycle": "Moto",
-    "boat": "Barco"
+    "motorcycle": "Moto"
   },
   "kinds": {
     "dent": "Amassado",
@@ -134,19 +133,7 @@
     "exhaust": "Escapamento",
     "handlebars": "Guidão",
     "headlamp": "Farol",
-    "tail": "Traseira",
-    "bow": "Proa",
-    "stern": "Popa",
-    "transom": "Espelho de popa",
-    "port_hull": "Casco bombordo",
-    "starboard_hull": "Casco boreste",
-    "deck": "Convés",
-    "cabin": "Cabine",
-    "windscreen": "Para-brisa",
-    "gunwale_port": "Borda bombordo",
-    "gunwale_starboard": "Borda boreste",
-    "keel": "Quilha",
-    "outboard": "Motor de popa"
+    "tail": "Traseira"
   },
   "print": {
     "previous": "registrado antes"

@@ -51,7 +51,6 @@
     "date": "Date",
     "type": "Type",
     "mileage": "Mileage",
-    "mileageMarine": "Engine Hours",
     "status": "Status",
     "technician": "Technician",
     "invoiceNumber": "Invoice Number",

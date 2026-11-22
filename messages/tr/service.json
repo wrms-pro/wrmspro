@@ -51,7 +51,6 @@
     "date": "Tarih",
     "type": "Tür",
     "mileage": "Kilometre",
-    "mileageMarine": "Motor Saatleri",
     "status": "Durum",
     "technician": "Teknisyen",
     "invoiceNumber": "Fatura Numarası",

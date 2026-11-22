@@ -341,7 +341,7 @@ export function ServiceRecordsTable({
               <TableHead className="w-[100px]">{t('table.type')}</TableHead>
               <TableHead className="w-[100px]">{t('table.status')}</TableHead>
               <TableHead className="w-[100px] text-right">
-                {serviceType === 'marine' ? t('table.mileageMarine') : t('table.mileage')}
+                {t('table.mileage')}
               </TableHead>
               <TableHead className="hidden w-[120px] sm:table-cell">
                 {t('table.technician')}

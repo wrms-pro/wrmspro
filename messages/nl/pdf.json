@@ -9,7 +9,6 @@
     "vin": "VIN: {vin}",
     "plate": "Kenteken: {plate}",
     "mileage": "Kilometerstand: {mileage}",
-    "mileageMarine": "Motoruren: {mileage}",
     "km": "km",
     "mi": "mi",
     "service": "Service",
@@ -109,7 +108,6 @@
     "vin": "VIN: {vin}",
     "plate": "Kenteken: {plate}",
     "mileage": "Kilometerstand: {mileage}",
-    "mileageMarine": "Motoruren: {mileage}",
     "customer": "Klant",
     "inspectionDetails": "Inspectiedetails",
     "statusCompleted": "Afgerond",
@@ -167,8 +165,7 @@
     "serviceTitle": "Service",
     "type": "Type",
     "status": "Status",
-    "mileageCol": "Kilometerstand",
-    "mileageColMarine": "Motoruren"
+    "mileageCol": "Kilometerstand"
   },
   "common": {
     "poweredBy": "Mogelijk gemaakt door"

@@ -45,7 +45,6 @@
       "plate": "Registreringsnummer",
       "vehicle": "Kjøretøy",
       "mileage": "Kilometerstand",
-      "mileageMarine": "Motortimer",
       "services": "Tjenester"
     },
     "noVehicles": "Ingen kjøretøy tilknyttet denne kunden"

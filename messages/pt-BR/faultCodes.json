@@ -61,7 +61,6 @@
     "title": "O que está errado no significado de {code}?",
     "reasons": {
       "wrong_for_vehicle": "Errado para este carro",
-      "wrong_for_vehicleMarine": "Errado para esta embarcação",
       "text_mismatch": "O texto não corresponde ao código",
       "wrong_position": "Lado ou posição errados",
       "bad_translation": "Tradução ruim",
@@ -85,26 +84,21 @@
     "yourFixes": "Suas soluções para {code}",
     "whatFixedIt": "O que resolveu",
     "placeholder": "Fio desgastado no conector da sonda lambda traseira, atrás do câmbio. Reparado, o código sumiu depois de um test drive.",
-    "placeholderMarine": "Pinos corroídos no conector do sensor de trim. Limpos e vedados, o código sumiu depois de um teste na água.",
     "photos": "Fotos (opcional)",
     "photosHint": "Até {max} fotos. Deixe rostos, placas e dados do cliente fora da imagem.",
-    "photosHintMarine": "Até {max} fotos. Deixe rostos, números de inscrição da embarcação e dados do cliente fora da imagem.",
     "addPhotos": "Adicionar fotos",
     "removePhoto": "Remover a foto {n}",
     "tooManyPhotos": "No máximo {max} fotos",
     "notAPhoto": "{name} não é uma foto",
     "photoTooBig": "{name} tem mais de 15 MB",
     "vehicle": "Veículo",
-    "vehicleMarine": "Embarcação",
     "vehicleOptional": "Veículo (opcional)",
-    "vehicleOptionalMarine": "Embarcação (opcional)",
     "make": "Marca",
     "model": "Modelo",
     "year": "Ano",
     "vehicleHint": "Só a marca, o modelo, o ano e o motor são compartilhados, nunca a placa, o chassi (VIN), o cliente ou o nome da sua oficina.",
     "meaning": "Significado",
     "meaningHint": "Este código significa outra coisa em outros módulos. Sua solução é compartilhada só para este significado.",
-    "vehicleHintMarine": "Só a marca, o modelo, o ano e o motor são compartilhados, nunca a inscrição, o número do casco, o cliente ou o nome da sua oficina.",
     "send": "Compartilhar solução",
     "sent": "Obrigado. Sua solução está aguardando revisão.",
     "shareAnother": "Compartilhar outra solução",
@@ -158,7 +152,6 @@
     "unavailable": "As soluções de outras oficinas estão indisponíveis no momento.",
     "sharedOn": "Compartilhada em {date}",
     "unknownVehicle": "Veículo não informado",
-    "unknownVehicleMarine": "Embarcação não informada",
     "writtenIn": "Escrita em {language}",
     "photo": "Foto {n} de {count}",
     "openPhoto": "Abrir a foto {n}"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Visto {date}",
     "seenBeforeTitle": "Já lido neste veículo, a última vez em {date}",
-    "seenBeforeTitleMarine": "Já lido nesta embarcação, a última vez em {date}",
     "updatedMeaning": "Significado atualizado",
     "updatedMeaningTitle": "Agora o significado é: {meaning}. Toque para usar.",
     "taken": "Significado atualizado",
@@ -335,7 +327,6 @@
       "faulty": "Com defeito"
     },
     "unknownVehicle": "Veículo não informado",
-    "unknownVehicleMarine": "Embarcação não informada",
     "status": {
       "pending": "Aguardando revisão",
       "published": "Publicada",
@@ -353,7 +344,6 @@
       "idle": "Marcha lenta",
       "rpm_2500": "2500 rpm",
       "driving": "Rodando",
-      "drivingMarine": "Navegando",
       "under_load": "Sob carga"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "O que ela mostra?",
       "kindHint": {
         "good": "Como fica num carro sem defeito",
-        "goodMarine": "Como fica num motor sem defeito",
-        "faulty": "Como ficou com o defeito",
-        "faultyMarine": "Como ficou com o defeito"
+        "faulty": "Como ficou com o defeito"
       },
       "measured": "O que você mediu?",
       "measuredPlaceholder": "Sensor de rotação e eixo de comando de admissão",
@@ -441,7 +429,6 @@
       "csvTip": "Dica: adicione também uma exportação CSV, para que outros vejam a forma de onda aqui sem abrir o PicoScope. No PicoScope, use Salvar como e escolha CSV.",
       "note": "Observações (opcional)",
       "notePlaceholder": "Onde você mediu, a escala usada e o que observar. Por exemplo: pino 2 por trás do conector do sensor, a falha dos dentes ausentes aparece uma vez por volta.",
-      "notePlaceholderMarine": "Onde você mediu, a escala usada e o que observar.",
       "sending": "Enviando {percent}%",
       "send": "Compartilhar forma de onda",
       "sent": "Obrigado. Sua forma de onda está aguardando revisão.",
@@ -587,8 +574,7 @@
     "noMake": "Nenhuma marca encontrada",
     "useMake": "Usar {name}",
     "groups": {
-      "cars": "Carros e utilitários",
-      "marine": "Barcos e motores"
+      "cars": "Carros e utilitários"
     }
   },
   "makeCodes": {

@@ -78,7 +78,6 @@ export function ConditionMapCard({
   types,
   initialMarks,
   readOnly = false,
-  serviceType = 'automotive',
   compact = false,
   onCountChange,
 }: {
@@ -88,7 +87,6 @@ export function ConditionMapCard({
   types: readonly MarkType[]
   initialMarks: ConditionMarkData[]
   readOnly?: boolean
-  serviceType?: 'automotive' | 'marine' | string
   /** Without the card's heading, for a host that has its own. */
   compact?: boolean
   /** How many marks this sheet holds, for a host that counts them. */
@@ -103,7 +101,7 @@ export function ConditionMapCard({
   useEffect(() => {
     setMarks(initialMarks)
   }, [initialMarks])
-  const [body, setBody] = useState<BodyType>(bodyTypeFor(vehicle, { serviceType }))
+  const [body, setBody] = useState<BodyType>(bodyTypeFor(vehicle))
   const [focusView, setFocusView] = useState<View | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const confirm = useConfirm()

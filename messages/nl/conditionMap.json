@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Bestelwagen",
     "pickup": "Pick-up",
-    "motorcycle": "Motor",
-    "boat": "Boot"
+    "motorcycle": "Motor"
   },
   "kinds": {
     "dent": "Deuk",
@@ -134,19 +133,7 @@
     "exhaust": "Uitlaat",
     "handlebars": "Stuur",
     "headlamp": "Koplamp",
-    "tail": "Achterkant",
-    "bow": "Boeg",
-    "stern": "Achtersteven",
-    "transom": "Spiegel (achter)",
-    "port_hull": "Romp bakboord",
-    "starboard_hull": "Romp stuurboord",
-    "deck": "Dek",
-    "cabin": "Kajuit",
-    "windscreen": "Windscherm",
-    "gunwale_port": "Dolboord bakboord",
-    "gunwale_starboard": "Dolboord stuurboord",
-    "keel": "Kiel",
-    "outboard": "Buitenboordmotor"
+    "tail": "Achterkant"
   },
   "print": {
     "previous": "eerder vastgelegd"

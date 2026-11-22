@@ -61,7 +61,6 @@
     "title": "¿Qué falla en el significado de {code}?",
     "reasons": {
       "wrong_for_vehicle": "Incorrecto para este coche",
-      "wrong_for_vehicleMarine": "Incorrecto para esta embarcación",
       "text_mismatch": "El texto no coincide con el código",
       "wrong_position": "Lado o posición incorrectos",
       "bad_translation": "Mala traducción",
@@ -85,26 +84,21 @@
     "yourFixes": "Tus soluciones para {code}",
     "whatFixedIt": "Qué lo solucionó",
     "placeholder": "Cable rozado en el conector de la sonda lambda trasera, detrás de la caja de cambios. Reparado, el código se borró tras una prueba de conducción.",
-    "placeholderMarine": "Pines corroídos en el conector del sensor de trim. Limpiados y sellados, el código se borró tras una prueba en el agua.",
     "photos": "Fotos (opcional)",
     "photosHint": "Hasta {max} fotos. Deja fuera caras, matrículas y datos del cliente.",
-    "photosHintMarine": "Hasta {max} fotos. Deja fuera caras, matrículas de la embarcación y datos del cliente.",
     "addPhotos": "Añadir fotos",
     "removePhoto": "Quitar la foto {n}",
     "tooManyPhotos": "Como máximo {max} fotos",
     "notAPhoto": "{name} no es una foto",
     "photoTooBig": "{name} pesa más de 15 MB",
     "vehicle": "Vehículo",
-    "vehicleMarine": "Embarcación",
     "vehicleOptional": "Vehículo (opcional)",
-    "vehicleOptionalMarine": "Embarcación (opcional)",
     "make": "Marca",
     "model": "Modelo",
     "year": "Año",
     "vehicleHint": "Solo se comparten la marca, el modelo, el año y el motor, nunca la matrícula, el VIN, el cliente ni el nombre de tu taller.",
     "meaning": "Significado",
     "meaningHint": "Este código significa otra cosa en otras unidades de control. Tu solución se comparte solo para este significado.",
-    "vehicleHintMarine": "Solo se comparten la marca, el modelo, el año y el motor, nunca la matrícula, el número de casco, el cliente ni el nombre de tu taller.",
     "send": "Compartir solución",
     "sent": "Gracias. Tu solución está pendiente de revisión.",
     "shareAnother": "Compartir otra solución",
@@ -158,7 +152,6 @@
     "unavailable": "Las soluciones de otros talleres no están disponibles ahora mismo.",
     "sharedOn": "Compartida el {date}",
     "unknownVehicle": "Vehículo no indicado",
-    "unknownVehicleMarine": "Embarcación no indicada",
     "writtenIn": "Escrita en {language}",
     "photo": "Foto {n} de {count}",
     "openPhoto": "Abrir la foto {n}"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Visto {date}",
     "seenBeforeTitle": "Ya leído en este vehículo, la última vez el {date}",
-    "seenBeforeTitleMarine": "Ya leído en esta embarcación, la última vez el {date}",
     "updatedMeaning": "Significado actualizado",
     "updatedMeaningTitle": "Ahora el significado es: {meaning}. Toca para usarlo.",
     "taken": "Significado actualizado",
@@ -335,7 +327,6 @@
       "faulty": "Con fallo"
     },
     "unknownVehicle": "Vehículo no indicado",
-    "unknownVehicleMarine": "Embarcación no indicada",
     "status": {
       "pending": "Pendiente de revisión",
       "published": "Publicado",
@@ -353,7 +344,6 @@
       "idle": "Ralentí",
       "rpm_2500": "2500 rpm",
       "driving": "Circulando",
-      "drivingMarine": "Navegando",
       "under_load": "Con carga"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "¿Qué muestra?",
       "kindHint": {
         "good": "Cómo se ve en un coche sano",
-        "goodMarine": "Cómo se ve en un motor sano",
-        "faulty": "Cómo se veía con el fallo",
-        "faultyMarine": "Cómo se veía con el fallo"
+        "faulty": "Cómo se veía con el fallo"
       },
       "measured": "¿Qué mediste?",
       "measuredPlaceholder": "Sensor de cigüeñal y árbol de levas de admisión",
@@ -441,7 +429,6 @@
       "csvTip": "Consejo: añade también una exportación CSV para que otros vean el oscilograma aquí sin abrir PicoScope. En PicoScope, usa Guardar como y elige CSV.",
       "note": "Notas (opcional)",
       "notePlaceholder": "Dónde mediste, la escala que usaste y en qué fijarse. Por ejemplo: pin 2 por detrás del conector del sensor, el hueco de los dientes que faltan aparece una vez por vuelta.",
-      "notePlaceholderMarine": "Dónde mediste, la escala que usaste y en qué fijarse.",
       "sending": "Enviando {percent} %",
       "send": "Compartir oscilograma",
       "sent": "Gracias. Tu oscilograma está pendiente de revisión.",
@@ -587,8 +574,7 @@
     "noMake": "No se encontró ninguna marca",
     "useMake": "Usar {name}",
     "groups": {
-      "cars": "Coches y furgonetas",
-      "marine": "Barcos y motores"
+      "cars": "Coches y furgonetas"
     }
   },
   "makeCodes": {

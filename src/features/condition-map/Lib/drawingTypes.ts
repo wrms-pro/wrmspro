@@ -27,7 +27,6 @@ export const BODY_TYPES = [
   'van',
   'pickup',
   'motorcycle',
-  'boat',
 ] as const
 export type BodyType = (typeof BODY_TYPES)[number]
 
@@ -99,19 +98,6 @@ export const PANELS = [
   'handlebars',
   'headlamp',
   'tail',
-  // Boat
-  'bow',
-  'stern',
-  'transom',
-  'port_hull',
-  'starboard_hull',
-  'deck',
-  'cabin',
-  'windscreen',
-  'gunwale_port',
-  'gunwale_starboard',
-  'keel',
-  'outboard',
 ] as const
 export type Panel = (typeof PANELS)[number]
 
@@ -143,10 +129,6 @@ export interface BodyDrawing {
 export function mirrorPanel(id: Panel): Panel {
   if (id.startsWith('left_')) return `right_${id.slice(5)}` as Panel
   if (id.startsWith('right_')) return `left_${id.slice(6)}` as Panel
-  if (id === 'port_hull') return 'starboard_hull'
-  if (id === 'starboard_hull') return 'port_hull'
-  if (id === 'gunwale_port') return 'gunwale_starboard'
-  if (id === 'gunwale_starboard') return 'gunwale_port'
   if (id === 'bed_side_left') return 'bed_side_right'
   if (id === 'bed_side_right') return 'bed_side_left'
   return id

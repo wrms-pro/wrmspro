@@ -63,8 +63,7 @@
     "suv": "SUV",
     "van": "Utilitaire",
     "pickup": "Pick-up",
-    "motorcycle": "Moto",
-    "boat": "Bateau"
+    "motorcycle": "Moto"
   },
   "kinds": {
     "dent": "Bosse",
@@ -134,19 +133,7 @@
     "exhaust": "Échappement",
     "handlebars": "Guidon",
     "headlamp": "Phare",
-    "tail": "Arrière",
-    "bow": "Proue",
-    "stern": "Poupe",
-    "transom": "Tableau arrière",
-    "port_hull": "Coque bâbord",
-    "starboard_hull": "Coque tribord",
-    "deck": "Pont",
-    "cabin": "Cabine",
-    "windscreen": "Pare-brise",
-    "gunwale_port": "Plat-bord bâbord",
-    "gunwale_starboard": "Plat-bord tribord",
-    "keel": "Quille",
-    "outboard": "Hors-bord"
+    "tail": "Arrière"
   },
   "print": {
     "previous": "relevé auparavant"

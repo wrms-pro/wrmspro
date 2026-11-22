@@ -61,7 +61,6 @@
     "title": "Was stimmt an der Bedeutung von {code} nicht?",
     "reasons": {
       "wrong_for_vehicle": "Falsch für dieses Auto",
-      "wrong_for_vehicleMarine": "Falsch für dieses Wasserfahrzeug",
       "text_mismatch": "Text passt nicht zum Code",
       "wrong_position": "Falsche Seite oder Position",
       "bad_translation": "Schlechte Übersetzung",
@@ -85,26 +84,21 @@
     "yourFixes": "Ihre Lösungen für {code}",
     "whatFixedIt": "Was hat den Fehler behoben?",
     "placeholder": "Durchgescheuertes Kabel am Stecker der hinteren Lambdasonde hinter dem Getriebe. Repariert, Code nach der Probefahrt gelöscht.",
-    "placeholderMarine": "Korrodierte Kontakte im Stecker des Trimmsensors. Gereinigt und abgedichtet, Code nach einer Probefahrt auf dem Wasser gelöscht.",
     "photos": "Fotos (optional)",
     "photosHint": "Bis zu {max} Fotos. Halten Sie Gesichter, Kennzeichen und Kundendaten aus dem Bild.",
-    "photosHintMarine": "Bis zu {max} Fotos. Halten Sie Gesichter, Bootskennzeichen und Kundendaten aus dem Bild.",
     "addPhotos": "Fotos hinzufügen",
     "removePhoto": "Foto {n} entfernen",
     "tooManyPhotos": "Höchstens {max} Fotos",
     "notAPhoto": "{name} ist kein Foto",
     "photoTooBig": "{name} ist größer als 15 MB",
     "vehicle": "Fahrzeug",
-    "vehicleMarine": "Wasserfahrzeug",
     "vehicleOptional": "Fahrzeug (optional)",
-    "vehicleOptionalMarine": "Wasserfahrzeug (optional)",
     "make": "Marke",
     "model": "Modell",
     "year": "Baujahr",
     "vehicleHint": "Geteilt werden nur Marke, Modell, Baujahr und Motor, nie Kennzeichen, FIN, Kunde oder der Name Ihrer Werkstatt.",
     "meaning": "Bedeutung",
     "meaningHint": "Dieser Code bedeutet in anderen Steuergeräten etwas anderes. Ihr Fix wird nur für diese Bedeutung geteilt.",
-    "vehicleHintMarine": "Geteilt werden nur Marke, Modell, Baujahr und Motor, nie Kennzeichen, Rumpfnummer, Kunde oder der Name Ihrer Werkstatt.",
     "send": "Lösung teilen",
     "sent": "Danke. Ihre Lösung wartet auf Prüfung.",
     "shareAnother": "Weitere Lösung teilen",
@@ -158,7 +152,6 @@
     "unavailable": "Lösungen anderer Werkstätten sind gerade nicht verfügbar.",
     "sharedOn": "Geteilt am {date}",
     "unknownVehicle": "Fahrzeug nicht angegeben",
-    "unknownVehicleMarine": "Wasserfahrzeug nicht angegeben",
     "writtenIn": "Sprache: {language}",
     "photo": "Foto {n} von {count}",
     "openPhoto": "Foto {n} öffnen"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Gesehen {date}",
     "seenBeforeTitle": "Schon früher an diesem Fahrzeug ausgelesen, zuletzt am {date}",
-    "seenBeforeTitleMarine": "Schon früher an diesem Wasserfahrzeug ausgelesen, zuletzt am {date}",
     "updatedMeaning": "Neue Bedeutung",
     "updatedMeaningTitle": "Die Bedeutung lautet jetzt: {meaning}. Tippen, um sie zu übernehmen.",
     "taken": "Bedeutung aktualisiert",
@@ -335,7 +327,6 @@
       "faulty": "Fehlerhaft"
     },
     "unknownVehicle": "Fahrzeug nicht angegeben",
-    "unknownVehicleMarine": "Boot nicht angegeben",
     "status": {
       "pending": "Wartet auf Prüfung",
       "published": "Veröffentlicht",
@@ -353,7 +344,6 @@
       "idle": "Leerlauf",
       "rpm_2500": "2500 1/min",
       "driving": "Fahrt",
-      "drivingMarine": "In Fahrt",
       "under_load": "Unter Last"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "Was zeigt sie?",
       "kindHint": {
         "good": "So sieht es an einem intakten Fahrzeug aus",
-        "goodMarine": "So sieht es an einem intakten Motor aus",
-        "faulty": "So sah es mit dem Fehler aus",
-        "faultyMarine": "So sah es mit dem Fehler aus"
+        "faulty": "So sah es mit dem Fehler aus"
       },
       "measured": "Was haben Sie gemessen?",
       "measuredPlaceholder": "Kurbelwellensensor und Einlassnockenwelle",
@@ -441,7 +429,6 @@
       "csvTip": "Tipp: Fügen Sie auch einen CSV-Export hinzu, damit andere die Messkurve hier ohne PicoScope sehen. In PicoScope über Speichern unter und CSV.",
       "note": "Hinweise (optional)",
       "notePlaceholder": "Wo Sie gemessen haben, welcher Bereich eingestellt war und worauf man achten muss. Zum Beispiel: Pin 2 am Sensorstecker rückseitig abgegriffen, die Zahnlücke erscheint einmal pro Umdrehung.",
-      "notePlaceholderMarine": "Wo Sie gemessen haben, welcher Bereich eingestellt war und worauf man achten muss.",
       "sending": "Wird gesendet {percent} %",
       "send": "Messkurve teilen",
       "sent": "Danke. Ihre Messkurve wartet auf Prüfung.",
@@ -587,8 +574,7 @@
     "noMake": "Keine Marke gefunden",
     "useMake": "{name} verwenden",
     "groups": {
-      "cars": "Pkw und Transporter",
-      "marine": "Boote und Motoren"
+      "cars": "Pkw und Transporter"
     }
   },
   "makeCodes": {

@@ -233,7 +233,7 @@ export function InspectionPageClient({
   const scale: SeverityScale = storedScale === "basic" ? "basic" : "eu";
   const country = inspection.country ?? inspection.template.country ?? null;
   const { label: gradeLabel, graded, result: resultLabel, resultDetail } = useConditionLabels(scale, country);
-  const mileageLabel = serviceType === "marine" ? t("engineHours") : t("odometer");
+  const mileageLabel = t("odometer");
 
   const sections = useMemo(() => {
     const sorted = [...inspection.items].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -824,7 +824,7 @@ export function InspectionPageClient({
             <dl className="mt-2 space-y-2 text-sm">
               <div>
                 <dt className="text-muted-foreground text-xs">
-                  {serviceType === "marine" ? t("vessel") : t("vehicle")}
+                  {t("vehicle")}
                 </dt>
                 <dd>
                   {inspection.vehicle.year} {inspection.vehicle.make} {inspection.vehicle.model}
@@ -833,7 +833,7 @@ export function InspectionPageClient({
               {inspection.vehicle.vin && (
                 <div>
                   <dt className="text-muted-foreground text-xs">
-                    {serviceType === "marine" ? "HIN" : "VIN"}
+                    {"VIN"}
                   </dt>
                   <dd className="font-mono text-xs break-all">{inspection.vehicle.vin}</dd>
                 </div>
@@ -841,7 +841,7 @@ export function InspectionPageClient({
               {inspection.vehicle.licensePlate && (
                 <div>
                   <dt className="text-muted-foreground text-xs">
-                    {serviceType === "marine" ? t("registration") : t("plate")}
+                    {t("plate")}
                   </dt>
                   <dd className="font-mono">{inspection.vehicle.licensePlate}</dd>
                 </div>

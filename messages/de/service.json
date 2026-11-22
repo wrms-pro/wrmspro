@@ -51,7 +51,6 @@
     "date": "Datum",
     "type": "Typ",
     "mileage": "Kilometerstand",
-    "mileageMarine": "Betriebsstunden",
     "status": "Status",
     "technician": "Techniker",
     "invoiceNumber": "Rechnungsnummer",

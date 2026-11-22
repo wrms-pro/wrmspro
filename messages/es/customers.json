@@ -45,7 +45,6 @@
       "plate": "Placa",
       "vehicle": "Vehículo",
       "mileage": "Kilometraje",
-      "mileageMarine": "Horas de Motor",
       "services": "Servicios"
     },
     "noVehicles": "No hay vehículos asignados a este cliente"

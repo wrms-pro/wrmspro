@@ -184,7 +184,6 @@ export function QuoteView({
   documentAttachments = [],
   layoutConfig,
   customFields = [],
-  serviceType = 'automotive',
   taxLabel,
 }: {
   quote: QuoteRecord
@@ -205,7 +204,7 @@ export function QuoteView({
   documentAttachments?: QuoteAttachmentView[]
   layoutConfig?: InvoiceLayoutConfig
   customFields?: CustomField[]
-  serviceType?: 'automotive' | 'marine'
+  
   taxLabel?: string
 }) {
   const t = useTranslations('share.quote')
@@ -752,17 +751,13 @@ export function QuoteView({
                         case 'vin':
                           return quote.vehicle!.vin ? (
                             <p key={fid} className="text-sm text-gray-500">
-                              {serviceType === 'marine'
-                                ? `HIN: ${quote.vehicle!.vin}`
-                                : t('vin', { vin: quote.vehicle!.vin })}
+                              {t('vin', { vin: quote.vehicle!.vin })}
                             </p>
                           ) : null
                         case 'license_plate':
                           return quote.vehicle!.licensePlate ? (
                             <p key={fid} className="text-sm text-gray-500">
-                              {serviceType === 'marine'
-                                ? `Reg: ${quote.vehicle!.licensePlate}`
-                                : t('plate', { plate: quote.vehicle!.licensePlate })}
+                              {t('plate', { plate: quote.vehicle!.licensePlate })}
                             </p>
                           ) : null
                         default:

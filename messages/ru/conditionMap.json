@@ -63,8 +63,7 @@
     "suv": "Внедорожник",
     "van": "Фургон",
     "pickup": "Пикап",
-    "motorcycle": "Мотоцикл",
-    "boat": "Лодка"
+    "motorcycle": "Мотоцикл"
   },
   "kinds": {
     "dent": "Вмятина",
@@ -134,19 +133,7 @@
     "exhaust": "Выхлоп",
     "handlebars": "Руль",
     "headlamp": "Фара",
-    "tail": "Хвост",
-    "bow": "Нос",
-    "stern": "Корма",
-    "transom": "Транец",
-    "port_hull": "Корпус, левый борт",
-    "starboard_hull": "Корпус, правый борт",
-    "deck": "Палуба",
-    "cabin": "Каюта",
-    "windscreen": "Ветровое стекло",
-    "gunwale_port": "Планширь левого борта",
-    "gunwale_starboard": "Планширь правого борта",
-    "keel": "Киль",
-    "outboard": "Подвесной мотор"
+    "tail": "Хвост"
   },
   "print": {
     "previous": "зафиксировано ранее"

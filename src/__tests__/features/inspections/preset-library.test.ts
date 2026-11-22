@@ -38,16 +38,16 @@ describe('preset library sync', () => {
   })
 
   it('delivers a checklist added to the library in a later release', () => {
-    const alreadyShipped = libraryIds.filter((id) => id !== 'marine')
+    const alreadyShipped = libraryIds.filter((id) => id !== 'ev-hybrid')
     const { created } = pendingPresets(alreadyShipped, [])
-    expect(created).toEqual(['marine'])
+    expect(created).toEqual(['ev-hybrid'])
   })
 
   it('does not duplicate a checklist the workshop already built by that name', () => {
-    const { created, marked } = pendingPresets([], ['Marine vessel inspection'])
-    expect(created).not.toContain('marine')
+    const { created, marked } = pendingPresets([], ['Electric and hybrid vehicle check'])
+    expect(created).not.toContain('ev-hybrid')
     // Still marked handled, so it is not retried on the next page load.
-    expect(marked).toContain('marine')
+    expect(marked).toContain('ev-hybrid')
   })
 })
 

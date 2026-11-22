@@ -431,9 +431,7 @@ export function CustomerDetailClient({
                         <TableHead className="w-[120px]">{t('vehicleTable.plate')}</TableHead>
                         <TableHead>{t('vehicleTable.vehicle')}</TableHead>
                         <TableHead className="hidden sm:table-cell w-[100px] text-right">
-                          {serviceType === 'marine'
-                            ? t('vehicleTable.mileageMarine')
-                            : t('vehicleTable.mileage')}
+                          {t('vehicleTable.mileage')}
                         </TableHead>
                         <TableHead className="w-[80px] text-center">
                           {t('vehicleTable.services')}

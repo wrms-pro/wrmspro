@@ -61,7 +61,6 @@
     "title": "Qu'est-ce qui ne va pas dans la signification de {code} ?",
     "reasons": {
       "wrong_for_vehicle": "Faux pour cette voiture",
-      "wrong_for_vehicleMarine": "Faux pour ce navire",
       "text_mismatch": "Le texte ne correspond pas au code",
       "wrong_position": "Mauvais côté ou position",
       "bad_translation": "Mauvaise traduction",
@@ -85,26 +84,21 @@
     "yourFixes": "Vos solutions pour {code}",
     "whatFixedIt": "Ce qui a résolu le problème",
     "placeholder": "Fil frotté au connecteur de la sonde lambda arrière, derrière la boîte de vitesses. Réparé, code effacé après un essai routier.",
-    "placeholderMarine": "Broches corrodées dans le connecteur du capteur de trim. Nettoyées et étanchéifiées, code effacé après un essai en mer.",
     "photos": "Photos (facultatif)",
     "photosHint": "Jusqu'à {max} photos. Laissez hors du cadre les visages, les plaques d'immatriculation et les données du client.",
-    "photosHintMarine": "Jusqu'à {max} photos. Laissez hors du cadre les visages, les immatriculations du navire et les données du client.",
     "addPhotos": "Ajouter des photos",
     "removePhoto": "Retirer la photo {n}",
     "tooManyPhotos": "{max} photos au maximum",
     "notAPhoto": "{name} n'est pas une photo",
     "photoTooBig": "{name} dépasse 15 Mo",
     "vehicle": "Véhicule",
-    "vehicleMarine": "Navire",
     "vehicleOptional": "Véhicule (facultatif)",
-    "vehicleOptionalMarine": "Navire (facultatif)",
     "make": "Marque",
     "model": "Modèle",
     "year": "Année",
     "vehicleHint": "Seuls la marque, le modèle, l'année et le moteur sont partagés, jamais la plaque, le VIN, le client ni le nom de votre atelier.",
     "meaning": "Signification",
     "meaningHint": "Ce code signifie autre chose dans d’autres calculateurs. Votre solution est partagée pour cette signification uniquement.",
-    "vehicleHintMarine": "Seuls la marque, le modèle, l'année et le moteur sont partagés, jamais l'immatriculation, le numéro de coque, le client ni le nom de votre atelier.",
     "send": "Partager la solution",
     "sent": "Merci. Votre solution attend d'être vérifiée.",
     "shareAnother": "Partager une autre solution",
@@ -158,7 +152,6 @@
     "unavailable": "Les solutions d'autres ateliers sont indisponibles pour le moment.",
     "sharedOn": "Partagée le {date}",
     "unknownVehicle": "Véhicule non indiqué",
-    "unknownVehicleMarine": "Navire non indiqué",
     "writtenIn": "Écrite en {language}",
     "photo": "Photo {n} sur {count}",
     "openPhoto": "Ouvrir la photo {n}"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Vu {date}",
     "seenBeforeTitle": "Déjà lu sur ce véhicule, la dernière fois le {date}",
-    "seenBeforeTitleMarine": "Déjà lu sur ce navire, la dernière fois le {date}",
     "updatedMeaning": "Signification mise à jour",
     "updatedMeaningTitle": "La signification est désormais : {meaning}. Touchez pour l'utiliser.",
     "taken": "Signification mise à jour",
@@ -335,7 +327,6 @@
       "faulty": "Défaillant"
     },
     "unknownVehicle": "Véhicule non indiqué",
-    "unknownVehicleMarine": "Bateau non indiqué",
     "status": {
       "pending": "En attente de vérification",
       "published": "Publié",
@@ -353,7 +344,6 @@
       "idle": "Ralenti",
       "rpm_2500": "2500 tr/min",
       "driving": "En roulant",
-      "drivingMarine": "En navigation",
       "under_load": "En charge"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "Que montre-t-il ?",
       "kindHint": {
         "good": "L'allure sur un véhicule sain",
-        "goodMarine": "L'allure sur un moteur sain",
-        "faulty": "L'allure avec la panne",
-        "faultyMarine": "L'allure avec la panne"
+        "faulty": "L'allure avec la panne"
       },
       "measured": "Qu'avez-vous mesuré ?",
       "measuredPlaceholder": "Capteur de vilebrequin et arbre à cames d'admission",
@@ -441,7 +429,6 @@
       "csvTip": "Astuce : ajoutez aussi un export CSV pour que les autres voient l'oscillogramme ici sans ouvrir PicoScope. Dans PicoScope, utilisez Enregistrer sous et choisissez CSV.",
       "note": "Remarques (facultatif)",
       "notePlaceholder": "Où vous avez mesuré, le calibre utilisé et ce qu'il faut regarder. Par exemple : broche 2 piquée à l'arrière du connecteur du capteur, le trou des dents manquantes apparaît une fois par tour.",
-      "notePlaceholderMarine": "Où vous avez mesuré, le calibre utilisé et ce qu'il faut regarder.",
       "sending": "Envoi {percent} %",
       "send": "Partager l'oscillogramme",
       "sent": "Merci. Votre oscillogramme est en attente de vérification.",
@@ -587,8 +574,7 @@
     "noMake": "Aucune marque trouvée",
     "useMake": "Utiliser {name}",
     "groups": {
-      "cars": "Voitures et utilitaires",
-      "marine": "Bateaux et moteurs"
+      "cars": "Voitures et utilitaires"
     }
   },
   "makeCodes": {

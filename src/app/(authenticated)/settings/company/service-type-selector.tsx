@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Car, Ship } from "lucide-react";
+import { Car } from "lucide-react";
 
 interface ServiceTypeSelectorProps {
   serviceType: string;
@@ -39,12 +39,6 @@ export function ServiceTypeSelector({ serviceType, onServiceTypeChange }: Servic
               <span className="flex items-center gap-2">
                 <Car className="h-4 w-4" />
                 {t("company.automotive")}
-              </span>
-            </SelectItem>
-            <SelectItem value="marine">
-              <span className="flex items-center gap-2">
-                <Ship className="h-4 w-4" />
-                {t("company.marineService")}
               </span>
             </SelectItem>
           </SelectContent>

@@ -61,7 +61,6 @@
     "title": "{code} kodunun anlamında yanlış olan ne?",
     "reasons": {
       "wrong_for_vehicle": "Bu araç için yanlış",
-      "wrong_for_vehicleMarine": "Bu tekne için yanlış",
       "text_mismatch": "Metin koda uymuyor",
       "wrong_position": "Yanlış taraf veya konum",
       "bad_translation": "Kötü çeviri",
@@ -85,26 +84,21 @@
     "yourFixes": "{code} için çözümleriniz",
     "whatFixedIt": "Sorunu ne çözdü",
     "placeholder": "Şanzımanın arkasındaki arka oksijen sensörü soketinde sürtünmüş kablo. Onarıldı, test sürüşünden sonra kod silindi.",
-    "placeholderMarine": "Trim sensörü soketinde paslanmış pinler. Temizlendi ve yalıtıldı, deniz testinden sonra kod silindi.",
     "photos": "Fotoğraflar (isteğe bağlı)",
     "photosHint": "En fazla {max} fotoğraf. Yüzleri, plakaları ve müşteri bilgilerini kadrajın dışında tutun.",
-    "photosHintMarine": "En fazla {max} fotoğraf. Yüzleri, tekne sicil numaralarını ve müşteri bilgilerini kadrajın dışında tutun.",
     "addPhotos": "Fotoğraf ekle",
     "removePhoto": "{n}. fotoğrafı kaldır",
     "tooManyPhotos": "En fazla {max} fotoğraf",
     "notAPhoto": "{name} bir fotoğraf değil",
     "photoTooBig": "{name} 15 MB'tan büyük",
     "vehicle": "Araç",
-    "vehicleMarine": "Tekne",
     "vehicleOptional": "Araç (isteğe bağlı)",
-    "vehicleOptionalMarine": "Tekne (isteğe bağlı)",
     "make": "Marka",
     "model": "Model",
     "year": "Yıl",
     "vehicleHint": "Yalnızca marka, model, yıl ve motor paylaşılır; plaka, şasi numarası (VIN), müşteri veya atölyenizin adı asla paylaşılmaz.",
     "meaning": "Anlam",
     "meaningHint": "Bu kod diğer kontrol ünitelerinde başka bir anlama gelir. Çözümünüz yalnızca bu anlam için paylaşılır.",
-    "vehicleHintMarine": "Yalnızca marka, model, yıl ve motor paylaşılır; sicil numarası, gövde numarası, müşteri veya atölyenizin adı asla paylaşılmaz.",
     "send": "Çözümü paylaş",
     "sent": "Teşekkürler. Çözümünüz inceleme bekliyor.",
     "shareAnother": "Başka bir çözüm paylaş",
@@ -158,7 +152,6 @@
     "unavailable": "Diğer atölyelerin çözümleri şu anda kullanılamıyor.",
     "sharedOn": "Paylaşıldı: {date}",
     "unknownVehicle": "Araç belirtilmemiş",
-    "unknownVehicleMarine": "Tekne belirtilmemiş",
     "writtenIn": "Dil: {language}",
     "photo": "Fotoğraf {n} / {count}",
     "openPhoto": "{n}. fotoğrafı aç"
@@ -190,7 +183,6 @@
   "finding": {
     "seenBefore": "Görüldü: {date}",
     "seenBeforeTitle": "Bu araçta daha önce okundu, son olarak {date}",
-    "seenBeforeTitleMarine": "Bu teknede daha önce okundu, son olarak {date}",
     "updatedMeaning": "Güncel anlam",
     "updatedMeaningTitle": "Anlam artık şöyle: {meaning}. Kullanmak için dokunun.",
     "taken": "Anlam güncellendi",
@@ -335,7 +327,6 @@
       "faulty": "Arızalı"
     },
     "unknownVehicle": "Araç belirtilmedi",
-    "unknownVehicleMarine": "Tekne belirtilmedi",
     "status": {
       "pending": "İnceleme bekliyor",
       "published": "Yayında",
@@ -353,7 +344,6 @@
       "idle": "Rölanti",
       "rpm_2500": "2500 dev/dak",
       "driving": "Sürüş sırasında",
-      "drivingMarine": "Seyir sırasında",
       "under_load": "Yük altında"
     },
     "chart": {
@@ -398,9 +388,7 @@
       "kind": "Ne gösteriyor?",
       "kindHint": {
         "good": "Sağlam bir araçta nasıl görünür",
-        "goodMarine": "Sağlam bir motorda nasıl görünür",
-        "faulty": "Arızayla nasıl görünüyordu",
-        "faultyMarine": "Arızayla nasıl görünüyordu"
+        "faulty": "Arızayla nasıl görünüyordu"
       },
       "measured": "Neyi ölçtünüz?",
       "measuredPlaceholder": "Krank sensörü ve emme eksantrik mili",
@@ -441,7 +429,6 @@
       "csvTip": "İpucu: bir CSV dışa aktarımı da ekleyin, böylece diğerleri dalga formunu PicoScope'u açmadan burada görür. PicoScope'ta Farklı kaydet'i seçip CSV'yi seçin.",
       "note": "Notlar (isteğe bağlı)",
       "notePlaceholder": "Nereden ölçtüğünüz, kullandığınız ölçek ve nelere bakılacağı. Örneğin: sensör soketinde 2 numaralı pin arkadan ölçüldü, eksik diş boşluğu her turda bir kez görünüyor.",
-      "notePlaceholderMarine": "Nereden ölçtüğünüz, kullandığınız ölçek ve nelere bakılacağı.",
       "sending": "Gönderiliyor %{percent}",
       "send": "Dalga formunu paylaş",
       "sent": "Teşekkürler. Dalga formunuz inceleme bekliyor.",
@@ -587,8 +574,7 @@
     "noMake": "Marka bulunamadı",
     "useMake": "{name} kullan",
     "groups": {
-      "cars": "Otomobiller ve hafif ticariler",
-      "marine": "Tekneler ve motorlar"
+      "cars": "Otomobiller ve hafif ticariler"
     }
   },
   "makeCodes": {

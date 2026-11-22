@@ -123,7 +123,6 @@ describe('condition marks', () => {
     expect(guessBodyType('Kombilimousine')).toBe('hatchback')
     expect(guessBodyType('unknown thing')).toBeNull()
     expect(bodyTypeFor({ bodyType: 'van' })).toBe('van')
-    expect(bodyTypeFor({ bodyType: null }, { serviceType: 'marine' })).toBe('boat')
     expect(bodyTypeFor({ bodyType: 'nonsense' }, { registryBody: 'SUV' })).toBe('suv')
     expect(bodyTypeFor({ bodyType: null })).toBe('sedan')
   })
@@ -131,7 +130,6 @@ describe('condition marks', () => {
   it('mirrors side panels and leaves shared ones alone', () => {
     expect(mirrorPanel('left_front_door')).toBe('right_front_door')
     expect(mirrorPanel('right_mirror')).toBe('left_mirror')
-    expect(mirrorPanel('port_hull')).toBe('starboard_hull')
     expect(mirrorPanel('hood')).toBe('hood')
   })
 

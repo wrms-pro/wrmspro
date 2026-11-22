@@ -113,18 +113,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const settingsMap: Record<string, string> = {}
     for (const s of settings) settingsMap[s.key] = s.value
 
-    // Override labels for marine service type
-    const serviceType = settingsMap['workshop.serviceType'] || 'automotive'
-    if (serviceType === 'marine') {
-      if (pdfMessages.invoice.mileageMarine) labels.mileage = pdfMessages.invoice.mileageMarine
-      if (pdfMessages.invoice.vinMarine) labels.vin = pdfMessages.invoice.vinMarine
-      if (pdfMessages.invoice.plateMarine) labels.plate = pdfMessages.invoice.plateMarine
-      if (pdfMessages.invoice.vehicleMarine) labels.vehicle = pdfMessages.invoice.vehicleMarine
-      labels.km = 'hrs'
-      labels.mi = 'hrs'
-      labels.mileageCol = labels.mileageColMarine || 'Engine Hrs'
-    }
-
     // Load company logo as base64 data URI
     const logoDataUri = await loadLogoDataUri(settingsMap['workshop.logo'])
 

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import { toDateInputValue } from '@/lib/format'
 import {
   Plus,
   Search,
@@ -115,10 +116,10 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
       manufacturer: item.manufacturer || '',
       status: item.status as EquipmentStatus,
       serviceDueAt: item.serviceDueAt
-        ? new Date(item.serviceDueAt).toISOString().split('T')[0]
+        ? toDateInputValue(item.serviceDueAt)
         : '',
       lastServicedAt: item.lastServicedAt
-        ? new Date(item.lastServicedAt).toISOString().split('T')[0]
+        ? toDateInputValue(item.lastServicedAt)
         : '',
       notes: item.notes || '',
     })
@@ -242,7 +243,7 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
         </div>
         <div className="flex items-center gap-2">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[160px]">
+            <SelectTrigger className="w-[160px]" aria-label="Filter by status">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -317,7 +318,7 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Equipment actions">
                             <MoreVertical className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>

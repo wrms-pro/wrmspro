@@ -78,6 +78,8 @@ vi.mock('@/lib/db', () => {
       findFirst: async ({ where }: { where: Record<string, unknown> }) =>
         store.jobs.find((r) => matches(r, where)) ?? null,
     },
+    $executeRaw: async () => 0,
+    $queryRaw: async () => [],
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
   }
   return { db }

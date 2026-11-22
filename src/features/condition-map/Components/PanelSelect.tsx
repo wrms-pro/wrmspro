@@ -55,7 +55,7 @@ export function PanelSelect({
         if (spot) onChange(spot)
       }}
     >
-      <SelectTrigger id={id} className="w-full">
+      <SelectTrigger id={id} className="w-full" aria-label={t('panel')}>
         <SelectValue placeholder={t('choosePanel')} />
       </SelectTrigger>
       <SelectContent>

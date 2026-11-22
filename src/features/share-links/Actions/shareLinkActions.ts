@@ -4,6 +4,7 @@ import { withAuth, type ActionResult } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { revalidatePath } from 'next/cache'
 import { logAudit } from '@/lib/audit'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
 export interface ShareLinkSettings {
   defaultExpiryDays: number
@@ -92,5 +93,9 @@ export async function updateShareLinkSettings(data: Partial<ShareLinkSettings>) 
       revalidatePath('/settings/share-links')
       return { success: true }
     })
+  }, {
+    requiredPermissions: [
+      { action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS },
+    ],
   })
 }

@@ -157,6 +157,7 @@ export function TimeOffList({ initialAbsences, technicians, canEdit }: Props) {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Edit time off"
                       className="h-7 w-7 text-muted-foreground hover:text-foreground"
                       onClick={() => {
                         setEditingAbsence(a)
@@ -168,6 +169,7 @@ export function TimeOffList({ initialAbsences, technicians, canEdit }: Props) {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Delete time off"
                       className="h-7 w-7 text-destructive hover:bg-destructive/10"
                       onClick={() => {
                         setToDelete(a)

@@ -66,7 +66,7 @@ export function ShareLinksClient({ initialSettings }: { initialSettings: ShareLi
                 setSettings((prev) => ({ ...prev, defaultExpiryDays: parseInt(val, 10) }))
               }
             >
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[180px]" aria-label="Link expiry period">
                 <SelectValue placeholder="Select days" />
               </SelectTrigger>
               <SelectContent>
@@ -90,6 +90,7 @@ export function ShareLinksClient({ initialSettings }: { initialSettings: ShareLi
               </p>
             </div>
             <Switch
+              aria-label="Require Terms & Conditions Acceptance"
               checked={settings.requireTermsAcceptance}
               onCheckedChange={(checked) =>
                 setSettings((prev) => ({ ...prev, requireTermsAcceptance: checked }))
@@ -108,6 +109,7 @@ export function ShareLinksClient({ initialSettings }: { initialSettings: ShareLi
               </p>
             </div>
             <Switch
+              aria-label="Allow Customer PDF Download"
               checked={settings.allowCustomerPdfDownload}
               onCheckedChange={(checked) =>
                 setSettings((prev) => ({ ...prev, allowCustomerPdfDownload: checked }))
@@ -126,6 +128,7 @@ export function ShareLinksClient({ initialSettings }: { initialSettings: ShareLi
               </p>
             </div>
             <Switch
+              aria-label="Show Vehicle Condition Map"
               checked={settings.showConditionMapOnShare}
               onCheckedChange={(checked) =>
                 setSettings((prev) => ({ ...prev, showConditionMapOnShare: checked }))

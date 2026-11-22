@@ -271,7 +271,7 @@ export function ImportWizardClient({ initialBatches }: { initialBatches: Existin
                       }))
                     }
                   >
-                    <SelectTrigger className="h-8 text-xs">
+                    <SelectTrigger className="h-8 text-xs" aria-label={`Map column ${header}`}>
                       <SelectValue placeholder="Map to field..." />
                     </SelectTrigger>
                     <SelectContent>

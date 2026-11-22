@@ -21,7 +21,7 @@ export async function transcribeAudio(
   const model = config.model || 'whisper-1'
 
   const formData = new FormData()
-  const blob = new Blob([new Uint8Array(audioBuffer)], { type: mimeType })
+  const blob = new Blob([audioBuffer as unknown as BlobPart], { type: mimeType })
   formData.append('file', blob, fileName)
   formData.append('model', model)
   formData.append('language', 'en') // Default Australian English
@@ -43,3 +43,4 @@ export async function transcribeAudio(
   const result = await res.text()
   return result.trim()
 }
+

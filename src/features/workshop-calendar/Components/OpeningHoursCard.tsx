@@ -113,6 +113,7 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
                     <span className="text-xs text-muted-foreground">{t('opens', { defaultMessage: 'Opens' })}</span>
                     <Input
                       type="time"
+                      aria-label={`${weekdayName(weekday, locale)} opening time`}
                       value={day.start}
                       disabled={!canEdit || saving}
                       onChange={(e) => set(weekday, { start: e.target.value })}
@@ -124,6 +125,7 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
                     <span className="text-xs text-muted-foreground">{t('closes', { defaultMessage: 'Closes' })}</span>
                     <Input
                       type="time"
+                      aria-label={`${weekdayName(weekday, locale)} closing time`}
                       value={day.end}
                       disabled={!canEdit || saving}
                       onChange={(e) => set(weekday, { end: e.target.value })}

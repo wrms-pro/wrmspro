@@ -1,5 +1,5 @@
 import 'server-only'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { safeTimeZone } from '@/lib/timezone'
 import {
@@ -25,32 +25,34 @@ export async function loadWorkshopCalendar(
   organizationId: string,
   targetYear = new Date().getFullYear()
 ): Promise<WorkshopCalendar> {
-  const [settingsRows, closureRows, absenceRows] = await Promise.all([
-    db.appSetting.findMany({
-      where: {
-        organizationId,
-        key: {
-          in: [
-            SETTING_KEYS.OPENING_HOURS,
-            SETTING_KEYS.CLOSURES_ENABLED,
-            SETTING_KEYS.TIMEZONE,
-            SETTING_KEYS.HOLIDAY_CACHE,
-            SETTING_KEYS.HOLIDAY_CHOICES,
-            SETTING_KEYS.HOLIDAY_REGIONS,
-            SETTING_KEYS.HOLIDAY_FEEDS,
-          ],
+  const [settingsRows, closureRows, absenceRows] = await withTenant(organizationId, async (tx) =>
+    Promise.all([
+      tx.appSetting.findMany({
+        where: {
+          organizationId,
+          key: {
+            in: [
+              SETTING_KEYS.OPENING_HOURS,
+              SETTING_KEYS.CLOSURES_ENABLED,
+              SETTING_KEYS.TIMEZONE,
+              SETTING_KEYS.HOLIDAY_CACHE,
+              SETTING_KEYS.HOLIDAY_CHOICES,
+              SETTING_KEYS.HOLIDAY_REGIONS,
+              SETTING_KEYS.HOLIDAY_FEEDS,
+            ],
+          },
         },
-      },
-    }),
-    db.workshopClosure.findMany({
-      where: { organizationId },
-      orderBy: { startDate: 'asc' },
-    }),
-    db.technicianAbsence.findMany({
-      where: { organizationId },
-      orderBy: { startDate: 'asc' },
-    }),
-  ])
+      }),
+      tx.workshopClosure.findMany({
+        where: { organizationId },
+        orderBy: { startDate: 'asc' },
+      }),
+      tx.technicianAbsence.findMany({
+        where: { organizationId },
+        orderBy: { startDate: 'asc' },
+      }),
+    ])
+  )
 
   const settingsMap = new Map(settingsRows.map((s) => [s.key, s.value]))
   const timeZone = safeTimeZone(settingsMap.get(SETTING_KEYS.TIMEZONE), 'Australia/Sydney')

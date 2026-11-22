@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { getCachedMembership } from '@/lib/cached-session'
 import { hasPermission, PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -36,11 +36,15 @@ export default async function OpeningHoursPage() {
     listClosures(),
     listAbsences(),
     getHolidaySettings(),
-    db.technician.findMany({
-      where: { organizationId, isActive: true },
-      select: { id: true, name: true },
-      orderBy: { sortOrder: 'asc' },
-    }),
+    organizationId
+      ? withTenant(organizationId, (tx) =>
+          tx.technician.findMany({
+            where: { organizationId, isActive: true },
+            select: { id: true, name: true },
+            orderBy: { sortOrder: 'asc' },
+          })
+        )
+      : Promise.resolve([]),
   ])
 
   const week = hoursRes.success && hoursRes.data ? hoursRes.data : defaultWeek()

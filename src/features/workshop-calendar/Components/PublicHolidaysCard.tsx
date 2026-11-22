@@ -94,7 +94,7 @@ export function PublicHolidaysCard({ cache, initialChoices, initialRegions, canE
         canEdit ? (
           <div className="flex items-center gap-2">
             <Select value={region} onValueChange={handleRegionChange} disabled={saving || refreshing}>
-              <SelectTrigger className="h-8 w-44 text-xs">
+              <SelectTrigger className="h-8 w-44 text-xs" aria-label="Select State/Territory">
                 <SelectValue placeholder="Select State/Territory" />
               </SelectTrigger>
               <SelectContent>

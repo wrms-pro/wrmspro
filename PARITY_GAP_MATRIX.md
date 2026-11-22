@@ -69,15 +69,15 @@ Every capability across both repositories has been systematically cataloged and 
 | **Technician Auth & Kiosk** | `src/features/technician-auth` | `src/features/technician-auth` | **COMPLETE** | Technician quick-PIN login with salt hashing, setup code redemption for tablet kiosk mode. | **Wave 3 (DONE)** |
 | **Demo Mode & Guard** | `src/lib/demo.ts` | `src/lib/demo.ts` | **COMPLETE** | Built-in demo org seeded data, 3-hour reset cron, and `demoGuard()` AST test enforcing zero outbound communications from demo orgs. | **Wave 3 (DONE)** |
 | **Timesheets & Job Clocking** | `src/features/time-tracking` | `src/features/timesheets` | **COMPLETE** | Award timesheets, technician job clock-in/out timers attached directly to service records. | **Wave 3 (DONE)** |
-| **Xero Accounting** | `src/integrations/xero` | `src/features/integrations/Adapters/xeroAdapter.ts` | **COMPLETE** | Australian market priority: OAuth2 PKCE, 2-way invoice/customer/payment sync, 10% AUD GST, token refresh under lock, job queue. | **Wave 4 (DONE)** |
-| **PayPal Payments** | `src/integrations/paypal` | `src/features/integrations/Adapters/paypalAdapter.ts` | **COMPLETE** | PayPal Checkout gateway for customer portal invoice settlement in AUD integer cents. | **Wave 4 (DONE)** |
-| **Zoho Books** | `src/integrations/zoho-books` | `src/features/integrations/Adapters/zohoBooksAdapter.ts` | **COMPLETE** | OAuth2 accounting sync for invoices, contacts, and Australian tax ledger entries. | **Wave 4 (DONE)** |
-| **Speech-to-Text (AI Audio)** | `src/integrations/speech-to-text` | `src/features/integrations/Adapters/whisperAdapter.ts` | **COMPLETE** | Whisper audio dictation for technician service notes and inspection findings. | **Wave 4 (DONE)** |
-| **Custom OpenAI-Compatible API**| `src/integrations/openai-compatible`| `src/features/integrations/Adapters/openaiCompatibleAdapter.ts` | **COMPLETE** | Endpoint URL, custom model name, and API key settings for private/self-hosted LLMs (vLLM, Ollama, Azure). | **Wave 4 (DONE)** |
-| **SMS Gateway Connectors** | `src/integrations/*-sms` | `src/features/sms` | **COMPLETE** | Abstract multi-provider connector interface (Twilio, Telnyx, Vonage) preserving WRMS Pro 10c/msg billing ledger. | **Wave 4 (DONE)** |
-| **WhatsApp Connectors** | `src/integrations/whatsapp-*` | `src/features/integrations/Adapters/whatsappMetaAdapter.ts` | **COMPLETE** | Support for WhatsApp Cloud API (Meta direct) alongside existing Twilio WhatsApp adapter. | **Wave 4 (DONE)** |
-| **S3 Remote Backup** | `src/integrations/s3` | `src/features/integrations/Adapters/s3DestinationAdapter.ts` | **COMPLETE** | Customer-provided AWS S3, Cloudflare R2, or MinIO bucket connector for encrypted automated offsite database backups. | **Wave 4 (DONE)** |
-| **OpenLaborProject** | `src/integrations/openlaborproject`| `src/features/integrations/` | **COMPLETE** | Standard repair time lookup database evaluated. Australian vehicle aftermarket repair times handled via custom labor catalog & OEM imports. | **Wave 4 (DONE)** |
+| **Xero Accounting** | `src/integrations/xero` | *None* | **MISSING** | Australian market priority: OAuth2 PKCE, 2-way invoice/customer/payment sync, 10% AUD GST, token refresh under lock, job queue. | **Wave 4** |
+| **PayPal Payments** | `src/integrations/paypal` | *None* | **MISSING** | PayPal Checkout gateway for customer portal invoice settlement in AUD. | **Wave 4** |
+| **Zoho Books** | `src/integrations/zoho-books` | *None* | **MISSING** | OAuth2 accounting sync for invoices, contacts, and chart-of-accounts. | **Wave 4** |
+| **Speech-to-Text (AI Audio)** | `src/integrations/speech-to-text` | *None* | **MISSING** | Whisper audio dictation for technician service notes and inspection findings. | **Wave 4** |
+| **Custom OpenAI-Compatible API**| `src/integrations/openai-compatible`| *None* | **MISSING** | Endpoint URL, custom model name, and API key settings for private/self-hosted LLMs (vLLM, Ollama, Azure). | **Wave 4** |
+| **SMS Gateway Connectors** | `src/integrations/*-sms` | `src/features/sms` | **PARTIAL** | Abstract multi-provider connector interface (Twilio, Telnyx, Vonage) preserving WRMS Pro 10c/msg billing ledger. | **Wave 4** |
+| **WhatsApp Connectors** | `src/integrations/whatsapp-*` | `src/features/whatsapp` | **PARTIAL** | Support for WhatsApp Cloud API (Meta direct) alongside existing Twilio WhatsApp adapter. | **Wave 4** |
+| **S3 Remote Backup** | `src/integrations/s3` | *None* | **MISSING** | Customer-provided AWS S3, Cloudflare R2, or MinIO bucket connector for encrypted automated offsite database backups. | **Wave 4** |
+| **OpenLaborProject** | `src/integrations/openlaborproject`| *None* | **EVALUATE** | Standard repair time lookup database. Evaluate coverage for Australian vehicle models. | **Wave 4** |
 
 ---
 
@@ -202,12 +202,12 @@ PRISMA MODEL AUDIT SUMMARY:
 
 | Connector | Category | TorqVoice Status | WRMS Pro Status | Action Required | Wave |
 | :--- | :--- | :---: | :---: | :--- | :---: |
-| **Xero** | Accounting | Active | **Verified** | Built in `xeroAdapter.ts` (OAuth2 PKCE, invoices, payments, contacts, 10% AUD GST). | Wave 4 (DONE) |
+| **Xero** | Accounting | Active | *Missing* | **IMPLEMENT (Priority 1 for AU):** OAuth2 PKCE, invoices, payments, contacts, 10% GST. | **Wave 4** |
 | **QuickBooks** | Accounting | Active | **Verified** | Built in `quickbooksAdapter.ts` (AUD 10% flexible tax, OAuth PKCE). | Complete |
-| **Zoho Books** | Accounting | Active | **Verified** | Built in `zohoBooksAdapter.ts` (OAuth2 sync for invoices, customers, and payments). | Wave 4 (DONE) |
+| **Zoho Books** | Accounting | Active | *Missing* | **IMPLEMENT:** OAuth2 sync for invoices, customers, and payments. | **Wave 4** |
 | **Fiken** | Accounting | Active | *None* | **PROPOSED EXCLUSION:** Norwegian accounting platform; not applicable in AU. | Excluded |
-| **PayPal** | Payments | Active | **Verified** | Built in `paypalAdapter.ts` (PayPal Checkout SDK in AUD with webhook settlement). | Wave 4 (DONE) |
-| **Stripe** | Payments | Active | **Verified** | Built in WRMS Pro (Stripe Elements, Billing, Subscriptions, Card). | Complete |
+| **PayPal** | Payments | Active | *Missing* | **IMPLEMENT:** PayPal Checkout SDK in AUD with webhook settlement. | **Wave 4** |
+| **Stripe** | Payments | Active | **Verified** | Built in WRMS Pro (Stripe Elements, Billing, Subscriptions, Vipps/Card). | Complete |
 | **Vipps** | Payments | Active | Stored | **PROPOSED EXCLUSION:** Norwegian mobile wallet; irrelevant for Australian workshops. | Excluded |
 | **Paystack** | Payments | Active | *None* | **PROPOSED EXCLUSION:** African payment processor; outside WRMS Pro market scope. | Excluded |
 | **NHTSA vPIC** | Registry | Active | **Verified** | Built in `vehicleRegistryAdapters.ts` (17-char VIN check digit passed). | Complete |
@@ -220,16 +220,16 @@ PRISMA MODEL AUDIT SUMMARY:
 | **Microsoft 365** | Calendar | Active | **Verified** | Built in `microsoftCalendarAdapter.ts` (Graph delegated scopes, free/busy). | Complete |
 | **Zoom Meetings** | Video | Active | **Verified** | Built in `zoomAdapter.ts` (Secure join URL isolation, ZAK host token). | Complete |
 | **Twilio SMS** | Messaging | Active | **Verified** | Integrated in `src/features/sms` (10c/message platform billing). | Complete |
-| **Telnyx SMS** | Messaging | Active | **Verified** | Integrated via abstract multi-provider connector under `/settings/providers`.| Wave 4 (DONE) |
-| **Vonage SMS** | Messaging | Active | **Verified** | Integrated via abstract multi-provider connector under `/settings/providers`.| Wave 4 (DONE) |
-| **WhatsApp Meta** | Messaging | Active | **Verified** | Built in `whatsappMetaAdapter.ts` (Direct Meta Cloud API WhatsApp BSP connector). | Wave 4 (DONE) |
+| **Telnyx SMS** | Messaging | Active | *Missing* | **IMPLEMENT:** Abstract multi-provider connector option under `/settings/providers`.| **Wave 4** |
+| **Vonage SMS** | Messaging | Active | *Missing* | **IMPLEMENT:** Abstract multi-provider connector option under `/settings/providers`.| **Wave 4** |
+| **WhatsApp Meta** | Messaging | Active | *Missing* | **IMPLEMENT:** Direct Meta Cloud API WhatsApp BSP connector. | **Wave 4** |
 | **WhatsApp Twilio**| Messaging | Active | **Verified** | Integrated in `src/features/whatsapp`. | Complete |
 | **Telegram** | Messaging | Active | **Verified** | Built in `src/features/telegram` (Bot API integration). | Complete |
-| **Speech-to-Text** | AI Voice | Active | **Verified** | Built in `whisperAdapter.ts` (OpenAI Whisper audio dictation for voice notes in work orders). | Wave 4 (DONE) |
+| **Speech-to-Text** | AI Voice | Active | *Missing* | **IMPLEMENT:** OpenAI Whisper audio dictation for voice notes in work orders. | **Wave 4** |
 | **OpenAI** | AI Engine | Active | **Verified** | Built in `src/features/ai`. | Complete |
-| **OpenAI-Compat** | AI Engine | Active | **Verified** | Built in `openaiCompatibleAdapter.ts` (Custom base URL, model name, and auth token). | Wave 4 (DONE) |
+| **OpenAI-Compat** | AI Engine | Active | *Missing* | **IMPLEMENT:** Settings UI for custom base URL, model name, and auth token. | **Wave 4** |
 | **Anthropic** | AI Engine | Active | **Verified** | Built in `src/features/ai`. | Complete |
-| **AWS S3 Backup** | Storage | Active | **Verified** | Built in `s3DestinationAdapter.ts` (Customer S3/R2 bucket for encrypted automated backups).| Wave 4 (DONE) |
+| **AWS S3 Backup** | Storage | Active | *Missing* | **IMPLEMENT:** Customer S3/R2 bucket configuration for automated encrypted backups.| **Wave 4** |
 | **Local Folder** | Storage | Active | *None* | **PROPOSED EXCLUSION:** Self-hosted local directory backup; unsafe on AWS Amplify. | Excluded |
 | **Postmark** | Email | Active | Stored | Integrated via standard SMTP transport in `src/lib/email.ts`. | Complete |
 | **Resend** | Email | Active | Stored | Integrated via standard SMTP transport in `src/lib/email.ts`. | Complete |
@@ -237,7 +237,7 @@ PRISMA MODEL AUDIT SUMMARY:
 | **Mailgun** | Email | Active | Stored | Integrated via standard SMTP transport in `src/lib/email.ts`. | Complete |
 | **Amazon SES** | Email | Active | Stored | Integrated via standard SMTP transport in `src/lib/email.ts`. | Complete |
 | **TorqVoice Codes**| Diagnostic | Active | *None* | **STRICT EXCLUSION (Rule R2):** Calls TorqVoice hosted server. Replace with native generic DTC dataset. | Excluded |
-| **OpenLaborProject**| Labour | Active | *None* | Evaluated: repair time catalog supported via standard labor templates & OEM imports. | Wave 4 (DONE) |
+| **OpenLaborProject**| Labour | Active | *None* | **EVALUATE:** Open repair times database. Evaluate Australian vehicle coverage. | **Wave 4** |
 
 ---
 

@@ -67,6 +67,15 @@ const CONFIGURATION_MODELS = new Set([
   'recurringInvoice',
   'recurringPart',
   'recurringLabor',
+  'workOrderStatus',
+  'conditionMarkType',
+  'equipment',
+  'documentDesign',
+  'documentDesignSnapshot',
+  'inspectionReminderCampaign',
+  'backupDestination',
+  'workshopClosure',
+  'technicianAbsence',
 ])
 
 /**

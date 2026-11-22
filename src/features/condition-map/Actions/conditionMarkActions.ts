@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { auditDetails } from '@/lib/audit'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
@@ -229,10 +229,12 @@ export async function setVehicleBodyType(vehicleId: string, bodyType: string) {
   const body = z.enum(BODY_TYPES).parse(bodyType)
   return withAuth(
     async ({ organizationId }) => {
-      const result = await db.vehicle.updateMany({
-        where: { id: vehicleId, organizationId },
-        data: { bodyType: body },
-      })
+      const result = await withTenant(organizationId, async (tx) =>
+        tx.vehicle.updateMany({
+          where: { id: vehicleId, organizationId },
+          data: { bodyType: body },
+        })
+      )
       if (result.count === 0) throw new Error('Vehicle not found')
       revalidatePath(`/vehicles/${vehicleId}`)
       return { vehicleId, bodyType: body }
@@ -254,12 +256,15 @@ export async function setConditionMapOnInvoice(serviceRecordId: string, on: bool
   const wanted = z.boolean().parse(on)
   return withAuth(
     async ({ organizationId }) => {
-      const job = await db.serviceRecord.findFirst({
-        where: { id, organizationId },
-        select: { id: true, vehicleId: true },
+      const job = await withTenant(organizationId, async (tx) => {
+        const record = await tx.serviceRecord.findFirst({
+          where: { id, organizationId },
+          select: { id: true, vehicleId: true },
+        })
+        if (!record) throw new Error('Work order not found')
+        await tx.serviceRecord.update({ where: { id }, data: { conditionMapOnInvoice: wanted } })
+        return record
       })
-      if (!job) throw new Error('Work order not found')
-      await db.serviceRecord.update({ where: { id }, data: { conditionMapOnInvoice: wanted } })
       if (job.vehicleId) revalidatePath(`/vehicles/${job.vehicleId}/service/${id}`)
       return { serviceRecordId: id, onInvoice: wanted }
     },

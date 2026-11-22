@@ -1,5 +1,5 @@
 import 'server-only'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { builtinMarkNames, conditionMapLabelsFrom, loadConditionMapMessages } from './labels'
 import { type ConditionMarkData, type MarkScope, numberedMarks, splitMarks } from './marks'
 import { type MarkType, type MarkTypeRow, resolveMarkTypes } from './markTypes'
@@ -37,15 +37,17 @@ export async function loadVehicleConditionMarks(
   organizationId: string,
   vehicleId: string
 ): Promise<ConditionMarkData[]> {
-  const rows = await db.conditionMark.findMany({
-    where: { vehicleId, organizationId },
-    select: {
-      ...MARK_SELECT,
-      serviceRecord: { select: { createdAt: true } },
-      inspection: { select: { createdAt: true } },
-    },
-    orderBy: { recordedAt: 'asc' },
-  })
+  const rows = await withTenant(organizationId, async (tx) =>
+    tx.conditionMark.findMany({
+      where: { vehicleId, organizationId },
+      select: {
+        ...MARK_SELECT,
+        serviceRecord: { select: { createdAt: true } },
+        inspection: { select: { createdAt: true } },
+      },
+      orderBy: { recordedAt: 'asc' },
+    })
+  )
   return numberedMarks(
     rows.map(({ serviceRecord, inspection, ...mark }) => ({
       ...mark,
@@ -68,7 +70,9 @@ export async function loadVisitConditionMap(
   if (!vehicleId) return null
   const [marks, vehicle] = await Promise.all([
     loadVehicleConditionMarks(organizationId, vehicleId),
-    db.vehicle.findFirst({ where: { id: vehicleId, organizationId }, select: { bodyType: true } }),
+    withTenant(organizationId, async (tx) =>
+      tx.vehicle.findFirst({ where: { id: vehicleId, organizationId }, select: { bodyType: true } })
+    ),
   ])
   const own = splitMarks(marks, scope).own
   if (own.length === 0) return null
@@ -111,19 +115,21 @@ export async function visitConditionMapIn(
 
 /** The workshop's stored changes to the catalogue. */
 export async function loadMarkTypeRows(organizationId: string) {
-  return db.conditionMarkType.findMany({
-    where: { organizationId },
-    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-    select: {
-      id: true,
-      key: true,
-      name: true,
-      shape: true,
-      color: true,
-      sortOrder: true,
-      hidden: true,
-    },
-  })
+  return withTenant(organizationId, async (tx) =>
+    tx.conditionMarkType.findMany({
+      where: { organizationId },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+      select: {
+        id: true,
+        key: true,
+        name: true,
+        shape: true,
+        color: true,
+        sortOrder: true,
+        hidden: true,
+      },
+    })
+  )
 }
 
 /** The workshop's kinds of mark, named in the reader's language. */

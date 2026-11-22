@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { getLocale } from 'next-intl/server'
 import { z } from 'zod'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { markTypeCatalogue } from '../Lib/loadMarks.server'
@@ -48,13 +48,12 @@ export async function createMarkType(input: unknown) {
   const data = markTypeInput.parse(input)
   return withAuth(
     async ({ organizationId }) => {
-      const count = await db.conditionMarkType.count({ where: { organizationId } })
-      if (count >= MAX_TYPES)
-        throw new Error('The workshop has as many kinds of mark as it can take')
       const catalogue = await markTypeCatalogue(organizationId, await getLocale())
       const last = catalogue.reduce((max, type) => Math.max(max, type.sortOrder), -1)
-      // Two writes, since the key is made from the id.
-      const created = await db.$transaction(async (tx) => {
+      const created = await withTenant(organizationId, async (tx) => {
+        const count = await tx.conditionMarkType.count({ where: { organizationId } })
+        if (count >= MAX_TYPES)
+          throw new Error('The workshop has as many kinds of mark as it can take')
         const row = await tx.conditionMarkType.create({
           data: { organizationId, key: 'pending', ...data, sortOrder: last + 1 },
           select: { id: true },
@@ -88,18 +87,20 @@ export async function updateMarkType(input: unknown) {
   const { key, ...data } = markTypeInput.extend({ key: z.string().min(1) }).parse(input)
   return withAuth(
     async ({ organizationId }) => {
-      const existing = await db.conditionMarkType.findUnique({
-        where: { organizationId_key: { organizationId, key } },
-        select: { id: true },
-      })
-      if (!existing && !isBuiltinMarkKey(key)) throw new Error('Kind of mark not found')
       const catalogue = await markTypeCatalogue(organizationId, await getLocale())
       const current = catalogue.find((type) => type.key === key)
-      const saved = await db.conditionMarkType.upsert({
-        where: { organizationId_key: { organizationId, key } },
-        update: data,
-        create: { organizationId, key, ...data, sortOrder: current?.sortOrder ?? catalogue.length },
-        select: { id: true, key: true, name: true },
+      const saved = await withTenant(organizationId, async (tx) => {
+        const existing = await tx.conditionMarkType.findUnique({
+          where: { organizationId_key: { organizationId, key } },
+          select: { id: true },
+        })
+        if (!existing && !isBuiltinMarkKey(key)) throw new Error('Kind of mark not found')
+        return tx.conditionMarkType.upsert({
+          where: { organizationId_key: { organizationId, key } },
+          update: data,
+          create: { organizationId, key, ...data, sortOrder: current?.sortOrder ?? catalogue.length },
+          select: { id: true, key: true, name: true },
+        })
       })
       revalidate()
       return saved
@@ -125,18 +126,21 @@ export async function removeMarkType(key: string) {
   const parsed = z.string().min(1).parse(key)
   return withAuth(
     async ({ organizationId }) => {
-      const row = await db.conditionMarkType.findUnique({
-        where: { organizationId_key: { organizationId, key: parsed } },
-        select: { id: true, name: true },
+      const deleted = await withTenant(organizationId, async (tx) => {
+        const row = await tx.conditionMarkType.findUnique({
+          where: { organizationId_key: { organizationId, key: parsed } },
+          select: { id: true, name: true },
+        })
+        if (!row) throw new Error('Kind of mark not found')
+        if (!isBuiltinMarkKey(parsed)) {
+          const inUse = await tx.conditionMark.count({ where: { organizationId, kind: parsed } })
+          if (inUse > 0) throw new Error('Marks of this kind exist; hide it instead')
+        }
+        await tx.conditionMarkType.delete({ where: { id: row.id } })
+        return { id: row.id, name: row.name, key: parsed }
       })
-      if (!row) throw new Error('Kind of mark not found')
-      if (!isBuiltinMarkKey(parsed)) {
-        const inUse = await db.conditionMark.count({ where: { organizationId, kind: parsed } })
-        if (inUse > 0) throw new Error('Marks of this kind exist; hide it instead')
-      }
-      await db.conditionMarkType.delete({ where: { id: row.id } })
       revalidate()
-      return { id: row.id, name: row.name, key: parsed }
+      return deleted
     },
     {
       requiredPermissions: MANAGE,
@@ -162,11 +166,11 @@ export async function reorderMarkTypes(input: unknown) {
       if (keys.length !== known.size || keys.some((key) => !known.has(key))) {
         throw new Error('The list of kinds does not match')
       }
-      // A built-in kind moved for the first time gets a row to hold its place.
-      await db.$transaction(
-        keys.map((key, sortOrder) => {
+      await withTenant(organizationId, async (tx) => {
+        for (let sortOrder = 0; sortOrder < keys.length; sortOrder++) {
+          const key = keys[sortOrder]
           const type = known.get(key)!
-          return db.conditionMarkType.upsert({
+          await tx.conditionMarkType.upsert({
             where: { organizationId_key: { organizationId, key } },
             update: { sortOrder },
             create: {
@@ -179,8 +183,8 @@ export async function reorderMarkTypes(input: unknown) {
               sortOrder,
             },
           })
-        })
-      )
+        }
+      })
       revalidate()
       return { count: keys.length }
     },

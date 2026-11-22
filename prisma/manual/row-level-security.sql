@@ -51,7 +51,7 @@
 -- nothing at all (once the role changes) or silently nothing-at-all-changes
 -- (while it stays superuser). Neither is a good surprise.
 --
--- 42 tables get a policy; 3 carry organizationId and are excluded:
+-- 59 tables get a policy; 3 carry organizationId and are excluded:
 --   organization_members: circular -- membership is what establishes the current organisation, so a policy keyed on that setting would make it unreadable
 --   team_invitations: circular -- accepting an invitation is how someone joins an organisation, so the row is read before any membership or setting exists. The token is 32 bytes and single-use, and every other query on this table filters by organizationId, which check:tenancy enforces
 --   customer_sessions: circular -- the portal session row is what says which organisation the cookie belongs to, so it is read before the setting can be made. Its token is the credential; every other query on this table filters by organizationId
@@ -114,6 +114,38 @@ CREATE POLICY "audit_logs_tenant_isolation" ON "audit_logs"
          OR ("organizationId" IS NULL
              AND current_setting('app.platform_scope', true) = 'on'));
 
+-- backup_destinations
+ALTER TABLE "backup_destinations" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "backup_destinations" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "backup_destinations_tenant_isolation" ON "backup_destinations";
+CREATE POLICY "backup_destinations_tenant_isolation" ON "backup_destinations"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- backup_runs
+ALTER TABLE "backup_runs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "backup_runs" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "backup_runs_tenant_isolation" ON "backup_runs";
+CREATE POLICY "backup_runs_tenant_isolation" ON "backup_runs"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- condition_mark_types
+ALTER TABLE "condition_mark_types" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "condition_mark_types" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "condition_mark_types_tenant_isolation" ON "condition_mark_types";
+CREATE POLICY "condition_mark_types_tenant_isolation" ON "condition_mark_types"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- condition_marks
+ALTER TABLE "condition_marks" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "condition_marks" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "condition_marks_tenant_isolation" ON "condition_marks";
+CREATE POLICY "condition_marks_tenant_isolation" ON "condition_marks"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
 -- custom_field_definitions
 ALTER TABLE "custom_field_definitions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "custom_field_definitions" FORCE ROW LEVEL SECURITY;
@@ -154,11 +186,67 @@ CREATE POLICY "dashboard_widgets_tenant_isolation" ON "dashboard_widgets"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 
+-- document_design_snapshots
+ALTER TABLE "document_design_snapshots" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "document_design_snapshots" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "document_design_snapshots_tenant_isolation" ON "document_design_snapshots";
+CREATE POLICY "document_design_snapshots_tenant_isolation" ON "document_design_snapshots"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- document_designs
+ALTER TABLE "document_designs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "document_designs" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "document_designs_tenant_isolation" ON "document_designs";
+CREATE POLICY "document_designs_tenant_isolation" ON "document_designs"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- equipment
+ALTER TABLE "equipment" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "equipment" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "equipment_tenant_isolation" ON "equipment";
+CREATE POLICY "equipment_tenant_isolation" ON "equipment"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- import_batches
+ALTER TABLE "import_batches" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "import_batches" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "import_batches_tenant_isolation" ON "import_batches";
+CREATE POLICY "import_batches_tenant_isolation" ON "import_batches"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- import_row_errors
+ALTER TABLE "import_row_errors" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "import_row_errors" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "import_row_errors_tenant_isolation" ON "import_row_errors";
+CREATE POLICY "import_row_errors_tenant_isolation" ON "import_row_errors"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
 -- inspection_quote_requests
 ALTER TABLE "inspection_quote_requests" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "inspection_quote_requests" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "inspection_quote_requests_tenant_isolation" ON "inspection_quote_requests";
 CREATE POLICY "inspection_quote_requests_tenant_isolation" ON "inspection_quote_requests"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- inspection_reminder_campaigns
+ALTER TABLE "inspection_reminder_campaigns" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "inspection_reminder_campaigns" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inspection_reminder_campaigns_tenant_isolation" ON "inspection_reminder_campaigns";
+CREATE POLICY "inspection_reminder_campaigns_tenant_isolation" ON "inspection_reminder_campaigns"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- inspection_reminder_sends
+ALTER TABLE "inspection_reminder_sends" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "inspection_reminder_sends" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inspection_reminder_sends_tenant_isolation" ON "inspection_reminder_sends";
+CREATE POLICY "inspection_reminder_sends_tenant_isolation" ON "inspection_reminder_sends"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 
@@ -202,6 +290,14 @@ CREATE POLICY "labor_presets_tenant_isolation" ON "labor_presets"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 
+-- member_signatures
+ALTER TABLE "member_signatures" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "member_signatures" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "member_signatures_tenant_isolation" ON "member_signatures";
+CREATE POLICY "member_signatures_tenant_isolation" ON "member_signatures"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
 -- notifications
 ALTER TABLE "notifications" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "notifications" FORCE ROW LEVEL SECURITY;
@@ -231,6 +327,14 @@ ALTER TABLE "quotes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "quotes" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "quotes_tenant_isolation" ON "quotes";
 CREATE POLICY "quotes_tenant_isolation" ON "quotes"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- realtime_activities
+ALTER TABLE "realtime_activities" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "realtime_activities" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "realtime_activities_tenant_isolation" ON "realtime_activities";
+CREATE POLICY "realtime_activities_tenant_isolation" ON "realtime_activities"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 
@@ -319,6 +423,22 @@ ALTER TABLE "suppliers" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "suppliers" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "suppliers_tenant_isolation" ON "suppliers";
 CREATE POLICY "suppliers_tenant_isolation" ON "suppliers"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- technician_absences
+ALTER TABLE "technician_absences" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "technician_absences" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "technician_absences_tenant_isolation" ON "technician_absences";
+CREATE POLICY "technician_absences_tenant_isolation" ON "technician_absences"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- technician_login_codes
+ALTER TABLE "technician_login_codes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "technician_login_codes" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "technician_login_codes_tenant_isolation" ON "technician_login_codes";
+CREATE POLICY "technician_login_codes_tenant_isolation" ON "technician_login_codes"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 
@@ -423,6 +543,22 @@ ALTER TABLE "work_bays" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "work_bays" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "work_bays_tenant_isolation" ON "work_bays";
 CREATE POLICY "work_bays_tenant_isolation" ON "work_bays"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- work_order_statuses
+ALTER TABLE "work_order_statuses" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "work_order_statuses" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "work_order_statuses_tenant_isolation" ON "work_order_statuses";
+CREATE POLICY "work_order_statuses_tenant_isolation" ON "work_order_statuses"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- workshop_closures
+ALTER TABLE "workshop_closures" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "workshop_closures" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "workshop_closures_tenant_isolation" ON "workshop_closures";
+CREATE POLICY "workshop_closures_tenant_isolation" ON "workshop_closures"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 

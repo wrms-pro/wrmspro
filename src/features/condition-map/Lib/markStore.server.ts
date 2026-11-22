@@ -1,5 +1,5 @@
 import 'server-only'
-import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { releaseFiles } from '@/lib/files/manager'
 import { assertOwnUploads } from '@/lib/upload-url'
 import {
@@ -35,38 +35,40 @@ export async function assertSheetOpen(
   organizationId: string,
   scope: MarkSheet
 ): Promise<MarkScope> {
-  if (scope.inspectionId) {
-    const inspection = await db.inspection.findFirst({
-      where: { id: scope.inspectionId, organizationId, vehicleId: scope.vehicleId },
-      select: {
-        status: true,
-        createdAt: true,
-        items: { where: { id: scope.inspectionItemId ?? '' }, select: { id: true } },
-      },
-    })
-    if (!inspection) throw new Error('Inspection not found')
-    if (inspection.status === 'completed')
-      throw new Error('Reopen the inspection to change its condition map')
-    if (scope.inspectionItemId && inspection.items.length === 0) throw new Error('Check not found')
-    return {
-      inspectionId: scope.inspectionId,
-      inspectionItemId: scope.inspectionItemId ?? '',
-      openedAt: inspection.createdAt,
+  return withTenant(organizationId, async (tx) => {
+    if (scope.inspectionId) {
+      const inspection = await tx.inspection.findFirst({
+        where: { id: scope.inspectionId, organizationId, vehicleId: scope.vehicleId },
+        select: {
+          status: true,
+          createdAt: true,
+          items: { where: { id: scope.inspectionItemId ?? '' }, select: { id: true } },
+        },
+      })
+      if (!inspection) throw new Error('Inspection not found')
+      if (inspection.status === 'completed')
+        throw new Error('Reopen the inspection to change its condition map')
+      if (scope.inspectionItemId && inspection.items.length === 0) throw new Error('Check not found')
+      return {
+        inspectionId: scope.inspectionId,
+        inspectionItemId: scope.inspectionItemId ?? '',
+        openedAt: inspection.createdAt,
+      }
     }
-  }
-  if (scope.serviceRecordId) {
-    const job = await db.serviceRecord.findFirst({
-      where: { id: scope.serviceRecordId, organizationId, vehicleId: scope.vehicleId },
-      select: { id: true, inspectionId: true, createdAt: true },
-    })
-    if (!job) throw new Error('Work order not found')
-    return {
-      serviceRecordId: job.id,
-      linkedInspectionId: job.inspectionId,
-      openedAt: job.createdAt,
+    if (scope.serviceRecordId) {
+      const job = await tx.serviceRecord.findFirst({
+        where: { id: scope.serviceRecordId, organizationId, vehicleId: scope.vehicleId },
+        select: { id: true, inspectionId: true, createdAt: true },
+      })
+      if (!job) throw new Error('Work order not found')
+      return {
+        serviceRecordId: job.id,
+        linkedInspectionId: job.inspectionId,
+        openedAt: job.createdAt,
+      }
     }
-  }
-  throw new Error('A mark needs a sheet to be drawn on')
+    throw new Error('A mark needs a sheet to be drawn on')
+  })
 }
 
 /** The pages that show a sheet's marks. */
@@ -88,15 +90,19 @@ export function markPaths(scope: {
  */
 export async function assertKnownKind(organizationId: string, kind: string | undefined) {
   if (!kind || !kind.startsWith('own_')) return
-  const known = await db.conditionMarkType.count({ where: { organizationId, key: kind } })
+  const known = await withTenant(organizationId, async (tx) =>
+    tx.conditionMarkType.count({ where: { organizationId, key: kind } })
+  )
   if (!known) throw new Error('Unknown kind of mark')
 }
 
 export async function ownMark(organizationId: string, id: string): Promise<ConditionMarkData> {
-  const mark = await db.conditionMark.findFirst({
-    where: { id, organizationId },
-    select: MARK_SELECT,
-  })
+  const mark = await withTenant(organizationId, async (tx) =>
+    tx.conditionMark.findFirst({
+      where: { id, organizationId },
+      select: MARK_SELECT,
+    })
+  )
   if (!mark) throw new Error('Mark not found')
   return mark
 }
@@ -108,31 +114,33 @@ export async function createMark(
 ): Promise<ConditionMarkData> {
   await assertSheetOpen(organizationId, input)
   await assertKnownKind(organizationId, input.kind)
-  const mark = await db.conditionMark.create({
-    data: {
-      organizationId,
-      vehicleId: input.vehicleId,
-      inspectionId: input.inspectionId ?? null,
-      inspectionItemId: input.inspectionItemId ?? null,
-      serviceRecordId: input.serviceRecordId ?? null,
-      bodyType: input.bodyType,
-      view: input.view,
-      panel: input.panel,
-      x: input.x,
-      y: input.y,
-      kind: input.kind,
-      severity: input.severity,
-      note: input.note?.trim() || null,
-      recordedById: userId,
-    },
-    select: MARK_SELECT,
+  return withTenant(organizationId, async (tx) => {
+    const mark = await tx.conditionMark.create({
+      data: {
+        organizationId,
+        vehicleId: input.vehicleId,
+        inspectionId: input.inspectionId ?? null,
+        inspectionItemId: input.inspectionItemId ?? null,
+        serviceRecordId: input.serviceRecordId ?? null,
+        bodyType: input.bodyType,
+        view: input.view,
+        panel: input.panel,
+        x: input.x,
+        y: input.y,
+        kind: input.kind,
+        severity: input.severity,
+        note: input.note?.trim() || null,
+        recordedById: userId,
+      },
+      select: MARK_SELECT,
+    })
+    // The vehicle remembers which drawing it is marked on.
+    await tx.vehicle.updateMany({
+      where: { id: input.vehicleId, organizationId, bodyType: null },
+      data: { bodyType: input.bodyType },
+    })
+    return mark
   })
-  // The vehicle remembers which drawing it is marked on.
-  await db.vehicle.updateMany({
-    where: { id: input.vehicleId, organizationId, bodyType: null },
-    data: { bodyType: input.bodyType },
-  })
-  return mark
 }
 
 export async function patchMark(
@@ -143,26 +151,30 @@ export async function patchMark(
   const before = await ownMark(organizationId, id)
   await assertSheetOpen(organizationId, before)
   await assertKnownKind(organizationId, patch.kind)
-  const after = await db.conditionMark.update({
-    where: { id },
-    data: {
-      ...(patch.kind ? { kind: patch.kind } : {}),
-      ...(patch.severity ? { severity: patch.severity } : {}),
-      ...(patch.note !== undefined ? { note: patch.note?.trim() || null } : {}),
-      ...(patch.x !== undefined ? { x: patch.x } : {}),
-      ...(patch.y !== undefined ? { y: patch.y } : {}),
-      ...(patch.view ? { view: patch.view } : {}),
-      ...(patch.panel ? { panel: patch.panel } : {}),
-    },
-    select: MARK_SELECT,
-  })
+  const after = await withTenant(organizationId, async (tx) =>
+    tx.conditionMark.update({
+      where: { id },
+      data: {
+        ...(patch.kind ? { kind: patch.kind } : {}),
+        ...(patch.severity ? { severity: patch.severity } : {}),
+        ...(patch.note !== undefined ? { note: patch.note?.trim() || null } : {}),
+        ...(patch.x !== undefined ? { x: patch.x } : {}),
+        ...(patch.y !== undefined ? { y: patch.y } : {}),
+        ...(patch.view ? { view: patch.view } : {}),
+        ...(patch.panel ? { panel: patch.panel } : {}),
+      },
+      select: MARK_SELECT,
+    })
+  )
   return { before, after }
 }
 
 export async function deleteMark(organizationId: string, id: string): Promise<ConditionMarkData> {
   const mark = await ownMark(organizationId, id)
   await assertSheetOpen(organizationId, mark)
-  await db.conditionMark.delete({ where: { id } })
+  await withTenant(organizationId, async (tx) => {
+    await tx.conditionMark.delete({ where: { id } })
+  })
   // Its photos go with it, through the file manager like every delete:
   // to the trash, unless some other row still uses the same file.
   await releaseFiles(mark.imageUrls, { organizationId, reason: 'condition mark removed' })
@@ -181,13 +193,15 @@ export async function setMarkResolved(
   resolved: boolean
 ): Promise<{ before: ConditionMarkData; after: ConditionMarkData }> {
   const before = await ownMark(organizationId, id)
-  const after = await db.conditionMark.update({
-    where: { id },
-    data: resolved
-      ? { resolvedAt: new Date(), resolvedById: userId }
-      : { resolvedAt: null, resolvedById: null },
-    select: MARK_SELECT,
-  })
+  const after = await withTenant(organizationId, async (tx) =>
+    tx.conditionMark.update({
+      where: { id },
+      data: resolved
+        ? { resolvedAt: new Date(), resolvedById: userId }
+        : { resolvedAt: null, resolvedById: null },
+      select: MARK_SELECT,
+    })
+  )
   return { before, after }
 }
 
@@ -218,7 +232,7 @@ export async function carryMarks(
 
   const now = new Date()
   const carried: ConditionMarkData[] = []
-  const marks = await db.$transaction(async (tx) => {
+  const marks = await withTenant(organizationId, async (tx) => {
     const created: ConditionMarkData[] = []
     for (const [index, mark] of earlier.entries()) {
       // Closing it is what claims it. Somebody else who carried or
@@ -274,7 +288,9 @@ export async function addMarkPhotos(
   const mark = await ownMark(organizationId, id)
   await assertSheetOpen(organizationId, mark)
   const imageUrls = [...mark.imageUrls, ...urls.filter((u) => !mark.imageUrls.includes(u))]
-  await db.conditionMark.update({ where: { id }, data: { imageUrls } })
+  await withTenant(organizationId, async (tx) =>
+    tx.conditionMark.update({ where: { id }, data: { imageUrls } })
+  )
   return { mark, imageUrls }
 }
 
@@ -292,7 +308,7 @@ export async function appendMarkPhoto(
   assertOwnUploads([url], organizationId)
   const mark = await ownMark(organizationId, id)
   await assertSheetOpen(organizationId, mark)
-  return db.$transaction(async (tx) => {
+  return withTenant(organizationId, async (tx) => {
     await tx.$queryRaw`SELECT id FROM "public"."condition_marks" WHERE id = ${id} FOR UPDATE`
     const current = await tx.conditionMark.findFirst({
       where: { id, organizationId },
@@ -318,7 +334,7 @@ export async function removeMarkPhoto(
   await assertSheetOpen(organizationId, mark)
   // Read and written under the row lock, as an upload is: a photo that
   // landed while this one was being taken off stays on the mark.
-  const { imageUrls, removed } = await db.$transaction(async (tx) => {
+  const { imageUrls, removed } = await withTenant(organizationId, async (tx) => {
     await tx.$queryRaw`SELECT id FROM "public"."condition_marks" WHERE id = ${id} FOR UPDATE`
     const current = await tx.conditionMark.findFirst({
       where: { id, organizationId },
@@ -354,13 +370,15 @@ export async function setMarkResolvedIfUnchanged(
   id: string,
   resolved: boolean
 ): Promise<boolean> {
-  const claimed = await db.conditionMark.updateMany({
-    where: resolved
-      ? { id, organizationId, resolvedAt: null, carriedToId: null }
-      : { id, organizationId, resolvedAt: { not: null }, carriedToId: null },
-    data: resolved
-      ? { resolvedAt: new Date(), resolvedById: userId }
-      : { resolvedAt: null, resolvedById: null },
-  })
+  const claimed = await withTenant(organizationId, async (tx) =>
+    tx.conditionMark.updateMany({
+      where: resolved
+        ? { id, organizationId, resolvedAt: null, carriedToId: null }
+        : { id, organizationId, resolvedAt: { not: null }, carriedToId: null },
+      data: resolved
+        ? { resolvedAt: new Date(), resolvedById: userId }
+        : { resolvedAt: null, resolvedById: null },
+    })
+  )
   return claimed.count === 1
 }

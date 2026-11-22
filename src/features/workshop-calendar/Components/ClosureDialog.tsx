@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
+import { toDateInputValue } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -53,7 +54,7 @@ export function ClosureDialog({ open, onOpenChange, closure, onSave, saving }: P
       setEndTime(closure.endTime || '')
       setRepeatsYearly(closure.repeatsYearly)
     } else {
-      const today = new Date().toISOString().slice(0, 10)
+      const today = toDateInputValue()
       setName('')
       setStartDate(today)
       setEndDate(today)

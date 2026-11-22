@@ -134,6 +134,13 @@ const REMAINING: {
 
   // ── No tenant to declare ──────────────────────────────────────────────────
   {
+    file: 'features/handoff/Actions/handoffActions.ts',
+    sites: 2,
+    reason:
+      'ADR-014 class 2: public token validation resolves organizationId from unauthenticated mobile handoff token.',
+    underRls: 'degrades',
+  },
+  {
     file: 'app/(public)/auth/layout.tsx',
     sites: 1,
     reason: 'Sign-in page: nobody has signed in, so there is no organisation. Allowlisted.',

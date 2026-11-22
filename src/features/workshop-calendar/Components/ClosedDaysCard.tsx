@@ -146,6 +146,7 @@ export function ClosedDaysCard({ initialClosures, canEdit }: Props) {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Edit closure"
                       className="h-7 w-7 text-muted-foreground hover:text-foreground"
                       onClick={() => {
                         setEditingClosure(c)
@@ -157,6 +158,7 @@ export function ClosedDaysCard({ initialClosures, canEdit }: Props) {
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label="Delete closure"
                       className="h-7 w-7 text-destructive hover:bg-destructive/10"
                       onClick={() => {
                         setToDelete(c)

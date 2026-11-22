@@ -3,6 +3,7 @@
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { logAudit } from '@/lib/audit'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { randomBytes } from 'crypto'
 import {
   hashPin,
@@ -55,6 +56,10 @@ export async function setTechnicianPin(technicianId: string, pin: string) {
 
       return { success: true }
     })
+  }, {
+    requiredPermissions: [
+      { action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS },
+    ],
   })
 }
 
@@ -117,5 +122,9 @@ export async function createKioskSetupToken(technicianId: string) {
 
       return { token, expiresAt }
     })
+  }, {
+    requiredPermissions: [
+      { action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS },
+    ],
   })
 }

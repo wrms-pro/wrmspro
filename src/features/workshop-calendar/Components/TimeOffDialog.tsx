@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
+import { toDateInputValue } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -77,7 +78,7 @@ export function TimeOffDialog({
       setEndTime(absence.endTime || '')
       setNote(absence.note || '')
     } else {
-      const today = new Date().toISOString().slice(0, 10)
+      const today = toDateInputValue()
       setTechnicianId(technicians[0]?.id || '')
       setStartDate(today)
       setEndDate(today)

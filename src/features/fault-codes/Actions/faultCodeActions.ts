@@ -94,7 +94,10 @@ export async function attachFaultCode(rawInput: unknown) {
         action: 'faultCode.attach',
         entity: 'VehicleFinding',
         entityId: result.id,
-        details: auditDetails(result.faultCode || 'unknown_code'),
+        details: auditDetails('finding_create', {
+          description: result.description || result.faultCode || 'Fault Code',
+          vehicleId: result.vehicleId,
+        }),
       }),
     }
   )
@@ -166,7 +169,9 @@ export async function resolveFaultCodeFinding(findingId: string, resolvedService
         action: 'faultCode.resolve',
         entity: 'VehicleFinding',
         entityId: result.id,
-        details: auditDetails('resolved'),
+        details: auditDetails('finding_resolve', {
+          description: result.description || 'DTC Fault',
+        }),
       }),
     }
   )

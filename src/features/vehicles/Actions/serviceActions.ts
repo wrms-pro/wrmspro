@@ -12,6 +12,7 @@ import { serviceDateOrderBy } from '@/lib/date-sort'
 import { notificationBus } from '@/lib/notification-bus'
 import { statusColumns, stageOf } from '@/features/work-order-statuses/Lib/stages'
 import { assertTransition } from '@/lib/work-order-status'
+import { AppError } from '@/lib/errors'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
 import { logger } from '@/lib/logger'
@@ -46,14 +47,14 @@ export async function getServiceRecords(vehicleId: string) {
         return records.map((r) =>
           r.invoice
             ? {
-                ...r,
-                ...r.invoice,
-                id: r.id,
-                status: r.status,
-                createdAt: r.createdAt,
-                updatedAt: r.updatedAt,
-                serviceRecordId: r.id,
-              }
+              ...r,
+              ...r.invoice,
+              id: r.id,
+              status: r.status,
+              createdAt: r.createdAt,
+              updatedAt: r.updatedAt,
+              serviceRecordId: r.id,
+            }
             : r
         )
       }),
@@ -124,14 +125,14 @@ export async function getServiceRecordsPaginated(
           records: records.map((r) =>
             r.invoice
               ? {
-                  ...r,
-                  ...r.invoice,
-                  id: r.id,
-                  status: r.status,
-                  createdAt: r.createdAt,
-                  updatedAt: r.updatedAt,
-                  serviceRecordId: r.id,
-                }
+                ...r,
+                ...r.invoice,
+                id: r.id,
+                status: r.status,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                serviceRecordId: r.id,
+              }
               : r
           ),
           total,
@@ -164,14 +165,14 @@ export async function getAllServiceRecords() {
         return records.map((r) =>
           r.invoice
             ? {
-                ...r,
-                ...r.invoice,
-                id: r.id,
-                status: r.status,
-                createdAt: r.createdAt,
-                updatedAt: r.updatedAt,
-                serviceRecordId: r.id,
-              }
+              ...r,
+              ...r.invoice,
+              id: r.id,
+              status: r.status,
+              createdAt: r.createdAt,
+              updatedAt: r.updatedAt,
+              serviceRecordId: r.id,
+            }
             : r
         )
       }),
@@ -244,14 +245,14 @@ export async function getAllServiceRecordsPaginated(params: {
           records: records.map((r) =>
             r.invoice
               ? {
-                  ...r,
-                  ...r.invoice,
-                  id: r.id,
-                  status: r.status,
-                  createdAt: r.createdAt,
-                  updatedAt: r.updatedAt,
-                  serviceRecordId: r.id,
-                }
+                ...r,
+                ...r.invoice,
+                id: r.id,
+                status: r.status,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                serviceRecordId: r.id,
+              }
               : r
           ),
           total,
@@ -510,11 +511,11 @@ export async function createServiceRecord(input: unknown) {
             const costByPartId = new Map(
               linkedIds.length > 0
                 ? (
-                    await tx.inventoryPart.findMany({
-                      where: { id: { in: linkedIds }, organizationId },
-                      select: { id: true, unitCost: true },
-                    })
-                  ).map((row) => [row.id, row.unitCost])
+                  await tx.inventoryPart.findMany({
+                    where: { id: { in: linkedIds }, organizationId },
+                    select: { id: true, unitCost: true },
+                  })
+                ).map((row) => [row.id, row.unitCost])
                 : []
             )
 
@@ -597,16 +598,12 @@ export async function createServiceRecord(input: unknown) {
             mileage?: number
             maintenanceDismissed: boolean
             maintenanceDismissedAt: null
-            readingJobId?: string
-            readingBeforeJob?: number
           } = {
             maintenanceDismissed: false,
             maintenanceDismissedAt: null,
           }
           if (data.mileage && data.mileage > vehicle.mileage) {
             vehicleUpdate.mileage = data.mileage
-            vehicleUpdate.readingJobId = record.id
-            vehicleUpdate.readingBeforeJob = vehicle.mileage
           }
           await tx.vehicle.update({
             where: { id: vehicle.id },
@@ -685,12 +682,12 @@ export async function updateServiceRecord(input: unknown) {
 
         let normUpdateWarranty:
           | {
-              warrantyStatus: string | null
-              warrantyMonths: number | null
-              warrantyMileage: number | null
-              warrantyNotes: string | null
-              warrantyExpiresAt: Date | null
-            }
+            warrantyStatus: string | null
+            warrantyMonths: number | null
+            warrantyMileage: number | null
+            warrantyNotes: string | null
+            warrantyExpiresAt: Date | null
+          }
           | undefined = undefined
 
         if (hasWarrantyUpdate) {
@@ -708,9 +705,9 @@ export async function updateServiceRecord(input: unknown) {
           const expires =
             normalized.warrantyStatus === 'included' && normalized.warrantyMonths
               ? (data.warrantyExpiresAt instanceof Date
-                  ? data.warrantyExpiresAt
-                  : (toSafeDate(data.warrantyExpiresAt) ??
-                    computeWarrantyExpiration(effectiveDate, normalized.warrantyMonths)))
+                ? data.warrantyExpiresAt
+                : (toSafeDate(data.warrantyExpiresAt) ??
+                  computeWarrantyExpiration(effectiveDate, normalized.warrantyMonths)))
               : null
 
           normUpdateWarranty = {
@@ -756,8 +753,8 @@ export async function updateServiceRecord(input: unknown) {
               // cleared so the invoice follows the vehicle's customer again.
               customerId:
                 recordData.vehicleId &&
-                recordData.vehicleId !== existing.vehicleId &&
-                existing.customerId
+                  recordData.vehicleId !== existing.vehicleId &&
+                  existing.customerId
                   ? null
                   : undefined,
               description:
@@ -909,11 +906,7 @@ export async function updateServiceRecord(input: unknown) {
           if (latestRecord?.id === id) {
             await tx.vehicle.update({
               where: { id: existing.vehicle.id },
-              data: {
-                mileage: recordData.mileage,
-                readingJobId: id,
-                readingBeforeJob: existing.vehicle.mileage,
-              },
+              data: { mileage: recordData.mileage },
             })
           }
         }
@@ -1013,6 +1006,9 @@ export async function updateServiceStatus(
             throw new Error(
               `Status "${customStatusObj.name}" belongs to stage "${customStatusObj.stage}", not "${stageOf(status)}"`
             )
+          }
+          if (customStatusObj.stage === 'completed' && stageOf(record.status) === 'pending') {
+            throw new AppError('CONFLICT', `A job in stage "pending" cannot move to a completed status directly.`)
           }
         }
 

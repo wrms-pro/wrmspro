@@ -78,8 +78,8 @@ function emptyMonth(): MonthBucket {
 export async function queryRevenueReport(organizationId: string, start: Date, end: Date) {
   return withTenant(organizationId, async (tx) => {
     const records = await tx.serviceRecord.findMany({
-      // A withdrawn invoice is neither revenue nor outstanding. See NOT_VOIDED.
-      where: { organizationId, startDateTime: { gte: start, lte: end }, ...NOT_VOIDED },
+      // Cancelled jobs and withdrawn invoices are neither revenue nor outstanding (ADR-039).
+      where: { organizationId, startDateTime: { gte: start, lte: end }, status: { not: 'cancelled' }, ...NOT_VOIDED },
       select: {
         serviceDate: true,
         startDateTime: true,
@@ -572,7 +572,7 @@ const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frid
 export async function queryJobAnalyticsReport(organizationId: string, start: Date, end: Date) {
   return withTenant(organizationId, async (tx) => {
     const records = await tx.serviceRecord.findMany({
-      where: { organizationId, startDateTime: { gte: start, lte: end } },
+      where: { organizationId, startDateTime: { gte: start, lte: end }, status: { not: 'cancelled' } },
       select: {
         id: true,
         type: true,

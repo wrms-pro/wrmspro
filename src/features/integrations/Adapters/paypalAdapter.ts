@@ -39,6 +39,14 @@ export async function getPayPalAccessToken(config: PayPalConfig): Promise<string
   return data.access_token
 }
 
+/**
+ * Converts integer cents to PayPal decimal amount string with 2 decimal places.
+ * Example: 100 cents -> '1.00', 1 cent -> '0.01', 0 cents -> '0.00'.
+ */
+export function formatPayPalAmount(amountCents: number): string {
+  return (amountCents / 100).toFixed(2)
+}
+
 /** Creates a PayPal order for an invoice. */
 export async function createPayPalOrder(
   config: PayPalConfig,
@@ -51,7 +59,7 @@ export async function createPayPalOrder(
 ): Promise<{ orderId: string; approveUrl?: string }> {
   const accessToken = await getPayPalAccessToken(config)
   const base = getPayPalApiBase(config.useSandbox)
-  const valueDollars = (order.amountCents / 100).toFixed(2)
+  const valueDollars = formatPayPalAmount(order.amountCents)
 
   const body = {
     intent: 'CAPTURE',

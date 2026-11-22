@@ -13,12 +13,16 @@ import {
 export async function listEquipment(params?: {
   status?: string
   search?: string
+  take?: number
+  skip?: number
 }) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
         const search = params?.search?.trim()
         const status = params?.status && params.status !== 'all' ? params.status : undefined
+        const take = params?.take ? Math.min(params.take, 100) : 50
+        const skip = params?.skip ?? 0
 
         return tx.equipment.findMany({
           where: {
@@ -35,6 +39,8 @@ export async function listEquipment(params?: {
                 }
               : {}),
           },
+          take,
+          skip,
           orderBy: [
             { status: 'asc' },
             { serviceDueAt: 'asc' },

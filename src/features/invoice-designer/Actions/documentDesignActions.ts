@@ -9,11 +9,18 @@ import { DEFAULT_DOCUMENT_SECTIONS, type DocumentSectionConfig } from '../Lib/do
 /**
  * Lists document design templates for an organization.
  */
-export async function listDocumentDesigns(documentType = 'invoice') {
+export async function listDocumentDesigns(
+  documentType = 'invoice',
+  params?: { take?: number; skip?: number }
+) {
   return withAuth(async ({ organizationId }) => {
     return withTenant(organizationId, async (tx) => {
+      const take = params?.take ? Math.min(params.take, 50) : 50
+      const skip = params?.skip ?? 0
       return tx.documentDesign.findMany({
         where: { organizationId, documentType },
+        take,
+        skip,
         orderBy: [{ isDefault: 'desc' }, { createdAt: 'desc' }],
       })
     })

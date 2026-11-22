@@ -39,10 +39,25 @@ export function stageOf(status: string): Stage {
 }
 
 /**
+ * Semantic badge colors from DESIGN.md adhering strictly to WCAG 2.2 AA contrast.
+ */
+export const SEMANTIC_BADGE_COLORS = [
+  'neutral',
+  'brand',
+  'info',
+  'warning',
+  'success',
+  'destructive',
+] as const
+export type SemanticBadgeColor = (typeof SEMANTIC_BADGE_COLORS)[number]
+
+/**
  * Colours a status can have: names from the DESIGN.md semantic palette rather than hex
  * values, so a status reads correctly in both light and dark themes with WCAG 2.2 AA contrast.
+ * Legacy color names are retained as aliases for backward compatibility.
  */
 export const STATUS_COLORS = [
+  ...SEMANTIC_BADGE_COLORS,
   'slate',
   'blue',
   'sky',
@@ -52,66 +67,55 @@ export const STATUS_COLORS = [
   'orange',
   'rose',
   'violet',
-  'brand',
 ] as const
 export type StatusColor = (typeof STATUS_COLORS)[number]
 
-/** Written out in full so Tailwind sees every class. */
+/** Written out in full so Tailwind sees every class with curated semantic tokens. */
 export const STATUS_COLOR_CLASSES: Record<StatusColor, { chip: string; dot: string; label: string }> = {
-  slate: {
-    chip: 'border-slate-500/30 bg-slate-500/10 text-slate-700 dark:text-slate-300',
-    dot: 'bg-slate-500',
-    label: 'Slate',
-  },
-  blue: {
-    chip: 'border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300',
-    dot: 'bg-blue-500',
-    label: 'Blue',
-  },
-  sky: {
-    chip: 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300',
-    dot: 'bg-sky-500',
-    label: 'Sky',
-  },
-  teal: {
-    chip: 'border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-300',
-    dot: 'bg-teal-500',
-    label: 'Teal',
-  },
-  emerald: {
-    chip: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-    dot: 'bg-emerald-500',
-    label: 'Emerald',
-  },
-  amber: {
-    chip: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
-    dot: 'bg-amber-500',
-    label: 'Amber',
-  },
-  orange: {
-    chip: 'border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300',
-    dot: 'bg-orange-500',
-    label: 'Orange',
-  },
-  rose: {
-    chip: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
-    dot: 'bg-rose-500',
-    label: 'Rose',
-  },
-  violet: {
-    chip: 'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300',
-    dot: 'bg-violet-500',
-    label: 'Violet',
+  neutral: {
+    chip: 'border-border bg-muted/60 text-foreground',
+    dot: 'bg-muted-foreground',
+    label: 'Neutral',
   },
   brand: {
-    chip: 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300',
-    dot: 'bg-red-600',
-    label: 'Brand Red',
+    chip: 'border-brand/30 bg-brand/10 text-brand-text',
+    dot: 'bg-brand',
+    label: 'Brand',
   },
+  info: {
+    chip: 'border-info/30 bg-info/10 text-info',
+    dot: 'bg-info',
+    label: 'Info',
+  },
+  warning: {
+    chip: 'border-warning/30 bg-warning/10 text-warning',
+    dot: 'bg-warning',
+    label: 'Warning',
+  },
+  success: {
+    chip: 'border-success/30 bg-success/10 text-success',
+    dot: 'bg-success',
+    label: 'Success',
+  },
+  destructive: {
+    chip: 'border-destructive/30 bg-destructive/10 text-destructive-text',
+    dot: 'bg-destructive',
+    label: 'Destructive',
+  },
+  // Backward-compatible aliases mapped cleanly to semantic tokens:
+  slate: { chip: 'border-border bg-muted/60 text-foreground', dot: 'bg-muted-foreground', label: 'Neutral' },
+  blue: { chip: 'border-info/30 bg-info/10 text-info', dot: 'bg-info', label: 'Info (Blue)' },
+  sky: { chip: 'border-info/30 bg-info/10 text-info', dot: 'bg-info', label: 'Info (Sky)' },
+  teal: { chip: 'border-success/30 bg-success/10 text-success', dot: 'bg-success', label: 'Success (Teal)' },
+  emerald: { chip: 'border-success/30 bg-success/10 text-success', dot: 'bg-success', label: 'Success (Emerald)' },
+  amber: { chip: 'border-warning/30 bg-warning/10 text-warning', dot: 'bg-warning', label: 'Warning (Amber)' },
+  orange: { chip: 'border-warning/30 bg-warning/10 text-warning', dot: 'bg-warning', label: 'Warning (Orange)' },
+  rose: { chip: 'border-destructive/30 bg-destructive/10 text-destructive-text', dot: 'bg-destructive', label: 'Destructive (Rose)' },
+  violet: { chip: 'border-brand/30 bg-brand/10 text-brand-text', dot: 'bg-brand', label: 'Brand (Violet)' },
 }
 
 export function statusColorClasses(color: string | null | undefined) {
-  return STATUS_COLOR_CLASSES[(color as StatusColor) ?? 'slate'] ?? STATUS_COLOR_CLASSES.slate
+  return STATUS_COLOR_CLASSES[(color as StatusColor) ?? 'neutral'] ?? STATUS_COLOR_CLASSES.neutral
 }
 
 /** What a screen needs to draw one of the workshop's statuses. */
@@ -123,6 +127,26 @@ export interface WorkOrderStatusOption {
   notifyCustomer: boolean
   messageTemplate: string | null
   sortOrder: number
+  activeWork?: boolean
+}
+
+/**
+ * Clock accrual semantics (ADR-039):
+ * - Base status: isActiveWork (only in-progress runs clock).
+ * - Custom status: under in-progress stage, custom statuses default to blocked (clock paused)
+ *   unless explicitly configured as active work (activeWork: true).
+ */
+export function isStatusClockRunning(
+  status: string,
+  customStatus?: { stage: Stage | string; activeWork?: boolean | null } | null
+): boolean {
+  if (customStatus) {
+    if (customStatus.stage === 'in-progress') {
+      return customStatus.activeWork === true
+    }
+    return false
+  }
+  return status === 'in-progress'
 }
 
 /** The tokens a status message may use. */

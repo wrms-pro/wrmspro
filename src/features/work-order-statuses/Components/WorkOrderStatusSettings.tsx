@@ -36,8 +36,8 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import {
+  SEMANTIC_BADGE_COLORS,
   STAGES,
-  STATUS_COLORS,
   STATUS_MESSAGE_TOKENS,
   type Stage,
   type StatusColor,
@@ -60,21 +60,21 @@ const SUGGESTIONS = [
   {
     name: 'Ready for pickup',
     stage: 'completed' as Stage,
-    color: 'emerald' as StatusColor,
+    color: 'success' as StatusColor,
     notify: true,
     message: 'Hi {customer_name}, your {vehicle} is ready for pickup at {company_name}.',
   },
   {
     name: 'Waiting for customer',
     stage: 'in-progress' as Stage,
-    color: 'amber' as StatusColor,
+    color: 'warning' as StatusColor,
     notify: false,
     message: '',
   },
   {
     name: 'Waiting for approval',
     stage: 'in-progress' as Stage,
-    color: 'blue' as StatusColor,
+    color: 'info' as StatusColor,
     notify: true,
     message: 'Hi {customer_name}, we need your approval on your {vehicle} before proceeding. Please contact {company_name}.',
   },
@@ -93,7 +93,7 @@ export function WorkOrderStatusSettings({ initialStatuses, canManage }: Props) {
   // Dialog form state
   const [name, setName] = useState('')
   const [stage, setStage] = useState<Stage>('in-progress')
-  const [color, setColor] = useState<StatusColor>('slate')
+  const [color, setColor] = useState<StatusColor>('neutral')
   const [notifyCustomer, setNotifyCustomer] = useState(false)
   const [messageTemplate, setMessageTemplate] = useState('')
 
@@ -420,8 +420,8 @@ export function WorkOrderStatusSettings({ initialStatuses, canManage }: Props) {
             {/* Semantic Color Picker */}
             <div className="space-y-1.5">
               <Label>{t('color', { defaultMessage: 'Colour' })}</Label>
-              <div className="grid grid-cols-5 gap-2">
-                {STATUS_COLORS.map((c) => {
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                {SEMANTIC_BADGE_COLORS.map((c) => {
                   const cfg = statusColorClasses(c)
                   const isSelected = color === c
 
@@ -437,7 +437,7 @@ export function WorkOrderStatusSettings({ initialStatuses, canManage }: Props) {
                       }`}
                     >
                       <span className={`h-3.5 w-3.5 rounded-full ${cfg.dot}`} />
-                      <span className="capitalize text-muted-foreground">{c}</span>
+                      <span className="capitalize text-muted-foreground">{cfg.label}</span>
                     </button>
                   )
                 })}

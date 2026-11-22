@@ -5,20 +5,26 @@ description: Configure custom workflow statuses grouped into lifecycle stages wi
 
 # Work Order Statuses & Stages
 
-WRMS Pro provides a flexible 6-stage lifecycle model (`lead`, `booked`, `in_progress`, `review`, `completed`, `cancelled`) combined with fully customizable tenant-defined work order statuses.
+WRMS Pro provides an operational 3-stage lifecycle hierarchy (`pending`, `in-progress`, `completed`) combined with customizable workshop workflow statuses (ADR-039). The native 7-status transition machine strictly preserves financial and operational invariants while giving workshops complete flexibility.
 
 ## Lifecycle Stages
 
-1. **Lead**: Inquiries and preliminary estimates.
-2. **Booked**: Scheduled appointments and reserved workshop bays.
-3. **In Progress**: Active workshop execution, technician clocking, diagnostic scans.
-4. **Review**: Quality inspection, road testing, invoice reconciliation.
-5. **Completed**: Job closed, final tax invoice unlocked and payable in customer portal, removed from active technician queues.
-6. **Cancelled**: Job rejected or cancelled with full audit history retained (zero data deletion).
+1. **Pending**: Inbound bookings, customer intake, estimate approval, and bay scheduling.
+2. **In Progress**: Active bay operations, technician labor clocking, parts holds, diagnostic scans, and quality assurance road tests.
+3. **Completed**: Finished work orders. Transitioning to completed seals the service record, finalizes the invoice, and exposes it as payable in the customer portal (`/portal/[orgId]/invoices`). Reopening paths (`completed -> pending` or `completed -> in-progress`) update existing invoice rows via upsert without creating duplicate invoices.
+4. **Cancelled (Terminal Invariant)**: Cancelled work orders are non-billable, never generate or expose payable invoices, and are excluded from completed revenue reports. All records, time logs, and parts consumption are retained (zero data destruction).
 
-## Custom Statuses
+## Custom Statuses & Stage Inheritance
 
 Workshops can create custom statuses under **Settings → Work Order Statuses** (`/settings/work-order-statuses`):
-- Assign custom color badges for visual identification on the Work Board.
-- Group each custom status under its parent lifecycle stage.
-- Enable automatic SMS or WhatsApp customer notifications when a work order enters that status.
+- Assign curated semantic badge tokens (`badge-neutral`, `badge-brand`, `badge-info`, `badge-warning`, `badge-success`, `badge-destructive`) adhering to WCAG 2.2 AA contrast with text always beside the indicator dot.
+- Group each custom status under its parent lifecycle stage. Custom statuses strictly inherit their stage's transition rules: a custom status in the `completed` stage **cannot** be reached directly from `pending`.
+- Custom statuses under `in-progress` default to blocked (labor clock paused) unless explicitly configured as active work (`activeWork: true`).
+
+## Offers to Notify
+
+When a status has **Notify Customer** enabled:
+1. **Interactive Prompt**: Changing a job to this status automatically opens the `NotifyCustomerDialog`.
+2. **Template Interpolation**: Pre-populates SMS and email templates using workshop tokens: `{customer_name}`, `{vehicle}`, `{company_name}`, `{current_user}`.
+3. **Safety & Quota Gating**: Outbound messages are blocked in demo mode (`demoGuard`) and respect plan subscription feature entitlements (`requireFeature`).
+4. **Operator Control**: The advisor can edit the message or decline. Declining dispatches nothing and creates zero audit records. Sending records an audit log under `sms.send`.

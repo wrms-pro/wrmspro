@@ -157,6 +157,14 @@ On the **Work Orders** list, the quick buttons offer only the moves that are all
 
 Filter the list with the tabs **All**, **Active**, **Pending**, **In Progress**, **Waiting Parts** and **Completed**.
 
+### Customer Notification Offers
+
+When transitioning a work order into a status configured with customer notifications (e.g. *Waiting for Parts* or *Ready for Pickup*), WRMS Pro offers to notify the customer via SMS or email:
+- **Interactive Prompt (`NotifyCustomerDialog`)**: Prompts the service advisor with a pre-filled message using workshop tokens (`{customer_name}`, `{vehicle}`, `{company_name}`).
+- **Advisor Editing**: You can review and edit the wording before sending, or uncheck SMS/email if not desired.
+- **Safety**: Outbound delivery is disabled in demo mode (`demoGuard`) and gated by your plan's SMS entitlements.
+- **Operator Decision**: Declining sends nothing and creates zero audit records. Sending dispatches the message and logs an audit record under `sms.send`.
+
 ## Permissions
 
 | Action | Permission |

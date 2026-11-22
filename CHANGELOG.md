@@ -19,7 +19,7 @@ All notable changes to the WRMS Pro repository and application are documented in
 - **Spreadsheet Data Import (`ImportBatch`, `ImportRowError`)**: Multi-entity CSV import wizard with delimiter detection, Australian auto-mapping (`Rego`, `Odometer`, `Retail AUD`), validation, dry-run mode, and safe batch undo rollback for customers, vehicles, and inventory.
 - **Inspection Reminders (`InspectionReminderCampaign`, `InspectionReminderSend`)**: Periodic reminder campaign engine calculating due dates, advance reminder windows, template token rendering, and 30-day send deduplication.
 - **Document Designer (`DocumentDesign`, `DocumentDesignSnapshot`)**: 12 modular layout sections with customizable visibility and ordering, plus immutable snapshotting attached to finalized invoices and quotes.
-- **Realtime Activity Bus (`RealtimeActivity`)**: Multi-tier realtime transport with local in-memory emitter for connected WebSockets and PostgreSQL-persisted activity bus with client polling fallback (ADR-039).
+- **Realtime Activity Bus (`RealtimeActivity`)**: Multi-tier realtime transport with local in-memory emitter for connected WebSockets and PostgreSQL-persisted activity bus with client polling fallback (ADR-041).
 - **Data Settings & Encrypted Remote S3 Backups (`BackupDestination`, `BackupRun`)**: Offsite automated backup destinations with AES-256-GCM client-side encryption, SHA-256 integrity checksums, and dry-run restoration rehearsal (ADR-040).
 - **Public Share Link Controls**: Configurable link expiry (7 to 90 days), terms & conditions acceptance gate, and PDF download permissions.
 - **Keyboard Shortcuts Engine**: Global cheat sheet (`?`), quick search (`/`), and rapid 2-key navigation and action shortcuts.

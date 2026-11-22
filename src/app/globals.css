@@ -274,6 +274,38 @@
   --card-edge: color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 
+/* ── Semantic Badge Tokens (WCAG 2.2 AA compliant in both light and dark themes) ── */
+.badge-neutral {
+  border-color: var(--border);
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  color: var(--foreground);
+}
+.badge-brand {
+  border-color: color-mix(in oklab, var(--brand) 30%, transparent);
+  background-color: color-mix(in oklab, var(--brand) 12%, transparent);
+  color: var(--brand-text);
+}
+.badge-info {
+  border-color: color-mix(in oklab, var(--info) 30%, transparent);
+  background-color: color-mix(in oklab, var(--info) 14%, transparent);
+  color: var(--info);
+}
+.badge-warning {
+  border-color: color-mix(in oklab, var(--warning) 30%, transparent);
+  background-color: color-mix(in oklab, var(--warning) 14%, transparent);
+  color: var(--warning);
+}
+.badge-success {
+  border-color: color-mix(in oklab, var(--success) 30%, transparent);
+  background-color: color-mix(in oklab, var(--success) 14%, transparent);
+  color: var(--success);
+}
+.badge-destructive {
+  border-color: color-mix(in oklab, var(--destructive) 30%, transparent);
+  background-color: color-mix(in oklab, var(--destructive) 12%, transparent);
+  color: var(--destructive-text);
+}
+
 /* ════════════════════════════════════════════════════════════════════════
    BASE LAYER
    ════════════════════════════════════════════════════════════════════════ */

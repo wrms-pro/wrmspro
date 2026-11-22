@@ -6,6 +6,8 @@ import { revalidatePath } from 'next/cache'
 import { logAudit } from '@/lib/audit'
 import { encryptBackupData, computeSha256 } from '../Lib/backupCrypto'
 
+const MAX_BACKUP_DESTINATIONS = 5
+
 /**
  * Lists configured remote backup destinations.
  */
@@ -86,6 +88,10 @@ export async function saveBackupDestination(data: {
           },
         })
       } else {
+        const count = await tx.backupDestination.count({ where: { organizationId } })
+        if (count >= MAX_BACKUP_DESTINATIONS) {
+          throw new Error('A workshop may configure at most 5 backup destinations')
+        }
         dest = await tx.backupDestination.create({
           data: {
             organizationId,

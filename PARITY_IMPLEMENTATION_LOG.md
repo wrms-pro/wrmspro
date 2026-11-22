@@ -210,7 +210,7 @@ All requirements V1 through V10 of Gate V have been executed and proven with rea
 ### 6.4 Module 12: Realtime Activity Bus
 - **Status:** COMPLETED & VERIFIED
 - **Prisma Model:** `RealtimeActivity` (`realtime_activities`)
-- **Architecture:** Documented in `docs/adr/ADR-039-cross-instance-realtime-bus.md`. Multi-tier transport combining in-memory `notificationBus` for immediate local WebSocket fan-out, PostgreSQL persistence for cross-Lambda propagation, and client SWR polling fallback via `/api/realtime/activity`.
+- **Architecture:** Documented in `docs/adr/ADR-041-cross-instance-realtime-bus.md`. Multi-tier transport combining in-memory `notificationBus` for immediate local WebSocket fan-out, PostgreSQL persistence for cross-Lambda propagation, and client SWR polling fallback via `/api/realtime/activity`.
 - **Implementation:** `src/lib/realtime/bus.ts` (`publishRealtimeActivity`, `getRecentActivities`), `src/lib/realtime/hooks.ts` (`useRealtimeChannel`), and `src/app/api/realtime/activity/route.ts`.
 
 ### 6.5 Module 13: Data Settings & Encrypted Remote S3 Backups

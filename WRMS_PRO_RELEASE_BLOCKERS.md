@@ -2,7 +2,7 @@
 
 **Audit Date:** 22 November 2026  
 **Auditor Role:** Independent Release Auditor  
-**Release HEAD:** `843e1b3`  
+**Release HEAD:** `a72a566`  
 **Release Verdict:** **READY AFTER SPECIFIC APPROVALS**
 
 ---

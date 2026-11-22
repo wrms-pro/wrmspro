@@ -1,7 +1,7 @@
 # WRMS Pro — Enterprise Gap Matrix & Feature Verification
 
-**Audit Baseline Date:** 21 November 2026  
-**Audited Release Branch:** `release/wrmspro-parity-audit`  
+**Audit Baseline Date:** 22 November 2026  
+**Audited Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `a72a566`)  
 **Evaluation Standard:** TorqVoice functional comparison + Australian enterprise workshop management requirements.
 
 ---
@@ -21,7 +21,7 @@
 
 | Domain & Capability | Advertised Location | WRMS Pro Code Status | Live Deployment Status | TorqVoice Comparison | Gap / Discrepancy Analysis | Action Taken / Planned | Priority | Test / Verification Evidence |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Strict 14-Day Free Trial** | `/pricing`, Onboarding | **Verified** | Broken on deployed `fa84a3c` | N/A (TorqVoice is self-hosted) | Root cause: `check-subscriptions.ts` skipped local trials (`stripeSubscriptionId === null`) and `planForSubscription` used `>` instead of `>=`. Mutations were unguarded. | Fixed `planForSubscription`, cron sweep `expireLocalTrial`, and guarded mutations with `requireActiveSubscription`. | **P0** | `trial-enforcement-lifecycle.test.ts` (10/10 passed) |
+| **Strict 14-Day Free Trial** | `/pricing`, Onboarding | **Verified** | Fixed in release branch `a72a566` (Ready for deploy) | N/A (TorqVoice is self-hosted) | Root cause: `withAuth` was opt-in (only 5 of 117 actions checked subscriptions), `layout.tsx` only redirected on `/` and `/dashboard`, and production Amplify had no EventBridge rules. | Implemented universal fail-closed mutation guard in `withAuth`, full operational redirect in `layout.tsx`, and lazy in-band database self-healing in `isSubscriptionActive`. | **P0** | `trial-enforcement-lifecycle.test.ts` (10/10) & `expired-trial-regression.test.ts` (8/8) passed |
 | **Read-Only Expiration Grace** | `/settings/subscription` | **Verified** | Missing (redirected to paywall) | N/A | Previously locked out users destructively on expiry. | Implemented read-only grace period with persistent banner allowing historical data inspection without paid write access. | **P0** | `subscription-expired-banner.tsx` verified in Next.js layout |
 | **Multi-Tenancy Guard** | Database / Actions | **Verified** | Verified | `withAuth` + Prisma tenant filter | WRMS Pro uses static analysis gates enforcing `organizationId` scoping across 45 tenant-owned models. | Preserved and enforced. | **P0** | `npm run check:tenancy` (45 models, 0 violations); mutation test passed |
 | **Transaction Network Guard** | Transactions | **Verified** | Verified | In-memory pattern | Ensures external network requests (Stripe, SES, SMS) are never executed inside database transactions. | Preserved and enforced. | **P0** | `npm run check:network-in-tx` (0 violations); mutation test caught violation |

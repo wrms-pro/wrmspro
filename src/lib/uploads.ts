@@ -391,6 +391,9 @@ export async function receiveUpload(
   request: Request,
   options: UploadPolicy & { organizationId: string; category: string }
 ): Promise<ReceivedUpload> {
+  const { requireActiveSubscription } = await import('@/lib/features')
+  await requireActiveSubscription(options.organizationId, 'upload files')
+
   const formData = await request.formData()
   const file = formData.get('file') as File | null
   if (!file) return { ok: false, error: 'No file provided', status: 400 }

@@ -234,9 +234,10 @@ Prior to pointing production `DATABASE_URL` to unprivileged role `wrms_app`, the
 | **BLK-17** | Pre-Switch Stripe Metadata Backfill | Resolved in code via `resolveSubscriptionOrganization` and scoped transactions. Backfill utility provided in `scripts/backfill-stripe-metadata.ts`. | **RESOLVED IN CODE** |
 | **BLK-18** | Inbound SMS Webhook URL Update | Inbound SMS webhook URLs configured without `?org=...` will fail under RLS. Workshops must update URLs before RLS switch. | **AWAITING OWNER / WORKSHOP ACTION** |
 | **BLK-19** | Cached Session Custom Role Lookup | Resolved in code by wrapping custom role query inside `withTenant(membership.organizationId)`. | **RESOLVED IN CODE** |
+| **BLK-20** | AWS EventBridge Cron Scheduling | `WRMS_CRON_MODE="external"` active in Amplify but EventBridge schedules unconfigured in `ap-southeast-2`. Lazy self-healing in `isSubscriptionActive` guards immediate access; EventBridge rules await owner creation. | **AWAITING OWNER APPROVAL & AWS SETUP** |
 
 ### Summary Classification Counts:
 - **Resolved / Resolved in Code:** 12 items (BLK-02, BLK-03, BLK-05, BLK-06, BLK-07, BLK-09, BLK-10, BLK-11, BLK-15, BLK-17, BLK-19, and full-schema RLS)
 - **Code-Complete Awaiting External Credentials:** 2 items (BLK-04 RegCheck credits, BLK-08 Zoom Marketplace credentials)
-- **Awaiting Owner Approval & Dashboard Execution:** 6 items (BLK-01 RDS SQL execution, BLK-12 Route 53 DNS, BLK-13 Credential rotation, BLK-14 SMTP Amplify env cleanup, BLK-16 Commercial model, BLK-18 SMS URLs)
+- **Awaiting Owner Approval & Dashboard Execution:** 7 items (BLK-01 RDS SQL execution, BLK-12 Route 53 DNS, BLK-13 Credential rotation, BLK-14 SMTP Amplify env cleanup, BLK-16 Commercial model, BLK-18 SMS URLs, BLK-20 AWS EventBridge schedules)
 - **Zero Incomplete Code Blockers.**

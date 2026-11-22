@@ -238,6 +238,9 @@ export function planForSubscription(
     const grace = subscription.status === 'trialing' ? 0 : SUBSCRIPTION_GRACE_MS
     const graceDeadline = new Date(subscription.currentPeriodEnd.getTime() + grace)
     if (now >= graceDeadline) return 'free'
+  } else if (subscription.status === 'trialing') {
+    // A trial without a defined expiration date cannot be verified as active; fail closed.
+    return 'free'
   }
 
   const name = subscription.plan.name.toLowerCase()

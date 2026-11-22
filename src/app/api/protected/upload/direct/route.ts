@@ -5,6 +5,8 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getStorage, storageUrl } from '@/lib/storage'
 import { checkUploadSize, sniffFileType } from '@/lib/uploads'
 import { logger } from '@/lib/logger'
+import { apiError } from '@/lib/api-error'
+import { requireActiveSubscription } from '@/lib/features'
 
 const log = logger.child({ component: 'upload-direct' })
 
@@ -72,81 +74,87 @@ function extensionOf(name: string): string {
 }
 
 export async function POST(request: NextRequest) {
-  const ctx = await getAuthContext()
-  if (!ctx) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  try {
+    const ctx = await getAuthContext()
+    if (!ctx) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await request.json().catch(() => null)
-  const storage = getStorage()
+    await requireActiveSubscription(ctx.organizationId, 'upload files')
 
-  if (body?.action === 'start') {
-    const parsed = startSchema.safeParse(body)
-    if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+    const body = await request.json().catch(() => null)
+    const storage = getStorage()
 
-    if (process.env.STORAGE_DIRECT_UPLOAD !== 'true' || !storage.signedUploadUrl) {
-      return NextResponse.json({ direct: false })
+    if (body?.action === 'start') {
+      const parsed = startSchema.safeParse(body)
+      if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+
+      if (process.env.STORAGE_DIRECT_UPLOAD !== 'true' || !storage.signedUploadUrl) {
+        return NextResponse.json({ direct: false })
+      }
+
+      const extension = extensionOf(parsed.data.fileName)
+      const contentType = VIDEO_TYPES[extension]
+      if (!contentType) {
+        return NextResponse.json({ error: 'Only MP4, WebM and MOV videos are supported' }, { status: 400 })
+      }
+      const oversized = checkUploadSize(parsed.data, MAX_SIZE)
+      if (oversized) return NextResponse.json({ error: oversized.error }, { status: oversized.status })
+
+      const filename = `${crypto.randomUUID()}.${extension}`
+      const uploadUrl = await storage.signedUploadUrl(
+        { organizationId: ctx.organizationId, category: 'services', filename },
+        contentType,
+        URL_LIFETIME_SECONDS
+      )
+      return NextResponse.json({ direct: true, uploadUrl, contentType, filename })
     }
 
-    const extension = extensionOf(parsed.data.fileName)
-    const contentType = VIDEO_TYPES[extension]
-    if (!contentType) {
-      return NextResponse.json({ error: 'Only MP4, WebM and MOV videos are supported' }, { status: 400 })
-    }
-    const oversized = checkUploadSize(parsed.data, MAX_SIZE)
-    if (oversized) return NextResponse.json({ error: oversized.error }, { status: oversized.status })
+    if (body?.action === 'finish') {
+      const parsed = finishSchema.safeParse(body)
+      if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
 
-    const filename = `${crypto.randomUUID()}.${extension}`
-    const uploadUrl = await storage.signedUploadUrl(
-      { organizationId: ctx.organizationId, category: 'services', filename },
-      contentType,
-      URL_LIFETIME_SECONDS
-    )
-    return NextResponse.json({ direct: true, uploadUrl, contentType, filename })
-  }
+      // The key is rebuilt from the caller's own organisation, so a finish call
+      // can only ever claim an object inside that tenant's prefix.
+      const key = { organizationId: ctx.organizationId, category: 'services', filename: parsed.data.filename }
+      const meta = await storage.stat(key)
+      if (!meta) return NextResponse.json({ error: 'Upload not found' }, { status: 404 })
 
-  if (body?.action === 'finish') {
-    const parsed = finishSchema.safeParse(body)
-    if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+      const reject = async (error: string, status: number) => {
+        await storage.delete(key).catch(() => {
+          /* best effort; the object is unreferenced either way */
+        })
+        return NextResponse.json({ error }, { status })
+      }
 
-    // The key is rebuilt from the caller's own organisation, so a finish call
-    // can only ever claim an object inside that tenant's prefix.
-    const key = { organizationId: ctx.organizationId, category: 'services', filename: parsed.data.filename }
-    const meta = await storage.stat(key)
-    if (!meta) return NextResponse.json({ error: 'Upload not found' }, { status: 404 })
+      if (meta.size > MAX_SIZE) return reject(`File must be under ${MAX_SIZE / (1024 * 1024)}MB`, 413)
 
-    const reject = async (error: string, status: number) => {
-      await storage.delete(key).catch(() => {
-        /* best effort; the object is unreferenced either way */
+      // Same rule as every other upload: the type is what the bytes say, not
+      // what the name or the browser claimed.
+      const head = await storage.getStream(key, { start: 0, end: 63 })
+      const bytes = head ? await readHead(head.body, 64) : new Uint8Array()
+      const sniffed = sniffFileType(bytes)
+      const declared = extensionOf(parsed.data.filename)
+      if (!sniffed || !VIDEO_TYPES[sniffed.ext]) {
+        log.warn('direct upload was not a recognised video', { declared })
+        return reject('Unrecognised or unsupported video format', 400)
+      }
+      if (sniffed.ext !== declared) {
+        // The stored name decides the type the file is served with. mp4 and mov
+        // share a container, so a phone's .mov that is really an mp4 (or the
+        // reverse) still plays; anything else would be served mislabelled.
+        const isoPair = ['mp4', 'mov'].includes(sniffed.ext) && ['mp4', 'mov'].includes(declared)
+        if (!isoPair) return reject('The file does not match its extension', 400)
+      }
+
+      return NextResponse.json({
+        url: storageUrl(key),
+        fileName: parsed.data.fileName,
+        fileType: VIDEO_TYPES[declared],
+        fileSize: meta.size,
       })
-      return NextResponse.json({ error }, { status })
     }
 
-    if (meta.size > MAX_SIZE) return reject(`File must be under ${MAX_SIZE / (1024 * 1024)}MB`, 413)
-
-    // Same rule as every other upload: the type is what the bytes say, not
-    // what the name or the browser claimed.
-    const head = await storage.getStream(key, { start: 0, end: 63 })
-    const bytes = head ? await readHead(head.body, 64) : new Uint8Array()
-    const sniffed = sniffFileType(bytes)
-    const declared = extensionOf(parsed.data.filename)
-    if (!sniffed || !VIDEO_TYPES[sniffed.ext]) {
-      log.warn('direct upload was not a recognised video', { declared })
-      return reject('Unrecognised or unsupported video format', 400)
-    }
-    if (sniffed.ext !== declared) {
-      // The stored name decides the type the file is served with. mp4 and mov
-      // share a container, so a phone's .mov that is really an mp4 (or the
-      // reverse) still plays; anything else would be served mislabelled.
-      const isoPair = ['mp4', 'mov'].includes(sniffed.ext) && ['mp4', 'mov'].includes(declared)
-      if (!isoPair) return reject('The file does not match its extension', 400)
-    }
-
-    return NextResponse.json({
-      url: storageUrl(key),
-      fileName: parsed.data.fileName,
-      fileType: VIDEO_TYPES[declared],
-      fileSize: meta.size,
-    })
+    return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+  } catch (error) {
+    return apiError(error, { fallback: 'Upload failed', context: { route: 'upload/direct' } })
   }
-
-  return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
 }

@@ -316,6 +316,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  try {
+    const { requireActiveSubscription } = await import('@/lib/features')
+    await requireActiveSubscription(ctx.organizationId, 'import backup data')
+  } catch (err) {
+    return apiError(err, { fallback: 'Import failed', context: { route: 'backup/import' } })
+  }
+
   let backup: BackupData
   let zipFiles: JSZip | null = null
 

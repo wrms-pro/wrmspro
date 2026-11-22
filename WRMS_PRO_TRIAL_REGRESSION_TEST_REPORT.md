@@ -3,10 +3,10 @@
 **Document Reference:** `WRMS_PRO_TRIAL_REGRESSION_TEST_REPORT.md`  
 **Classification:** Quality Assurance & Release Verification  
 **Release Branch:** `release/wrmspro-parity-audit`  
-**Release HEAD Commit:** `a72a566`  
+**Release HEAD Commit:** `fd8ab67` (with latest verification hardening)  
 **Test Framework:** Vitest v4.1.9 with jsdom environment  
 **Execution Date:** 2026-11-22  
-**Test Verdict:** PASSED (252 Test Files, 3,663 Tests Passed, 0 Failures)
+**Test Verdict:** PASSED (253 Test Files, 3,687 Tests Passed, 0 Failures)
 
 ---
 
@@ -69,7 +69,47 @@ The testing suite validates:
 
 ---
 
-## 3. Related Subscription & Pricing Test Suites
+## 3. Comprehensive 10-State Organization Matrix & Domain Mutation Suite
+
+**File Location:** `src/__tests__/features/subscription/expired-customer-mutation-matrix.test.ts`  
+**Status:** 24 / 24 Tests Passed (100% Pass Rate)
+
+### 3.1 10-State Matrix & Domain Test Coverage
+| State # | Organization State Description | Expected Behavior | Result |
+| :---: | :--- | :--- | :---: |
+| **1** | Active 14-day trial (7 days remaining) | Allowed: Plan resolved to Starter/Small/Team/Large; mutations succeed | **PASS** |
+| **2** | Trial expiring in 1 second | Allowed: Plan remains active until second threshold | **PASS** |
+| **3** | Trial expired by 1 second | Blocked: Drops to 'free', `isSubscriptionActive` returns `false`, mutations rejected | **PASS** |
+| **4** | Trial expired several weeks ago | Blocked: Fails closed immediately | **PASS** |
+| **5** | Expired trial with active session (clock advanced) | Blocked: Existing session remains valid, but mutation fails closed with AUTHORIZATION_ERROR | **PASS** |
+| **6** | Expired trial with cached subscription info | Blocked: Timestamp evaluated dynamically, cache cannot grant bypass | **PASS** |
+| **7** | Expired trial with missing/null `currentPeriodEnd` | Blocked: Fails closed to 'free' | **PASS** |
+| **8** | Valid paid subscription (Starter/Small/Team/Large) | Allowed: Full operational mutations permitted | **PASS** |
+| **9** | Canceled subscription | Blocked: Drops to 'free', mutations rejected | **PASS** |
+| **10** | Past-due subscription past grace period | Blocked: 14-day grace exceeded, mutations rejected | **PASS** |
+
+### 3.2 Cross-Domain Mutation & API Rejection Verification
+- **Work Orders & Service Records:** `createServiceRecord`, `updateServiceRecord`, `advanceServiceRecordStatus`, `deleteServiceRecord` all fail closed with `AUTHORIZATION_ERROR`.
+- **Quotes & Invoices:** `createQuote`, `updateQuote`, `convertQuoteToServiceRecord`, `voidInvoice` fail closed.
+- **Inventory & Stock Adjustments:** `createPart`, `updatePart`, `adjustStock` fail closed.
+- **Purchase Orders:** `createPurchaseOrder`, `updatePurchaseOrder` fail closed.
+- **Direct File Uploads & S3 Video:** `receiveUpload`, `POST /api/protected/upload/direct`, `POST /api/protected/upload/service-files`, `POST /api/protected/upload/tire-hotel` fail closed with `SubscriptionExpiredError` (HTTP 403).
+- **Inspections:** `createInspection`, `saveInspectionSection`, `completeInspection` fail closed.
+- **Appointments & Workboard:** `createAppointment`, `scheduleServiceRecord` fail closed.
+- **Tire Hotel:** `storeTireSet`, `updateTireSet` fail closed.
+- **Billable Messages:** `sendSmsMessage` fails closed.
+- **Bulk Imports:** `POST /api/protected/backup/import`, `import-invoice-ninja`, `import-lubelog` fail closed with HTTP 403.
+
+### 3.3 Lazy Self-Healing Safety Assertions
+1. **Immediate In-Memory Rejection:** Rejected before background DB write finishes.
+2. **Failed DB Update Resiliency:** If DB update fails/errors, access remains strictly blocked.
+3. **Concurrency Safety:** 20 concurrent requests evaluated without race condition leaks.
+4. **No Downgrades on Paid Plans:** Expire sweep explicitly skips accounts with Stripe subscription IDs.
+5. **Tenant Isolation:** Expiring Tenant A never touches Tenant B's subscription or state.
+
+---
+
+## 4. Related Subscription & Pricing Test Suites
 
 In addition to the new regression suite, all existing subscription and pricing suites were executed and verified:
 

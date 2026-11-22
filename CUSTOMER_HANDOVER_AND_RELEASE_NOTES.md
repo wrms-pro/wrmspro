@@ -14,7 +14,7 @@ WRMS Pro v2.4.0 is an enterprise-grade release delivering robust multi-tenant se
 
 Following a comprehensive audit of production database instances, Stripe subscription webhooks, and authenticated server actions, critical paywall leakage where expired-trial workshops continued operating has been permanently eliminated. All 117 Server Actions fail closed under cloud mode unless explicitly exempted for billing and account maintenance.
 
-All capabilities are backed by **252 test suites containing 3,663 automated tests passing with zero failures**, strict TypeScript compilation, and 100% PostgreSQL Row-Level Security across all 71 tables.
+All capabilities are backed by **253 test suites containing 3,687 automated tests passing with zero failures**, strict TypeScript compilation, and 100% PostgreSQL Row-Level Security across all 71 tables.
 
 ---
 

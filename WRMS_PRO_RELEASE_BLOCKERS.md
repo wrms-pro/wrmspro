@@ -30,11 +30,12 @@
 | **BLK-17** | **HIGH** | Stripe Metadata Backfill | Resolved in code via `resolveSubscriptionOrganization` and scoped transactions. Backfill utility in `scripts/backfill-stripe-metadata.ts`. | **RESOLVED IN CODE** |
 | **BLK-18** | **MEDIUM** | Inbound SMS Webhook URL Update | Preserved migration warning logging; workshops update URLs with `?org=...`. | **AWAITING OWNER / WORKSHOP ACTION** |
 | **BLK-19** | **HIGH** | Cached Session Custom Role Lookup | Resolved in code by wrapping query inside `withTenant(membership.organizationId)`. | **RESOLVED IN CODE** |
+| **BLK-20** | **HIGH** | AWS EventBridge Cron Scheduling | `WRMS_CRON_MODE="external"` active in Amplify but EventBridge schedules unconfigured in `ap-southeast-2`. Lazy self-healing in `isSubscriptionActive` guards immediate access; EventBridge rules await owner creation. | **AWAITING OWNER AWS EVENTBRIDGE CREATION** |
 
 ---
 
 ### Summary Classification Counts:
 - **Resolved / Resolved in Code:** 12 items
 - **Code-Complete Awaiting External Credentials:** 2 items (RegCheck credits, Zoom Marketplace credentials)
-- **Awaiting Owner Approval & Dashboard Execution:** 6 items (RDS SQL execution, Route 53 DNS, Credential rotation, Amplify env cleanup, Commercial model, SMS URLs)
+- **Awaiting Owner Approval & Dashboard Execution:** 7 items (RDS SQL execution, Route 53 DNS, Credential rotation, Amplify env cleanup, Commercial model, SMS URLs, AWS EventBridge schedules)
 - **Zero Unresolved Code Blockers.**

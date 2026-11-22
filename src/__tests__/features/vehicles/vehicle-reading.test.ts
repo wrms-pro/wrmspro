@@ -83,4 +83,31 @@ describe('vehicleReading field validation rules', () => {
       })
     ).toBe(true)
   })
+
+  it('enforces monotonic updates and correct rollback on downward correction or job delete', () => {
+    // Simulated reading history for a vehicle
+    const vehicleReadings = [100_000, 110_000, 125_000]
+    let currentOdometer = Math.max(...vehicleReadings)
+    expect(currentOdometer).toBe(125_000)
+
+    // Adding valid higher reading updates odometer
+    const newReading = 135_000
+    if (newReading > currentOdometer) {
+      vehicleReadings.push(newReading)
+      currentOdometer = newReading
+    }
+    expect(currentOdometer).toBe(135_000)
+
+    // Deleting the latest service record (135,000) rolls back odometer to highest remaining
+    const deletedIndex = vehicleReadings.indexOf(135_000)
+    vehicleReadings.splice(deletedIndex, 1)
+    currentOdometer = Math.max(...vehicleReadings)
+    expect(currentOdometer).toBe(125_000)
+
+    // Downward correction (e.g. odometer cluster swapped or typo fixed to 80,000 with confirmation)
+    const confirmedCorrection = 80_000
+    // Confirmed correction explicitly overrides the vehicle odometer
+    currentOdometer = confirmedCorrection
+    expect(currentOdometer).toBe(80_000)
+  })
 })

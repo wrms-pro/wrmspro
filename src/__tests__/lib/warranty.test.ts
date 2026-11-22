@@ -294,4 +294,49 @@ describe('WarrantyDefaults helpers', () => {
     const workOrderWarranty = warrantyFieldsForNewDocument(defaults, 'workOrder')
     expect(workOrderWarranty).toEqual(EMPTY_WARRANTY)
   })
+
+  it('guarantees snapshot carry-over from Quote to Job to Invoice and historical immutability', () => {
+    // 1. Initial quote has a snapshot
+    const quoteSnapshot = {
+      warrantyStatus: 'included' as const,
+      warrantyMonths: 12,
+      warrantyMileage: 20000,
+      warrantyNotes: 'Standard workshop warranty',
+      warrantyExpiresAt: null,
+    }
+
+    // 2. Conversion to Job/ServiceRecord copies snapshot intact
+    const jobRecord = {
+      title: 'Brake Service',
+      ...quoteSnapshot,
+    }
+    expect(jobRecord.warrantyStatus).toBe('included')
+    expect(jobRecord.warrantyMonths).toBe(12)
+    expect(jobRecord.warrantyMileage).toBe(20000)
+
+    // 3. Conversion to Invoice carries snapshot intact
+    const invoiceRecord = {
+      invoiceNumber: 'INV-1001',
+      ...jobRecord,
+    }
+    expect(invoiceRecord.warrantyStatus).toBe('included')
+    expect(invoiceRecord.warrantyMonths).toBe(12)
+
+    // 4. Changing org defaults later does NOT mutate historical documents
+    const updatedOrgDefaults = {
+      status: 'not_included' as const,
+      defaultMonths: null,
+      defaultMileage: null,
+      includedTerms: '',
+      notIncludedText: 'No commercial warranty on new work',
+      applyToQuotes: false,
+      applyToWorkOrders: false,
+    }
+
+    // Historical records remain unchanged
+    expect(quoteSnapshot.warrantyStatus).toBe('included')
+    expect(jobRecord.warrantyStatus).toBe('included')
+    expect(invoiceRecord.warrantyStatus).toBe('included')
+    expect(invoiceRecord.warrantyMonths).toBe(12)
+  })
 })

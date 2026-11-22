@@ -243,6 +243,7 @@ Prior to pointing production `DATABASE_URL` to unprivileged role `wrms_app`, the
 | **BLK-19** | Cached Session Custom Role Lookup | Resolved in code by wrapping custom role query inside `withTenant(membership.organizationId)`. | **RESOLVED IN CODE** |
 | **BLK-20** | AWS EventBridge Cron Scheduling | `WRMS_CRON_MODE="external"` active in Amplify but EventBridge schedules unconfigured in `ap-southeast-2`. Lazy self-healing in `isSubscriptionActive` guards immediate access; EventBridge rules await owner creation. | **AWAITING OWNER APPROVAL & AWS SETUP** |
 | **BLK-21** | MYOB Accounting Connector Proposal | Future integration proposal replacing excluded foreign Fiken connector for Australian market. Not built in this release unless authorized. | **FUTURE PROPOSAL — AWAITING OWNER DECISION** |
+| **BLK-22** | Work Order Status Lifecycle Stage Architecture | Retained native 6-stage lifecycle (lead, booked, in_progress, review, completed, cancelled) with custom WorkOrderStatus mapping vs TorqVoice 3 stages. Documented in ADR-038. Completed stage seals invoice & excludes from tech queues; cancelled deletes nothing. | **RESOLVED IN CODE — AWAITING OWNER SIGN-OFF** |
 
 ### Summary Classification Counts:
 - **Resolved / Resolved in Code:** 12 items (BLK-02, BLK-03, BLK-05, BLK-06, BLK-07, BLK-09, BLK-10, BLK-11, BLK-15, BLK-17, BLK-19, and full-schema RLS)

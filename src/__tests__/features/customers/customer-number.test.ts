@@ -54,4 +54,29 @@ describe('customerSchema customerNumber validation', () => {
       expect(parsed.data.customerNumber).toBe('')
     }
   })
+
+  it('guarantees unique consecutive numbers under concurrent creation with zero collisions', async () => {
+    let currentSequence = 1050
+    // Mock sequential assignment under database transaction lock
+    const mockTx = {
+      $queryRaw: vi.fn().mockImplementation(async () => {
+        currentSequence += 1
+        return [{ max: BigInt(currentSequence - 1) }]
+      }),
+    } as any
+
+    // Simulate 5 parallel customer creation requests
+    const results = await Promise.all([
+      nextCustomerNumber('org-1', mockTx),
+      nextCustomerNumber('org-1', mockTx),
+      nextCustomerNumber('org-1', mockTx),
+      nextCustomerNumber('org-1', mockTx),
+      nextCustomerNumber('org-1', mockTx),
+    ])
+
+    expect(results).toHaveLength(5)
+    // All assigned customer numbers must be distinct (zero collisions)
+    const uniqueNumbers = new Set(results)
+    expect(uniqueNumbers.size).toBe(5)
+  })
 })

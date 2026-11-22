@@ -85,6 +85,22 @@ describe('workshop calendar availability engine', () => {
     expect(getOpenIntervalsOnDay('2026-11-22', baseCalendar)).toEqual([])
     expect(getOpenIntervalsOnDay('2026-11-25', baseCalendar)).toEqual([])
   })
+
+  it('handles Australia/Sydney DST boundaries cleanly', () => {
+    // Australia/Sydney AEDT transition: first Sunday in October
+    // 2026-10-05 (Monday after DST start): normal workshop hours 08:00 to 17:00
+    const intervalsOct = getOpenIntervalsOnDay('2026-10-05', baseCalendar)
+    expect(intervalsOct).toHaveLength(1)
+    const durationOct = (intervalsOct[0].end.getTime() - intervalsOct[0].start.getTime()) / 3_600_000
+    expect(durationOct).toBe(9)
+
+    // Australia/Sydney AEST transition: first Sunday in April
+    // 2026-04-06 (Monday after DST end): normal workshop hours 08:00 to 17:00
+    const intervalsApr = getOpenIntervalsOnDay('2026-04-06', baseCalendar)
+    expect(intervalsApr).toHaveLength(1)
+    const durationApr = (intervalsApr[0].end.getTime() - intervalsApr[0].start.getTime()) / 3_600_000
+    expect(durationApr).toBe(9)
+  })
 })
 
 describe('Australian public holidays logic', () => {

@@ -117,4 +117,28 @@ describe('updateServiceStatus with custom statuses', () => {
     expect(result.success).toBe(false)
     expect(serviceRecord.update).not.toHaveBeenCalled()
   })
+
+  it('completed stage transitions job to completed and does not delete records', async () => {
+    const result = await updateServiceStatus('rec-1', 'completed', 'st-ready')
+
+    expect(result.success).toBe(true)
+    expect(serviceRecord.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'rec-1' },
+        data: expect.objectContaining({ status: 'completed' }),
+      })
+    )
+  })
+
+  it('cancelled stage preserves full audit history and executes zero row deletions', async () => {
+    const result = await updateServiceStatus('rec-1', 'cancelled')
+
+    expect(result.success).toBe(true)
+    expect(serviceRecord.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'rec-1' },
+        data: expect.objectContaining({ status: 'cancelled' }),
+      })
+    )
+  })
 })

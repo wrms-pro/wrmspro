@@ -6,7 +6,7 @@
 **Audit Date:** 22 November 2026  
 **Auditor:** Antigravity (Principal Full-Stack Engineer, WRMS Pro)  
 **Target Repository:** `https://github.com/wrms-pro/wrmspro.git` (Local: `C:\Users\yadav\Downloads\wrms\wrms-pro\wrms-pro`)  
-**Target Release Branch:** `release/wrmspro-parity-audit` (HEAD: `48a5deb`, clean working tree)  
+**Target Release Branch:** `release/wrmspro-parity-audit` (HEAD: `62cdff3`, clean working tree)  
 **Target Base Commit:** `origin/main` (`fa84a3c`, 16 Oct 2026)  
 **Reference Repository (Read-Only):** `https://github.com/Torqvoice/torqvoice.git` (Local: `C:\Users\yadav\Downloads\wrms\torqvoice-reference`)  
 **Reference License:** Elastic License 2.0 (Strict Behavioural/UX/Schema Reference Only — Zero Vendor Code Copied)  
@@ -18,8 +18,14 @@
 
 ### 1.1 Git Release Branch & Commit Lineage
 - **Active Branch:** `release/wrmspro-parity-audit`
-- **Head Commit:** `48a5deb` (`docs(release): reconcile production safety gate, secure secrets, staging cron verification, and four-tier verdict`)
+- **Head Commit:** `62cdff3` (`feat(parity): reconcile stage lifecycle (ADR-039), semantic badge tokens, caps, external providers, and dropped scope`)
 - **Preceding Core Milestones:**
+  - `85ff76c` (Pass all 280 test suites, strict RLS tenancy, i18n audits, a11y labels, production build)
+  - `1004824` (Complete Wave 4 integrations: Xero, PayPal, Zoho, Whisper, S3, OpenAI-compatible)
+  - `dcf1e2e` (Complete Wave 3 platform, documents & floor operations)
+  - `b459ca7` & `e3ebd0e` (Gate V: stage lifecycle ADR-038/039, Fumadocs sync, marine purge)
+  - `0ca793d` & `339083a` (Waves 1–2: workflow, opening hours, warranties, condition map, fault codes, meters, equipment)
+  - `48a5deb` (`docs(release): reconcile production safety gate, secure secrets, staging cron verification, and four-tier verdict`)
   - `9aebf01` (447 Server Action security audit & EventBridge architecture)
   - `6121e6e` & `a72a566` (Universal 14-day trial mutation lock & lazy self-healing)
   - `843e1b3` (Full-schema PostgreSQL RLS across 71 tables & unprivileged role least-privilege)

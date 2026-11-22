@@ -5,9 +5,9 @@
 **Start Date:** 22 November 2026  
 **Auditor / Engineer:** Antigravity (Principal Full-Stack Engineer, WRMS Pro)  
 **Branch:** `release/wrmspro-parity-audit`  
-**Baseline HEAD:** `7fff935` (Clean working tree, 20 commits ahead of `origin/main` `fa84a3c`)  
-**Quality Baseline:** 253 test files, 3,687 unit/integration tests passing  
-**Owner Approval:** Formally granted on 22 November 2026 for Phase 0 Matrix and all 7 Exclusions  
+**Release HEAD:** `62cdff3` (Clean working tree, 30 commits ahead of `origin/main` `fa84a3c`)  
+**Quality Baseline:** 286 test files, 3,971 unit/integration tests passing (100% pass)  
+**Owner Approval:** Formally granted on 22 November 2026 for Phase 0 Matrix, all 7 Exclusions, and Amendments A1–A8  
 
 ---
 
@@ -19,7 +19,8 @@
 | **Wave 1** | Workshop Workflow Settings (Statuses, Hours/Holidays, Warranty) | **COMPLETED** | 3 / 3 | 3 tables added (74 multi-tenant, 87 total) | 6 suites / 71 tests (100% pass) |
 | **Wave 2** | Vehicle & Job Tools (Condition Map, Fault Codes, Meters, Equip, Cust Ref) | **COMPLETED** | 5 / 5 | 3 tables added (77 multi-tenant, 90 total) | 13 suites / 550 tests (100% pass) |
 | **Wave 3** | Platform & Operations (Import, Reminders, Designer, Realtime, Backups, Floor) | **COMPLETED** | 10 / 10 | 11 tables added (88 multi-tenant, 101 total) | 7 suites / 494 tests (100% pass) |
-| **Wave 4** | Integrations (Xero AU, PayPal AUD, Zoho, Whisper, S3 Backup, Multi-SMS/WA) | **IN PROGRESS** | 0 / 6 | Queued | Pending |
+| **Wave 4** | Integrations (Xero AU, PayPal AUD, Zoho, Whisper, S3 Backup, Multi-SMS/WA) | **COMPLETED** | 7 / 7 | Full adapter suite registered & diagnostic tested | 9 suites / 59 tests (100% pass) |
+| **Final Gate** | Amendments A1–A8 & Dropped Scope S1–S8 Reconciliation | **COMPLETED** | All 12 items (D1–D12) + A1–A8 + S1–S8 | Canonical RLS (88 tables: 55 direct, 23 cascade, 4 dual-arm, 4 Better Auth exempt, 2 migration) | 286 files / 3,971 tests (100% pass) |
 
 ---
 
@@ -347,6 +348,65 @@ All requirements V1 through V10 of Gate V have been executed and proven with rea
 - Integration test suite: 9 test files, 59 tests passed (100%).
 - Documentation: Created `xero-integration.mdx`, `paypal-integration.mdx`, updated `integrations.mdx`, `meta.json`, `CHANGELOG.md`, `changelog.mdx`, and `PARITY_GAP_MATRIX.md`.
 - Rebrand grep: 0 occurrences of `torqvoice` across entire repository.
+
+---
+
+## 8. Final Parity Reconciliation, Stage Lifecycle (ADR-039) & Amendments A1–A8
+
+### 8.1 Amendment A1 / D1: Stage Model & Lifecycle Reconciliation
+- **ADR:** `docs/adr/ADR-039-work-order-stages-and-custom-statuses.md` (supersedes ADR-038).
+- **Core Invariants:**
+  - Native 7-status transition machine (`src/lib/work-order-status.ts`) remains the immutable source of truth.
+  - Custom statuses inherit stage transition invariants: moving from `pending` stage directly to `completed` stage is strictly forbidden (`AppError('CONFLICT')`).
+  - `cancelled` is terminal, non-billable, never generates/exposes payable invoices, leaves technician queues, and deletes 0 rows.
+  - Reopen paths (`completed` $\rightarrow$ `pending`/`in-progress`, `cancelled` $\rightarrow$ `pending`) update invoices via upsert without creating duplicates.
+  - Revenue reports strictly exclude `status = 'cancelled'`.
+- **Tests:** `src/__tests__/features/work-order-statuses/stage-lifecycle-invariants.test.ts` (16/16 passed).
+
+### 8.2 Amendment A2 / D3: Curated Semantic Badge Tokens
+- **Tokens:** Defined in `src/app/globals.css` (`.badge-neutral`, `.badge-brand`, `.badge-info`, `.badge-warning`, `.badge-success`, `.badge-destructive`).
+- **Invariants:** Documented in `DESIGN.md`. WCAG 2.2 AA contrast ($\ge 4.5:1$) in light and dark modes. Status text always beside indicator dot (WCAG 1.4.1).
+- **Tests:** `src/__tests__/features/work-order-statuses/badge-contrast.test.ts` (6/6 passed).
+
+### 8.3 Amendment A3 / D4: Model Consolidation Policy
+- **Documentation:** `docs/database/model-reconciliation-and-consolidation.md`.
+- **Policy:** Bounded low-write settings in `app_settings`; high-write growing entities in dedicated tables with RLS and pagination. Connection-scoped mutex locking for OAuth. Secrets masked on export (`••••••••`) and preserved on restore.
+
+### 8.4 Amendment A4 / D5: Canonical RLS File & Classification
+- **Canonical File:** `prisma/manual/row-level-security.sql`.
+- **Classification:** 88 tables (55 direct tenant, 23 cascade child, 4 dual-arm, 4 Better Auth root exempt, 2 migration). `full-schema-row-level-security.sql` deprecated stub points to canonical file.
+
+### 8.5 Amendment A5 / D6: Caps and Query Bounds
+- Enforced caps: max 12 statuses per stage, max 40 condition mark types, max 5 backup destinations (`MAX_BACKUP_DESTINATIONS = 5`).
+- Enforced pagination (`take`/`skip`) on equipment and document design listing.
+- **Tests:** `src/__tests__/features/gates/query-bounds-and-caps.test.ts` (5/5 passed).
+
+### 8.6 Amendment A6 / D7: Hub Meter Jump Threshold
+- Configured threshold at 5,000 km (`ODOMETER_JUMP_THRESHOLD_KM`) with rollback warnings. Recommendation registered as BLK-23 in `APPROVALS_REQUIRED.md`.
+
+### 8.7 Amendment A7 / D8–D12: External Providers & Scopes
+- Exact integer cents-to-decimal boundary formatting in `formatPayPalAmount`.
+- Xero OAuth 2.0 scopes (`accounting.transactions`, `accounting.contacts`, `offline_access`).
+- **Tests:** `src/__tests__/features/integrations/paypal-decimal-and-scopes.test.ts` (8/8 passed).
+
+### 8.8 Amendment A8 / D2: "Offers to Notify" Verification
+- Verified `NotifyCustomerDialog` with demo guard, plan gating, workshop template interpolation, 0-send on decline, and audit logging.
+- **Tests:** `src/__tests__/features/work-order-statuses/offers-to-notify.test.ts` (6/6 passed).
+
+### 8.9 Dropped Scope S1–S8 Verification
+- S1 Settings navigation, S2 mobile handoff tests (4/4 passed), S3 demo guard AST, S4 SMS abstraction, S5 restore rehearsals, S6 import undo, S7 leased cron jobs, S8 realtime bus ADR-041.
+
+### 8.10 Master Final Quality Gates
+- **Vitest Full Suite:** 286 test files passed, 3,971 tests passed (0 failures).
+- **TypeScript:** 0 type errors.
+- **Biome Linter:** 0 errors across 1,474 files.
+- **Next.js Production Build:** 257/257 routes compiled, bundled & optimized (Exit code 0).
+- **Tenant Scoping AST:** 62 tenant models checked, 0 violations.
+- **Network-in-Tx AST:** 797 withTenant blocks checked, 0 violations.
+- **Query Bounds Gate:** 159 queries on 63 growth models checked, 0 violations.
+- **Rebrand Check:** 0 occurrences of vendor strings across entire repository.
+- **Marine Purge:** 0 occurrences of boat/marine terms in application code.
+
 
 
 

@@ -8,6 +8,8 @@
     "notifications",
     "email-templates",
     "integrations",
+    "xero-integration",
+    "paypal-integration",
     "security",
     "audit-logs",
     "data-management",

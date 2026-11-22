@@ -4,6 +4,17 @@ All notable changes to the WRMS Pro repository and application are documented in
 
 ## [Unreleased] - 2026-11-22 (Release Branch: `release/wrmspro-parity-audit`)
 
+### Added (Module Parity Wave 4: External Integrations & Connectors)
+- **Xero Accounting Adapter (`xeroAdapter.ts`)**: Bi-directional integration with Xero Australia (OAuth 2.0 PKCE, contact sync, invoice creation with 10% AUD GST, integer cents precision, and payment reconciliation).
+- **PayPal Checkout Adapter (`paypalAdapter.ts`)**: PayPal REST API v2 integration for online credit/debit card and PayPal wallet payments in AUD with instant order capture.
+- **Zoho Books Adapter (`zohoBooksAdapter.ts`)**: Australian edition integration for automated contact and invoice synchronization.
+- **Whisper Speech-to-Text Adapter (`whisperAdapter.ts`)**: Audio dictation transcription engine for technician inspection findings and voice notes.
+- **Custom OpenAI-Compatible Adapter (`openaiCompatibleAdapter.ts`)**: Connection engine for self-hosted and custom AI endpoints with custom base URLs and models.
+- **Direct Meta WhatsApp Cloud API (`whatsappMetaAdapter.ts`)**: Direct v21.0 Cloud API messaging without aggregator markups.
+- **S3 Destination Adapter (`s3DestinationAdapter.ts`)**: Credential probe and connectivity check for customer-owned AWS S3 / Cloudflare R2 backup storage.
+- **Integration Detail UI (`/settings/integrations/[id]`)**: Full interactive detail page with live connection testing, credential configuration, and secure disconnect controls.
+- **Integration Test Battery**: Comprehensive Vitest test suites verifying Xero OAuth/GST, PayPal orders, Zoho sync, OpenAI compatibility, and S3 connectivity (59 passing integration tests).
+
 ### Added (Module Parity Wave 3: Platform, Documents & Floor Operations)
 - **Spreadsheet Data Import (`ImportBatch`, `ImportRowError`)**: Multi-entity CSV import wizard with delimiter detection, Australian auto-mapping (`Rego`, `Odometer`, `Retail AUD`), validation, dry-run mode, and safe batch undo rollback for customers, vehicles, and inventory.
 - **Inspection Reminders (`InspectionReminderCampaign`, `InspectionReminderSend`)**: Periodic reminder campaign engine calculating due dates, advance reminder windows, template token rendering, and 30-day send deduplication.

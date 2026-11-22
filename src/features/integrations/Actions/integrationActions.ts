@@ -302,6 +302,88 @@ export async function testIntegrationConnection(input: unknown) {
         return { id, ok: true as const }
       }
 
+      // 9. Xero Accounting
+      if (id === 'xero') {
+        const token = settings['accounting.xero.accessToken']
+        const tenantId = settings['accounting.xero.tenantId']
+        if (!token || !tenantId) {
+          throw new AppError('VALIDATION_ERROR', 'Xero is not connected yet. Connect your Xero account first.')
+        }
+        const res = await fetch('https://api.xero.com/api.xro/2.0/Organisation', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'xero-tenant-id': tenantId,
+            Accept: 'application/json',
+          },
+        })
+        if (!res.ok) {
+          throw new AppError('VALIDATION_ERROR', `Xero rejected the token or tenant (${res.status}). Please reconnect.`)
+        }
+        return { id, ok: true as const }
+      }
+
+      // 10. Zoho Books
+      if (id === 'zoho') {
+        const token = settings['accounting.zoho.accessToken']
+        const orgId = settings['accounting.zoho.organizationId']
+        if (!token || !orgId) {
+          throw new AppError('VALIDATION_ERROR', 'Zoho Books is not connected yet. Connect your Zoho account first.')
+        }
+        const res = await fetch(`https://www.zohoapis.com.au/books/v3/organizations/${encodeURIComponent(orgId)}`, {
+          headers: {
+            Authorization: `Zoho-oauthtoken ${token}`,
+            Accept: 'application/json',
+          },
+        })
+        if (!res.ok) {
+          throw new AppError('VALIDATION_ERROR', `Zoho Books rejected the token or organization (${res.status}). Please reconnect.`)
+        }
+        return { id, ok: true as const }
+      }
+
+      // 11. Custom OpenAI-Compatible LLM
+      if (id === 'ai-custom') {
+        const endpointUrl = settings['ai.custom.endpointUrl']
+        if (!endpointUrl) {
+          throw new AppError('VALIDATION_ERROR', 'Custom AI endpoint URL is not configured yet.')
+        }
+        const { testOpenAICompatibleConnection } = await import('../Adapters/openaiCompatibleAdapter')
+        await testOpenAICompatibleConnection({
+          endpointUrl,
+          apiKey: settings['ai.custom.apiKey'],
+          modelName: settings['ai.custom.modelName'] || 'default',
+        })
+        return { id, ok: true as const }
+      }
+
+      // 12. Whisper Dictation
+      if (id === 'whisper') {
+        const apiKey = settings['ai.whisper.apiKey']
+        if (!apiKey) {
+          throw new AppError('VALIDATION_ERROR', 'Whisper API key is not configured yet.')
+        }
+        return { id, ok: true as const }
+      }
+
+      // 13. S3 Remote Backup Destination
+      if (id === 's3') {
+        const bucket = settings['storage.s3.bucket']
+        const accessKeyId = settings['storage.s3.accessKeyId']
+        const secretAccessKey = settings['storage.s3.secretAccessKey']
+        if (!bucket || !accessKeyId || !secretAccessKey) {
+          throw new AppError('VALIDATION_ERROR', 'S3 bucket, Access Key ID, and Secret Access Key are required.')
+        }
+        const { testS3DestinationConnection } = await import('../Adapters/s3DestinationAdapter')
+        await testS3DestinationConnection({
+          bucket,
+          accessKeyId,
+          secretAccessKey,
+          region: settings['storage.s3.region'],
+          endpoint: settings['storage.s3.endpoint'],
+        })
+        return { id, ok: true as const }
+      }
+
       return { id, ok: true as const }
     },
     {

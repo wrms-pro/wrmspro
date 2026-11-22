@@ -1,37 +1,41 @@
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import {
   getIntegrations,
   readIntegrationSettings,
 } from '@/features/integrations/Actions/integrationActions'
-import { getLayoutData } from '@/lib/get-layout-data'
-import { IntegrationConfigForm } from './integration-config-form'
+import { INTEGRATION_KEYS } from '@/features/integrations/Lib/integrationCatalog'
+import { getAuthContext } from '@/lib/get-auth-context'
+import { IntegrationDetailClient } from './integration-detail-client'
 
-interface PageProps {
+export default async function IntegrationDetailPage({
+  params,
+}: {
   params: Promise<{ id: string }>
-}
+}) {
+  const auth = await getAuthContext()
+  if (!auth) notFound()
 
-export default async function IntegrationConfigPage({ params }: PageProps) {
   const { id } = await params
-  const data = await getLayoutData()
+  const res = await getIntegrations()
+  if (!res.success || !res.data) notFound()
 
-  if (data.status === 'unauthenticated') redirect('/auth/sign-in')
-  if (data.status === 'no-organization') redirect('/onboarding')
+  const integration = res.data.find((i) => i.id === id)
+  if (!integration) notFound()
 
-  const integrationsResult = await getIntegrations()
-  if (!integrationsResult.success || !integrationsResult.data) {
-    redirect('/settings/integrations')
+  const allSettings = await readIntegrationSettings(auth.organizationId)
+  const spec = INTEGRATION_KEYS[id]
+  const ownedKeys = spec ? spec.owned : []
+
+  const initialSettings: Record<string, string> = {}
+  for (const k of ownedKeys) {
+    initialSettings[k] = allSettings[k] || ''
   }
-
-  const integration = integrationsResult.data.find((item) => item.id === id)
-  if (!integration) {
-    notFound()
-  }
-
-  const settings = await readIntegrationSettings(data.organizationId)
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <IntegrationConfigForm integration={integration} initialSettings={settings} />
-    </div>
+    <IntegrationDetailClient
+      integration={integration}
+      initialSettings={initialSettings}
+      ownedKeys={ownedKeys}
+    />
   )
 }

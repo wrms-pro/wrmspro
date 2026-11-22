@@ -24,6 +24,7 @@ export type IntegrationCategory =
   | 'messaging'
   | 'payments'
   | 'vehicle'
+  | 'storage'
 
 export type Integration = {
   id: string
@@ -50,6 +51,7 @@ export const CATEGORY_LABELS: Record<IntegrationCategory, string> = {
   messaging: 'Messaging',
   payments: 'Payments',
   vehicle: 'Vehicle registry',
+  storage: 'Storage & Backup',
 }
 
 /** The order of the category filters on the Apps & API page. */
@@ -61,6 +63,7 @@ export const CATEGORY_ORDER: IntegrationCategory[] = [
   'messaging',
   'payments',
   'vehicle',
+  'storage',
 ]
 
 type Settings = Record<string, string | undefined>
@@ -199,6 +202,49 @@ export const INTEGRATION_KEYS: Record<
       'accounting.quickbooks.useSandbox',
     ],
   },
+  xero: {
+    required: ['accounting.xero.accessToken', 'accounting.xero.tenantId'],
+    owned: [
+      'accounting.xero.clientId',
+      'accounting.xero.clientSecret',
+      'accounting.xero.tenantId',
+      'accounting.xero.tenantName',
+      'accounting.xero.accessToken',
+      'accounting.xero.refreshToken',
+      'accounting.xero.expiresAt',
+      'accounting.xero.salesAccountId',
+    ],
+  },
+  zoho: {
+    required: ['accounting.zoho.accessToken', 'accounting.zoho.organizationId'],
+    owned: [
+      'accounting.zoho.clientId',
+      'accounting.zoho.clientSecret',
+      'accounting.zoho.organizationId',
+      'accounting.zoho.accessToken',
+      'accounting.zoho.refreshToken',
+      'accounting.zoho.expiresAt',
+    ],
+  },
+  'ai-custom': {
+    required: ['ai.custom.endpointUrl'],
+    owned: ['ai.custom.endpointUrl', 'ai.custom.apiKey', 'ai.custom.modelName'],
+    selector: ['ai.provider', 'custom'],
+  },
+  whisper: {
+    required: ['ai.whisper.apiKey'],
+    owned: ['ai.whisper.apiKey', 'ai.whisper.endpointUrl', 'ai.whisper.model'],
+  },
+  s3: {
+    required: ['storage.s3.bucket', 'storage.s3.accessKeyId', 'storage.s3.secretAccessKey'],
+    owned: [
+      'storage.s3.bucket',
+      'storage.s3.region',
+      'storage.s3.endpoint',
+      'storage.s3.accessKeyId',
+      'storage.s3.secretAccessKey',
+    ],
+  },
 }
 
 export const DISCONNECTABLE = new Set(Object.keys(INTEGRATION_KEYS))
@@ -219,6 +265,11 @@ export const TESTABLE = new Set([
   'microsoft-365',
   'zoom',
   'quickbooks',
+  'xero',
+  'zoho',
+  'ai-custom',
+  'whisper',
+  's3',
 ])
 
 function isConnected(id: string, s: Settings): boolean {
@@ -456,6 +507,56 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       features.api,
       ['Invoices to the ledger', 'Payments to the ledger', '10% Australian GST'],
       () => (s['accounting.quickbooks.useSandbox'] === 'true' ? 'Connected (Sandbox)' : 'Connected (Live)')
+    ),
+    connectable(
+      'xero',
+      'Xero',
+      'accounting',
+      'Two-way sync for invoices, customers, and payments in Australian Dollars (AUD) with 10% GST tax rate mapping.',
+      '/settings/integrations/xero',
+      features.api,
+      ['Invoices to Xero', 'Payments to Xero', '10% Australian GST', 'Two-way customer sync'],
+      () => (s['accounting.xero.tenantName'] ? `Syncing with ${s['accounting.xero.tenantName']}` : 'Connected to Xero')
+    ),
+    connectable(
+      'zoho',
+      'Zoho Books',
+      'accounting',
+      'Sync invoices, contacts, and payments to Zoho Books Australia edition with 10% Australian GST.',
+      '/settings/integrations/zoho',
+      features.api,
+      ['Invoices to Zoho Books', 'Contacts sync', '10% Australian GST'],
+      () => 'Connected to Zoho Books'
+    ),
+    connectable(
+      'ai-custom',
+      'Custom AI Endpoint',
+      'ai',
+      'Connect to self-hosted or private LLMs (Ollama, vLLM, LM Studio, Azure OpenAI) using the OpenAI-compatible completions API.',
+      '/settings/ai',
+      features.ai,
+      ['Self-hosted LLMs', 'Local inference', 'Custom endpoint'],
+      () => (s['ai.custom.modelName'] ? `Model ${s['ai.custom.modelName']}` : 'Custom LLM active')
+    ),
+    connectable(
+      'whisper',
+      'Whisper Dictation',
+      'ai',
+      'Transcribe technician voice notes and inspection findings into clean text using Whisper audio speech-to-text.',
+      '/settings/ai',
+      features.ai,
+      ['Voice notes to text', 'Hands-free technician dictation'],
+      () => 'Whisper speech-to-text active'
+    ),
+    connectable(
+      's3',
+      'Amazon S3 / Cloudflare R2',
+      'storage',
+      'Store encrypted automated database backups in your own AWS S3 or Cloudflare R2 bucket.',
+      '/settings/data',
+      true,
+      ['Offsite S3 backups', 'Encrypted retention', 'Restoration rehearsal'],
+      () => (s['storage.s3.bucket'] ? `Bucket ${s['storage.s3.bucket']}` : 'S3 bucket connected')
     ),
   ]
 }

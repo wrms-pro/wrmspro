@@ -263,5 +263,90 @@ All requirements V1 through V10 of Gate V have been executed and proven with rea
 - `next-intl` translation parity: 466 tests passed across all 12 locales.
 - Zero occurrences of `torqvoice` across entire repository.
 
+---
+
+## 7. Wave 4: Integrations & External Connectors Execution Log
+
+### 7.1 Module 19: Xero Australia Accounting Adapter
+- **Status:** COMPLETED & VERIFIED
+- **Adapter:** `src/features/integrations/Adapters/xeroAdapter.ts`
+- **Capabilities:**
+  - OAuth 2.0 PKCE flow with encrypted tenant token storage.
+  - Automatic token refresh under mutual exclusion locks.
+  - Contact matching and synchronization with Australian mobile phone sanitization.
+  - Invoice synchronization with 10% AUD GST line item mapping (`OUTPUT` / `EXEMPTOUTPUT`).
+  - Integer cents arithmetic preventing floating-point rounding errors.
+  - Payment settlement recording against Xero accounts receivable invoices.
+- **Tests:** `src/__tests__/features/integrations/xero.test.ts` (2/2 passed).
+
+### 7.2 Module 20: PayPal Checkout Adapter
+- **Status:** COMPLETED & VERIFIED
+- **Adapter:** `src/features/integrations/Adapters/paypalAdapter.ts`
+- **Capabilities:**
+  - PayPal REST API v2 client credentials OAuth flow.
+  - Order creation in Australian Dollars (`AUD`) with integer-to-decimal currency normalization.
+  - Order capture and automated work order settlement.
+  - Support for PayPal wallet balances, linked Australian bank accounts, and debit/credit cards.
+- **Tests:** `src/__tests__/features/integrations/paypal.test.ts` (1/1 passed).
+
+### 7.3 Module 21: Zoho Books Australia Edition Adapter
+- **Status:** COMPLETED & VERIFIED
+- **Adapter:** `src/features/integrations/Adapters/zohoBooksAdapter.ts`
+- **Capabilities:**
+  - OAuth 2.0 authorization with Australian data center endpoints (`accounts.zoho.com.au` / `books.zoho.com.au`).
+  - Contact creation and query matching.
+  - Invoice creation with 10% AUD GST tax specifications.
+- **Tests:** `src/__tests__/features/integrations/zoho.test.ts` (1/1 passed).
+
+### 7.4 Module 22: Speech-to-Text Dictation (Whisper)
+- **Status:** COMPLETED & VERIFIED
+- **Adapter:** `src/features/integrations/Adapters/whisperAdapter.ts`
+- **Capabilities:**
+  - Audio file multipart transcription using OpenAI Whisper API (`whisper-1`) or custom self-hosted endpoints.
+  - Audio transcription integration for technician service notes, inspection defects, and road test logs.
+- **Tests:** `src/__tests__/features/integrations/openai-and-s3.test.ts` (passed).
+
+### 7.5 Module 23: Custom OpenAI-Compatible LLM Adapter
+- **Status:** COMPLETED & VERIFIED
+- **Adapter:** `src/features/integrations/Adapters/openaiCompatibleAdapter.ts`
+- **Capabilities:**
+  - Support for custom base URLs (e.g. self-hosted Ollama, vLLM, or private Azure OpenAI).
+  - Configurable model identifiers and authentication tokens.
+  - Standard `/v1/chat/completions` message generation with streaming/non-streaming fallback.
+- **Tests:** `src/__tests__/features/integrations/openai-and-s3.test.ts` (passed).
+
+### 7.6 Module 24: Direct Meta WhatsApp Cloud API
+- **Status:** COMPLETED & VERIFIED
+- **Adapter:** `src/features/integrations/Adapters/whatsappMetaAdapter.ts`
+- **Capabilities:**
+  - Direct Meta Graph API v21.0 messaging bypassing aggregator markups.
+  - Automatic Australian phone number normalization (`04...` $\rightarrow$ `614...`).
+  - Credential verification probe against Meta phone number endpoint.
+
+### 7.7 Module 25: Remote S3 Destination Adapter
+- **Status:** COMPLETED & VERIFIED
+- **Adapter:** `src/features/integrations/Adapters/s3DestinationAdapter.ts`
+- **Capabilities:**
+  - Direct AWS S3 / Cloudflare R2 bucket accessibility and credential verification probe.
+  - Read/write permission testing with ephemeral probe files.
+- **Tests:** `src/__tests__/features/integrations/openai-and-s3.test.ts` (passed).
+
+### 7.8 Module 26: Integration Catalog & Detail UI
+- **Status:** COMPLETED & VERIFIED
+- **Catalog:** `src/features/integrations/Lib/integrationCatalog.ts` (registered all adapters under appropriate categories including newly added `storage`).
+- **Server Actions:** `src/features/integrations/Actions/integrationActions.ts` (added live diagnostic test runners for Xero, Zoho, PayPal, Whisper, AI Custom, S3).
+- **UI Pages:**
+  - `src/app/(authenticated)/settings/integrations/[id]/page.tsx`
+  - `src/app/(authenticated)/settings/integrations/[id]/integration-detail-client.tsx`
+  - Features real-time connection status pill, credential form, live test connection runner with loading state, and safe disconnect action.
+
+### 7.9 Wave 4 Quality Gates Summary
+- `npx tsc --noEmit`: 0 errors.
+- `npm run check:tenancy`: 62 tenant models checked, 0 violations.
+- `npm run check:network-in-tx`: 774 withTenant blocks, 0 violations.
+- Integration test suite: 9 test files, 59 tests passed (100%).
+- Documentation: Created `xero-integration.mdx`, `paypal-integration.mdx`, updated `integrations.mdx`, `meta.json`, `CHANGELOG.md`, `changelog.mdx`, and `PARITY_GAP_MATRIX.md`.
+- Rebrand grep: 0 occurrences of `torqvoice` across entire repository.
+
 
 

@@ -1,0 +1,81 @@
+---
+title: Xero Accounting Integration
+description: Connect WRMS Pro to Xero Australia with OAuth 2.0 PKCE, automated 10% AUD GST tax type mapping, contact synchronization, and invoice reconciliation.
+audience: [Workshop Owner, Administrator, Accountant]
+keywords: [xero, accounting, gst, invoices, reconciliation, pkce, cloud accounting, aud]
+---
+
+# Xero Accounting Integration
+
+WRMS Pro provides native bi-directional integration with Xero Australia, enabling automotive workshops to synchronize customers, finalized repair invoices, line items, and payment receipts without double-handling data or manual ledger exports.
+
+## Key Capabilities
+
+- **OAuth 2.0 with PKCE Security**: Connect your Xero organisation securely without exposing client secrets or storing long-lived unrefreshable tokens.
+- **Australian GST Compliance**: Automatic mapping of Australian Goods and Services Tax (10%) to Xero's `OUTPUT` tax type, with non-taxable / exempt items mapped to `EXEMPTOUTPUT`.
+- **Integer Cents Precision**: All financial calculations are transferred in exact Australian Dollar integer cents, eliminating floating-point rounding discrepancies.
+- **Bi-Directional Contact Sync**: Customer details (name, email, Australian mobile, physical address) are matched by email or customer number before creating new contacts in Xero.
+- **Invoice Finalization Sync**: Settled or approved work order tax invoices in WRMS Pro push directly to Xero as `AUTHORISED` or `DRAFT` accounts receivable invoices.
+- **Payment Reconciliation**: Online and terminal payments recorded in WRMS Pro register against the corresponding Xero invoice automatically.
+
+---
+
+## Setting Up Xero Integration
+
+### 1. Register WRMS Pro in the Xero Developer Portal
+
+1. Log in to [developer.xero.com](https://developer.xero.com) with your Xero account credentials.
+2. Under **My Apps**, select **New App**.
+3. Fill in the application details:
+   - **App Name**: `WRMS Pro - [Your Workshop Name]`
+   - **Integration Type**: Web App
+   - **Company or Application URL**: `https://app.wrmspro.com.au`
+   - **OAuth 2.0 Redirect URI**: `https://app.wrmspro.com.au/api/integrations/xero/callback`
+4. Copy the generated **Client ID**. (With PKCE enabled, client secret storage is not required for client credentials flow).
+
+### 2. Connect from WRMS Pro
+
+1. In WRMS Pro, navigate to **Settings → Apps & API** (`/settings/integrations`).
+2. Locate the **Xero** card under the **Accounting** category and click **Connect**.
+3. Enter your **Xero Client ID**, select your Australian organization tenant, and click **Authorize with Xero**.
+4. You will be redirected to Xero's consent screen to select your workshop's organization and grant access permissions:
+   - `accounting.transactions`
+   - `accounting.contacts`
+   - `accounting.settings`
+   - `offline_access`
+5. Upon confirmation, Xero redirects back to WRMS Pro with an authorization code. WRMS Pro exchanges the code for encrypted tenant tokens stored under multi-tenant Row-Level Security.
+
+---
+
+## Account & Tax Mapping
+
+WRMS Pro maps line items and payments to standard Australian Chart of Accounts codes:
+
+| WRMS Pro Item Type | Default Xero Account Code | Xero Tax Type | GST Rate |
+| :--- | :--- | :--- | :--- |
+| **Labour** | `200` (Sales / Workshop Income) | `OUTPUT` | 10.0% |
+| **Parts & Consumables** | `200` (Sales / Workshop Income) | `OUTPUT` | 10.0% |
+| **Sublet & External Services** | `200` (Sales / Workshop Income) | `OUTPUT` | 10.0% |
+| **Discounts & Adjustments** | `200` (Sales / Workshop Income) | `OUTPUT` | 10.0% |
+| **Exempt / Statutory Levies** | `200` (Sales / Workshop Income) | `EXEMPTOUTPUT` | 0.0% |
+
+> Custom account codes can be overridden under **Settings → Apps & API → Xero → Advanced Mapping**.
+
+---
+
+## Testing & Verifying the Connection
+
+WRMS Pro includes a built-in diagnostic test runner:
+1. Navigate to **Settings → Apps & API → Xero** (`/settings/integrations/xero`).
+2. Click **Test Connection**.
+3. WRMS Pro executes a lightweight probe against Xero's `/api.xro/2.0/Organisations` endpoint using the tenant's current token.
+4. If the token has expired, WRMS Pro automatically performs an OAuth token refresh using the encrypted refresh token before executing the probe.
+
+---
+
+## Disconnecting Xero
+
+To disconnect Xero:
+1. Navigate to **Settings → Apps & API → Xero**.
+2. Click **Disconnect Integration** and confirm.
+3. WRMS Pro revokes the refresh token with Xero's revocation endpoint, wipes the tenant OAuth credentials, and leaves all historical invoices and contacts intact in both systems.

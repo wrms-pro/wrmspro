@@ -8,9 +8,20 @@ keywords: [changelog, what's new, updates, new features, improvements, fixes, re
   Dates are when the change was completed. WRMS Pro updates itself; there is nothing to install.
 </Note>
 
-## 22 November 2026 — Master Module Parity (Waves 1, 2 & 3)
+## 22 November 2026 — Master Module Parity (Waves 1, 2, 3 & 4: Total Parity Release)
 
-### New
+### New (Wave 4: External Integrations & Connectors)
+
+- **Xero Australia cloud accounting.** Two-way synchronization for customers, finalized repair invoices, line items, 10% AUD GST tax types, and payment receipts via OAuth 2.0 PKCE. See [Xero integration](/docs/administration/xero-integration).
+- **PayPal AUD checkout.** Accept customer card and PayPal wallet payments in AUD integer cents with immediate order capture and automatic invoice reconciliation. See [PayPal integration](/docs/administration/paypal-integration).
+- **Zoho Books Australia edition.** Cloud accounting sync for invoices, contacts, and tax ledger entries.
+- **Whisper Speech-to-Text dictation.** OpenAI Whisper audio transcription adapter for technician inspection findings and voice notes.
+- **Custom OpenAI-compatible LLM endpoints.** Support for self-hosted and custom AI models with configurable base URLs and auth tokens.
+- **Direct Meta WhatsApp Cloud API.** Native v21.0 Cloud API messaging without aggregator surcharges.
+- **AWS S3 / Cloudflare R2 backup destination adapter.** Direct credential and connectivity verification for automated encrypted workshop backups.
+- **Comprehensive integration settings UI.** Detail view (`/settings/integrations/[id]`) with live connection diagnostics, credential editing, and disconnect controls.
+
+### New (Wave 3: Platform, Documents & Floor Operations)
 
 - **Spreadsheet data import wizard.** Self-service CSV migration for customers, vehicle fleets, and inventory with Australian column auto-matching, dry-run validation, and full batch rollback (undo). See [Spreadsheet data import](/docs/administration/data-import).
 - **Inspection & registration reminders.** Periodic vehicle inspection campaigns with automated due date calculation, advance notification windows, and 30-day send deduplication.

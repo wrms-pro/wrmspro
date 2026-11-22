@@ -10,13 +10,11 @@ import {
   computeWarrantyExpiration,
   getWarrantyStatus,
   formatWarrantyTerms,
-  isWarrantyStatement,
   type WarrantyTexts,
 } from '@/lib/warranty'
 import {
   readWarrantyDefaults,
   warrantyFieldsForNewDocument,
-  warrantyExpiryFor,
 } from '@/features/settings/Lib/warrantyDefaults'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 

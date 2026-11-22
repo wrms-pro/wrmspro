@@ -9,9 +9,8 @@ import { SETTING_KEYS } from '../Schema/settingsSchema'
 import {
   readWarrantyDefaults,
   WARRANTY_SETTING_KEYS,
-  type WarrantyDefaults,
 } from '../Lib/warrantyDefaults'
-import { WARRANTY_NONE, type WarrantyChoice } from '@/lib/warranty'
+import { WARRANTY_NONE, } from '@/lib/warranty'
 
 const MANAGE = [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }]
 

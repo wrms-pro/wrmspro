@@ -1,10 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Command, Keyboard, Search, Compass, Zap, Sliders } from 'lucide-react'
-import { KEYBOARD_SHORTCUTS, type KeyboardShortcut } from '@/features/shortcuts/Lib/shortcutRegistry'
+import { Keyboard, Search, Compass, Zap, } from 'lucide-react'
+import { KEYBOARD_SHORTCUTS, } from '@/features/shortcuts/Lib/shortcutRegistry'
 
 export function ShortcutsClient() {
   const [filter, setFilter] = useState('')

@@ -1,7 +1,4 @@
 import { describe, it, expect } from 'vitest'
-import {
-  type PayPalConfig,
-} from '@/features/integrations/Adapters/paypalAdapter'
 
 describe('PayPal AUD Payments Adapter', () => {
   it('correctly converts integer cents to formatted AUD currency string', () => {

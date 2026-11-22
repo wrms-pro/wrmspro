@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
   getXeroOAuthUrl,
-  XERO_AUTH_CONFIG,
   type XeroInvoiceInput,
 } from '@/features/integrations/Adapters/xeroAdapter'
 

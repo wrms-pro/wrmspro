@@ -26,7 +26,7 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
 import { getOpeningHours, saveOpeningHours, setClosuresEnabled } from '@/features/workshop-calendar/Actions/openingHoursActions'
 import { createClosure, deleteClosure, listClosures } from '@/features/workshop-calendar/Actions/closureActions'
-import { createAbsence, deleteAbsence, listAbsences } from '@/features/workshop-calendar/Actions/absenceActions'
+import { createAbsence, } from '@/features/workshop-calendar/Actions/absenceActions'
 import { defaultWeek } from '@/features/workshop-calendar/Lib/calendar'
 
 beforeEach(() => {

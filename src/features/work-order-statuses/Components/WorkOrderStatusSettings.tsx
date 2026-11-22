@@ -8,7 +8,6 @@ import {
   ArrowDown,
   ArrowUp,
   BellRing,
-  ListChecks,
   Loader2,
   Pencil,
   Plus,

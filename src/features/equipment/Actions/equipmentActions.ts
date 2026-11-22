@@ -8,7 +8,6 @@ import { auditDetails } from '@/lib/audit'
 import {
   createEquipmentSchema,
   updateEquipmentSchema,
-  type EquipmentStatus,
 } from '../Schema/equipmentSchema'
 
 export async function listEquipment(params?: {

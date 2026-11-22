@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   lookupNhtsa,
   lookupOpenApiAutomotive,
-  lookupRdw,
   lookupRegCheck,
   lookupVegvesen,
   normaliseAustralianPlate,

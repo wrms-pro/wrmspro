@@ -14,7 +14,6 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertCircle,
-  Clock,
   Sparkles,
   ChevronRight,
   Menu,

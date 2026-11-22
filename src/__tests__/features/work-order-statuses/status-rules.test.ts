@@ -28,7 +28,6 @@ vi.mock('@/features/notifications/Lib/jobActivityAlerts', () => ({
 }))
 
 import {
-  SYSTEM_STATUSES,
   stageOf,
   statusColorClasses,
   statusColumns,

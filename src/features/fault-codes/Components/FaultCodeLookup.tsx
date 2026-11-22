@@ -1,12 +1,10 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { useTranslations } from 'next-intl'
-import { Search, AlertTriangle, ShieldAlert, Cpu, Wrench, CheckCircle2, ChevronRight, Activity } from 'lucide-react'
+import { Search, AlertTriangle, Wrench, CheckCircle2, ChevronRight, Activity } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { DtcCodeEntry } from '../Lib/dtcDictionary'
 import { searchDtcDictionary } from '../Lib/dtcDictionary'

@@ -3,7 +3,6 @@ import { parseCsv } from '@/features/import/Lib/csvParser'
 import {
   guessColumnMapping,
   validateRow,
-  ENTITY_FIELDS,
 } from '@/features/import/Lib/importEngine'
 
 describe('Spreadsheet CSV Parser', () => {

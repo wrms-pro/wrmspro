@@ -70,7 +70,6 @@ vi.mock('@/lib/cron/check-subscriptions', () => ({
 
 import { withAuth } from '@/lib/with-auth'
 import {
-  planForSubscription,
   isSubscriptionActive,
   requireActiveSubscription,
   SubscriptionExpiredError,

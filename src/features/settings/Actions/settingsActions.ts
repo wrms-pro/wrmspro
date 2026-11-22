@@ -20,6 +20,7 @@ export async function getSetting(key: SettingKey) {
       }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+      skipSubscriptionCheck: true,
     }
   )
 }
@@ -41,6 +42,7 @@ export async function getSettings(keys?: SettingKey[]) {
       }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+      skipSubscriptionCheck: true,
     }
   )
 }
@@ -67,6 +69,7 @@ export async function setSetting(key: SettingKey, value: string) {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
       ],
+      skipSubscriptionCheck: true,
     }
   )
 }
@@ -96,6 +99,7 @@ export async function setSettings(input: Record<string, string>) {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
       ],
+      skipSubscriptionCheck: true,
     }
   )
 }
@@ -116,6 +120,7 @@ export async function dismissLicenseExpiryBanner() {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
       ],
+      skipSubscriptionCheck: true,
     }
   )
 }

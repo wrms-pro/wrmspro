@@ -34,10 +34,14 @@ type AuditBuilder<T> = (args: { ctx: AuthContext; result: T }) => AuditEvent | n
 type WithAuthOptions<T = unknown> = {
   requiredPermissions?: PermissionInput[]
   /**
-   * When true, verifies that the organization has an active subscription or valid trial.
-   * Rejects operational mutations if the 14-day free trial has expired without payment.
+   * Whether an active subscription or valid 14-day free trial is required.
+   * In cloud mode, defaults to true (fail-closed) so all operational mutations
+   * are blocked if the trial has expired.
+   * Set skipSubscriptionCheck: true (or requireSubscription: false) for billing,
+   * plan selection, or account management actions that must remain accessible.
    */
   requireSubscription?: boolean
+  skipSubscriptionCheck?: boolean
   // Optional audit config. If provided, runs after successful action.
   audit?: AuditEvent | AuditBuilder<T>
 }
@@ -113,7 +117,13 @@ export async function withAuth<T>(
       }
     }
 
-    if (options.requireSubscription && !isSuperAdmin) {
+    const shouldCheckSub =
+      options.skipSubscriptionCheck !== true &&
+      options.requireSubscription !== false &&
+      !isSuperAdmin &&
+      process.env.WRMS_MODE === 'cloud'
+
+    if (shouldCheckSub || (options.requireSubscription === true && !isSuperAdmin)) {
       const { requireActiveSubscription } = await import('@/lib/features')
       await requireActiveSubscription(membership.organizationId)
     }

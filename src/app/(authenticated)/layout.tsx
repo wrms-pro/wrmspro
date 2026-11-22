@@ -105,15 +105,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   const isSubscriptionExpired =
-    checkSubscription && planForSubscription(subscription) === 'free'
+    checkSubscription && !data.isSuperAdmin && planForSubscription(subscription) === 'free'
 
-  // If subscription has expired without a paid plan, direct landing to /settings/subscription
-  // while preserving read access to historical records (invoices, work orders, customers)
+  // If subscription has expired without a paid plan, redirect all operational routes
+  // to /settings/subscription so the workshop cannot continue operating without subscribing.
+  // Settings and auth routes remain accessible for plan selection, billing and account management.
   if (
     isSubscriptionExpired &&
     !pathname.startsWith('/settings') &&
-    !pathname.startsWith('/auth') &&
-    (pathname === '' || pathname === '/' || pathname.startsWith('/dashboard'))
+    !pathname.startsWith('/auth')
   ) {
     redirect('/settings/subscription')
   }

@@ -35,9 +35,10 @@ const requestEmailChangeSchema = z.object({
  * - Upsert by userId ensures only one pending change per user
  */
 export async function requestEmailChange(data: { email: string; currentPassword?: string }) {
-  return withAuth(async ({ userId }) => {
-    demoGuard();
-    const parsed = requestEmailChangeSchema.parse(data);
+  return withAuth(
+    async ({ userId }) => {
+      demoGuard();
+      const parsed = requestEmailChangeSchema.parse(data);
 
     const credential = await db.account.findFirst({
       where: { userId, providerId: "credential" },
@@ -124,5 +125,5 @@ export async function requestEmailChange(data: { email: string; currentPassword?
     });
 
     return { sent: true };
-  }, { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }] });
+  }, { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }], skipSubscriptionCheck: true });
 }

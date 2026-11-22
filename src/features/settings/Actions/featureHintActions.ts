@@ -66,5 +66,5 @@ export async function dismissFeatureHint(id: string) {
 
       return { seen: next }
     })
-  })
+  }, { skipSubscriptionCheck: true })
 }

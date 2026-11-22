@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { db } from './db'
 import { withTenant } from './tenant-db'
+import { AuthorizationError } from './errors'
 
 /**
  * How long a new workshop gets before it has to pay. One definition, used by
@@ -353,7 +354,7 @@ export class FeatureGatedError extends Error {
   }
 }
 
-export class SubscriptionExpiredError extends Error {
+export class SubscriptionExpiredError extends AuthorizationError {
   constructor(actionDescription: string = 'perform this action') {
     super(
       `Your 14-day free trial has expired. An active subscription is required to ${actionDescription}. Please visit Settings -> Subscription to subscribe.`
@@ -365,6 +366,7 @@ export class SubscriptionExpiredError extends Error {
 /**
  * Returns whether an organisation currently has an active paid subscription
  * or an unexpired 14-day trial. Pure check on subscription status and period dates.
+ * If a local trial has lapsed past its end date, lazily triggers database self-healing.
  */
 export async function isSubscriptionActive(
   organizationId: string,
@@ -372,7 +374,26 @@ export async function isSubscriptionActive(
 ): Promise<boolean> {
   if (!isCloudMode()) return true
   const subscription = await getSubscriptionForOrg(organizationId)
-  return planForSubscription(subscription, now) !== 'free'
+  const plan = planForSubscription(subscription, now)
+
+  // Lazily self-heal lapsed local 14-day free trials so the database status
+  // transitions from 'trialing' to 'incomplete_expired' without requiring an external cron.
+  if (
+    plan === 'free' &&
+    subscription &&
+    !subscription.stripeSubscriptionId &&
+    subscription.status === 'trialing' &&
+    subscription.currentPeriodEnd &&
+    now > subscription.currentPeriodEnd
+  ) {
+    import('./cron/check-subscriptions')
+      .then(({ expireLocalTrial }) => expireLocalTrial(subscription.id, organizationId))
+      .catch(() => {
+        // Entitlement is already blocked by planForSubscription; ignore background error
+      })
+  }
+
+  return plan !== 'free'
 }
 
 /**

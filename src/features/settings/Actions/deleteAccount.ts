@@ -7,8 +7,9 @@ import { demoGuard } from '@/lib/demo'
 import { withAuth } from '@/lib/with-auth'
 
 export async function deleteAccount() {
-  return withAuth(async ({ userId }) => {
-    demoGuard()
+  return withAuth(
+    async ({ userId }) => {
+      demoGuard()
     // Get user email to clean up invitations
     const user = await db.user.findUnique({
       where: { id: userId },
@@ -52,5 +53,5 @@ export async function deleteAccount() {
     )
 
     return { deleted: true }
-  })
+  }, { skipSubscriptionCheck: true })
 }

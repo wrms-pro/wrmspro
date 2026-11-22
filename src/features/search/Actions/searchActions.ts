@@ -29,6 +29,7 @@ export async function getRecentCustomers() {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.DASHBOARD },
       ],
+      skipSubscriptionCheck: true,
     }
   )
 }
@@ -372,6 +373,7 @@ export async function globalSearch(query: string) {
         }
       }),
     {
+      skipSubscriptionCheck: true,
       /**
        * No blanket subject gate.
        *

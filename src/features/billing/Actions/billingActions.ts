@@ -280,5 +280,8 @@ export async function getBillingHistory(params: {
         summary,
       };
     }
-  }, { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BILLING }] });
+  }, {
+    requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BILLING }],
+    skipSubscriptionCheck: true,
+  });
 }

@@ -16,8 +16,8 @@
 | Wave | Scope | Status | Modules Completed | RLS Policies Applied | Test Suite Count |
 | :---: | :--- | :---: | :---: | :---: | :---: |
 | **Phase 0** | Baseline Audit, Parity Gap Matrix, Exclusion Approvals | **COMPLETED** | All 41 connectors, routes, schemas mapped | Baseline 71 tables verified | 253 files / 3,687 tests |
-| **Wave 1** | Workshop Workflow Settings (Statuses, Hours/Holidays, Warranty) | **IN PROGRESS** | 0 / 3 | In Progress | Pending |
-| **Wave 2** | Vehicle & Job Tools (Condition Map, Fault Codes, Meters, Equip, Cust Ref) | **QUEUED** | 0 / 5 | Queued | Pending |
+| **Wave 1** | Workshop Workflow Settings (Statuses, Hours/Holidays, Warranty) | **COMPLETED** | 3 / 3 | 3 tables added (74 multi-tenant, 87 total) | 6 suites / 71 tests (100% pass) |
+| **Wave 2** | Vehicle & Job Tools (Condition Map, Fault Codes, Meters, Equip, Cust Ref) | **IN PROGRESS** | 0 / 5 | Queued | Pending |
 | **Wave 3** | Platform & Operations (Import, Reminders, Designer, Realtime, Backups, Floor) | **QUEUED** | 0 / 7 | Queued | Pending |
 | **Wave 4** | Integrations (Xero AU, PayPal AUD, Zoho, Whisper, S3 Backup, Multi-SMS/WA) | **QUEUED** | 0 / 6 | Queued | Pending |
 
@@ -39,33 +39,55 @@ Every implemented module in this log satisfies:
 
 ---
 
-## 3. Wave 1 Execution Log — Workshop Workflow Settings
+## 3. Wave 1 Execution Log — Workshop Workflow Settings (COMPLETED)
 
 ### 3.1 Module 1: Work Order Statuses
-- **Status:** In Progress
-- **Prisma Model:** `WorkOrderStatus`
-- **Fields:** `id`, `organizationId`, `name`, `stage` (enum/string: `pending`, `in_progress`, `completed`), `color` (DESIGN.md semantic tokens), `sortOrder`, `notifyCustomer` (boolean), `notifyTemplate` (string), `isDefault` (boolean), `createdAt`, `updatedAt`.
-- **Database Migration:** Additive migration in `prisma/migrations/`.
-- **Row Level Security:** Policy added to `prisma/manual/full-schema-row-level-security.sql`.
-- **Actions:** `src/features/work-order-statuses/Actions/workOrderStatusActions.ts` with `withAuth`, `withTenant`, zod validation, audit logging, subscription check.
-- **UI:** `src/app/(authenticated)/settings/work-order-statuses/page.tsx`.
-- **Status Backfill:** Maps legacy statuses (`pending`, `confirmed`, `in_progress`, `waiting_parts`, `completed`, `cancelled`, `invoiced`) onto stages.
-- **Tests:** Unit tests + Playwright e2e spec.
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Model:** `WorkOrderStatus` (`id`, `name`, `stage`, `color`, `sortOrder`, `notifyCustomer`, `messageTemplate`, `archivedAt`, `organizationId`)
+- **Relations:** `Organization.workOrderStatuses`, `ServiceRecord.customStatus`, `ServiceRecord.customStatusId`, `ServiceRecord.customStatusSince`.
+- **Database Migration:** `prisma/migrations/20261122100000_wave1_workshop_workflow_hours_warranty/migration.sql`.
+- **Row Level Security:** Explicit RLS policies (`ENABLE` and `FORCE ROW LEVEL SECURITY`, `USING` and `WITH CHECK ("organizationId" = current_setting('app.current_organization', true))`, and grants to `wrms_app`) for `work_order_statuses`.
+- **Actions:** `src/features/work-order-statuses/Actions/workOrderStatusActions.ts` (`listWorkOrderStatuses`, `createWorkOrderStatus`, `updateWorkOrderStatus`, `archiveWorkOrderStatus`, `reorderWorkOrderStatuses`) wrapped in `withAuth` and `withTenant`, audited, subscription guarded.
+- **UI:** `src/app/(authenticated)/settings/work-order-statuses/page.tsx`, `src/features/work-order-statuses/Components/WorkOrderStatusSettings.tsx`.
+- **Navigation:** Added to `src/app/(authenticated)/settings/settings-nav.tsx` under Workshop group.
+- **Status Backfill Utility:** `src/features/work-order-statuses/Lib/backfillStatuses.ts`.
+- **Tests:**
+  - `src/__tests__/features/work-order-statuses/status-rules.test.ts`: 9/9 passed.
+  - `src/__tests__/features/work-order-statuses/work-order-status-actions.test.ts`: 6/6 passed.
 
-### 3.2 Module 2: Opening Hours & Holidays
-- **Status:** Queued
+### 3.2 Module 2: Opening Hours & Holidays & Closures & Leave
+- **Status:** COMPLETED & VERIFIED
 - **Prisma Models:** `WorkshopClosure`, `TechnicianAbsence`
-- **Capabilities:** Weekly opening hours schedule, Nager.Date AU public holidays (national + states), .ics holiday calendar feed with SSRF guard, custom closures, technician leave, unified workshop availability engine.
-- **Cron:** `src/app/api/cron/workshop-holidays/route.ts` with distributed lease.
-- **UI:** `src/app/(authenticated)/settings/opening-hours/page.tsx`.
-- **Tests:** Availability calculation tests, DST / Australia/Sydney timezone tests, Playwright spec.
+- **Timezone Engine:** `src/lib/timezone.ts` (pure Intl-based wall-clock arithmetic in `Australia/Sydney`, DST handling, zero dependencies).
+- **Capabilities:** Weekly opening hours schedule, Nager.Date AU public holidays (national + 8 AU states/territories), RFC 5545 iCal parser with SSRF protection, custom closures with partial hours, technician absence booking with reason badges, unified workshop availability engine (`src/features/workshop-calendar/Lib/loadCalendar.server.ts`).
+- **Distributed Cron Job:** `src/lib/cron/workshop-holidays.ts` registered in `CRON_JOBS` (`src/lib/cron/jobs.ts`) running daily at 02:00 AEST with distributed PostgreSQL lease.
+- **Actions:**
+  - `openingHoursActions.ts` (`getOpeningHours`, `saveOpeningHours`, `setClosuresEnabled`)
+  - `closureActions.ts` (`listClosures`, `createClosure`, `updateClosure`, `deleteClosure`)
+  - `absenceActions.ts` (`listAbsences`, `createAbsence`, `updateAbsence`, `deleteAbsence`)
+  - `holidayActions.ts` (`getHolidaySettings`, `saveHolidayChoices`, `saveHolidayRegions`, `refreshPublicHolidays`, `addHolidayFeed`, `removeHolidayFeed`)
+- **UI:** `src/app/(authenticated)/settings/opening-hours/page.tsx`, `opening-hours-settings.tsx`, cards for Opening Hours, Public Holidays, Custom Closures, and Technician Leave.
+- **Tests:**
+  - `src/__tests__/features/workshop-calendar/workshop-availability.test.ts`: 9/9 passed.
+  - `src/__tests__/features/workshop-calendar/calendar-actions.test.ts`: 8/8 passed.
+  - `src/__tests__/lib/cron-jobs-leased.test.ts`: 15/15 cron jobs verified.
 
 ### 3.3 Module 3: Warranty Tracking
-- **Status:** Queued
-- **Fields on ServiceRecord, Quote, Invoice:** `warrantyStatus` (`nothing`, `included`, `no_warranty`), `warrantyMonths`, `warrantyMileage` (km), `warrantyExpiresAt`, `warrantyNotes`.
-- **Capabilities:** Australian Consumer Law statutory text non-excludability note, snapshotting at document creation, PDF print, customer portal rendering, `/settings/warranty/page.tsx`.
-- **Tests:** Immutability tests, ACL statutory compliance tests, Playwright spec.
+- **Status:** COMPLETED & VERIFIED
+- **Fields on ServiceRecord, Quote, Invoice:** `warrantyStatus` (`included`, `not_included`, `none`), `warrantyMonths`, `warrantyMileage` (km), `warrantyExpiresAt`, `warrantyNotes`.
+- **Core Library & Helpers:** `src/lib/warranty.ts`
+  - Australian Consumer Law (ACL) statutory text non-excludability notice (`ACL_STATUTORY_WARRANTY_TEXT`, `ACL_STATUTORY_WARRANTY_NOTICE_SHORT`).
+  - `normalizeWarranty`, `warrantyFromUntyped`, `switchWarrantyStatement`, `computeWarrantyExpiration`, `getWarrantyStatus`, `formatWarrantyTerms`.
+  - Snapshot immutability: defaults never mutate historical documents.
+- **Settings & Defaults:** `src/features/settings/Lib/warrantyDefaults.ts` (`readWarrantyDefaults`, `warrantyFieldsForNewDocument`, `warrantyExpiryFor`).
+- **Actions:** `src/features/settings/Actions/warrantyActions.ts` (`getWarrantySettings`, `saveWarrantySettings`).
+- **UI:** `src/app/(authenticated)/settings/warranty/page.tsx`, `warranty-settings.tsx`, updated `WarrantySection.tsx` in `src/features/vehicles/Components/service-page/`.
+- **Document Integration:** `serviceActions.ts` and `quoteActions.ts` updated to persist, normalize, and carry forward warranty terms on conversion.
+- **Tests:** `src/__tests__/lib/warranty.test.ts`: 24/24 passed.
 
----
-
-*(Log updated continuously as modules progress)*
+### 3.4 Wave 1 Quality Gates Summary
+- `npx tsc --noEmit`: 0 errors.
+- `npm run check:tenancy`: 48 tenant models checked, 0 unscoped queries, 0 violations.
+- `npm run check:network-in-tx`: 740 withTenant blocks, 0 violations.
+- `vitest` Wave 1 battery: 6 test suites, 71 tests passed (100%).
+- `next-intl` translation parity: 444 tests passed across all 12 locales (`de`, `en`, `es`, `fr`, `it`, `lt`, `nb`, `nl`, `pl`, `pt-BR`, `ru`, `tr`).

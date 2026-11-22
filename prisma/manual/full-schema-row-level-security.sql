@@ -2,8 +2,8 @@
 -- WRMS PRO — FULL-SCHEMA ROW-LEVEL SECURITY & LEAST-PRIVILEGE ARCHITECTURE
 -- ==========================================================================
 --
--- Covers all 71 multi-tenant tables:
---   - 41 Standard Root Tenant Tables ("organizationId" = app.current_organization)
+-- Covers all 74 multi-tenant tables:
+--   - 44 Standard Root Tenant Tables ("organizationId" = app.current_organization)
 --   - 1 Dual-Arm Platform / Tenant Audit Table (audit_logs)
 --   - 3 Credential-Scoped Excluded Tables (organization_members, team_invitations, customer_sessions)
 --   - 26 Cascade Child Tables (parent-derived EXISTS RLS policies)
@@ -12,7 +12,7 @@
 --   - Better Auth Roots (6): users, sessions, accounts, verifications, two_factor, passkeys
 --   - Platform Tables (6): organizations, permissions, system_settings, subscription_plans, job_leases, rate_limit_counters
 --   - Migration Tracking (1): _prisma_migrations
--- Total Database Schema Tables: 71 + 13 = 84 tables
+-- Total Database Schema Tables: 74 + 13 = 87 tables
 --
 -- ==========================================================================
 -- STAGE 1: ROLE CREATION & OBJECT OWNERSHIP TRANSFER
@@ -646,3 +646,33 @@ DROP POLICY IF EXISTS "labor_preset_parts_tenant_isolation" ON "labor_preset_par
 CREATE POLICY "labor_preset_parts_tenant_isolation" ON "labor_preset_parts"
   USING (EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_parts."presetId" AND p."organizationId" = current_setting('app.current_organization', true)))
   WITH CHECK (EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_parts."presetId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- ─── Wave 1 Additive Tenant Tables ──────────────────────────────────────────
+
+-- Table: work_order_statuses
+ALTER TABLE "work_order_statuses" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "work_order_statuses" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "work_order_statuses_tenant_isolation" ON "work_order_statuses";
+CREATE POLICY "work_order_statuses_tenant_isolation" ON "work_order_statuses"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "work_order_statuses" TO wrms_app;
+
+-- Table: workshop_closures
+ALTER TABLE "workshop_closures" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "workshop_closures" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "workshop_closures_tenant_isolation" ON "workshop_closures";
+CREATE POLICY "workshop_closures_tenant_isolation" ON "workshop_closures"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "workshop_closures" TO wrms_app;
+
+-- Table: technician_absences
+ALTER TABLE "technician_absences" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "technician_absences" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "technician_absences_tenant_isolation" ON "technician_absences";
+CREATE POLICY "technician_absences_tenant_isolation" ON "technician_absences"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "technician_absences" TO wrms_app;
+

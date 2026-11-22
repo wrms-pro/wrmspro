@@ -150,6 +150,18 @@
       "priceLists": {
         "title": "Kainoraščiai",
         "description": "Parko ir verslo kainos"
+      },
+      "workOrderStatuses": {
+        "title": "Užsakymo būsenos",
+        "description": "Etapai ir pasirinktiniai būsenų pavadinimai"
+      },
+      "openingHours": {
+        "title": "Darbo laikas ir atostogos",
+        "description": "Savaitinis grafikas, poilsio ir švenčių dienos"
+      },
+      "warranty": {
+        "title": "Garantija",
+        "description": "Garantijos sąlygos ir terminai"
       }
     },
     "pro": "PRO"
@@ -1613,5 +1625,93 @@
     "title": "Kainoraščiai",
     "unknownPart": "Nežinoma detalė",
     "updated": "Kainoraštis atnaujintas"
+  },
+  "workOrderStatuses": {
+    "title": "Darbo užsakymų būsenos",
+    "description": "Jūsų pačių pavadinimai darbo žingsniams. Kiekviena būsena priklauso vienam iš trijų etapų ir rodoma to etapo meniu kiekviename darbo užsakyme.",
+    "cardTitle": "Etapai ir būsenos",
+    "suggestionsLabel": "Greitas pridėjimas",
+    "suggestions": {
+      "readyForPickup": {
+        "name": "Paruošta atsiimti",
+        "message": "Sveiki, {customer_name}, jūsų {vehicle} paruoštas atsiimti. {company_name}"
+      },
+      "waitingForCustomer": {
+        "name": "Laukiama kliento"
+      },
+      "waitingForApproval": {
+        "name": "Laukiama patvirtinimo",
+        "message": "Sveiki, {customer_name}, prieš tęsdami darbus su jūsų {vehicle} turime gauti jūsų patvirtinimą. Susisiekite su mumis. {company_name}"
+      }
+    },
+    "stageHints": {
+      "pending": "Prieš pradedant darbą. Darbas laikomas atviru.",
+      "in-progress": "Kol dirbama su transporto priemone. Darbas laikomas atviru.",
+      "completed": "Darbas atliktas. Klientas gali matyti ir apmokėti sąskaitą, o darbas dingsta iš techniko sąrašo."
+    },
+    "add": "Pridėti būseną",
+    "builtIn": "Įtaisyta",
+    "asksToNotify": "Siūlo pranešti",
+    "notifyHint": "Kai darbas pasiekia šią būseną, siūloma išsiųsti klientui žinutę. Niekas nesiunčiama, kol nepatvirtinate.",
+    "moveUp": "Aukštyn",
+    "moveDown": "Žemyn",
+    "edit": "Redaguoti",
+    "remove": "Pašalinti",
+    "empty": "Čia dar nėra jūsų būsenų.",
+    "removeTitle": "Pašalinti {name}?",
+    "removeBody": "Ji dingsta iš meniu. Darbai, kurie ją turi, ją rodo toliau.",
+    "addTitle": "Nauja būsena",
+    "editTitle": "Redaguoti būseną",
+    "dialogBody": "Būsena yra pavadinimas su spalva. Etapas, kuriam ji priklauso, lemia, kaip traktuojamas darbas.",
+    "name": "Pavadinimas",
+    "namePlaceholder": "Paruošta atsiimti",
+    "stage": "Etapas",
+    "color": "Spalva",
+    "notify": "Siūlyti pranešti klientui",
+    "message": "Žinutė",
+    "tokens": "Įterpti:",
+    "cancel": "Atšaukti",
+    "save": "Išsaugoti",
+    "saved": "Būsena išsaugota",
+    "failed": "Nepavyko išsaugoti būsenos",
+    "messageEmptyHint": "Palikus tuščią, siunčiamas aukščiau esantis tekstas.",
+    "useSuggested": "Redaguoti šį tekstą"
+  },
+  "warranty": {
+    "title": "Garantija",
+    "description": "Nustatykite, ką jūsų pasiūlymai ir sąskaitos sako apie garantiją. Kiekvienas naujas dokumentas pradedamas nuo šių nustatymų, o kiekviename jų vis tiek galite tai pakeisti.",
+    "designHint": "Spausdinama sąskaitų ir pasiūlymų dizaino skiltyje „Garantija“. Jei šią skiltį paslėpėte skiltyje „Šablonai“, vėl ją įjunkite. Dizaine „Kompaktiškas“ jos nėra.",
+    "defaultStatus": "Nauji pasiūlymai ir darbo užsakymai nurodo",
+    "status": {
+      "none": "Nieko",
+      "included": "Garantija suteikiama",
+      "not_included": "Garantijos nėra"
+    },
+    "statusHint": {
+      "none": "Garantija neminima, kol kas nors jos neužpildo dokumente.",
+      "included": "Nauji dokumentai pradedami su žemiau nurodytu laikotarpiu ir sąlygomis.",
+      "not_included": "Nauji dokumentai praneša klientui, kad dirbtuvių garantija nesuteikiama."
+    },
+    "includedTitle": "Kai garantija suteikiama",
+    "includedHint": "Laikotarpis ir sąlygos, kuriuos gauna dokumentas, kai siūloma garantija.",
+    "months": "Trukmė (mėnesiai)",
+    "mileage": "Atstumo limitas ({unit})",
+    "mileageHint": "Palikite tuščią, jei atstumo limito nėra.",
+    "terms": "Garantijos sąlygos",
+    "termsPlaceholder": "pvz., 12 mėnesių dalims ir darbui. Dylančioms dalims garantija netaikoma.",
+    "termsHint": "Spausdinama po garantija pasiūlymuose ir sąskaitose.",
+    "notIncludedTitle": "Kai garantija nesuteikiama",
+    "notIncludedHint": "Ką klientas perskaito, kai dokumente nurodyta, kad garantija nesuteikiama.",
+    "notIncludedText": "Pareiškimas",
+    "notIncludedPlaceholder": "pvz., Kliento pateiktoms dalims dirbtuvės garantijos nesuteikia. Jūsų įstatymų nustatytos teisės lieka galioti.",
+    "legalHint": "Tai jūsų dirbtuvių garantija. Daugelyje šalių, įskaitant ES ir Jungtinę Karalystę, klientai taip pat turi įstatymų nustatytas garantines teises, kurių negalima atsisakyti. Palikite tuščią, ir dokumente bus nurodyta, kad įstatymų nustatytos teisės lieka galioti.",
+    "applyTitle": "Taikyti šias numatytąsias reikšmes",
+    "applyToQuotes": "Naujiems pasiūlymams",
+    "applyToQuotesHint": "Klientas mato garantiją prieš priimdamas pasiūlymą.",
+    "applyToWorkOrders": "Naujiems darbo užsakymams",
+    "applyToWorkOrdersHint": "Spausdinama sąskaitoje. Iš pasiūlymo sukurtas darbo užsakymas išlaiko tai, kas buvo nurodyta pasiūlyme.",
+    "save": "Išsaugoti garantijos nustatymus",
+    "saved": "Garantijos nustatymai išsaugoti",
+    "saveFailed": "Nepavyko išsaugoti garantijos nustatymų"
   }
 }

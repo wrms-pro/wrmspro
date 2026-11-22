@@ -150,6 +150,18 @@
       "priceLists": {
         "title": "Prijslijsten",
         "description": "Wagenpark- en zakelijke prijzen"
+      },
+      "workOrderStatuses": {
+        "title": "Werkorderstatussen",
+        "description": "Fasen en aangepaste statusnamen"
+      },
+      "openingHours": {
+        "title": "Openingstijden & verlof",
+        "description": "Weekscehma, sluitingsdagen & feestdagen"
+      },
+      "warranty": {
+        "title": "Garantie",
+        "description": "Garantievoorwaarden en termijnen"
       }
     },
     "pro": "PRO"
@@ -1613,5 +1625,93 @@
     "title": "Prijslijsten",
     "unknownPart": "Onbekend onderdeel",
     "updated": "Prijslijst bijgewerkt"
+  },
+  "workOrderStatuses": {
+    "title": "Werkorderstatussen",
+    "description": "Uw eigen namen voor de stappen van een opdracht. Elke status hoort bij een van de drie fasen en staat in het menu van die fase op elke werkorder.",
+    "cardTitle": "Fasen en statussen",
+    "suggestionsLabel": "Snel toevoegen",
+    "suggestions": {
+      "readyForPickup": {
+        "name": "Klaar om op te halen",
+        "message": "Hallo {customer_name}, uw {vehicle} staat klaar om opgehaald te worden. {company_name}"
+      },
+      "waitingForCustomer": {
+        "name": "Wacht op klant"
+      },
+      "waitingForApproval": {
+        "name": "Wacht op akkoord",
+        "message": "Hallo {customer_name}, we hebben uw akkoord nodig voordat we verdergaan met uw {vehicle}. Neem contact met ons op. {company_name}"
+      }
+    },
+    "stageHints": {
+      "pending": "Voordat het werk begint. De opdracht telt als open.",
+      "in-progress": "Terwijl er aan het voertuig wordt gewerkt. De opdracht telt als open.",
+      "completed": "Het werk is klaar. De klant kan de factuur zien en betalen, en de opdracht verdwijnt uit de lijst van de monteur."
+    },
+    "add": "Status toevoegen",
+    "builtIn": "Ingebouwd",
+    "asksToNotify": "Biedt melding aan",
+    "notifyHint": "Als een opdracht deze status krijgt, wordt aangeboden de klant een bericht te sturen. Er wordt niets verstuurd zonder uw bevestiging.",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "edit": "Bewerken",
+    "remove": "Verwijderen",
+    "empty": "Hier staan nog geen eigen statussen.",
+    "removeTitle": "{name} verwijderen?",
+    "removeBody": "De status verdwijnt uit de menu’s. Opdrachten die hem hebben, blijven hem tonen.",
+    "addTitle": "Nieuwe status",
+    "editTitle": "Status bewerken",
+    "dialogBody": "Een status is een naam met een kleur. De fase waaronder hij valt, bepaalt hoe de opdracht wordt behandeld.",
+    "name": "Naam",
+    "namePlaceholder": "Klaar om op te halen",
+    "stage": "Fase",
+    "color": "Kleur",
+    "notify": "Aanbieden de klant te informeren",
+    "message": "Bericht",
+    "tokens": "Invoegen:",
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "saved": "Status opgeslagen",
+    "failed": "De status kon niet worden opgeslagen",
+    "messageEmptyHint": "Blijft het veld leeg, dan wordt de tekst hierboven verstuurd.",
+    "useSuggested": "Deze tekst bewerken"
+  },
+  "warranty": {
+    "title": "Garantie",
+    "description": "Bepaal wat uw offertes en facturen over garantie zeggen. Elk nieuw document begint hiermee, en u kunt het per document nog aanpassen.",
+    "designHint": "Wordt afgedrukt in de sectie Garantie van uw factuur- en offerteontwerp. Als u die sectie onder Sjablonen hebt verborgen, zet u deze weer aan. Het ontwerp Compact laat de sectie weg.",
+    "defaultStatus": "Nieuwe offertes en werkorders vermelden",
+    "status": {
+      "none": "Niets",
+      "included": "Garantie inbegrepen",
+      "not_included": "Geen garantie"
+    },
+    "statusHint": {
+      "none": "Garantie wordt niet vermeld totdat iemand het op het document invult.",
+      "included": "Nieuwe documenten beginnen met de periode en voorwaarden hieronder.",
+      "not_included": "Nieuwe documenten vertellen de klant dat er geen werkplaatsgarantie is inbegrepen."
+    },
+    "includedTitle": "Wanneer garantie is inbegrepen",
+    "includedHint": "De periode en voorwaarden die een document krijgt wanneer het garantie biedt.",
+    "months": "Duur (maanden)",
+    "mileage": "Afstandslimiet ({unit})",
+    "mileageHint": "Laat leeg als er geen afstandslimiet is.",
+    "terms": "Garantievoorwaarden",
+    "termsPlaceholder": "bijv. 12 maanden op onderdelen en arbeid. Slijtageonderdelen vallen er niet onder.",
+    "termsHint": "Wordt onder de garantie afgedrukt op offertes en facturen.",
+    "notIncludedTitle": "Wanneer geen garantie is inbegrepen",
+    "notIncludedHint": "Wat de klant leest wanneer een document zegt dat er geen garantie is inbegrepen.",
+    "notIncludedText": "Verklaring",
+    "notIncludedPlaceholder": "bijv. De werkplaats geeft geen garantie op door de klant aangeleverde onderdelen. Uw wettelijke rechten blijven onverminderd van kracht.",
+    "legalHint": "Dit gaat over uw eigen werkplaatsgarantie. In veel landen, waaronder de EU en het Verenigd Koninkrijk, hebben klanten daarnaast wettelijke garantierechten die niet kunnen worden uitgesloten. Laat dit leeg en het document vermeldt dat de wettelijke rechten onverminderd van kracht blijven.",
+    "applyTitle": "Gebruik deze standaardwaarden voor",
+    "applyToQuotes": "Nieuwe offertes",
+    "applyToQuotesHint": "De klant ziet de garantie voordat hij akkoord gaat.",
+    "applyToWorkOrders": "Nieuwe werkorders",
+    "applyToWorkOrdersHint": "Wordt op de factuur afgedrukt. Een werkorder die uit een offerte is gemaakt, behoudt wat de offerte vermeldde.",
+    "save": "Garantie-instellingen opslaan",
+    "saved": "Garantie-instellingen opgeslagen",
+    "saveFailed": "De garantie-instellingen konden niet worden opgeslagen"
   }
 }

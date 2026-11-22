@@ -219,10 +219,13 @@ model ServiceRecord {
   discountValue      Decimal             @default(0) @db.Decimal(19, 4)
   discountAmount     Decimal             @default(0) @db.Decimal(19, 4)
   manuallyPaid       Boolean             @default(false)
+  warrantyStatus     String?
   warrantyMonths     Int?
   warrantyMileage    Int?
   warrantyExpiresAt  DateTime?
   warrantyNotes      String?
+  customStatusId     String?
+  customStatusSince  DateTime?
   publicToken        String?             @unique
   sharedAt           DateTime?
   viewCount          Int                 @default(0)
@@ -258,6 +261,7 @@ model ServiceRecord {
   attachments        ServiceAttachment[]
   laborItems         ServiceLabor[]
   partItems          ServicePart[]
+  customStatus       WorkOrderStatus?    @relation(fields: [customStatusId], references: [id], onDelete: SetNull)
   customer           Customer?           @relation(fields: [customerId], references: [id])
   inspection         Inspection?         @relation(fields: [inspectionId], references: [id])
   organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -277,7 +281,34 @@ model ServiceRecord {
   @@index([organizationId])
   @@index([customerId])
   @@index([inspectionId])
+  @@index([customStatusId])
   @@map("service_records")
+}
+
+model WorkOrderStatus {
+  id              String          @id @default(cuid())
+  name            String
+  /// 'pending' | 'in-progress' | 'completed': the stage it sits under.
+  stage           String
+  /// A colour name from the app's palette, not a hex value, so it follows the theme.
+  color           String          @default("slate")
+  sortOrder       Int             @default(0)
+  /// Offer to tell the customer when a job reaches this status.
+  notifyCustomer  Boolean         @default(false)
+  /// The message that offer starts from, with {tokens}. Null uses default template.
+  messageTemplate String?
+  /// Removed from the menus but kept, so jobs that carry it still say what it was.
+  archivedAt      DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  organizationId  String
+  organization    Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  serviceRecords  ServiceRecord[]
+
+  @@index([organizationId, stage, sortOrder])
+  @@map("work_order_statuses")
 }
 
 model Note {
@@ -652,6 +683,10 @@ model Quote {
   discountAmount  Decimal           @default(0) @db.Decimal(19, 4)
   totalAmount     Decimal           @default(0) @db.Decimal(19, 4)
   notes           String?
+  warrantyStatus  String?
+  warrantyMonths  Int?
+  warrantyMileage Int?
+  warrantyNotes   String?
   publicToken     String?
   sharedAt        DateTime?
   viewCount       Int               @default(0)
@@ -835,6 +870,9 @@ model Organization {
   webhooks               Webhook[]
   whatsappMessages       WhatsappMessage[]
   workBays               WorkBay[]
+  workOrderStatuses      WorkOrderStatus[]
+  workshopClosures       WorkshopClosure[]
+  technicianAbsences     TechnicianAbsence[]
 
   @@map("organizations")
 }
@@ -1268,9 +1306,52 @@ model Technician {
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user           User?           @relation(fields: [userId], references: [id])
   timeEntries    TimeEntry[]
+  absences       TechnicianAbsence[]
 
   @@index([organizationId])
   @@map("technicians")
+}
+
+model WorkshopClosure {
+  id            String       @id @default(cuid())
+  name          String
+  startDate     DateTime     @db.Date
+  endDate       DateTime     @db.Date
+  startTime     String?
+  endTime       String?
+  repeatsYearly Boolean      @default(false)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, startDate])
+  @@map("workshop_closures")
+}
+
+model TechnicianAbsence {
+  id        String    @id @default(cuid())
+  startDate DateTime  @db.Date
+  endDate   DateTime  @db.Date
+  startTime String?
+  endTime   String?
+  reason    String    @default("holiday")
+  note      String?
+
+  technicianId String
+  technician   Technician @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, startDate])
+  @@index([technicianId])
+  @@map("technician_absences")
 }
 
 /// A physical place work happens: a lift, a wash bay, an alignment rack. Shops
@@ -1919,7 +2000,12 @@ model Invoice {
   discountType    String?
   discountValue   Decimal       @default(0) @db.Decimal(19, 4)
   discountAmount  Decimal       @default(0) @db.Decimal(19, 4)
-  manuallyPaid    Boolean       @default(false)
+  manuallyPaid      Boolean       @default(false)
+  warrantyStatus    String?
+  warrantyMonths    Int?
+  warrantyMileage   Int?
+  warrantyExpiresAt DateTime?
+  warrantyNotes     String?
   publicToken     String?       @unique
   viewCount       Int           @default(0)
   lastViewedAt    DateTime?

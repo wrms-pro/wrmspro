@@ -22,7 +22,7 @@ async function main() {
   await adminClient.connect();
 
   const expected71Tables = [
-    // Standard tenant tables (41)
+    // Standard tenant tables (44)
     'ai_chats', 'app_settings', 'custom_field_definitions', 'customer_magic_links',
     'customer_sms_codes', 'customers', 'dashboard_widgets', 'inspection_quote_requests',
     'inspection_templates', 'inspections', 'inventory_parts', 'invoices', 'labor_presets',
@@ -33,6 +33,7 @@ async function main() {
     'time_entries', 'tire_locations', 'tire_movements', 'tire_sets',
     'tire_set_attachments', 'tire_treatments', 'tire_warehouses', 'vehicles',
     'webhooks', 'whatsapp_messages', 'work_bays',
+    'work_order_statuses', 'workshop_closures', 'technician_absences',
     // Dual-arm platform table (1)
     'audit_logs',
     // Excluded tables now protected with credential arms (3)

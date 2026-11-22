@@ -150,6 +150,18 @@
       "priceLists": {
         "title": "Fiyat listeleri",
         "description": "Filo ve ticari fiyatlar"
+      },
+      "workOrderStatuses": {
+        "title": "İş emri durumları",
+        "description": "Aşamalar ve özel durum adları"
+      },
+      "openingHours": {
+        "title": "Çalışma saatleri ve izinler",
+        "description": "Haftalık program, kapanışlar ve tatiller"
+      },
+      "warranty": {
+        "title": "Garanti",
+        "description": "Garanti şartları ve süreler"
       }
     },
     "pro": "PRO"
@@ -1613,5 +1625,93 @@
     "title": "Fiyat listeleri",
     "unknownPart": "Bilinmeyen parça",
     "updated": "Fiyat listesi güncellendi"
+  },
+  "workOrderStatuses": {
+    "title": "İş emri durumları",
+    "description": "Bir işin geçtiği adımlar için kendi adlarınız. Her durum üç aşamadan birine bağlıdır ve her iş emrinde o aşamanın menüsünde görünür.",
+    "cardTitle": "Aşamalar ve durumlar",
+    "suggestionsLabel": "Hızlı ekle",
+    "suggestions": {
+      "readyForPickup": {
+        "name": "Teslime hazır",
+        "message": "Merhaba {customer_name}, {vehicle} aracınız teslime hazır. {company_name}"
+      },
+      "waitingForCustomer": {
+        "name": "Müşteri bekleniyor"
+      },
+      "waitingForApproval": {
+        "name": "Onay bekleniyor",
+        "message": "Merhaba {customer_name}, {vehicle} aracınızda devam etmeden önce onayınıza ihtiyacımız var. Lütfen bize ulaşın. {company_name}"
+      }
+    },
+    "stageHints": {
+      "pending": "İş başlamadan önce. İş açık sayılır.",
+      "in-progress": "Araç üzerinde çalışılırken. İş açık sayılır.",
+      "completed": "İş tamamlandı. Müşteri faturayı görüp ödeyebilir ve iş teknisyenin listesinden çıkar."
+    },
+    "add": "Durum ekle",
+    "builtIn": "Yerleşik",
+    "asksToNotify": "Bildirim önerir",
+    "notifyHint": "Bir iş bu duruma geldiğinde müşteriye mesaj göndermek önerilir. Siz onaylamadan hiçbir şey gönderilmez.",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "edit": "Düzenle",
+    "remove": "Kaldır",
+    "empty": "Burada henüz kendi durumunuz yok.",
+    "removeTitle": "{name} kaldırılsın mı?",
+    "removeBody": "Menülerden çıkar. Onu taşıyan işler göstermeye devam eder.",
+    "addTitle": "Yeni durum",
+    "editTitle": "Durumu düzenle",
+    "dialogBody": "Durum, rengi olan bir addır. Bağlı olduğu aşama, işin nasıl ele alınacağını belirler.",
+    "name": "Ad",
+    "namePlaceholder": "Teslime hazır",
+    "stage": "Aşama",
+    "color": "Renk",
+    "notify": "Müşteriye haber vermeyi öner",
+    "message": "Mesaj",
+    "tokens": "Ekle:",
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "saved": "Durum kaydedildi",
+    "failed": "Durum kaydedilemedi",
+    "messageEmptyHint": "Boş bırakılırsa yukarıdaki metin gönderilir.",
+    "useSuggested": "Bu metni düzenle"
+  },
+  "warranty": {
+    "title": "Garanti",
+    "description": "Tekliflerinizin ve faturalarınızın garanti hakkında ne söylediğini belirleyin. Her yeni belge buradan başlar ve her birinde yine de değiştirebilirsiniz.",
+    "designHint": "Fatura ve teklif tasarımınızın Garanti bölümünde yazdırılır. Bu bölümü Şablonlar altında gizlediyseniz yeniden açın. Kompakt tasarımda bu bölüm yoktur.",
+    "defaultStatus": "Yeni teklifler ve iş emirleri şunu belirtir",
+    "status": {
+      "none": "Hiçbir şey",
+      "included": "Garanti dahil",
+      "not_included": "Garanti yok"
+    },
+    "statusHint": {
+      "none": "Biri belgede doldurana kadar garantiden söz edilmez.",
+      "included": "Yeni belgeler aşağıdaki süre ve koşullarla başlar.",
+      "not_included": "Yeni belgeler müşteriye atölye garantisinin dahil olmadığını bildirir."
+    },
+    "includedTitle": "Garanti dahil olduğunda",
+    "includedHint": "Bir belge garanti sunduğunda alacağı süre ve koşullar.",
+    "months": "Süre (ay)",
+    "mileage": "Mesafe limiti ({unit})",
+    "mileageHint": "Mesafe limiti yoksa boş bırakın.",
+    "terms": "Garanti koşulları",
+    "termsPlaceholder": "örn. Parça ve işçilikte 12 ay. Aşınan parçalar kapsam dışıdır.",
+    "termsHint": "Tekliflerde ve faturalarda garantinin altında yazdırılır.",
+    "notIncludedTitle": "Garanti dahil olmadığında",
+    "notIncludedHint": "Bir belge garantinin dahil olmadığını söylediğinde müşterinin okuduğu metin.",
+    "notIncludedText": "Beyan",
+    "notIncludedPlaceholder": "örn. Müşterinin getirdiği parçalar için atölye garantisi verilmez. Yasal haklarınız saklıdır.",
+    "legalHint": "Bu, atölyenizin kendi garantisiyle ilgilidir. AB ve Birleşik Krallık dahil birçok ülkede müşterilerin ayrıca hariç tutulamayan yasal garanti hakları vardır. Boş bırakırsanız belge, yasal hakların saklı olduğunu belirtir.",
+    "applyTitle": "Bu varsayılanları şunlarda kullan",
+    "applyToQuotes": "Yeni teklifler",
+    "applyToQuotesHint": "Müşteri kabul etmeden önce garantiyi görür.",
+    "applyToWorkOrders": "Yeni iş emirleri",
+    "applyToWorkOrdersHint": "Faturada yazdırılır. Tekliften oluşturulan iş emri, teklifte yazanı korur.",
+    "save": "Garanti ayarlarını kaydet",
+    "saved": "Garanti ayarları kaydedildi",
+    "saveFailed": "Garanti ayarları kaydedilemedi"
   }
 }

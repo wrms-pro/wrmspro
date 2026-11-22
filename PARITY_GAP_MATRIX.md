@@ -50,9 +50,9 @@ Every capability across both repositories has been systematically cataloged and 
 
 | Feature Domain | TorqVoice Path | WRMS Pro Path | Status | Missing Capabilities / Justification | Implementation Wave |
 | :--- | :--- | :--- | :---: | :--- | :---: |
-| **Work Order Statuses** | `src/features/work-order-statuses` | *None* | **MISSING** | 3 fixed stages (Pending, In Progress, Completed), per-org custom statuses, color picker, sort order, "Offers to notify" SMS/WhatsApp toggle with audit. | **Wave 1** |
-| **Workshop Calendar & Hours** | `src/features/workshop-calendar` | *None* | **MISSING** | Weekly hours (Open/Closed, start-end, copy-Monday), Nager.Date AU public holidays, .ics calendar sync, closures, technician leave. | **Wave 1** |
-| **Warranty Tracking** | `src/features/vehicles/Components/Warranty*` | *None* | **MISSING** | 3 modes (Nothing, Included, No warranty), months + km limit, ACL statutory text, quote/invoice snapshotting, PDF/portal rendering. | **Wave 1** |
+| **Work Order Statuses** | `src/features/work-order-statuses` | `src/features/work-order-statuses` | **COMPLETE** | 3 fixed stages (Pending, In Progress, Completed), per-org custom statuses, color picker, sort order, "Offers to notify" SMS/WhatsApp toggle with audit. | **Wave 1 (DONE)** |
+| **Workshop Calendar & Hours** | `src/features/workshop-calendar` | `src/features/workshop-calendar` | **COMPLETE** | Weekly hours (Open/Closed, start-end, copy-Monday), Nager.Date AU public holidays, .ics calendar sync, closures, technician leave. | **Wave 1 (DONE)** |
+| **Warranty Tracking** | `src/features/vehicles/Components/Warranty*` | `src/features/settings/Actions/warrantyActions.ts` | **COMPLETE** | 3 modes (Nothing, Included, No warranty), months + km limit, ACL statutory text, quote/invoice snapshotting, PDF/portal rendering. | **Wave 1 (DONE)** |
 | **Condition Map** | `src/features/condition-map` | *None* | **MISSING** | Interactive SVG vehicle damage map (sedan, hatch, SUV, ute, van, bike), damage pins, carry-forward across inspections, PDF print. | **Wave 2** |
 | **Fault Codes (OBD/DTC)** | `src/features/fault-codes` | *None* | **MISSING** | DTC lookup, OBD-II search, work order/inspection attachment. Independent generic DTC dataset (Zero calls to torqvoice-codes API). | **Wave 2** |
 | **Meters & Readings** | `src/features/vehicles/Lib/vehicleReading.ts` | *None* | **MISSING** | Odometer/engine-hours reading history, sanity check warnings, row-lock on Vehicle during reading update, reading rollback on job edit. | **Wave 2** |
@@ -85,9 +85,9 @@ Every capability across both repositories has been systematically cataloged and 
 
 | Settings Page Folder | TorqVoice | WRMS Pro | Status | Gap Analysis & Resolution | Wave |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| `/settings/work-order-statuses`| Yes | No | **MISSING** | Stage grouping (Pending, In Progress, Completed), custom status CRUD, notify toggles. | **Wave 1** |
-| `/settings/opening-hours` | Yes | No | **MISSING** | Weekly operating schedule, AU public holidays feed, custom closed days, technician leave. | **Wave 1** |
-| `/settings/warranty` | Yes | No | **MISSING** | Statutory ACL warranty defaults, months/km limits, terms text editor, quote/invoice toggles. | **Wave 1** |
+| `/settings/work-order-statuses`| Yes | Yes | **COMPLETE** | Stage grouping (Pending, In Progress, Completed), custom status CRUD, notify toggles. | **Wave 1 (DONE)** |
+| `/settings/opening-hours` | Yes | Yes | **COMPLETE** | Weekly operating schedule, AU public holidays feed, custom closed days, technician leave. | **Wave 1 (DONE)** |
+| `/settings/warranty` | Yes | Yes | **COMPLETE** | Statutory ACL warranty defaults, months/km limits, terms text editor, quote/invoice toggles. | **Wave 1 (DONE)** |
 | `/settings/share-links` | Yes | No | **MISSING** | Token expiry limits, customer portal access controls, public certificate toggles. | **Wave 3** |
 | `/settings/shortcuts` | Yes | No | **MISSING** | Keyboard shortcut visual mapping and user cheat-sheet. | **Wave 3** |
 | `/settings/data` | Yes (1,548L) | Yes (1,162L) | **PARTIAL** | Add S3 backup configuration card, backup schedule timer, restore rehearsal on clone. | **Wave 3** |

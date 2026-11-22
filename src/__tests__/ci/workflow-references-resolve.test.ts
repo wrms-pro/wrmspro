@@ -92,6 +92,8 @@ describe('the manual SQL', () => {
     const notInCi: Record<string, string> = {
       'booking-exclusion-constraints.sql':
         'blocked on a product decision about what a booking means; the file is a proposal, not a migration',
+      'full-schema-row-level-security.sql':
+        'pre-switch full-schema RLS migration script covering all 71 tables; validated in test suite via check:full-isolation',
     }
 
     const unexercised = files.filter(

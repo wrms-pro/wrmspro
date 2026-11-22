@@ -1,0 +1,2890 @@
+{
+  "exportDate": "2026-11-21T14:48:41.982Z",
+  "databaseName": "wrms_disposable_full",
+  "migrationCount": 61,
+  "migrations": [
+    {
+      "id": "99a9c97f-8aef-49a0-be83-b7fe85c0fc89",
+      "migration_name": "0_init",
+      "finished_at": "2026-11-21T14:48:37.239Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "66d34b46-d7c4-4364-96d3-d339fd8c5f9a",
+      "migration_name": "20260307232727_workorder_duration",
+      "finished_at": "2026-11-21T14:48:37.404Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "e53bfcd4-1652-4401-962d-587b8c9f85c2",
+      "migration_name": "20260311184346_audit_log",
+      "finished_at": "2026-11-21T14:48:37.486Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "6658f56f-d4c6-4e02-8440-3229774f26e2",
+      "migration_name": "20260312190308_ai_integration",
+      "finished_at": "2026-11-21T14:48:37.604Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "bc35119a-e16d-44ed-8c31-ad982d807050",
+      "migration_name": "20260317075019_labor_preset",
+      "finished_at": "2026-11-21T14:48:37.698Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "cdc0b8f8-963d-4007-abb4-76e16699a7e2",
+      "migration_name": "20260323160120_telegram_messages",
+      "finished_at": "2026-11-21T14:48:37.771Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "1dc10dcd-2bbc-4ab4-b177-1e49d3836e88",
+      "migration_name": "20260324171951_barcode",
+      "finished_at": "2026-11-21T14:48:37.787Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "8dc5805a-6bab-43f4-9eec-7a9a3fa05fc7",
+      "migration_name": "20260324212722_multi_part_images",
+      "finished_at": "2026-11-21T14:48:37.844Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "d7184db7-e3de-4079-b2c6-0a20ddc3a268",
+      "migration_name": "20260325204612_net_profit",
+      "finished_at": "2026-11-21T14:48:37.866Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "68b1fe10-068e-445e-8929-aad92f62cb1f",
+      "migration_name": "20260326062211_service_unit",
+      "finished_at": "2026-11-21T14:48:37.898Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "982ef6e2-ba2e-4fda-bfbf-b93f35ea2627",
+      "migration_name": "20260326082336_technician_assignment",
+      "finished_at": "2026-11-21T14:48:37.928Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "b6d1aa52-22fa-405c-b68c-8bd1f2d5e0c6",
+      "migration_name": "20260327055410_invoice_due_date",
+      "finished_at": "2026-11-21T14:48:37.950Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "278490f5-4b66-480b-ab5e-f113d7770d41",
+      "migration_name": "20260327083943_customer_status_report",
+      "finished_at": "2026-11-21T14:48:38.059Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "db66ffc0-79a0-4bd7-98b8-7c039032cdbe",
+      "migration_name": "20260329102940_report_scheduler",
+      "finished_at": "2026-11-21T14:48:38.125Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "f13c1f2a-0ed3-4893-89f3-6a8cd66d45d5",
+      "migration_name": "20260403135129_vehicle_outstanding_items",
+      "finished_at": "2026-11-21T14:48:38.196Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "39b3f725-ddf7-45bb-be5d-321e62e96b19",
+      "migration_name": "20260410061236_tax",
+      "finished_at": "2026-11-21T14:48:38.225Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "132682fd-c66a-4fc5-b24c-54857570e257",
+      "migration_name": "20260411182756_sms_customer_login",
+      "finished_at": "2026-11-21T14:48:38.286Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "ba045d05-fe38-4581-9506-48cc4e853091",
+      "migration_name": "20260412140256_service_package",
+      "finished_at": "2026-11-21T14:48:38.337Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "f8942f70-0b26-409a-b27c-ec2355db3ff8",
+      "migration_name": "20260412143333_warranty_tracking",
+      "finished_at": "2026-11-21T14:48:38.353Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "970e010c-d616-415d-9923-be43d08c9e55",
+      "migration_name": "20260501152451_webhooks",
+      "finished_at": "2026-11-21T14:48:38.466Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "efc3bec9-58dc-4c67-a30b-35313b7a5420",
+      "migration_name": "20260503000000_vehicle_engine_code",
+      "finished_at": "2026-11-21T14:48:38.487Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "d3b74bc6-ff96-4b32-ba4b-25ecb655723a",
+      "migration_name": "20260525102721_part_markup",
+      "finished_at": "2026-11-21T14:48:38.504Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "aa71d400-634d-43f3-9924-0d376226e224",
+      "migration_name": "20260727200000_inventory_ledger_and_alerts",
+      "finished_at": "2026-11-21T14:48:38.626Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "8d5612a8-c7dd-43a1-aadc-6439c700168e",
+      "migration_name": "20260811100000_user_last_seen_version",
+      "finished_at": "2026-11-21T14:48:38.646Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "b7e62a7b-185f-4962-ac29-e14962d3b13d",
+      "migration_name": "20260811164154_user_dashboard_layout",
+      "finished_at": "2026-11-21T14:48:38.665Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "a956df36-bcda-4130-9ac3-f643d234b322",
+      "migration_name": "20260811170236_dashboard_widgets",
+      "finished_at": "2026-11-21T14:48:38.717Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "edd03a95-f585-44a6-8940-5b2bc18d86cb",
+      "migration_name": "20260811180000_customer_number",
+      "finished_at": "2026-11-21T14:48:38.745Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "a3337501-ed07-4bd9-ac07-b0b0626769a4",
+      "migration_name": "20260811181500_quote_part_cost",
+      "finished_at": "2026-11-21T14:48:38.767Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "0518693e-05df-466e-8615-66c033dab146",
+      "migration_name": "20260811200000_service_record_org_scope",
+      "finished_at": "2026-11-21T14:48:38.802Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "d6713e48-c975-4787-9fd7-0af3de9ec15d",
+      "migration_name": "20260812210000_reminder_notifications",
+      "finished_at": "2026-11-21T14:48:38.829Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "5f7ead38-11d2-4ec3-be97-9b58a4f7c362",
+      "migration_name": "20260813160000_reminder_org_scope",
+      "finished_at": "2026-11-21T14:48:38.863Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "14814128-fee2-4b12-8e39-1d2c34a3a0a7",
+      "migration_name": "20260815120000_inspection_eu_compliance",
+      "finished_at": "2026-11-21T14:48:39.014Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "54d679c4-b31d-4c88-b917-9930e00b4c5f",
+      "migration_name": "20260815140000_inspection_defect_suggestions",
+      "finished_at": "2026-11-21T14:48:39.036Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "23c327ab-30b8-4628-a335-5d3d6b323a88",
+      "migration_name": "20260815160000_service_record_inspection_link",
+      "finished_at": "2026-11-21T14:48:39.062Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "c20a6062-36ad-4d09-b524-5aaed52dc79c",
+      "migration_name": "20260815180000_inspection_array_nullability",
+      "finished_at": "2026-11-21T14:48:39.091Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "ab4e829c-f9fd-4d55-a140-eee1e8041b7b",
+      "migration_name": "20260815200000_inspection_template_provenance",
+      "finished_at": "2026-11-21T14:48:39.128Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "bb697c97-2141-42fb-9cf1-06492df95beb",
+      "migration_name": "20260815210000_scheduled_messages",
+      "finished_at": "2026-11-21T14:48:39.182Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "bacf98f7-fce7-4967-b2b8-d846fa994dfa",
+      "migration_name": "20260816090000_inspection_scale_snapshot",
+      "finished_at": "2026-11-21T14:48:39.205Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "1e0fed8a-228f-48ed-acb6-d0360b0691a2",
+      "migration_name": "20260820111905_tire_hotel",
+      "finished_at": "2026-11-21T14:48:39.740Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "43052be6-8c9b-4b11-846f-552d2b10b543",
+      "migration_name": "20260821134531_whatsapp_messages",
+      "finished_at": "2026-11-21T14:48:39.816Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "41448a08-0a99-41a9-b066-e1adef08cc16",
+      "migration_name": "20260825120000_work_bays",
+      "finished_at": "2026-11-21T14:48:39.911Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "b52d507d-ed91-4bdb-a904-af2881db21bd",
+      "migration_name": "20260826155804_inventory_units_fractional_stock",
+      "finished_at": "2026-11-21T14:48:40.048Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "d07fe696-b12b-4384-95e7-57ce54ea1078",
+      "migration_name": "20260828120000_time_entries",
+      "finished_at": "2026-11-21T14:48:40.160Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "c7270748-c88e-4627-b4f8-c647ca487284",
+      "migration_name": "20260829090000_payment_external_id_index",
+      "finished_at": "2026-11-21T14:48:40.189Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "d68eb9d2-10ef-4165-b87e-8ea60c2bc432",
+      "migration_name": "20260829110000_job_leases",
+      "finished_at": "2026-11-21T14:48:40.239Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "1bc7e7bf-866a-439e-b9e6-8101e50b4eb6",
+      "migration_name": "20260829120000_rate_limit_counters",
+      "finished_at": "2026-11-21T14:48:40.285Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "a28550b4-3a26-4bef-b1f4-4b2d26623465",
+      "migration_name": "20260831010000_money_to_decimal",
+      "finished_at": "2026-11-21T14:48:40.846Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "ac81bc6b-4be8-43d7-bfac-6282f9c7c03f",
+      "migration_name": "20260831020000_require_organization_id",
+      "finished_at": "2026-11-21T14:48:40.870Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "a780fd80-f9e6-4c49-9d92-fcff31488985",
+      "migration_name": "20260831164800_backfill_tenant_ids",
+      "finished_at": "2026-11-21T14:48:40.883Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "5c18d859-3af3-4316-9229-270772ba35ad",
+      "migration_name": "20260831170200_revert_audit_log_tenant_id",
+      "finished_at": "2026-11-21T14:48:40.898Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "3c6758b7-e5eb-4fe9-87e5-38cac6249a97",
+      "migration_name": "20260831180917_invoice_model",
+      "finished_at": "2026-11-21T14:48:41.049Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "7dc59a7f-1fe9-41fc-89ca-ddc135ca5565",
+      "migration_name": "20260903120000_supplier_purchase_orders",
+      "finished_at": "2026-11-21T14:48:41.183Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "7189d5e5-32d1-4a1e-a514-26c25aa61fda",
+      "migration_name": "20260905120000_invoice_void",
+      "finished_at": "2026-11-21T14:48:41.221Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "29469cfd-0bc5-4150-8a9a-276e8f8fdace",
+      "migration_name": "20260905140000_price_lists",
+      "finished_at": "2026-11-21T14:48:41.355Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "de0a42c8-25ee-4cb1-85d4-cc1027352683",
+      "migration_name": "20260905170000_inventory_adjust_permission",
+      "finished_at": "2026-11-21T14:48:41.369Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "6614e37b-8ec8-49ce-abcf-058a1e936eb0",
+      "migration_name": "20260906120000_rebrand_package_namespace",
+      "finished_at": "2026-11-21T14:48:41.382Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "21fa5af8-34af-4abb-9c61-ad47c0869fbe",
+      "migration_name": "20260913160046_add_extra_users",
+      "finished_at": "2026-11-21T14:48:41.398Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "246ce78a-7644-4b47-908f-0d3399e8cce3",
+      "migration_name": "20260924000000_two_factor_plugin_columns",
+      "finished_at": "2026-11-21T14:48:41.421Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "4bbe9bcb-2caa-4194-a355-69dcf324607b",
+      "migration_name": "20260925120000_time_entry_source_and_adjuster",
+      "finished_at": "2026-11-21T14:48:41.470Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "ba920320-ec87-40c0-880e-81a26cf80d8d",
+      "migration_name": "20260926090000_explicit_role_for_roleless_members",
+      "finished_at": "2026-11-21T14:48:41.490Z",
+      "applied_steps_count": 1
+    },
+    {
+      "id": "02b92cfc-da13-409d-bc3c-2a90b1091066",
+      "migration_name": "20260926120000_reminder_customer_booking",
+      "finished_at": "2026-11-21T14:48:41.547Z",
+      "applied_steps_count": 1
+    }
+  ],
+  "tableCount": 84,
+  "tables": [
+    {
+      "table_name": "_prisma_migrations",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "8"
+    },
+    {
+      "table_name": "accounts",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "13"
+    },
+    {
+      "table_name": "ai_chat_messages",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "5"
+    },
+    {
+      "table_name": "ai_chats",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "ai_generated_messages",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "app_settings",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "5"
+    },
+    {
+      "table_name": "audit_logs",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "11"
+    },
+    {
+      "table_name": "custom_field_definitions",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "13"
+    },
+    {
+      "table_name": "custom_field_values",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "5"
+    },
+    {
+      "table_name": "customer_magic_links",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "7"
+    },
+    {
+      "table_name": "customer_sessions",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "customer_sms_codes",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "7"
+    },
+    {
+      "table_name": "customers",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "16"
+    },
+    {
+      "table_name": "dashboard_widgets",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "7"
+    },
+    {
+      "table_name": "fuel_logs",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "12"
+    },
+    {
+      "table_name": "inspection_items",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "22"
+    },
+    {
+      "table_name": "inspection_quote_requests",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "7"
+    },
+    {
+      "table_name": "inspection_template_items",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "15"
+    },
+    {
+      "table_name": "inspection_template_sections",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "inspection_templates",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "13"
+    },
+    {
+      "table_name": "inspections",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "23"
+    },
+    {
+      "table_name": "inventory_parts",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "20"
+    },
+    {
+      "table_name": "invoices",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "25"
+    },
+    {
+      "table_name": "job_leases",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "5"
+    },
+    {
+      "table_name": "labor_preset_items",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "7"
+    },
+    {
+      "table_name": "labor_preset_parts",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "9"
+    },
+    {
+      "table_name": "labor_presets",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "8"
+    },
+    {
+      "table_name": "notes",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "7"
+    },
+    {
+      "table_name": "notifications",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "organization_members",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "5"
+    },
+    {
+      "table_name": "organizations",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "5"
+    },
+    {
+      "table_name": "passkeys",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "11"
+    },
+    {
+      "table_name": "payments",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "11"
+    },
+    {
+      "table_name": "permissions",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "4"
+    },
+    {
+      "table_name": "price_list_items",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "price_lists",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "8"
+    },
+    {
+      "table_name": "purchase_order_lines",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "8"
+    },
+    {
+      "table_name": "purchase_orders",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "14"
+    },
+    {
+      "table_name": "quote_attachments",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "quote_labor",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "8"
+    },
+    {
+      "table_name": "quote_parts",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "12"
+    },
+    {
+      "table_name": "quotes",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "29"
+    },
+    {
+      "table_name": "rate_limit_counters",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "3"
+    },
+    {
+      "table_name": "recurring_invoices",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "17"
+    },
+    {
+      "table_name": "recurring_labor",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "recurring_parts",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "reminders",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "18"
+    },
+    {
+      "table_name": "report_schedules",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "15"
+    },
+    {
+      "table_name": "roles",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "scheduled_messages",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "19"
+    },
+    {
+      "table_name": "service_attachments",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "service_labor",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "7"
+    },
+    {
+      "table_name": "service_parts",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "11"
+    },
+    {
+      "table_name": "service_records",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "46"
+    },
+    {
+      "table_name": "service_requests",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "sessions",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "8"
+    },
+    {
+      "table_name": "sms_messages",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "14"
+    },
+    {
+      "table_name": "status_reports",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "18"
+    },
+    {
+      "table_name": "stock_movements",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "11"
+    },
+    {
+      "table_name": "stored_images",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "8"
+    },
+    {
+      "table_name": "subscription_plans",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "subscriptions",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "12"
+    },
+    {
+      "table_name": "suppliers",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "12"
+    },
+    {
+      "table_name": "system_settings",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "3"
+    },
+    {
+      "table_name": "team_invitations",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "technicians",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "telegram_messages",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "13"
+    },
+    {
+      "table_name": "time_entries",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "16"
+    },
+    {
+      "table_name": "tire_locations",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "13"
+    },
+    {
+      "table_name": "tire_measurements",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "11"
+    },
+    {
+      "table_name": "tire_movements",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "11"
+    },
+    {
+      "table_name": "tire_set_attachments",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "12"
+    },
+    {
+      "table_name": "tire_sets",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "24"
+    },
+    {
+      "table_name": "tire_treatments",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "tire_warehouses",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "10"
+    },
+    {
+      "table_name": "two_factor",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "7"
+    },
+    {
+      "table_name": "users",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "14"
+    },
+    {
+      "table_name": "vehicle_findings",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "11"
+    },
+    {
+      "table_name": "vehicles",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "24"
+    },
+    {
+      "table_name": "verifications",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "6"
+    },
+    {
+      "table_name": "webhook_deliveries",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "15"
+    },
+    {
+      "table_name": "webhooks",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "15"
+    },
+    {
+      "table_name": "whatsapp_messages",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "19"
+    },
+    {
+      "table_name": "work_bays",
+      "table_owner": "wrms",
+      "rls_enabled": false,
+      "rls_forced": false,
+      "column_count": "9"
+    }
+  ],
+  "organizationIdTablesCount": 45,
+  "organizationIdTables": [
+    {
+      "table_name": "ai_chats",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "app_settings",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "audit_logs",
+      "column_name": "organizationId",
+      "is_nullable": "YES",
+      "data_type": "text"
+    },
+    {
+      "table_name": "custom_field_definitions",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "customer_magic_links",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "customer_sessions",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "customer_sms_codes",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "customers",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "dashboard_widgets",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "inspection_quote_requests",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "inspection_templates",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "inspections",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "inventory_parts",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "invoices",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "labor_presets",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "organization_members",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "price_lists",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "purchase_orders",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "quotes",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "reminders",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "report_schedules",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "roles",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "scheduled_messages",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "service_records",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "service_requests",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "sms_messages",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "status_reports",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "stock_movements",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "subscriptions",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "suppliers",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "team_invitations",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "technicians",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "telegram_messages",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "time_entries",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "tire_locations",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "tire_movements",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "tire_set_attachments",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "tire_sets",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "tire_treatments",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "tire_warehouses",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "vehicles",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "webhooks",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "whatsapp_messages",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    },
+    {
+      "table_name": "work_bays",
+      "column_name": "organizationId",
+      "is_nullable": "NO",
+      "data_type": "text"
+    }
+  ],
+  "sequencesCount": 0,
+  "sequences": [],
+  "viewsCount": 0,
+  "views": [],
+  "materializedViewsCount": 0,
+  "materializedViews": [],
+  "routinesCount": 0,
+  "routines": [],
+  "typesCount": 84,
+  "types": [
+    {
+      "type_name": "_prisma_migrations",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "accounts",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "ai_chat_messages",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "ai_chats",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "ai_generated_messages",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "app_settings",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "audit_logs",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "custom_field_definitions",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "custom_field_values",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "customer_magic_links",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "customer_sessions",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "customer_sms_codes",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "customers",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "dashboard_widgets",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "fuel_logs",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "inspection_items",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "inspection_quote_requests",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "inspection_template_items",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "inspection_template_sections",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "inspection_templates",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "inspections",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "inventory_parts",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "invoices",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "job_leases",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "labor_preset_items",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "labor_preset_parts",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "labor_presets",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "notes",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "notifications",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "organization_members",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "organizations",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "passkeys",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "payments",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "permissions",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "price_list_items",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "price_lists",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "purchase_order_lines",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "purchase_orders",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "quote_attachments",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "quote_labor",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "quote_parts",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "quotes",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "rate_limit_counters",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "recurring_invoices",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "recurring_labor",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "recurring_parts",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "reminders",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "report_schedules",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "roles",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "scheduled_messages",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "service_attachments",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "service_labor",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "service_parts",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "service_records",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "service_requests",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "sessions",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "sms_messages",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "status_reports",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "stock_movements",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "stored_images",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "subscription_plans",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "subscriptions",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "suppliers",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "system_settings",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "team_invitations",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "technicians",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "telegram_messages",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "time_entries",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "tire_locations",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "tire_measurements",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "tire_movements",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "tire_set_attachments",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "tire_sets",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "tire_treatments",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "tire_warehouses",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "two_factor",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "users",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "vehicle_findings",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "vehicles",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "verifications",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "webhook_deliveries",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "webhooks",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "whatsapp_messages",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    },
+    {
+      "type_name": "work_bays",
+      "type_kind": "c",
+      "owner": "wrms",
+      "enum_labels": ""
+    }
+  ],
+  "extensions": [
+    {
+      "extname": "plpgsql",
+      "extversion": "1.0",
+      "owner": "wrms"
+    }
+  ],
+  "foreignKeysCount": 141,
+  "foreignKeys": [
+    {
+      "child_table": "accounts",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "ai_chat_messages",
+      "child_column": "chatId",
+      "parent_table": "ai_chats",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "ai_generated_messages",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "app_settings",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "app_settings",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "audit_logs",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "audit_logs",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "custom_field_definitions",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "custom_field_definitions",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "custom_field_values",
+      "child_column": "fieldId",
+      "parent_table": "custom_field_definitions",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "customer_sessions",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "customers",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "customers",
+      "child_column": "priceListId",
+      "parent_table": "price_lists",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "customers",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "dashboard_widgets",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "fuel_logs",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspection_items",
+      "child_column": "inspectionId",
+      "parent_table": "inspections",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspection_quote_requests",
+      "child_column": "inspectionId",
+      "parent_table": "inspections",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspection_template_items",
+      "child_column": "sectionId",
+      "parent_table": "inspection_template_sections",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspection_template_sections",
+      "child_column": "templateId",
+      "parent_table": "inspection_templates",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspection_templates",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspections",
+      "child_column": "technicianId",
+      "parent_table": "technicians",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspections",
+      "child_column": "templateId",
+      "parent_table": "inspection_templates",
+      "parent_column": "id",
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspections",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inspections",
+      "child_column": "workBayId",
+      "parent_table": "work_bays",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inventory_parts",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inventory_parts",
+      "child_column": "supplierId",
+      "parent_table": "suppliers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "inventory_parts",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "invoices",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "invoices",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "invoices",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "labor_preset_items",
+      "child_column": "presetId",
+      "parent_table": "labor_presets",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "labor_preset_parts",
+      "child_column": "presetId",
+      "parent_table": "labor_presets",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "labor_presets",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "notes",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "organization_members",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "organization_members",
+      "child_column": "roleId",
+      "parent_table": "roles",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "organization_members",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "passkeys",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "payments",
+      "child_column": "invoiceId",
+      "parent_table": "invoices",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "payments",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "permissions",
+      "child_column": "roleId",
+      "parent_table": "roles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "price_list_items",
+      "child_column": "inventoryPartId",
+      "parent_table": "inventory_parts",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "price_list_items",
+      "child_column": "priceListId",
+      "parent_table": "price_lists",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "price_lists",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "purchase_order_lines",
+      "child_column": "inventoryPartId",
+      "parent_table": "inventory_parts",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "purchase_order_lines",
+      "child_column": "purchaseOrderId",
+      "parent_table": "purchase_orders",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "purchase_orders",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "purchase_orders",
+      "child_column": "supplierId",
+      "parent_table": "suppliers",
+      "parent_column": "id",
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quote_attachments",
+      "child_column": "quoteId",
+      "parent_table": "quotes",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quote_labor",
+      "child_column": "quoteId",
+      "parent_table": "quotes",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quote_parts",
+      "child_column": "quoteId",
+      "parent_table": "quotes",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quotes",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quotes",
+      "child_column": "inspectionId",
+      "parent_table": "inspections",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quotes",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quotes",
+      "child_column": "tireSetId",
+      "parent_table": "tire_sets",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quotes",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "quotes",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "recurring_invoices",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "recurring_labor",
+      "child_column": "recurringInvoiceId",
+      "parent_table": "recurring_invoices",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "recurring_parts",
+      "child_column": "recurringInvoiceId",
+      "parent_table": "recurring_invoices",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "reminders",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "reminders",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "reminders",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "report_schedules",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "roles",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "scheduled_messages",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "scheduled_messages",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "scheduled_messages",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_attachments",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_labor",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_parts",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_records",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_records",
+      "child_column": "inspectionId",
+      "parent_table": "inspections",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_records",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_records",
+      "child_column": "technicianId",
+      "parent_table": "technicians",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_records",
+      "child_column": "tireSetId",
+      "parent_table": "tire_sets",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_records",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_records",
+      "child_column": "workBayId",
+      "parent_table": "work_bays",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_requests",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "service_requests",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "sessions",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "sms_messages",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "sms_messages",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "status_reports",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "status_reports",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "status_reports",
+      "child_column": "technicianId",
+      "parent_table": "technicians",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "stock_movements",
+      "child_column": "inventoryPartId",
+      "parent_table": "inventory_parts",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "stock_movements",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "stock_movements",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "stock_movements",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "stored_images",
+      "child_column": "inventoryPartId",
+      "parent_table": "inventory_parts",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "stored_images",
+      "child_column": "tireMeasurementId",
+      "parent_table": "tire_measurements",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "subscriptions",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "subscriptions",
+      "child_column": "planId",
+      "parent_table": "subscription_plans",
+      "parent_column": "id",
+      "on_delete": "RESTRICT",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "suppliers",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "team_invitations",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "team_invitations",
+      "child_column": "roleId",
+      "parent_table": "roles",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "technicians",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "technicians",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "telegram_messages",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "telegram_messages",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "time_entries",
+      "child_column": "adjustedById",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "time_entries",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "time_entries",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "time_entries",
+      "child_column": "technicianId",
+      "parent_table": "technicians",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_locations",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_locations",
+      "child_column": "warehouseId",
+      "parent_table": "tire_warehouses",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_measurements",
+      "child_column": "measuredById",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_measurements",
+      "child_column": "movementId",
+      "parent_table": "tire_movements",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_measurements",
+      "child_column": "tireSetId",
+      "parent_table": "tire_sets",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_movements",
+      "child_column": "fromLocationId",
+      "parent_table": "tire_locations",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_movements",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_movements",
+      "child_column": "performedById",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_movements",
+      "child_column": "tireSetId",
+      "parent_table": "tire_sets",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_movements",
+      "child_column": "toLocationId",
+      "parent_table": "tire_locations",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_set_attachments",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_set_attachments",
+      "child_column": "tireSetId",
+      "parent_table": "tire_sets",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_set_attachments",
+      "child_column": "uploadedById",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_sets",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_sets",
+      "child_column": "locationId",
+      "parent_table": "tire_locations",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_sets",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_sets",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_sets",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_treatments",
+      "child_column": "completedById",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_treatments",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_treatments",
+      "child_column": "tireSetId",
+      "parent_table": "tire_sets",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_warehouses",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "tire_warehouses",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "two_factor",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "vehicle_findings",
+      "child_column": "resolvedServiceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "vehicle_findings",
+      "child_column": "serviceRecordId",
+      "parent_table": "service_records",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "vehicle_findings",
+      "child_column": "vehicleId",
+      "parent_table": "vehicles",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "vehicles",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "vehicles",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "vehicles",
+      "child_column": "userId",
+      "parent_table": "users",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "webhook_deliveries",
+      "child_column": "webhookId",
+      "parent_table": "webhooks",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "webhooks",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "whatsapp_messages",
+      "child_column": "customerId",
+      "parent_table": "customers",
+      "parent_column": "id",
+      "on_delete": "SET NULL",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "whatsapp_messages",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    },
+    {
+      "child_table": "work_bays",
+      "child_column": "organizationId",
+      "parent_table": "organizations",
+      "parent_column": "id",
+      "on_delete": "CASCADE",
+      "on_update": "CASCADE"
+    }
+  ]
+}

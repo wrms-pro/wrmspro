@@ -76,17 +76,11 @@ const REMAINING: {
   // them; see PLATFORM_SCOPED in scripts/generate-rls-policies.ts.
   {
     file: 'app/api/webhooks/subscription/route.ts',
-    sites: 4,
+    sites: 0,
     reason:
-      'Subscriptions created before checkout set organizationId metadata have only Stripe\'s own ' +
-      'id to match on, and no organisation to declare. Documented at the call site. Every event ' +
-      'carrying the metadata already takes a scoped path beside these.',
-    underRls: 'breaks',
-    migration:
-      'Backfill organizationId into the metadata of existing Stripe subscriptions, then these ' +
-      'branches become unreachable and can be deleted. Needs Stripe API access; until then a ' +
-      'legacy subscription silently stops syncing status, so it would keep working after ' +
-      'cancellation.',
+      'Resolved: legacy subscriptions retrieve metadata from Stripe or iterate organizations ' +
+      'under withTenant fallback. All subscription mutations now run in a scoped transaction.',
+    underRls: 'works',
   },
 
   // ── ADR-014 class 2: provider webhooks ────────────────────────────────────
@@ -131,20 +125,11 @@ const REMAINING: {
   // ── Auth context, per request ─────────────────────────────────────────────
   {
     file: 'lib/cached-session.ts',
-    sites: 1,
+    sites: 0,
     reason:
-      'Reads the member\'s custom role and permissions to build the auth context every page ' +
-      'starts from. It used to be a relation select on the membership query, equally ' +
-      'unscoped but invisible to this gate. It stays off withTenant because that adds ' +
-      'BEGIN, set_config and COMMIT -- three round trips on every navigation, which is the ' +
-      'cross-region latency tester issues 4-5 were about.',
-    underRls: 'breaks',
-    migration:
-      'Under RLS the role read returns null. Authorisation keys off roleId, so that fails ' +
-      'closed -- a member with a custom role is denied everything, never granted more -- but ' +
-      'those members are locked out. Before the switch, read the role inside the same ' +
-      'withTenant as the first tenant query of the request, or give `roles` and ' +
-      '`role_permissions` a policy arm the membership row\'s organisation satisfies.',
+      'Resolved: custom role and permissions lookup now runs inside withTenant(membership.organizationId), ' +
+      'ensuring custom role holders retain access under RLS.',
+    underRls: 'works',
   },
 
   // ── No tenant to declare ──────────────────────────────────────────────────

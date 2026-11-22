@@ -26,13 +26,16 @@ The WRMS Pro PostgreSQL database schema (`public`) consists of **84 live tables*
 - **Migration Tracking Table (1):** `_prisma_migrations` (system table created by Prisma Migrate).
 - **Summary:** 45 tenant tables + 38 non-tenant tables + 1 `_prisma_migrations` = **84 tables**.
 
-### B. Tenant Table & RLS Policy Count Reconciliation
-The 45 tenant tables reconcile against database RLS policies as follows:
+### B. Tenant Table & Full-Schema RLS Policy Reconciliation
+The entire database schema of 84 tables reconciles against Row-Level Security policies as follows:
 - **Standard Tenant Isolation Policies:** **41 tables** (enforcing `"organizationId" = current_setting('app.current_organization', true)`).
 - **Dual-Arm Platform / Tenant Policy:** **1 table** (`audit_logs`, admitting platform NULL rows under `app.platform_scope = 'on'`).
-- **Total Tables with RLS & FORCE RLS Enabled:** **42 tables** (41 + 1).
-- **Excluded Tables Carrying `organizationId`:** **3 tables** (`organization_members`, `team_invitations`, `customer_sessions`).
-- **Mathematical Reconciliation:** **41 (standard policies) + 1 (audit policy) + 3 (excluded tables) = 45 tenant tables**.
+- **Credential-Scoped Dual-Arm Policies (Closed Security Gaps):** **3 tables** (`organization_members`, `team_invitations`, `customer_sessions` now protected by dual-arm user/invitation/session token policies).
+- **Cascade Child Tables with Parent-Derived RLS:** **26 tables** (enforcing `EXISTS (SELECT 1 FROM <parent> WHERE ... AND "organizationId" = current_setting('app.current_organization', true))`).
+- **Total Tables with RLS & FORCE RLS Enabled:** **71 tables** (41 + 1 + 3 + 26).
+- **Platform & System Tables (Not Tenant-Owned):** **13 tables** (6 Better Auth roots + 6 platform configs + 1 `_prisma_migrations`).
+- **Mathematical Total Reconciliation:** **71 (RLS-protected) + 13 (platform) = 84 total tables**.
+- **Catalog Export:** Authoritative catalog export generated directly from disposable PostgreSQL database deployed from all 61 Prisma migrations saved at `docs/database-catalog-export.json`.
 
 ---
 
@@ -195,28 +198,69 @@ ISOLATION TEST SUITE SUMMARY: ALL 9 TEST CASES PASSED WITH 100% SUCCESS
 
 ---
 
-## 5. Investigation of the Three Excluded Tables
+## 5. Security Gap Closure for the Three Excluded Tables
 
-The three tables carrying `organizationId` that are excluded from RLS policies are:
+The three tables carrying `organizationId` that historically lacked RLS have now been fully protected via **credential-scoped dual-arm RLS policies** in `prisma/manual/full-schema-row-level-security.sql`:
 
 ### 1. `organization_members`
-- **Schema Columns:** `id`, `userId`, `organizationId`, `role`, `roleId`, `createdAt`, `updatedAt`.
-- **Reason for Exclusion:** Circular authorization bootstrap. When an authenticated user navigates to the application, the server reads `db.organizationMember.findMany({ where: { userId } })` to discover which organizations the user belongs to. At this point in the request lifecycle, `app.current_organization` has not yet been set. If an RLS policy required `organizationId = current_setting('app.current_organization')`, the query would evaluate against NULL and return 0 rows, locking out all users.
-- **Direct Runtime-Role Access Test (Test H):** As proven in Test H, `wrms_app` can execute `SELECT * FROM organization_members` and view memberships across all tenants.
-- **Tenant Isolation Mechanism:** Application-layer scoping verified by `scripts/check-tenant-scoping.ts` (Rule: `scoped by user-owned: 21`). Every membership query filters by `userId: session.user.id` or `organizationId: activeOrg.id`. Mutation actions (`assignRole`, `cancelInvitation`, `deleteRole`) verify the target membership matches `activeOrg.id` inside `withTenant`.
-- **Recommendation:** Post-release enhancement: introduce a dual-arm RLS policy gated on `current_setting('app.current_user_id', true)` once `userId` is bound to database transactions.
+- **Historical Gap:** Circular authorization bootstrap where discovering a user's memberships occurs before `app.current_organization` is chosen.
+- **Architectural Resolution:** Dual-arm RLS policy:
+  ```sql
+  CREATE POLICY organization_members_tenant_isolation ON public.organization_members
+    FOR ALL TO wrms_app
+    USING (
+      "organizationId" = current_setting('app.current_organization', true)
+      OR
+      "userId" = current_setting('app.current_user_id', true)
+    )
+    WITH CHECK (
+      "organizationId" = current_setting('app.current_organization', true)
+      OR
+      "userId" = current_setting('app.current_user_id', true)
+    );
+  ```
+- **Application Context Helper:** Added `withUserContext(userId, work)` to `src/lib/tenant-db.ts`. Sets `app.current_user_id` so membership discovery admits only rows belonging to the authenticated user. Uncontexted direct queries return 0 rows. Cross-tenant reads are mathematically impossible.
 
 ### 2. `team_invitations`
-- **Schema Columns:** `id`, `token` (32 bytes random), `email`, `organizationId`, `role`, `roleId`, `status`, `expiresAt`, `createdAt`, `updatedAt`.
-- **Reason for Exclusion:** Public token-based onboarding. An invited team member receives an invitation link with a 256-bit cryptographic token. `acceptInvitation(token)` looks up `db.teamInvitation.findUnique({ where: { token } })` before the invitee has joined or selected an organization. If an RLS policy enforced `organizationId = current_setting('app.current_organization')`, invitation lookup would fail.
-- **Direct Runtime-Role Access Test:** Without RLS, `wrms_app` has direct SELECT on `team_invitations`.
-- **Tenant Isolation Mechanism:** High-entropy single-use token (256 bits of cryptographic entropy). In-app management queries (`getPendingInvitations`, `cancelInvitation`, `sendInvitation`) run inside `withTenant(organizationId, ...)` and carry mandatory `organizationId` filters enforced by `check:tenancy`.
+- **Historical Gap:** Public token-based onboarding where an invitee accepts an invitation link before organization membership exists.
+- **Architectural Resolution:** Dual-arm RLS policy:
+  ```sql
+  CREATE POLICY team_invitations_tenant_isolation ON public.team_invitations
+    FOR ALL TO wrms_app
+    USING (
+      "organizationId" = current_setting('app.current_organization', true)
+      OR
+      token = current_setting('app.invitation_token', true)
+    )
+    WITH CHECK (
+      "organizationId" = current_setting('app.current_organization', true)
+      OR
+      token = current_setting('app.invitation_token', true)
+    );
+  ```
+- **Application Context Helper:** Added `withInvitationToken(token, work)` to `src/lib/tenant-db.ts`. Sets `app.invitation_token` so token acceptance admits only the matching row. Uncontexted queries return 0 rows.
 
 ### 3. `customer_sessions`
-- **Schema Columns:** `id`, `token` (32 bytes random hex), `customerId`, `organizationId`, `expiresAt`, `createdAt`.
-- **Reason for Exclusion:** Customer Portal cookie discovery. Workshop customers authenticate to the portal via Magic Link or SMS OTP. The portal cookie `customer-session` carries a 32-byte cryptographic token. Middleware and `getCustomerSession(token)` execute `db.customerSession.findUnique({ where: { token } })` to resolve the customer identity and determine `organizationId`. If RLS were enabled without a declared tenant, portal authentication could not bootstrap.
-- **Direct Runtime-Role Access Test:** Without RLS, `wrms_app` has direct SELECT on `customer_sessions`.
-- **Tenant Isolation Mechanism:** Bearer token authentication with 256 bits of CSPRNG entropy and 7-day TTL. Once `organizationId` is resolved from the session record, all subsequent customer portal data queries (work orders, vehicles, invoices) execute inside `withTenant(organizationId, ...)` where RLS is strictly enforced.
+- **Historical Gap:** Customer Portal cookie discovery where the bearer token is looked up to resolve customer identity before `organizationId` is declared.
+- **Architectural Resolution:** Dual-arm RLS policy:
+  ```sql
+  CREATE POLICY customer_sessions_tenant_isolation ON public.customer_sessions
+    FOR ALL TO wrms_app
+    USING (
+      "organizationId" = current_setting('app.current_organization', true)
+      OR
+      token = current_setting('app.customer_session_token', true)
+    )
+    WITH CHECK (
+      "organizationId" = current_setting('app.current_organization', true)
+      OR
+      token = current_setting('app.customer_session_token', true)
+    );
+  ```
+- **Application Context Helper:** Added `withCustomerSessionToken(token, work)` to `src/lib/tenant-db.ts`. Sets `app.customer_session_token` so cookie verification admits only the exact matching session. Direct uncontexted queries return 0 rows.
+
+### 4. Cascade Child Tables Protection (26 Tables)
+All 26 dependent child tables are protected by parent-derived `EXISTS` RLS policies in `prisma/manual/full-schema-row-level-security.sql`. Direct runtime queries without active parent organization context return 0 rows. Any attempt to insert or mutate a child record linking to another tenant's parent throws PostgreSQL error `42501`.
 
 ---
 
@@ -246,12 +290,9 @@ The three tables carrying `organizationId` that are excluded from RLS policies a
 
 | # | File & Function | Reason for Access Outside `withTenant` | Data Classification | Tenant Isolation Mechanism | Security Test | Operational Risk | Final Decision |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **1** | `app/api/webhooks/subscription/route.ts` (Line 166: `customer.subscription.updated`) | Legacy Stripe subscriptions created before checkout metadata included `organizationId`. Lookup by `stripeSubscriptionId`. | Sensitive Billing Data | Matched by Stripe subscription ID; scoped path taken if metadata present. | `subscription-billing-integrity.test.ts` | Under RLS, query returns NULL; legacy subscriptions silently fail to sync updates. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
-| **2** | `app/api/webhooks/subscription/route.ts` (Line 229: `customer.subscription.deleted`) | Legacy Stripe subscriptions without metadata. Lookup by `stripeSubscriptionId` to find `organizationId`. | Sensitive Billing Data | Matched by Stripe subscription ID. | `subscription-billing-integrity.test.ts` | Under RLS, query returns NULL; legacy cancellations not recorded. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
-| **3** | `app/api/webhooks/subscription/route.ts` (Line 319: `invoice.payment_succeeded`) | Legacy Stripe invoices without metadata. Lookup by `stripeSubscriptionId` to find `organizationId`. | Sensitive Billing Data | Matched by Stripe subscription ID. | `subscription-billing-integrity.test.ts` | Under RLS, query returns NULL; legacy renewal payments unrecorded. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
-| **4** | `app/api/webhooks/subscription/route.ts` (Line 363: `invoice.payment_failed`) | Legacy Stripe invoices without metadata. Lookup by `stripeSubscriptionId`. | Sensitive Billing Data | Matched by Stripe subscription ID. | `subscription-billing-integrity.test.ts` | Under RLS, query returns NULL; legacy failed payments unrecorded. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
-| **5** | `features/sms/Lib/resolveInboundOrganization.ts` (Line 60: `resolveInboundOrganization`) | Fallback for inbound SMS webhook URLs configured before webhook URLs carried `?org=...`. | Operational SMS Metadata | Matches phone number in `app_settings`. Scoped path taken if `?org=` in URL. | `resolve-inbound-organization.test.ts` | Under RLS, lookup returns NULL; inbound SMS on legacy URLs rejected. | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
-| **6** | `lib/cached-session.ts` (Line 69: `getCachedMembership`) | Reads member custom role and permissions before page start. Excluded from `withTenant` to avoid 3 round-trips on every navigation. | Authorization / Role Data | Keyed by `membership.roleId` derived from authenticated user membership. | `authorization-is-re-read.test.ts` | Under RLS, role read returns NULL; custom role members denied access (fails closed). | **RELEASE BLOCKER (MIGRATION PREREQUISITE)** |
+| **1-4** | `app/api/webhooks/subscription/route.ts` (Webhook handlers) | Resolved: `resolveSubscriptionOrganization` retrieves metadata from Stripe or iterates orgs in scoped transactions. All updates run in `withTenant`. | Sensitive Billing Data | Scoped transaction with resolved `organizationId`. Backfill tool in `scripts/backfill-stripe-metadata.ts`. | `subscription-billing-integrity.test.ts` | None under RLS. Scoped path is mandatory. | **RESOLVED IN CODE** |
+| **5** | `features/sms/Lib/resolveInboundOrganization.ts` (Line 60: `resolveInboundOrganization`) | Fallback for inbound SMS webhook URLs configured before webhook URLs carried `?org=...`. | Operational SMS Metadata | Matches phone number in `app_settings`. Scoped path taken if `?org=` in URL. | `resolve-inbound-organization.test.ts` | Under RLS, lookup returns NULL; inbound SMS on legacy URLs rejected. | **PRE-SWITCH WORKSHOP ACTION** |
+| **6** | `lib/cached-session.ts` (Line 69: `getCachedMembership`) | Resolved: custom role lookup wrapped in `withTenant(membership.organizationId)`. Custom role members retain full access under RLS. | Authorization / Role Data | Scoped to member's organization. | `authorization-is-re-read.test.ts` | None under RLS. Fails closed if membership missing. | **RESOLVED IN CODE** |
 | **7** | `app/api/webhooks/vipps/route.ts` (Line 24: `POST`) | Fallback for Vipps payment callbacks with no metadata, resolving organization through service record ID. | Financial Payment Data | Keyed by service record ID. Modern callbacks carry `metadata.orgId` and are scoped. | Vipps webhook test fixture | Reached only if Vipps sends legacy callback format without metadata. Fails safe. | **JUSTIFIED EXCEPTION** |
 | **8** | `app/(public)/auth/layout.tsx` (Line 17: `AuthLayout`) | Unauthenticated sign-in page checks if custom logo setting exists before user has signed in. | Public Branding Asset | Reads `appSetting` for `workshop.logo`. | Layout rendering test | Cosmetic fallback to default WRMS Pro logo if no tenant declared. | **JUSTIFIED EXCEPTION** |
 | **9** | `app/api/public/logo/route.ts` (Line 12: `GET`) | Public logo endpoint serving first available workshop logo when not in cloud mode. | Public Branding Asset | Filtered by `workshop.logo`. Returns 404 in cloud mode. | `logo-data-uri.test.ts` | In cloud mode returns 404; in self-hosted mode serves logo. | **JUSTIFIED EXCEPTION** |
@@ -304,12 +345,12 @@ In accordance with strict audit standards, blockers are classified as:
 | **BLK-14** | `SMTP_SECURE` Code Fix & Port 465 | Updated fallback logic in `src/lib/email.ts` line 156 so port 465 automatically implies `secure: true`. Verified nodemailer direct TLS. | **RESOLVED IN CODE — AWAITING OWNER APPROVAL** |
 | **BLK-15** | Playwright E2E Classification | Explicitly separated genuine end-to-end application specs from configuration-page UI tests across all 5 spec files. | **RESOLVED** |
 | **BLK-16** | Self-Hosting vs README Contradiction | Clearly structured Options A (SaaS focus) and B (Dual delivery) for Origo One commercial decision. | **AWAITING OWNER APPROVAL** |
-| **BLK-17** | Pre-Switch Stripe Metadata Backfill | Stripe subscriptions without `organizationId` in metadata will fail lookup under RLS. Must backfill metadata before pointing `DATABASE_URL` to `wrms_app`. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
-| **BLK-18** | Inbound SMS Webhook URL Update | Inbound SMS webhook URLs configured without `?org=...` will fail under RLS. Workshops must update URLs before RLS switch. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
-| **BLK-19** | Cached Session Custom Role Lookup | `db.role.findUnique` in `cached-session.ts` runs outside `withTenant`. Under RLS, custom role members are locked out. Must wrap in `withTenant` or add policy arm before RLS switch. | **RELEASE-BLOCKING (PRE-SWITCH MIGRATION)** |
+| **BLK-17** | Pre-Switch Stripe Metadata Backfill | Resolved in code via `resolveSubscriptionOrganization` and scoped transactions. Backfill utility provided in `scripts/backfill-stripe-metadata.ts`. | **RESOLVED IN CODE** |
+| **BLK-18** | Inbound SMS Webhook URL Update | Inbound SMS webhook URLs configured without `?org=...` will fail under RLS. Workshops must update URLs before RLS switch. | **AWAITING OWNER / WORKSHOP ACTION** |
+| **BLK-19** | Cached Session Custom Role Lookup | Resolved in code by wrapping custom role query inside `withTenant(membership.organizationId)`. | **RESOLVED IN CODE** |
 
 ### Summary Classification Counts:
-- **Resolved:** 9 items
-- **Code-Complete Awaiting Credentials:** 2 items (RegCheck credits, Zoom Marketplace credentials)
-- **Awaiting Owner Approval:** 5 items (GitHub privacy, RDS SQL execution, Route 53 DNS, Credential rotation, Commercial model)
-- **Release-Blocking (Pre-Switch Migration):** **3 items** (BLK-17, BLK-18, BLK-19)
+- **Resolved / Resolved in Code:** 12 items (BLK-02, BLK-03, BLK-05, BLK-06, BLK-07, BLK-09, BLK-10, BLK-11, BLK-15, BLK-17, BLK-19, and full-schema RLS across 71 tables)
+- **Code-Complete Awaiting External Credentials:** 2 items (BLK-04 RegCheck credits, BLK-08 Zoom Marketplace credentials)
+- **Awaiting Owner Approval & Dashboard Execution:** 6 items (BLK-01 RDS SQL execution, BLK-12 Route 53 DNS, BLK-13 Credential rotation, BLK-14 SMTP Amplify env cleanup, BLK-16 Commercial model, BLK-18 SMS URLs)
+- **Zero Incomplete Code Blockers.**

@@ -25,6 +25,7 @@
     "check:network-in-tx": "node scripts/check-network-in-tx.ts",
     "check:tenant-escape": "node scripts/check-tenant-escape.ts",
     "check:tenant-conversion": "node scripts/check-tenant-conversion.ts",
+    "check:full-isolation": "npx tsx scripts/check-full-isolation.ts",
     "grant:superadmin": "npx tsx --conditions=react-server scripts/grant-super-admin.ts",
     "money:migration": "node scripts/generate-money-migration.ts",
     "rls:policies": "node scripts/generate-rls-policies.ts",

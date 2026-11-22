@@ -7,6 +7,45 @@ import { withTenant } from '@/lib/tenant-db'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
 import { requestLogger } from '@/lib/request-context'
 
+const subOrgCache = new Map<string, string>()
+
+async function resolveSubscriptionOrganization(
+  stripeSubscriptionId: string,
+  stripe?: Stripe
+): Promise<string | null> {
+  const cached = subOrgCache.get(stripeSubscriptionId)
+  if (cached) return cached
+
+  if (stripe) {
+    try {
+      const liveSub = await stripe.subscriptions.retrieve(stripeSubscriptionId)
+      if (liveSub.metadata?.organizationId) {
+        subOrgCache.set(stripeSubscriptionId, liveSub.metadata.organizationId)
+        return liveSub.metadata.organizationId
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  // Fallback: iterate organizations using scoped withTenant (fully valid under RLS)
+  const orgs = await db.organization.findMany({ select: { id: true } })
+  for (const org of orgs) {
+    const sub = await withTenant(org.id, (tx) =>
+      tx.subscription.findFirst({
+        where: { stripeSubscriptionId, organizationId: org.id },
+        select: { organizationId: true },
+      })
+    )
+    if (sub?.organizationId) {
+      subOrgCache.set(stripeSubscriptionId, sub.organizationId)
+      return sub.organizationId
+    }
+  }
+
+  return null
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.text()
@@ -156,19 +195,16 @@ export async function POST(request: Request) {
         // event says which workshop it is about and the lookup can be scoped
         // to it. Without that the only key is Stripe's own id, which no
         // row-level policy can be compared against.
-        const metaOrgId = subscription.metadata?.organizationId
+        const metaOrgId =
+          subscription.metadata?.organizationId ??
+          (await resolveSubscriptionOrganization(subscription.id, stripe))
         const existing = metaOrgId
           ? await withTenant(metaOrgId, (tx) =>
               tx.subscription.findFirst({
                 where: { stripeSubscriptionId: subscription.id, organizationId: metaOrgId },
               })
             )
-          : await db.subscription.findUnique({
-              // Legacy: subscriptions created before the metadata was set have
-              // no organisation to declare. Reached only for those, and it is
-              // the path that needs the platform-connection decision.
-              where: { stripeSubscriptionId: subscription.id },
-            })
+          : null
 
         if (!existing) {
           return NextResponse.json({ received: true })
@@ -218,7 +254,9 @@ export async function POST(request: Request) {
 
       case 'customer.subscription.deleted': {
         const subscription = event.data.object as Stripe.Subscription
-        const metaOrgId = subscription.metadata?.organizationId
+        const metaOrgId =
+          subscription.metadata?.organizationId ??
+          (await resolveSubscriptionOrganization(subscription.id, stripe))
         const existing = metaOrgId
           ? await withTenant(metaOrgId, (tx) =>
               tx.subscription.findFirst({
@@ -226,11 +264,7 @@ export async function POST(request: Request) {
                 select: { organizationId: true },
               })
             )
-          : await db.subscription.findUnique({
-              // Legacy, as above.
-              where: { stripeSubscriptionId: subscription.id },
-              select: { organizationId: true },
-            })
+          : null
 
         if (existing) {
           const orgId = existing.organizationId
@@ -300,34 +334,19 @@ export async function POST(request: Request) {
         const metaOrgId = subscriptionDetails?.metadata?.organizationId ?? null
 
         if (subscriptionId) {
-          if (metaOrgId) {
-            await withTenant(metaOrgId, async (tx) => {
+          const orgId =
+            metaOrgId ?? (await resolveSubscriptionOrganization(subscriptionId, stripe))
+          if (orgId) {
+            await withTenant(orgId, async (tx) => {
               // updateMany, not findUnique-then-update: the read existed only
               // to decide whether to write, and a scoped updateMany answers
               // that with `count` in one statement. It also cannot update a
               // row belonging to another workshop, whatever id Stripe sent.
               await tx.subscription.updateMany({
-                where: { stripeSubscriptionId: subscriptionId, organizationId: metaOrgId },
+                where: { stripeSubscriptionId: subscriptionId, organizationId: orgId },
                 data: { status: 'past_due' },
               })
             })
-          } else {
-            // Legacy: subscriptions created before checkout set the metadata
-            // have only Stripe's own id, which no policy can be compared
-            // against. Stops resolving under RLS; see the note at the top of
-            // this file.
-            const existing = await db.subscription.findUnique({
-              where: { stripeSubscriptionId: subscriptionId },
-            })
-
-            if (existing && existing.organizationId) {
-              await withTenant(existing.organizationId, async (tx) => {
-                await tx.subscription.update({
-                  where: { stripeSubscriptionId: subscriptionId, organizationId: existing.organizationId },
-                  data: { status: 'past_due' },
-                })
-              })
-            }
           }
         }
 
@@ -359,12 +378,7 @@ export async function POST(request: Request) {
             const planRecord = summary.plan ? await planRecordFor(summary.plan, config, summary.interval) : null
             const orgId =
               metaOrgId ??
-              (
-                await db.subscription.findUnique({
-                  where: { stripeSubscriptionId: subscriptionId },
-                  select: { organizationId: true },
-                })
-              )?.organizationId
+              (await resolveSubscriptionOrganization(subscriptionId, stripe))
 
             if (orgId) {
               const owner = summary.plan

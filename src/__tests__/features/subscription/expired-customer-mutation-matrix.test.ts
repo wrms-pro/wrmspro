@@ -426,8 +426,8 @@ describe('Comprehensive 10-State Organization Matrix & Cross-Domain Mutation Gat
         id: 'sub_past_due',
         organizationId: 'org_state_10',
         status: 'past_due',
-        // 15 days past period end (> 14 days grace for paid plans)
-        currentPeriodEnd: new Date(Date.now() - 15 * 86400_000),
+        // 4 days past period end (> 3 days SUBSCRIPTION_GRACE_MS for paid plans)
+        currentPeriodEnd: new Date(Date.now() - 4 * 86400_000),
         plan: { name: 'Small' },
         extraUsers: 0,
         stripeSubscriptionId: 'sub_stripe_past_due',

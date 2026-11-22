@@ -3,8 +3,8 @@
 **Document Reference:** `WRMS_PRO_FINAL_RELEASE_VERIFICATION.md`  
 **Classification:** Master Production Release Gate & Independent Audit Verification  
 **Release Branch:** `release/wrmspro-parity-audit`  
-**Release HEAD Commit:** `6121e6e` (and descendant verification commit)  
-**Parent / Ancestor Commits:** `6121e6e` -> `fd8ab67` -> `a72a566` -> `f9b99af`  
+**Release HEAD Commit:** `9aebf01` (and descendant production safety correction)  
+**Parent / Ancestor Commits:** `9aebf01` -> `6121e6e` -> `fd8ab67` -> `a72a566` -> `f9b99af`  
 **Base Commit:** `origin/main` (`fa84a3cf0eb63733e5bb7ff728bc5a6e5aa4a3bd`)  
 **Production Marketing Website:** `https://www.wrmspro.com.au/`  
 **Production SaaS Application:** `https://app.wrmspro.com.au/`  
@@ -17,20 +17,31 @@
 
 ```
 ========================================================================================
-FINAL PRODUCTION RELEASE VERDICT:
-READY FOR OWNER APPROVAL
+MASTER RELEASE GO/NO-GO VERDICT:
+NOT AUTHORIZED FOR PRODUCTION DEPLOYMENT (HOLD ACTIVE)
+========================================================================================
+- Code Verification: COMPLETE & PASSING (100%)
+- Owner Approvals: PENDING OWNER DECISION (BLK-16, BLK-21)
+- Infrastructure Readiness: PENDING OWNER EXECUTION (BLK-01, BLK-12, BLK-13, BLK-14, BLK-18, BLK-20)
+- Production Deployment Authorization: NOT AUTHORIZED
 ========================================================================================
 ```
 
-### Verdict Justification
-1. **Engineering & Software Quality Complete:** 100% of functional requirements, integration adapters, billing lifecycle guards, direct REST API upload protections, and multi-tenant security gates are implemented, verified, and regression-tested.
-2. **Quality Gates 100% Passing:**
-   - **TypeScript Typecheck (`tsc --noEmit`):** 0 errors.
-   - **Vitest Test Suite:** **253 test files passed, 3,687 tests passed, 0 failures**.
-   - **Tenant Scoping AST Audit (`npm run check:tenancy`):** 45 models, 0 violations.
-   - **Network-in-Transaction Audit (`npm run check:network-in-tx`):** 715 blocks across 231 files, 0 violations.
-   - **Full-Schema Tenant Isolation Gate (`npm run check:full-isolation`):** 71/71 tables verified under RLS and FORCE RLS with unprivileged runtime role least privilege.
-3. **Owner Approvals Required Before Cutover:** Seven owner-managed operational actions remain (RDS SQL script execution, Route 53 CNAME creation, credential rotation, Amplify environment cleanup, commercial model sign-off, SMS webhook URL updates, and AWS EventBridge rule creation) plus commercial sign-off on the past-due grace policy (BLK-21). Zero incomplete code blockers remain open.
+### 1.1 Four-Tier Release Gate Reconciliation
+
+| Release Evaluation Tier | Status | Reconciled Justification & Operational Boundary |
+| :--- | :---: | :--- |
+| **1. Code Verification** | **VERIFIED & COMPLETE** | **100% of engineering requirements completed and verified.** 253 test files passed, 3,687 tests passed, 0 failures. 10-state subscription mutation matrix passed. All 447 Server Actions categorized with 0 unexplained actions. Direct REST API upload routes locked down. Tenant AST linters, typecheck, and 71-table RLS isolation gates 100% clean. Zero open software code defects. |
+| **2. Owner Approvals** | **PENDING OWNER DECISION** | **Awaiting business sign-off on policy items:** BLK-16 (Commercial Model: SaaS vs Dual-Delivery) and BLK-21 (Commercial Grace Window: immediate cutoff vs 72-hour window during Stripe Smart Retries on `past_due`). |
+| **3. Infrastructure Readiness** | **PENDING OWNER EXECUTION** | **Awaiting owner execution of production cloud actions:** BLK-01 (RDS PostgreSQL two-role migration/runtime script execution), BLK-12 (Route 53 CNAME for `app.wrmspro.com.au`), BLK-13 (Credential rotation for DB, Auth, Stripe, SMTP), BLK-14 (Amplify environment variable cleanup), BLK-18 (SMS webhook URL updates), and BLK-20 (AWS EventBridge Scheduled Rules, IAM roles, and SQS DLQ provisioning). |
+| **4. Production Deployment Authorization** | **NOT AUTHORIZED (ON HOLD)** | **Merge to `main`, deployment to AWS Amplify production, and DNS cutover are strictly PROHIBITED** until all owner-managed infrastructure provisioning actions are executed, validated on staging, and owner policy decisions are signed off. Code verification completeness does NOT constitute production deployment authorization. |
+
+### 1.2 Quality Gates Summary
+- **TypeScript Typecheck (`tsc --noEmit`):** 0 errors.
+- **Vitest Test Suite:** **253 test files passed, 3,687 tests passed, 0 failures**.
+- **Tenant Scoping AST Audit (`npm run check:tenancy`):** 45 models, 0 violations.
+- **Network-in-Transaction Audit (`npm run check:network-in-tx`):** 715 blocks across 231 files, 0 violations.
+- **Full-Schema Tenant Isolation Gate (`npm run check:full-isolation`):** 71/71 tables verified under RLS and FORCE RLS with unprivileged runtime role least privilege.
 
 ---
 
@@ -39,9 +50,9 @@ READY FOR OWNER APPROVAL
 | Git Property | Verified Value | Verification Evidence |
 | :--- | :--- | :--- |
 | **Current Branch** | `release/wrmspro-parity-audit` | Clean branch tracking `origin/main` base |
-| **Release HEAD Commit** | `6121e6e` | `fix(billing): add direct api subscription guards, 10-state matrix verification, and final release gate verification` |
+| **Release HEAD Commit** | `9aebf01` (and descendant safety correction) | `docs(release): reconcile 447 server actions, correct aws eventbridge runbook, and document grace period policy` |
 | **Ancestry Verification** | `a72a566` is confirmed ancestor of HEAD | `git merge-base --is-ancestor a72a566 HEAD` exits with 0 |
-| **Immediate Ancestors** | `6121e6e` -> `fd8ab67` -> `a72a566` | Clean linear commit ancestry preserved |
+| **Immediate Ancestors** | `9aebf01` -> `6121e6e` -> `fd8ab67` -> `a72a566` | Clean linear commit ancestry preserved |
 | **Target Production Base** | `origin/main` (`fa84a3c`) | Reconciled against base commit without drift |
 | **Working Tree Status** | Clean (All changes tracked and committed) | No untracked or uncommitted code loss |
 | **Commit History Integrity** | Linear branch commits preserved | No history rewrites, resets, or unverified rebases |
@@ -240,21 +251,64 @@ Exported from action files for server component consumption or internal module o
 
 ---
 
-### 5.3 Step-by-Step Operator Setup Procedure (Execute in AWS Account)
+### 5.3 Operator Setup Procedure: Production-Changing AWS Infrastructure Actions
+
+> [!CAUTION]
+> **PRODUCTION-CHANGING OWNER ACTIONS (AWS INFRASTRUCTURE PROVISIONING):**  
+> Any previous description claiming these commands involve "No Secrets or Production Modification" is **CORRECTED AND SUPERSEDED**.  
+> Every command in this procedure is an **active, production-changing infrastructure action** that provisions billable, persistent AWS resources inside the owner's AWS account:
+> 1. IAM Execution Role (`wrms-events-api-dest-role`) and attached inline permission policy.
+> 2. Amazon SQS Dead-Letter Queue (`wrms-cron-dlq`) with 14-day message retention.
+> 3. AWS Secrets Manager secret storage (created automatically by the EventBridge Connection to protect the Bearer secret).
+> 4. EventBridge API Destination (`wrms-cron-check-subscriptions`).
+> 5. EventBridge Scheduled Rule (`wrms-rule-check-subscriptions`) set to `ENABLED`.
+> 
+> **DO NOT execute these commands in production without an approved change control ticket and explicit owner authorization.**
+
+#### Secure Secret Handling Protocol (Zero-Terminal-Exposure)
+
+> [!IMPORTANT]
+> **NEVER PASTE SECRETS INTO SHELL HISTORY OR COMMAND LINES:**  
+> Do not assign `CRON_SECRET="literal_secret"` directly on the command line or embed secret literals in scripts, as they will be recorded in bash history (`~/.bash_history`), process tables, and terminal scrollback buffers. Instead, use one of the two secure entry approaches below:
+
+**Approach A: Interactive Hidden Terminal Entry (Bash / Zsh)**
+```bash
+# Prompt operator with echo disabled (input will not appear on screen or in shell history)
+read -s -p "Enter CRON_SECRET (64 hex characters): " CRON_SECRET
+echo
+if [ -z "$CRON_SECRET" ] || [ ${#CRON_SECRET} -lt 32 ]; then
+  echo "[-] ERROR: CRON_SECRET must be at least 32 characters."
+  unset CRON_SECRET
+  return 1 2>/dev/null || exit 1
+fi
+```
+
+**Approach B: AWS Secrets Manager Direct Fetch (Recommended for CI/CD & CloudShell)**
+```bash
+# Fetch directly from Secrets Manager into in-memory shell variable without printing to terminal
+CRON_SECRET=$(aws secretsmanager get-secret-value \
+  --secret-id "wrms/production/cron-secret" \
+  --query "SecretString" \
+  --output text \
+  --region "${AWS_REGION:-ap-southeast-2}")
+```
+
+---
+
+#### AWS Provisioning Commands (Owner-Executed)
 
 ```bash
-# Set configuration parameters
+# [PRODUCTION-CHANGING ACTION] Set configuration parameters
 AWS_REGION="ap-southeast-2"
 AWS_ACCOUNT_ID="<YOUR_AWS_ACCOUNT_ID>"
 APP_HOST="https://app.wrmspro.com.au"
-CRON_SECRET="<SECURE_RANDOM_64_CHAR_HEX_STRING>"
 
-# Step 1: Set CRON_SECRET in AWS Amplify Console
-# Navigate to AWS Amplify Console -> App Settings -> Environment Variables
-# Add: CRON_SECRET = $CRON_SECRET
-# Add: WRMS_CRON_MODE = "external"
+# Step 1: [PRODUCTION-CHANGING ACTION] Configure AWS Amplify Environment Variables
+# In AWS Amplify Console -> App Settings -> Environment Variables:
+# Set: CRON_SECRET = (Entered securely above)
+# Set: WRMS_CRON_MODE = "external"
 
-# Step 2: Create IAM Role for EventBridge Rule Target
+# Step 2: [PRODUCTION-CHANGING ACTION] Create IAM Trust Policy & Role for EventBridge Target
 cat << 'EOF' > /tmp/eventbridge-trust.json
 {
   "Version": "2012-10-17",
@@ -271,9 +325,10 @@ EOF
 aws iam create-role \
   --role-name wrms-events-api-dest-role \
   --assume-role-policy-document file:///tmp/eventbridge-trust.json \
-  --region $AWS_REGION
+  --region "$AWS_REGION"
+rm -f /tmp/eventbridge-trust.json
 
-# Step 3: Attach Invoke Policy to IAM Role
+# Step 3: [PRODUCTION-CHANGING ACTION] Attach Invocation Permission Policy to IAM Role
 cat << EOF > /tmp/eventbridge-policy.json
 {
   "Version": "2012-10-17",
@@ -291,44 +346,46 @@ aws iam put-role-policy \
   --role-name wrms-events-api-dest-role \
   --policy-name wrms-invoke-api-dest \
   --policy-document file:///tmp/eventbridge-policy.json \
-  --region $AWS_REGION
+  --region "$AWS_REGION"
+rm -f /tmp/eventbridge-policy.json
 
-# Step 4: Create Dead-Letter Queue (SQS) for Failed Cron Invocations
+# Step 4: [PRODUCTION-CHANGING ACTION] Create SQS Dead-Letter Queue (DLQ)
 aws sqs create-queue \
   --queue-name wrms-cron-dlq \
   --attributes MessageRetentionPeriod=1209600 \
-  --region $AWS_REGION
+  --region "$AWS_REGION"
 
 DLQ_ARN="arn:aws:sqs:${AWS_REGION}:${AWS_ACCOUNT_ID}:wrms-cron-dlq"
 
-# Step 5: Create EventBridge Connection (Bearer Token Authorization)
+# Step 5: [PRODUCTION-CHANGING ACTION] Create EventBridge Connection (Bearer Token Authorization)
+# Stored securely in AWS Secrets Manager; credentials are never committed or printed
 aws events create-connection \
   --name wrms-cron-connection \
   --authorization-type API_KEY \
   --auth-parameters "{\"ApiKeyAuthParameters\":{\"ApiKeyName\":\"Authorization\",\"ApiKeyValue\":\"Bearer ${CRON_SECRET}\"}}" \
-  --region $AWS_REGION
+  --region "$AWS_REGION"
 
-CONN_ARN=$(aws events describe-connection --name wrms-cron-connection --region $AWS_REGION --query 'ConnectionArn' --output text)
+CONN_ARN=$(aws events describe-connection --name wrms-cron-connection --region "$AWS_REGION" --query 'ConnectionArn' --output text)
 
-# Step 6: Create API Destination for Subscription Expiry Job (check-subscriptions)
+# Step 6: [PRODUCTION-CHANGING ACTION] Create API Destination for check-subscriptions
 aws events create-api-destination \
   --name wrms-cron-check-subscriptions \
   --connection-arn "$CONN_ARN" \
   --invocation-endpoint "${APP_HOST}/api/v1/cron/check-subscriptions" \
   --http-method POST \
   --invocation-rate-limit-per-second 10 \
-  --region $AWS_REGION
+  --region "$AWS_REGION"
 
-DEST_ARN=$(aws events describe-api-destination --name wrms-cron-check-subscriptions --region $AWS_REGION --query 'ApiDestinationArn' --output text)
+DEST_ARN=$(aws events describe-api-destination --name wrms-cron-check-subscriptions --region "$AWS_REGION" --query 'ApiDestinationArn' --output text)
 
-# Step 7: Create Scheduled Rule (Daily at 01:00 UTC)
+# Step 7: [PRODUCTION-CHANGING ACTION] Create EventBridge Scheduled Rule (Daily at 01:00 UTC)
 aws events put-rule \
   --name wrms-rule-check-subscriptions \
   --schedule-expression "cron(0 1 * * ? *)" \
   --state ENABLED \
-  --region $AWS_REGION
+  --region "$AWS_REGION"
 
-# Step 8: Attach API Destination Target with Retry & DLQ Policy
+# Step 8: [PRODUCTION-CHANGING ACTION] Attach API Destination Target with Retry & DLQ Policy
 aws events put-targets \
   --rule wrms-rule-check-subscriptions \
   --targets "[{
@@ -343,32 +400,90 @@ aws events put-targets \
       \"Arn\": \"${DLQ_ARN}\"
     }
   }]" \
-  --region $AWS_REGION
+  --region "$AWS_REGION"
+
+# Step 9: [SECURITY HYGIENE] Immediately purge secret from active terminal memory
+unset CRON_SECRET
 ```
 
 ---
 
-### 5.4 Safe Test & Verification Procedure
-To verify that the endpoint, authentication, and job leasing work correctly without waiting for the 01:00 UTC schedule:
+### 5.4 Staging-Only Test & Verification Procedure (Zero Customer Impact)
+
+> [!CAUTION]
+> **LIVE PRODUCTION CRON EXECUTION PROHIBITED:**  
+> The previous recommendation to run `curl -X POST https://app.wrmspro.com.au/api/v1/cron/check-subscriptions` with authorized credentials against live production **has been removed**.  
+> The `check-subscriptions` handler triggers a real subscription sweep in Stripe and mutates subscription lifecycle rows in PostgreSQL. The route currently has **no safe dry-run mode** (`run()` runs the actual database reconciliation). Executing an authorized call in production risks inadvertently expiring customer accounts or triggering billing synchronization.  
+> 
+> All invocation testing MUST be performed on a dedicated staging environment or using the safe validation procedures below.
+
+#### Phase 1: Staging Environment Verification (Isolated DB & Test Stripe)
+
+Execute these checks against a dedicated staging environment (e.g., `https://staging.wrmspro.com.au`) backed by non-production test tenant data:
 
 ```bash
-# 1. Test unauthorized rejection (must return HTTP 401)
-curl -s -i -X POST https://app.wrmspro.com.au/api/v1/cron/check-subscriptions
-# Expected: HTTP/1.1 401 Unauthorized
-# Body: {"error":"Unauthorized"}
+# 1. Staging Unauthorized Rejection (Must return HTTP 401)
+curl -s -i -X POST "https://staging.wrmspro.com.au/api/v1/cron/check-subscriptions"
+# Expected response:
+# HTTP/1.1 401 Unauthorized
+# {"error":"Unauthorized"}
 
-# 2. Test authorized execution with secret
+# 2. Staging Invalid Secret Rejection (Must return HTTP 401)
 curl -s -i -X POST \
-  -H "Authorization: Bearer <CRON_SECRET>" \
-  https://app.wrmspro.com.au/api/v1/cron/check-subscriptions
-# Expected: HTTP/1.1 200 OK
-# Body: {"ok":true,"job":"check-subscriptions","durationMs":142}
+  -H "Authorization: Bearer invalid-fake-token" \
+  "https://staging.wrmspro.com.au/api/v1/cron/check-subscriptions"
+# Expected response: HTTP/1.1 401 Unauthorized
 
-# 3. Confirm execution in AWS CloudWatch Logs:
-# Navigate to CloudWatch Logs -> Log Groups -> /aws/amplify/<appId>
-# Search filter: [route="cron", job="check-subscriptions"]
-# Confirm log line: "cron job ran" {"job":"check-subscriptions","durationMs":142}
+# 3. Staging Authorized Execution (Safe: operates only on test data)
+read -s -p "Enter STAGING_CRON_SECRET: " STAGING_SECRET; echo
+curl -s -i -X POST \
+  -H "Authorization: Bearer ${STAGING_SECRET}" \
+  "https://staging.wrmspro.com.au/api/v1/cron/check-subscriptions"
+unset STAGING_SECRET
+# Expected response:
+# HTTP/1.1 200 OK
+# {"ok":true,"job":"check-subscriptions","durationMs":...}
 ```
+
+#### Phase 2: Production Safe Read-Only Verification (Zero Data Modification)
+
+On the production domain, **ONLY non-mutating authentication rejection checks are permitted**:
+
+```bash
+# Safe Production Check: Confirm endpoint is alive and unauthenticated access is rejected
+curl -s -i -X POST "https://app.wrmspro.com.au/api/v1/cron/check-subscriptions"
+# Expected response:
+# HTTP/1.1 401 Unauthorized
+# {"error":"Unauthorized"}
+# (Proves route is deployed, active, and guarding unauthorized execution without mutating customer data)
+```
+
+#### Phase 3: EventBridge Scheduling, Retries & Dead-Letter Queue (DLQ) Verification
+
+To verify that EventBridge handles scheduled triggering, connection authentication, retry limits, and dead-letter routing without triggering production subscription mutations:
+
+1. **Verify CloudWatch Metrics for Scheduled Triggering:**
+   - Navigate to AWS CloudWatch -> Metrics -> **EventBridge Rules**.
+   - Monitor `Invocations` and `TriggeredRules` for `wrms-rule-check-subscriptions`.
+   - Confirm rules fire at the scheduled UTC cron timestamp.
+
+2. **Verify Retry & DLQ Routing Using an Isolated Mock Destination:**
+   To test failure handling without failing a live production job:
+   - Create a temporary test API destination pointing to a non-mutating mock URL that returns HTTP 500 (e.g., an HTTP mock endpoint or Lambda returning status 500).
+   - Configure a test rule with `MaximumRetryAttempts: 2` and `DeadLetterConfig: { Arn: wrms-cron-dlq }`.
+   - Trigger the rule once using `aws events put-events`.
+   - Verify in CloudWatch that EventBridge retries the invocation 2 times before giving up.
+   - Inspect the Dead-Letter Queue to confirm the failed event was captured:
+     ```bash
+     aws sqs receive-message \
+       --queue-url "https://sqs.${AWS_REGION}.amazonaws.com/${AWS_ACCOUNT_ID}/wrms-cron-dlq" \
+       --attribute-names All \
+       --message-attribute-names All \
+       --max-number-of-messages 1 \
+       --region "$AWS_REGION"
+     ```
+   - Verify the message contains `ERROR_CODE` indicating HTTP 5xx.
+   - This proves the entire retry and DLQ recovery pipeline works as designed without altering a single customer subscription record.
 
 ---
 
@@ -439,6 +554,18 @@ if (now >= graceDeadline) return 'free'
 
 ## 8. Final Independent Verification Summary
 
-The codebase on branch `release/wrmspro-parity-audit` is completely reconciled, verified, and locked. All 447 Server Actions have been categorized with zero unexplained remainder, the AWS EventBridge runbook has been corrected to official Scheduled Rules + API Destinations, and the subscription grace-period lifecycle is verified. 
+The codebase on branch `release/wrmspro-parity-audit` is completely reconciled, verified, and locked. All 447 Server Actions have been categorized with zero unexplained remainder, the AWS EventBridge runbook has been corrected to official Scheduled Rules + API Destinations with explicit production-changing classifications, secure hidden secret entry, and safe staging-only verification.
 
-The production release gate stands at **`READY FOR OWNER APPROVAL`**.
+The master release gate stands at:
+
+```
+========================================================================================
+FINAL PRODUCTION RELEASE GATE:
+NOT AUTHORIZED FOR PRODUCTION DEPLOYMENT (HOLD ACTIVE)
+----------------------------------------------------------------------------------------
+- 1. Code Verification: COMPLETE & PASSING (100% of tests, RLS, linters, types passed)
+- 2. Owner Approvals: PENDING OWNER DECISION (BLK-16 commercial model, BLK-21 grace policy)
+- 3. Infrastructure Readiness: PENDING OWNER EXECUTION (BLK-01, 12, 13, 14, 18, 20)
+- 4. Production Deployment Authorization: NOT AUTHORIZED (Merge and cutover on hold)
+========================================================================================
+```

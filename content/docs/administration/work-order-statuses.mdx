@@ -1,0 +1,24 @@
+---
+title: Work Order Statuses & Stages
+description: Configure custom workflow statuses grouped into lifecycle stages with customer notification triggers.
+---
+
+# Work Order Statuses & Stages
+
+WRMS Pro provides a flexible 6-stage lifecycle model (`lead`, `booked`, `in_progress`, `review`, `completed`, `cancelled`) combined with fully customizable tenant-defined work order statuses.
+
+## Lifecycle Stages
+
+1. **Lead**: Inquiries and preliminary estimates.
+2. **Booked**: Scheduled appointments and reserved workshop bays.
+3. **In Progress**: Active workshop execution, technician clocking, diagnostic scans.
+4. **Review**: Quality inspection, road testing, invoice reconciliation.
+5. **Completed**: Job closed, final tax invoice unlocked and payable in customer portal, removed from active technician queues.
+6. **Cancelled**: Job rejected or cancelled with full audit history retained (zero data deletion).
+
+## Custom Statuses
+
+Workshops can create custom statuses under **Settings → Work Order Statuses** (`/settings/work-order-statuses`):
+- Assign custom color badges for visual identification on the Work Board.
+- Group each custom status under its parent lifecycle stage.
+- Enable automatic SMS or WhatsApp customer notifications when a work order enters that status.

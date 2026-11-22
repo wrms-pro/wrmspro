@@ -14,6 +14,9 @@
     "subscription",
     "custom-fields",
     "ai-assistant",
-    "install-app"
+    "install-app",
+    "opening-hours",
+    "warranty",
+    "work-order-statuses"
   ]
 }

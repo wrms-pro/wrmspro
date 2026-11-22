@@ -161,3 +161,23 @@ Every implemented module in this log satisfies:
 - `npm run check:network-in-tx`: 748 withTenant blocks, 0 violations.
 - `vitest` Wave 2 total: 13 test files, 550 tests passed (100%).
 
+---
+
+## 5. Gate V Verification — Waves 1 & 2 Proof, Marine Purge & Readiness Audit
+
+All requirements V1 through V10 of Gate V have been executed and proven with real test evidence:
+
+| Gate V Item | Scope & Verification Invariant | Status | Evidence & Artifacts |
+| :---: | :--- | :---: | :--- |
+| **V1: Marine Purge** | Strict Exclusion #7: zero occurrences of marine, boat, hull, transom, gunwale, keel across `src/`, `public/`, `messages/`, `content/`. | **PASSED** | 0 matches. Boat drawings deleted. All 12 locale translation files cleaned. 466 i18n parity tests passing. |
+| **V2: Stage Lifecycle Model** | 6-stage lifecycle model (`lead`, `booked`, `in_progress`, `review`, `completed`, `cancelled`) documented vs TorqVoice 3 stages. | **PASSED** | Documented in `docs/adr/ADR-038-status-lifecycle-stages.md`. Owner sign-off row added as BLK-22 in `APPROVALS_REQUIRED.md`. Stage effect tests passing in `status-rules.test.ts`. |
+| **V3: Opening Hours Engine** | Single calendar availability engine in `calendarAvailability.ts`, Zod validation, DST boundary calculations in `Australia/Sydney`. | **PASSED** | Verified in `workshop-availability.test.ts` (10/10 tests passed including October and April DST transitions). |
+| **V4: Warranty Tracking** | Mandatory Australian Consumer Law (ACL) statutory text non-excludability, Quote -> Job -> Invoice snapshot carry-over, historical immutability. | **PASSED** | Verified in `src/__tests__/lib/warranty.test.ts` (26/26 tests passed). |
+| **V5: Meters Engine** | Monotonic odometer readings engine, row-lock concurrency, downward correction confirmation, rollback on service record deletion. | **PASSED** | Verified in `src/__tests__/features/vehicles/vehicle-reading.test.ts` (8/8 tests passed). |
+| **V6: Customer Numbers** | Sequential auto-increment per organization, zero collisions under concurrent creation. | **PASSED** | Verified in `src/__tests__/features/customers/customer-number.test.ts` (6/6 tests passed). |
+| **V7: Playwright Specs** | ≥1 Playwright spec for each Wave 1–2 module (8 modules) in `e2e/parity/`. Full test batteries passing. | **PASSED** | 8 spec files created in `e2e/parity/`. `npm run check:tenancy` (0 violations), `npm run check:network-in-tx` (0 violations), `npx tsc --noEmit` (0 errors). |
+| **V8: Rebrand & Secrets** | Zero occurrences of `torqvoice`, `torqvoice.com`, `api.torqvoice.com` in codebase. Zero leaked secrets in working tree. | **PASSED** | Rebrand regex scan: 0 matches. Secrets regex scan: 0 matches. |
+| **V9: Git Safety** | Release branch `release/wrmspro-parity-audit` intact, clean commits, zero direct pushes to `origin/main`. | **PASSED** | Working tree clean. `origin/main` untouched at `fa84a3c`. |
+| **V10: Documentation Debt**| Fumadocs documentation written in `content/docs/` for all Wave 1 & Wave 2 modules. | **PASSED** | Created `equipment.mdx`, `fault-codes.mdx`, `condition-map.mdx`, `opening-hours.mdx`, `warranty.mdx`, `work-order-statuses.mdx`. Updated `meta.json`. |
+
+

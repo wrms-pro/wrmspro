@@ -162,6 +162,10 @@
       "warranty": {
         "title": "Garanti",
         "description": "Garantivilkår og frister"
+      },
+      "conditionMarks": {
+        "title": "Merketyper",
+        "description": "Gi de innebygde typene nytt navn eller ny farge, skjul dem du aldri bruker, og legg til egne. Hver type har en form i tillegg til en farge, så den er lesbar også på en svart-hvitt utskrift."
       }
     },
     "pro": "PRO"
@@ -1713,5 +1717,48 @@
     "save": "Lagre garantiinnstillinger",
     "saved": "Garantiinnstillinger lagret",
     "saveFailed": "Kunne ikke lagre garantiinnstillingene"
+  },
+  "markTypes": {
+    "title": "Merketyper",
+    "description": "Gi de innebygde typene nytt navn eller ny farge, skjul dem du aldri bruker, og legg til egne. Hver type har en form i tillegg til en farge, så den er lesbar også på en svart-hvitt utskrift.",
+    "cardTitle": "Typer",
+    "add": "Legg til type",
+    "addTitle": "Ny merketype",
+    "editTitle": "Rediger merketype",
+    "dialogBody": "Et navn med dine egne ord, en form og en farge. Fylt betyr et alvorlig merke.",
+    "previewHint": "Mindre og alvorlig",
+    "name": "Navn",
+    "namePlaceholder": "f.eks. Fortauskant",
+    "shape": "Form",
+    "color": "Farge",
+    "customColor": "Hex-farge",
+    "colorInvalid": "Skriv fargen som seks hex-tegn, som #2563eb",
+    "hidden": "Skjult i velgeren",
+    "hiddenHint": "Merker av denne typen vises og skrives ut likevel.",
+    "hiddenBadge": "Skjult",
+    "builtin": "Innebygd",
+    "show": "Vis i velgeren",
+    "hide": "Skjul i velgeren",
+    "edit": "Rediger",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned",
+    "restore": "Tilbakestill",
+    "restoreTitle": "Tilbakestille «{name}»?",
+    "restoreBody": "Typen får tilbake navnet, formen og fargen appen leveres med.",
+    "remove": "Fjern",
+    "removeTitle": "Fjerne «{name}»?",
+    "removeBody": "Bare en type ingen merker bruker kan fjernes. Skjul den hvis det finnes merker av den.",
+    "save": "Lagre",
+    "cancel": "Avbryt",
+    "saved": "Lagret",
+    "failed": "Kunne ikke lagre",
+    "shapes": {
+      "circle": "Sirkel",
+      "diamond": "Rombe",
+      "triangle": "Trekant",
+      "square": "Firkant",
+      "cross": "Kryss",
+      "hex": "Sekskant"
+    }
   }
 }

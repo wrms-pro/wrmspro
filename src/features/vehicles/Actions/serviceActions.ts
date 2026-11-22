@@ -597,12 +597,16 @@ export async function createServiceRecord(input: unknown) {
             mileage?: number
             maintenanceDismissed: boolean
             maintenanceDismissedAt: null
+            readingJobId?: string
+            readingBeforeJob?: number
           } = {
             maintenanceDismissed: false,
             maintenanceDismissedAt: null,
           }
           if (data.mileage && data.mileage > vehicle.mileage) {
             vehicleUpdate.mileage = data.mileage
+            vehicleUpdate.readingJobId = record.id
+            vehicleUpdate.readingBeforeJob = vehicle.mileage
           }
           await tx.vehicle.update({
             where: { id: vehicle.id },
@@ -905,7 +909,11 @@ export async function updateServiceRecord(input: unknown) {
           if (latestRecord?.id === id) {
             await tx.vehicle.update({
               where: { id: existing.vehicle.id },
-              data: { mileage: recordData.mileage },
+              data: {
+                mileage: recordData.mileage,
+                readingJobId: id,
+                readingBeforeJob: existing.vehicle.mileage,
+              },
             })
           }
         }

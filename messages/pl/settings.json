@@ -162,6 +162,10 @@
       "warranty": {
         "title": "Gwarancja",
         "description": "Warunki gwarancji i limity"
+      },
+      "conditionMarks": {
+        "title": "Rodzaje oznaczeń",
+        "description": "Zmień nazwę lub kolor wbudowanych rodzajów, ukryj nieużywane i dodaj własne. Każdy rodzaj ma kształt oprócz koloru, więc jest czytelny także na czarno-białym wydruku."
       }
     },
     "pro": "PRO"
@@ -1713,5 +1717,48 @@
     "save": "Zapisz ustawienia gwarancji",
     "saved": "Ustawienia gwarancji zapisane",
     "saveFailed": "Nie udało się zapisać ustawień gwarancji"
+  },
+  "markTypes": {
+    "title": "Rodzaje oznaczeń",
+    "description": "Zmień nazwę lub kolor wbudowanych rodzajów, ukryj nieużywane i dodaj własne. Każdy rodzaj ma kształt oprócz koloru, więc jest czytelny także na czarno-białym wydruku.",
+    "cardTitle": "Rodzaje",
+    "add": "Dodaj rodzaj",
+    "addTitle": "Nowy rodzaj oznaczenia",
+    "editTitle": "Edytuj rodzaj oznaczenia",
+    "dialogBody": "Nazwa własnymi słowami, kształt i kolor. Wypełniony oznacza poważne oznaczenie.",
+    "previewHint": "Drobne i poważne",
+    "name": "Nazwa",
+    "namePlaceholder": "np. Otarcie o krawężnik",
+    "shape": "Kształt",
+    "color": "Kolor",
+    "customColor": "Kolor hex",
+    "colorInvalid": "Podaj kolor jako sześć znaków hex, np. #2563eb",
+    "hidden": "Ukryty w wyborze",
+    "hiddenHint": "Oznaczenia tego rodzaju nadal są pokazywane i drukowane.",
+    "hiddenBadge": "Ukryty",
+    "builtin": "Wbudowany",
+    "show": "Pokaż w wyborze",
+    "hide": "Ukryj z wyboru",
+    "edit": "Edytuj",
+    "moveUp": "W górę",
+    "moveDown": "W dół",
+    "restore": "Przywróć",
+    "restoreTitle": "Przywrócić „{name}”?",
+    "restoreBody": "Rodzaj wraca do nazwy, kształtu i koloru dostarczanych z aplikacją.",
+    "remove": "Usuń",
+    "removeTitle": "Usunąć „{name}”?",
+    "removeBody": "Można usunąć tylko rodzaj, którego nie używa żadne oznaczenie. Ukryj go, jeśli takie oznaczenia istnieją.",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "saved": "Zapisano",
+    "failed": "Nie udało się zapisać",
+    "shapes": {
+      "circle": "Koło",
+      "diamond": "Romb",
+      "triangle": "Trójkąt",
+      "square": "Kwadrat",
+      "cross": "Krzyżyk",
+      "hex": "Sześciokąt"
+    }
   }
 }

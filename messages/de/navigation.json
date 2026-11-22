@@ -60,7 +60,9 @@
     "tireStorage": "Lagerstruktur",
     "tireSetDetails": "Reifensatz",
     "tireForecast": "Nächste Saison",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Fahrzeuge",
+    "equipment": "Equipment"
   },
   "search": "Suchen...",
   "shortcut": "Ctrl+K",
@@ -120,6 +122,8 @@
     "tireHotel": "Reifenhotel",
     "whatsapp": "WhatsApp",
     "suppliers": "Lieferanten",
-    "purchaseOrders": "Bestellungen"
+    "purchaseOrders": "Bestellungen",
+    "faultCodes": "Fahrzeuge",
+    "equipment": "Equipment"
   }
 }

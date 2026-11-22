@@ -60,7 +60,9 @@
     "tireStorage": "Структура склада",
     "tireSetDetails": "Комплект шин",
     "tireForecast": "Следующий сезон",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Транспортные средства",
+    "equipment": "Equipment"
   },
   "search": "Поиск...",
   "shortcut": "Ctrl+K",
@@ -120,6 +122,8 @@
     "tireHotel": "Шинный отель",
     "whatsapp": "WhatsApp",
     "suppliers": "Поставщики",
-    "purchaseOrders": "Заказы на закупку"
+    "purchaseOrders": "Заказы на закупку",
+    "faultCodes": "Транспортные средства",
+    "equipment": "Equipment"
   }
 }

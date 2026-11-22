@@ -60,7 +60,9 @@
     "tireStorage": "Lageroppsett",
     "tireSetDetails": "Dekksett",
     "tireForecast": "Neste sesong",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Kjøretøy",
+    "equipment": "Equipment"
   },
   "search": "Søk...",
   "shortcut": "Ctrl+K",
@@ -120,6 +122,8 @@
     "tireHotel": "Dekkhotell",
     "whatsapp": "WhatsApp",
     "suppliers": "Leverandører",
-    "purchaseOrders": "Innkjøpsordrer"
+    "purchaseOrders": "Innkjøpsordrer",
+    "faultCodes": "Kjøretøy",
+    "equipment": "Equipment"
   }
 }

@@ -60,7 +60,9 @@
     "tireStorage": "Organisation du stockage",
     "tireSetDetails": "Jeu de pneus",
     "tireForecast": "La saison prochaine",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Véhicules",
+    "equipment": "Equipment"
   },
   "search": "Rechercher…",
   "shortcut": "Ctrl+K",
@@ -120,6 +122,8 @@
     "tireHotel": "Hôtel à pneus",
     "whatsapp": "WhatsApp",
     "suppliers": "Fournisseurs",
-    "purchaseOrders": "Commandes d’achat"
+    "purchaseOrders": "Commandes d’achat",
+    "faultCodes": "Véhicules",
+    "equipment": "Equipment"
   }
 }

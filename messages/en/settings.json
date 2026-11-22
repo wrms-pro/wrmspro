@@ -162,6 +162,10 @@
       "warranty": {
         "title": "Warranty",
         "description": "Australian Consumer Law terms & limits"
+      },
+      "conditionMarks": {
+        "title": "Condition Marks",
+        "description": "Vehicle map markers, shapes & damage types"
       }
     },
     "pro": "PRO"
@@ -1713,5 +1717,48 @@
     "save": "Save warranty settings",
     "saved": "Warranty settings saved",
     "saveFailed": "Could not save the warranty settings"
+  },
+  "markTypes": {
+    "title": "Kinds of mark",
+    "description": "Rename or recolour the built-in kinds, hide the ones you never use, and add your own. Each kind has a shape as well as a colour, so it reads on a black-and-white print too.",
+    "cardTitle": "Kinds",
+    "add": "Add kind",
+    "addTitle": "New kind of mark",
+    "editTitle": "Edit kind of mark",
+    "dialogBody": "A name in your own words, a shape and a colour. Filled means a major mark.",
+    "previewHint": "Minor and major",
+    "name": "Name",
+    "namePlaceholder": "e.g. Curb rash",
+    "shape": "Shape",
+    "color": "Colour",
+    "customColor": "Hex colour",
+    "colorInvalid": "Enter a colour as six hex digits, like #2563eb",
+    "hidden": "Hidden from the picker",
+    "hiddenHint": "Marks of this kind still show and print.",
+    "hiddenBadge": "Hidden",
+    "builtin": "Built in",
+    "show": "Show in the picker",
+    "hide": "Hide from the picker",
+    "edit": "Edit",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "restore": "Restore",
+    "restoreTitle": "Restore \"{name}\"?",
+    "restoreBody": "The kind goes back to the name, shape and colour the app ships with.",
+    "remove": "Remove",
+    "removeTitle": "Remove \"{name}\"?",
+    "removeBody": "Only a kind no mark uses can be removed. Hide it if marks of it exist.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved",
+    "failed": "Could not save",
+    "shapes": {
+      "circle": "Circle",
+      "diamond": "Diamond",
+      "triangle": "Triangle",
+      "square": "Square",
+      "cross": "Cross",
+      "hex": "Hexagon"
+    }
   }
 }

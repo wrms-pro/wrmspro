@@ -162,6 +162,10 @@
       "warranty": {
         "title": "Garantia",
         "description": "Termos de garantia e prazos"
+      },
+      "conditionMarks": {
+        "title": "Tipos de marca",
+        "description": "Renomeie ou recolora os tipos incorporados, oculte os que nunca usa e adicione os seus. Cada tipo tem uma forma além de uma cor, para se distinguir também em uma impressão em preto e branco."
       }
     },
     "pro": "PRO"
@@ -1713,5 +1717,48 @@
     "save": "Salvar configurações de garantia",
     "saved": "Configurações de garantia salvas",
     "saveFailed": "Não foi possível salvar as configurações de garantia"
+  },
+  "markTypes": {
+    "title": "Tipos de marca",
+    "description": "Renomeie ou recolora os tipos incorporados, oculte os que nunca usa e adicione os seus. Cada tipo tem uma forma além de uma cor, para se distinguir também em uma impressão em preto e branco.",
+    "cardTitle": "Tipos",
+    "add": "Adicionar tipo",
+    "addTitle": "Novo tipo de marca",
+    "editTitle": "Editar tipo de marca",
+    "dialogBody": "Um nome com suas próprias palavras, uma forma e uma cor. Preenchido significa uma marca grave.",
+    "previewHint": "Leve e grave",
+    "name": "Nome",
+    "namePlaceholder": "ex.: Raspão de meio-fio",
+    "shape": "Forma",
+    "color": "Cor",
+    "customColor": "Cor hex",
+    "colorInvalid": "Informe a cor como seis dígitos hex, como #2563eb",
+    "hidden": "Oculto no seletor",
+    "hiddenHint": "Marcas deste tipo continuam sendo mostradas e impressas.",
+    "hiddenBadge": "Oculto",
+    "builtin": "Incorporado",
+    "show": "Mostrar no seletor",
+    "hide": "Ocultar do seletor",
+    "edit": "Editar",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "restore": "Restaurar",
+    "restoreTitle": "Restaurar \"{name}\"?",
+    "restoreBody": "O tipo volta ao nome, à forma e à cor com que o app é fornecido.",
+    "remove": "Remover",
+    "removeTitle": "Remover \"{name}\"?",
+    "removeBody": "Só um tipo que nenhuma marca usa pode ser removido. Oculte-o se existirem marcas dele.",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "saved": "Salvo",
+    "failed": "Não foi possível salvar",
+    "shapes": {
+      "circle": "Círculo",
+      "diamond": "Losango",
+      "triangle": "Triângulo",
+      "square": "Quadrado",
+      "cross": "Cruz",
+      "hex": "Hexágono"
+    }
   }
 }

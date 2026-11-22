@@ -676,3 +676,32 @@ CREATE POLICY "technician_absences_tenant_isolation" ON "technician_absences"
   WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 GRANT SELECT, INSERT, UPDATE, DELETE ON "technician_absences" TO wrms_app;
 
+-- ─── Wave 2 Additive Tenant Tables ──────────────────────────────────────────
+
+-- Table: condition_marks
+ALTER TABLE "condition_marks" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "condition_marks" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "condition_marks_tenant_isolation" ON "condition_marks";
+CREATE POLICY "condition_marks_tenant_isolation" ON "condition_marks"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "condition_marks" TO wrms_app;
+
+-- Table: condition_mark_types
+ALTER TABLE "condition_mark_types" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "condition_mark_types" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "condition_mark_types_tenant_isolation" ON "condition_mark_types";
+CREATE POLICY "condition_mark_types_tenant_isolation" ON "condition_mark_types"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "condition_mark_types" TO wrms_app;
+
+-- Table: equipment
+ALTER TABLE "equipment" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "equipment" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "equipment_tenant_isolation" ON "equipment";
+CREATE POLICY "equipment_tenant_isolation" ON "equipment"
+  USING ("organizationId" = current_setting('app.current_organization', true))
+  WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+GRANT SELECT, INSERT, UPDATE, DELETE ON "equipment" TO wrms_app;
+

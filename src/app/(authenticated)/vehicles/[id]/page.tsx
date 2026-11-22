@@ -12,6 +12,8 @@ import { getFeatures } from '@/lib/features'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { withTenant } from '@/lib/tenant-db'
 import { getTireSetsForVehicle } from '@/features/tire-hotel/Actions/tireJobActions'
+import { listVehicleConditionMarks } from '@/features/condition-map/Actions/conditionMarkActions'
+import { listMarkTypes } from '@/features/condition-map/Actions/markTypeActions'
 import { VehicleDetailClient } from './vehicle-detail-client'
 import { PageHeader } from '@/components/page-header'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
@@ -82,6 +84,8 @@ export default async function VehicleDetailPage({
     tireSetsResult,
     predResult,
     aiEnabled,
+    conditionMarksResult,
+    markTypesResult,
   ] = await Promise.all([
     getVehicle(id),
     getServiceRecordsPaginated(id, { page, pageSize, search, type }),
@@ -99,6 +103,8 @@ export default async function VehicleDetailPage({
     getTireSetsForVehicle(id),
     getVehiclePredictedMileage(id),
     isAiEnabled(),
+    listVehicleConditionMarks(id),
+    listMarkTypes(),
   ])
 
   if (!result.success || !result.data) {
@@ -204,6 +210,14 @@ export default async function VehicleDetailPage({
           aiEnabled={aiEnabled}
           paginatedFindings={paginatedFindings}
           tireSets={tireSetsResult.success && tireSetsResult.data ? tireSetsResult.data : []}
+          conditionMarks={
+            conditionMarksResult.success && conditionMarksResult.data
+              ? conditionMarksResult.data
+              : []
+          }
+          markTypes={
+            markTypesResult.success && markTypesResult.data ? markTypesResult.data : []
+          }
         />
       </div>
     </>

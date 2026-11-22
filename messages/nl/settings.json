@@ -162,6 +162,10 @@
       "warranty": {
         "title": "Garantie",
         "description": "Garantievoorwaarden en termijnen"
+      },
+      "conditionMarks": {
+        "title": "Markeringstypen",
+        "description": "Hernoem of herkleur de ingebouwde typen, verberg wat u nooit gebruikt en voeg eigen typen toe. Elk type heeft naast een kleur een vorm, zodat het ook op een zwart-witafdruk leesbaar is."
       }
     },
     "pro": "PRO"
@@ -1713,5 +1717,48 @@
     "save": "Garantie-instellingen opslaan",
     "saved": "Garantie-instellingen opgeslagen",
     "saveFailed": "De garantie-instellingen konden niet worden opgeslagen"
+  },
+  "markTypes": {
+    "title": "Markeringstypen",
+    "description": "Hernoem of herkleur de ingebouwde typen, verberg wat u nooit gebruikt en voeg eigen typen toe. Elk type heeft naast een kleur een vorm, zodat het ook op een zwart-witafdruk leesbaar is.",
+    "cardTitle": "Typen",
+    "add": "Type toevoegen",
+    "addTitle": "Nieuw markeringstype",
+    "editTitle": "Markeringstype bewerken",
+    "dialogBody": "Een naam in uw eigen woorden, een vorm en een kleur. Gevuld betekent een ernstige markering.",
+    "previewHint": "Licht en ernstig",
+    "name": "Naam",
+    "namePlaceholder": "bijv. Stoeprandschade",
+    "shape": "Vorm",
+    "color": "Kleur",
+    "customColor": "Hex-kleur",
+    "colorInvalid": "Voer de kleur in als zes hex-tekens, zoals #2563eb",
+    "hidden": "Verborgen in de kiezer",
+    "hiddenHint": "Markeringen van dit type worden nog steeds getoond en afgedrukt.",
+    "hiddenBadge": "Verborgen",
+    "builtin": "Ingebouwd",
+    "show": "Tonen in de kiezer",
+    "hide": "Verbergen uit de kiezer",
+    "edit": "Bewerken",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "restore": "Herstellen",
+    "restoreTitle": "\"{name}\" herstellen?",
+    "restoreBody": "Het type krijgt de naam, vorm en kleur terug waarmee de app wordt geleverd.",
+    "remove": "Verwijderen",
+    "removeTitle": "\"{name}\" verwijderen?",
+    "removeBody": "Alleen een type dat geen enkele markering gebruikt kan worden verwijderd. Verberg het als er markeringen van bestaan.",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "saved": "Opgeslagen",
+    "failed": "Kon niet opslaan",
+    "shapes": {
+      "circle": "Cirkel",
+      "diamond": "Ruit",
+      "triangle": "Driehoek",
+      "square": "Vierkant",
+      "cross": "Kruis",
+      "hex": "Zeshoek"
+    }
   }
 }

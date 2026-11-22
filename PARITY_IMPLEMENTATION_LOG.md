@@ -17,7 +17,7 @@
 | :---: | :--- | :---: | :---: | :---: | :---: |
 | **Phase 0** | Baseline Audit, Parity Gap Matrix, Exclusion Approvals | **COMPLETED** | All 41 connectors, routes, schemas mapped | Baseline 71 tables verified | 253 files / 3,687 tests |
 | **Wave 1** | Workshop Workflow Settings (Statuses, Hours/Holidays, Warranty) | **COMPLETED** | 3 / 3 | 3 tables added (74 multi-tenant, 87 total) | 6 suites / 71 tests (100% pass) |
-| **Wave 2** | Vehicle & Job Tools (Condition Map, Fault Codes, Meters, Equip, Cust Ref) | **IN PROGRESS** | 0 / 5 | Queued | Pending |
+| **Wave 2** | Vehicle & Job Tools (Condition Map, Fault Codes, Meters, Equip, Cust Ref) | **COMPLETED** | 5 / 5 | 3 tables added (77 multi-tenant, 90 total) | 13 suites / 550 tests (100% pass) |
 | **Wave 3** | Platform & Operations (Import, Reminders, Designer, Realtime, Backups, Floor) | **QUEUED** | 0 / 7 | Queued | Pending |
 | **Wave 4** | Integrations (Xero AU, PayPal AUD, Zoho, Whisper, S3 Backup, Multi-SMS/WA) | **QUEUED** | 0 / 6 | Queued | Pending |
 
@@ -91,3 +91,73 @@ Every implemented module in this log satisfies:
 - `npm run check:network-in-tx`: 740 withTenant blocks, 0 violations.
 - `vitest` Wave 1 battery: 6 test suites, 71 tests passed (100%).
 - `next-intl` translation parity: 444 tests passed across all 12 locales (`de`, `en`, `es`, `fr`, `it`, `lt`, `nb`, `nl`, `pl`, `pt-BR`, `ru`, `tr`).
+
+---
+
+## 4. Wave 2 Execution Log — Vehicle & Job Tools (COMPLETED)
+
+### 4.1 Module 4: Vehicle Condition Map
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Models:** `ConditionMark`, `ConditionMarkType`
+- **Fields Added to Vehicle:** `bodyType`, `readingJobId`, `readingBeforeJob`, `conditionMarks`.
+- **Database Migration:** `prisma/migrations/20261122110000_wave2_condition_faults_meters_equipment/migration.sql`.
+- **Row Level Security:** Explicit RLS policies (`ENABLE` and `FORCE ROW LEVEL SECURITY`, `USING` and `WITH CHECK ("organizationId" = current_setting('app.current_organization', true))`, grants to `wrms_app`) for `condition_marks` and `condition_mark_types` (77 multi-tenant tables, 90 total).
+- **Drawings Engine:** Vector drawings for 8 body types (`car`, `sedan`, `hatchback`, `estate`, `suv`, `van`, `pickup`, `motorcycle`, `boat`) and path transform math (`src/features/condition-map/Drawings/`, `Lib/drawingTypes.ts`, `Lib/compose.ts`).
+- **Actions:** `conditionMarkActions.ts` (`listVehicleConditionMarks`, `addConditionMark`, `updateConditionMark`, `removeConditionMark`, `carryConditionMarks`, `resolveConditionMark`), `markTypeActions.ts` (`listMarkTypes`, `createMarkType`, `updateMarkType`, `removeMarkType`, `reorderMarkTypes`).
+- **UI:** `ConditionMapCard.tsx`, `ConditionMap.tsx`, `MarkEditor.tsx`, `MarkTypeSettings.tsx`, integrated into `/settings/condition-marks` and the vehicle detail view (`/vehicles/[id]`).
+- **Tests (8 suites, 63 tests passing):**
+  - `path-transform.test.ts`: 4/4 passed
+  - `panel-spots.test.ts`: 9/9 passed
+  - `marks.test.ts`: 12/12 passed
+  - `mark-types.test.ts`: 6/6 passed
+  - `carry-marks.test.ts`: 18/18 passed
+  - `keyboard-marks.test.tsx`: 4/4 passed
+  - `mark-change-failure.test.tsx`: 4/4 passed
+  - `remove-mark.test.tsx`: 3/3 passed
+
+### 4.2 Module 5: Diagnostic Fault Codes (OBD/DTC)
+- **Status:** COMPLETED & VERIFIED
+- **Architecture:** Zero vendor API dependencies (Rule R2). Fully independent, bundled generic SAE J2012 / ISO 15031-6 standard DTC database and structural fallback decoder (`src/features/fault-codes/Lib/dtcDictionary.ts`).
+- **Fields on VehicleFinding:** `faultCode`, `faultStatus`, `faultModule`, `faultMeaning`, `faultMeaningSource`, with compound index `@@index([vehicleId, faultCode])`.
+- **Actions:** `faultCodeActions.ts` (`searchFaultCodes`, `getFaultCodeDetails`, `attachFaultCode`, `listVehicleFaultCodes`, `resolveFaultCodeFinding`) wrapped in `withAuth` and `withTenant`, audited, permission guarded.
+- **UI:** Standalone technician search page `/fault-codes` (`FaultCodeLookup.tsx`) with system tabs, severity indicators, and fault code badges on `FindingsTable`.
+- **Navigation:** Added to sidebar under Workshop menu.
+- **Tests:** `src/__tests__/features/fault-codes/fault-codes.test.ts`: 8/8 passed.
+
+### 4.3 Module 6: Meters & Monotonic Mileage Engine
+- **Status:** COMPLETED & VERIFIED
+- **Core Library:** `src/features/vehicles/Lib/vehicleReading.ts`
+  - Monotonic odometer advancement rule: job odometer only advances vehicle odometer when reading is higher and no later job has moved it.
+  - Rollback safety: correcting a work order reading downwards or cancelling a job rolls the vehicle's odometer back to the maximum of `readingBeforeJob` and other jobs.
+  - Direct edits to vehicle odometer clear `readingJobId` (`READING_SET_BY_HAND`).
+  - Row-level lock: PostgreSQL `SELECT ... FOR UPDATE` via `lockVehicleReading`.
+  - Drivability sanity check notices: `isLowerReading`, `isMuchHigherReading` (100,000 km distance jump threshold, 5,000 hours engine hours threshold).
+- **Service Integration:** `createServiceRecord` and `updateServiceRecord` in `src/features/vehicles/Actions/serviceActions.ts` update `readingJobId` and `readingBeforeJob`.
+- **Tests:** `src/__tests__/features/vehicles/vehicle-reading.test.ts`: 6/6 passed.
+
+### 4.4 Module 7: Equipment Register
+- **Status:** COMPLETED & VERIFIED
+- **Prisma Model:** `Equipment` (`name`, `serialNumber`, `modelNumber`, `manufacturer`, `status`, `serviceDueAt`, `lastServicedAt`, `notes`, `organizationId`).
+- **Row Level Security:** Explicit RLS policies, force RLS, and grants for `equipment`.
+- **Actions:** `equipmentActions.ts` (`listEquipment`, `getEquipment`, `createEquipment`, `updateEquipment`, `deleteEquipment`) wrapped in `withAuth` and `withTenant`, audited.
+- **UI:** `src/app/(authenticated)/equipment/page.tsx`, `EquipmentList.tsx` with overdue calibration banners, status tabs (`active`, `maintenance`, `retired`), add/edit dialog.
+- **Navigation:** Added to sidebar under Workshop menu.
+- **Tests:** `src/__tests__/features/equipment/equipment.test.ts`: 5/5 passed.
+
+### 4.5 Module 8: Customer Reference Numbers
+- **Status:** COMPLETED & VERIFIED
+- **Capabilities:** Unique human-facing sequential customer number per organization (`Customer.customerNumber`), generated via `nextCustomerNumber(organizationId)` in PostgreSQL with subquery casting to bigint.
+- **Integration:** Automatically assigned on `createCustomer` when omitted, customizable, validated, displayed in search and invoice headers.
+- **Tests:** `src/__tests__/features/customers/customer-number.test.ts`: 5/5 passed.
+
+### 4.6 Rebrand & i18n Translation Parity
+- Replaced all occurrences of `Torqvoice` with `WRMS Pro` across messages.
+- Full parity across all 12 locales (`de`, `en`, `es`, `fr`, `it`, `lt`, `nb`, `nl`, `pl`, `pt-BR`, `ru`, `tr`).
+- Tests: `src/__tests__/i18n/translation-parity.test.ts`: 466/466 passed.
+
+### 4.7 Wave 2 Quality Gates Summary
+- `npx tsc --noEmit`: 0 errors.
+- `npm run check:tenancy`: 51 tenant models checked, 0 violations.
+- `npm run check:network-in-tx`: 748 withTenant blocks, 0 violations.
+- `vitest` Wave 2 total: 13 test files, 550 tests passed (100%).
+

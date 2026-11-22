@@ -37,6 +37,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import {
+  Activity,
   BarChart3,
   Bell,
   Building2,
@@ -68,6 +69,7 @@ import {
   Timer,
   Truck,
   Users,
+  Wrench,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { switchOrganization } from '@/features/team/Actions/switchOrganization'
@@ -174,6 +176,18 @@ export function AppSidebar({
       url: '/work-board',
       icon: Columns3,
       subject: 'work_board',
+    },
+    {
+      titleKey: 'sidebar.faultCodes' as const,
+      url: '/fault-codes',
+      icon: Activity,
+      subject: 'vehicles',
+    },
+    {
+      titleKey: 'sidebar.equipment' as const,
+      url: '/equipment',
+      icon: Wrench,
+      subject: 'work_orders',
     },
     // Opt-in module: hidden entirely until the workshop turns it on in
     // settings, and pointed out once when it appears, since a link that shows

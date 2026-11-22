@@ -34,6 +34,7 @@ async function main() {
     'tire_set_attachments', 'tire_treatments', 'tire_warehouses', 'vehicles',
     'webhooks', 'whatsapp_messages', 'work_bays',
     'work_order_statuses', 'workshop_closures', 'technician_absences',
+    'condition_marks', 'condition_mark_types', 'equipment',
     // Dual-arm platform table (1)
     'audit_logs',
     // Excluded tables now protected with credential arms (3)

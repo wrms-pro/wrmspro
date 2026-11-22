@@ -47,6 +47,8 @@ model User {
   tireWarehouses         TireWarehouse[]
   twoFactor              TwoFactor?
   vehicles               Vehicle[]
+  conditionMarksRecorded ConditionMark[]         @relation("ConditionMarkRecordedBy")
+  conditionMarksResolved ConditionMark[]         @relation("ConditionMarkResolvedBy")
 
   @@map("users")
 }
@@ -153,6 +155,7 @@ model Vehicle {
   vin                    String?
   licensePlate           String?
   color                  String?
+  bodyType               String?
   mileage                Int                  @default(0)
   fuelType               String?              @default("gasoline")
   transmission           String?              @default("automatic")
@@ -165,12 +168,15 @@ model Vehicle {
   archiveReason          String?
   maintenanceDismissed   Boolean              @default(false)
   maintenanceDismissedAt DateTime?
+  readingJobId           String?
+  readingBeforeJob       Int?
   createdAt              DateTime             @default(now())
   updatedAt              DateTime             @updatedAt
   userId                 String
   organizationId         String
   customerId             String?
   aiMessages             AiGeneratedMessage[]
+  conditionMarks         ConditionMark[]
   fuelLogs               FuelLog[]
   inspections            Inspection[]
   notes                  Note[]
@@ -187,6 +193,7 @@ model Vehicle {
   user                   User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
+  @@index([readingJobId])
   @@map("vehicles")
 }
 
@@ -222,9 +229,10 @@ model ServiceRecord {
   warrantyStatus     String?
   warrantyMonths     Int?
   warrantyMileage    Int?
-  warrantyExpiresAt  DateTime?
-  warrantyNotes      String?
-  customStatusId     String?
+  warrantyExpiresAt     DateTime?
+  warrantyNotes         String?
+  conditionMapOnInvoice Boolean?
+  customStatusId        String?
   customStatusSince  DateTime?
   publicToken        String?             @unique
   sharedAt           DateTime?
@@ -259,6 +267,7 @@ model ServiceRecord {
   invoice            Invoice?
   payments           Payment[]
   attachments        ServiceAttachment[]
+  conditionMarks     ConditionMark[]
   laborItems         ServiceLabor[]
   partItems          ServicePart[]
   customStatus       WorkOrderStatus?    @relation(fields: [customStatusId], references: [id], onDelete: SetNull)
@@ -388,6 +397,11 @@ model VehicleFinding {
   status                  String         @default("open")
   notes                   String?
   imageUrls               String[]       @default([])
+  faultCode               String?
+  faultStatus             String?
+  faultModule             String?
+  faultMeaning            String?
+  faultMeaningSource      String?
   createdAt               DateTime       @default(now())
   updatedAt               DateTime       @updatedAt
   vehicleId               String
@@ -399,6 +413,7 @@ model VehicleFinding {
 
   @@index([vehicleId])
   @@index([serviceRecordId])
+  @@index([vehicleId, faultCode])
   @@map("vehicle_findings")
 }
 
@@ -873,6 +888,9 @@ model Organization {
   workOrderStatuses      WorkOrderStatus[]
   workshopClosures       WorkshopClosure[]
   technicianAbsences     TechnicianAbsence[]
+  conditionMarks         ConditionMark[]
+  conditionMarkTypes     ConditionMarkType[]
+  equipment              Equipment[]
 
   @@map("organizations")
 }
@@ -1135,6 +1153,7 @@ model Inspection {
   workBay           WorkBay?                 @relation(fields: [workBayId], references: [id])
   quotes            Quote[]
   serviceRecords    ServiceRecord[]
+  conditionMarks    ConditionMark[]
 
   @@index([vehicleId])
   @@index([organizationId])
@@ -1166,7 +1185,8 @@ model InspectionItem {
   measuredValue     Float?
   textValue         String?
   inspectionId      String
-  inspection        Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  inspection        Inspection      @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  conditionMarks    ConditionMark[]
 
   @@index([inspectionId])
   @@map("inspection_items")
@@ -2164,4 +2184,83 @@ model PriceListItem {
   @@unique([priceListId, inventoryPartId])
   @@index([inventoryPartId])
   @@map("price_list_items")
+}
+
+/// A mark on the vehicle's condition map: a dent, scratch, chip, crack, or damage.
+model ConditionMark {
+  id               String          @id @default(cuid())
+  organizationId   String
+  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  vehicleId        String
+  vehicle          Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  inspectionId     String?
+  inspection       Inspection?     @relation(fields: [inspectionId], references: [id], onDelete: SetNull)
+  inspectionItemId String?
+  inspectionItem   InspectionItem? @relation(fields: [inspectionItemId], references: [id], onDelete: SetNull)
+  serviceRecordId  String?
+  serviceRecord    ServiceRecord?  @relation(fields: [serviceRecordId], references: [id], onDelete: SetNull)
+  bodyType         String
+  view             String
+  panel            String
+  x                Float
+  y                Float
+  kind             String
+  severity         String          @default("minor")
+  note             String?
+  imageUrls        String[]        @default([])
+  recordedAt       DateTime        @default(now())
+  recordedById     String?
+  recordedBy       User?           @relation("ConditionMarkRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  resolvedAt       DateTime?
+  resolvedById     String?
+  resolvedBy       User?           @relation("ConditionMarkResolvedBy", fields: [resolvedById], references: [id], onDelete: SetNull)
+  carriedToId      String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([vehicleId])
+  @@index([inspectionId])
+  @@index([inspectionItemId])
+  @@index([serviceRecordId])
+  @@index([organizationId])
+  @@map("condition_marks")
+}
+
+/// A workshop-defined or built-in mark type for the condition map.
+model ConditionMarkType {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  key            String
+  name           String
+  shape          String
+  color          String
+  sortOrder      Int          @default(0)
+  hidden         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, key])
+  @@index([organizationId])
+  @@map("condition_mark_types")
+}
+
+/// Workshop equipment, diagnostic tools, lifts, and machinery registry.
+model Equipment {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  serialNumber   String?
+  modelNumber    String?
+  manufacturer   String?
+  status         String       @default("active")
+  serviceDueAt   DateTime?
+  lastServicedAt DateTime?
+  notes          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId])
+  @@map("equipment")
 }

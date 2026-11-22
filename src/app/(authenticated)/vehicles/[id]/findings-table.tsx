@@ -38,6 +38,8 @@ interface FindingRow {
   status: string
   notes: string | null
   imageUrls: string[]
+  faultCode?: string | null
+  faultStatus?: string | null
   createdAt: Date
   serviceRecord: { id: string; title: string } | null
   resolvedServiceRecord: { id: string; title: string } | null
@@ -181,7 +183,14 @@ export function FindingsTable({
                   onCheckedChange={() => toggleSelect(f.id)}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium">{f.description}</p>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {f.faultCode && (
+                      <Badge variant="outline" className="font-mono text-xs font-bold text-primary border-primary/40">
+                        {f.faultCode}
+                      </Badge>
+                    )}
+                    <p className="font-medium">{f.description}</p>
+                  </div>
                   {f.notes && <p className="mt-0.5 text-xs text-muted-foreground">{f.notes}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <Badge
@@ -294,7 +303,14 @@ export function FindingsTable({
                       </TableCell>
                       <TableCell>
                         <div>
-                          <span className="font-medium">{f.description}</span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {f.faultCode && (
+                              <Badge variant="outline" className="font-mono text-xs font-bold text-primary border-primary/40">
+                                {f.faultCode}
+                              </Badge>
+                            )}
+                            <span className="font-medium">{f.description}</span>
+                          </div>
                           {f.notes && (
                             <p className="mt-0.5 truncate text-xs text-muted-foreground">
                               {f.notes}

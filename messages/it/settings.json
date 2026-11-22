@@ -162,6 +162,10 @@
       "warranty": {
         "title": "Garanzia",
         "description": "Termini e limiti di garanzia"
+      },
+      "conditionMarks": {
+        "title": "Tipi di segno",
+        "description": "Rinomina o ricolora i tipi integrati, nascondi quelli che non usi mai e aggiungi i tuoi. Ogni tipo ha una forma oltre a un colore, così si distingue anche su una stampa in bianco e nero."
       }
     },
     "pro": "PRO"
@@ -1713,5 +1717,48 @@
     "save": "Salva impostazioni garanzia",
     "saved": "Impostazioni garanzia salvate",
     "saveFailed": "Impossibile salvare le impostazioni della garanzia"
+  },
+  "markTypes": {
+    "title": "Tipi di segno",
+    "description": "Rinomina o ricolora i tipi integrati, nascondi quelli che non usi mai e aggiungi i tuoi. Ogni tipo ha una forma oltre a un colore, così si distingue anche su una stampa in bianco e nero.",
+    "cardTitle": "Tipi",
+    "add": "Aggiungi tipo",
+    "addTitle": "Nuovo tipo di segno",
+    "editTitle": "Modifica tipo di segno",
+    "dialogBody": "Un nome con parole tue, una forma e un colore. Pieno significa un segno grave.",
+    "previewHint": "Lieve e grave",
+    "name": "Nome",
+    "namePlaceholder": "es. Strisciata sul cordolo",
+    "shape": "Forma",
+    "color": "Colore",
+    "customColor": "Colore hex",
+    "colorInvalid": "Inserisci il colore come sei cifre hex, ad esempio #2563eb",
+    "hidden": "Nascosto nel selettore",
+    "hiddenHint": "I segni di questo tipo vengono comunque mostrati e stampati.",
+    "hiddenBadge": "Nascosto",
+    "builtin": "Integrato",
+    "show": "Mostra nel selettore",
+    "hide": "Nascondi dal selettore",
+    "edit": "Modifica",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "restore": "Ripristina",
+    "restoreTitle": "Ripristinare «{name}»?",
+    "restoreBody": "Il tipo torna al nome, alla forma e al colore forniti con l'app.",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovere «{name}»?",
+    "removeBody": "Si può rimuovere solo un tipo che nessun segno usa. Nascondilo se esistono segni di questo tipo.",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "saved": "Salvato",
+    "failed": "Impossibile salvare",
+    "shapes": {
+      "circle": "Cerchio",
+      "diamond": "Rombo",
+      "triangle": "Triangolo",
+      "square": "Quadrato",
+      "cross": "Croce",
+      "hex": "Esagono"
+    }
   }
 }

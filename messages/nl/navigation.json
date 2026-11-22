@@ -60,7 +60,9 @@
     "tireStorage": "Opslagindeling",
     "tireSetDetails": "Bandenset",
     "tireForecast": "Volgend seizoen",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Voertuigen",
+    "equipment": "Equipment"
   },
   "search": "Zoeken...",
   "shortcut": "Ctrl+K",
@@ -120,6 +122,8 @@
     "tireHotel": "Bandenhotel",
     "whatsapp": "WhatsApp",
     "suppliers": "Leveranciers",
-    "purchaseOrders": "Inkooporders"
+    "purchaseOrders": "Inkooporders",
+    "faultCodes": "Voertuigen",
+    "equipment": "Equipment"
   }
 }

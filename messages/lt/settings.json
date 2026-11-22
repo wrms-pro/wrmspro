@@ -162,6 +162,10 @@
       "warranty": {
         "title": "Garantija",
         "description": "Garantijos sąlygos ir terminai"
+      },
+      "conditionMarks": {
+        "title": "Žymų tipai",
+        "description": "Pervadinkite ar perspalvinkite įtaisytus tipus, paslėpkite nenaudojamus ir pridėkite savų. Kiekvienas tipas turi formą ir spalvą, todėl skaitomas ir nespalvotame spaudinyje."
       }
     },
     "pro": "PRO"
@@ -1713,5 +1717,48 @@
     "save": "Išsaugoti garantijos nustatymus",
     "saved": "Garantijos nustatymai išsaugoti",
     "saveFailed": "Nepavyko išsaugoti garantijos nustatymų"
+  },
+  "markTypes": {
+    "title": "Žymų tipai",
+    "description": "Pervadinkite ar perspalvinkite įtaisytus tipus, paslėpkite nenaudojamus ir pridėkite savų. Kiekvienas tipas turi formą ir spalvą, todėl skaitomas ir nespalvotame spaudinyje.",
+    "cardTitle": "Tipai",
+    "add": "Pridėti tipą",
+    "addTitle": "Naujas žymos tipas",
+    "editTitle": "Redaguoti žymos tipą",
+    "dialogBody": "Pavadinimas savais žodžiais, forma ir spalva. Užpildyta reiškia rimtą žymą.",
+    "previewHint": "Nedidelė ir rimta",
+    "name": "Pavadinimas",
+    "namePlaceholder": "pvz., Bortelio įbrėžimas",
+    "shape": "Forma",
+    "color": "Spalva",
+    "customColor": "Hex spalva",
+    "colorInvalid": "Įveskite spalvą kaip šešis hex simbolius, pvz., #2563eb",
+    "hidden": "Paslėpta parinkiklyje",
+    "hiddenHint": "Šio tipo žymos vis tiek rodomos ir spausdinamos.",
+    "hiddenBadge": "Paslėpta",
+    "builtin": "Įtaisyta",
+    "show": "Rodyti parinkiklyje",
+    "hide": "Slėpti parinkiklyje",
+    "edit": "Redaguoti",
+    "moveUp": "Aukštyn",
+    "moveDown": "Žemyn",
+    "restore": "Atkurti",
+    "restoreTitle": "Atkurti „{name}“?",
+    "restoreBody": "Tipas grįžta prie programos pateikto pavadinimo, formos ir spalvos.",
+    "remove": "Pašalinti",
+    "removeTitle": "Pašalinti „{name}“?",
+    "removeBody": "Pašalinti galima tik tipą, kurio nenaudoja jokia žyma. Jei tokių žymų yra, paslėpkite jį.",
+    "save": "Išsaugoti",
+    "cancel": "Atšaukti",
+    "saved": "Išsaugota",
+    "failed": "Nepavyko išsaugoti",
+    "shapes": {
+      "circle": "Apskritimas",
+      "diamond": "Rombas",
+      "triangle": "Trikampis",
+      "square": "Kvadratas",
+      "cross": "Kryžius",
+      "hex": "Šešiakampis"
+    }
   }
 }

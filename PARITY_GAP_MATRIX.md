@@ -53,11 +53,11 @@ Every capability across both repositories has been systematically cataloged and 
 | **Work Order Statuses** | `src/features/work-order-statuses` | `src/features/work-order-statuses` | **COMPLETE** | 3 fixed stages (Pending, In Progress, Completed), per-org custom statuses, color picker, sort order, "Offers to notify" SMS/WhatsApp toggle with audit. | **Wave 1 (DONE)** |
 | **Workshop Calendar & Hours** | `src/features/workshop-calendar` | `src/features/workshop-calendar` | **COMPLETE** | Weekly hours (Open/Closed, start-end, copy-Monday), Nager.Date AU public holidays, .ics calendar sync, closures, technician leave. | **Wave 1 (DONE)** |
 | **Warranty Tracking** | `src/features/vehicles/Components/Warranty*` | `src/features/settings/Actions/warrantyActions.ts` | **COMPLETE** | 3 modes (Nothing, Included, No warranty), months + km limit, ACL statutory text, quote/invoice snapshotting, PDF/portal rendering. | **Wave 1 (DONE)** |
-| **Condition Map** | `src/features/condition-map` | *None* | **MISSING** | Interactive SVG vehicle damage map (sedan, hatch, SUV, ute, van, bike), damage pins, carry-forward across inspections, PDF print. | **Wave 2** |
-| **Fault Codes (OBD/DTC)** | `src/features/fault-codes` | *None* | **MISSING** | DTC lookup, OBD-II search, work order/inspection attachment. Independent generic DTC dataset (Zero calls to torqvoice-codes API). | **Wave 2** |
-| **Meters & Readings** | `src/features/vehicles/Lib/vehicleReading.ts` | *None* | **MISSING** | Odometer/engine-hours reading history, sanity check warnings, row-lock on Vehicle during reading update, reading rollback on job edit. | **Wave 2** |
-| **Equipment Register** | `src/features/equipment` | *None* | **MISSING** | Workshop equipment/asset registry (name, serial number, calibration/service due dates, notes). | **Wave 2** |
-| **Customer Reference Numbers**| `src/features/customers` | `src/features/customers` | **PARTIAL** | Sequential auto-assigned `customerNumber` per organization, fleet invoice design override. | **Wave 2** |
+| **Condition Map** | `src/features/condition-map` | `src/features/condition-map` | **COMPLETE** | Interactive SVG vehicle damage map (sedan, hatch, SUV, ute, van, bike), damage pins, carry-forward across inspections, PDF print. | **Wave 2** |
+| **Fault Codes (OBD/DTC)** | `src/features/fault-codes` | `src/features/fault-codes` | **COMPLETE** | DTC lookup, OBD-II search, work order/finding attachment. Independent generic DTC dataset (Zero calls to torqvoice-codes API). | **Wave 2** |
+| **Meters & Readings** | `src/features/vehicles/Lib/vehicleReading.ts` | `src/features/vehicles/Lib/vehicleReading.ts` | **COMPLETE** | Odometer/engine-hours reading history, sanity check warnings, row-lock on Vehicle during reading update, reading rollback on job edit. | **Wave 2** |
+| **Equipment Register** | `src/features/equipment` | `src/features/equipment` | **COMPLETE** | Workshop equipment/asset registry (name, serial number, calibration/service due dates, notes). | **Wave 2** |
+| **Customer Reference Numbers**| `src/features/customers` | `src/features/customers` | **COMPLETE** | Sequential auto-assigned `customerNumber` per organization, fleet invoice design override. | **Wave 2** |
 | **Spreadsheet Data Import** | `src/features/import` | *None* | **MISSING** | CSV/Excel importer for customers, vehicles, inventory parts. Column mapping wizard, validation preview, duplicate detection, dry-run. | **Wave 3** |
 | **Inspection Reminders** | `src/features/inspection-reminders`| `src/features/reminders` | **PARTIAL** | Dedicated recurring inspection/rego reminder campaigns per vehicle with tokenized booking links and workshop-language templates. | **Wave 3** |
 | **Invoice / Document Designer**| `src/features/invoice-designer` | `src/features/settings` (Templates)| **PARTIAL** | Section visibility toggles, section re-ordering, warranty block integration, fleet-specific document design templates. | **Wave 3** |
@@ -117,7 +117,7 @@ Every capability across both repositories has been systematically cataloged and 
 | `/(public)/p/[token]` | `(public)` | Yes | No | **MISSING** | Mobile photo/video upload handoff page for technicians and drop-off customers. | **Wave 2** |
 | `/(public)/b/[token]` | `(public)` | Yes | No | **ADAPT** | Short booking link redirecting to WRMS Pro's verified `/book` online scheduler. | **Wave 1** |
 | `/(public)/app-setup` | `(public)` | Yes | No | **EXCLUDED** | Self-hosted Docker initial wizard. WRMS Pro is cloud SaaS (onboarding via `/onboarding`). | Excluded |
-| `/(authenticated)/fault-codes` | `(auth)` | Yes | No | **MISSING** | Standalone OBD-II DTC diagnostic search and repair reference page. | **Wave 2** |
+| `/(authenticated)/fault-codes` | `(auth)` | Yes | Yes | **COMPLETE** | Standalone OBD-II DTC diagnostic search and repair reference page. | **Wave 2** |
 
 ---
 

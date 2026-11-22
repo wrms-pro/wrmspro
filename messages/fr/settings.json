@@ -162,6 +162,10 @@
       "warranty": {
         "title": "Garantie",
         "description": "Conditions de garantie et délais"
+      },
+      "conditionMarks": {
+        "title": "Types de marque",
+        "description": "Renommez ou recolorez les types intégrés, masquez ceux que vous n'utilisez jamais et ajoutez les vôtres. Chaque type a une forme en plus d'une couleur, pour rester lisible sur une impression en noir et blanc."
       }
     },
     "pro": "PRO"
@@ -1713,5 +1717,48 @@
     "save": "Enregistrer les paramètres de garantie",
     "saved": "Paramètres de garantie enregistrés",
     "saveFailed": "Impossible d'enregistrer les paramètres de garantie"
+  },
+  "markTypes": {
+    "title": "Types de marque",
+    "description": "Renommez ou recolorez les types intégrés, masquez ceux que vous n'utilisez jamais et ajoutez les vôtres. Chaque type a une forme en plus d'une couleur, pour rester lisible sur une impression en noir et blanc.",
+    "cardTitle": "Types",
+    "add": "Ajouter un type",
+    "addTitle": "Nouveau type de marque",
+    "editTitle": "Modifier le type de marque",
+    "dialogBody": "Un nom dans vos mots, une forme et une couleur. Plein signifie une marque grave.",
+    "previewHint": "Mineure et grave",
+    "name": "Nom",
+    "namePlaceholder": "p. ex. Frottement de trottoir",
+    "shape": "Forme",
+    "color": "Couleur",
+    "customColor": "Couleur hex",
+    "colorInvalid": "Saisissez la couleur en six chiffres hex, comme #2563eb",
+    "hidden": "Masqué dans le sélecteur",
+    "hiddenHint": "Les marques de ce type s'affichent et s'impriment toujours.",
+    "hiddenBadge": "Masqué",
+    "builtin": "Intégré",
+    "show": "Afficher dans le sélecteur",
+    "hide": "Masquer du sélecteur",
+    "edit": "Modifier",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "restore": "Restaurer",
+    "restoreTitle": "Restaurer « {name} » ?",
+    "restoreBody": "Le type retrouve le nom, la forme et la couleur fournis avec l'application.",
+    "remove": "Supprimer",
+    "removeTitle": "Supprimer « {name} » ?",
+    "removeBody": "Seul un type qu'aucune marque n'utilise peut être supprimé. Masquez-le s'il existe des marques de ce type.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saved": "Enregistré",
+    "failed": "Impossible d'enregistrer",
+    "shapes": {
+      "circle": "Cercle",
+      "diamond": "Losange",
+      "triangle": "Triangle",
+      "square": "Carré",
+      "cross": "Croix",
+      "hex": "Hexagone"
+    }
   }
 }

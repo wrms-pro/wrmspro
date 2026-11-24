@@ -215,7 +215,9 @@
     "signature_delete": "Deleted Touch Signature",
     "signature_save": "Saved Touch Signature",
     "technician_kiosk_create_token": "Created Tablet Kiosk Token",
-    "technician_pin_set": "Set Technician Quick PIN"
+    "technician_pin_set": "Set Technician Quick PIN",
+    "backup_restore_executed": "Wykonano przywracanie kopii zapasowej",
+    "share_links_revoke": "Link do udostępniania unieważniony"
   },
   "summary": {
     "customField_create": "Utworzono pole niestandardowe â€ž{name}â€",

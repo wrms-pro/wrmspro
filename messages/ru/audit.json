@@ -215,7 +215,9 @@
     "signature_delete": "Deleted Touch Signature",
     "signature_save": "Saved Touch Signature",
     "technician_kiosk_create_token": "Created Tablet Kiosk Token",
-    "technician_pin_set": "Set Technician Quick PIN"
+    "technician_pin_set": "Set Technician Quick PIN",
+    "backup_restore_executed": "Выполнено восстановление резервной копии",
+    "share_links_revoke": "Ссылка для доступа отозвана"
   },
   "summary": {
     "customField_create": "Ð¡Ð¾Ð·Ð´Ð°Ð½Ð¾ Ð½Ð°ÑÑ‚Ñ€Ð°Ð¸Ð²Ð°ÐµÐ¼Ð¾Ðµ Ð¿Ð¾Ð»Ðµ Â«{name}Â»",

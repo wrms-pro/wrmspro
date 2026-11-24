@@ -215,7 +215,9 @@
     "signature_delete": "Deleted Touch Signature",
     "signature_save": "Saved Touch Signature",
     "technician_kiosk_create_token": "Created Tablet Kiosk Token",
-    "technician_pin_set": "Set Technician Quick PIN"
+    "technician_pin_set": "Set Technician Quick PIN",
+    "backup_restore_executed": "Sikkerhetskopi-gjenoppretting utført",
+    "share_links_revoke": "Delingslenke tilbakekalt"
   },
   "summary": {
     "customField_create": "Opprettet egendefinert felt Â«{name}Â»",

@@ -215,7 +215,9 @@
     "signature_delete": "Deleted Touch Signature",
     "signature_save": "Saved Touch Signature",
     "technician_kiosk_create_token": "Created Tablet Kiosk Token",
-    "technician_pin_set": "Set Technician Quick PIN"
+    "technician_pin_set": "Set Technician Quick PIN",
+    "backup_restore_executed": "Back-upherstel uitgevoerd",
+    "share_links_revoke": "Deellink ingetrokken"
   },
   "summary": {
     "customField_create": "Aangepast veld \"{name}\" aangemaakt",

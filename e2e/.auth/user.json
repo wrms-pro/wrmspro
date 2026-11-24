@@ -1,0 +1,30 @@
+{
+  "cookies": [
+    {
+      "name": "better-auth.session_token",
+      "value": "sess_e2e_d5c1700e2d2c4c70a67aeb1207edefc8.SzTkOI%2F41wlXS1oF4U9bsUMh2%2BijT1dIw2T4JCqw6gQ%3D",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1798092197,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "active-org-id",
+      "value": "org-alpha",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1798092197,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": []
+    }
+  ]
+}

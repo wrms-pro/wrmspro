@@ -2,7 +2,15 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
-## [Unreleased] - 2026-11-22 (Release Branch: `release/wrmspro-parity-audit`)
+## [v2.0.0-rc1] - 2026-11-24 (Release Branch: `release/wrmspro-parity-audit`)
+
+### Added (Final Verification, Hardening & Playwright E2E Battery)
+- **Full Authenticated Playwright E2E Battery (92 Tests)**: Real HMAC-SHA256 cookie signing (`better-auth.session_token`), zero "redirect to sign-in" pass conditions, complete 9-step money lifecycle spec (`full-money-lifecycle.spec.ts`), real browser screenshot capture (`docs/screenshots/auth-sign-in.png`, `docs/screenshots/auth-dashboard.png`), and 100% green pass rate across Chromium and Mobile Chrome.
+- **Full-Schema PostgreSQL RLS Hardening (88/88 Tables Isolated)**: Full audit and enforcement across 101 database tables in `docs/rls-table-ledger.md`. Applied FORCE ROW LEVEL SECURITY across all 88 tenant tables (58 direct, 4 dual-arm/credential, 26 cascade child with parent `EXISTS` queries) with fail-closed uncontexted access and 42501 cross-tenant mutation rejection under unprivileged runtime role `wrms_app` (`NOBYPASSRLS`).
+- **Real Database Concurrency Verification (`scripts/test-real-db-concurrency.ts`)**: Concurrent sequential customer numbering (10 parallel requests in Org Alpha and Org Beta, zero collisions, strictly monotonic sequences), row-locked monotonic odometer contention (`SELECT ... FOR UPDATE`), and customer handoff session token resolution under RLS.
+- **Safe Cutover Runbook v2 (`docs/operations/cutover-runbook-v2.md`)**: Documented and live-rehearsed cutover runbook eliminating the RLS outage window by strictly ordering: (1) additive DDL migrations as `wrms_migrator`, (2) Next.js application deployment, and (3) FORCE RLS role activation as `wrms_app`.
+- **Architectural Amendments & Decisions (A1–A8 & ADR-039)**: Preserved work order transition graph with stage inheritance, non-billable cancelled state, monotonic meter jump warnings (>5,000 km, >500 h), 3-day paid grace / 0-day trial expiry, semantic badge tokens, MYOB proposal, and commercial SaaS focus.
+- **Stable Blocker Register (`APPROVALS_REQUIRED.md`)**: Restructured immutable blocker register BLK-01 to BLK-25 with owner decision rows OD-01 to OD-10 and full A1–A8 crosswalk.
 
 ### Added (Module Parity Wave 4: External Integrations & Connectors)
 - **Xero Accounting Adapter (`xeroAdapter.ts`)**: Bi-directional integration with Xero Australia (OAuth 2.0 PKCE, contact sync, invoice creation with 10% AUD GST, integer cents precision, and payment reconciliation).

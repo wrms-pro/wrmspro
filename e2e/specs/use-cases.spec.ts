@@ -3,10 +3,10 @@ import { test, expect } from '@playwright/test'
 test.describe('WRMS Pro — Use Cases Marketing Hub & Navigation', () => {
   test('Landing hub at /use-cases renders all 10 industry solutions', async ({ page }) => {
     await page.goto('/use-cases')
-    await expect(page).toHaveTitle(/Workshop Management Solutions & Industry Use Cases | WRMS Pro/)
+    await expect(page).toHaveTitle(/Workshop Management.*Use Cases.*\| WRMS Pro/)
 
     // Check main heading and hero
-    await expect(page.locator('h1')).toContainText('Built for Every Type of Automotive Workshop')
+    await expect(page.locator('h1')).toContainText('Built for how your workshop actually runs')
 
     // Verify all 10 cards exist
     const expectedSlugs = [
@@ -33,11 +33,11 @@ test.describe('WRMS Pro — Use Cases Marketing Hub & Navigation', () => {
     await expect(page.locator('h1')).toContainText('Independent Mechanics')
 
     // Verify screenshot is rendered
-    const img = page.locator('img[src*="public/docs/screenshots"]').first()
+    const img = page.locator('img[alt*="Work Order Detail"], img[src*="wrms-work-order-detail"]').first()
     await expect(img).toBeVisible()
 
-    // Verify Australian compliance / GST badge
-    await expect(page.getByText('10% Australian GST Compliant').first()).toBeVisible()
+    // Verify Australian compliance / GST in FAQ
+    await expect(page.getByText(/GST and Australian invoice requirements/i).first()).toBeVisible()
 
     // Verify FAQs are displayed
     await expect(page.locator('h2', { hasText: 'Frequently Asked Questions' })).toBeVisible()

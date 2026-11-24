@@ -107,13 +107,11 @@ const REMAINING: {
   },
   {
     file: 'app/api/webhooks/vipps/route.ts',
-    sites: 1,
-    reason: 'ADR-014 class 2: a callback with no metadata finds its org through a record id.',
-    underRls: 'degrades',
-    migration:
-      'Reached only when Vipps sends a callback with no metadata, which is a fallback for a ' +
-      'shape we no longer generate. The primary path reads metadata.orgId and is scoped. A ' +
-      'callback that lands here is a payment left unrecorded, not a wrong one.',
+    sites: 0,
+    reason:
+      'Resolved: Vipps legacy webhook endpoint disabled (HTTP 410 Gone) per Phase 0 regional exclusion. ' +
+      'Eliminated unscoped database lookups, preventing silent unrecorded payment drops.',
+    underRls: 'works',
   },
 
   // ── ADR-014 class 4: one user, several organisations ──────────────────────
@@ -135,10 +133,11 @@ const REMAINING: {
   // ── No tenant to declare ──────────────────────────────────────────────────
   {
     file: 'features/handoff/Actions/handoffActions.ts',
-    sites: 2,
+    sites: 0,
     reason:
-      'ADR-014 class 2: public token validation resolves organizationId from unauthenticated mobile handoff token.',
-    underRls: 'degrades',
+      'Resolved: mobile handoff token validation and upload now run inside withCustomerSessionToken() ' +
+      'and nested withTenant(session.organizationId), eliminating direct db calls under RLS.',
+    underRls: 'works',
   },
   {
     file: 'app/(public)/auth/layout.tsx',

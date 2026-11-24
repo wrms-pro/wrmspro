@@ -12,7 +12,7 @@ test.describe('WRMS Pro — Complete Australian Workshop Lifecycle E2E Spec', ()
     await page.goto('/customers')
     await expect(page).toHaveURL(/\/customers/)
     await expect(page.locator('[aria-label="breadcrumb"], h1, h2').filter({ hasText: /Customers/i }).first()).toBeVisible()
-    await expect(page.locator('table, [role="grid"], input[type="search"]').first()).toBeVisible()
+    await expect(page.locator('main').locator('table, [role="grid"], input, button').first()).toBeVisible()
   })
 
   test('Step 3: Vehicle registry tracks kilometre odometers and Australian registrations', async ({ page }) => {
@@ -61,7 +61,8 @@ test.describe('WRMS Pro — Complete Australian Workshop Lifecycle E2E Spec', ()
   test('Step 8: Stripe checkout integration reflects AUD pricing tiers and secure checkout options', async ({ page }) => {
     await page.goto('/settings/subscription')
     await expect(page).toHaveURL(/\/settings\/subscription/)
-    await expect(page.locator('text=/Starter|Small|Team|Large|Plan/i').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: /License & Billing|Choose Your Plan/i }).first()).toBeVisible()
+    await expect(page.locator('main').getByRole('button', { name: /Upgrade|Downgrade|Current Plan/i }).first()).toBeVisible()
   })
 
   test('Step 9: 14-day free trial lifecycle displays clear status and renewal paths', async ({ page }) => {

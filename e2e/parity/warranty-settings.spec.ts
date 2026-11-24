@@ -10,7 +10,8 @@ test.describe('Parity Wave 1 — Australian Consumer Law (ACL) Warranty Tracking
   test('Warranty defaults enforce statutory non-excludable guarantees', async ({ page }) => {
     await page.goto('/settings/warranty')
     await expect(page).toHaveURL(/\/settings\/warranty/)
-    await expect(page.locator('text=/Statutory|Australian Consumer Law|ACL|Warranty/i').first()).toBeVisible()
-    await expect(page.locator('form, input, button').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Warranty', level: 2 })).toBeVisible()
+    await expect(page.getByText(/Under the Australian Consumer Law \(ACL\)/i)).toBeVisible()
+    await expect(page.locator('button[data-save-shortcut]').first()).toBeVisible()
   })
 })

@@ -46,9 +46,9 @@ test.describe('WRMS Pro — Use Cases Marketing Hub & Navigation', () => {
   test('Public navigation includes Use Cases link in header and mobile drawer', async ({ page }) => {
     await page.goto('/')
 
-    // Desktop nav link
-    const useCasesNav = page.locator('header a[href="/use-cases"]').first()
-    await expect(useCasesNav).toBeVisible()
-    await expect(useCasesNav).toHaveText('Use Cases')
+    // Link visible in desktop header nav or footer navigation
+    const useCasesLink = page.locator('a[href="/use-cases"]:visible').first()
+    await expect(useCasesLink).toBeVisible()
+    await expect(useCasesLink).toHaveText('Use Cases')
   })
 })

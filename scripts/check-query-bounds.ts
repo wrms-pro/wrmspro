@@ -90,6 +90,10 @@ const ALLOWLIST: Array<{ file: string; reason: string; debt?: boolean }> = [
     file: 'app/api/protected/backup/export/route.ts',
     reason: 'A backup that paginated would not be a backup. Bulk by design.',
   },
+  {
+    file: 'features/settings/data/Actions/backupActions.ts',
+    reason: 'A backup export/restore that paginated would not be a complete backup. Bulk by design.',
+  },
 
   // --- Surfaced when this check stopped reading a `select` as a bound -------
   //

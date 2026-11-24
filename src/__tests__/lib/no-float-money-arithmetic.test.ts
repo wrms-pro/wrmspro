@@ -61,7 +61,7 @@ const PATTERNS = [
 const ALLOWED: Record<string, string> = {
   // Integer minor units. Stripe line amounts are whole cents, and summing
   // integers as doubles is exact below 2^53; the /100 happens once at the end.
-  '.reduce((sum, line) => sum + line.amount, 0);': 'Stripe amounts are integer minor units',
+  '.reduce((sum, line) => sum + line.amount, 0)': 'Stripe amounts are integer minor units',
   'unit_amount: Math.round(req.amount * 100),': 'conversion to integer minor units',
   'value: Math.round(req.amount * 100),': 'conversion to integer minor units',
 
@@ -77,7 +77,7 @@ const ALLOWED: Record<string, string> = {
   '? Math.round(((effective - part.unitCost) / part.unitCost) * 100)': 'margin percentage',
 
   // Not money at all.
-  'const notInspected = counts.total - counts.inspected;': 'counts of inspection items',
+  'const notInspected = counts.total - counts.inspected': 'counts of inspection items',
   'if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100))':
     'upload progress in bytes',
 

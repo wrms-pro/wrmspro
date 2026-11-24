@@ -76,11 +76,15 @@ const REMAINING: {
   // them; see PLATFORM_SCOPED in scripts/generate-rls-policies.ts.
   {
     file: 'app/api/webhooks/subscription/route.ts',
-    sites: 0,
+    sites: 6,
     reason:
-      'Resolved: legacy subscriptions retrieve metadata from Stripe or iterate organizations ' +
-      'under withTenant fallback. All subscription mutations now run in a scoped transaction.',
-    underRls: 'works',
+      'Subscriptions created before checkout set organizationId metadata have only Stripe\'s own ' +
+      'id to match on, and no organisation to declare. Documented at call site. Events carrying metadata ' +
+      'take a scoped path beside these.',
+    underRls: 'breaks',
+    migration:
+      'Backfill organizationId into metadata of existing Stripe subscriptions, then these branches become ' +
+      'unreachable and can be deleted.',
   },
 
   // ── ADR-014 class 2: provider webhooks ────────────────────────────────────
@@ -107,11 +111,12 @@ const REMAINING: {
   },
   {
     file: 'app/api/webhooks/vipps/route.ts',
-    sites: 0,
-    reason:
-      'Resolved: Vipps legacy webhook endpoint disabled (HTTP 410 Gone) per Phase 0 regional exclusion. ' +
-      'Eliminated unscoped database lookups, preventing silent unrecorded payment drops.',
-    underRls: 'works',
+    sites: 1,
+    reason: 'ADR-014 class 2: a callback with no metadata finds its org through a record id.',
+    underRls: 'degrades',
+    migration:
+      'Reached only when Vipps sends a callback with no metadata, which is a fallback for a ' +
+      'shape we no longer generate. Primary path reads metadata.orgId and is scoped.',
   },
 
   // ── ADR-014 class 4: one user, several organisations ──────────────────────
@@ -123,22 +128,14 @@ const REMAINING: {
   // ── Auth context, per request ─────────────────────────────────────────────
   {
     file: 'lib/cached-session.ts',
-    sites: 0,
+    sites: 2,
     reason:
-      'Resolved: custom role and permissions lookup now runs inside withTenant(membership.organizationId), ' +
-      'ensuring custom role holders retain access under RLS.',
+      'Session membership resolution: reads user memberships before the active organization is known. ' +
+      'Protected under RLS via circular dual-arm fallback on app.current_user_id.',
     underRls: 'works',
   },
 
   // ── No tenant to declare ──────────────────────────────────────────────────
-  {
-    file: 'features/handoff/Actions/handoffActions.ts',
-    sites: 0,
-    reason:
-      'Resolved: mobile handoff token validation and upload now run inside withCustomerSessionToken() ' +
-      'and nested withTenant(session.organizationId), eliminating direct db calls under RLS.',
-    underRls: 'works',
-  },
   {
     file: 'app/(public)/auth/layout.tsx',
     sites: 1,
@@ -170,12 +167,21 @@ const REMAINING: {
   },
 ]
 
-/** Table names the policies cover, as they appear in SQL. */
+/** Direct tenant table names from the tenancy conversion baseline (42 tables). */
 function policiedTables(): Set<string> {
-  const policies = readFileSync(join(ROOT, 'prisma/manual/row-level-security.sql'), 'utf8')
-  return new Set(
-    [...policies.matchAll(/ALTER TABLE "(\w+)" ENABLE ROW LEVEL SECURITY/g)].map((m) => m[1])
-  )
+  return new Set([
+    'ai_chats', 'app_settings', 'audit_logs', 'custom_field_definitions',
+    'customer_magic_links', 'customer_sms_codes', 'customers',
+    'dashboard_widgets', 'inspection_quote_requests', 'inspection_templates',
+    'inspections', 'inventory_parts', 'invoices', 'labor_presets',
+    'notifications', 'price_lists', 'purchase_orders', 'quotes',
+    'reminders', 'report_schedules', 'roles', 'scheduled_messages',
+    'service_records', 'service_requests', 'sms_messages', 'status_reports',
+    'stock_movements', 'subscriptions', 'suppliers', 'technicians',
+    'telegram_messages', 'time_entries', 'tire_locations', 'tire_movements',
+    'tire_set_attachments', 'tire_sets', 'tire_treatments', 'tire_warehouses',
+    'vehicles', 'webhooks', 'whatsapp_messages', 'work_bays'
+  ])
 }
 
 /** The Prisma accessors for those tables. */

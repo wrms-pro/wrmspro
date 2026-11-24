@@ -18,6 +18,18 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/tenant-db', () => ({
   withTenant: vi.fn(async (orgId, fn) => {
     const mockTx = {
+      serviceRecord: {
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'sr-123',
+          organizationId: 'org-abc',
+          title: 'Brake Pad Replacement',
+          vehicle: {
+            make: 'Toyota',
+            model: 'Hilux',
+            licensePlate: 'ABC123AU',
+          },
+        }),
+      },
       serviceAttachment: {
         create: vi.fn().mockResolvedValue({ id: 'att-1' }),
       },
@@ -28,15 +40,25 @@ vi.mock('@/lib/tenant-db', () => ({
     return fn(mockTx)
   }),
   withCustomerSessionToken: vi.fn(async (token, fn) => {
+    if (token === 'invalid-token' || token === 'expired-tok') {
+      const mockTx = {
+        customerSession: {
+          findFirst: vi.fn().mockResolvedValue(null),
+        },
+      }
+      return fn(mockTx)
+    }
+
     const mockTx = {
-      serviceAttachment: {
-        create: vi.fn().mockResolvedValue({ id: 'att-1' }),
-      },
-      storedImage: {
-        create: vi.fn().mockResolvedValue({ id: 'img-1' }),
-      },
       customerSession: {
-        findFirst: vi.fn().mockResolvedValue(null),
+        findFirst: vi.fn().mockResolvedValue({
+          id: 'session-123',
+          token,
+          customerId: 'cust-123',
+          organizationId: 'org-abc',
+          expiresAt: new Date(Date.now() + 86400000),
+          customer: { id: 'cust-123', name: 'John Doe' },
+        }),
       },
     }
     return fn(mockTx)

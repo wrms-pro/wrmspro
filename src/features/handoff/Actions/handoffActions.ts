@@ -1,6 +1,5 @@
 'use server'
 
-import { db } from '@/lib/db'
 import { withCustomerSessionToken, withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
 import { logAudit } from '@/lib/audit'
@@ -45,7 +44,7 @@ export async function createHandoffSession(customerId: string) {
     },
     {
       requiredPermissions: [
-        { action: PermissionAction.CREATE, subject: PermissionSubject.WORK_ORDERS },
+        { action: PermissionAction.CREATE, subject: PermissionSubject.SERVICES },
       ],
     }
   )
@@ -53,57 +52,13 @@ export async function createHandoffSession(customerId: string) {
 
 /**
  * Validates a mobile handoff token without requiring prior user login.
- * Supports service record publicToken, inspection reminder token, and customerSessionToken under RLS.
+ * Evaluates session validity through withCustomerSessionToken and scoped tenant transaction under RLS.
  */
 export async function validateHandoffToken(token: string): Promise<HandoffContext> {
   if (!token || typeof token !== 'string') {
     return { valid: false }
   }
 
-  // 1. Check ServiceRecord public token
-  const record = await db.serviceRecord.findFirst({
-    where: { publicToken: token },
-    include: {
-      vehicle: true,
-      organization: { select: { id: true, name: true } },
-    },
-  })
-
-  if (record) {
-    return {
-      valid: true,
-      organizationId: record.organizationId,
-      entityType: 'serviceRecord',
-      entityId: record.id,
-      title: record.title,
-      vehicleName: record.vehicle ? `${record.vehicle.make} ${record.vehicle.model}` : undefined,
-      rego: record.vehicle?.licensePlate || undefined,
-    }
-  }
-
-  // 2. Check inspection reminder send token
-  const reminderSend = await db.inspectionReminderSend.findFirst({
-    where: { token },
-    include: {
-      vehicle: true,
-    },
-  })
-
-  if (reminderSend) {
-    return {
-      valid: true,
-      organizationId: reminderSend.organizationId,
-      entityType: 'inspection',
-      entityId: reminderSend.vehicleId || undefined,
-      title: 'Vehicle Safety Check Photos',
-      vehicleName: reminderSend.vehicle
-        ? `${reminderSend.vehicle.make} ${reminderSend.vehicle.model}`
-        : undefined,
-      rego: reminderSend.vehicle?.licensePlate || undefined,
-    }
-  }
-
-  // 3. Check customer session token under RLS
   return withCustomerSessionToken(token, async (tx) => {
     const session = await tx.customerSession.findFirst({
       where: {
@@ -120,31 +75,20 @@ export async function validateHandoffToken(token: string): Promise<HandoffContex
     }
 
     return withTenant(session.organizationId, async (tenantTx) => {
-      const rec = await tenantTx.serviceRecord.findFirst({
+      const record = await tenantTx.serviceRecord.findFirst({
         where: { customerId: session.customerId },
-        orderBy: { createdAt: 'desc' },
         include: { vehicle: true },
+        orderBy: { createdAt: 'desc' },
       })
-
-      if (rec) {
-        return {
-          valid: true,
-          organizationId: session.organizationId,
-          entityType: 'serviceRecord',
-          entityId: rec.id,
-          title: rec.title,
-          vehicleName: rec.vehicle ? `${rec.vehicle.make} ${rec.vehicle.model}` : undefined,
-          rego: rec.vehicle?.licensePlate || undefined,
-        }
-      }
 
       return {
         valid: true,
         organizationId: session.organizationId,
-        entityType: 'inspection',
-        entityId: session.customerId,
-        title: 'Vehicle Safety Check Photos',
-        vehicleName: 'Customer Vehicle',
+        entityType: 'serviceRecord',
+        entityId: record?.id,
+        title: record?.title ?? 'Customer Vehicle Drop-off',
+        vehicleName: record?.vehicle ? `${record.vehicle.make} ${record.vehicle.model}` : undefined,
+        rego: record?.vehicle?.licensePlate || undefined,
       }
     })
   })

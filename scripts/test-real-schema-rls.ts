@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Client } from 'pg';
 
 async function main() {
@@ -75,122 +77,20 @@ async function main() {
 
   await adminClient.end();
 
-  // Connect as wrms_migrator_full to apply RLS policies
-  console.log('\n[3/10] Connecting as wrms_migrator_full to apply Row Level Security to 71 tables...');
+  // Connect as wrms_migrator_full to apply RLS policies from canonical row-level-security.sql
+  console.log('\n[3/10] Connecting as wrms_migrator_full to apply Row Level Security to ALL 88 tables from canonical row-level-security.sql...');
   const migratorClient = new Client({
     connectionString: 'postgresql://wrms_migrator_full:migrator_secret_999@localhost:5432/wrms_disposable_full',
   });
   await migratorClient.connect();
 
-  // List of standard tenant tables
-  const standardTenantTables = [
-    'ai_chats', 'app_settings', 'custom_field_definitions', 'customer_magic_links',
-    'customer_sms_codes', 'customers', 'dashboard_widgets', 'inspection_quote_requests',
-    'inspection_templates', 'inspections', 'inventory_parts', 'invoices', 'labor_presets',
-    'notifications', 'price_lists', 'purchase_orders', 'quotes', 'reminders',
-    'report_schedules', 'roles', 'scheduled_messages', 'service_records',
-    'service_requests', 'sms_messages', 'status_reports', 'stock_movements',
-    'subscriptions', 'suppliers', 'technicians', 'telegram_messages',
-    'time_entries', 'tire_locations', 'tire_movements', 'tire_sets',
-    'tire_set_attachments', 'tire_treatments', 'tire_warehouses', 'vehicles',
-    'webhooks', 'whatsapp_messages', 'work_bays'
-  ];
+  const rlsSql = readFileSync(join(process.cwd(), 'prisma', 'manual', 'row-level-security.sql'), 'utf8');
+  const stage2Marker = rlsSql.indexOf('-- STAGE 2');
+  if (stage2Marker === -1) throw new Error('STAGE 2 marker missing from row-level-security.sql');
+  const stage2Sql = rlsSql.slice(stage2Marker);
+  await migratorClient.query(stage2Sql);
 
-  for (const table of standardTenantTables) {
-    await migratorClient.query(`
-      ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;
-      ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY;
-      DROP POLICY IF EXISTS "${table}_tenant_isolation" ON "${table}";
-      CREATE POLICY "${table}_tenant_isolation" ON "${table}"
-        USING ("organizationId" = current_setting('app.current_organization', true))
-        WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
-    `);
-  }
-
-  // 1 dual-arm platform table: audit_logs
-  await migratorClient.query(`
-    ALTER TABLE "audit_logs" ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "audit_logs" FORCE ROW LEVEL SECURITY;
-    DROP POLICY IF EXISTS "audit_logs_tenant_isolation" ON "audit_logs";
-    CREATE POLICY "audit_logs_tenant_isolation" ON "audit_logs"
-      USING ("organizationId" = current_setting('app.current_organization', true)
-        OR ("organizationId" IS NULL AND current_setting('app.platform_scope', true) = 'on'))
-      WITH CHECK ("organizationId" = current_setting('app.current_organization', true)
-        OR ("organizationId" IS NULL AND current_setting('app.platform_scope', true) = 'on'));
-  `);
-
-  // 3 credential-scoped excluded tables: organization_members, team_invitations, customer_sessions
-  await migratorClient.query(`
-    ALTER TABLE "organization_members" ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "organization_members" FORCE ROW LEVEL SECURITY;
-    DROP POLICY IF EXISTS "organization_members_tenant_isolation" ON "organization_members";
-    CREATE POLICY "organization_members_tenant_isolation" ON "organization_members"
-      USING ("organizationId" = current_setting('app.current_organization', true)
-        OR "userId" = current_setting('app.current_user_id', true))
-      WITH CHECK ("organizationId" = current_setting('app.current_organization', true)
-        OR "userId" = current_setting('app.current_user_id', true));
-
-    ALTER TABLE "team_invitations" ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "team_invitations" FORCE ROW LEVEL SECURITY;
-    DROP POLICY IF EXISTS "team_invitations_tenant_isolation" ON "team_invitations";
-    CREATE POLICY "team_invitations_tenant_isolation" ON "team_invitations"
-      USING ("organizationId" = current_setting('app.current_organization', true)
-        OR token = current_setting('app.invitation_token', true))
-      WITH CHECK ("organizationId" = current_setting('app.current_organization', true)
-        OR token = current_setting('app.invitation_token', true));
-
-    ALTER TABLE "customer_sessions" ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "customer_sessions" FORCE ROW LEVEL SECURITY;
-    DROP POLICY IF EXISTS "customer_sessions_tenant_isolation" ON "customer_sessions";
-    CREATE POLICY "customer_sessions_tenant_isolation" ON "customer_sessions"
-      USING ("organizationId" = current_setting('app.current_organization', true)
-        OR token = current_setting('app.customer_session_token', true))
-      WITH CHECK ("organizationId" = current_setting('app.current_organization', true)
-        OR token = current_setting('app.customer_session_token', true));
-  `);
-
-  // 26 cascade child tables with parent-derived RLS
-  const childPolicies: Record<string, string> = {
-    service_parts: `EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_parts."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    service_labor: `EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_labor."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    service_attachments: `EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_attachments."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    quote_parts: `EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_parts."quoteId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    quote_labor: `EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_labor."quoteId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    quote_attachments: `EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_attachments."quoteId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    vehicle_findings: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = vehicle_findings."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    inspection_template_sections: `EXISTS (SELECT 1 FROM inspection_templates p WHERE p.id = inspection_template_sections."templateId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    inspection_template_items: `EXISTS (SELECT 1 FROM inspection_template_sections s JOIN inspection_templates t ON s."templateId" = t.id WHERE s.id = inspection_template_items."sectionId" AND t."organizationId" = current_setting('app.current_organization', true))`,
-    inspection_items: `EXISTS (SELECT 1 FROM inspections p WHERE p.id = inspection_items."inspectionId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    recurring_invoices: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = recurring_invoices."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    recurring_parts: `EXISTS (SELECT 1 FROM recurring_invoices ri JOIN vehicles v ON ri."vehicleId" = v.id WHERE ri.id = recurring_parts."recurringInvoiceId" AND v."organizationId" = current_setting('app.current_organization', true))`,
-    recurring_labor: `EXISTS (SELECT 1 FROM recurring_invoices ri JOIN vehicles v ON ri."vehicleId" = v.id WHERE ri.id = recurring_labor."recurringInvoiceId" AND v."organizationId" = current_setting('app.current_organization', true))`,
-    custom_field_values: `EXISTS (SELECT 1 FROM custom_field_definitions p WHERE p.id = custom_field_values."fieldId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    stored_images: `("inventoryPartId" IS NOT NULL AND EXISTS (SELECT 1 FROM inventory_parts p WHERE p.id = stored_images."inventoryPartId" AND p."organizationId" = current_setting('app.current_organization', true))) OR ("tireMeasurementId" IS NOT NULL AND EXISTS (SELECT 1 FROM tire_measurements tm JOIN tire_sets ts ON tm."tireSetId" = ts.id WHERE tm.id = stored_images."tireMeasurementId" AND ts."organizationId" = current_setting('app.current_organization', true)))`,
-    notes: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = notes."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    fuel_logs: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = fuel_logs."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    payments: `("invoiceId" IS NOT NULL AND EXISTS (SELECT 1 FROM invoices p WHERE p.id = payments."invoiceId" AND p."organizationId" = current_setting('app.current_organization', true))) OR ("serviceRecordId" IS NOT NULL AND EXISTS (SELECT 1 FROM service_records p WHERE p.id = payments."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)))`,
-    tire_measurements: `EXISTS (SELECT 1 FROM tire_sets p WHERE p.id = tire_measurements."tireSetId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    purchase_order_lines: `EXISTS (SELECT 1 FROM purchase_orders p WHERE p.id = purchase_order_lines."purchaseOrderId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    price_list_items: `EXISTS (SELECT 1 FROM price_lists p WHERE p.id = price_list_items."priceListId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    ai_generated_messages: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = ai_generated_messages."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    ai_chat_messages: `EXISTS (SELECT 1 FROM ai_chats p WHERE p.id = ai_chat_messages."chatId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    webhook_deliveries: `EXISTS (SELECT 1 FROM webhooks p WHERE p.id = webhook_deliveries."webhookId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    labor_preset_items: `EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_items."presetId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-    labor_preset_parts: `EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_parts."presetId" AND p."organizationId" = current_setting('app.current_organization', true))`,
-  };
-
-  for (const [table, predicate] of Object.entries(childPolicies)) {
-    await migratorClient.query(`
-      ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;
-      ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY;
-      DROP POLICY IF EXISTS "${table}_tenant_isolation" ON "${table}";
-      CREATE POLICY "${table}_tenant_isolation" ON "${table}"
-        USING (${predicate})
-        WITH CHECK (${predicate});
-    `);
-  }
-
-  console.log(`Successfully applied RLS and FORCE RLS to ${standardTenantTables.length + 1 + 3 + Object.keys(childPolicies).length} tables.`);
+  console.log(`Successfully applied RLS and FORCE RLS to all 88 tables directly from canonical row-level-security.sql.`);
 
   // Seed baseline tenant roots (organizations, users, plans)
   console.log('\n[4/10] Seeding multi-tenant test fixtures...');

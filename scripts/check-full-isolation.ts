@@ -4,53 +4,65 @@ import { Client } from 'pg';
  * WRMS Pro — Full-Schema Tenant Isolation Security Regression Gate
  * 
  * Verifies that:
- * 1. Every tenant-owned table (45) and cascade child table (26) in the catalog (71 total)
+ * 1. Every tenant-isolated table (58 direct + 4 dual/credential + 26 cascade = 88 total)
  *    has ROW LEVEL SECURITY enabled.
- * 2. Every one of the 71 tables has FORCE ROW LEVEL SECURITY enabled.
- * 3. Every one of the 71 tables has an active policy in pg_policies.
+ * 2. Every one of the 88 tables has FORCE ROW LEVEL SECURITY enabled.
+ * 3. Every one of the 88 tables has an active policy in pg_policies.
  * 4. The runtime application role has rolsuper = false and rolbypassrls = false.
- * 5. Queries with no tenant context return exactly 0 rows across root, excluded, and child tables.
+ * 5. Queries with no tenant context return exactly 0 rows across ALL 88 tables (no sampling!).
  * 6. Cross-tenant writes are strictly blocked by PostgreSQL with error 42501.
  */
 async function main() {
   console.log('================================================================');
-  console.log('WRMS PRO — FULL-SCHEMA TENANT ISOLATION SECURITY GATE');
+  console.log('WRMS PRO — FULL-SCHEMA TENANT ISOLATION SECURITY GATE (88/88)');
   console.log('================================================================\n');
 
   const dbUrl = process.env.DATABASE_URL || 'postgresql://wrms:wrms@localhost:5432/wrms_disposable_full';
   const adminClient = new Client({ connectionString: dbUrl });
   await adminClient.connect();
 
-  const expected71Tables = [
-    // Standard tenant tables (44)
-    'ai_chats', 'app_settings', 'custom_field_definitions', 'customer_magic_links',
-    'customer_sms_codes', 'customers', 'dashboard_widgets', 'inspection_quote_requests',
-    'inspection_templates', 'inspections', 'inventory_parts', 'invoices', 'labor_presets',
-    'notifications', 'price_lists', 'purchase_orders', 'quotes', 'reminders',
-    'report_schedules', 'roles', 'scheduled_messages', 'service_records',
-    'service_requests', 'sms_messages', 'status_reports', 'stock_movements',
-    'subscriptions', 'suppliers', 'technicians', 'telegram_messages',
-    'time_entries', 'tire_locations', 'tire_movements', 'tire_sets',
-    'tire_set_attachments', 'tire_treatments', 'tire_warehouses', 'vehicles',
-    'webhooks', 'whatsapp_messages', 'work_bays',
-    'work_order_statuses', 'workshop_closures', 'technician_absences',
-    'condition_marks', 'condition_mark_types', 'equipment',
-    // Dual-arm platform table (1)
-    'audit_logs',
-    // Excluded tables now protected with credential arms (3)
-    'organization_members', 'team_invitations', 'customer_sessions',
-    // Cascade child tables with parent-derived RLS (26)
-    'service_parts', 'service_labor', 'service_attachments',
-    'quote_parts', 'quote_labor', 'quote_attachments', 'vehicle_findings',
-    'inspection_template_sections', 'inspection_template_items', 'inspection_items',
-    'recurring_invoices', 'recurring_parts', 'recurring_labor',
-    'custom_field_values', 'stored_images', 'notes', 'fuel_logs', 'payments',
-    'tire_measurements', 'purchase_order_lines', 'price_list_items',
-    'ai_generated_messages', 'ai_chat_messages', 'webhook_deliveries',
-    'labor_preset_items', 'labor_preset_parts',
+  const directTenantTables = [
+    'ai_chats', 'app_settings', 'backup_destinations', 'backup_runs',
+    'condition_mark_types', 'condition_marks', 'custom_field_definitions',
+    'customer_magic_links', 'customer_sms_codes', 'customers',
+    'dashboard_widgets', 'document_design_snapshots', 'document_designs',
+    'equipment', 'import_batches', 'import_row_errors',
+    'inspection_quote_requests', 'inspection_reminder_campaigns',
+    'inspection_reminder_sends', 'inspection_templates', 'inspections',
+    'inventory_parts', 'invoices', 'labor_presets', 'member_signatures',
+    'notifications', 'price_lists', 'purchase_orders', 'quotes',
+    'realtime_activities', 'reminders', 'report_schedules', 'roles',
+    'scheduled_messages', 'service_records', 'service_requests',
+    'sms_messages', 'status_reports', 'stock_movements', 'subscriptions',
+    'suppliers', 'technician_absences', 'technician_login_codes',
+    'technicians', 'telegram_messages', 'time_entries', 'tire_locations',
+    'tire_movements', 'tire_set_attachments', 'tire_sets', 'tire_treatments',
+    'tire_warehouses', 'vehicles', 'webhooks', 'whatsapp_messages',
+    'work_bays', 'work_order_statuses', 'workshop_closures'
   ];
 
-  console.log(`[1/5] Auditing RLS and FORCE RLS status for all ${expected71Tables.length} tables...`);
+  const dualAndCredentialTables = [
+    'audit_logs', 'organization_members', 'team_invitations', 'customer_sessions'
+  ];
+
+  const cascadeChildTables = [
+    'ai_chat_messages', 'ai_generated_messages', 'custom_field_values',
+    'fuel_logs', 'inspection_items', 'inspection_template_items',
+    'inspection_template_sections', 'labor_preset_items', 'labor_preset_parts',
+    'notes', 'payments', 'price_list_items', 'purchase_order_lines',
+    'quote_attachments', 'quote_labor', 'quote_parts', 'recurring_invoices',
+    'recurring_labor', 'recurring_parts', 'service_attachments',
+    'service_labor', 'service_parts', 'stored_images', 'tire_measurements',
+    'vehicle_findings', 'webhook_deliveries'
+  ];
+
+  const expected88Tables = [
+    ...directTenantTables,
+    ...dualAndCredentialTables,
+    ...cascadeChildTables
+  ].sort();
+
+  console.log(`[1/5] Auditing RLS and FORCE RLS status for all ${expected88Tables.length} tables...`);
   const rlsStatusRes = await adminClient.query(`
     SELECT 
       c.relname AS table_name,
@@ -61,14 +73,14 @@ async function main() {
     WHERE c.relkind = 'r' AND n.nspname = 'public'
       AND c.relname = ANY($1::text[])
     ORDER BY c.relname;
-  `, [expected71Tables]);
+  `, [expected88Tables]);
 
   const statusMap = new Map(rlsStatusRes.rows.map(r => [r.table_name, r]));
   const missingTables: string[] = [];
   const missingRls: string[] = [];
   const missingForce: string[] = [];
 
-  for (const table of expected71Tables) {
+  for (const table of expected88Tables) {
     const s = statusMap.get(table);
     if (!s) {
       missingTables.push(table);
@@ -90,7 +102,7 @@ async function main() {
     console.error(`FATAL: ${missingForce.length} tables are missing FORCE ROW LEVEL SECURITY:`, missingForce);
     process.exit(1);
   }
-  console.log(`✓ All ${expected71Tables.length} tables have RLS and FORCE RLS active.`);
+  console.log(`✓ All ${expected88Tables.length} tables have RLS and FORCE RLS active.`);
 
   console.log(`\n[2/5] Auditing active policies in pg_policies...`);
   const policiesRes = await adminClient.query(`
@@ -98,15 +110,15 @@ async function main() {
     FROM pg_policies
     WHERE schemaname = 'public' AND tablename = ANY($1::text[])
     ORDER BY tablename;
-  `, [expected71Tables]);
+  `, [expected88Tables]);
 
   const coveredByPolicy = new Set(policiesRes.rows.map(r => r.tablename));
-  const missingPolicies = expected71Tables.filter(t => !coveredByPolicy.has(t));
+  const missingPolicies = expected88Tables.filter(t => !coveredByPolicy.has(t));
   if (missingPolicies.length > 0) {
     console.error(`FATAL: ${missingPolicies.length} tables have no active policies:`, missingPolicies);
     process.exit(1);
   }
-  console.log(`✓ All ${expected71Tables.length} tables have active policies registered in pg_policies.`);
+  console.log(`✓ All ${expected88Tables.length} tables have active policies registered in pg_policies.`);
 
   console.log('\n[3/5] Verifying runtime role configuration in pg_roles...');
   const appRoleRes = await adminClient.query(`
@@ -129,23 +141,32 @@ async function main() {
     console.log('✓ Runtime role least-privilege verified.');
   }
 
-  console.log('\n[4/5] Testing fail-closed behavior on uncontexted queries with unprivileged runtime role...');
+  console.log('\n[4/5] Testing fail-closed behavior on uncontexted queries across ALL 88 tables (FULL COVERAGE)...');
   const appClient = new Client({
     connectionString: 'postgresql://wrms_app_full:app_secret_456@localhost:5432/wrms_disposable_full',
   });
   await appClient.connect();
 
-  // Check that uncontexted queries on key tables return 0 rows under RLS
-  const sampleTables = ['customers', 'vehicles', 'invoices', 'organization_members', 'team_invitations', 'customer_sessions', 'service_parts', 'payments'];
-  for (const table of sampleTables) {
-    const res = await appClient.query(`SELECT count(*) FROM "${table}";`);
-    const count = parseInt(res.rows[0].count, 10);
-    if (count !== 0) {
-      console.error(`FATAL: Uncontexted query leaked ${count} rows on table ${table}!`);
-      process.exit(1);
+  let failedTables = 0;
+  for (const table of expected88Tables) {
+    try {
+      const res = await appClient.query(`SELECT count(*) FROM "${table}";`);
+      const count = parseInt(res.rows[0].count, 10);
+      if (count !== 0) {
+        console.error(`FATAL: Uncontexted query leaked ${count} rows on table ${table}!`);
+        failedTables++;
+      }
+    } catch (err: any) {
+      console.error(`Query failed on table ${table}:`, err.message);
+      failedTables++;
     }
   }
-  console.log(`✓ All ${sampleTables.length} sample tables fail closed with 0 rows on uncontexted access.`);
+
+  if (failedTables > 0) {
+    console.error(`FATAL: Fail-closed check failed on ${failedTables} tables!`);
+    process.exit(1);
+  }
+  console.log(`✓ ALL ${expected88Tables.length} tables fail closed with 0 rows on uncontexted access.`);
 
   console.log('\n[5/5] Testing cross-tenant boundary rejection with unprivileged runtime role...');
   await appClient.query(`BEGIN;`);
@@ -171,7 +192,7 @@ async function main() {
   await adminClient.end();
 
   console.log('\n================================================================');
-  console.log('SUCCESS: FULL-SCHEMA TENANT ISOLATION GATE PASSED (71/71 TABLES)');
+  console.log(`SUCCESS: FULL-SCHEMA TENANT ISOLATION GATE PASSED (${expected88Tables.length}/${expected88Tables.length} TABLES)`);
   console.log('================================================================\n');
 }
 

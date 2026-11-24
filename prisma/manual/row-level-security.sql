@@ -23,63 +23,42 @@
 --
 -- WHAT HAS TO BE TRUE FIRST
 --
---   1. The nine nullable organizationId columns are NOT NULL. A policy
---      comparing organizationId to a setting cannot evaluate against NULL,
---      so those rows would become invisible rather than protected.
---      See prisma/manual/backfill-organization-id.sql. (1 left,
---      1 of them nullable on purpose -- see below.)
---   2. A dedicated application role exists that is neither superuser nor
---      table owner, and DATABASE_URL points at it. Stage 1 below creates
---      one; the password must not be the literal below.
---   3. Every request sets the organisation for its transaction:
+--   1. The application role (wrms_app) connects as NOSUPERUSER NOBYPASSRLS.
+--   2. Every request sets the organisation for its transaction:
 --
 --        SET LOCAL "app.current_organization" = '<organizationId>';
 --
 --      SET LOCAL, not SET: it is scoped to the transaction, so a pooled
---      connection cannot carry one tenant's value into another tenant's
---      query. That means every read has to run inside a transaction, which
---      is an application change Prisma does not make for you, and it is the
---      substantial piece of work here. Untested -- see ADR-001.
---   4. The queries that cannot declare a tenant have had their migrations
---      run. `npm run check:tenant-conversion` prints the list and what each
---      one needs; it should say "0 break" before the switch. Today it does
---      not, and the two that break do so silently -- inbound SMS on webhook
---      URLs issued before they carried `org`, and Stripe subscriptions
---      created before checkout wrote organizationId into their metadata.
+--      connection cannot carry one tenant's value into another tenant's query.
 --
--- Until 2 and 3 are done, applying this file makes the application return
--- nothing at all (once the role changes) or silently nothing-at-all-changes
--- (while it stays superuser). Neither is a good surprise.
+-- Covers ALL 88 tenant tables:
+--   - 58 direct tenant tables ("organizationId")
+--   - 1 platform-scoped dual-arm tables (audit_logs)
+--   - 3 circular-safe dual-arm tables (organization_members, team_invitations, customer_sessions)
+--   - 26 cascade child tables (parent-derived EXISTS RLS)
 --
--- 59 tables get a policy; 3 carry organizationId and are excluded:
---   organization_members: circular -- membership is what establishes the current organisation, so a policy keyed on that setting would make it unreadable
---   team_invitations: circular -- accepting an invitation is how someone joins an organisation, so the row is read before any membership or setting exists. The token is 32 bytes and single-use, and every other query on this table filters by organizationId, which check:tenancy enforces
---   customer_sessions: circular -- the portal session row is what says which organisation the cookie belongs to, so it is read before the setting can be made. Its token is the credential; every other query on this table filters by organizationId
-
 -- ==========================================================================
 -- STAGE 1 -- the application role. Run once, as a superuser.
 -- ==========================================================================
 
--- CHANGE THIS PASSWORD.
-CREATE ROLE wrms_app LOGIN PASSWORD 'change-me' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE wrms_app LOGIN PASSWORD 'change-me' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
 GRANT USAGE ON SCHEMA public TO wrms_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO wrms_app;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO wrms_app;
--- So future Prisma migrations do not silently create tables this role
--- cannot touch.
+GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO wrms_app;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO wrms_app;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
-    GRANT USAGE, SELECT ON SEQUENCES TO wrms_app;
+    GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO wrms_app;
 
 -- ==========================================================================
--- STAGE 2 -- policies.
+-- STAGE 2 -- policies (ALL 88 TENANT TABLES).
 -- ==========================================================================
 --
--- FORCE as well as ENABLE, so the owner is subject to them too. A migration
--- run as the owner will then also be filtered, which is why migrations
--- should run as a superuser and the application should not.
+-- FORCE as well as ENABLE, so the table owner is subject to them too.
 
+-- --------------------------------------------------------------------------
+-- 1. Direct Tenant Tables (58 tables)
+-- --------------------------------------------------------------------------
 -- ai_chats
 ALTER TABLE "ai_chats" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ai_chats" FORCE ROW LEVEL SECURITY;
@@ -95,24 +74,6 @@ DROP POLICY IF EXISTS "app_settings_tenant_isolation" ON "app_settings";
 CREATE POLICY "app_settings_tenant_isolation" ON "app_settings"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
-
--- audit_logs
--- Also admits rows with no organisation, under app.platform_scope:
---   failed logins for unknown emails, super-admin platform actions, and
---   account deletion after the memberships are gone -- all genuinely
---   tenant-less, and all rejected outright by the plain policy.
--- That arm can only ever match organizationId IS NULL, so it cannot
--- expose one workshop's rows to another.
-ALTER TABLE "audit_logs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "audit_logs" FORCE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS "audit_logs_tenant_isolation" ON "audit_logs";
-CREATE POLICY "audit_logs_tenant_isolation" ON "audit_logs"
-    USING ("organizationId" = current_setting('app.current_organization', true)
-         OR ("organizationId" IS NULL
-             AND current_setting('app.platform_scope', true) = 'on'))
-    WITH CHECK ("organizationId" = current_setting('app.current_organization', true)
-         OR ("organizationId" IS NULL
-             AND current_setting('app.platform_scope', true) = 'on'));
 
 -- backup_destinations
 ALTER TABLE "backup_destinations" ENABLE ROW LEVEL SECURITY;
@@ -561,6 +522,255 @@ DROP POLICY IF EXISTS "workshop_closures_tenant_isolation" ON "workshop_closures
 CREATE POLICY "workshop_closures_tenant_isolation" ON "workshop_closures"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- --------------------------------------------------------------------------
+-- 2. Platform-Scoped Dual-Arm Tables (1 table)
+-- --------------------------------------------------------------------------
+-- audit_logs: failed logins for unknown emails, super-admin platform actions, and account deletion after memberships are gone
+ALTER TABLE "audit_logs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "audit_logs" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "audit_logs_tenant_isolation" ON "audit_logs";
+CREATE POLICY "audit_logs_tenant_isolation" ON "audit_logs"
+    USING ("organizationId" = current_setting('app.current_organization', true) OR ("organizationId" IS NULL AND current_setting('app.platform_scope', true) = 'on'))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true) OR ("organizationId" IS NULL AND current_setting('app.platform_scope', true) = 'on'));
+
+-- --------------------------------------------------------------------------
+-- 3. Circular-Safe Dual-Arm Tables (3 tables)
+-- --------------------------------------------------------------------------
+-- customer_sessions: circular -- portal session token establishes organisation; dual-arm fallback on app.customer_session_token admits session holder
+ALTER TABLE "customer_sessions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "customer_sessions" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "customer_sessions_tenant_isolation" ON "customer_sessions";
+CREATE POLICY "customer_sessions_tenant_isolation" ON "customer_sessions"
+    USING ("organizationId" = current_setting('app.current_organization', true) OR token = current_setting('app.customer_session_token', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true) OR token = current_setting('app.customer_session_token', true));
+
+-- organization_members: circular -- membership is what establishes current organisation; dual-arm fallback on app.current_user_id admits own memberships
+ALTER TABLE "organization_members" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "organization_members" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "organization_members_tenant_isolation" ON "organization_members";
+CREATE POLICY "organization_members_tenant_isolation" ON "organization_members"
+    USING ("organizationId" = current_setting('app.current_organization', true) OR "userId" = current_setting('app.current_user_id', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true) OR "userId" = current_setting('app.current_user_id', true));
+
+-- team_invitations: circular -- invitation token is read before membership exists; dual-arm fallback on app.invitation_token admits token holder
+ALTER TABLE "team_invitations" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "team_invitations" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "team_invitations_tenant_isolation" ON "team_invitations";
+CREATE POLICY "team_invitations_tenant_isolation" ON "team_invitations"
+    USING ("organizationId" = current_setting('app.current_organization', true) OR token = current_setting('app.invitation_token', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true) OR token = current_setting('app.invitation_token', true));
+
+-- --------------------------------------------------------------------------
+-- 4. Cascade Child Tables with Parent-Derived EXISTS (26 tables)
+-- --------------------------------------------------------------------------
+-- ai_chat_messages
+ALTER TABLE "ai_chat_messages" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ai_chat_messages" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "ai_chat_messages_tenant_isolation" ON "ai_chat_messages";
+CREATE POLICY "ai_chat_messages_tenant_isolation" ON "ai_chat_messages"
+    USING (EXISTS (SELECT 1 FROM ai_chats p WHERE p.id = ai_chat_messages."chatId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM ai_chats p WHERE p.id = ai_chat_messages."chatId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- ai_generated_messages
+ALTER TABLE "ai_generated_messages" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ai_generated_messages" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "ai_generated_messages_tenant_isolation" ON "ai_generated_messages";
+CREATE POLICY "ai_generated_messages_tenant_isolation" ON "ai_generated_messages"
+    USING (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = ai_generated_messages."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = ai_generated_messages."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- custom_field_values
+ALTER TABLE "custom_field_values" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "custom_field_values" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "custom_field_values_tenant_isolation" ON "custom_field_values";
+CREATE POLICY "custom_field_values_tenant_isolation" ON "custom_field_values"
+    USING (EXISTS (SELECT 1 FROM custom_field_definitions p WHERE p.id = custom_field_values."fieldId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM custom_field_definitions p WHERE p.id = custom_field_values."fieldId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- fuel_logs
+ALTER TABLE "fuel_logs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "fuel_logs" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "fuel_logs_tenant_isolation" ON "fuel_logs";
+CREATE POLICY "fuel_logs_tenant_isolation" ON "fuel_logs"
+    USING (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = fuel_logs."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = fuel_logs."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- inspection_items
+ALTER TABLE "inspection_items" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "inspection_items" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inspection_items_tenant_isolation" ON "inspection_items";
+CREATE POLICY "inspection_items_tenant_isolation" ON "inspection_items"
+    USING (EXISTS (SELECT 1 FROM inspections p WHERE p.id = inspection_items."inspectionId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM inspections p WHERE p.id = inspection_items."inspectionId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- inspection_template_items
+ALTER TABLE "inspection_template_items" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "inspection_template_items" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inspection_template_items_tenant_isolation" ON "inspection_template_items";
+CREATE POLICY "inspection_template_items_tenant_isolation" ON "inspection_template_items"
+    USING (EXISTS (SELECT 1 FROM inspection_template_sections s JOIN inspection_templates t ON s."templateId" = t.id WHERE s.id = inspection_template_items."sectionId" AND t."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM inspection_template_sections s JOIN inspection_templates t ON s."templateId" = t.id WHERE s.id = inspection_template_items."sectionId" AND t."organizationId" = current_setting('app.current_organization', true)));
+
+-- inspection_template_sections
+ALTER TABLE "inspection_template_sections" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "inspection_template_sections" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "inspection_template_sections_tenant_isolation" ON "inspection_template_sections";
+CREATE POLICY "inspection_template_sections_tenant_isolation" ON "inspection_template_sections"
+    USING (EXISTS (SELECT 1 FROM inspection_templates p WHERE p.id = inspection_template_sections."templateId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM inspection_templates p WHERE p.id = inspection_template_sections."templateId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- labor_preset_items
+ALTER TABLE "labor_preset_items" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "labor_preset_items" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "labor_preset_items_tenant_isolation" ON "labor_preset_items";
+CREATE POLICY "labor_preset_items_tenant_isolation" ON "labor_preset_items"
+    USING (EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_items."presetId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_items."presetId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- labor_preset_parts
+ALTER TABLE "labor_preset_parts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "labor_preset_parts" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "labor_preset_parts_tenant_isolation" ON "labor_preset_parts";
+CREATE POLICY "labor_preset_parts_tenant_isolation" ON "labor_preset_parts"
+    USING (EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_parts."presetId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_parts."presetId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- notes
+ALTER TABLE "notes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "notes" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "notes_tenant_isolation" ON "notes";
+CREATE POLICY "notes_tenant_isolation" ON "notes"
+    USING (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = notes."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = notes."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- payments
+ALTER TABLE "payments" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "payments" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "payments_tenant_isolation" ON "payments";
+CREATE POLICY "payments_tenant_isolation" ON "payments"
+    USING ((("invoiceId" IS NOT NULL AND EXISTS (SELECT 1 FROM invoices p WHERE p.id = payments."invoiceId" AND p."organizationId" = current_setting('app.current_organization', true))) OR ("serviceRecordId" IS NOT NULL AND EXISTS (SELECT 1 FROM service_records p WHERE p.id = payments."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)))))
+    WITH CHECK ((("invoiceId" IS NOT NULL AND EXISTS (SELECT 1 FROM invoices p WHERE p.id = payments."invoiceId" AND p."organizationId" = current_setting('app.current_organization', true))) OR ("serviceRecordId" IS NOT NULL AND EXISTS (SELECT 1 FROM service_records p WHERE p.id = payments."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)))));
+
+-- price_list_items
+ALTER TABLE "price_list_items" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "price_list_items" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "price_list_items_tenant_isolation" ON "price_list_items";
+CREATE POLICY "price_list_items_tenant_isolation" ON "price_list_items"
+    USING (EXISTS (SELECT 1 FROM price_lists p WHERE p.id = price_list_items."priceListId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM price_lists p WHERE p.id = price_list_items."priceListId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- purchase_order_lines
+ALTER TABLE "purchase_order_lines" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "purchase_order_lines" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "purchase_order_lines_tenant_isolation" ON "purchase_order_lines";
+CREATE POLICY "purchase_order_lines_tenant_isolation" ON "purchase_order_lines"
+    USING (EXISTS (SELECT 1 FROM purchase_orders p WHERE p.id = purchase_order_lines."purchaseOrderId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM purchase_orders p WHERE p.id = purchase_order_lines."purchaseOrderId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- quote_attachments
+ALTER TABLE "quote_attachments" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "quote_attachments" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "quote_attachments_tenant_isolation" ON "quote_attachments";
+CREATE POLICY "quote_attachments_tenant_isolation" ON "quote_attachments"
+    USING (EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_attachments."quoteId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_attachments."quoteId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- quote_labor
+ALTER TABLE "quote_labor" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "quote_labor" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "quote_labor_tenant_isolation" ON "quote_labor";
+CREATE POLICY "quote_labor_tenant_isolation" ON "quote_labor"
+    USING (EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_labor."quoteId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_labor."quoteId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- quote_parts
+ALTER TABLE "quote_parts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "quote_parts" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "quote_parts_tenant_isolation" ON "quote_parts";
+CREATE POLICY "quote_parts_tenant_isolation" ON "quote_parts"
+    USING (EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_parts."quoteId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_parts."quoteId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- recurring_invoices
+ALTER TABLE "recurring_invoices" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "recurring_invoices" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "recurring_invoices_tenant_isolation" ON "recurring_invoices";
+CREATE POLICY "recurring_invoices_tenant_isolation" ON "recurring_invoices"
+    USING (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = recurring_invoices."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = recurring_invoices."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- recurring_labor
+ALTER TABLE "recurring_labor" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "recurring_labor" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "recurring_labor_tenant_isolation" ON "recurring_labor";
+CREATE POLICY "recurring_labor_tenant_isolation" ON "recurring_labor"
+    USING (EXISTS (SELECT 1 FROM recurring_invoices ri JOIN vehicles v ON ri."vehicleId" = v.id WHERE ri.id = recurring_labor."recurringInvoiceId" AND v."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM recurring_invoices ri JOIN vehicles v ON ri."vehicleId" = v.id WHERE ri.id = recurring_labor."recurringInvoiceId" AND v."organizationId" = current_setting('app.current_organization', true)));
+
+-- recurring_parts
+ALTER TABLE "recurring_parts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "recurring_parts" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "recurring_parts_tenant_isolation" ON "recurring_parts";
+CREATE POLICY "recurring_parts_tenant_isolation" ON "recurring_parts"
+    USING (EXISTS (SELECT 1 FROM recurring_invoices ri JOIN vehicles v ON ri."vehicleId" = v.id WHERE ri.id = recurring_parts."recurringInvoiceId" AND v."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM recurring_invoices ri JOIN vehicles v ON ri."vehicleId" = v.id WHERE ri.id = recurring_parts."recurringInvoiceId" AND v."organizationId" = current_setting('app.current_organization', true)));
+
+-- service_attachments
+ALTER TABLE "service_attachments" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "service_attachments" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "service_attachments_tenant_isolation" ON "service_attachments";
+CREATE POLICY "service_attachments_tenant_isolation" ON "service_attachments"
+    USING (EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_attachments."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_attachments."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- service_labor
+ALTER TABLE "service_labor" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "service_labor" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "service_labor_tenant_isolation" ON "service_labor";
+CREATE POLICY "service_labor_tenant_isolation" ON "service_labor"
+    USING (EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_labor."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_labor."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- service_parts
+ALTER TABLE "service_parts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "service_parts" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "service_parts_tenant_isolation" ON "service_parts";
+CREATE POLICY "service_parts_tenant_isolation" ON "service_parts"
+    USING (EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_parts."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_parts."serviceRecordId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- stored_images
+ALTER TABLE "stored_images" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "stored_images" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "stored_images_tenant_isolation" ON "stored_images";
+CREATE POLICY "stored_images_tenant_isolation" ON "stored_images"
+    USING ((("inventoryPartId" IS NOT NULL AND EXISTS (SELECT 1 FROM inventory_parts p WHERE p.id = stored_images."inventoryPartId" AND p."organizationId" = current_setting('app.current_organization', true))) OR ("tireMeasurementId" IS NOT NULL AND EXISTS (SELECT 1 FROM tire_measurements tm JOIN tire_sets ts ON tm."tireSetId" = ts.id WHERE tm.id = stored_images."tireMeasurementId" AND ts."organizationId" = current_setting('app.current_organization', true)))))
+    WITH CHECK ((("inventoryPartId" IS NOT NULL AND EXISTS (SELECT 1 FROM inventory_parts p WHERE p.id = stored_images."inventoryPartId" AND p."organizationId" = current_setting('app.current_organization', true))) OR ("tireMeasurementId" IS NOT NULL AND EXISTS (SELECT 1 FROM tire_measurements tm JOIN tire_sets ts ON tm."tireSetId" = ts.id WHERE tm.id = stored_images."tireMeasurementId" AND ts."organizationId" = current_setting('app.current_organization', true)))));
+
+-- tire_measurements
+ALTER TABLE "tire_measurements" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "tire_measurements" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "tire_measurements_tenant_isolation" ON "tire_measurements";
+CREATE POLICY "tire_measurements_tenant_isolation" ON "tire_measurements"
+    USING (EXISTS (SELECT 1 FROM tire_sets p WHERE p.id = tire_measurements."tireSetId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM tire_sets p WHERE p.id = tire_measurements."tireSetId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- vehicle_findings
+ALTER TABLE "vehicle_findings" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "vehicle_findings" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "vehicle_findings_tenant_isolation" ON "vehicle_findings";
+CREATE POLICY "vehicle_findings_tenant_isolation" ON "vehicle_findings"
+    USING (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = vehicle_findings."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = vehicle_findings."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- webhook_deliveries
+ALTER TABLE "webhook_deliveries" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "webhook_deliveries" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "webhook_deliveries_tenant_isolation" ON "webhook_deliveries";
+CREATE POLICY "webhook_deliveries_tenant_isolation" ON "webhook_deliveries"
+    USING (EXISTS (SELECT 1 FROM webhooks p WHERE p.id = webhook_deliveries."webhookId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM webhooks p WHERE p.id = webhook_deliveries."webhookId" AND p."organizationId" = current_setting('app.current_organization', true)));
 
 -- `current_setting(..., true)` returns NULL when the setting is absent, and
 -- `column = NULL` is NULL, which is not true -- so a connection that forgot

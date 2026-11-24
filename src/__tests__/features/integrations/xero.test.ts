@@ -6,7 +6,11 @@ import {
 
 describe('Xero Accounting Australia Adapter', () => {
   it('builds a valid OAuth PKCE authorization URL with expected scopes', () => {
-    const url = getXeroOAuthUrl('test-client-id', 'https://app.wrmspro.com.au/api/auth/xero', 'state123')
+    const url = getXeroOAuthUrl(
+      'test-client-id',
+      'https://app.wrmspro.com.au/api/auth/xero',
+      'state123'
+    )
     expect(url).toContain('https://login.xero.com/identity/connect/authorize')
     expect(url).toContain('client_id=test-client-id')
     expect(url).toContain('state=state123')

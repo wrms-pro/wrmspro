@@ -67,7 +67,10 @@ function role(...permissions: Array<[string, string]>) {
     organizationId: ORG,
     role: 'member',
     roleId: 'role-1',
-    customRole: { isAdmin: false, permissions: permissions.map(([action, subject]) => ({ action, subject })) },
+    customRole: {
+      isAdmin: false,
+      permissions: permissions.map(([action, subject]) => ({ action, subject })),
+    },
   }
 }
 
@@ -84,13 +87,16 @@ function wheres(mock: { mock: { calls: unknown[][] } }) {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 function auditActions(): string[] {
-  return vi.mocked(logAuditAfterResponse).mock.calls.map((call) => (call[1] as { action: string }).action)
+  return vi
+    .mocked(logAuditAfterResponse)
+    .mock.calls.map((call) => (call[1] as { action: string }).action)
 }
 
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(getCachedSession).mockResolvedValue({
     user: { id: 'user-1', name: 'Mere Manager', email: 'mere@example.com' },
   } as never)
@@ -102,7 +108,10 @@ beforeEach(() => {
   ] as never)
   vi.mocked(db.technician.findFirst).mockResolvedValue(TECH as never)
   vi.mocked(db.technician.findMany).mockResolvedValue([TECH] as never)
-  vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({ id: 'sr-1', vehicleId: 'veh-1' } as never)
+  vi.mocked(db.serviceRecord.findFirst).mockResolvedValue({
+    id: 'sr-1',
+    vehicleId: 'veh-1',
+  } as never)
   vi.mocked(db.timeEntry.findMany).mockResolvedValue([] as never)
   vi.mocked(db.timeEntry.findFirst).mockResolvedValue(null as never)
   vi.mocked(db.timeEntry.updateMany).mockResolvedValue({ count: 1 } as never)
@@ -118,7 +127,13 @@ describe('permissions', () => {
     expect(view.data?.canEdit).toBe(false)
 
     for (const attempt of [
-      createTimeEntry({ technicianId: 'tech-1', serviceRecordId: 'sr-1', date: '2026-09-21', startTime: '08:00', endTime: '10:00' }),
+      createTimeEntry({
+        technicianId: 'tech-1',
+        serviceRecordId: 'sr-1',
+        date: '2026-09-21',
+        startTime: '08:00',
+        endTime: '10:00',
+      }),
       correctTimeEntry({ id: 'te-1', date: '2026-09-21', startTime: '08:00', endTime: '10:00' }),
       stopTimeEntry({ id: 'te-1' }),
       deleteTimeEntry({ id: 'te-1' }),
@@ -213,7 +228,8 @@ describe('tenant isolation', () => {
 
   it('looks an entry up inside the workshop before correcting, stopping or deleting it', async () => {
     for (const attempt of [
-      () => correctTimeEntry({ id: 'te-x', date: '2026-09-21', startTime: '08:00', endTime: '09:00' }),
+      () =>
+        correctTimeEntry({ id: 'te-x', date: '2026-09-21', startTime: '08:00', endTime: '09:00' }),
       () => stopTimeEntry({ id: 'te-x' }),
       () => deleteTimeEntry({ id: 'te-x' }),
     ]) {
@@ -229,7 +245,10 @@ describe('tenant isolation', () => {
   it('scopes job search to the workshop and bounds it', async () => {
     vi.mocked(db.serviceRecord.findMany).mockResolvedValue([] as never)
     await searchTimesheetJobs({ query: 'ABC' })
-    const call = vi.mocked(db.serviceRecord.findMany).mock.calls[0][0] as { where: object; take: number }
+    const call = vi.mocked(db.serviceRecord.findMany).mock.calls[0][0] as {
+      where: object
+      take: number
+    }
     expect(call.where).toMatchObject({ organizationId: ORG })
     expect(call.take).toBe(20)
   })
@@ -271,7 +290,10 @@ describe('createTimeEntry', () => {
   })
 
   it('reads an end before the start as the next morning', async () => {
-    vi.mocked(db.timeEntry.create).mockImplementation((async (args: { data: object }) => ({ id: 'n', ...args.data })) as never)
+    vi.mocked(db.timeEntry.create).mockImplementation((async (args: { data: object }) => ({
+      id: 'n',
+      ...args.data,
+    })) as never)
     await createTimeEntry({
       technicianId: 'tech-1',
       serviceRecordId: 'sr-1',
@@ -279,7 +301,10 @@ describe('createTimeEntry', () => {
       startTime: '22:00',
       endTime: '02:00',
     })
-    const data = vi.mocked(db.timeEntry.create).mock.calls[0][0].data as { startedAt: Date; endedAt: Date }
+    const data = vi.mocked(db.timeEntry.create).mock.calls[0][0].data as {
+      startedAt: Date
+      endedAt: Date
+    }
     expect((data.endedAt.getTime() - data.startedAt.getTime()) / 60_000).toBe(240)
   })
 
@@ -330,7 +355,12 @@ describe('createTimeEntry', () => {
 
   it('keeps recording finished time for a deactivated technician, but not a running clock', async () => {
     vi.mocked(db.technician.findFirst).mockResolvedValue({ ...TECH, isActive: false } as never)
-    vi.mocked(db.timeEntry.create).mockResolvedValue({ id: 'n', startedAt: new Date(), endedAt: new Date(), technicianName: TECH.name } as never)
+    vi.mocked(db.timeEntry.create).mockResolvedValue({
+      id: 'n',
+      startedAt: new Date(),
+      endedAt: new Date(),
+      technicianName: TECH.name,
+    } as never)
 
     const running = await createTimeEntry({
       technicianId: 'tech-1',
@@ -375,10 +405,18 @@ describe('correctTimeEntry', () => {
       ...args.data,
     })) as never)
 
-    const result = await correctTimeEntry({ id: 'te-1', date: '2026-09-21', startTime: '07:45', endTime: '10:15' })
+    const result = await correctTimeEntry({
+      id: 'te-1',
+      date: '2026-09-21',
+      startTime: '07:45',
+      endTime: '10:15',
+    })
 
     expect(result.success).toBe(true)
-    const call = vi.mocked(db.timeEntry.update).mock.calls[0][0] as { where: object; data: Record<string, unknown> }
+    const call = vi.mocked(db.timeEntry.update).mock.calls[0][0] as {
+      where: object
+      data: Record<string, unknown>
+    }
     expect(call.data).not.toHaveProperty('technicianId')
     expect(call.data).not.toHaveProperty('serviceRecordId')
     expect(call.data).toMatchObject({ adjustedById: 'user-1', adjustedByName: 'Mere Manager' })
@@ -390,7 +428,12 @@ describe('correctTimeEntry', () => {
 
   it('will not reopen a stopped entry', async () => {
     vi.mocked(db.timeEntry.findFirst).mockResolvedValueOnce(STOPPED as never)
-    const result = await correctTimeEntry({ id: 'te-1', date: '2026-09-21', startTime: '08:00', endTime: '' })
+    const result = await correctTimeEntry({
+      id: 'te-1',
+      date: '2026-09-21',
+      startTime: '08:00',
+      endTime: '',
+    })
     expect(result.success).toBe(false)
     expect(result.error).toMatch(/needs an end time/)
     expect(db.timeEntry.update).not.toHaveBeenCalled()
@@ -459,8 +502,11 @@ describe('deleteTimeEntry', () => {
       where: { id: 'te-1', organizationId: ORG },
     })
     await flush()
-    const event = vi.mocked(logAuditAfterResponse).mock.calls
-      .map((call) => call[1] as { action: string; metadata?: { deleted?: { note?: string } } })
+    const event = vi
+      .mocked(logAuditAfterResponse)
+      .mock.calls.map(
+        (call) => call[1] as { action: string; metadata?: { deleted?: { note?: string } } }
+      )
       .find((e) => e.action === 'timeEntry.delete')
     expect(event?.metadata?.deleted?.note).toBe('duplicate')
   })
@@ -491,7 +537,9 @@ describe('exportTimesheetCsv', () => {
     expect(result.data?.rowCount).toBe(1005)
     expect(result.data?.truncated).toBe(false)
     expect(result.data?.filename).toBe('timesheet_2026-09-21_to_2026-09-27.csv')
-    const calls = vi.mocked(db.timeEntry.findMany).mock.calls.map((c) => c[0] as Record<string, unknown>)
+    const calls = vi
+      .mocked(db.timeEntry.findMany)
+      .mock.calls.map((c) => c[0] as Record<string, unknown>)
     expect(calls).toHaveLength(2)
     expect(calls[0]).toMatchObject({ take: 1000, where: { organizationId: ORG } })
     expect(calls[1]).toMatchObject({ skip: 1, cursor: { id: 'te-00999' } })

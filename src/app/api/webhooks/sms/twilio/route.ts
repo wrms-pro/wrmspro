@@ -1,37 +1,36 @@
-import { NextResponse } from "next/server";
-import { withTenant } from "@/lib/tenant-db";
-import { resolveInboundOrganization } from "@/features/sms/Lib/resolveInboundOrganization";
-import { notify } from "@/lib/notify";
-import { requestLogger } from "@/lib/request-context";
+import { NextResponse } from 'next/server'
+import { withTenant } from '@/lib/tenant-db'
+import { resolveInboundOrganization } from '@/features/sms/Lib/resolveInboundOrganization'
+import { notify } from '@/lib/notify'
+import { requestLogger } from '@/lib/request-context'
 
 export async function POST(request: Request) {
   try {
-    const url = new URL(request.url);
+    const url = new URL(request.url)
 
-    if (!url.searchParams.get("org_secret")) {
-      return NextResponse.json({ error: "Missing org_secret" }, { status: 400 });
+    if (!url.searchParams.get('org_secret')) {
+      return NextResponse.json({ error: 'Missing org_secret' }, { status: 400 })
     }
 
     // One rule, one place -- this lookup used to be copied into all three
     // provider handlers. It also decides which of the two URL shapes this
     // workshop configured; see the helper.
-    const organizationId = await resolveInboundOrganization(url);
+    const organizationId = await resolveInboundOrganization(url)
     if (!organizationId) {
-      return NextResponse.json({ error: "Invalid org_secret" }, { status: 403 });
+      return NextResponse.json({ error: 'Invalid org_secret' }, { status: 403 })
     }
 
     // Parse Twilio form-encoded payload
-    const formData = await request.formData();
-    const from = formData.get("From") as string;
-    const to = formData.get("To") as string;
-    const body = formData.get("Body") as string;
-    const messageSid = formData.get("MessageSid") as string;
+    const formData = await request.formData()
+    const from = formData.get('From') as string
+    const to = formData.get('To') as string
+    const body = formData.get('Body') as string
+    const messageSid = formData.get('MessageSid') as string
 
     if (!from || !body) {
-      return new Response(
-        '<?xml version="1.0" encoding="UTF-8"?><Response/>',
-        { headers: { "Content-Type": "text/xml" } },
-      );
+      return new Response('<?xml version="1.0" encoding="UTF-8"?><Response/>', {
+        headers: { 'Content-Type': 'text/xml' },
+      })
     }
 
     // The secret lookup above is the tenant-discovering query -- it is how this
@@ -47,51 +46,47 @@ export async function POST(request: Request) {
       const customer = await tx.customer.findFirst({
         where: { organizationId, phone: from },
         select: { id: true, name: true },
-      });
+      })
 
       const message = await tx.smsMessage.create({
         data: {
-          direction: "inbound",
+          direction: 'inbound',
           fromNumber: from,
-          toNumber: to || "",
+          toNumber: to || '',
           body,
-          status: "received",
+          status: 'received',
           providerMsgId: messageSid || undefined,
           organizationId,
           customerId: customer?.id,
         },
-      });
+      })
 
-      return { customer, message };
-    });
+      return { customer, message }
+    })
 
     // Send in-app notification
     await notify({
       organizationId,
-      type: "sms_inbound",
-      title: "New SMS received",
+      type: 'sms_inbound',
+      title: 'New SMS received',
       message: customer
         ? `${customer.name}: ${body.slice(0, 100)}`
         : `${from}: ${body.slice(0, 100)}`,
-      entityType: "sms_message",
+      entityType: 'sms_message',
       entityId: message.id,
-      entityUrl: customer
-        ? `/messages?customerId=${customer.id}`
-        : "/settings/sms",
-    });
+      entityUrl: customer ? `/messages?customerId=${customer.id}` : '/settings/sms',
+    })
 
     // Return TwiML empty response
-    return new Response(
-      '<?xml version="1.0" encoding="UTF-8"?><Response/>',
-      { headers: { "Content-Type": "text/xml" } },
-    );
+    return new Response('<?xml version="1.0" encoding="UTF-8"?><Response/>', {
+      headers: { 'Content-Type': 'text/xml' },
+    })
   } catch (error) {
-    (await requestLogger({ route: "webhooks/sms/twilio" })).error("Inbound SMS failed", {
+    ;(await requestLogger({ route: 'webhooks/sms/twilio' })).error('Inbound SMS failed', {
       err: error,
-    });
-    return new Response(
-      '<?xml version="1.0" encoding="UTF-8"?><Response/>',
-      { headers: { "Content-Type": "text/xml" } },
-    );
+    })
+    return new Response('<?xml version="1.0" encoding="UTF-8"?><Response/>', {
+      headers: { 'Content-Type': 'text/xml' },
+    })
   }
 }

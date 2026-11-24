@@ -65,131 +65,127 @@ export default async function PortalInvoicesPage({
           </div>
         ) : (
           <>
-          {/* Card list (phones + small tablets) */}
-          <div className="space-y-2 md:hidden">
-            {invoices.map((inv) => {
-              const payStatus = getPaymentStatus(inv)
-              return (
-                <div key={inv.id} className="rounded-lg border bg-card p-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="min-w-0 flex-1 truncate font-medium">
-                      {inv.invoiceNumber ? `#${inv.invoiceNumber}` : inv.title}
-                    </span>
-                    <span className="shrink-0 font-semibold">
-                      ${inv.totalAmount.toFixed(2)}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-                    <Badge
-                      variant={
-                        payStatus === 'paid'
-                          ? 'default'
-                          : payStatus === 'partial'
-                            ? 'secondary'
-                            : 'outline'
-                      }
-                    >
-                      {t(payStatus)}
-                    </Badge>
-                    {inv.vehicle && (
-                      <span className="truncate">
-                        {inv.vehicle.make} {inv.vehicle.model}
-                      </span>
-                    )}
-                    <span>
-                      {formatPortalDate(inv.startDateTime ?? inv.serviceDate)}
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-center gap-4">
-                    {inv.publicToken && (
-                      <Link
-                        href={`/share/invoice/${orgId}/${inv.publicToken}`}
-                        className="text-sm text-brand-text hover:underline"
-                      >
-                        {t('view')}
-                      </Link>
-                    )}
-                    <a
-                      href={`/portal/${orgId}/invoices/${inv.id}/pdf`}
-                      download
-                      className="inline-flex items-center gap-1 text-sm text-brand-text hover:underline"
-                    >
-                      <Download className="h-4 w-4" />
-                      {t('download')}
-                    </a>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Table (md and up) */}
-          <div className="hidden rounded-lg border md:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('invoice')}</TableHead>
-                  <TableHead>{t('vehicle')}</TableHead>
-                  <TableHead>{t('date')}</TableHead>
-                  <TableHead>{t('amount')}</TableHead>
-                  <TableHead>{t('payment')}</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {invoices.map((inv) => {
-                  const payStatus = getPaymentStatus(inv)
-                  return (
-                    <TableRow key={inv.id}>
-                      <TableCell className="font-medium">
+            {/* Card list (phones + small tablets) */}
+            <div className="space-y-2 md:hidden">
+              {invoices.map((inv) => {
+                const payStatus = getPaymentStatus(inv)
+                return (
+                  <div key={inv.id} className="rounded-lg border bg-card p-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="min-w-0 flex-1 truncate font-medium">
                         {inv.invoiceNumber ? `#${inv.invoiceNumber}` : inv.title}
-                      </TableCell>
-                      <TableCell>
-                        {inv.vehicle?.make} {inv.vehicle?.model}
-                      </TableCell>
-                      <TableCell>
-                        {formatPortalDate(inv.startDateTime ?? inv.serviceDate)}
-                      </TableCell>
-                      <TableCell>${inv.totalAmount.toFixed(2)}</TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            payStatus === 'paid'
-                              ? 'default'
-                              : payStatus === 'partial'
-                                ? 'secondary'
-                                : 'outline'
-                          }
+                      </span>
+                      <span className="shrink-0 font-semibold">${inv.totalAmount.toFixed(2)}</span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+                      <Badge
+                        variant={
+                          payStatus === 'paid'
+                            ? 'default'
+                            : payStatus === 'partial'
+                              ? 'secondary'
+                              : 'outline'
+                        }
+                      >
+                        {t(payStatus)}
+                      </Badge>
+                      {inv.vehicle && (
+                        <span className="truncate">
+                          {inv.vehicle.make} {inv.vehicle.model}
+                        </span>
+                      )}
+                      <span>{formatPortalDate(inv.startDateTime ?? inv.serviceDate)}</span>
+                    </div>
+                    <div className="mt-3 flex items-center gap-4">
+                      {inv.publicToken && (
+                        <Link
+                          href={`/share/invoice/${orgId}/${inv.publicToken}`}
+                          className="text-sm text-brand-text hover:underline"
                         >
-                          {t(payStatus)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          {inv.publicToken && (
-                            <Link
-                              href={`/share/invoice/${orgId}/${inv.publicToken}`}
-                              className="text-sm text-brand-text hover:underline"
-                            >
-                              {t('view')}
-                            </Link>
-                          )}
-                          <a
-                            href={`/portal/${orgId}/invoices/${inv.id}/pdf`}
-                            download
-                            className="inline-flex items-center gap-1 text-sm text-brand-text hover:underline"
+                          {t('view')}
+                        </Link>
+                      )}
+                      <a
+                        href={`/portal/${orgId}/invoices/${inv.id}/pdf`}
+                        download
+                        className="inline-flex items-center gap-1 text-sm text-brand-text hover:underline"
+                      >
+                        <Download className="h-4 w-4" />
+                        {t('download')}
+                      </a>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Table (md and up) */}
+            <div className="hidden rounded-lg border md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('invoice')}</TableHead>
+                    <TableHead>{t('vehicle')}</TableHead>
+                    <TableHead>{t('date')}</TableHead>
+                    <TableHead>{t('amount')}</TableHead>
+                    <TableHead>{t('payment')}</TableHead>
+                    <TableHead />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {invoices.map((inv) => {
+                    const payStatus = getPaymentStatus(inv)
+                    return (
+                      <TableRow key={inv.id}>
+                        <TableCell className="font-medium">
+                          {inv.invoiceNumber ? `#${inv.invoiceNumber}` : inv.title}
+                        </TableCell>
+                        <TableCell>
+                          {inv.vehicle?.make} {inv.vehicle?.model}
+                        </TableCell>
+                        <TableCell>
+                          {formatPortalDate(inv.startDateTime ?? inv.serviceDate)}
+                        </TableCell>
+                        <TableCell>${inv.totalAmount.toFixed(2)}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              payStatus === 'paid'
+                                ? 'default'
+                                : payStatus === 'partial'
+                                  ? 'secondary'
+                                  : 'outline'
+                            }
                           >
-                            <Download className="h-4 w-4" />
-                            {t('download')}
-                          </a>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </div>
+                            {t(payStatus)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            {inv.publicToken && (
+                              <Link
+                                href={`/share/invoice/${orgId}/${inv.publicToken}`}
+                                className="text-sm text-brand-text hover:underline"
+                              >
+                                {t('view')}
+                              </Link>
+                            )}
+                            <a
+                              href={`/portal/${orgId}/invoices/${inv.id}/pdf`}
+                              download
+                              className="inline-flex items-center gap-1 text-sm text-brand-text hover:underline"
+                            >
+                              <Download className="h-4 w-4" />
+                              {t('download')}
+                            </a>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </div>
           </>
         )}
       </div>

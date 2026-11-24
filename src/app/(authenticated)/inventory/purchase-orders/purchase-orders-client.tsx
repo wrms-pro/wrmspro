@@ -162,8 +162,7 @@ export function PurchaseOrdersClient({
   }
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
-  const canSave =
-    supplierId !== '' && lines.some((l) => l.description.trim() !== '') && !saving
+  const canSave = supplierId !== '' && lines.some((l) => l.description.trim() !== '') && !saving
 
   return (
     <>

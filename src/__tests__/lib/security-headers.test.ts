@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { baseSecurityHeaders, contentSecurityPolicy, cspHeaderKey, storageOrigins } from '@/lib/security-headers'
+import {
+  baseSecurityHeaders,
+  contentSecurityPolicy,
+  cspHeaderKey,
+  storageOrigins,
+} from '@/lib/security-headers'
 
 function asMap(headers: Array<{ key: string; value: string }>) {
   return Object.fromEntries(headers.map((h) => [h.key, h.value]))
@@ -129,7 +134,12 @@ describe('cspHeaderKey', () => {
 })
 
 describe('storage origins for signed file URLs', () => {
-  const s3 = { STORAGE_SIGNED_REDIRECT: 'true', STORAGE_DRIVER: 's3', S3_BUCKET_NAME: 'shop-assets', S3_REGION: 'us-east-1' }
+  const s3 = {
+    STORAGE_SIGNED_REDIRECT: 'true',
+    STORAGE_DRIVER: 's3',
+    S3_BUCKET_NAME: 'shop-assets',
+    S3_REGION: 'us-east-1',
+  }
 
   it('adds nothing unless signed redirects are on with S3', () => {
     expect(storageOrigins({ ...s3, STORAGE_SIGNED_REDIRECT: undefined })).toEqual([])
@@ -144,7 +154,9 @@ describe('storage origins for signed file URLs', () => {
   })
 
   it('uses the origin of a custom endpoint, dropping any path', () => {
-    expect(storageOrigins({ ...s3, S3_ENDPOINT: 'http://localhost:9000/some/path' })).toEqual(['http://localhost:9000'])
+    expect(storageOrigins({ ...s3, S3_ENDPOINT: 'http://localhost:9000/some/path' })).toEqual([
+      'http://localhost:9000',
+    ])
   })
 
   it('lets images and video load from those hosts and nothing else', () => {

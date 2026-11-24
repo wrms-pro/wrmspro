@@ -176,7 +176,6 @@ interface DashboardInspection {
   items: { id: string; condition: string }[]
 }
 
-
 interface DashboardQuoteRequest {
   id: string
   status: string
@@ -354,7 +353,6 @@ export function DashboardClient({
     excludedCard,
     ...(onboardingChecklist ? [] : (['gettingStarted'] as const)),
     ...(tireHotelSummary ? [] : (['tireHotel'] as const)),
-
   ])
   const availableIds = DASHBOARD_CARD_IDS.filter((id) => !excludedIds.has(id))
   const hiddenSet = new Set<string>(layout.hidden)
@@ -458,7 +456,6 @@ export function DashboardClient({
     recentAuditLogs.length === 0 ? 'recentActivity' : null,
     recentObservations.length === 0 ? 'recentObservations' : null,
   ].filter((id): id is string => id !== null)
-
 
   /** The one next step an empty card offers, styled the same everywhere. */
   const emptyAction = (label: string, href: string) => (
@@ -1148,7 +1145,6 @@ export function DashboardClient({
                 )}
               </AppCard>
             ),
-
 
             quoteRequests: (
               <AppCard

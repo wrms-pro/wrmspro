@@ -20,7 +20,10 @@ export function FaultCodeLookup({ initialCodes }: { initialCodes: DtcCodeEntry[]
     startTransition(() => {
       const results = searchDtcDictionary(val, 50)
       setCodes(results)
-      if (results.length > 0 && (!selectedCode || !results.some((c) => c.code === selectedCode.code))) {
+      if (
+        results.length > 0 &&
+        (!selectedCode || !results.some((c) => c.code === selectedCode.code))
+      ) {
         setSelectedCode(results[0])
       }
     })
@@ -29,7 +32,11 @@ export function FaultCodeLookup({ initialCodes }: { initialCodes: DtcCodeEntry[]
   const getSeverityBadge = (severity: DtcCodeEntry['severity']) => {
     switch (severity) {
       case 'critical':
-        return <Badge variant="destructive" className="bg-red-600 text-white">Critical</Badge>
+        return (
+          <Badge variant="destructive" className="bg-red-600 text-white">
+            Critical
+          </Badge>
+        )
       case 'high':
         return <Badge className="bg-orange-500 text-white">High</Badge>
       case 'medium':
@@ -49,7 +56,8 @@ export function FaultCodeLookup({ initialCodes }: { initialCodes: DtcCodeEntry[]
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold tracking-tight">OBD-II Diagnostic Fault Codes (DTC)</h1>
         <p className="text-muted-foreground">
-          Instant generic SAE J2012 / ISO standard fault code directory with symptoms, diagnostic causes, and severity ratings.
+          Instant generic SAE J2012 / ISO standard fault code directory with symptoms, diagnostic
+          causes, and severity ratings.
         </p>
       </div>
 
@@ -99,7 +107,9 @@ export function FaultCodeLookup({ initialCodes }: { initialCodes: DtcCodeEntry[]
                       >
                         <div className="space-y-1 min-w-0 pr-2">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-sm tracking-wide">{item.code}</span>
+                            <span className="font-mono font-bold text-sm tracking-wide">
+                              {item.code}
+                            </span>
                             {getSeverityBadge(item.severity)}
                           </div>
                           <p className="text-sm font-medium truncate">{item.title}</p>
@@ -125,7 +135,9 @@ export function FaultCodeLookup({ initialCodes }: { initialCodes: DtcCodeEntry[]
                               {getSeverityBadge(selectedCode.severity)}
                               <Badge variant="outline">{selectedCode.system}</Badge>
                             </div>
-                            <CardTitle className="text-lg leading-tight mt-1">{selectedCode.title}</CardTitle>
+                            <CardTitle className="text-lg leading-tight mt-1">
+                              {selectedCode.title}
+                            </CardTitle>
                             <CardDescription>{selectedCode.subsystem}</CardDescription>
                           </div>
                         </div>

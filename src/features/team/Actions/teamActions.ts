@@ -3,10 +3,7 @@
 import { db } from '@/lib/db'
 import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
-import {
-  createOrganizationSchema,
-  updateMemberRoleSchema,
-} from '../Schema/teamSchema'
+import { createOrganizationSchema, updateMemberRoleSchema } from '../Schema/teamSchema'
 import { revalidatePath } from 'next/cache'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getMaxOrganizations, isCloudMode } from '@/lib/features'

@@ -98,7 +98,12 @@ export async function updateMarkType(input: unknown) {
         return tx.conditionMarkType.upsert({
           where: { organizationId_key: { organizationId, key } },
           update: data,
-          create: { organizationId, key, ...data, sortOrder: current?.sortOrder ?? catalogue.length },
+          create: {
+            organizationId,
+            key,
+            ...data,
+            sortOrder: current?.sortOrder ?? catalogue.length,
+          },
           select: { id: true, key: true, name: true },
         })
       })

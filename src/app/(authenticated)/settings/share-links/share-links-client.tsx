@@ -5,7 +5,13 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { toast } from 'sonner'
 import { Loader2, Share2, Shield, FileText, Car } from 'lucide-react'
 import {
@@ -38,7 +44,8 @@ export function ShareLinksClient({ initialSettings }: { initialSettings: ShareLi
       <div>
         <h2 className="text-xl font-semibold tracking-tight">Public Share Links</h2>
         <p className="text-sm text-muted-foreground">
-          Configure security, expiry limits, and customer visibility for shared quotes, invoices, and vehicle reports.
+          Configure security, expiry limits, and customer visibility for shared quotes, invoices,
+          and vehicle reports.
         </p>
       </div>
 
@@ -105,7 +112,8 @@ export function ShareLinksClient({ initialSettings }: { initialSettings: ShareLi
                 <Label className="text-base">Allow Customer PDF Download</Label>
               </div>
               <p className="text-sm text-muted-foreground">
-                Allow customers to download signed tax invoices and quotes as Australian compliant PDFs.
+                Allow customers to download signed tax invoices and quotes as Australian compliant
+                PDFs.
               </p>
             </div>
             <Switch

@@ -4,25 +4,9 @@ import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
 import { AuthButtons } from '@/app/(public)/auth-buttons'
 import { UseCaseData, ALL_USE_CASES } from '@/lib/use-cases-data'
-import {
-  SITE_NAME,
-  breadcrumbSchema,
-  faqSchema,
-  jsonLd,
-} from '@/lib/seo'
-import {
-  ArrowRight,
-  CheckCircle2,
-  AlertCircle,
-  Sparkles,
-  ChevronRight,
-  Menu,
-} from 'lucide-react'
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from '@/components/ui/sheet'
+import { SITE_NAME, breadcrumbSchema, faqSchema, jsonLd } from '@/lib/seo'
+import { ArrowRight, CheckCircle2, AlertCircle, Sparkles, ChevronRight, Menu } from 'lucide-react'
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { COMPANY } from '@/lib/company'
 
 const FOCUS_LINK =
@@ -56,9 +40,15 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
       {/* ── Announcement bar ────────────────────────────────────────── */}
       <div className="relative z-50 border-b border-brand/20 bg-brand/8 py-2 text-center text-xs font-medium text-brand-text sm:text-sm">
         <span className="inline-flex items-center gap-2">
-          <span className="size-1.5 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden="true" />
+          <span
+            className="size-1.5 rounded-full bg-brand motion-safe:animate-pulse"
+            aria-hidden="true"
+          />
           14-day free trial · Full access · Cancel anytime
-          <Link href="/auth/sign-up" className="ml-1 underline underline-offset-2 hover:no-underline">
+          <Link
+            href="/auth/sign-up"
+            className="ml-1 underline underline-offset-2 hover:no-underline"
+          >
             Start now →
           </Link>
         </span>
@@ -76,13 +66,27 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
           </Link>
 
           <div className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex">
-            <Link href="/#features" className={FOCUS_LINK}>Features</Link>
-            <Link href="/#workflow" className={FOCUS_LINK}>How it works</Link>
-            <Link href="/use-cases" className="text-foreground font-semibold">Use Cases</Link>
-            <Link href="/#hosting" className={FOCUS_LINK}>Hosting</Link>
-            <Link href="/pricing" className={FOCUS_LINK}>Pricing</Link>
-            <Link href="/blog" className={FOCUS_LINK}>Blog</Link>
-            <Link href="/docs" className={FOCUS_LINK}>Docs</Link>
+            <Link href="/#features" className={FOCUS_LINK}>
+              Features
+            </Link>
+            <Link href="/#workflow" className={FOCUS_LINK}>
+              How it works
+            </Link>
+            <Link href="/use-cases" className="text-foreground font-semibold">
+              Use Cases
+            </Link>
+            <Link href="/#hosting" className={FOCUS_LINK}>
+              Hosting
+            </Link>
+            <Link href="/pricing" className={FOCUS_LINK}>
+              Pricing
+            </Link>
+            <Link href="/blog" className={FOCUS_LINK}>
+              Blog
+            </Link>
+            <Link href="/docs" className={FOCUS_LINK}>
+              Docs
+            </Link>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -96,16 +100,35 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
               </SheetTrigger>
               <SheetContent side="right" className="w-[80vw] sm:w-[350px] p-6">
                 <div className="flex flex-col gap-6 mt-6">
-                  <Link href="/#features" className="text-lg font-medium">Features</Link>
-                  <Link href="/#workflow" className="text-lg font-medium">How it works</Link>
-                  <Link href="/use-cases" className="text-lg font-medium text-brand-text">Use Cases</Link>
-                  <Link href="/#hosting" className="text-lg font-medium">Hosting</Link>
-                  <Link href="/pricing" className="text-lg font-medium">Pricing</Link>
-                  <Link href="/blog" className="text-lg font-medium">Blog</Link>
-                  <Link href="/docs" className="text-lg font-medium">Docs</Link>
+                  <Link href="/#features" className="text-lg font-medium">
+                    Features
+                  </Link>
+                  <Link href="/#workflow" className="text-lg font-medium">
+                    How it works
+                  </Link>
+                  <Link href="/use-cases" className="text-lg font-medium text-brand-text">
+                    Use Cases
+                  </Link>
+                  <Link href="/#hosting" className="text-lg font-medium">
+                    Hosting
+                  </Link>
+                  <Link href="/pricing" className="text-lg font-medium">
+                    Pricing
+                  </Link>
+                  <Link href="/blog" className="text-lg font-medium">
+                    Blog
+                  </Link>
+                  <Link href="/docs" className="text-lg font-medium">
+                    Docs
+                  </Link>
                   <div className="h-px bg-border my-2" />
-                  <Link href="/auth/sign-in" className="text-lg font-medium text-muted-foreground">Sign in</Link>
-                  <Button asChild className="w-full justify-center bg-brand text-brand-foreground rounded-full">
+                  <Link href="/auth/sign-in" className="text-lg font-medium text-muted-foreground">
+                    Sign in
+                  </Link>
+                  <Button
+                    asChild
+                    className="w-full justify-center bg-brand text-brand-foreground rounded-full"
+                  >
                     <Link href="/auth/sign-up">Start free trial</Link>
                   </Button>
                 </div>
@@ -118,9 +141,13 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
       {/* ── Breadcrumb Bar ─────────────────────────────────────────── */}
       <div className="border-b border-border/40 bg-card/30">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-6 lg:px-8">
-          <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
+          <Link href="/" className="hover:text-foreground transition-colors">
+            Home
+          </Link>
           <ChevronRight className="size-3.5" />
-          <Link href="/use-cases" className="hover:text-foreground transition-colors">Use Cases</Link>
+          <Link href="/use-cases" className="hover:text-foreground transition-colors">
+            Use Cases
+          </Link>
           <ChevronRight className="size-3.5" />
           <span className="font-medium text-foreground">{data.shortTitle}</span>
         </div>
@@ -147,7 +174,11 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
             </div>
 
             <div className="mt-8 flex flex-wrap gap-4">
-              <Button asChild size="lg" className="rounded-full bg-brand text-brand-foreground shadow-lg shadow-brand/20 hover:shadow-brand/30">
+              <Button
+                asChild
+                size="lg"
+                className="rounded-full bg-brand text-brand-foreground shadow-lg shadow-brand/20 hover:shadow-brand/30"
+              >
                 <Link href="/auth/sign-up">
                   Start 14-Day Free Trial
                   <ArrowRight className="ml-2 size-4" />
@@ -166,7 +197,9 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl">
             <div className="border-b border-border/60 bg-muted/40 px-4 py-3 flex items-center justify-between text-xs text-muted-foreground">
-              <span className="font-medium text-foreground">{data.screenshots.primary.caption}</span>
+              <span className="font-medium text-foreground">
+                {data.screenshots.primary.caption}
+              </span>
               <span className="hidden sm:inline">WRMS Pro Workshop Interface</span>
             </div>
             <div className="relative aspect-[16/9] w-full bg-muted/20">
@@ -204,7 +237,10 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
               </h3>
               <div className="space-y-4">
                 {data.challenges.map((c, i) => (
-                  <div key={i} className="rounded-xl border border-destructive/20 bg-destructive/5 p-5">
+                  <div
+                    key={i}
+                    className="rounded-xl border border-destructive/20 bg-destructive/5 p-5"
+                  >
                     <p className="font-semibold text-foreground">{c.problem}</p>
                     <p className="mt-2 text-sm text-muted-foreground">{c.impact}</p>
                   </div>
@@ -220,7 +256,10 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
               </h3>
               <div className="space-y-4">
                 {data.solutions.map((s, i) => (
-                  <div key={i} className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-5">
+                  <div
+                    key={i}
+                    className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-5"
+                  >
                     <p className="font-semibold text-foreground">{s.title}</p>
                     <p className="mt-2 text-sm text-muted-foreground">{s.description}</p>
                   </div>
@@ -271,11 +310,18 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {data.workflowSteps.map((step, i) => (
-              <div key={i} className="relative rounded-2xl border border-border/60 bg-card/40 p-6 flex flex-col justify-between">
+              <div
+                key={i}
+                className="relative rounded-2xl border border-border/60 bg-card/40 p-6 flex flex-col justify-between"
+              >
                 <div>
-                  <div className="text-3xl font-extrabold text-brand-text mb-4 font-mono">{step.step}</div>
+                  <div className="text-3xl font-extrabold text-brand-text mb-4 font-mono">
+                    {step.step}
+                  </div>
                   <h3 className="font-bold text-foreground text-base mb-2">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{step.description}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {step.description}
+                  </p>
                 </div>
               </div>
             ))}
@@ -285,7 +331,9 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
           {data.screenshots.secondary && (
             <div className="mt-16 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xl">
               <div className="border-b border-border/60 bg-muted/40 px-4 py-3 flex items-center justify-between text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">{data.screenshots.secondary.caption}</span>
+                <span className="font-medium text-foreground">
+                  {data.screenshots.secondary.caption}
+                </span>
               </div>
               <div className="relative aspect-[16/9] w-full bg-muted/20">
                 <Image
@@ -329,7 +377,10 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Explore More Use Cases</h2>
-            <Link href="/use-cases" className="text-sm font-medium text-brand-text hover:underline flex items-center gap-1">
+            <Link
+              href="/use-cases"
+              className="text-sm font-medium text-brand-text hover:underline flex items-center gap-1"
+            >
               View all 10 use cases <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -346,7 +397,9 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
                   <h3 className="font-bold text-foreground text-base mt-2 group-hover:text-brand-text transition-colors">
                     {other.shortTitle}
                   </h3>
-                  <p className="text-xs text-muted-foreground line-clamp-2 mt-2">{other.description}</p>
+                  <p className="text-xs text-muted-foreground line-clamp-2 mt-2">
+                    {other.description}
+                  </p>
                 </div>
                 <div className="mt-4 flex items-center text-xs font-medium text-brand-text group-hover:translate-x-1 transition-transform">
                   Read use case →
@@ -367,7 +420,11 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
             Start your 14-day free trial with full access. No credit card required to start.
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Button asChild size="lg" className="rounded-full bg-brand text-brand-foreground shadow-lg shadow-brand/20">
+            <Button
+              asChild
+              size="lg"
+              className="rounded-full bg-brand text-brand-foreground shadow-lg shadow-brand/20"
+            >
               <Link href="/auth/sign-up">Start 14-Day Free Trial</Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="rounded-full">
@@ -385,13 +442,27 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
               <AuthLogo alt="WRMS Pro" />
             </Link>
             <div className="flex flex-wrap gap-6 text-sm text-muted-foreground font-medium justify-center">
-              <Link href="/use-cases" className="hover:text-brand-text transition-colors">Use Cases</Link>
-              <Link href="/pricing" className="hover:text-brand-text transition-colors">Pricing</Link>
-              <Link href="/blog" className="hover:text-brand-text transition-colors">Blog</Link>
-              <Link href="/docs" className="hover:text-brand-text transition-colors">Docs</Link>
-              <Link href="/terms" className="hover:text-brand-text transition-colors">Terms</Link>
-              <Link href="/privacy" className="hover:text-brand-text transition-colors">Privacy</Link>
-              <Link href="/contact" className="hover:text-brand-text transition-colors">Contact</Link>
+              <Link href="/use-cases" className="hover:text-brand-text transition-colors">
+                Use Cases
+              </Link>
+              <Link href="/pricing" className="hover:text-brand-text transition-colors">
+                Pricing
+              </Link>
+              <Link href="/blog" className="hover:text-brand-text transition-colors">
+                Blog
+              </Link>
+              <Link href="/docs" className="hover:text-brand-text transition-colors">
+                Docs
+              </Link>
+              <Link href="/terms" className="hover:text-brand-text transition-colors">
+                Terms
+              </Link>
+              <Link href="/privacy" className="hover:text-brand-text transition-colors">
+                Privacy
+              </Link>
+              <Link href="/contact" className="hover:text-brand-text transition-colors">
+                Contact
+              </Link>
             </div>
             <span className="text-center text-sm text-muted-foreground md:text-right">
               © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.

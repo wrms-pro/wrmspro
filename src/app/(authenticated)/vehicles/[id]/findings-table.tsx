@@ -185,7 +185,10 @@ export function FindingsTable({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {f.faultCode && (
-                      <Badge variant="outline" className="font-mono text-xs font-bold text-primary border-primary/40">
+                      <Badge
+                        variant="outline"
+                        className="font-mono text-xs font-bold text-primary border-primary/40"
+                      >
                         {f.faultCode}
                       </Badge>
                     )}
@@ -305,7 +308,10 @@ export function FindingsTable({
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             {f.faultCode && (
-                              <Badge variant="outline" className="font-mono text-xs font-bold text-primary border-primary/40">
+                              <Badge
+                                variant="outline"
+                                className="font-mono text-xs font-bold text-primary border-primary/40"
+                              >
                                 {f.faultCode}
                               </Badge>
                             )}

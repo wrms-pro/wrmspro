@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { Loader2, Pencil, Plus, Trash2, } from 'lucide-react'
+import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { AppCard } from '@/components/app-card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -97,13 +97,35 @@ export function TimeOffList({ initialAbsences, technicians, canEdit }: Props) {
   const reasonBadge = (reason: string) => {
     switch (reason) {
       case 'sick':
-        return <Badge variant="destructive" className="text-[10px] px-1 py-0 h-4">Sick Leave</Badge>
+        return (
+          <Badge variant="destructive" className="text-[10px] px-1 py-0 h-4">
+            Sick Leave
+          </Badge>
+        )
       case 'training':
-        return <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4 bg-sky-500/10 text-sky-700 dark:text-sky-300">Training</Badge>
+        return (
+          <Badge
+            variant="secondary"
+            className="text-[10px] px-1 py-0 h-4 bg-sky-500/10 text-sky-700 dark:text-sky-300"
+          >
+            Training
+          </Badge>
+        )
       case 'other':
-        return <Badge variant="outline" className="text-[10px] px-1 py-0 h-4">Other</Badge>
+        return (
+          <Badge variant="outline" className="text-[10px] px-1 py-0 h-4">
+            Other
+          </Badge>
+        )
       default:
-        return <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">Holiday</Badge>
+        return (
+          <Badge
+            variant="secondary"
+            className="text-[10px] px-1 py-0 h-4 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+          >
+            Holiday
+          </Badge>
+        )
     }
   }
 
@@ -111,7 +133,8 @@ export function TimeOffList({ initialAbsences, technicians, canEdit }: Props) {
     <AppCard
       title={t('title', { defaultMessage: 'Technician Leave & Time Off' })}
       description={t('description', {
-        defaultMessage: 'Track scheduled vacation, sick days, training and leave for workshop technicians. Unavailable periods are shaded on the workboard.',
+        defaultMessage:
+          'Track scheduled vacation, sick days, training and leave for workshop technicians. Unavailable periods are shaded on the workboard.',
       })}
       action={
         canEdit && technicians.length > 0 ? (
@@ -137,10 +160,7 @@ export function TimeOffList({ initialAbsences, technicians, canEdit }: Props) {
         ) : (
           <div className="divide-y divide-border/60">
             {absences.map((a) => (
-              <div
-                key={a.id}
-                className="flex items-center justify-between py-2.5 text-sm"
-              >
+              <div key={a.id} className="flex items-center justify-between py-2.5 text-sm">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-foreground">{a.technicianName}</span>
@@ -207,7 +227,8 @@ export function TimeOffList({ initialAbsences, technicians, canEdit }: Props) {
             </DialogTitle>
             <DialogDescription>
               {t('removeBody', {
-                defaultMessage: 'The technician will be marked as available for scheduling on these dates.',
+                defaultMessage:
+                  'The technician will be marked as available for scheduling on these dates.',
               })}
             </DialogDescription>
           </DialogHeader>

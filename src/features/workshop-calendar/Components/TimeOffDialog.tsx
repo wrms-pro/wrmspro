@@ -49,14 +49,7 @@ interface Props {
   saving: boolean
 }
 
-export function TimeOffDialog({
-  open,
-  onOpenChange,
-  absence,
-  technicians,
-  onSave,
-  saving,
-}: Props) {
+export function TimeOffDialog({ open, onOpenChange, absence, technicians, onSave, saving }: Props) {
   const t = useTranslations('workshopCalendar.timeOff')
   const [technicianId, setTechnicianId] = useState('')
   const [startDate, setStartDate] = useState('')
@@ -112,18 +105,23 @@ export function TimeOffDialog({
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>
-              {absence ? t('editTitle', { defaultMessage: 'Edit leave' }) : t('addTitle', { defaultMessage: 'Book time off' })}
+              {absence
+                ? t('editTitle', { defaultMessage: 'Edit leave' })
+                : t('addTitle', { defaultMessage: 'Book time off' })}
             </DialogTitle>
             <DialogDescription>
               {t('dialogBody', {
-                defaultMessage: 'Schedule technician vacation, sick leave, training or other absence. Workboard lane will shade this technician as away.',
+                defaultMessage:
+                  'Schedule technician vacation, sick leave, training or other absence. Workboard lane will shade this technician as away.',
               })}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-3">
             <div className="space-y-1.5">
-              <Label htmlFor="absence-tech">{t('technician', { defaultMessage: 'Technician' })}</Label>
+              <Label htmlFor="absence-tech">
+                {t('technician', { defaultMessage: 'Technician' })}
+              </Label>
               <Select value={technicianId} onValueChange={setTechnicianId}>
                 <SelectTrigger id="absence-tech">
                   <SelectValue placeholder="Select technician" />
@@ -155,7 +153,9 @@ export function TimeOffDialog({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="absence-start">{t('startDate', { defaultMessage: 'From date' })}</Label>
+                <Label htmlFor="absence-start">
+                  {t('startDate', { defaultMessage: 'From date' })}
+                </Label>
                 <Input
                   id="absence-start"
                   type="date"
@@ -199,7 +199,9 @@ export function TimeOffDialog({
             {hasPartialHours && (
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1.5">
-                  <Label htmlFor="absence-start-time">{t('startTime', { defaultMessage: 'From time' })}</Label>
+                  <Label htmlFor="absence-start-time">
+                    {t('startTime', { defaultMessage: 'From time' })}
+                  </Label>
                   <Input
                     id="absence-start-time"
                     type="time"
@@ -208,7 +210,9 @@ export function TimeOffDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="absence-end-time">{t('endTime', { defaultMessage: 'Until time' })}</Label>
+                  <Label htmlFor="absence-end-time">
+                    {t('endTime', { defaultMessage: 'Until time' })}
+                  </Label>
                   <Input
                     id="absence-end-time"
                     type="time"
@@ -220,7 +224,9 @@ export function TimeOffDialog({
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="absence-note">{t('note', { defaultMessage: 'Note (optional)' })}</Label>
+              <Label htmlFor="absence-note">
+                {t('note', { defaultMessage: 'Note (optional)' })}
+              </Label>
               <Textarea
                 id="absence-note"
                 rows={2}

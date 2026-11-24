@@ -27,7 +27,11 @@ export function calculateDueDate(baseDate: Date, intervalMonths: number): Date {
 /**
  * Checks if a vehicle is within the advance reminder window.
  */
-export function isWithinAdvanceWindow(dueDate: Date, advanceDays: number, asOf = new Date()): boolean {
+export function isWithinAdvanceWindow(
+  dueDate: Date,
+  advanceDays: number,
+  asOf = new Date()
+): boolean {
   const timeDiff = dueDate.getTime() - asOf.getTime()
   const daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24))
   return daysDiff <= advanceDays && daysDiff >= 0

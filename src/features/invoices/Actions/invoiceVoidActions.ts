@@ -94,9 +94,7 @@ export async function voidInvoice(input: unknown) {
       })
     },
     {
-      requiredPermissions: [
-        { action: PermissionAction.VOID, subject: PermissionSubject.INVOICES },
-      ],
+      requiredPermissions: [{ action: PermissionAction.VOID, subject: PermissionSubject.INVOICES }],
       audit: ({ result }) => ({
         action: 'invoice.void',
         entity: 'Invoice',

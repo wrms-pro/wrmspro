@@ -39,7 +39,12 @@ const READY = { id: 'st-ready', name: 'Ready for pickup', stage: 'completed' }
 
 beforeEach(() => {
   vi.clearAllMocks()
-  serviceRecord.findFirst.mockResolvedValue({ id: 'rec-1', status: 'in-progress', title: 'Job', vehicleId: 'veh-1' })
+  serviceRecord.findFirst.mockResolvedValue({
+    id: 'rec-1',
+    status: 'in-progress',
+    title: 'Job',
+    vehicleId: 'veh-1',
+  })
   serviceRecord.update.mockResolvedValue({})
   workOrderStatus.findFirst.mockResolvedValue(READY)
 })

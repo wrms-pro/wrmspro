@@ -206,7 +206,12 @@ export async function syncQuickBooksInvoice(
   realmId: string,
   invoice: QuickBooksInvoiceInput,
   useSandbox = false
-): Promise<{ qboInvoiceId: string; docNumber: string; syncToken: string; totalAmountDollars: number }> {
+): Promise<{
+  qboInvoiceId: string
+  docNumber: string
+  syncToken: string
+  totalAmountDollars: number
+}> {
   const base = getApiBase(realmId, useSandbox)
 
   let subtotalCents = 0
@@ -227,7 +232,8 @@ export async function syncQuickBooksInvoice(
     }
     calculatedTaxCents += lineTaxCents
 
-    const taxCodeValue = line.taxCode || (line.taxable === false || line.taxRatePercent === 0 ? 'NON' : 'TAX')
+    const taxCodeValue =
+      line.taxCode || (line.taxable === false || line.taxRatePercent === 0 ? 'NON' : 'TAX')
 
     return {
       LineNum: index + 1,
@@ -236,7 +242,9 @@ export async function syncQuickBooksInvoice(
       DetailType: 'SalesItemLineDetail',
       SalesItemLineDetail: {
         Qty: line.quantity || 1,
-        UnitPrice: line.unitPriceCents ? Number((line.unitPriceCents / 100).toFixed(2)) : lineDollars,
+        UnitPrice: line.unitPriceCents
+          ? Number((line.unitPriceCents / 100).toFixed(2))
+          : lineDollars,
         TaxCodeRef: {
           value: taxCodeValue,
         },
@@ -244,7 +252,8 @@ export async function syncQuickBooksInvoice(
     }
   })
 
-  const taxCents = invoice.explicitTaxCents !== undefined ? invoice.explicitTaxCents : calculatedTaxCents
+  const taxCents =
+    invoice.explicitTaxCents !== undefined ? invoice.explicitTaxCents : calculatedTaxCents
   const totalCents = subtotalCents + taxCents
   const totalAmountDollars = Number((totalCents / 100).toFixed(2))
 

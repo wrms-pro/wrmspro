@@ -48,7 +48,9 @@ export async function sendMetaWhatsAppMessage(
   return { messageId: data.messages?.[0]?.id }
 }
 
-export async function validateMetaWhatsAppCredentials(config: WhatsAppMetaConfig): Promise<boolean> {
+export async function validateMetaWhatsAppCredentials(
+  config: WhatsAppMetaConfig
+): Promise<boolean> {
   const res = await fetch(`${META_API_BASE}/${encodeURIComponent(config.phoneNumberId)}`, {
     headers: {
       Authorization: `Bearer ${config.accessToken}`,

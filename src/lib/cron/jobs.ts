@@ -55,7 +55,7 @@ export const CRON_JOBS = {
   'appointment-notifications': { schedule: '*/30 * * * *', run: runAppointmentNotifications },
   'backup-runs': { schedule: '0 3 * * *', run: runScheduledBackups },
   'sweep-orphan-files': { schedule: '0 4 * * *', run: runSweepOrphanFiles },
-  'heartbeat': { schedule: '*/5 * * * *', run: runHeartbeat },
+  heartbeat: { schedule: '*/5 * * * *', run: runHeartbeat },
   'cleanup-status-reports': {
     schedule: '0 4 * * *',
     run: async () => {

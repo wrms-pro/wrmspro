@@ -38,7 +38,7 @@ describe('plan pricing', () => {
 
   it.each(SURFACES)('%s reads the shared pricing', (file) => {
     const src = readFileSync(join(process.cwd(), 'src', file), 'utf8')
-    expect(src).toContain("@/lib/pricing")
+    expect(src).toContain('@/lib/pricing')
     expect(src).not.toMatch(/(monthlyPrice|annualPrice|price):\s*(85|115|150|250|68|92|120|200)\b/)
     expect(src).not.toMatch(/'\$(85|115|150|250)'/)
   })

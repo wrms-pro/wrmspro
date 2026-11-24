@@ -27,7 +27,12 @@ export const DEFAULT_DOCUMENT_SECTIONS: DocumentSectionConfig[] = [
   { id: 'header', title: 'Document Header & Logo', visible: true, sortOrder: 0 },
   { id: 'workshop_details', title: 'Workshop Address & ABN', visible: true, sortOrder: 1 },
   { id: 'customer_details', title: 'Customer Contact Info', visible: true, sortOrder: 2 },
-  { id: 'vehicle_details', title: 'Vehicle Identification & Odometer', visible: true, sortOrder: 3 },
+  {
+    id: 'vehicle_details',
+    title: 'Vehicle Identification & Odometer',
+    visible: true,
+    sortOrder: 3,
+  },
   { id: 'line_items', title: 'Labor & Parts Line Items', visible: true, sortOrder: 4 },
   { id: 'totals_summary', title: 'Tax & Totals Summary', visible: true, sortOrder: 5 },
   { id: 'condition_map', title: 'Vehicle Condition Diagram', visible: true, sortOrder: 6 },

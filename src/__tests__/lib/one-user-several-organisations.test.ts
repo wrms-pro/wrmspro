@@ -165,8 +165,7 @@ describe('saveDashboardLayout', () => {
     ] as never)
     vi.mocked(db.dashboardWidget.findMany).mockImplementation((async (args: {
       where: { organizationId: string }
-    }) =>
-      args.where.organizationId === ORG_A ? [{ id: 'w-a' }] : [{ id: 'w-b' }]) as never)
+    }) => (args.where.organizationId === ORG_A ? [{ id: 'w-a' }] : [{ id: 'w-b' }])) as never)
 
     const result = await saveDashboardLayout({
       version: 2,

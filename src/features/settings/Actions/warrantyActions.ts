@@ -6,11 +6,8 @@ import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { SETTING_KEYS } from '../Schema/settingsSchema'
-import {
-  readWarrantyDefaults,
-  WARRANTY_SETTING_KEYS,
-} from '../Lib/warrantyDefaults'
-import { WARRANTY_NONE, } from '@/lib/warranty'
+import { readWarrantyDefaults, WARRANTY_SETTING_KEYS } from '../Lib/warrantyDefaults'
+import { WARRANTY_NONE } from '@/lib/warranty'
 
 const MANAGE = [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }]
 

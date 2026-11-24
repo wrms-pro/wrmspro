@@ -188,9 +188,7 @@ describe('GET /api/public/confirm-email-change', () => {
     expect(mockDeleteSessions).toHaveBeenCalledWith({ where: { userId: 'user-1' } })
 
     // The address that just lost the account is told, with the name escaped.
-    expect(mockSendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: 'old@example.com' })
-    )
+    expect(mockSendMail).toHaveBeenCalledWith(expect.objectContaining({ to: 'old@example.com' }))
     const html = mockSendMail.mock.calls[0][0].html as string
     expect(html).toContain('new@example.com')
     expect(html).not.toContain('<b>Old</b>')

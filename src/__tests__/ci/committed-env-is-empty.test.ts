@@ -19,6 +19,8 @@ describe('src/lib/env.ts', () => {
   })
 
   it('names no environment variable', () => {
-    expect(source).not.toMatch(/"(DATABASE_URL|BETTER_AUTH_SECRET|STRIPE_SECRET_KEY|GOOGLE_CLIENT_SECRET|TURNSTILE_SECRET_KEY)"\s*:/)
+    expect(source).not.toMatch(
+      /"(DATABASE_URL|BETTER_AUTH_SECRET|STRIPE_SECRET_KEY|GOOGLE_CLIENT_SECRET|TURNSTILE_SECRET_KEY)"\s*:/
+    )
   })
 })

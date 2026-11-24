@@ -32,13 +32,18 @@ vi.mock('@/lib/db', () => ({
 
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
-import { createInventoryPart, updateInventoryPart } from '@/features/inventory/Actions/inventoryActions'
+import {
+  createInventoryPart,
+  updateInventoryPart,
+} from '@/features/inventory/Actions/inventoryActions'
 
 const ORG = 'org-1'
 
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.mocked(getCachedSession).mockResolvedValue({ user: { id: 'user-1', email: 'o@example.com' } } as never)
+  vi.mocked(getCachedSession).mockResolvedValue({
+    user: { id: 'user-1', email: 'o@example.com' },
+  } as never)
   vi.mocked(getCachedMembership).mockResolvedValue({
     organizationId: ORG,
     role: 'owner',
@@ -47,7 +52,8 @@ beforeEach(() => {
   } as never)
   vi.mocked(db.user.findUnique).mockResolvedValue({ isSuperAdmin: false } as never)
   vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(db.inventoryPart.findFirst).mockResolvedValue({ id: 'part-1' } as never)
   vi.mocked(db.inventoryPart.updateMany).mockResolvedValue({ count: 1 } as never)
   vi.mocked(db.storedImage.findMany).mockResolvedValue([] as never)
@@ -73,7 +79,11 @@ describe('supplier ownership on inventory parts', () => {
 
   it('allows its own supplier, and clearing the supplier', async () => {
     vi.mocked(db.supplier.findFirst).mockResolvedValue({ id: 'own-supplier' } as never)
-    expect(await updateInventoryPart({ id: 'part-1', supplierId: 'own-supplier' })).toMatchObject({ success: true })
-    expect(await updateInventoryPart({ id: 'part-1', supplierId: null })).toMatchObject({ success: true })
+    expect(await updateInventoryPart({ id: 'part-1', supplierId: 'own-supplier' })).toMatchObject({
+      success: true,
+    })
+    expect(await updateInventoryPart({ id: 'part-1', supplierId: null })).toMatchObject({
+      success: true,
+    })
   })
 })

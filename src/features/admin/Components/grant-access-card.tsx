@@ -102,9 +102,7 @@ export function GrantAccessCard({
           </div>
         </div>
 
-        {managedByStripe && (
-          <p className="text-xs text-muted-foreground">{t('stripeNote')}</p>
-        )}
+        {managedByStripe && <p className="text-xs text-muted-foreground">{t('stripeNote')}</p>}
 
         <div className="flex flex-wrap gap-2">
           <Button onClick={handleGrant} disabled={pending !== null}>

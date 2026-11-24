@@ -19,9 +19,7 @@ import { generatedEnv } from './env'
 import { COMPANY } from '@/lib/company'
 
 const RAW_SITE_URL =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  generatedEnv.NEXT_PUBLIC_APP_URL ||
-  'http://localhost:3000'
+  process.env.NEXT_PUBLIC_APP_URL || generatedEnv.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
 export const SITE_URL = RAW_SITE_URL.replace(/\/+$/, '')
 

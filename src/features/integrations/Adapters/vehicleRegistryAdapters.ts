@@ -35,7 +35,11 @@ export function titleCase(value: string): string {
     .trim()
     .toLowerCase()
     .split(/\s+/)
-    .map((word) => (word.length <= 3 && /^[a-z0-9]+$/.test(word) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1)))
+    .map((word) =>
+      word.length <= 3 && /^[a-z0-9]+$/.test(word)
+        ? word.toUpperCase()
+        : word.charAt(0).toUpperCase() + word.slice(1)
+    )
     .join(' ')
 }
 
@@ -94,11 +98,17 @@ export function parseNhtsa(payload: unknown, vin: string): RegistryResult | null
   }
 }
 
-export async function lookupNhtsa(vinQuery: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<RegistryResult | null> {
+export async function lookupNhtsa(
+  vinQuery: string,
+  timeoutMs = DEFAULT_TIMEOUT_MS
+): Promise<RegistryResult | null> {
   const vin = normaliseVin(vinQuery)
   if (!vin) return null
   const url = `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${encodeURIComponent(vin)}?format=json`
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { Accept: 'application/json' } })
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: { Accept: 'application/json' },
+  })
   if (!res.ok) throw new Error(`NHTSA vPIC responded ${res.status}`)
   const data = await res.json()
   return parseNhtsa(data, vin)
@@ -109,12 +119,25 @@ export async function lookupNhtsa(vinQuery: string, timeoutMs = DEFAULT_TIMEOUT_
 // -----------------------------------------------------------------------------
 
 const RDW_COLOURS: Record<string, string> = {
-  ZWART: 'Black', WIT: 'White', GRIJS: 'Grey', BLAUW: 'Blue', ROOD: 'Red', GROEN: 'Green',
-  GEEL: 'Yellow', ORANJE: 'Orange', BRUIN: 'Brown', BEIGE: 'Beige', PAARS: 'Purple', ROSE: 'Pink', CREME: 'Cream',
+  ZWART: 'Black',
+  WIT: 'White',
+  GRIJS: 'Grey',
+  BLAUW: 'Blue',
+  ROOD: 'Red',
+  GROEN: 'Green',
+  GEEL: 'Yellow',
+  ORANJE: 'Orange',
+  BRUIN: 'Brown',
+  BEIGE: 'Beige',
+  PAARS: 'Purple',
+  ROSE: 'Pink',
+  CREME: 'Cream',
 }
 
 export function parseRdw(payload: unknown, plate: string): RegistryResult | null {
-  const row = Array.isArray(payload) ? (payload[0] as Record<string, string> | undefined) : undefined
+  const row = Array.isArray(payload)
+    ? (payload[0] as Record<string, string> | undefined)
+    : undefined
   if (!row?.merk?.trim()) return null
   const make = titleCase(row.merk)
   const trade = row.handelsbenaming?.trim() ?? ''
@@ -128,16 +151,24 @@ export function parseRdw(payload: unknown, plate: string): RegistryResult | null
     make,
     ...(model ? { model: titleCase(model) } : {}),
     ...(Number.isInteger(year) && year > 1900 ? { year } : {}),
-    ...(row.eerste_kleur && RDW_COLOURS[row.eerste_kleur] ? { color: RDW_COLOURS[row.eerste_kleur] } : {}),
+    ...(row.eerste_kleur && RDW_COLOURS[row.eerste_kleur]
+      ? { color: RDW_COLOURS[row.eerste_kleur] }
+      : {}),
     ...(Number.isFinite(cc) && cc > 0 ? { engineSize: `${(cc / 1000).toFixed(1)}L` } : {}),
   }
 }
 
-export async function lookupRdw(plateQuery: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<RegistryResult | null> {
+export async function lookupRdw(
+  plateQuery: string,
+  timeoutMs = DEFAULT_TIMEOUT_MS
+): Promise<RegistryResult | null> {
   const plate = normaliseDutchPlate(plateQuery)
   if (!plate) return null
   const url = `https://opendata.rdw.nl/resource/m9d7-ebf2.json?kenteken=${encodeURIComponent(plate)}`
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { Accept: 'application/json' } })
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: { Accept: 'application/json' },
+  })
   if (!res.ok) throw new Error(`RDW Open Data responded ${res.status}`)
   const data = await res.json()
   return parseRdw(data, plate)
@@ -160,7 +191,11 @@ function unwrapString(val: WrappedValue | undefined): string | undefined {
   if (val === undefined || val === null) return undefined
   if (typeof val === 'string') return val.trim() || undefined
   if (typeof val === 'number') return String(val)
-  if (typeof val === 'object' && val.CurrentTextValue !== undefined && val.CurrentTextValue !== null) {
+  if (
+    typeof val === 'object' &&
+    val.CurrentTextValue !== undefined &&
+    val.CurrentTextValue !== null
+  ) {
     return String(val.CurrentTextValue).trim() || undefined
   }
   return undefined
@@ -168,7 +203,11 @@ function unwrapString(val: WrappedValue | undefined): string | undefined {
 
 export function parseRegCheckXml(xmlText: string, plate: string): RegistryResult | null {
   // Check for vendor error message
-  if (xmlText.includes('Your username is incorrect') || xmlText.includes('No credits') || xmlText.includes('Not Found')) {
+  if (
+    xmlText.includes('Your username is incorrect') ||
+    xmlText.includes('No credits') ||
+    xmlText.includes('Not Found')
+  ) {
     if (xmlText.includes('Your username is incorrect')) {
       throw new Error('RegCheck: username is incorrect or inactive')
     }
@@ -220,11 +259,14 @@ export function parseRegCheckXml(xmlText: string, plate: string): RegistryResult
     unwrapString(data.VehicleIdentificationNumber as WrappedValue) ||
     unwrapString(data.VIN as WrappedValue) ||
     unwrapString(data.VechileIdentificationNumber as WrappedValue)
-  const vin = vinRaw ? normaliseVin(vinRaw) ?? vinRaw : undefined
+  const vin = vinRaw ? (normaliseVin(vinRaw) ?? vinRaw) : undefined
 
-  const colorRaw = unwrapString(data.Colour as WrappedValue) || unwrapString(data.Color as WrappedValue)
-  const fuelRaw = unwrapString(data.FuelType as WrappedValue) || unwrapString(data.Fuel as WrappedValue)
-  const engineRaw = unwrapString(data.EngineSize as WrappedValue) || unwrapString(data.Engine as WrappedValue)
+  const colorRaw =
+    unwrapString(data.Colour as WrappedValue) || unwrapString(data.Color as WrappedValue)
+  const fuelRaw =
+    unwrapString(data.FuelType as WrappedValue) || unwrapString(data.Fuel as WrappedValue)
+  const engineRaw =
+    unwrapString(data.EngineSize as WrappedValue) || unwrapString(data.Engine as WrappedValue)
 
   // Parse engine size
   let engineSize: string | undefined
@@ -252,7 +294,8 @@ export function parseRegCheckXml(xmlText: string, plate: string): RegistryResult
     if (lower.includes('diesel')) fuelType = 'diesel'
     else if (lower.includes('electric')) fuelType = 'electric'
     else if (lower.includes('hybrid')) fuelType = 'hybrid'
-    else if (lower.includes('petrol') || lower.includes('gasoline') || lower.includes('unleaded')) fuelType = 'gasoline'
+    else if (lower.includes('petrol') || lower.includes('gasoline') || lower.includes('unleaded'))
+      fuelType = 'gasoline'
     else fuelType = lower
   }
 
@@ -268,7 +311,10 @@ export function parseRegCheckXml(xmlText: string, plate: string): RegistryResult
   }
 }
 
-export async function lookupRegCheck(plateQuery: string, options: RegCheckOptions): Promise<RegistryResult | null> {
+export async function lookupRegCheck(
+  plateQuery: string,
+  options: RegCheckOptions
+): Promise<RegistryResult | null> {
   const { username, country = 'AU', state = 'NSW', timeoutMs = DEFAULT_TIMEOUT_MS } = options
   if (!username?.trim()) throw new Error('RegCheck username is required')
 
@@ -295,7 +341,10 @@ export async function lookupRegCheck(plateQuery: string, options: RegCheckOption
   }
 
   const url = `https://www.regcheck.org.uk/api/reg.asmx/${operation}?${params.toString()}`
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { Accept: 'application/xml, text/xml, */*' } })
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: { Accept: 'application/xml, text/xml, */*' },
+  })
 
   if (res.status === 404) return null
   const xml = await res.text()
@@ -313,7 +362,7 @@ export interface VegvesenOptions {
 
 const VEGVESEN_FUEL_MAP: Record<string, string> = {
   '1': 'gasoline', // Bensin
-  '2': 'diesel',   // Diesel
+  '2': 'diesel', // Diesel
   '5': 'electric', // Elektrisk
 }
 
@@ -396,12 +445,17 @@ export function parseVegvesen(data: unknown, query: string): RegistryResult | nu
   }
 }
 
-export async function lookupVegvesen(query: string, options: VegvesenOptions): Promise<RegistryResult | null> {
+export async function lookupVegvesen(
+  query: string,
+  options: VegvesenOptions
+): Promise<RegistryResult | null> {
   const { apiKey, timeoutMs = DEFAULT_TIMEOUT_MS } = options
   if (!apiKey?.trim()) throw new Error('Statens vegvesen API key is required')
 
   const isVin = Boolean(normaliseVin(query))
-  const param = isVin ? `understellsnummer=${encodeURIComponent(query)}` : `kjennemerke=${encodeURIComponent(query)}`
+  const param = isVin
+    ? `understellsnummer=${encodeURIComponent(query)}`
+    : `kjennemerke=${encodeURIComponent(query)}`
   const url = `https://akfell-datautlevering.atlas.vegvesen.no/enkeltoppslag/kjoretoydata?${param}`
 
   const res = await fetch(url, {
@@ -413,7 +467,8 @@ export async function lookupVegvesen(query: string, options: VegvesenOptions): P
   })
 
   if (res.status === 204 || res.status === 404) return null
-  if (res.status === 401 || res.status === 403) throw new Error('Statens vegvesen rejected the API key (401/403)')
+  if (res.status === 401 || res.status === 403)
+    throw new Error('Statens vegvesen rejected the API key (401/403)')
   if (!res.ok) throw new Error(`Statens vegvesen responded with HTTP ${res.status}`)
 
   const data = await res.json()
@@ -446,8 +501,12 @@ export function parseOpenApiAutomotive(data: unknown, plate: string): RegistryRe
   const yearRaw = (record.RegistrationYear || record.year || '') as string | number
   const year = yearRaw ? parseInt(String(yearRaw), 10) : undefined
 
-  const vinRaw = (record.Vin || record.VehicleIdentificationNumber || record.VechileIdentificationNumber || record.vin || '') as string
-  const vin = vinRaw ? normaliseVin(vinRaw) ?? vinRaw : undefined
+  const vinRaw = (record.Vin ||
+    record.VehicleIdentificationNumber ||
+    record.VechileIdentificationNumber ||
+    record.vin ||
+    '') as string
+  const vin = vinRaw ? (normaliseVin(vinRaw) ?? vinRaw) : undefined
 
   const color = (record.Colour || record.Color || record.color || '') as string
   const fuelRaw = (record.FuelType || record.Fuel || record.fuel || '') as string
@@ -458,7 +517,8 @@ export function parseOpenApiAutomotive(data: unknown, plate: string): RegistryRe
     if (lower.includes('diesel')) fuelType = 'diesel'
     else if (lower.includes('electric') || lower.includes('elettrica')) fuelType = 'electric'
     else if (lower.includes('hybrid') || lower.includes('ibrida')) fuelType = 'hybrid'
-    else if (lower.includes('petrol') || lower.includes('benzina') || lower.includes('essence')) fuelType = 'gasoline'
+    else if (lower.includes('petrol') || lower.includes('benzina') || lower.includes('essence'))
+      fuelType = 'gasoline'
     else fuelType = lower
   }
 
@@ -512,7 +572,8 @@ export async function lookupOpenApiAutomotive(
 
   if (res.status === 404) return null
   if (res.status === 402) throw new Error('OpenAPI Automotive: insufficient account balance (402)')
-  if (res.status === 401 || res.status === 403) throw new Error('OpenAPI Automotive rejected the token (401/403)')
+  if (res.status === 401 || res.status === 403)
+    throw new Error('OpenAPI Automotive rejected the token (401/403)')
   if (!res.ok) throw new Error(`OpenAPI Automotive responded with HTTP ${res.status}`)
 
   const data = await res.json()

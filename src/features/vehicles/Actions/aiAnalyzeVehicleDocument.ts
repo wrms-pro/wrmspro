@@ -43,19 +43,19 @@ export async function isVehicleScanAvailable() {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      const settings = await tx.appSetting.findMany({
-        where: {
-          organizationId,
-          key: { in: [AI_KEYS.AI_ENABLED, AI_KEYS.AI_API_KEY, AI_KEYS.AI_MODEL] },
-        },
-      })
-      const map = new Map(settings.map((s) => [s.key, s.value]))
-      return (
-        map.get(AI_KEYS.AI_ENABLED) === 'true' &&
-        Boolean(map.get(AI_KEYS.AI_API_KEY)) &&
-        Boolean(map.get(AI_KEYS.AI_MODEL))
-      )
-    }),
+        const settings = await tx.appSetting.findMany({
+          where: {
+            organizationId,
+            key: { in: [AI_KEYS.AI_ENABLED, AI_KEYS.AI_API_KEY, AI_KEYS.AI_MODEL] },
+          },
+        })
+        const map = new Map(settings.map((s) => [s.key, s.value]))
+        return (
+          map.get(AI_KEYS.AI_ENABLED) === 'true' &&
+          Boolean(map.get(AI_KEYS.AI_API_KEY)) &&
+          Boolean(map.get(AI_KEYS.AI_MODEL))
+        )
+      }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
@@ -68,13 +68,13 @@ export async function aiAnalyzeVehicleDocument(imageDataUris: string | string[])
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      const locale = (await getLocale()) as Locale
-      const langName = localeNames[locale] || 'English'
+        const locale = (await getLocale()) as Locale
+        const langName = localeNames[locale] || 'English'
 
-      const uris = Array.isArray(imageDataUris) ? imageDataUris : [imageDataUris]
-      const imageCount = uris.length
+        const uris = Array.isArray(imageDataUris) ? imageDataUris : [imageDataUris]
+        const imageCount = uris.length
 
-      const systemPrompt = `You are an expert at reading vehicle registration documents from any country: the EU registration certificate (Zulassungsbescheinigung Teil I, carte grise, libretto di circolazione, kentekenbewijs, vognkort), a US title or registration card, a UK V5C, and similar papers.
+        const systemPrompt = `You are an expert at reading vehicle registration documents from any country: the EU registration certificate (Zulassungsbescheinigung Teil I, carte grise, libretto di circolazione, kentekenbewijs, vognkort), a US title or registration card, a UK V5C, and similar papers.
 
 ${imageCount > 1 ? `The ${imageCount} images show the same document, or its front and back. Combine information from all of them.` : ''}
 
@@ -106,57 +106,57 @@ Return ONLY valid JSON, no markdown fence, no commentary. Omit any field you can
 "fuelType" must be one of the listed values, translated from whatever the document says (Benzin/Essence/Bensin means gasoline). Use "other" for anything that does not fit.
 Leave "make", "model", "vin", "licensePlate" and the owner details in their original form. Do not translate them.`
 
-      const userText =
-        imageCount > 1
-          ? `Read these ${imageCount} images of a vehicle registration document and extract the vehicle and keeper details.`
-          : 'Read this vehicle registration document and extract the vehicle and keeper details.'
+        const userText =
+          imageCount > 1
+            ? `Read these ${imageCount} images of a vehicle registration document and extract the vehicle and keeper details.`
+            : 'Read this vehicle registration document and extract the vehicle and keeper details.'
 
-      const raw = await visionCompletion(organizationId, systemPrompt, userText, uris)
+        const raw = await visionCompletion(organizationId, systemPrompt, userText, uris)
 
-      const cleaned = raw.replace(/^```json?\n?|\n?```$/g, '').trim()
+        const cleaned = raw.replace(/^```json?\n?|\n?```$/g, '').trim()
 
-      // A model that answers in prose ("I cannot read this image") would
-      // otherwise surface as a parser error the workshop cannot act on.
-      let parsed: VehicleDocumentScan
-      try {
-        parsed = JSON.parse(cleaned) as VehicleDocumentScan
-      } catch {
-        log.error('Unparseable AI response', { response: cleaned.slice(0, 500) })
-        throw new Error('Could not read the document. Try a sharper, straight-on photo.')
-      }
+        // A model that answers in prose ("I cannot read this image") would
+        // otherwise surface as a parser error the workshop cannot act on.
+        let parsed: VehicleDocumentScan
+        try {
+          parsed = JSON.parse(cleaned) as VehicleDocumentScan
+        } catch {
+          log.error('Unparseable AI response', { response: cleaned.slice(0, 500) })
+          throw new Error('Could not read the document. Try a sharper, straight-on photo.')
+        }
 
-      // The model returns free-form JSON, so sanity check anything the form
-      // would otherwise take at face value.
-      const year =
-        typeof parsed.year === 'number' &&
-        parsed.year >= 1885 &&
-        parsed.year <= new Date().getFullYear() + 1
-          ? parsed.year
-          : undefined
+        // The model returns free-form JSON, so sanity check anything the form
+        // would otherwise take at face value.
+        const year =
+          typeof parsed.year === 'number' &&
+          parsed.year >= 1885 &&
+          parsed.year <= new Date().getFullYear() + 1
+            ? parsed.year
+            : undefined
 
-      const fuelType =
-        typeof parsed.fuelType === 'string' && FUEL_TYPES.includes(parsed.fuelType)
-          ? parsed.fuelType
-          : undefined
+        const fuelType =
+          typeof parsed.fuelType === 'string' && FUEL_TYPES.includes(parsed.fuelType)
+            ? parsed.fuelType
+            : undefined
 
-      const owner =
-        parsed.owner?.name || parsed.owner?.address
-          ? { name: parsed.owner?.name, address: parsed.owner?.address }
-          : undefined
+        const owner =
+          parsed.owner?.name || parsed.owner?.address
+            ? { name: parsed.owner?.name, address: parsed.owner?.address }
+            : undefined
 
-      const result: VehicleDocumentScan = {
-        make: parsed.make,
-        model: parsed.model,
-        year,
-        vin: parsed.vin?.toUpperCase().replace(/\s+/g, ''),
-        licensePlate: parsed.licensePlate,
-        color: parsed.color,
-        fuelType,
-        engineSize: parsed.engineSize,
-        owner,
-      }
-      return result
-    }),
+        const result: VehicleDocumentScan = {
+          make: parsed.make,
+          model: parsed.model,
+          year,
+          vin: parsed.vin?.toUpperCase().replace(/\s+/g, ''),
+          licensePlate: parsed.licensePlate,
+          color: parsed.color,
+          fuelType,
+          engineSize: parsed.engineSize,
+          owner,
+        }
+        return result
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.VEHICLES },

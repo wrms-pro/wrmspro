@@ -187,20 +187,20 @@ export function InstallBanner() {
             className="shrink-0 rounded-lg"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">{t("installWRMS Pro")}</p>
+            <p className="text-sm font-medium">{t('installWRMS Pro')}</p>
             <p className="truncate text-xs text-muted-foreground">
-              {isIOS ? t("iosInstallHint") : t("installDescription")}
+              {isIOS ? t('iosInstallHint') : t('installDescription')}
             </p>
           </div>
           {!isIOS && (
             <Button size="sm" onClick={install}>
-              {t("install")}
+              {t('install')}
             </Button>
           )}
           <button
             onClick={dismiss}
             className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-foreground"
-            aria-label={t("dismiss")}
+            aria-label={t('dismiss')}
           >
             <X className="size-4" />
           </button>

@@ -494,7 +494,12 @@ export function WhatsappSettingsForm({ initial }: { initial: WhatsappSettingsVie
                       <div className="space-y-2">
                         <Label htmlFor="whatsapp-webhook-url">{t('webhook.label')}</Label>
                         <div className="flex items-center gap-2">
-                          <Input id="whatsapp-webhook-url" readOnly value={webhookUrl} className="font-mono text-xs" />
+                          <Input
+                            id="whatsapp-webhook-url"
+                            readOnly
+                            value={webhookUrl}
+                            className="font-mono text-xs"
+                          />
                           <Button
                             type="button"
                             variant="outline"

@@ -215,7 +215,6 @@ export default async function PublicQuotePage({
       documentAttachments={documentAttachments}
       layoutConfig={layoutConfig}
       customFields={customFields}
-      
       taxLabel={taxLineName(
         {
           taxLabel: settingsMap['workshop.taxLabel'],

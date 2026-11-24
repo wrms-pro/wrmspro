@@ -154,9 +154,7 @@ export function useServiceFormState({
 
   const [localManuallyPaid, setLocalManuallyPaid] = useState(record.manuallyPaid)
   const displayTotal = totalAmount > 0 ? totalAmount : record.cost
-  const paidFromPayments = Money.sum(
-    (record.payments ?? []).map((p) => Money.fromNumber(p.amount))
-  )
+  const paidFromPayments = Money.sum((record.payments ?? []).map((p) => Money.fromNumber(p.amount)))
     .round(2)
     .toNumber()
   const totalPaid = localManuallyPaid ? displayTotal : paidFromPayments

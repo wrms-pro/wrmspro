@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from '@/components/ui/skeleton'
 
 /**
  * The fallback for every authenticated segment without a loading.tsx of its
@@ -34,5 +34,5 @@ export default function SectionLoading() {
         </div>
       </div>
     </div>
-  );
+  )
 }

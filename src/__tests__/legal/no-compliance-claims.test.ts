@@ -64,13 +64,19 @@ describe('compliance claims', () => {
       const source = readFileSync(file, 'utf8').replace(/\s+/g, ' ')
       if (!STANDARDS.test(source)) continue
       if (DISCLAIMED.test(source)) continue
-      claims.push(file.slice(ROOT.length + 1).split('\\').join('/'))
+      claims.push(
+        file
+          .slice(ROOT.length + 1)
+          .split('\\')
+          .join('/')
+      )
     }
     expect(
       claims,
       'a certification is an audited process, not a control someone implemented. ' +
         'Either say plainly that the mention is not a claim of conformance, or ' +
-        'remove it:\n' + claims.join('\n')
+        'remove it:\n' +
+        claims.join('\n')
     ).toEqual([])
   })
 })

@@ -19,10 +19,7 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b)
 }
 
-function contrastRatio(
-  rgb1: [number, number, number],
-  rgb2: [number, number, number]
-): number {
+function contrastRatio(rgb1: [number, number, number], rgb2: [number, number, number]): number {
   const l1 = relativeLuminance(rgb1)
   const l2 = relativeLuminance(rgb2)
   const brighter = Math.max(l1, l2)
@@ -77,24 +74,24 @@ describe('Curated Semantic Badge Tokens Contrast and Accessibility (D3 & A2)', (
     // Background surface: creamy white (#FAF9F7 -> [250, 249, 247])
     const LIGHT_SURFACE: [number, number, number] = [250, 249, 247]
     const LIGHT_BADGE_TEXT: Record<string, [number, number, number]> = {
-      neutral: [30, 35, 45],       // ~14.6:1
-      brand: [145, 25, 25],        // ~5.8:1
-      info: [20, 75, 155],         // ~5.2:1
-      warning: [120, 65, 5],       // ~5.1:1
-      success: [20, 100, 50],      // ~4.9:1
-      destructive: [145, 25, 25],  // ~5.8:1
+      neutral: [30, 35, 45], // ~14.6:1
+      brand: [145, 25, 25], // ~5.8:1
+      info: [20, 75, 155], // ~5.2:1
+      warning: [120, 65, 5], // ~5.1:1
+      success: [20, 100, 50], // ~4.9:1
+      destructive: [145, 25, 25], // ~5.8:1
     }
 
     // Dark mode simulated color values based on globals.css dark tokens:
     // Card background surface: dark slate (#262A35 -> [38, 42, 53])
     const DARK_SURFACE: [number, number, number] = [38, 42, 53]
     const DARK_BADGE_TEXT: Record<string, [number, number, number]> = {
-      neutral: [240, 242, 245],    // ~12.2:1
-      brand: [255, 130, 130],      // ~6.5:1
-      info: [140, 195, 255],       // ~7.8:1
-      warning: [255, 215, 100],    // ~10.9:1
-      success: [130, 230, 160],    // ~8.9:1
-      destructive: [255, 130, 130],// ~6.5:1
+      neutral: [240, 242, 245], // ~12.2:1
+      brand: [255, 130, 130], // ~6.5:1
+      info: [140, 195, 255], // ~7.8:1
+      warning: [255, 215, 100], // ~10.9:1
+      success: [130, 230, 160], // ~8.9:1
+      destructive: [255, 130, 130], // ~6.5:1
     }
 
     it('achieves WCAG 2.2 AA (>= 4.5:1) in light mode across all tokens', () => {

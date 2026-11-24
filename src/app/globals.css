@@ -51,8 +51,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: 'Plus Jakarta Sans', var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', var(--font-geist-mono), monospace;
+  --font-sans: "Plus Jakarta Sans", var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", var(--font-geist-mono), monospace;
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -69,29 +69,29 @@
 
   /* Backgrounds: ultra-deep slate, almost black but with blue depth */
   --background: oklch(0.165 0.018 242);
-  --foreground: oklch(0.970 0.006 242);
+  --foreground: oklch(0.97 0.006 242);
 
   /* Cards: noticeably elevated, deep surface */
   --card: oklch(0.217 0.019 242);
-  --card-foreground: oklch(0.970 0.006 242);
+  --card-foreground: oklch(0.97 0.006 242);
   --popover: oklch(0.217 0.019 242);
-  --popover-foreground: oklch(0.970 0.006 242);
+  --popover-foreground: oklch(0.97 0.006 242);
 
   /* Primary: the logo ink. Red is the accent, not the default action -- so
      Save and Delete can never be mistaken for one another. */
-  --primary: oklch(0.970 0.006 242);
-  --primary-foreground: oklch(0.190 0.020 242);
+  --primary: oklch(0.97 0.006 242);
+  --primary-foreground: oklch(0.19 0.02 242);
 
   /* Secondary: Soft, muted surface for badges/secondary actions */
   --secondary: oklch(0.245 0.016 242);
-  --secondary-foreground: oklch(0.90 0.010 242);
+  --secondary-foreground: oklch(0.9 0.01 242);
 
   /* Muted: for supporting text */
   --muted: oklch(0.245 0.016 242);
-  --muted-foreground: oklch(0.680 0.014 242);
+  --muted-foreground: oklch(0.68 0.014 242);
 
   /* Accent: Hover states */
-  --accent: oklch(0.285 0.020 242);
+  --accent: oklch(0.285 0.02 242);
   --accent-foreground: oklch(0.98 0.005 242);
 
   /* Destructive: the brand red, which is why primary is not red */
@@ -104,15 +104,15 @@
   --ring: oklch(0.585 0.215 28.3);
 
   /* Status chart colors */
-  --chart-1: oklch(0.585 0.215 28.3);   /* blue */
-  --chart-2: oklch(0.65 0.16 165);   /* emerald */
-  --chart-3: oklch(0.70 0.16 60);    /* amber */
-  --chart-4: oklch(0.65 0.18 300);   /* violet */
-  --chart-5: oklch(0.60 0.22 25);    /* rose */
+  --chart-1: oklch(0.585 0.215 28.3); /* blue */
+  --chart-2: oklch(0.65 0.16 165); /* emerald */
+  --chart-3: oklch(0.7 0.16 60); /* amber */
+  --chart-4: oklch(0.65 0.18 300); /* violet */
+  --chart-5: oklch(0.6 0.22 25); /* rose */
 
   /* Sidebar */
   --sidebar: oklch(0.185 0.018 242);
-  --sidebar-foreground: oklch(0.95 0.010 242);
+  --sidebar-foreground: oklch(0.95 0.01 242);
   --sidebar-primary: oklch(0.585 0.215 28.3);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.245 0.018 242);
@@ -123,18 +123,18 @@
   /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
   --brand: oklch(0.585 0.215 28.3);
   --brand-foreground: oklch(0.99 0 0);
-  --brand-text: oklch(0.640 0.208 28.3);
+  --brand-text: oklch(0.64 0.208 28.3);
 
   /* Status. Semantic, so a chip means the same thing in every theme -- the
      hardcoded emerald/amber/blue utilities these replace did not change at
      all between the light and dark palettes. */
-  --success: oklch(0.760 0.150 155);
-  --success-foreground: oklch(0.190 0.020 242);
-  --warning: oklch(0.820 0.140 80);
-  --warning-foreground: oklch(0.190 0.020 242);
-  --info: oklch(0.740 0.120 235);
-  --info-foreground: oklch(0.190 0.020 242);
-  --destructive-text: oklch(0.640 0.208 28.3);
+  --success: oklch(0.76 0.15 155);
+  --success-foreground: oklch(0.19 0.02 242);
+  --warning: oklch(0.82 0.14 80);
+  --warning-foreground: oklch(0.19 0.02 242);
+  --info: oklch(0.74 0.12 235);
+  --info-foreground: oklch(0.19 0.02 242);
+  --destructive-text: oklch(0.64 0.208 28.3);
 }
 
 /* ── Light mode: Creamy, warm, elegant ── */
@@ -145,21 +145,21 @@
   color-scheme: light;
   /* Background: A soft, creamy off-white that reduces eye strain */
   --background: oklch(0.988 0.003 242);
-  --foreground: oklch(0.210 0.020 242);
+  --foreground: oklch(0.21 0.02 242);
 
   /* Cards: Pure white to stand out from the creamy background */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.210 0.020 242);
+  --card-foreground: oklch(0.21 0.02 242);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.210 0.020 242);
+  --popover-foreground: oklch(0.21 0.02 242);
 
   /* Primary: the logo ink */
-  --primary: oklch(0.270 0.025 85);
+  --primary: oklch(0.27 0.025 85);
   --primary-foreground: oklch(0.99 0 0);
 
   /* Secondary: Soft beige/gray for muted elements */
   --secondary: oklch(0.95 0.008 85);
-  --secondary-foreground: oklch(0.30 0.015 242);
+  --secondary-foreground: oklch(0.3 0.015 242);
 
   /* Muted: Soft backgrounds and tertiary text */
   --muted: oklch(0.96 0.006 85);
@@ -168,47 +168,47 @@
 
   /* Accent: Hover states */
   --accent: oklch(0.93 0.012 85);
-  --accent-foreground: oklch(0.25 0.020 242);
+  --accent-foreground: oklch(0.25 0.02 242);
 
   --destructive: oklch(0.531 0.214 28.3);
   --destructive-foreground: oklch(0.99 0 0);
 
   /* Borders: Very subtle separation */
-  --border: oklch(0.900 0.008 242);
-  --input: oklch(0.900 0.008 242);
+  --border: oklch(0.9 0.008 242);
+  --input: oklch(0.9 0.008 242);
   --ring: oklch(0.531 0.214 28.3);
 
   --chart-1: oklch(0.531 0.214 28.3);
   --chart-2: oklch(0.55 0.15 165);
   --chart-3: oklch(0.65 0.18 60);
   --chart-4: oklch(0.55 0.18 300);
-  --chart-5: oklch(0.55 0.20 25);
+  --chart-5: oklch(0.55 0.2 25);
 
   --sidebar: oklch(0.97 0.005 85);
-  --sidebar-foreground: oklch(0.20 0.020 242);
+  --sidebar-foreground: oklch(0.2 0.02 242);
   --sidebar-primary: oklch(0.531 0.214 28.3);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.94 0.010 85);
-  --sidebar-accent-foreground: oklch(0.25 0.020 242);
-  --sidebar-border: oklch(0.90 0.010 85);
+  --sidebar-accent: oklch(0.94 0.01 85);
+  --sidebar-accent-foreground: oklch(0.25 0.02 242);
+  --sidebar-border: oklch(0.9 0.01 85);
   --sidebar-ring: oklch(0.531 0.214 28.3);
 
   /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
   --brand: oklch(0.531 0.214 28.3);
   --brand-foreground: oklch(0.99 0 0);
-  --brand-text: oklch(0.470 0.200 28.3);
+  --brand-text: oklch(0.47 0.2 28.3);
 
   /* Status. Semantic, so a chip means the same thing in every theme -- the
      hardcoded emerald/amber/blue utilities these replace did not change at
      all between the light and dark palettes. */
-  --success: oklch(0.480 0.130 155);
+  --success: oklch(0.48 0.13 155);
   --success-foreground: oklch(0.99 0 0);
   /* 0.520 measured 4.37:1 as badge text on its own tint; darker passes AA. */
-  --warning: oklch(0.490 0.120 70);
+  --warning: oklch(0.49 0.12 70);
   --warning-foreground: oklch(0.99 0 0);
-  --info: oklch(0.500 0.140 245);
+  --info: oklch(0.5 0.14 245);
   --info-foreground: oklch(0.99 0 0);
-  --destructive-text: oklch(0.470 0.200 28.3);
+  --destructive-text: oklch(0.47 0.2 28.3);
 }
 
 /* Dark theme: a softer slate with clear steps between layers.
@@ -226,7 +226,7 @@
   --popover: oklch(0.305 0.016 250);
   --popover-foreground: oklch(0.945 0.006 250);
   --primary: oklch(0.945 0.006 250);
-  --primary-foreground: oklch(0.200 0.018 250);
+  --primary-foreground: oklch(0.2 0.018 250);
   --secondary: oklch(0.325 0.016 250);
   --secondary-foreground: oklch(0.915 0.008 250);
   --muted: oklch(0.325 0.016 250);
@@ -240,9 +240,9 @@
   --ring: oklch(0.585 0.215 28.3);
   --chart-1: oklch(0.585 0.215 28.3);
   --chart-2: oklch(0.65 0.16 165);
-  --chart-3: oklch(0.70 0.16 60);
+  --chart-3: oklch(0.7 0.16 60);
   --chart-4: oklch(0.65 0.18 300);
-  --chart-5: oklch(0.60 0.22 25);
+  --chart-5: oklch(0.6 0.22 25);
   --sidebar: oklch(0.26 0.015 250);
   --sidebar-foreground: oklch(0.925 0.008 250);
   --sidebar-primary: oklch(0.585 0.215 28.3);
@@ -255,18 +255,18 @@
   /* Brand: the logo red. Rationed - mark, active nav, focus, key CTA, destructive. */
   --brand: oklch(0.585 0.215 28.3);
   --brand-foreground: oklch(0.99 0 0);
-  --brand-text: oklch(0.640 0.208 28.3);
+  --brand-text: oklch(0.64 0.208 28.3);
 
   /* Status. Semantic, so a chip means the same thing in every theme -- the
      hardcoded emerald/amber/blue utilities these replace did not change at
      all between the light and dark palettes. */
-  --success: oklch(0.760 0.150 155);
-  --success-foreground: oklch(0.190 0.020 242);
-  --warning: oklch(0.820 0.140 80);
-  --warning-foreground: oklch(0.190 0.020 242);
-  --info: oklch(0.740 0.120 235);
-  --info-foreground: oklch(0.190 0.020 242);
-  --destructive-text: oklch(0.640 0.208 28.3);
+  --success: oklch(0.76 0.15 155);
+  --success-foreground: oklch(0.19 0.02 242);
+  --warning: oklch(0.82 0.14 80);
+  --warning-foreground: oklch(0.19 0.02 242);
+  --info: oklch(0.74 0.12 235);
+  --info-foreground: oklch(0.19 0.02 242);
+  --destructive-text: oklch(0.64 0.208 28.3);
 }
 
 /* Card edge: visible hairline in every theme */
@@ -325,21 +325,42 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Plus Jakarta Sans', var(--font-geist-sans), system-ui, sans-serif;
-    font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+    font-family: "Plus Jakarta Sans", var(--font-geist-sans), system-ui, sans-serif;
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1,
+      "calt" 1;
     /* Prevent layout shift from scrollbar appearing */
     overflow-x: hidden;
   }
 
   /* Better heading hierarchy — scannable at a glance */
-  h1 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
-  h2 { font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
-  h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
-  h4 { font-weight: 600; letter-spacing: -0.01em; }
+  h1 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  h2 {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
 
   /* Code blocks use JetBrains Mono */
-  code, pre, kbd, samp {
-    font-family: 'JetBrains Mono', var(--font-geist-mono), monospace;
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: "JetBrains Mono", var(--font-geist-mono), monospace;
   }
 }
 
@@ -357,10 +378,16 @@
 }
 
 /* Smooth transitions for interactive elements */
-button, a, [role="button"] {
-  transition: color 150ms ease, background-color 150ms ease,
-              border-color 150ms ease, box-shadow 150ms ease,
-              opacity 150ms ease, transform 100ms ease;
+button,
+a,
+[role="button"] {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease,
+    transform 100ms ease;
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -460,9 +487,9 @@ button, a, [role="button"] {
 }
 
 .status-in-progress {
-  background: color-mix(in oklab, oklch(0.60 0.20 250) 15%, transparent);
-  color: oklch(0.70 0.18 250);
-  border-color: color-mix(in oklab, oklch(0.60 0.20 250) 30%, transparent);
+  background: color-mix(in oklab, oklch(0.6 0.2 250) 15%, transparent);
+  color: oklch(0.7 0.18 250);
+  border-color: color-mix(in oklab, oklch(0.6 0.2 250) 30%, transparent);
 }
 
 .status-completed {
@@ -491,7 +518,9 @@ button, a, [role="button"] {
 .card-raised {
   border: 1px solid var(--card-edge);
   border-radius: calc(var(--radius) + 2px);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 /* Level 2: featured cards, stat panels */
@@ -499,8 +528,8 @@ button, a, [role="button"] {
   border: 1px solid var(--card-edge);
   border-radius: calc(var(--radius) + 4px);
   box-shadow:
-    0 4px 12px rgba(0,0,0,0.12),
-    0 2px 4px rgba(0,0,0,0.08),
+    0 4px 12px rgba(0, 0, 0, 0.12),
+    0 2px 4px rgba(0, 0, 0, 0.08),
     inset 0 1px 0 color-mix(in oklab, white 4%, transparent);
 }
 
@@ -514,7 +543,7 @@ button, a, [role="button"] {
   position: relative;
 }
 .sidebar-menu-button[data-active="true"]::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 20%;
@@ -623,16 +652,28 @@ button, a, [role="button"] {
   > * + * {
     margin-top: 0.5em;
   }
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-weight: 600;
     letter-spacing: -0.01em;
     margin-top: 0.75em;
   }
-  h1 { font-size: 1.25rem; }
-  h2 { font-size: 1.1rem; }
-  h3 { font-size: 1rem; }
-  p { line-height: 1.6; }
-  strong { font-weight: 650; }
+  h1 {
+    font-size: 1.25rem;
+  }
+  h2 {
+    font-size: 1.1rem;
+  }
+  h3 {
+    font-size: 1rem;
+  }
+  p {
+    line-height: 1.6;
+  }
+  strong {
+    font-weight: 650;
+  }
   ul {
     list-style: disc;
     padding-left: 1.25rem;
@@ -641,13 +682,15 @@ button, a, [role="button"] {
     list-style: decimal;
     padding-left: 1.25rem;
   }
-  li { margin-top: 0.15em; }
+  li {
+    margin-top: 0.15em;
+  }
   code {
     font-size: 0.82em;
     background: var(--muted);
     padding: 0.1em 0.35em;
     border-radius: 4px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: "JetBrains Mono", monospace;
   }
   pre {
     background: var(--muted);
@@ -676,7 +719,8 @@ button, a, [role="button"] {
     font-size: 0.875rem;
     white-space: nowrap;
   }
-  th, td {
+  th,
+  td {
     padding: 0.5rem 0.75rem;
     text-align: left;
     border-bottom: 1px solid var(--border);
@@ -698,7 +742,10 @@ button, a, [role="button"] {
    ════════════════════════════════════════════════════════════════════════ */
 
 .dashboard-grid .react-grid-item {
-  transition: transform 200ms ease, width 200ms ease, height 200ms ease;
+  transition:
+    transform 200ms ease,
+    width 200ms ease,
+    height 200ms ease;
 }
 .dashboard-grid .react-grid-item.react-grid-placeholder {
   background: color-mix(in oklab, var(--primary) 10%, transparent);
@@ -710,7 +757,7 @@ button, a, [role="button"] {
 .dashboard-grid .react-grid-item.resizing {
   z-index: 30;
   transition: none;
-  box-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.30);
+  box-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.3);
 }
 .dashboard-grid .react-grid-item > .react-resizable-handle {
   z-index: 20;
@@ -733,7 +780,9 @@ button, a, [role="button"] {
   border-bottom: 2.5px solid var(--primary);
   border-bottom-right-radius: 4px;
   opacity: 0.7;
-  transition: transform 120ms ease, opacity 120ms ease;
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
 }
 .dashboard-grid .react-grid-item > .react-resizable-handle:hover::after,
 .dashboard-grid .react-grid-item.resizing > .react-resizable-handle::after {
@@ -778,8 +827,12 @@ button, a, [role="button"] {
    ════════════════════════════════════════════════════════════════════════ */
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .animate-shimmer {
@@ -794,8 +847,14 @@ button, a, [role="button"] {
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .animate-fade-up {
@@ -803,12 +862,24 @@ button, a, [role="button"] {
 }
 
 /* Stagger children animations */
-.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-.stagger-children > *:nth-child(2) { animation-delay: 50ms; }
-.stagger-children > *:nth-child(3) { animation-delay: 100ms; }
-.stagger-children > *:nth-child(4) { animation-delay: 150ms; }
-.stagger-children > *:nth-child(5) { animation-delay: 200ms; }
-.stagger-children > *:nth-child(6) { animation-delay: 250ms; }
+.stagger-children > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger-children > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.stagger-children > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.stagger-children > *:nth-child(4) {
+  animation-delay: 150ms;
+}
+.stagger-children > *:nth-child(5) {
+  animation-delay: 200ms;
+}
+.stagger-children > *:nth-child(6) {
+  animation-delay: 250ms;
+}
 
 /* Route-transition bar (components/navigation-progress.tsx): most of the way
    across quickly, then creeping, so a slow page still looks alive. */

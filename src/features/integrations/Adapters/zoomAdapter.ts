@@ -48,7 +48,12 @@ export interface ZoomMeetingResult {
   password?: string
 }
 
-export function getZoomOAuthUrl(clientId: string, redirectUri: string, state: string, codeVerifier: string): string {
+export function getZoomOAuthUrl(
+  clientId: string,
+  redirectUri: string,
+  state: string,
+  codeVerifier: string
+): string {
   const config: OAuthClientConfig = {
     ...ZOOM_AUTH_CONFIG,
     clientId,
@@ -128,7 +133,9 @@ export async function createZoomMeeting(
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))
-    throw new Error(`Zoom API create meeting error (${res.status}): ${err.message || res.statusText}`)
+    throw new Error(
+      `Zoom API create meeting error (${res.status}): ${err.message || res.statusText}`
+    )
   }
 
   const data = await res.json()

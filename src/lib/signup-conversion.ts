@@ -158,18 +158,16 @@ export function dispatchSignupConversion(onComplete?: () => void): void {
     // Google Ads conversion event. The `send_to` value must match the
     // conversion action configured in the Google Ads account:
     //   AW-<CONVERSION_ID>/<CONVERSION_LABEL>
-    
+
     // Defensively handle if the user pasted the entire 'AW-XXX/YYY' string into the label env var
-    const sendTo = adsLabel.startsWith('AW-') 
-      ? adsLabel 
-      : `${adsId}/${adsLabel}`
+    const sendTo = adsLabel.startsWith('AW-') ? adsLabel : `${adsId}/${adsLabel}`
 
     window.gtag('event', 'WRMSPRO', {
       send_to: sendTo,
       event_callback: completeNow,
       // data minimisation: no PII, no session tokens, no auth data
     })
-    
+
     // Also send events to satisfy GA4 imported conversions
     window.gtag('event', 'SIGNUP')
     window.gtag('event', 'SUBSCRIBE_PAID')

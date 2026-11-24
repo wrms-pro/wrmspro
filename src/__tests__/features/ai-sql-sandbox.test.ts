@@ -22,10 +22,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { validateSql } from '@/features/ai/tools/workshop-tools'
 
-const SOURCE = readFileSync(
-  join(process.cwd(), 'src/features/ai/tools/workshop-tools.ts'),
-  'utf8'
-)
+const SOURCE = readFileSync(join(process.cwd(), 'src/features/ai/tools/workshop-tools.ts'), 'utf8')
 
 function namesIn(pattern: RegExp): Set<string> {
   const block = pattern.exec(SOURCE)
@@ -35,12 +32,14 @@ function namesIn(pattern: RegExp): Set<string> {
 const allowedTables = namesIn(/const ALLOWED_TABLES = \[([\s\S]*?)\] as const/)
 
 const viewedTables = new Set<string>([
-  ...['orgDirectTables', 'vehicleChildren', 'serviceChildren', 'quoteChildren', 'recurringChildren']
-    .flatMap((name) => [...namesIn(new RegExp(`${name}\\s*=\\s*\\[([\\s\\S]*?)\\]`))]),
-  ...Array.from(
-    SOURCE.matchAll(/CREATE OR REPLACE TEMPORARY VIEW "([a-z_]+)"/g),
-    (m) => m[1]
-  ),
+  ...[
+    'orgDirectTables',
+    'vehicleChildren',
+    'serviceChildren',
+    'quoteChildren',
+    'recurringChildren',
+  ].flatMap((name) => [...namesIn(new RegExp(`${name}\\s*=\\s*\\[([\\s\\S]*?)\\]`))]),
+  ...Array.from(SOURCE.matchAll(/CREATE OR REPLACE TEMPORARY VIEW "([a-z_]+)"/g), (m) => m[1]),
 ])
 
 describe('every allowed table is filtered by organisation', () => {
@@ -82,11 +81,17 @@ describe('validateSql refuses', () => {
     ['a write disguised in a subquery', 'SELECT * FROM (DELETE FROM customers RETURNING *) x'],
     // The comma join: the scan used to look at the first name only.
     ['a second table in a comma join', 'SELECT s.token FROM vehicles v, sessions s'],
-    ['a second table in a comma join, aliased with AS', 'SELECT * FROM vehicles AS v, app_settings AS a'],
+    [
+      'a second table in a comma join, aliased with AS',
+      'SELECT * FROM vehicles AS v, app_settings AS a',
+    ],
     ['a third table in a comma join', 'SELECT * FROM vehicles v, customers c, "user" u'],
     // Dynamic SQL through a function, with the table name built at runtime.
     ['table_to_xml', "SELECT table_to_xml('pub' || 'lic.sessions', true, false, '')"],
-    ['query_to_xml_and_xmlschema', "SELECT query_to_xml_and_xmlschema('select 1', true, false, '')"],
+    [
+      'query_to_xml_and_xmlschema',
+      "SELECT query_to_xml_and_xmlschema('select 1', true, false, '')",
+    ],
     ['a regclass cast', "SELECT ('pub' || 'lic.sessions')::regclass"],
     ['pg_sleep', 'SELECT pg_sleep(30)'],
   ]

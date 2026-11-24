@@ -88,10 +88,7 @@ describe('the call sites', () => {
     const { join } = await import('node:path')
     const source = readFileSync(join(process.cwd(), 'src', file), 'utf8')
 
-    expect(
-      /readLayoutConfig\(/.test(source),
-      `${file} does not use the guarded reader`
-    ).toBe(true)
+    expect(/readLayoutConfig\(/.test(source), `${file} does not use the guarded reader`).toBe(true)
     expect(
       /JSON\.parse\([^)]*layoutConfig/i.test(source),
       `${file} still parses the layout setting itself, so a malformed value throws`

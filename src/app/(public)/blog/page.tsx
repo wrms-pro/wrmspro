@@ -66,9 +66,7 @@ export default async function BlogIndexPage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
-        <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">
-          {TITLE}
-        </h1>
+        <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">{TITLE}</h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
           {DESCRIPTION}
         </p>
@@ -124,7 +122,9 @@ export default async function BlogIndexPage() {
         </p>
         <p className="mt-10 border-t border-border/40 pt-6 text-xs text-muted-foreground">
           © {new Date().getFullYear()} WRMS Pro · {COMPANY.address} ·{' '}
-          <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-2">{COMPANY.email}</a>
+          <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-2">
+            {COMPANY.email}
+          </a>
         </p>
       </main>
     </div>

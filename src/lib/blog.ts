@@ -71,7 +71,12 @@ function toPost(fileName: string, raw: string): BlogPost {
     publishedAt: data.publishedAt ?? '1970-01-01',
     updatedAt: data.updatedAt || undefined,
     author: data.author ?? 'WRMS Pro',
-    tags: data.tags ? data.tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
+    tags: data.tags
+      ? data.tags
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : [],
     draft: data.draft === 'true',
     readingMinutes: readingMinutes(body),
     content: body,
@@ -93,9 +98,7 @@ export async function getPosts(): Promise<BlogPost[]> {
       .map(async (f) => toPost(f, await readFile(join(BLOG_DIR, f), 'utf8')))
   )
 
-  return posts
-    .filter((p) => !p.draft)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  return posts.filter((p) => !p.draft).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 }
 
 export async function getPost(slug: string): Promise<BlogPost | null> {

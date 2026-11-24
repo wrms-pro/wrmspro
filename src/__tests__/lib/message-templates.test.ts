@@ -84,10 +84,12 @@ describe('the registry', () => {
 
 describe('interpolate', () => {
   it('fills in what it knows', () => {
-    expect(interpolate('Hi {customer_name}, ready at {company_name}', {
-      customer_name: 'Ada',
-      company_name: 'Acme',
-    })).toBe('Hi Ada, ready at Acme')
+    expect(
+      interpolate('Hi {customer_name}, ready at {company_name}', {
+        customer_name: 'Ada',
+        company_name: 'Acme',
+      })
+    ).toBe('Hi Ada, ready at Acme')
   })
 
   it('leaves an unknown placeholder as written', () => {

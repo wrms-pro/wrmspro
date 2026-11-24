@@ -101,9 +101,7 @@ export function InvoicePDF({
   const laborSubtotal = Money.sum(data.laborItems.map((l) => Money.fromNumber(l.total)))
     .round(2)
     .toNumber()
-  const computedSubtotalMoney = Money.fromNumber(partsSubtotal).add(
-    Money.fromNumber(laborSubtotal)
-  )
+  const computedSubtotalMoney = Money.fromNumber(partsSubtotal).add(Money.fromNumber(laborSubtotal))
   const computedSubtotal = computedSubtotalMoney.toNumber()
   const { totalAmount: computedTotalMoney } = calculateStoredTotalsExact({
     subtotal: computedSubtotalMoney,
@@ -128,9 +126,7 @@ export function InvoicePDF({
     ? formatDateForPdf(data.invoiceDueDate, df, tz)
     : (invoiceSettings?.dueDays || 0) > 0
       ? formatDateForPdf(
-          new Date(
-            addDays(effectiveInvoiceDate, invoiceSettings?.dueDays || 0)
-          ),
+          new Date(addDays(effectiveInvoiceDate, invoiceSettings?.dueDays || 0)),
           df,
           tz
         )

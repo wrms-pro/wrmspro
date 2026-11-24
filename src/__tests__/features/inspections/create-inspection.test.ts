@@ -106,7 +106,11 @@ describe('createInspection — technician lookup', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({
+        ...db,
+        inspection: { create: mockCreate },
+        inspectionItem: { createMany: mockCreateMany },
+      })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -135,7 +139,11 @@ describe('createInspection — technician lookup', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({
+        ...db,
+        inspection: { create: mockCreate },
+        inspectionItem: { createMany: mockCreateMany },
+      })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -161,7 +169,11 @@ describe('createInspection — technician lookup', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({
+        ...db,
+        inspection: { create: mockCreate },
+        inspectionItem: { createMany: mockCreateMany },
+      })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -263,7 +275,11 @@ describe('createInspection — template item copying', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({
+        ...db,
+        inspection: { create: mockCreate },
+        inspectionItem: { createMany: mockCreateMany },
+      })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -300,7 +316,11 @@ describe('createInspection — template item copying', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({
+        ...db,
+        inspection: { create: mockCreate },
+        inspectionItem: { createMany: mockCreateMany },
+      })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID })
@@ -352,7 +372,11 @@ describe('createInspection — input validation', () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'insp-1' })
     const mockCreateMany = vi.fn()
     vi.mocked(db.$transaction).mockImplementation(async (fn: any) =>
-      fn({ ...db, inspection: { create: mockCreate }, inspectionItem: { createMany: mockCreateMany } })
+      fn({
+        ...db,
+        inspection: { create: mockCreate },
+        inspectionItem: { createMany: mockCreateMany },
+      })
     )
 
     await createInspection({ vehicleId: VEHICLE_ID, templateId: TEMPLATE_ID, mileage: 50000 })

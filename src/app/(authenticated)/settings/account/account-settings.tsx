@@ -19,7 +19,18 @@ import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import Link from 'next/link'
-import { BadgeCheck, Check, Copy, KeyRound, Loader2, Mail, Save, Shield, ShieldOff, User } from 'lucide-react'
+import {
+  BadgeCheck,
+  Check,
+  Copy,
+  KeyRound,
+  Loader2,
+  Mail,
+  Save,
+  Shield,
+  ShieldOff,
+  User,
+} from 'lucide-react'
 
 import { QRCodeSVG } from 'qrcode.react'
 import { requestEmailChange } from '@/features/settings/Actions/accountActions'
@@ -76,7 +87,10 @@ export function AccountSettings({
     if (!address) return
     setSendingSetPassword(true)
     try {
-      const result = await authClient.requestPasswordReset({ email: address, redirectTo: '/auth/reset-password' })
+      const result = await authClient.requestPasswordReset({
+        email: address,
+        redirectTo: '/auth/reset-password',
+      })
       if (result.error) throw new Error(result.error.message)
       toast.success(t('account.setPasswordLinkSent'))
     } catch {
@@ -277,7 +291,10 @@ export function AccountSettings({
     if (!address) return
     setSendingReset(true)
     try {
-      const result = await authClient.requestPasswordReset({ email: address, redirectTo: '/auth/reset-password' })
+      const result = await authClient.requestPasswordReset({
+        email: address,
+        redirectTo: '/auth/reset-password',
+      })
       if (result.error) throw new Error(result.error.message)
       toast.success(t('account.resetLinkSent', { email: address }))
     } catch (err) {
@@ -347,39 +364,34 @@ export function AccountSettings({
       </Card> */}
 
       {/* Update Name */}
-      <AppCard
-        icon={User}
-        title={t('account.profileTitle')}
-        contentClassName="space-y-4"
-      >
-          <p className="text-sm text-muted-foreground">
-            {t('account.profileDescription')}
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="display-name">{t('account.name')}</Label>
-              <Input
-                id="display-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t('account.namePlaceholder')}
-                autoComplete="name"
-                maxLength={100}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="profile-email">{t('account.emailLabel')}</Label>
-              {/* Read-only: changing it is a separate, confirmed step below. */}
-              <Input
-                id="profile-email"
-                type="email"
-                value={session?.user?.email ?? ''}
-                readOnly
-                aria-readonly
-                className="bg-muted/50"
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                {emailVerificationRequired && (emailVerified ? (
+      <AppCard icon={User} title={t('account.profileTitle')} contentClassName="space-y-4">
+        <p className="text-sm text-muted-foreground">{t('account.profileDescription')}</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="display-name">{t('account.name')}</Label>
+            <Input
+              id="display-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t('account.namePlaceholder')}
+              autoComplete="name"
+              maxLength={100}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="profile-email">{t('account.emailLabel')}</Label>
+            {/* Read-only: changing it is a separate, confirmed step below. */}
+            <Input
+              id="profile-email"
+              type="email"
+              value={session?.user?.email ?? ''}
+              readOnly
+              aria-readonly
+              className="bg-muted/50"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              {emailVerificationRequired &&
+                (emailVerified ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success dark:text-success">
                     <BadgeCheck className="h-3 w-3" />
                     {t('account.emailVerified')}
@@ -408,76 +420,85 @@ export function AccountSettings({
                     </Button>
                   </>
                 ))}
-                {!changingEmail && (
-                  <Button
-                    type="button"
-                    variant="link"
-                    size="sm"
-                    className="h-7 px-1 text-xs"
-                    onClick={() => setChangingEmail(true)}
-                  >
-                    {t('account.changeEmail')}
-                  </Button>
-                )}
-              </div>
+              {!changingEmail && (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="h-7 px-1 text-xs"
+                  onClick={() => setChangingEmail(true)}
+                >
+                  {t('account.changeEmail')}
+                </Button>
+              )}
             </div>
           </div>
-          {changingEmail && (
-            <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+        </div>
+        {changingEmail && (
+          <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="profile-new-email">{t('account.newEmailLabel')}</Label>
+                <Input
+                  id="profile-new-email"
+                  type="email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  placeholder={t('account.emailPlaceholder')}
+                  autoComplete="off"
+                  autoFocus
+                />
+              </div>
+              {hasPassword && (
                 <div className="space-y-2">
-                  <Label htmlFor="profile-new-email">{t('account.newEmailLabel')}</Label>
+                  <Label htmlFor="profile-email-password">{t('account.emailChangePassword')}</Label>
                   <Input
-                    id="profile-new-email"
-                    type="email"
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                    placeholder={t('account.emailPlaceholder')}
-                    autoComplete="off"
-                    autoFocus
+                    id="profile-email-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={emailChangePassword}
+                    onChange={(e) => setEmailChangePassword(e.target.value)}
                   />
                 </div>
-                {hasPassword && (
-                  <div className="space-y-2">
-                    <Label htmlFor="profile-email-password">{t('account.emailChangePassword')}</Label>
-                    <Input
-                      id="profile-email-password"
-                      type="password"
-                      autoComplete="current-password"
-                      value={emailChangePassword}
-                      onChange={(e) => setEmailChangePassword(e.target.value)}
-                    />
-                  </div>
-                )}
-              </div>
-              <p className="text-xs text-muted-foreground">{t('account.emailChangeHint')}</p>
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" onClick={handleRequestEmailChange} disabled={sendingEmailChange}>
-                  {sendingEmailChange ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Mail className="mr-2 h-4 w-4" />
-                  )}
-                  {t('account.sendEmailChangeLink')}
-                </Button>
-                <Button type="button" variant="outline" onClick={closeEmailChange} disabled={sendingEmailChange}>
-                  {tc('buttons.cancel')}
-                </Button>
-              </div>
-            </div>
-          )}
-          <Separator />
-          <div className="flex items-center gap-3">
-            <Button onClick={handleUpdateProfile} disabled={savingProfile}>
-              {savingProfile ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="mr-2 h-4 w-4" />
               )}
-              {t('account.saveName')}
-            </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">{t('account.emailChangeHint')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                onClick={handleRequestEmailChange}
+                disabled={sendingEmailChange}
+              >
+                {sendingEmailChange ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Mail className="mr-2 h-4 w-4" />
+                )}
+                {t('account.sendEmailChangeLink')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={closeEmailChange}
+                disabled={sendingEmailChange}
+              >
+                {tc('buttons.cancel')}
+              </Button>
+            </div>
           </div>
-        </AppCard>
+        )}
+        <Separator />
+        <div className="flex items-center gap-3">
+          <Button onClick={handleUpdateProfile} disabled={savingProfile}>
+            {savingProfile ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
+            {t('account.saveName')}
+          </Button>
+        </div>
+      </AppCard>
 
       {/* Change Password */}
       <AppCard
@@ -500,139 +521,130 @@ export function AccountSettings({
           </>
         ) : (
           <>
-          <p className="text-sm text-muted-foreground">
-            {t('account.changePasswordDescription')}
-          </p>
-          <div className="grid gap-4 sm:grid-cols-1 max-w-sm">
-            <div className="space-y-2">
-              <Label htmlFor="currentPassword">{t('account.currentPassword')}</Label>
-              <Input
-                id="currentPassword"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="newPassword">{t('account.newPassword')}</Label>
-              <Input
-                id="newPassword"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">{t('account.confirmNewPassword')}</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </div>
-          </div>
-          <Separator />
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={handleChangePassword} disabled={savingPassword}>
-              {savingPassword ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <KeyRound className="mr-2 h-4 w-4" />
-              )}
-              {t('account.changePassword')}
-            </Button>
-            <span className="text-sm text-muted-foreground">
-              {t('account.forgotCurrentPassword')}{' '}
-              <Button
-                type="button"
-                variant="link"
-                className="h-auto p-0 text-sm"
-                onClick={handleSendResetLink}
-                disabled={sendingReset}
-              >
-                {sendingReset && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
-                {t('account.sendResetLink')}
-              </Button>
-            </span>
-          </div>
-          </>
-        )}
-        </AppCard>
-      {/* Two-Factor Authentication */}
-      <AppCard
-        icon={Shield}
-        title={t('account.twoFactorTitle')}
-        contentClassName="space-y-4"
-      >
-          {twoFactorEnabled ? (
-            <>
-              <div className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-3">
-                <Shield className="h-5 w-5 text-success" />
-                <span className="text-sm font-medium text-success dark:text-success">
-                  {t('account.twoFactorEnabled')}
-                </span>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {t('account.twoFactorDisablePrompt')}
-              </p>
-              <div className="max-w-sm space-y-2">
-                <Label htmlFor="2fa-disable-password">{t('account.password')}</Label>
+            <p className="text-sm text-muted-foreground">
+              {t('account.changePasswordDescription')}
+            </p>
+            <div className="grid gap-4 sm:grid-cols-1 max-w-sm">
+              <div className="space-y-2">
+                <Label htmlFor="currentPassword">{t('account.currentPassword')}</Label>
                 <Input
-                  id="2fa-disable-password"
+                  id="currentPassword"
                   type="password"
-                  value={twoFactorPassword}
-                  onChange={(e) => setTwoFactorPassword(e.target.value)}
-                  placeholder={t('account.enterPassword')}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
                 />
               </div>
-              <Separator />
-              <Button
-                variant="destructive"
-                onClick={handleDisable2FA}
-                disabled={disabling2FA}
-              >
-                {disabling2FA ? (
+              <div className="space-y-2">
+                <Label htmlFor="newPassword">{t('account.newPassword')}</Label>
+                <Input
+                  id="newPassword"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">{t('account.confirmNewPassword')}</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+              </div>
+            </div>
+            <Separator />
+            <div className="flex flex-wrap items-center gap-3">
+              <Button onClick={handleChangePassword} disabled={savingPassword}>
+                {savingPassword ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
-                  <ShieldOff className="mr-2 h-4 w-4" />
+                  <KeyRound className="mr-2 h-4 w-4" />
                 )}
-                {t('account.disable2FA')}
+                {t('account.changePassword')}
               </Button>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-muted-foreground">
-                {hasPassword
-                  ? t('account.twoFactorEnablePrompt')
-                  : t('account.twoFactorNeedsPassword')}
-              </p>
-              <Separator />
-              <Button onClick={handleOpenSetupDialog} disabled={!hasPassword}>
-                <Shield className="mr-2 h-4 w-4" />
-                {t('account.enable2FA')}
-              </Button>
-            </>
-          )}
-        </AppCard>
+              <span className="text-sm text-muted-foreground">
+                {t('account.forgotCurrentPassword')}{' '}
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto p-0 text-sm"
+                  onClick={handleSendResetLink}
+                  disabled={sendingReset}
+                >
+                  {sendingReset && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
+                  {t('account.sendResetLink')}
+                </Button>
+              </span>
+            </div>
+          </>
+        )}
+      </AppCard>
+      {/* Two-Factor Authentication */}
+      <AppCard icon={Shield} title={t('account.twoFactorTitle')} contentClassName="space-y-4">
+        {twoFactorEnabled ? (
+          <>
+            <div className="flex items-center gap-2 rounded-lg bg-success/10 px-4 py-3">
+              <Shield className="h-5 w-5 text-success" />
+              <span className="text-sm font-medium text-success dark:text-success">
+                {t('account.twoFactorEnabled')}
+              </span>
+            </div>
+            <p className="text-sm text-muted-foreground">{t('account.twoFactorDisablePrompt')}</p>
+            <div className="max-w-sm space-y-2">
+              <Label htmlFor="2fa-disable-password">{t('account.password')}</Label>
+              <Input
+                id="2fa-disable-password"
+                type="password"
+                value={twoFactorPassword}
+                onChange={(e) => setTwoFactorPassword(e.target.value)}
+                placeholder={t('account.enterPassword')}
+              />
+            </div>
+            <Separator />
+            <Button variant="destructive" onClick={handleDisable2FA} disabled={disabling2FA}>
+              {disabling2FA ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <ShieldOff className="mr-2 h-4 w-4" />
+              )}
+              {t('account.disable2FA')}
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              {hasPassword
+                ? t('account.twoFactorEnablePrompt')
+                : t('account.twoFactorNeedsPassword')}
+            </p>
+            <Separator />
+            <Button onClick={handleOpenSetupDialog} disabled={!hasPassword}>
+              <Shield className="mr-2 h-4 w-4" />
+              {t('account.enable2FA')}
+            </Button>
+          </>
+        )}
+      </AppCard>
 
       {/* 2FA Setup Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={(open) => {
-        if (!open && setupStep !== 'backup' && setupStep !== 'verify') {
-          setDialogOpen(false)
-          setSetupStep('password')
-          setTwoFactorPassword('')
-          setVerifyCode('')
-        }
-      }}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          if (!open && setupStep !== 'backup' && setupStep !== 'verify') {
+            setDialogOpen(false)
+            setSetupStep('password')
+            setTwoFactorPassword('')
+            setVerifyCode('')
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           {setupStep === 'password' && (
             <>
               <DialogHeader>
                 <DialogTitle>{t('account.setupDialogTitle')}</DialogTitle>
-                <DialogDescription>
-                  {t('account.setupDialogDescription')}
-                </DialogDescription>
+                <DialogDescription>{t('account.setupDialogDescription')}</DialogDescription>
               </DialogHeader>
               <div className="space-y-2 py-2">
                 <Label htmlFor="2fa-enable-password">{t('account.password')}</Label>
@@ -663,9 +675,7 @@ export function AccountSettings({
             <>
               <DialogHeader>
                 <DialogTitle>{t('account.scanQRTitle')}</DialogTitle>
-                <DialogDescription>
-                  {t('account.scanQRDescription')}
-                </DialogDescription>
+                <DialogDescription>{t('account.scanQRDescription')}</DialogDescription>
               </DialogHeader>
               <div className="flex justify-center rounded-lg bg-white p-6">
                 <QRCodeSVG value={totpURI} size={200} />
@@ -682,9 +692,7 @@ export function AccountSettings({
             <>
               <DialogHeader>
                 <DialogTitle>{t('account.verifyCodeTitle')}</DialogTitle>
-                <DialogDescription>
-                  {t('account.verifyCodeDescription')}
-                </DialogDescription>
+                <DialogDescription>{t('account.verifyCodeDescription')}</DialogDescription>
               </DialogHeader>
               <div className="space-y-2 py-2">
                 <Label htmlFor="2fa-verify-code">{t('account.authCode')}</Label>
@@ -750,8 +758,6 @@ export function AccountSettings({
         </DialogContent>
       </Dialog>
 
-
-
       {/* Account deletion moved to Settings -> Data, where all destructive
           data operations live together. */}
       <p className="text-sm text-muted-foreground">
@@ -760,7 +766,6 @@ export function AccountSettings({
           {t('account.deleteAccountMovedLink')}
         </Link>
       </p>
-
     </div>
   )
 }

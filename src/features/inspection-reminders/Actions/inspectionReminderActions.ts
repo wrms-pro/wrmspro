@@ -5,7 +5,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { revalidatePath } from 'next/cache'
 import { logAudit } from '@/lib/audit'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
-import { calculateDueDate, isWithinAdvanceWindow, } from '../Lib/reminderEngine'
+import { calculateDueDate, isWithinAdvanceWindow } from '../Lib/reminderEngine'
 import { randomBytes } from 'crypto'
 
 /**
@@ -35,39 +35,42 @@ export async function createInspectionCampaign(data: {
   channels?: string[]
   template?: string
 }) {
-  return withAuth(async ({ organizationId, userId }) => {
-    return withTenant(organizationId, async (tx) => {
-      const campaign = await tx.inspectionReminderCampaign.create({
-        data: {
-          organizationId,
-          name: data.name,
-          intervalMonths: data.intervalMonths ?? 12,
-          advanceDays: data.advanceDays ?? 14,
-          channels: data.channels ?? ['sms', 'email'],
-          template:
-            data.template ||
-            'Hi {customerName}, your {vehicleName} ({rego}) is due for its vehicle safety inspection on {dueDate}. Book online: {bookingUrl} - {workshopName}',
-          isActive: true,
-        },
+  return withAuth(
+    async ({ organizationId, userId }) => {
+      return withTenant(organizationId, async (tx) => {
+        const campaign = await tx.inspectionReminderCampaign.create({
+          data: {
+            organizationId,
+            name: data.name,
+            intervalMonths: data.intervalMonths ?? 12,
+            advanceDays: data.advanceDays ?? 14,
+            channels: data.channels ?? ['sms', 'email'],
+            template:
+              data.template ||
+              'Hi {customerName}, your {vehicleName} ({rego}) is due for its vehicle safety inspection on {dueDate}. Book online: {bookingUrl} - {workshopName}',
+            isActive: true,
+          },
+        })
+
+        await logAudit(
+          { userId, organizationId },
+          {
+            action: 'inspection_reminder.campaign.create',
+            message: `Created inspection reminder campaign ${campaign.name}`,
+            metadata: { campaignId: campaign.id, name: campaign.name },
+          }
+        )
+
+        revalidatePath('/settings/reminders')
+        return campaign
       })
-
-      await logAudit(
-        { userId, organizationId },
-        {
-          action: 'inspection_reminder.campaign.create',
-          message: `Created inspection reminder campaign ${campaign.name}`,
-          metadata: { campaignId: campaign.id, name: campaign.name },
-        }
-      )
-
-      revalidatePath('/settings/reminders')
-      return campaign
-    })
-  }, {
-    requiredPermissions: [
-      { action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS },
-    ],
-  })
+    },
+    {
+      requiredPermissions: [
+        { action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS },
+      ],
+    }
+  )
 }
 
 /**

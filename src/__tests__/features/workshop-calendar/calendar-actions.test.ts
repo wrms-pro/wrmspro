@@ -1,8 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const appSetting = { findUnique: vi.fn(), upsert: vi.fn(), update: vi.fn() }
-const workshopClosure = { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() }
-const technicianAbsence = { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() }
+const workshopClosure = {
+  findMany: vi.fn(),
+  findFirst: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+  delete: vi.fn(),
+}
+const technicianAbsence = {
+  findMany: vi.fn(),
+  findFirst: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+  delete: vi.fn(),
+}
 const technician = { findFirst: vi.fn() }
 
 vi.mock('@/lib/tenant-db', () => ({
@@ -24,9 +36,17 @@ vi.mock('@/lib/with-auth', () => ({
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
-import { getOpeningHours, saveOpeningHours, setClosuresEnabled } from '@/features/workshop-calendar/Actions/openingHoursActions'
-import { createClosure, deleteClosure, listClosures } from '@/features/workshop-calendar/Actions/closureActions'
-import { createAbsence, } from '@/features/workshop-calendar/Actions/absenceActions'
+import {
+  getOpeningHours,
+  saveOpeningHours,
+  setClosuresEnabled,
+} from '@/features/workshop-calendar/Actions/openingHoursActions'
+import {
+  createClosure,
+  deleteClosure,
+  listClosures,
+} from '@/features/workshop-calendar/Actions/closureActions'
+import { createAbsence } from '@/features/workshop-calendar/Actions/absenceActions'
 import { defaultWeek } from '@/features/workshop-calendar/Lib/calendar'
 
 beforeEach(() => {
@@ -68,7 +88,12 @@ describe('calendar actions', () => {
       expect(res.success).toBe(true)
       expect(appSetting.upsert).toHaveBeenCalledWith({
         where: { organizationId_key: { organizationId: 'org-1', key: 'workshop.closuresEnabled' } },
-        create: { userId: 'user-1', organizationId: 'org-1', key: 'workshop.closuresEnabled', value: 'false' },
+        create: {
+          userId: 'user-1',
+          organizationId: 'org-1',
+          key: 'workshop.closuresEnabled',
+          value: 'false',
+        },
         update: { value: 'false' },
       })
     })

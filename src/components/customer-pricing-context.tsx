@@ -59,7 +59,9 @@ export function useCustomerPricing() {
  * it straight through and get exactly the behaviour it had before price lists
  * existed.
  */
-export function useCustomerPriceFor(): (partId: string | null | undefined) => CustomerPriceList | undefined {
+export function useCustomerPriceFor(): (
+  partId: string | null | undefined
+) => CustomerPriceList | undefined {
   const pricing = useCustomerPricing()
   return useCallback(
     (partId) => {

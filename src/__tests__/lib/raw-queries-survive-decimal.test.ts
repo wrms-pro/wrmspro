@@ -90,7 +90,10 @@ function sources(dir: string, out: Array<{ rel: string; source: string }> = []) 
       sources(full, out)
     } else if (/\.tsx?$/.test(name)) {
       out.push({
-        rel: full.slice(ROOT.length + 1).split('\\').join('/'),
+        rel: full
+          .slice(ROOT.length + 1)
+          .split('\\')
+          .join('/'),
         source: readFileSync(full, 'utf8'),
       })
     }

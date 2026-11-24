@@ -32,60 +32,63 @@ export async function createImportBatch(
   filename: string,
   rawCsv: string
 ) {
-  return withAuth(async ({ organizationId, userId }) => {
-    const parsed = parseCsv(rawCsv)
+  return withAuth(
+    async ({ organizationId, userId }) => {
+      const parsed = parseCsv(rawCsv)
 
-    if (parsed.headers.length === 0 || parsed.rows.length === 0) {
-      throw new Error('The spreadsheet appears to be empty or has no recognizable data rows.')
-    }
-
-    const suggestedMapping = guessColumnMapping(parsed.headers, entityType)
-    const sampleRows = parsed.rows.slice(0, 5)
-
-    const batch = await withTenant(organizationId, async (tx) => {
-      return tx.importBatch.create({
-        data: {
-          organizationId,
-          entityType,
-          filename,
-          status: 'previewing',
-          totalRows: parsed.totalRows,
-          columnMapping: suggestedMapping,
-          metadata: {
-            headers: parsed.headers,
-            rawCsvPreview: parsed.rows.slice(0, 200), // store up to 200 rows for immediate execution
-          },
-          createdById: userId,
-        },
-      })
-    })
-
-    await logAudit(
-      { userId, organizationId },
-      {
-        action: 'import.batch.create',
-        message: `Created import batch for ${parsed.totalRows} ${entityType} rows`,
-        metadata: { batchId: batch.id, entityType, filename, totalRows: parsed.totalRows },
+      if (parsed.headers.length === 0 || parsed.rows.length === 0) {
+        throw new Error('The spreadsheet appears to be empty or has no recognizable data rows.')
       }
-    )
 
-    const preview: ImportPreviewResult = {
-      batchId: batch.id,
-      entityType,
-      filename,
-      headers: parsed.headers,
-      sampleRows,
-      suggestedMapping,
-      availableFields: ENTITY_FIELDS[entityType],
-      totalRows: parsed.totalRows,
+      const suggestedMapping = guessColumnMapping(parsed.headers, entityType)
+      const sampleRows = parsed.rows.slice(0, 5)
+
+      const batch = await withTenant(organizationId, async (tx) => {
+        return tx.importBatch.create({
+          data: {
+            organizationId,
+            entityType,
+            filename,
+            status: 'previewing',
+            totalRows: parsed.totalRows,
+            columnMapping: suggestedMapping,
+            metadata: {
+              headers: parsed.headers,
+              rawCsvPreview: parsed.rows.slice(0, 200), // store up to 200 rows for immediate execution
+            },
+            createdById: userId,
+          },
+        })
+      })
+
+      await logAudit(
+        { userId, organizationId },
+        {
+          action: 'import.batch.create',
+          message: `Created import batch for ${parsed.totalRows} ${entityType} rows`,
+          metadata: { batchId: batch.id, entityType, filename, totalRows: parsed.totalRows },
+        }
+      )
+
+      const preview: ImportPreviewResult = {
+        batchId: batch.id,
+        entityType,
+        filename,
+        headers: parsed.headers,
+        sampleRows,
+        suggestedMapping,
+        availableFields: ENTITY_FIELDS[entityType],
+        totalRows: parsed.totalRows,
+      }
+
+      return preview
+    },
+    {
+      requiredPermissions: [
+        { action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS },
+      ],
     }
-
-    return preview
-  }, {
-    requiredPermissions: [
-      { action: PermissionAction.MANAGE, subject: PermissionSubject.SETTINGS },
-    ],
-  })
+  )
 }
 
 /**

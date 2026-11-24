@@ -7,10 +7,12 @@
  * user's (encrypted) TOTP secret and backup codes, readable by anyone with log
  * access and decryptable with BETTER_AUTH_SECRET.
  */
-const PRISMA_ARGS = /(invocation:)\s*\n[\s\S]*?\n(?=\s*\n\s*(?:Unknown|Argument|Invalid|Missing|Unique|Foreign|Null|Value|Inconsistent)|$)/g
+const PRISMA_ARGS =
+  /(invocation:)\s*\n[\s\S]*?\n(?=\s*\n\s*(?:Unknown|Argument|Invalid|Missing|Unique|Foreign|Null|Value|Inconsistent)|$)/g
 const LONG_HEX = /\b[0-9a-f]{32,}\b/gi
 const LONG_TOKEN = /\b[A-Za-z0-9_-]{40,}\b/g
-const KEY_VALUE = /\b(secret|backupCodes|password|token|otp|apiKey|api_key)(["']?\s*[:=]\s*)(["'])?[^"'\s,}]+\3?/gi
+const KEY_VALUE =
+  /\b(secret|backupCodes|password|token|otp|apiKey|api_key)(["']?\s*[:=]\s*)(["'])?[^"'\s,}]+\3?/gi
 
 export function redactLogText(text: string): string {
   return text

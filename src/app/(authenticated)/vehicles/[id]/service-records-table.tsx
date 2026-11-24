@@ -200,7 +200,10 @@ export function ServiceRecordsTable({
             value={type || 'all'}
             onValueChange={(v) => navigate({ type: v === 'all' ? undefined : v })}
           >
-            <SelectTrigger className="h-9 w-[130px] shrink-0 sm:w-[140px]" aria-label={tA11y('filterByType')}>
+            <SelectTrigger
+              className="h-9 w-[130px] shrink-0 sm:w-[140px]"
+              aria-label={tA11y('filterByType')}
+            >
               <SelectValue placeholder="All types" />
             </SelectTrigger>
             <SelectContent>
@@ -340,9 +343,7 @@ export function ServiceRecordsTable({
               <TableHead>{t('table.title')}</TableHead>
               <TableHead className="w-[100px]">{t('table.type')}</TableHead>
               <TableHead className="w-[100px]">{t('table.status')}</TableHead>
-              <TableHead className="w-[100px] text-right">
-                {t('table.mileage')}
-              </TableHead>
+              <TableHead className="w-[100px] text-right">{t('table.mileage')}</TableHead>
               <TableHead className="hidden w-[120px] sm:table-cell">
                 {t('table.technician')}
               </TableHead>

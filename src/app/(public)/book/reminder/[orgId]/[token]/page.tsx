@@ -33,10 +33,17 @@ export default async function ReminderBookingPage({
   const view = await withTenant(orgId, async (tx) => {
     const settings = await loadReminderBookingSettings(tx, orgId)
     const reminder = await findBookableReminder(tx, orgId, token, now)
-    if (!reminder || !settings.enabled || !settings.directBooking) return { settings, reminder: null, slots: [] }
+    if (!reminder || !settings.enabled || !settings.directBooking)
+      return { settings, reminder: null, slots: [] }
     const technicians = await eligibleTechnicians(tx, orgId, settings)
     const ids = technicians.map((t) => t.id)
-    const busy = await busyTimes(tx, orgId, ids, now, new Date(now.getTime() + (settings.windowDays + 2) * 86_400_000))
+    const busy = await busyTimes(
+      tx,
+      orgId,
+      ids,
+      now,
+      new Date(now.getTime() + (settings.windowDays + 2) * 86_400_000)
+    )
     return { settings, reminder, slots: freeSlots({ settings, technicianIds: ids, busy, now }) }
   })
 
@@ -56,11 +63,16 @@ export default async function ReminderBookingPage({
             vehicle={
               view.reminder.vehicle
                 ? `${view.reminder.vehicle.year} ${view.reminder.vehicle.make} ${view.reminder.vehicle.model}${
-                    view.reminder.vehicle.licensePlate ? ` (${view.reminder.vehicle.licensePlate})` : ''
+                    view.reminder.vehicle.licensePlate
+                      ? ` (${view.reminder.vehicle.licensePlate})`
+                      : ''
                   }`
                 : ''
             }
-            slots={view.slots.map((s) => ({ start: s.start.toISOString(), end: s.end.toISOString() }))}
+            slots={view.slots.map((s) => ({
+              start: s.start.toISOString(),
+              end: s.end.toISOString(),
+            }))}
             fallbackPhone={view.settings.fallbackPhone}
           />
         ) : (
@@ -68,7 +80,14 @@ export default async function ReminderBookingPage({
             <p className="font-medium">This booking link has expired or has already been used.</p>
             {view.settings.fallbackPhone && (
               <p className="mt-2 text-sm text-muted-foreground">
-                Call us on <a className="font-medium text-brand-text" href={`tel:${view.settings.fallbackPhone}`}>{view.settings.fallbackPhone}</a> to book.
+                Call us on{' '}
+                <a
+                  className="font-medium text-brand-text"
+                  href={`tel:${view.settings.fallbackPhone}`}
+                >
+                  {view.settings.fallbackPhone}
+                </a>{' '}
+                to book.
               </p>
             )}
           </div>

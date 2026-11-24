@@ -1,35 +1,35 @@
-"use server";
+'use server'
 
-import { withSuperAdmin } from "@/lib/with-super-admin";
-import { db } from "@/lib/db";
-import { sendMail, getFromAddress } from "@/lib/email";
-import { SYSTEM_SETTING_KEYS } from "../Schema/systemSettingsSchema";
-import { demoGuard } from "@/lib/demo";
+import { withSuperAdmin } from '@/lib/with-super-admin'
+import { db } from '@/lib/db'
+import { sendMail, getFromAddress } from '@/lib/email'
+import { SYSTEM_SETTING_KEYS } from '../Schema/systemSettingsSchema'
+import { demoGuard } from '@/lib/demo'
 
 export async function testEmailConnection() {
   return withSuperAdmin(async (ctx) => {
     // Sends a real email. Only a super admin can reach it, which the demo
     // does not seed, but the rule is about what the action does.
-    demoGuard();
+    demoGuard()
     const user = await db.user.findUnique({
       where: { id: ctx.userId },
       select: { email: true, name: true },
-    });
+    })
 
     if (!user?.email) {
-      throw new Error("Could not find your email address");
+      throw new Error('Could not find your email address')
     }
 
     const providerSetting = await db.systemSetting.findUnique({
       where: { key: SYSTEM_SETTING_KEYS.EMAIL_PROVIDER },
-    });
-    const provider = providerSetting?.value || "smtp";
-    const from = await getFromAddress();
+    })
+    const provider = providerSetting?.value || 'smtp'
+    const from = await getFromAddress()
 
     await sendMail({
       from,
       to: user.email,
-      subject: "Email Test - WRMS Pro",
+      subject: 'Email Test - WRMS Pro',
       html: `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
           <h2>Email Configuration Test</h2>
@@ -43,8 +43,8 @@ export async function testEmailConnection() {
           </p>
         </div>
       `,
-    });
+    })
 
-    return { sentTo: user.email };
-  });
+    return { sentTo: user.email }
+  })
 }

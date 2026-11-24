@@ -91,8 +91,12 @@ export async function GET(request: Request, { params }: RouteParams) {
 
   try {
     if (provider === 'google' || provider === 'google-calendar') {
-      const clientId = allSettings['calendar.google.clientId'] || process.env.GOOGLE_INTEGRATION_CLIENT_ID || ''
-      const clientSecret = allSettings['calendar.google.clientSecret'] || process.env.GOOGLE_INTEGRATION_CLIENT_SECRET || ''
+      const clientId =
+        allSettings['calendar.google.clientId'] || process.env.GOOGLE_INTEGRATION_CLIENT_ID || ''
+      const clientSecret =
+        allSettings['calendar.google.clientSecret'] ||
+        process.env.GOOGLE_INTEGRATION_CLIENT_SECRET ||
+        ''
       const tokenPayload = await exchangeGoogleCode(
         clientId,
         clientSecret,
@@ -118,8 +122,14 @@ export async function GET(request: Request, { params }: RouteParams) {
         }
       })
     } else if (provider === 'microsoft' || provider === 'microsoft-365') {
-      const clientId = allSettings['calendar.microsoft.clientId'] || process.env.MICROSOFT_INTEGRATION_CLIENT_ID || ''
-      const clientSecret = allSettings['calendar.microsoft.clientSecret'] || process.env.MICROSOFT_INTEGRATION_CLIENT_SECRET || ''
+      const clientId =
+        allSettings['calendar.microsoft.clientId'] ||
+        process.env.MICROSOFT_INTEGRATION_CLIENT_ID ||
+        ''
+      const clientSecret =
+        allSettings['calendar.microsoft.clientSecret'] ||
+        process.env.MICROSOFT_INTEGRATION_CLIENT_SECRET ||
+        ''
       const tokenPayload = await exchangeMicrosoftCode(
         clientId,
         clientSecret,
@@ -152,8 +162,10 @@ export async function GET(request: Request, { params }: RouteParams) {
         })
       )
       const zoomSettings = Object.fromEntries(zoomRows.map((r) => [r.key, r.value]))
-      const clientId = zoomSettings['video.zoom.clientId'] || process.env.ZOOM_INTEGRATION_CLIENT_ID || ''
-      const clientSecret = zoomSettings['video.zoom.clientSecret'] || process.env.ZOOM_INTEGRATION_CLIENT_SECRET || ''
+      const clientId =
+        zoomSettings['video.zoom.clientId'] || process.env.ZOOM_INTEGRATION_CLIENT_ID || ''
+      const clientSecret =
+        zoomSettings['video.zoom.clientSecret'] || process.env.ZOOM_INTEGRATION_CLIENT_SECRET || ''
       const tokenPayload = await exchangeZoomCode(
         clientId,
         clientSecret,
@@ -186,8 +198,14 @@ export async function GET(request: Request, { params }: RouteParams) {
         })
       )
       const qbSettings = Object.fromEntries(qbRows.map((r) => [r.key, r.value]))
-      const clientId = qbSettings['accounting.quickbooks.clientId'] || process.env.QUICKBOOKS_INTEGRATION_CLIENT_ID || ''
-      const clientSecret = qbSettings['accounting.quickbooks.clientSecret'] || process.env.QUICKBOOKS_INTEGRATION_CLIENT_SECRET || ''
+      const clientId =
+        qbSettings['accounting.quickbooks.clientId'] ||
+        process.env.QUICKBOOKS_INTEGRATION_CLIENT_ID ||
+        ''
+      const clientSecret =
+        qbSettings['accounting.quickbooks.clientSecret'] ||
+        process.env.QUICKBOOKS_INTEGRATION_CLIENT_SECRET ||
+        ''
       const tokenPayload = await exchangeQuickBooksCode(clientId, clientSecret, redirectUri, code)
 
       await withTenant(organizationId, async (tx) => {
@@ -196,10 +214,16 @@ export async function GET(request: Request, { params }: RouteParams) {
           { key: 'accounting.quickbooks.expiresAt', value: String(tokenPayload.expiresAt || '') },
         ]
         if (tokenPayload.refreshToken) {
-          toSave.push({ key: 'accounting.quickbooks.refreshToken', value: tokenPayload.refreshToken })
+          toSave.push({
+            key: 'accounting.quickbooks.refreshToken',
+            value: tokenPayload.refreshToken,
+          })
         }
         if (realmId || tokenPayload.realmId) {
-          toSave.push({ key: 'accounting.quickbooks.realmId', value: (realmId || tokenPayload.realmId)! })
+          toSave.push({
+            key: 'accounting.quickbooks.realmId',
+            value: (realmId || tokenPayload.realmId)!,
+          })
         }
         for (const item of toSave) {
           await tx.appSetting.upsert({
@@ -211,9 +235,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       })
     }
 
-    return NextResponse.redirect(
-      new URL(`${baseSettingsUrl}?connected=${provider}`, request.url)
-    )
+    return NextResponse.redirect(new URL(`${baseSettingsUrl}?connected=${provider}`, request.url))
   } catch (err: any) {
     return NextResponse.redirect(
       new URL(

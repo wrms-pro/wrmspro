@@ -86,11 +86,14 @@ export function ClosureDialog({ open, onOpenChange, closure, onSave, saving }: P
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>
-              {closure ? t('editTitle', { defaultMessage: 'Edit closure' }) : t('addTitle', { defaultMessage: 'New closure' })}
+              {closure
+                ? t('editTitle', { defaultMessage: 'Edit closure' })
+                : t('addTitle', { defaultMessage: 'New closure' })}
             </DialogTitle>
             <DialogDescription>
               {t('dialogBody', {
-                defaultMessage: 'Days or hours the workshop is closed for staff training, renovation, or special holidays.',
+                defaultMessage:
+                  'Days or hours the workshop is closed for staff training, renovation, or special holidays.',
               })}
             </DialogDescription>
           </DialogHeader>
@@ -110,7 +113,9 @@ export function ClosureDialog({ open, onOpenChange, closure, onSave, saving }: P
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="start-date">{t('startDate', { defaultMessage: 'From date' })}</Label>
+                <Label htmlFor="start-date">
+                  {t('startDate', { defaultMessage: 'From date' })}
+                </Label>
                 <Input
                   id="start-date"
                   type="date"
@@ -154,7 +159,9 @@ export function ClosureDialog({ open, onOpenChange, closure, onSave, saving }: P
             {hasPartialHours && (
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1.5">
-                  <Label htmlFor="start-time">{t('startTime', { defaultMessage: 'From time' })}</Label>
+                  <Label htmlFor="start-time">
+                    {t('startTime', { defaultMessage: 'From time' })}
+                  </Label>
                   <Input
                     id="start-time"
                     type="time"
@@ -180,7 +187,9 @@ export function ClosureDialog({ open, onOpenChange, closure, onSave, saving }: P
                   {t('repeatsYearly', { defaultMessage: 'Repeats every year' })}
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  {t('repeatsHint', { defaultMessage: 'Closes on these calendar dates every year' })}
+                  {t('repeatsHint', {
+                    defaultMessage: 'Closes on these calendar dates every year',
+                  })}
                 </p>
               </div>
               <Switch

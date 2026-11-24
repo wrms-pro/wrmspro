@@ -43,4 +43,3 @@ export async function transcribeAudio(
   const result = await res.text()
   return result.trim()
 }
-

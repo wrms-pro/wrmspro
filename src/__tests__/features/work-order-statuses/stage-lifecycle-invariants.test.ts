@@ -144,14 +144,20 @@ describe('ADR-039 Stage Lifecycle and Transition Invariants', () => {
     it('defaults custom statuses under in-progress to blocked (clock paused)', () => {
       // Default: clock not running
       expect(isStatusClockRunning('in-progress', { stage: 'in-progress' })).toBe(false)
-      expect(isStatusClockRunning('in-progress', { stage: 'in-progress', activeWork: false })).toBe(false)
+      expect(isStatusClockRunning('in-progress', { stage: 'in-progress', activeWork: false })).toBe(
+        false
+      )
       // Explicit activeWork: true
-      expect(isStatusClockRunning('in-progress', { stage: 'in-progress', activeWork: true })).toBe(true)
+      expect(isStatusClockRunning('in-progress', { stage: 'in-progress', activeWork: true })).toBe(
+        true
+      )
     })
 
     it('never accrues clock for custom statuses under pending or completed', () => {
       expect(isStatusClockRunning('pending', { stage: 'pending', activeWork: true })).toBe(false)
-      expect(isStatusClockRunning('completed', { stage: 'completed', activeWork: true })).toBe(false)
+      expect(isStatusClockRunning('completed', { stage: 'completed', activeWork: true })).toBe(
+        false
+      )
     })
   })
 

@@ -1,13 +1,13 @@
-"use server";
+'use server'
 
-import { db } from "@/lib/db";
-import { withTenant } from "@/lib/tenant-db";
-import { withAuth } from "@/lib/with-auth";
-import { revalidatePath } from "next/cache";
-import { ALL_ORG_EMAIL_KEYS } from "../Schema/emailSettingsSchema";
-import { PermissionAction, PermissionSubject } from "@/lib/permissions";
-import { sendOrgMail, getOrgFromAddress } from "@/lib/email";
-import { demoGuard } from "@/lib/demo";
+import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
+import { withAuth } from '@/lib/with-auth'
+import { revalidatePath } from 'next/cache'
+import { ALL_ORG_EMAIL_KEYS } from '../Schema/emailSettingsSchema'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { sendOrgMail, getOrgFromAddress } from '@/lib/email'
+import { demoGuard } from '@/lib/demo'
 import { maskSecretSettings, withoutUntouchedSecrets } from '@/lib/secret-settings'
 
 export async function getEmailSettings() {
@@ -16,27 +16,25 @@ export async function getEmailSettings() {
       const settings = await withTenant(organizationId, (tx) =>
         tx.appSetting.findMany({
           where: { organizationId, key: { in: ALL_ORG_EMAIL_KEYS } },
-        }),
-      );
-      const map: Record<string, string> = {};
+        })
+      )
+      const map: Record<string, string> = {}
       for (const s of settings) {
-        map[s.key] = s.value;
+        map[s.key] = s.value
       }
       // The form shows "a key is saved", never the key. See lib/secret-settings.
-      return maskSecretSettings(map);
+      return maskSecretSettings(map)
     },
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.SETTINGS },
-      ],
-    },
-  );
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+    }
+  )
 }
 
 export async function setEmailSettings(entries: Record<string, string>) {
   return withAuth(
     async ({ userId, organizationId }) => {
-      demoGuard();
+      demoGuard()
       // Sequential, not a batch array: withTenant opens the transaction and
       // Prisma does not nest. One connection runs one statement at a time
       // either way, so the array form was never concurrent.
@@ -47,11 +45,11 @@ export async function setEmailSettings(entries: Record<string, string>) {
             where: { organizationId_key: { organizationId, key } },
             update: { value },
             create: { userId, organizationId, key, value },
-          });
+          })
         }
-      });
-      revalidatePath("/settings/email");
-      return true;
+      })
+      revalidatePath('/settings/email')
+      return true
     },
     {
       requiredPermissions: [
@@ -60,29 +58,29 @@ export async function setEmailSettings(entries: Record<string, string>) {
           subject: PermissionSubject.SETTINGS,
         },
       ],
-    },
-  );
+    }
+  )
 }
 
 export async function testOrgEmailConnection() {
   return withAuth(
     async ({ userId, organizationId }) => {
-      demoGuard();
+      demoGuard()
       const user = await db.user.findUnique({
         where: { id: userId },
         select: { email: true },
-      });
+      })
 
       if (!user?.email) {
-        throw new Error("Could not find your email address");
+        throw new Error('Could not find your email address')
       }
 
-      const from = await getOrgFromAddress(organizationId);
+      const from = await getOrgFromAddress(organizationId)
 
       await sendOrgMail(organizationId, {
         from,
         to: user.email,
-        subject: "Email Test - WRMS Pro",
+        subject: 'Email Test - WRMS Pro',
         html: `
           <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
             <h2>Email Configuration Test</h2>
@@ -95,9 +93,9 @@ export async function testOrgEmailConnection() {
             </p>
           </div>
         `,
-      });
+      })
 
-      return { sentTo: user.email };
+      return { sentTo: user.email }
     },
     {
       requiredPermissions: [
@@ -106,6 +104,6 @@ export async function testOrgEmailConnection() {
           subject: PermissionSubject.SETTINGS,
         },
       ],
-    },
-  );
+    }
+  )
 }

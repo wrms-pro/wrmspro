@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  type ZohoInvoiceInput,
-} from '@/features/integrations/Adapters/zohoBooksAdapter'
+import { type ZohoInvoiceInput } from '@/features/integrations/Adapters/zohoBooksAdapter'
 
 describe('Zoho Books Australia Adapter', () => {
   it('formats invoice lines with 10% GST and integer cents conversion', () => {

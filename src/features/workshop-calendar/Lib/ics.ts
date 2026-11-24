@@ -20,7 +20,10 @@ function parseDateValue(value: string): string | null {
   return `${match[1]}-${match[2]}-${match[3]}`
 }
 
-export function parseIcsCalendar(icsText: string, nameFallback = 'External Calendar'): ClosedPeriod[] {
+export function parseIcsCalendar(
+  icsText: string,
+  nameFallback = 'External Calendar'
+): ClosedPeriod[] {
   const lines = unfold(icsText)
   const closures: ClosedPeriod[] = []
 

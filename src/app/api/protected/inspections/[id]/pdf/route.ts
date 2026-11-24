@@ -102,7 +102,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     let photos: Awaited<ReturnType<typeof loadInspectionPhotos>>['photos'] = {}
     let photosOmitted = 0
     try {
-      ;({ photos, omitted: photosOmitted } = await loadInspectionPhotos(ctx.organizationId, inspection.items))
+      ;({ photos, omitted: photosOmitted } = await loadInspectionPhotos(
+        ctx.organizationId,
+        inspection.items
+      ))
     } catch (error) {
       ;(await requestLogger({ route: 'inspections/pdf' })).warn(
         'Photo embedding failed; rendering the PDF without photos',

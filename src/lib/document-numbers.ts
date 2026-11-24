@@ -136,7 +136,9 @@ async function numberingSettings(
   const rows = await client.appSetting.findMany({
     where: {
       organizationId,
-      key: { in: ['workshop.invoicePrefix', 'workshop.quotePrefix', 'workshop.invoiceStartNumber'] },
+      key: {
+        in: ['workshop.invoicePrefix', 'workshop.quotePrefix', 'workshop.invoiceStartNumber'],
+      },
     },
   })
   const map: Record<string, string> = {}

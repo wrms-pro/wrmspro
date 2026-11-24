@@ -88,7 +88,10 @@ export function minutesOf(hhmm: string): number {
   return h * 60 + m
 }
 
-export function parseWeekHours(raw: string | null | undefined, fallback: WeekHours = defaultWeek()): WeekHours {
+export function parseWeekHours(
+  raw: string | null | undefined,
+  fallback: WeekHours = defaultWeek()
+): WeekHours {
   if (!raw) return fallback
   let parsed: unknown
   try {
@@ -181,10 +184,7 @@ export function isWorkshopOpenOnDay(
 /**
  * Computes open working intervals on a given date key in workshop local time.
  */
-export function getOpenIntervalsOnDay(
-  dateKey: string,
-  calendar: WorkshopCalendar
-): Interval[] {
+export function getOpenIntervalsOnDay(dateKey: string, calendar: WorkshopCalendar): Interval[] {
   const weekday = weekdayOf(dateKey)
   const daySchedule = calendar.week[weekday]
   if (!daySchedule || !daySchedule.open) return []

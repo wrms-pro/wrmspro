@@ -1,9 +1,9 @@
 'use client'
 
-import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav';
+import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav'
 import { TableActionsHead } from '@/components/table-actions-head'
-import { interactiveRow } from '@/lib/interactive-row';
-import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { interactiveRow } from '@/lib/interactive-row'
+import { useDebouncedSearch } from '@/hooks/use-debounced-search'
 
 import { useCallback, useTransition } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
@@ -93,7 +93,7 @@ export function AdminUsers({
   const confirm = useConfirm()
   const { formatDate, formatDateTime } = useFormatDate()
   const [isPending, startTransition] = useTransition()
-  const tableNav = useTableKeyboardNav();
+  const tableNav = useTableKeyboardNav()
 
   const navigate = useCallback(
     (params: Record<string, string | number | undefined>) => {
@@ -121,7 +121,7 @@ export function AdminUsers({
     value: searchInput,
     setValue: setSearchInput,
     commitNow: handleSearch,
-  } = useDebouncedSearch(search, (term) => navigate({ search: term }));
+  } = useDebouncedSearch(search, (term) => navigate({ search: term }))
 
   const handleSort = useCallback(
     (column: string) => {
@@ -250,9 +250,7 @@ export function AdminUsers({
                   Date.now() - new Date(user.lastSeen).getTime() < 5 * 60 * 1000 ? (
                     <span className="flex items-center gap-1.5">
                       <OnlineDot lastSeen={user.lastSeen} />
-                      <span className="text-success dark:text-success">
-                        {t('users.online')}
-                      </span>
+                      <span className="text-success dark:text-success">{t('users.online')}</span>
                     </span>
                   ) : (
                     user.lastSeen && <span>{formatDateTime(user.lastSeen)}</span>

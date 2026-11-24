@@ -346,16 +346,16 @@ export default function RecurringInvoicesClient({
               {invoices.map((inv) => {
                 // Money, not reduce(+) -- see the table view below.
                 const partsTotal = Money.sum(
-                  inv.templateParts.map((p) =>
-                    Money.fromNumber(p.unitPrice).multiply(p.quantity)
-                  )
+                  inv.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity))
                 ).toNumber()
                 // Matches the exact totals the generator will write, so the preview
                 // and the resulting invoice cannot differ by a cent.
                 const total = calculateStoredTotalsExact({
                   subtotal: Money.sum([
                     Money.fromNumber(inv.cost),
-                    ...inv.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity)),
+                    ...inv.templateParts.map((p) =>
+                      Money.fromNumber(p.unitPrice).multiply(p.quantity)
+                    ),
                     ...inv.templateLabor.map((l) => Money.fromNumber(l.rate).multiply(l.hours)),
                   ]),
                   discountAmount: Money.zero(),
@@ -445,7 +445,9 @@ export default function RecurringInvoicesClient({
                     const total = calculateStoredTotalsExact({
                       subtotal: Money.sum([
                         Money.fromNumber(inv.cost),
-                        ...inv.templateParts.map((p) => Money.fromNumber(p.unitPrice).multiply(p.quantity)),
+                        ...inv.templateParts.map((p) =>
+                          Money.fromNumber(p.unitPrice).multiply(p.quantity)
+                        ),
                         ...inv.templateLabor.map((l) => Money.fromNumber(l.rate).multiply(l.hours)),
                       ]),
                       discountAmount: Money.zero(),
@@ -583,7 +585,9 @@ export default function RecurringInvoicesClient({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="recurringinvoicesclient-select-1">{t('recurring.vehicleLabel')}</Label>
+                <Label htmlFor="recurringinvoicesclient-select-1">
+                  {t('recurring.vehicleLabel')}
+                </Label>
                 <Select value={vehicleId} onValueChange={setVehicleId}>
                   <SelectTrigger id="recurringinvoicesclient-select-1">
                     <SelectValue placeholder={t('recurring.selectVehicle')} />
@@ -613,7 +617,9 @@ export default function RecurringInvoicesClient({
             {/* Schedule */}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label htmlFor="recurringinvoicesclient-select-2">{t('recurring.frequencyLabel')}</Label>
+                <Label htmlFor="recurringinvoicesclient-select-2">
+                  {t('recurring.frequencyLabel')}
+                </Label>
                 <Select
                   value={frequency}
                   onValueChange={(v) => setFrequency(v as typeof frequency)}
@@ -643,7 +649,9 @@ export default function RecurringInvoicesClient({
             {/* Pricing */}
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label htmlFor="recurringinvoicesclient-select-3">{t('recurring.serviceType')}</Label>
+                <Label htmlFor="recurringinvoicesclient-select-3">
+                  {t('recurring.serviceType')}
+                </Label>
                 <Select value={serviceType} onValueChange={setServiceType}>
                   <SelectTrigger id="recurringinvoicesclient-select-3">
                     <SelectValue />

@@ -27,7 +27,9 @@ export default async function SignUpPage({
   const session = await auth.api.getSession({ headers: new Headers(await headers()) })
   if (session?.user?.id) {
     redirect(
-      inviteToken ? `/onboarding?invite=${encodeURIComponent(inviteToken)}` : (redirectTo ?? '/dashboard')
+      inviteToken
+        ? `/onboarding?invite=${encodeURIComponent(inviteToken)}`
+        : (redirectTo ?? '/dashboard')
     )
   }
 
@@ -48,5 +50,11 @@ export default async function SignUpPage({
 
   const emailVerificationRequired = true
 
-  return <SignUpForm inviteToken={inviteToken} emailVerificationRequired={emailVerificationRequired} redirectTo={redirectTo} />
+  return (
+    <SignUpForm
+      inviteToken={inviteToken}
+      emailVerificationRequired={emailVerificationRequired}
+      redirectTo={redirectTo}
+    />
+  )
 }

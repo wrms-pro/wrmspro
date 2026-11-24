@@ -13,28 +13,28 @@ export async function deleteQuoteAttachment(attachmentId: string) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      const attachment = await tx.quoteAttachment.findFirst({
-        where: {
-          id: attachmentId,
-          quote: { organizationId },
-        },
-        include: {
-          quote: { select: { id: true } },
-        },
-      })
-      if (!attachment) throw new Error('Attachment not found')
+        const attachment = await tx.quoteAttachment.findFirst({
+          where: {
+            id: attachmentId,
+            quote: { organizationId },
+          },
+          include: {
+            quote: { select: { id: true } },
+          },
+        })
+        if (!attachment) throw new Error('Attachment not found')
 
-      try {
-        await deleteStoredFile(attachment.fileUrl)
-      } catch (err) {
-        log.warn('Could not delete quote attachment file', { file: attachment.fileUrl, err })
-      }
+        try {
+          await deleteStoredFile(attachment.fileUrl)
+        } catch (err) {
+          log.warn('Could not delete quote attachment file', { file: attachment.fileUrl, err })
+        }
 
-      await tx.quoteAttachment.delete({ where: { id: attachmentId } })
+        await tx.quoteAttachment.delete({ where: { id: attachmentId } })
 
-      revalidatePath(`/quotes/${attachment.quote.id}`)
-      return { deleted: true }
-    }),
+        revalidatePath(`/quotes/${attachment.quote.id}`)
+        return { deleted: true }
+      }),
     {
       requiredPermissions: [
         {

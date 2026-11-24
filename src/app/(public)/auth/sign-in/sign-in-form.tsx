@@ -43,7 +43,13 @@ function GoogleIcon(props: React.ComponentProps<'svg'>) {
 const DEMO_EMAIL = 'demo@wrms-pro.com'
 const DEMO_PASSWORD = 'demo'
 
-function SignInFormInner({ registrationDisabled, demoMode = false }: { registrationDisabled: boolean; demoMode?: boolean }) {
+function SignInFormInner({
+  registrationDisabled,
+  demoMode = false,
+}: {
+  registrationDisabled: boolean
+  demoMode?: boolean
+}) {
   const t = useTranslations('auth.signIn')
   const tc = useTranslations('common')
   const [email, setEmail] = useState('')
@@ -119,7 +125,6 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
       setLoading(false)
     }
   }
-
 
   const handleDemoSignIn = async () => {
     setLoading(true)
@@ -210,179 +215,212 @@ function SignInFormInner({ registrationDisabled, demoMode = false }: { registrat
           <p className="mt-2 text-sm text-muted-foreground">{t('description')}</p>
         </div>
 
-      {error && (
-        <div className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive-text">
-          <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <div className="flex-1">
-            <p role="alert">{error}</p>
-            {needsVerification ? (
-              <p className="mt-1 text-xs">
-                <Link href="/auth/verify-email" prefetch={false} className="font-medium underline">
-                  {t('verifyEmailCta')}
-                </Link>
-              </p>
-            ) : (
-              <p className="mt-1 text-xs">
-                {t('forgotPassword')}{' '}
-                <Link href="/auth/forgot-password" prefetch={false} className="font-medium underline">
-                  {t('resetPasswordCta')}
-                </Link>
-              </p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {demoMode && (
-        <div className="mb-6">
-          <Button
-            type="button"
-            className="h-12 w-full rounded-xl shadow-md transition-all hover:scale-[1.02]"
-            disabled={loading}
-            onClick={handleDemoSignIn}
-          >
-            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlayCircle className="mr-2 h-4 w-4" />}
-            Try the demo
-          </Button>
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            Or sign in manually with <code className="rounded-md bg-secondary/50 px-1.5 py-0.5 border border-border/50">{DEMO_EMAIL}</code> / <code className="rounded-md bg-secondary/50 px-1.5 py-0.5 border border-border/50">{DEMO_PASSWORD}</code>
-          </p>
-          <Separator className="my-6 opacity-50" />
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="email" className="font-semibold">{tc('form.email')}</Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder={tc('form.emailPlaceholder')}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="username webauthn"
-            className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex justify-between items-center">
-            <Label htmlFor="password" className="font-semibold">{tc('form.password')}</Label>
-            <Link
-              prefetch={false}
-              href="/auth/forgot-password"
-              className="text-xs font-medium text-brand hover:text-brand-text transition-colors"
-            >
-              {t('forgotPassword')}
-            </Link>
-          </div>
-          <div className="relative">
-            <Input
-              ref={passwordRef}
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              placeholder={t('passwordPlaceholder')}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl pr-12"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              // Not in the tab order: a keyboard user tabbing from the password
-              // field wants the submit button, not this. It stays reachable by
-              // pointer and to screen readers via the label below.
-              tabIndex={-1}
-              aria-label={showPassword ? tc('form.hidePassword') : tc('form.showPassword')}
-              aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 z-10"
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
-
-        {turnstileSiteKey && (
-          <div className="flex justify-center my-4">
-            <Turnstile
-              ref={turnstileRef}
-              siteKey={turnstileSiteKey}
-              onSuccess={setTurnstileToken}
-              // A token that lapses while the form sits open must not stay in
-              // state -- submitting it would fail siteverify and look like a
-              // wrong password.
-              onExpire={() => setTurnstileToken('')}
-              onError={() => {
-                setTurnstileToken('')
-                setError(t('errors.securityCheckFailed'))
-              }}
-              options={{ theme: 'auto' }}
-            />
+        {error && (
+          <div className="mb-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive-text">
+            <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="flex-1">
+              <p role="alert">{error}</p>
+              {needsVerification ? (
+                <p className="mt-1 text-xs">
+                  <Link
+                    href="/auth/verify-email"
+                    prefetch={false}
+                    className="font-medium underline"
+                  >
+                    {t('verifyEmailCta')}
+                  </Link>
+                </p>
+              ) : (
+                <p className="mt-1 text-xs">
+                  {t('forgotPassword')}{' '}
+                  <Link
+                    href="/auth/forgot-password"
+                    prefetch={false}
+                    className="font-medium underline"
+                  >
+                    {t('resetPasswordCta')}
+                  </Link>
+                </p>
+              )}
+            </div>
           </div>
         )}
+
+        {demoMode && (
+          <div className="mb-6">
+            <Button
+              type="button"
+              className="h-12 w-full rounded-xl shadow-md transition-all hover:scale-[1.02]"
+              disabled={loading}
+              onClick={handleDemoSignIn}
+            >
+              {loading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <PlayCircle className="mr-2 h-4 w-4" />
+              )}
+              Try the demo
+            </Button>
+            <p className="mt-3 text-center text-xs text-muted-foreground">
+              Or sign in manually with{' '}
+              <code className="rounded-md bg-secondary/50 px-1.5 py-0.5 border border-border/50">
+                {DEMO_EMAIL}
+              </code>{' '}
+              /{' '}
+              <code className="rounded-md bg-secondary/50 px-1.5 py-0.5 border border-border/50">
+                {DEMO_PASSWORD}
+              </code>
+            </p>
+            <Separator className="my-6 opacity-50" />
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email" className="font-semibold">
+              {tc('form.email')}
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder={tc('form.emailPlaceholder')}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="username webauthn"
+              className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <Label htmlFor="password" className="font-semibold">
+                {tc('form.password')}
+              </Label>
+              <Link
+                prefetch={false}
+                href="/auth/forgot-password"
+                className="text-xs font-medium text-brand hover:text-brand-text transition-colors"
+              >
+                {t('forgotPassword')}
+              </Link>
+            </div>
+            <div className="relative">
+              <Input
+                ref={passwordRef}
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder={t('passwordPlaceholder')}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl pr-12"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                // Not in the tab order: a keyboard user tabbing from the password
+                // field wants the submit button, not this. It stays reachable by
+                // pointer and to screen readers via the label below.
+                tabIndex={-1}
+                aria-label={showPassword ? tc('form.hidePassword') : tc('form.showPassword')}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 z-10"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          {turnstileSiteKey && (
+            <div className="flex justify-center my-4">
+              <Turnstile
+                ref={turnstileRef}
+                siteKey={turnstileSiteKey}
+                onSuccess={setTurnstileToken}
+                // A token that lapses while the form sits open must not stay in
+                // state -- submitting it would fail siteverify and look like a
+                // wrong password.
+                onExpire={() => setTurnstileToken('')}
+                onError={() => {
+                  setTurnstileToken('')
+                  setError(t('errors.securityCheckFailed'))
+                }}
+                options={{ theme: 'auto' }}
+              />
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            className="h-12 w-full rounded-xl bg-brand text-brand-foreground font-bold shadow-lg shadow-brand/20 hover:shadow-brand/40 hover:-translate-y-0.5 transition-all duration-300"
+            disabled={loading || (!!turnstileSiteKey && !turnstileToken)}
+          >
+            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {tc('buttons.signIn')}
+          </Button>
+        </form>
+
+        <div className="relative my-4">
+          <div className="absolute inset-0 flex items-center">
+            <Separator className="w-full" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background/50 px-2 text-muted-foreground">{t('or')}</span>
+          </div>
+        </div>
 
         <Button
-          type="submit"
-          className="h-12 w-full rounded-xl bg-brand text-brand-foreground font-bold shadow-lg shadow-brand/20 hover:shadow-brand/40 hover:-translate-y-0.5 transition-all duration-300"
-          disabled={loading || (!!turnstileSiteKey && !turnstileToken)}
+          type="button"
+          variant="outline"
+          className="mt-3 h-11 w-full"
+          disabled={googleLoading}
+          onClick={handleGoogleSignIn}
         >
-          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          {tc('buttons.signIn')}
+          {googleLoading ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <GoogleIcon className="mr-2 h-4 w-4" />
+          )}
+          {t('continueWithGoogle')}
         </Button>
-      </form>
 
-      <div className="relative my-4">
-        <div className="absolute inset-0 flex items-center">
-          <Separator className="w-full" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background/50 px-2 text-muted-foreground">{t('or')}</span>
-        </div>
-      </div>
-
-    
-      <Button
-        type="button"
-        variant="outline"
-        className="mt-3 h-11 w-full"
-        disabled={googleLoading}
-        onClick={handleGoogleSignIn}
-      >
-        {googleLoading ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <GoogleIcon className="mr-2 h-4 w-4" />
+        {!registrationDisabled && (
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            {t('noAccount')}{' '}
+            <Link
+              prefetch={false}
+              href={`/auth/sign-up${searchParams.get('redirect') ? `?redirect=${encodeURIComponent(searchParams.get('redirect')!)}` : ''}`}
+              className="font-medium text-brand-text hover:underline"
+            >
+              {t('createOne')}
+            </Link>
+          </p>
         )}
-        {t('continueWithGoogle')}
-      </Button>
 
-      {!registrationDisabled && (
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {t('noAccount')}{' '}
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          {t('termsAgreement')}{' '}
           <Link
+            href="/terms"
+            target="_blank"
             prefetch={false}
-            href={`/auth/sign-up${searchParams.get('redirect') ? `?redirect=${encodeURIComponent(searchParams.get('redirect')!)}` : ''}`}
-            className="font-medium text-brand-text hover:underline"
+            className="text-brand-text hover:underline"
           >
-            {t('createOne')}
+            {tc('terms.termsOfService')}
           </Link>
         </p>
-      )}
-
-      <p className="mt-4 text-center text-xs text-muted-foreground">
-        {t('termsAgreement')}{' '}
-        <Link href="/terms" target="_blank" prefetch={false} className="text-brand-text hover:underline">
-          {tc('terms.termsOfService')}
-        </Link>
-      </p>
       </div>
     </div>
   )
 }
 
-export function SignInForm({ registrationDisabled, demoMode = false }: { registrationDisabled: boolean; demoMode?: boolean }) {
+export function SignInForm({
+  registrationDisabled,
+  demoMode = false,
+}: {
+  registrationDisabled: boolean
+  demoMode?: boolean
+}) {
   const tPanel = useTranslations('auth.signIn')
   return (
     <div className="min-h-screen w-full flex bg-background">
@@ -397,8 +435,22 @@ export function SignInForm({ registrationDisabled, demoMode = false }: { registr
         <div className="relative z-10 max-w-lg p-12 text-center">
           <div className="mb-8 flex justify-center">
             <span className="inline-flex size-16 items-center justify-center rounded-2xl border border-border bg-background/60">
-              <Image src="/wrms_app_logo.png" alt="" aria-hidden="true" width={460} height={460} className="size-9 dark:hidden" />
-              <Image src="/wrms_app_logo_dark.png" alt="" aria-hidden="true" width={460} height={460} className="hidden size-9 dark:block" />
+              <Image
+                src="/wrms_app_logo.png"
+                alt=""
+                aria-hidden="true"
+                width={460}
+                height={460}
+                className="size-9 dark:hidden"
+              />
+              <Image
+                src="/wrms_app_logo_dark.png"
+                alt=""
+                aria-hidden="true"
+                width={460}
+                height={460}
+                className="hidden size-9 dark:block"
+              />
             </span>
           </div>
           <h2 className="text-4xl font-bold tracking-tight mb-4">{tPanel('panelTitle')}</h2>
@@ -408,8 +460,11 @@ export function SignInForm({ registrationDisabled, demoMode = false }: { registr
 
       {/* Right side: Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-40 size-96 rounded-full bg-brand/10 blur-[100px]" />
-        
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-40 -right-40 size-96 rounded-full bg-brand/10 blur-[100px]"
+        />
+
         <div className="w-full max-w-md relative z-10">
           <Suspense fallback={<div className="h-[500px] w-full rounded-2xl glass animate-pulse" />}>
             <SignInFormInner registrationDisabled={registrationDisabled} demoMode={demoMode} />

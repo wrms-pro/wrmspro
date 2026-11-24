@@ -40,7 +40,16 @@ export function resolveLicensePlan(internalStatus: string, planName: string): st
 
 async function syncSubscription(
   stripe: Stripe,
-  sub: { id: string; organizationId: string; stripeSubscriptionId: string | null; status: string; currentPeriodStart: Date | null; currentPeriodEnd: Date | null; cancelAtPeriodEnd: boolean; plan: { name: string } },
+  sub: {
+    id: string
+    organizationId: string
+    stripeSubscriptionId: string | null
+    status: string
+    currentPeriodStart: Date | null
+    currentPeriodEnd: Date | null
+    cancelAtPeriodEnd: boolean
+    plan: { name: string }
+  }
 ) {
   const stripeSub = await stripe.subscriptions.retrieve(sub.stripeSubscriptionId!)
 
@@ -158,7 +167,9 @@ export async function runCheckSubscriptions(): Promise<void> {
         try {
           stripe = await getStripeClient()
         } catch (stripeErr) {
-          log.warn('Stripe client initialization failed; continuing with local trial sweep', { err: stripeErr })
+          log.warn('Stripe client initialization failed; continuing with local trial sweep', {
+            err: stripeErr,
+          })
         }
       }
 

@@ -58,7 +58,12 @@ export interface FreeBusySlot {
   end: string
 }
 
-export function getGoogleOAuthUrl(clientId: string, redirectUri: string, state: string, codeVerifier: string): string {
+export function getGoogleOAuthUrl(
+  clientId: string,
+  redirectUri: string,
+  state: string,
+  codeVerifier: string
+): string {
   const config: OAuthClientConfig = {
     ...GOOGLE_AUTH_CONFIG,
     clientId,
@@ -165,7 +170,9 @@ export async function createGoogleCalendarEvent(
   }
 
   const data = await res.json()
-  const meetUrl = data.conferenceData?.entryPoints?.find((ep: any) => ep.entryPointType === 'video')?.uri
+  const meetUrl = data.conferenceData?.entryPoints?.find(
+    (ep: any) => ep.entryPointType === 'video'
+  )?.uri
 
   return {
     eventId: data.id,
@@ -185,8 +192,10 @@ export async function updateGoogleCalendarEvent(
   if (event.summary) body.summary = event.summary
   if (event.description !== undefined) body.description = event.description
   if (event.location !== undefined) body.location = event.location
-  if (event.startIso) body.start = { dateTime: event.startIso, timeZone: event.timeZone || 'Australia/Sydney' }
-  if (event.endIso) body.end = { dateTime: event.endIso, timeZone: event.timeZone || 'Australia/Sydney' }
+  if (event.startIso)
+    body.start = { dateTime: event.startIso, timeZone: event.timeZone || 'Australia/Sydney' }
+  if (event.endIso)
+    body.end = { dateTime: event.endIso, timeZone: event.timeZone || 'Australia/Sydney' }
 
   const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`
   const res = await fetch(url, {

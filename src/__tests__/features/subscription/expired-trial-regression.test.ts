@@ -185,7 +185,9 @@ describe('14-Day Free Trial Hard Expiration & Universal Mutation Guard', () => {
         stripeSubscriptionId: null,
       })
 
-      const billingAction = vi.fn().mockResolvedValue({ checkoutUrl: 'https://stripe.com/checkout' })
+      const billingAction = vi
+        .fn()
+        .mockResolvedValue({ checkoutUrl: 'https://stripe.com/checkout' })
 
       const result = await withAuth(billingAction, { skipSubscriptionCheck: true })
 

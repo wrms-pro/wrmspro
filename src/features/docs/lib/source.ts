@@ -1,8 +1,8 @@
-import { loader } from 'fumadocs-core/source';
-import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
-import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
-import { defineDocs } from 'fumadocs-mdx/macro';
-import { z } from 'zod';
+import { loader } from 'fumadocs-core/source'
+import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons'
+import { metaSchema, pageSchema } from 'fumadocs-core/source/schema'
+import { defineDocs } from 'fumadocs-mdx/macro'
+import { z } from 'zod'
 
 /**
  * Who a page is written for. These are reader personas, not WRMS Pro roles:
@@ -17,10 +17,15 @@ export const AUDIENCES = [
   'Accounts',
   'Administrator',
   'Developer',
-] as const;
+] as const
 
 /** How confidently the page's behaviour was verified against the WRMS Pro source. */
-export const VERIFICATION = ['verified', 'partially-verified', 'unverified', 'not-implemented'] as const;
+export const VERIFICATION = [
+  'verified',
+  'partially-verified',
+  'unverified',
+  'not-implemented',
+] as const
 
 export const docsPageSchema = pageSchema.extend({
   audience: z.array(z.enum(AUDIENCES)).optional(),
@@ -29,7 +34,7 @@ export const docsPageSchema = pageSchema.extend({
   planFeature: z.string().optional(),
   /** Extra search terms: synonyms and the words people actually type. */
   keywords: z.array(z.string()).optional(),
-});
+})
 
 const docs = defineDocs({
   dir: 'content/docs',
@@ -38,10 +43,10 @@ const docs = defineDocs({
     postprocess: { includeProcessedMarkdown: true },
   },
   meta: { schema: metaSchema },
-});
+})
 
 export const source = loader({
   baseUrl: '/docs',
   source: docs.toFumadocsSource(),
   plugins: [lucideIconsPlugin()],
-});
+})

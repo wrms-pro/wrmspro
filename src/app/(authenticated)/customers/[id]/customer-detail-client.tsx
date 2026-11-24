@@ -640,7 +640,9 @@ function ServiceRequestCard({
                 </span>
                 {request.preferredDate && (
                   <span>
-                    {t('preferred', { date: formatDate(request.preferredDate, dateFormat, timezone) })}
+                    {t('preferred', {
+                      date: formatDate(request.preferredDate, dateFormat, timezone),
+                    })}
                   </span>
                 )}
               </div>

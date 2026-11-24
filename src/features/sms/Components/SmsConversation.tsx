@@ -259,9 +259,7 @@ export function SmsConversation({
 
         {messages.map((msg) => {
           const isOutbound = msg.direction === 'outbound'
-          const time = mounted
-            ? formatTime(msg.createdAt, timeFormat)
-            : ''
+          const time = mounted ? formatTime(msg.createdAt, timeFormat) : ''
           return (
             <div
               key={msg.id}

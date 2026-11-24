@@ -1,23 +1,23 @@
-"use server";
+'use server'
 
-import { db } from "@/lib/db";
-import { withAuth } from "@/lib/with-auth";
-import { PermissionAction, PermissionSubject } from "@/lib/permissions";
-import { z } from "zod";
-import crypto from "crypto";
-import { demoGuard } from "@/lib/demo";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
-import { appUrl } from "@/lib/app-url";
-import { escapeHtml } from "@/lib/escape-html";
+import { db } from '@/lib/db'
+import { withAuth } from '@/lib/with-auth'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { z } from 'zod'
+import crypto from 'crypto'
+import { demoGuard } from '@/lib/demo'
+import { headers } from 'next/headers'
+import { auth } from '@/lib/auth'
+import { appUrl } from '@/lib/app-url'
+import { escapeHtml } from '@/lib/escape-html'
 
 const requestEmailChangeSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Invalid email address"),
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
   // Required for accounts that have a password. A session alone is not proof
   // of who is at the keyboard, and the email is how an account is recovered:
   // whoever controls it controls the account.
   currentPassword: z.string().max(128).optional(),
-});
+})
 
 /**
  * Request email change with verification.
@@ -37,77 +37,77 @@ const requestEmailChangeSchema = z.object({
 export async function requestEmailChange(data: { email: string; currentPassword?: string }) {
   return withAuth(
     async ({ userId }) => {
-      demoGuard();
-      const parsed = requestEmailChangeSchema.parse(data);
+      demoGuard()
+      const parsed = requestEmailChangeSchema.parse(data)
 
-    const credential = await db.account.findFirst({
-      where: { userId, providerId: "credential" },
-      select: { id: true },
-    });
-    if (credential) {
-      if (!parsed.currentPassword) {
-        throw new Error("Enter your current password to change your email address");
+      const credential = await db.account.findFirst({
+        where: { userId, providerId: 'credential' },
+        select: { id: true },
+      })
+      if (credential) {
+        if (!parsed.currentPassword) {
+          throw new Error('Enter your current password to change your email address')
+        }
+        try {
+          await auth.api.verifyPassword({
+            body: { password: parsed.currentPassword },
+            headers: new Headers(await headers()),
+          })
+        } catch {
+          throw new Error('Your current password is incorrect')
+        }
       }
-      try {
-        await auth.api.verifyPassword({
-          body: { password: parsed.currentPassword },
-          headers: new Headers(await headers()),
-        });
-      } catch {
-        throw new Error("Your current password is incorrect");
+
+      const existing = await db.user.findFirst({
+        where: { email: parsed.email, NOT: { id: userId } },
+      })
+
+      if (existing) {
+        throw new Error('Email is already in use')
       }
-    }
 
-    const existing = await db.user.findFirst({
-      where: { email: parsed.email, NOT: { id: userId } },
-    });
+      const user = await db.user.findUnique({
+        where: { id: userId },
+        select: { name: true, email: true },
+      })
 
-    if (existing) {
-      throw new Error("Email is already in use");
-    }
+      if (!user) throw new Error('User not found')
 
-    const user = await db.user.findUnique({
-      where: { id: userId },
-      select: { name: true, email: true },
-    });
+      // Generate a cryptographically random token
+      const token = crypto.randomBytes(32).toString('hex')
 
-    if (!user) throw new Error("User not found");
+      // Store hash of token (so DB leak doesn't expose valid tokens)
+      const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
 
-    // Generate a cryptographically random token
-    const token = crypto.randomBytes(32).toString("hex");
+      // Store: identifier for upsert (one pending change per user), value contains hash + email
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
+      await db.verification.upsert({
+        where: { identifier: `email-change:${userId}` },
+        create: {
+          identifier: `email-change:${userId}`,
+          value: JSON.stringify({ tokenHash, email: parsed.email }),
+          expiresAt,
+        },
+        update: {
+          value: JSON.stringify({ tokenHash, email: parsed.email }),
+          expiresAt,
+        },
+      })
 
-    // Store hash of token (so DB leak doesn't expose valid tokens)
-    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+      // URL contains only the opaque token and userId (no email leaked)
+      const confirmUrl = appUrl(`/api/public/confirm-email-change?token=${token}&uid=${userId}`)
 
-    // Store: identifier for upsert (one pending change per user), value contains hash + email
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-    await db.verification.upsert({
-      where: { identifier: `email-change:${userId}` },
-      create: {
-        identifier: `email-change:${userId}`,
-        value: JSON.stringify({ tokenHash, email: parsed.email }),
-        expiresAt,
-      },
-      update: {
-        value: JSON.stringify({ tokenHash, email: parsed.email }),
-        expiresAt,
-      },
-    });
+      const { sendMail, getFromAddress } = await import('@/lib/email')
+      const from = await getFromAddress()
 
-    // URL contains only the opaque token and userId (no email leaked)
-    const confirmUrl = appUrl(`/api/public/confirm-email-change?token=${token}&uid=${userId}`);
-
-    const { sendMail, getFromAddress } = await import("@/lib/email");
-    const from = await getFromAddress();
-
-    await sendMail({
-      from,
-      to: parsed.email,
-      subject: "Confirm your new WRMS Pro email",
-      html: `
+      await sendMail({
+        from,
+        to: parsed.email,
+        subject: 'Confirm your new WRMS Pro email',
+        html: `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
           <h2>Email Change Confirmation</h2>
-          <p>Hi${user.name ? ` ${escapeHtml(user.name)}` : ""},</p>
+          <p>Hi${user.name ? ` ${escapeHtml(user.name)}` : ''},</p>
           <p>You requested to change your WRMS Pro email to this address. Click the button below to confirm:</p>
           <div style="margin: 24px 0;">
             <a href="${confirmUrl}" style="display: inline-block; padding: 12px 24px; background-color: #171717; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 500;">
@@ -122,8 +122,15 @@ export async function requestEmailChange(data: { email: string; currentPassword?
           </p>
         </div>
       `,
-    });
+      })
 
-    return { sent: true };
-  }, { requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }], skipSubscriptionCheck: true });
+      return { sent: true }
+    },
+    {
+      requiredPermissions: [
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
+      ],
+      skipSubscriptionCheck: true,
+    }
+  )
 }

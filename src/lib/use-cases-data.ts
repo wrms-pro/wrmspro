@@ -39,19 +39,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Manage work orders, vehicle history, quick quoting, and instant invoicing from your mobile or tablet. Built for independent workshops and mobile technicians across Australia.',
     heroIntro:
       'As an independent mechanic or mobile technician, you handle the wrenching, customer calls, parts ordering, and paperwork yourself. WRMS Pro eliminates the paperwork grind with a streamlined, mobile-ready workshop management platform that keeps your business running smoothly on the road or in your shop.',
-    targetAudience: 'Independent mechanics, sole proprietors, mobile auto electricians, and owner-operator workshop technicians.',
+    targetAudience:
+      'Independent mechanics, sole proprietors, mobile auto electricians, and owner-operator workshop technicians.',
     challenges: [
       {
         problem: 'Juggling paper job cards and lost notes',
-        impact: 'Time wasted searching for vehicle history, forgotten part numbers, and missed billable labour hours.',
+        impact:
+          'Time wasted searching for vehicle history, forgotten part numbers, and missed billable labour hours.',
       },
       {
         problem: 'Delayed quoting and slow customer approvals',
-        impact: 'Customers waiting hours for estimates while cars take up valuable hoist time or mobile appointments stall.',
+        impact:
+          'Customers waiting hours for estimates while cars take up valuable hoist time or mobile appointments stall.',
       },
       {
         problem: 'Invoicing after hours instead of getting paid on completion',
-        impact: 'Delayed cash flow, uncollected payments, and weekend hours lost to manual bookkeeping.',
+        impact:
+          'Delayed cash flow, uncollected payments, and weekend hours lost to manual bookkeeping.',
       },
     ],
     solutions: [
@@ -72,29 +76,61 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Touch-Optimised Work Orders', detail: 'Log labour hours and assign parts directly from mobile or tablet.' },
-      { name: 'Direct Customer Communication', detail: 'Send SMS, WhatsApp, and Telegram updates without switching apps.' },
-      { name: 'Real-Time Rego & Vehicle Lookup', detail: 'Centralise vehicle profiles, makes, models, VINs, and service logs.' },
-      { name: 'Fast Payment Recording', detail: 'Record card, EFTPOS, cash, and bank transfers with instant digital receipts.' },
+      {
+        name: 'Touch-Optimised Work Orders',
+        detail: 'Log labour hours and assign parts directly from mobile or tablet.',
+      },
+      {
+        name: 'Direct Customer Communication',
+        detail: 'Send SMS, WhatsApp, and Telegram updates without switching apps.',
+      },
+      {
+        name: 'Real-Time Rego & Vehicle Lookup',
+        detail: 'Centralise vehicle profiles, makes, models, VINs, and service logs.',
+      },
+      {
+        name: 'Fast Payment Recording',
+        detail: 'Record card, EFTPOS, cash, and bank transfers with instant digital receipts.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Vehicle Check-In', description: 'Log registration number, mileage, and customer symptoms on your mobile.' },
-      { step: '02', title: 'Quote & Authorisation', description: 'Add parts and labour, then send a secure quote link to the customer for instant mobile approval.' },
-      { step: '03', title: 'Job Execution', description: 'Track progress on the digital job card, logging extra consumables as needed.' },
-      { step: '04', title: 'Invoice & Immediate Payment', description: 'Convert to tax invoice and accept payment on the spot before handing back the keys.' },
+      {
+        step: '01',
+        title: 'Vehicle Check-In',
+        description: 'Log registration number, mileage, and customer symptoms on your mobile.',
+      },
+      {
+        step: '02',
+        title: 'Quote & Authorisation',
+        description:
+          'Add parts and labour, then send a secure quote link to the customer for instant mobile approval.',
+      },
+      {
+        step: '03',
+        title: 'Job Execution',
+        description: 'Track progress on the digital job card, logging extra consumables as needed.',
+      },
+      {
+        step: '04',
+        title: 'Invoice & Immediate Payment',
+        description:
+          'Convert to tax invoice and accept payment on the spot before handing back the keys.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/workshop/wrms-work-order-detail.webp',
         alt: 'WRMS Pro Work Order Detail view on tablet and desktop',
-        caption: 'Touch-friendly work order showing labour tracking, parts allocation, and customer details.',
+        caption:
+          'Touch-friendly work order showing labour tracking, parts allocation, and customer details.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/billing/wrms-quote-detail.webp',
         alt: 'WRMS Pro Quote Creation and Line Item Pricing',
-        caption: 'Professional quotes with itemised labour, parts markup, and one-click customer SMS delivery.',
+        caption:
+          'Professional quotes with itemised labour, parts markup, and one-click customer SMS delivery.',
         width: 1920,
         height: 1080,
       },
@@ -124,19 +160,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'The complete operating system for automotive workshops. Coordinate technicians, manage work orders, streamline parts purchasing, and keep bays fully booked.',
     heroIntro:
       'Running a busy general mechanical workshop requires tight coordination between service advisors, technicians, and parts suppliers. WRMS Pro connects your front desk to the workshop floor, eliminating communication bottlenecks, misplaced paper job cards, and unrecorded billable hours.',
-    targetAudience: 'General mechanical repair shops, auto diagnostic specialists, brake & clutch workshops, and automotive service centres with 2 to 10 staff.',
+    targetAudience:
+      'General mechanical repair shops, auto diagnostic specialists, brake & clutch workshops, and automotive service centres with 2 to 10 staff.',
     challenges: [
       {
         problem: 'Front desk disconnect from workshop floor',
-        impact: 'Service advisors constantly walking into the workshop to check job status while customers wait on hold.',
+        impact:
+          'Service advisors constantly walking into the workshop to check job status while customers wait on hold.',
       },
       {
         problem: 'Unbilled parts and unlogged labour time',
-        impact: 'Technicians forgetting to write down minor consumables, fluids, and diagnostic hours on paper cards.',
+        impact:
+          'Technicians forgetting to write down minor consumables, fluids, and diagnostic hours on paper cards.',
       },
       {
         problem: 'Customer communication phone tag',
-        impact: 'Hours spent calling customers for approvals on additional work found during vehicle teardown.',
+        impact:
+          'Hours spent calling customers for approvals on additional work found during vehicle teardown.',
       },
     ],
     solutions: [
@@ -157,29 +197,62 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Live Workshop Kanban Board', detail: 'Track job stages and technician allocations with drag-and-drop simplicity.' },
-      { name: 'Automatic Inventory Deduction', detail: 'Maintain accurate stock counts as parts are used on active work orders.' },
-      { name: 'Multi-Technician Assignment', detail: 'Assign primary mechanics and track individual labour contributions.' },
-      { name: 'Australian Tax & GST Compliance', detail: 'Generate ATO-compliant tax invoices with itemised GST and ABN details.' },
+      {
+        name: 'Live Workshop Kanban Board',
+        detail: 'Track job stages and technician allocations with drag-and-drop simplicity.',
+      },
+      {
+        name: 'Automatic Inventory Deduction',
+        detail: 'Maintain accurate stock counts as parts are used on active work orders.',
+      },
+      {
+        name: 'Multi-Technician Assignment',
+        detail: 'Assign primary mechanics and track individual labour contributions.',
+      },
+      {
+        name: 'Australian Tax & GST Compliance',
+        detail: 'Generate ATO-compliant tax invoices with itemised GST and ABN details.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Booking & Drop-Off', description: 'Schedule the vehicle into the booking calendar and log customer concerns.' },
-      { step: '02', title: 'Inspection & Quoting', description: 'Technician diagnoses issues, adds required parts and labour, and service advisor sends quote.' },
-      { step: '03', title: 'Work Board Management', description: 'Move the job card across status columns as parts arrive and repairs are completed.' },
-      { step: '04', title: 'Invoicing & Handover', description: 'Generate invoice, send link to customer for mobile payment, and archive complete vehicle record.' },
+      {
+        step: '01',
+        title: 'Booking & Drop-Off',
+        description: 'Schedule the vehicle into the booking calendar and log customer concerns.',
+      },
+      {
+        step: '02',
+        title: 'Inspection & Quoting',
+        description:
+          'Technician diagnoses issues, adds required parts and labour, and service advisor sends quote.',
+      },
+      {
+        step: '03',
+        title: 'Work Board Management',
+        description:
+          'Move the job card across status columns as parts arrive and repairs are completed.',
+      },
+      {
+        step: '04',
+        title: 'Invoicing & Handover',
+        description:
+          'Generate invoice, send link to customer for mobile payment, and archive complete vehicle record.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/workshop/wrms-work-board.webp',
         alt: 'WRMS Pro Workshop Work Board Kanban View',
-        caption: 'Real-time drag-and-drop work board showing jobs in progress, waiting on parts, and ready for pickup.',
+        caption:
+          'Real-time drag-and-drop work board showing jobs in progress, waiting on parts, and ready for pickup.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/workshop/wrms-dashboard.webp',
         alt: 'WRMS Pro Workshop KPI Dashboard',
-        caption: 'Executive dashboard tracking revenue, open work orders, vehicle counts, and bay efficiency.',
+        caption:
+          'Executive dashboard tracking revenue, open work orders, vehicle counts, and bay efficiency.',
         width: 1920,
         height: 1080,
       },
@@ -209,19 +282,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Maximize hoist utilisation, balance technician workloads, and prevent bay bottlenecks across 4 to 12+ service bays with intelligent scheduling.',
     heroIntro:
       'In multi-bay operations, bay idle time is lost profit. When a vehicle is stuck on a hoist waiting for parts delivery, an entire bay is out of action. WRMS Pro gives multi-bay workshop managers visibility over every bay, technician, and parts delivery schedule to keep hoists turning and jobs flowing.',
-    targetAudience: 'Multi-bay automotive workshops, high-turnover service centres, transmission & driveline specialists, and tyre & mechanical centres with 4 or more hoists.',
+    targetAudience:
+      'Multi-bay automotive workshops, high-turnover service centres, transmission & driveline specialists, and tyre & mechanical centres with 4 or more hoists.',
     challenges: [
       {
         problem: 'Hoist bottlenecks and uncoordinated drop-offs',
-        impact: 'Bays tied up with jobs waiting for parts while morning drop-offs crowd the customer carpark.',
+        impact:
+          'Bays tied up with jobs waiting for parts while morning drop-offs crowd the customer carpark.',
       },
       {
         problem: 'Uneven technician workload distribution',
-        impact: 'Senior mechanics overloaded while apprentice technicians experience downtime waiting for instructions.',
+        impact:
+          'Senior mechanics overloaded while apprentice technicians experience downtime waiting for instructions.',
       },
       {
         problem: 'Complex supplier purchase tracking',
-        impact: 'Invoices arriving from multiple parts suppliers without matching purchase orders or job numbers.',
+        impact:
+          'Invoices arriving from multiple parts suppliers without matching purchase orders or job numbers.',
       },
     ],
     solutions: [
@@ -242,29 +319,61 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Bay & Resource Allocation', detail: 'Assign jobs to specific hoists, bays, and qualified technicians.' },
-      { name: 'Technician Timesheets & Clocking', detail: 'Log actual billable time versus estimated job duration.' },
-      { name: 'Purchase Order Tracking', detail: 'Track partial and full parts deliveries against specific job numbers.' },
-      { name: 'Multi-User Concurrency', detail: 'Enable multiple service writers and workshop controllers to operate simultaneously.' },
+      {
+        name: 'Bay & Resource Allocation',
+        detail: 'Assign jobs to specific hoists, bays, and qualified technicians.',
+      },
+      {
+        name: 'Technician Timesheets & Clocking',
+        detail: 'Log actual billable time versus estimated job duration.',
+      },
+      {
+        name: 'Purchase Order Tracking',
+        detail: 'Track partial and full parts deliveries against specific job numbers.',
+      },
+      {
+        name: 'Multi-User Concurrency',
+        detail:
+          'Enable multiple service writers and workshop controllers to operate simultaneously.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Bay Capacity Planning', description: 'Review weekly hoist schedule and assign upcoming drop-offs to specific bays.' },
-      { step: '02', title: 'Parts Pre-Allocation', description: 'Order required filters, fluids, and parts beforehand via purchase orders.' },
-      { step: '03', title: 'Hoist Dispatch & Timer', description: 'Move car onto the hoist and start technician clocking on the job card.' },
-      { step: '04', title: 'Quality Control & Handover', description: 'Complete final sign-off inspection, mark bay clear, and trigger pickup notification.' },
+      {
+        step: '01',
+        title: 'Bay Capacity Planning',
+        description: 'Review weekly hoist schedule and assign upcoming drop-offs to specific bays.',
+      },
+      {
+        step: '02',
+        title: 'Parts Pre-Allocation',
+        description: 'Order required filters, fluids, and parts beforehand via purchase orders.',
+      },
+      {
+        step: '03',
+        title: 'Hoist Dispatch & Timer',
+        description: 'Move car onto the hoist and start technician clocking on the job card.',
+      },
+      {
+        step: '04',
+        title: 'Quality Control & Handover',
+        description:
+          'Complete final sign-off inspection, mark bay clear, and trigger pickup notification.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/workshop/wrms-timesheets-overview.webp',
         alt: 'WRMS Pro Timesheets and Labour Efficiency Overview',
-        caption: 'Track technician hours, billable labour, and workshop productivity across all active bays.',
+        caption:
+          'Track technician hours, billable labour, and workshop productivity across all active bays.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/workshop/wrms-work-orders-list.webp',
         alt: 'WRMS Pro Filterable Work Orders List View',
-        caption: 'High-density work order table with real-time status filtering by bay, technician, and priority.',
+        caption:
+          'High-density work order table with real-time status filtering by bay, technician, and priority.',
         width: 1920,
         height: 1080,
       },
@@ -294,19 +403,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Enterprise-grade multi-tenancy, granular role-based access control, and group-wide reporting for large dealerships, regional centres, and workshop chains.',
     heroIntro:
       'Large service centres and multi-location automotive groups require enterprise security, role segregation, and consolidated operational oversight. WRMS Pro delivers multi-organisation architecture, comprehensive audit logging, and role-based permissions designed to scale across multiple locations.',
-    targetAudience: 'Large automotive service centres, multi-site workshop franchises, commercial vehicle repair facilities, and council or corporate fleet centres.',
+    targetAudience:
+      'Large automotive service centres, multi-site workshop franchises, commercial vehicle repair facilities, and council or corporate fleet centres.',
     challenges: [
       {
         problem: 'Data bleeding between workshop locations',
-        impact: 'Staff accidentally viewing or modifying records belonging to other branches or franchise locations.',
+        impact:
+          'Staff accidentally viewing or modifying records belonging to other branches or franchise locations.',
       },
       {
         problem: 'Lack of granular permission controls',
-        impact: 'Apprentices or desk staff seeing confidential financial margins, hourly cost rates, or accounting exports.',
+        impact:
+          'Apprentices or desk staff seeing confidential financial margins, hourly cost rates, or accounting exports.',
       },
       {
         problem: 'Scattered financial reporting across sites',
-        impact: 'Inability to get real-time consolidated figures for parts turnover, labour efficiency, and outstanding receivables.',
+        impact:
+          'Inability to get real-time consolidated figures for parts turnover, labour efficiency, and outstanding receivables.',
       },
     ],
     solutions: [
@@ -327,29 +440,62 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Multi-Organisation Management', detail: 'Manage multiple workshop entities under one unified subscription account.' },
-      { name: 'Granular RBAC Security', detail: 'Enforce strict role permissions across technicians, service writers, and managers.' },
-      { name: 'Executive Reporting & Analytics', detail: 'Export detailed financial and operational CSV/PDF reports for head office.' },
-      { name: 'Centralised Security Auditing', detail: 'Track logins, price overrides, and sensitive data modifications.' },
+      {
+        name: 'Multi-Organisation Management',
+        detail: 'Manage multiple workshop entities under one unified subscription account.',
+      },
+      {
+        name: 'Granular RBAC Security',
+        detail:
+          'Enforce strict role permissions across technicians, service writers, and managers.',
+      },
+      {
+        name: 'Executive Reporting & Analytics',
+        detail: 'Export detailed financial and operational CSV/PDF reports for head office.',
+      },
+      {
+        name: 'Centralised Security Auditing',
+        detail: 'Track logins, price overrides, and sensitive data modifications.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Location Provisioning', description: 'Configure separate workshop organisations with local tax settings, address, and staff accounts.' },
-      { step: '02', title: 'Role & Permission Setup', description: 'Assign roles to technicians, service advisors, and financial controllers.' },
-      { step: '03', title: 'Standardised Workflow Execution', description: 'All locations follow uniform inspection, quoting, and job-card standards.' },
-      { step: '04', title: 'Consolidated Performance Review', description: 'Review group-wide dashboards for revenue, labour recovery, and parts margins.' },
+      {
+        step: '01',
+        title: 'Location Provisioning',
+        description:
+          'Configure separate workshop organisations with local tax settings, address, and staff accounts.',
+      },
+      {
+        step: '02',
+        title: 'Role & Permission Setup',
+        description: 'Assign roles to technicians, service advisors, and financial controllers.',
+      },
+      {
+        step: '03',
+        title: 'Standardised Workflow Execution',
+        description: 'All locations follow uniform inspection, quoting, and job-card standards.',
+      },
+      {
+        step: '04',
+        title: 'Consolidated Performance Review',
+        description:
+          'Review group-wide dashboards for revenue, labour recovery, and parts margins.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/workshop/wrms-reports.webp',
         alt: 'WRMS Pro Executive Reporting & Financial Analytics',
-        caption: 'Comprehensive reporting on workshop revenue, technician efficiency, invoice statuses, and parts turnover.',
+        caption:
+          'Comprehensive reporting on workshop revenue, technician efficiency, invoice statuses, and parts turnover.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/administration/wrms-team.webp',
         alt: 'WRMS Pro Team and Role-Based Access Control',
-        caption: 'Granular team management with role-based permissions and multi-organisation switching.',
+        caption:
+          'Granular team management with role-based permissions and multi-organisation switching.',
         width: 1920,
         height: 1080,
       },
@@ -379,19 +525,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Speed up tyre counter sales, track tyre sizes and patterns across warehouse racks, and get customers back on the road in minutes.',
     heroIntro:
       'Tyre shops and wheel alignment fitment centres operate at high velocity. Customers want rapid tyre quotes, quick fitment turnaround, and immediate payment. WRMS Pro gives tyre specialists fast counter sale invoicing, streamlined tyre dimension tracking, and quick payment processing.',
-    targetAudience: 'Tyre retail shops, wheel alignment specialists, puncture repair centres, and high-turnover tyre fitment bays.',
+    targetAudience:
+      'Tyre retail shops, wheel alignment specialists, puncture repair centres, and high-turnover tyre fitment bays.',
     challenges: [
       {
         problem: 'Slow counter sale checkout during peak morning hours',
-        impact: 'Customers queueing at the counter while staff navigate clunky traditional accounting software to write an invoice.',
+        impact:
+          'Customers queueing at the counter while staff navigate clunky traditional accounting software to write an invoice.',
       },
       {
         problem: 'Searching for specific tyre dimensions and brands',
-        impact: 'Confusion over in-stock tyre sizes (width, profile, rim diameter) versus orders needed from distributors.',
+        impact:
+          'Confusion over in-stock tyre sizes (width, profile, rim diameter) versus orders needed from distributors.',
       },
       {
         problem: 'Tracking wheel alignment and disposal fees',
-        impact: 'Staff omitting environmental tyre disposal fees or alignment add-ons from final bills.',
+        impact:
+          'Staff omitting environmental tyre disposal fees or alignment add-ons from final bills.',
       },
     ],
     solutions: [
@@ -412,29 +562,60 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Fast Counter Sales', detail: 'Produce retail invoices in seconds for walk-in tyre sales and punctures.' },
-      { name: 'Tyre Dimension & SKU Lookup', detail: 'Search inventory instantly by width, aspect ratio, rim size, and pattern.' },
-      { name: 'Environmental Levy Line Items', detail: 'Pre-configure standard tyre disposal fees and fitment charges.' },
-      { name: 'Instant Digital Receipts', detail: 'Send tax receipts via SMS and WhatsApp directly from the register.' },
+      {
+        name: 'Fast Counter Sales',
+        detail: 'Produce retail invoices in seconds for walk-in tyre sales and punctures.',
+      },
+      {
+        name: 'Tyre Dimension & SKU Lookup',
+        detail: 'Search inventory instantly by width, aspect ratio, rim size, and pattern.',
+      },
+      {
+        name: 'Environmental Levy Line Items',
+        detail: 'Pre-configure standard tyre disposal fees and fitment charges.',
+      },
+      {
+        name: 'Instant Digital Receipts',
+        detail: 'Send tax receipts via SMS and WhatsApp directly from the register.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Tyre Lookup', description: 'Search inventory by size (e.g. 205/55R16) or brand and quote pricing including fitting.' },
-      { step: '02', title: 'Fitment Job Card', description: 'Generate a swift work order assigning tyre replacement and wheel balancing.' },
-      { step: '03', title: 'Fitting & Alignment Check', description: 'Technicians fit tyres and log wheel alignment results to the job record.' },
-      { step: '04', title: 'Instant Tap & Pay', description: 'Ring up invoice at the counter, accept payment, and SMS the receipt.' },
+      {
+        step: '01',
+        title: 'Tyre Lookup',
+        description:
+          'Search inventory by size (e.g. 205/55R16) or brand and quote pricing including fitting.',
+      },
+      {
+        step: '02',
+        title: 'Fitment Job Card',
+        description: 'Generate a swift work order assigning tyre replacement and wheel balancing.',
+      },
+      {
+        step: '03',
+        title: 'Fitting & Alignment Check',
+        description: 'Technicians fit tyres and log wheel alignment results to the job record.',
+      },
+      {
+        step: '04',
+        title: 'Instant Tap & Pay',
+        description: 'Ring up invoice at the counter, accept payment, and SMS the receipt.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/billing/wrms-record-payment.webp',
         alt: 'WRMS Pro Record Payment and Counter Checkout',
-        caption: 'Rapid payment recording supporting card, EFTPOS, cash, and digital links with instant receipt generation.',
+        caption:
+          'Rapid payment recording supporting card, EFTPOS, cash, and digital links with instant receipt generation.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/inventory/wrms-inventory-overview.webp',
         alt: 'WRMS Pro Inventory and Parts Overview',
-        caption: 'Comprehensive inventory list with stock levels, reorder points, cost prices, and retail markups.',
+        caption:
+          'Comprehensive inventory list with stock levels, reorder points, cost prices, and retail markups.',
         width: 1920,
         height: 1080,
       },
@@ -464,19 +645,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Control workshop stock, stop parts walking out without being billed, automate supplier purchase orders, and protect your parts margins.',
     heroIntro:
       'Parts and consumables represent a major share of workshop revenue, yet they are the number one source of unbilled leakage. Parts taken off shelves without being added to job cards eat directly into your profits. WRMS Pro delivers tight inventory tracking, barcode and part-number search, automated reorder alerts, and purchase order tracking.',
-    targetAudience: 'Parts managers, workshop storemen, parts distributors, and workshop owners looking to eliminate inventory leakage.',
+    targetAudience:
+      'Parts managers, workshop storemen, parts distributors, and workshop owners looking to eliminate inventory leakage.',
     challenges: [
       {
         problem: 'Parts taken from store shelves unbilled',
-        impact: 'Mechanics grabbing filters, spark plugs, or oils without writing them on paper job cards, leaving the shop to absorb the cost.',
+        impact:
+          'Mechanics grabbing filters, spark plugs, or oils without writing them on paper job cards, leaving the shop to absorb the cost.',
       },
       {
         problem: 'Unexpected stockouts during active jobs',
-        impact: 'Finding an empty shelf when a vehicle is already disassembled on the hoist, causing delays and unhappy customers.',
+        impact:
+          'Finding an empty shelf when a vehicle is already disassembled on the hoist, causing delays and unhappy customers.',
       },
       {
         problem: 'Supplier price increases eating margins',
-        impact: 'Selling parts at outdated retail prices after wholesale costs have risen, destroying profit margins.',
+        impact:
+          'Selling parts at outdated retail prices after wholesale costs have risen, destroying profit margins.',
       },
     ],
     solutions: [
@@ -497,29 +682,64 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Live Stock Level Tracking', detail: 'Monitor on-hand, allocated, and available quantities in real time.' },
-      { name: 'Purchase Orders & Supplier Invoices', detail: 'Manage POs with partial delivery receipts and backorder tracking.' },
-      { name: 'Cost Price & Margin Protection', detail: 'Automatically calculate retail selling prices based on target gross margin percentages.' },
-      { name: 'Bin and Shelf Location Labels', detail: 'Organise warehouse and workshop shelves with bin tags for fast technician retrieval.' },
+      {
+        name: 'Live Stock Level Tracking',
+        detail: 'Monitor on-hand, allocated, and available quantities in real time.',
+      },
+      {
+        name: 'Purchase Orders & Supplier Invoices',
+        detail: 'Manage POs with partial delivery receipts and backorder tracking.',
+      },
+      {
+        name: 'Cost Price & Margin Protection',
+        detail:
+          'Automatically calculate retail selling prices based on target gross margin percentages.',
+      },
+      {
+        name: 'Bin and Shelf Location Labels',
+        detail:
+          'Organise warehouse and workshop shelves with bin tags for fast technician retrieval.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Stock Receipting', description: 'Receive supplier delivery against purchase order and update on-hand stock and buy prices.' },
-      { step: '02', title: 'Work Order Allocation', description: 'Technician selects part on the digital job card; stock automatically decrements.' },
-      { step: '03', title: 'Threshold Monitoring', description: 'System alerts storeman when fast-moving items reach minimum reorder levels.' },
-      { step: '04', title: 'Inventory Reconciliation', description: 'Run stock valuation and inventory movement reports for tax and accounting audits.' },
+      {
+        step: '01',
+        title: 'Stock Receipting',
+        description:
+          'Receive supplier delivery against purchase order and update on-hand stock and buy prices.',
+      },
+      {
+        step: '02',
+        title: 'Work Order Allocation',
+        description:
+          'Technician selects part on the digital job card; stock automatically decrements.',
+      },
+      {
+        step: '03',
+        title: 'Threshold Monitoring',
+        description: 'System alerts storeman when fast-moving items reach minimum reorder levels.',
+      },
+      {
+        step: '04',
+        title: 'Inventory Reconciliation',
+        description:
+          'Run stock valuation and inventory movement reports for tax and accounting audits.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/inventory/wrms-part-detail.webp',
         alt: 'WRMS Pro Part Detail and Pricing Configuration',
-        caption: 'Detailed part view showing SKU, bin location, stock levels, wholesale cost, and markup rates.',
+        caption:
+          'Detailed part view showing SKU, bin location, stock levels, wholesale cost, and markup rates.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/inventory/wrms-purchase-order-partial.webp',
         alt: 'WRMS Pro Purchase Order with Partial Delivery Support',
-        caption: 'Purchase order interface managing supplier lines, received quantities, and backorder items.',
+        caption:
+          'Purchase order interface managing supplier lines, received quantities, and backorder items.',
         width: 1920,
         height: 1080,
       },
@@ -549,19 +769,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Manage corporate fleets, commercial van maintenance, scheduled inspection cycles, and consolidated fleet billing under one unified platform.',
     heroIntro:
       'Commercial fleet clients demand strict preventative maintenance, rapid turnaround, and transparent monthly consolidated billing. WRMS Pro simplifies fleet operations by linking multiple vehicles to parent corporate accounts, tracking odometer service intervals, and generating consolidated account statements.',
-    targetAudience: 'Commercial fleet maintenance contractors, transport workshops, council workshops, and mechanical workshops servicing courier, trade, and taxi fleets.',
+    targetAudience:
+      'Commercial fleet maintenance contractors, transport workshops, council workshops, and mechanical workshops servicing courier, trade, and taxi fleets.',
     challenges: [
       {
         problem: 'Managing dozens of vehicles under one fleet company',
-        impact: 'Confusion over which vehicle belongs to which fleet manager, resulting in misallocated invoices and delayed payments.',
+        impact:
+          'Confusion over which vehicle belongs to which fleet manager, resulting in misallocated invoices and delayed payments.',
       },
       {
         problem: 'Missed scheduled inspection intervals',
-        impact: 'Commercial vehicles missing mandatory safety inspections or logbook servicing, voiding fleet warranties and creating safety hazards.',
+        impact:
+          'Commercial vehicles missing mandatory safety inspections or logbook servicing, voiding fleet warranties and creating safety hazards.',
       },
       {
         problem: 'Scattered billing across multiple invoices',
-        impact: 'Corporate fleet accountants refusing to pay individual tickets without consolidated purchase order references and monthly summaries.',
+        impact:
+          'Corporate fleet accountants refusing to pay individual tickets without consolidated purchase order references and monthly summaries.',
       },
     ],
     solutions: [
@@ -582,29 +806,62 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Corporate Account Linking', detail: 'Group dozens of vehicles under a single billing organisation.' },
-      { name: 'Odometer & Service Interval Logs', detail: 'Keep an unbroken digital logbook for compliance and fleet audits.' },
-      { name: 'Custom PO Number Recording', detail: 'Capture fleet customer purchase order numbers on every work order.' },
-      { name: 'Shared Customer Invoices', detail: 'Send live invoice and statement links viewable on any device.' },
+      {
+        name: 'Corporate Account Linking',
+        detail: 'Group dozens of vehicles under a single billing organisation.',
+      },
+      {
+        name: 'Odometer & Service Interval Logs',
+        detail: 'Keep an unbroken digital logbook for compliance and fleet audits.',
+      },
+      {
+        name: 'Custom PO Number Recording',
+        detail: 'Capture fleet customer purchase order numbers on every work order.',
+      },
+      {
+        name: 'Shared Customer Invoices',
+        detail: 'Send live invoice and statement links viewable on any device.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Fleet Fleet Profiling', description: 'Register the corporate entity and attach company vehicles, VINs, and internal asset tags.' },
-      { step: '02', title: 'Driver Drop-Off', description: 'Driver drops vehicle off; service advisor records odometer and attaches fleet PO number.' },
-      { step: '03', title: 'Inspection & Repair', description: 'Technicians execute fleet-specified checklist and log replaced components.' },
-      { step: '04', title: 'Corporate Billing Dispatch', description: 'Invoice is dispatched directly to corporate accounts with full itemised breakdown.' },
+      {
+        step: '01',
+        title: 'Fleet Fleet Profiling',
+        description:
+          'Register the corporate entity and attach company vehicles, VINs, and internal asset tags.',
+      },
+      {
+        step: '02',
+        title: 'Driver Drop-Off',
+        description:
+          'Driver drops vehicle off; service advisor records odometer and attaches fleet PO number.',
+      },
+      {
+        step: '03',
+        title: 'Inspection & Repair',
+        description: 'Technicians execute fleet-specified checklist and log replaced components.',
+      },
+      {
+        step: '04',
+        title: 'Corporate Billing Dispatch',
+        description:
+          'Invoice is dispatched directly to corporate accounts with full itemised breakdown.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/workshop/wrms-vehicle-detail.webp',
         alt: 'WRMS Pro Vehicle Profile and Service History',
-        caption: 'Comprehensive vehicle record showing VIN, odometer logs, attached fleet company, and complete repair history.',
+        caption:
+          'Comprehensive vehicle record showing VIN, odometer logs, attached fleet company, and complete repair history.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/billing/wrms-share-invoice.webp',
         alt: 'WRMS Pro Shareable Customer Invoice',
-        caption: 'Secure online invoice sharing with PO references, itemised GST, and live payment status.',
+        caption:
+          'Secure online invoice sharing with PO references, itemised GST, and live payment status.',
         width: 1920,
         height: 1080,
       },
@@ -634,19 +891,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Build lasting customer loyalty with transparent digital quotes, real-time messaging, self-service online booking, and a dedicated customer portal.',
     heroIntro:
       'Modern motorists expect the same digital convenience from their mechanic that they get from banks and rideshare apps. Calling customers for approval and leaving voicemails is a relic of the past. WRMS Pro provides an integrated Customer Experience suite featuring SMS/WhatsApp updates, an interactive Customer Portal, and online booking.',
-    targetAudience: 'Customer-focused workshops, prestige vehicle specialists, and workshops looking to increase repeat business and customer retention.',
+    targetAudience:
+      'Customer-focused workshops, prestige vehicle specialists, and workshops looking to increase repeat business and customer retention.',
     challenges: [
       {
         problem: 'Customer skepticism over repair costs',
-        impact: 'Customers suspecting hidden charges when quotes are delivered verbally over the phone without written details.',
+        impact:
+          'Customers suspecting hidden charges when quotes are delivered verbally over the phone without written details.',
       },
       {
         problem: 'Endless phone tag for approvals',
-        impact: 'Work grinding to a halt while service advisors wait for customers to return phone calls during their workdays.',
+        impact:
+          'Work grinding to a halt while service advisors wait for customers to return phone calls during their workdays.',
       },
       {
         problem: 'Lost customer contact details and notes',
-        impact: 'Staff unable to recall previous conversations or customer preferences when they return for next year’s service.',
+        impact:
+          'Staff unable to recall previous conversations or customer preferences when they return for next year’s service.',
       },
     ],
     solutions: [
@@ -667,29 +928,61 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Customer Self-Service Portal', detail: 'Give customers instant access to invoices, quotes, and service records.' },
-      { name: 'SMS & WhatsApp Integrations', detail: 'Trigger automated messages on status updates and service completions.' },
-      { name: 'Online Booking Widget', detail: 'Capture service requests directly from your website day or night.' },
-      { name: 'Customer Communication Logs', detail: 'Track all sent emails, SMS reminders, and quote views in one timeline.' },
+      {
+        name: 'Customer Self-Service Portal',
+        detail: 'Give customers instant access to invoices, quotes, and service records.',
+      },
+      {
+        name: 'SMS & WhatsApp Integrations',
+        detail: 'Trigger automated messages on status updates and service completions.',
+      },
+      {
+        name: 'Online Booking Widget',
+        detail: 'Capture service requests directly from your website day or night.',
+      },
+      {
+        name: 'Customer Communication Logs',
+        detail: 'Track all sent emails, SMS reminders, and quote views in one timeline.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Digital Booking', description: 'Customer books online or checks in at the front desk with instant SMS confirmation.' },
-      { step: '02', title: 'Live Job Updates', description: 'Customer receives notifications as their vehicle moves from inspection to repair.' },
-      { step: '03', title: 'One-Tap Mobile Approval', description: 'Customer reviews itemised estimate on their phone and clicks approve.' },
-      { step: '04', title: 'Ready for Pickup Notification', description: 'System sends pickup notice with link to review and pay invoice online.' },
+      {
+        step: '01',
+        title: 'Digital Booking',
+        description:
+          'Customer books online or checks in at the front desk with instant SMS confirmation.',
+      },
+      {
+        step: '02',
+        title: 'Live Job Updates',
+        description:
+          'Customer receives notifications as their vehicle moves from inspection to repair.',
+      },
+      {
+        step: '03',
+        title: 'One-Tap Mobile Approval',
+        description: 'Customer reviews itemised estimate on their phone and clicks approve.',
+      },
+      {
+        step: '04',
+        title: 'Ready for Pickup Notification',
+        description: 'System sends pickup notice with link to review and pay invoice online.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/customer-experience/wrms-portal-dashboard.webp',
         alt: 'WRMS Pro Customer Portal Dashboard',
-        caption: 'Clean, customer-facing portal showing active vehicles, open quotes, and downloadable tax invoices.',
+        caption:
+          'Clean, customer-facing portal showing active vehicles, open quotes, and downloadable tax invoices.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/workshop/wrms-customer-detail.webp',
         alt: 'WRMS Pro Workshop CRM Customer Detail Profile',
-        caption: 'Internal CRM profile showing customer contact details, all registered vehicles, and billing history.',
+        caption:
+          'Internal CRM profile showing customer contact details, all registered vehicles, and billing history.',
         width: 1920,
         height: 1080,
       },
@@ -719,19 +1012,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Standardise logbook servicing, run digital vehicle inspections with photos, and convert inspection findings into approved quotes with one click.',
     heroIntro:
       'Standardised vehicle inspections build customer trust and uncover valuable preventative maintenance work. Paper inspection sheets are easily damaged, messy, and lack visual proof. WRMS Pro empowers technicians to perform digital vehicle inspections directly on tablets, capturing photos of worn components and converting needed repairs into approved quotes.',
-    targetAudience: 'Logbook servicing workshops, safety inspection stations, roadworthy certifiers, and preventative maintenance mechanics.',
+    targetAudience:
+      'Logbook servicing workshops, safety inspection stations, roadworthy certifiers, and preventative maintenance mechanics.',
     challenges: [
       {
         problem: 'Customer distrust of recommended repairs',
-        impact: 'Customers declining vital brake or suspension repairs because they cannot see the wear and tear described verbally.',
+        impact:
+          'Customers declining vital brake or suspension repairs because they cannot see the wear and tear described verbally.',
       },
       {
         problem: 'Inconsistent inspection quality across technicians',
-        impact: 'Junior mechanics missing checklist items while senior technicians use ad-hoc paper notes.',
+        impact:
+          'Junior mechanics missing checklist items while senior technicians use ad-hoc paper notes.',
       },
       {
         problem: 'Double-handling from paper inspection to computer quote',
-        impact: 'Service advisors spending hours retyping handwritten inspection notes into billing software.',
+        impact:
+          'Service advisors spending hours retyping handwritten inspection notes into billing software.',
       },
     ],
     solutions: [
@@ -752,29 +1049,61 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'Standardised Digital Checklists', detail: 'Uniform inspection templates covering steering, suspension, brakes, and fluids.' },
-      { name: 'Visual Condition Ratings', detail: 'Clear Green/Amber/Red indicators for customer clarity.' },
-      { name: 'One-Click Quote Builder', detail: 'Push identified defects straight into a quote with parts and labour.' },
-      { name: 'Automated Service Interval Tracking', detail: 'Calculate next service due dates based on odometer logs.' },
+      {
+        name: 'Standardised Digital Checklists',
+        detail: 'Uniform inspection templates covering steering, suspension, brakes, and fluids.',
+      },
+      {
+        name: 'Visual Condition Ratings',
+        detail: 'Clear Green/Amber/Red indicators for customer clarity.',
+      },
+      {
+        name: 'One-Click Quote Builder',
+        detail: 'Push identified defects straight into a quote with parts and labour.',
+      },
+      {
+        name: 'Automated Service Interval Tracking',
+        detail: 'Calculate next service due dates based on odometer logs.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Inspection Checklist Selection', description: 'Technician opens the digital inspection template on their workshop tablet.' },
-      { step: '02', title: 'Bay Inspection & Photo Evidence', description: 'Record component conditions and snap photos of worn or defective parts.' },
-      { step: '03', title: 'One-Click Quote Generation', description: 'Convert required items into an estimate and send to customer with photo attachments.' },
-      { step: '04', title: 'Work Completion & Logbook Update', description: 'Complete approved repairs, record new odometer reading, and print logbook certificate.' },
+      {
+        step: '01',
+        title: 'Inspection Checklist Selection',
+        description: 'Technician opens the digital inspection template on their workshop tablet.',
+      },
+      {
+        step: '02',
+        title: 'Bay Inspection & Photo Evidence',
+        description: 'Record component conditions and snap photos of worn or defective parts.',
+      },
+      {
+        step: '03',
+        title: 'One-Click Quote Generation',
+        description:
+          'Convert required items into an estimate and send to customer with photo attachments.',
+      },
+      {
+        step: '04',
+        title: 'Work Completion & Logbook Update',
+        description:
+          'Complete approved repairs, record new odometer reading, and print logbook certificate.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/workshop/wrms-work-order-detail.webp',
         alt: 'WRMS Pro Work Order Inspection and Repair Details',
-        caption: 'Inspection findings and repair line items organised on a single clear digital job card.',
+        caption:
+          'Inspection findings and repair line items organised on a single clear digital job card.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/customer-experience/wrms-inspection-reminder.webp',
         alt: 'WRMS Pro Automated Service and Inspection Reminders',
-        caption: 'Automated service and inspection reminder workflow tracking mileage and calendar intervals.',
+        caption:
+          'Automated service and inspection reminder workflow tracking mileage and calendar intervals.',
         width: 1920,
         height: 1080,
       },
@@ -804,19 +1133,23 @@ export const USE_CASES: Record<string, UseCaseData> = {
       'Fast Australian GST-compliant tax invoicing, online Stripe card payments, instant receipting, and clean accounting exports to get your workshop paid faster.',
     heroIntro:
       'Cash flow is the lifeblood of any automotive repair workshop. Spending evenings retyping paper receipts or waiting weeks for customer checks damages your business. WRMS Pro provides fast, accurate Australian GST-compliant invoicing, integrated online payments, and deposit management to ensure you get paid promptly.',
-    targetAudience: 'Workshop owners, business managers, bookkeepers, and service advisors responsible for daily billing and cash flow.',
+    targetAudience:
+      'Workshop owners, business managers, bookkeepers, and service advisors responsible for daily billing and cash flow.',
     challenges: [
       {
         problem: 'Late payments and chasing outstanding invoices',
-        impact: 'Thousands of dollars tied up in unpaid customer balances, draining working capital.',
+        impact:
+          'Thousands of dollars tied up in unpaid customer balances, draining working capital.',
       },
       {
         problem: 'Invoicing errors and incorrect GST calculations',
-        impact: 'Costly accounting adjustments and tax reconciliation headaches at quarter-end BAS time.',
+        impact:
+          'Costly accounting adjustments and tax reconciliation headaches at quarter-end BAS time.',
       },
       {
         problem: 'Disconnected payment methods and manual reconciliation',
-        impact: 'Staff entering payments manually into EFTPOS machines without matching records in the workshop management system.',
+        impact:
+          'Staff entering payments manually into EFTPOS machines without matching records in the workshop management system.',
       },
     ],
     solutions: [
@@ -837,29 +1170,61 @@ export const USE_CASES: Record<string, UseCaseData> = {
       },
     ],
     verifiedFeatures: [
-      { name: 'One-Click Invoice Conversion', detail: 'Convert completed work orders into formal tax invoices instantly.' },
-      { name: 'Stripe Online Payment Links', detail: 'Accept Apple Pay, Google Pay, and major credit cards securely.' },
-      { name: 'Split & Partial Payments', detail: 'Record split payments between cash, EFTPOS, and bank transfer.' },
-      { name: 'Accounting Export & Ledgers', detail: 'Export revenue, tax collections, and payments for easy BAS reporting.' },
+      {
+        name: 'One-Click Invoice Conversion',
+        detail: 'Convert completed work orders into formal tax invoices instantly.',
+      },
+      {
+        name: 'Stripe Online Payment Links',
+        detail: 'Accept Apple Pay, Google Pay, and major credit cards securely.',
+      },
+      {
+        name: 'Split & Partial Payments',
+        detail: 'Record split payments between cash, EFTPOS, and bank transfer.',
+      },
+      {
+        name: 'Accounting Export & Ledgers',
+        detail: 'Export revenue, tax collections, and payments for easy BAS reporting.',
+      },
     ],
     workflowSteps: [
-      { step: '01', title: 'Work Order Finalisation', description: 'Technician completes work card; service writer confirms all labour and parts line items.' },
-      { step: '02', title: 'Invoice Generation', description: 'Click Convert to Invoice to generate ATO-compliant tax invoice with 10% GST.' },
-      { step: '03', title: 'Payment Collection', description: 'Process payment at the counter or send secure SMS payment link to customer.' },
-      { step: '04', title: 'Digital Receipt & Reconciliation', description: 'Send digital tax receipt; system logs transaction into financial audit register.' },
+      {
+        step: '01',
+        title: 'Work Order Finalisation',
+        description:
+          'Technician completes work card; service writer confirms all labour and parts line items.',
+      },
+      {
+        step: '02',
+        title: 'Invoice Generation',
+        description: 'Click Convert to Invoice to generate ATO-compliant tax invoice with 10% GST.',
+      },
+      {
+        step: '03',
+        title: 'Payment Collection',
+        description: 'Process payment at the counter or send secure SMS payment link to customer.',
+      },
+      {
+        step: '04',
+        title: 'Digital Receipt & Reconciliation',
+        description:
+          'Send digital tax receipt; system logs transaction into financial audit register.',
+      },
     ],
     screenshots: {
       primary: {
         src: '/docs/screenshots/billing/wrms-share-invoice.webp',
         alt: 'WRMS Pro ATO-Compliant Tax Invoice and Customer Share Link',
-        caption: 'Australian GST-compliant tax invoice with itemised labour, parts, ABN, and digital payment options.',
+        caption:
+          'Australian GST-compliant tax invoice with itemised labour, parts, ABN, and digital payment options.',
         width: 1920,
         height: 1080,
       },
       secondary: {
         src: '/docs/screenshots/billing/wrms-record-payment.webp',
         alt: 'WRMS Pro Payment Recording and Reconciliation',
-        caption: 'Record payment method, transaction notes, and partial payments with real-time balance tracking.',
+        caption:
+          'Record payment method, transaction notes, and partial payments with real-time balance tracking.',
         width: 1920,
         height: 1080,
       },

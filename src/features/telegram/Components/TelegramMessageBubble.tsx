@@ -26,9 +26,7 @@ export function TelegramMessageBubble({
 }) {
   const { timeFormat } = useDateSettings()
   const isOutbound = msg.direction === 'outbound'
-  const time = mounted
-    ? formatTime(msg.createdAt, timeFormat)
-    : ''
+  const time = mounted ? formatTime(msg.createdAt, timeFormat) : ''
 
   return (
     <div className={cn('group flex', isOutbound ? 'justify-end' : 'justify-start')}>

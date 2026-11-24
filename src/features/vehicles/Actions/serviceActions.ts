@@ -47,14 +47,14 @@ export async function getServiceRecords(vehicleId: string) {
         return records.map((r) =>
           r.invoice
             ? {
-              ...r,
-              ...r.invoice,
-              id: r.id,
-              status: r.status,
-              createdAt: r.createdAt,
-              updatedAt: r.updatedAt,
-              serviceRecordId: r.id,
-            }
+                ...r,
+                ...r.invoice,
+                id: r.id,
+                status: r.status,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                serviceRecordId: r.id,
+              }
             : r
         )
       }),
@@ -125,14 +125,14 @@ export async function getServiceRecordsPaginated(
           records: records.map((r) =>
             r.invoice
               ? {
-                ...r,
-                ...r.invoice,
-                id: r.id,
-                status: r.status,
-                createdAt: r.createdAt,
-                updatedAt: r.updatedAt,
-                serviceRecordId: r.id,
-              }
+                  ...r,
+                  ...r.invoice,
+                  id: r.id,
+                  status: r.status,
+                  createdAt: r.createdAt,
+                  updatedAt: r.updatedAt,
+                  serviceRecordId: r.id,
+                }
               : r
           ),
           total,
@@ -165,14 +165,14 @@ export async function getAllServiceRecords() {
         return records.map((r) =>
           r.invoice
             ? {
-              ...r,
-              ...r.invoice,
-              id: r.id,
-              status: r.status,
-              createdAt: r.createdAt,
-              updatedAt: r.updatedAt,
-              serviceRecordId: r.id,
-            }
+                ...r,
+                ...r.invoice,
+                id: r.id,
+                status: r.status,
+                createdAt: r.createdAt,
+                updatedAt: r.updatedAt,
+                serviceRecordId: r.id,
+              }
             : r
         )
       }),
@@ -245,14 +245,14 @@ export async function getAllServiceRecordsPaginated(params: {
           records: records.map((r) =>
             r.invoice
               ? {
-                ...r,
-                ...r.invoice,
-                id: r.id,
-                status: r.status,
-                createdAt: r.createdAt,
-                updatedAt: r.updatedAt,
-                serviceRecordId: r.id,
-              }
+                  ...r,
+                  ...r.invoice,
+                  id: r.id,
+                  status: r.status,
+                  createdAt: r.createdAt,
+                  updatedAt: r.updatedAt,
+                  serviceRecordId: r.id,
+                }
               : r
           ),
           total,
@@ -511,11 +511,11 @@ export async function createServiceRecord(input: unknown) {
             const costByPartId = new Map(
               linkedIds.length > 0
                 ? (
-                  await tx.inventoryPart.findMany({
-                    where: { id: { in: linkedIds }, organizationId },
-                    select: { id: true, unitCost: true },
-                  })
-                ).map((row) => [row.id, row.unitCost])
+                    await tx.inventoryPart.findMany({
+                      where: { id: { in: linkedIds }, organizationId },
+                      select: { id: true, unitCost: true },
+                    })
+                  ).map((row) => [row.id, row.unitCost])
                 : []
             )
 
@@ -682,12 +682,12 @@ export async function updateServiceRecord(input: unknown) {
 
         let normUpdateWarranty:
           | {
-            warrantyStatus: string | null
-            warrantyMonths: number | null
-            warrantyMileage: number | null
-            warrantyNotes: string | null
-            warrantyExpiresAt: Date | null
-          }
+              warrantyStatus: string | null
+              warrantyMonths: number | null
+              warrantyMileage: number | null
+              warrantyNotes: string | null
+              warrantyExpiresAt: Date | null
+            }
           | undefined = undefined
 
         if (hasWarrantyUpdate) {
@@ -704,10 +704,10 @@ export async function updateServiceRecord(input: unknown) {
           })
           const expires =
             normalized.warrantyStatus === 'included' && normalized.warrantyMonths
-              ? (data.warrantyExpiresAt instanceof Date
+              ? data.warrantyExpiresAt instanceof Date
                 ? data.warrantyExpiresAt
                 : (toSafeDate(data.warrantyExpiresAt) ??
-                  computeWarrantyExpiration(effectiveDate, normalized.warrantyMonths)))
+                  computeWarrantyExpiration(effectiveDate, normalized.warrantyMonths))
               : null
 
           normUpdateWarranty = {
@@ -753,8 +753,8 @@ export async function updateServiceRecord(input: unknown) {
               // cleared so the invoice follows the vehicle's customer again.
               customerId:
                 recordData.vehicleId &&
-                  recordData.vehicleId !== existing.vehicleId &&
-                  existing.customerId
+                recordData.vehicleId !== existing.vehicleId &&
+                existing.customerId
                   ? null
                   : undefined,
               description:
@@ -924,7 +924,12 @@ export async function updateServiceRecord(input: unknown) {
         const activity = statusActivity(existing.status, record.status)
         if (activity) await alertJobActivity(organizationId, activity, record)
         if (record.technicianId !== existing.technicianId) {
-          await alertJobActivity(organizationId, 'technicianChanged', record, record.techName ?? undefined)
+          await alertJobActivity(
+            organizationId,
+            'technicianChanged',
+            record,
+            record.techName ?? undefined
+          )
         }
 
         // Notify workboard if status changed
@@ -1008,7 +1013,10 @@ export async function updateServiceStatus(
             )
           }
           if (customStatusObj.stage === 'completed' && stageOf(record.status) === 'pending') {
-            throw new AppError('CONFLICT', `A job in stage "pending" cannot move to a completed status directly.`)
+            throw new AppError(
+              'CONFLICT',
+              `A job in stage "pending" cannot move to a completed status directly.`
+            )
           }
         }
 

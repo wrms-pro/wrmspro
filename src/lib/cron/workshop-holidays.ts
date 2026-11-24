@@ -53,8 +53,10 @@ export async function runWorkshopHolidays(): Promise<void> {
           country: 'AU',
           fetchedAt: new Date().toISOString(),
           years: {
-            [String(currentYear)]: curHolidays.length > 0 ? curHolidays : fallbackAustralianHolidays(currentYear),
-            [String(nextYear)]: nextHolidays.length > 0 ? nextHolidays : fallbackAustralianHolidays(nextYear),
+            [String(currentYear)]:
+              curHolidays.length > 0 ? curHolidays : fallbackAustralianHolidays(currentYear),
+            [String(nextYear)]:
+              nextHolidays.length > 0 ? nextHolidays : fallbackAustralianHolidays(nextYear),
           },
         }
 

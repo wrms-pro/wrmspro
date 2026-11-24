@@ -193,7 +193,9 @@ describe('Vehicle Registries Integration Adapters', () => {
         year: 2019,
       })
       expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining('/CheckAustralia?RegistrationNumber=QLD999&username=testuser&State=QLD'),
+        expect.stringContaining(
+          '/CheckAustralia?RegistrationNumber=QLD999&username=testuser&State=QLD'
+        ),
         expect.any(Object)
       )
     })
@@ -318,7 +320,10 @@ describe('Vehicle Registries Integration Adapters', () => {
       })
       vi.stubGlobal('fetch', mockFetch)
 
-      const result = await lookupOpenApiAutomotive('EZ123TT', { token: 'open-token', country: 'FR' })
+      const result = await lookupOpenApiAutomotive('EZ123TT', {
+        token: 'open-token',
+        country: 'FR',
+      })
       expect(result).toMatchObject({ make: 'Renault', model: 'CLIO', year: 2020 })
       expect(mockFetch).toHaveBeenCalledWith(
         'https://automotive.openapi.com/FR-car/EZ123TT',
@@ -346,9 +351,15 @@ describe('Vehicle Registries Integration Adapters', () => {
     })
 
     it('throws informative error when credentials are not configured', async () => {
-      await expect(lookupRegistry('regcheck', 'NSW123')).rejects.toThrow(/RegCheck username is required/)
-      await expect(lookupRegistry('vegvesen', 'EL12345')).rejects.toThrow(/Statens vegvesen API key is required/)
-      await expect(lookupRegistry('openapi-automotive', 'AB123CD')).rejects.toThrow(/OpenAPI Automotive token is required/)
+      await expect(lookupRegistry('regcheck', 'NSW123')).rejects.toThrow(
+        /RegCheck username is required/
+      )
+      await expect(lookupRegistry('vegvesen', 'EL12345')).rejects.toThrow(
+        /Statens vegvesen API key is required/
+      )
+      await expect(lookupRegistry('openapi-automotive', 'AB123CD')).rejects.toThrow(
+        /OpenAPI Automotive token is required/
+      )
     })
   })
 })

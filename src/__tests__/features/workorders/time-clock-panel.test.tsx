@@ -84,7 +84,12 @@ beforeEach(() => {
 
 function renderPanel(onAddLabour = vi.fn()) {
   render(
-    <TimeClockPanel serviceRecordId="sr-1" jobStatus="in-progress" jobLabel="INV-1 · Brakes" onAddLabour={onAddLabour} />
+    <TimeClockPanel
+      serviceRecordId="sr-1"
+      jobStatus="in-progress"
+      jobLabel="INV-1 · Brakes"
+      onAddLabour={onAddLabour}
+    />
   )
   return onAddLabour
 }
@@ -114,7 +119,12 @@ describe('TimeClockPanel', () => {
       data: {
         id: 'te-9',
         startedAt: new Date(),
-        serviceRecord: { id: 'sr-9', title: 'Timing belt', invoiceNumber: 'INV-9', vehicleId: 'veh-9' },
+        serviceRecord: {
+          id: 'sr-9',
+          title: 'Timing belt',
+          invoiceNumber: 'INV-9',
+          vehicleId: 'veh-9',
+        },
       },
     } as never)
     vi.mocked(clockIn).mockResolvedValue({
@@ -129,7 +139,10 @@ describe('TimeClockPanel', () => {
 
     fireEvent.click(button)
     await waitFor(() => expect(clockIn).toHaveBeenCalled())
-    expect(vi.mocked(clockIn).mock.calls[0][0]).toMatchObject({ serviceRecordId: 'sr-1', switch: true })
+    expect(vi.mocked(clockIn).mock.calls[0][0]).toMatchObject({
+      serviceRecordId: 'sr-1',
+      switch: true,
+    })
   })
 
   it('never submits the job form it sits inside', async () => {

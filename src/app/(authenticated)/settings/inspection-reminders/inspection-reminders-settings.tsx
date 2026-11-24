@@ -89,13 +89,29 @@ export function InspectionRemindersSettings({
     router.refresh()
   }
 
-  const numberField = (id: string, label: string, hint: string, value: string, set: (v: string) => void, min: number, max: number) => (
+  const numberField = (
+    id: string,
+    label: string,
+    hint: string,
+    value: string,
+    set: (v: string) => void,
+    min: number,
+    max: number
+  ) => (
     <div className="flex items-start justify-between gap-4">
       <div className="space-y-1">
         <Label htmlFor={id}>{label}</Label>
         <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
-      <Input id={id} type="number" min={min} max={max} value={value} onChange={(e) => set(e.target.value)} className="w-24 text-right" />
+      <Input
+        id={id}
+        type="number"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(e) => set(e.target.value)}
+        className="w-24 text-right"
+      />
     </div>
   )
 
@@ -120,7 +136,15 @@ export function InspectionRemindersSettings({
               <Switch id="ir-enabled" checked={enabled} onCheckedChange={setEnabled} />
             </div>
 
-            {numberField('ir-lead', 'Lead time (days)', 'How long before the due date the email is sent.', leadDays, setLeadDays, 0, 90)}
+            {numberField(
+              'ir-lead',
+              'Lead time (days)',
+              'How long before the due date the email is sent.',
+              leadDays,
+              setLeadDays,
+              0,
+              90
+            )}
 
             <Separator />
 
@@ -136,10 +160,42 @@ export function InspectionRemindersSettings({
 
             {directBooking && (
               <>
-                {numberField('ir-duration', 'Booking length (minutes)', 'How long each booked inspection takes.', duration, setDuration, 15, 480)}
-                {numberField('ir-notice', 'Minimum notice (hours)', 'The earliest a slot can start from now.', notice, setNotice, 0, 336)}
-                {numberField('ir-window', 'Booking window (days)', 'How far ahead customers can book.', windowDays, setWindowDays, 1, 90)}
-                {numberField('ir-expiry', 'Link expiry (days)', 'How long the booking link keeps working.', expiryDays, setExpiryDays, 1, 180)}
+                {numberField(
+                  'ir-duration',
+                  'Booking length (minutes)',
+                  'How long each booked inspection takes.',
+                  duration,
+                  setDuration,
+                  15,
+                  480
+                )}
+                {numberField(
+                  'ir-notice',
+                  'Minimum notice (hours)',
+                  'The earliest a slot can start from now.',
+                  notice,
+                  setNotice,
+                  0,
+                  336
+                )}
+                {numberField(
+                  'ir-window',
+                  'Booking window (days)',
+                  'How far ahead customers can book.',
+                  windowDays,
+                  setWindowDays,
+                  1,
+                  90
+                )}
+                {numberField(
+                  'ir-expiry',
+                  'Link expiry (days)',
+                  'How long the booking link keeps working.',
+                  expiryDays,
+                  setExpiryDays,
+                  1,
+                  180
+                )}
 
                 <div className="space-y-2">
                   <Label>Opening days</Label>
@@ -149,7 +205,9 @@ export function InspectionRemindersSettings({
                         <Checkbox
                           checked={days.includes(day)}
                           onCheckedChange={(checked) =>
-                            setDays((current) => (checked ? [...current, day] : current.filter((d) => d !== day)))
+                            setDays((current) =>
+                              checked ? [...current, day] : current.filter((d) => d !== day)
+                            )
                           }
                         />
                         {label}
@@ -161,19 +219,33 @@ export function InspectionRemindersSettings({
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="ir-open">Opens</Label>
-                    <Input id="ir-open" type="time" value={open} onChange={(e) => setOpen(e.target.value)} />
+                    <Input
+                      id="ir-open"
+                      type="time"
+                      value={open}
+                      onChange={(e) => setOpen(e.target.value)}
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="ir-close">Closes</Label>
-                    <Input id="ir-close" type="time" value={close} onChange={(e) => setClose(e.target.value)} />
+                    <Input
+                      id="ir-close"
+                      type="time"
+                      value={close}
+                      onChange={(e) => setClose(e.target.value)}
+                    />
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <Label>Technicians who take bookings</Label>
-                  <p className="text-xs text-muted-foreground">None ticked means any active technician.</p>
+                  <p className="text-xs text-muted-foreground">
+                    None ticked means any active technician.
+                  </p>
                   {technicians.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">Add technicians on the Work Board first.</p>
+                    <p className="text-sm text-muted-foreground">
+                      Add technicians on the Work Board first.
+                    </p>
                   ) : (
                     <div className="flex flex-wrap gap-3">
                       {technicians.map((t) => (
@@ -181,7 +253,9 @@ export function InspectionRemindersSettings({
                           <Checkbox
                             checked={techIds.includes(t.id)}
                             onCheckedChange={(checked) =>
-                              setTechIds((current) => (checked ? [...current, t.id] : current.filter((id) => id !== t.id)))
+                              setTechIds((current) =>
+                                checked ? [...current, t.id] : current.filter((id) => id !== t.id)
+                              )
                             }
                           />
                           {t.name}
@@ -200,7 +274,13 @@ export function InspectionRemindersSettings({
                   Shown when no online time suits. Empty uses the workshop phone.
                 </p>
               </div>
-              <Input id="ir-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-48" />
+              <Input
+                id="ir-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-48"
+              />
             </div>
 
             {error && (
@@ -214,7 +294,11 @@ export function InspectionRemindersSettings({
         <SaveButton>
           <Separator />
           <Button onClick={save} disabled={saving}>
-            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            {saving ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-4 w-4" />
+            )}
             Save
           </Button>
         </SaveButton>

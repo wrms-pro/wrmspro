@@ -39,11 +39,18 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
     setSaving(true)
     try {
       const res = await saveOpeningHours(days)
-      if (!res.success) throw new Error(res.error || t('failed', { defaultMessage: 'Could not save opening hours' }))
+      if (!res.success)
+        throw new Error(
+          res.error || t('failed', { defaultMessage: 'Could not save opening hours' })
+        )
       toast.success(t('saved', { defaultMessage: 'Opening hours saved' }))
       router.refresh()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t('failed', { defaultMessage: 'Could not save opening hours' }))
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : t('failed', { defaultMessage: 'Could not save opening hours' })
+      )
     } finally {
       setSaving(false)
     }
@@ -63,7 +70,8 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
     <AppCard
       title={t('title', { defaultMessage: 'Opening hours' })}
       description={t('description', {
-        defaultMessage: 'When the workshop is open on each day of the week. Online booking and workboard lane shading follow this.',
+        defaultMessage:
+          'When the workshop is open on each day of the week. Online booking and workboard lane shading follow this.',
       })}
       action={
         canEdit ? (
@@ -73,7 +81,11 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
               {t('copyMonday', { defaultMessage: 'Copy Monday' })}
             </Button>
             <Button size="sm" onClick={handleSave} disabled={saving || invalid.length > 0}>
-              {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Clock className="mr-1.5 h-3.5 w-3.5" />}
+              {saving ? (
+                <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Clock className="mr-1.5 h-3.5 w-3.5" />
+              )}
               {t('save', { defaultMessage: 'Save hours' })}
             </Button>
           </div>
@@ -110,7 +122,9 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
               {day.open ? (
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-muted-foreground">{t('opens', { defaultMessage: 'Opens' })}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t('opens', { defaultMessage: 'Opens' })}
+                    </span>
                     <Input
                       type="time"
                       aria-label={`${weekdayName(weekday, locale)} opening time`}
@@ -122,7 +136,9 @@ export function OpeningHoursCard({ week, canEdit }: { week: WeekHours; canEdit: 
                   </div>
                   <span className="text-muted-foreground text-xs">–</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-muted-foreground">{t('closes', { defaultMessage: 'Closes' })}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t('closes', { defaultMessage: 'Closes' })}
+                    </span>
                     <Input
                       type="time"
                       aria-label={`${weekdayName(weekday, locale)} closing time`}

@@ -33,7 +33,9 @@ describe('Calendar Integrations (Google Calendar & Microsoft 365)', () => {
       expect(url).toContain('accounts.google.com/o/oauth2/v2/auth')
       expect(url).toContain('client_id=google-client-id')
       expect(url).toContain('code_challenge_method=S256')
-      expect(url).toContain('scope=openid+email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.events')
+      expect(url).toContain(
+        'scope=openid+email+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.events'
+      )
     })
 
     it('lists accessible calendars', async () => {
@@ -41,8 +43,18 @@ describe('Calendar Integrations (Google Calendar & Microsoft 365)', () => {
         ok: true,
         json: async () => ({
           items: [
-            { id: 'primary', summary: 'Workshop Main Calendar', primary: true, timeZone: 'Australia/Sydney' },
-            { id: 'cal-2', summary: 'Technician Bay 1', primary: false, timeZone: 'Australia/Sydney' },
+            {
+              id: 'primary',
+              summary: 'Workshop Main Calendar',
+              primary: true,
+              timeZone: 'Australia/Sydney',
+            },
+            {
+              id: 'cal-2',
+              summary: 'Technician Bay 1',
+              primary: false,
+              timeZone: 'Australia/Sydney',
+            },
           ],
         }),
       })
@@ -50,10 +62,16 @@ describe('Calendar Integrations (Google Calendar & Microsoft 365)', () => {
 
       const calendars = await listGoogleCalendars('test-token')
       expect(calendars).toHaveLength(2)
-      expect(calendars[0]).toMatchObject({ id: 'primary', summary: 'Workshop Main Calendar', primary: true })
+      expect(calendars[0]).toMatchObject({
+        id: 'primary',
+        summary: 'Workshop Main Calendar',
+        primary: true,
+      })
       expect(mockFetch).toHaveBeenCalledWith(
         'https://www.googleapis.com/calendar/v3/users/me/calendarList',
-        expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer test-token' }) })
+        expect.objectContaining({
+          headers: expect.objectContaining({ Authorization: 'Bearer test-token' }),
+        })
       )
     })
 
@@ -208,7 +226,11 @@ describe('Calendar Integrations (Google Calendar & Microsoft 365)', () => {
             {
               scheduleId: 'tech@wrmspro.com.au',
               scheduleItems: [
-                { start: { dateTime: '2026-11-26T08:00:00' }, end: { dateTime: '2026-11-26T10:00:00' }, status: 'busy' },
+                {
+                  start: { dateTime: '2026-11-26T08:00:00' },
+                  end: { dateTime: '2026-11-26T10:00:00' },
+                  status: 'busy',
+                },
               ],
             },
           ],
@@ -236,7 +258,9 @@ describe('Calendar Integrations (Google Calendar & Microsoft 365)', () => {
       })
       vi.stubGlobal('fetch', mockFetch)
 
-      const updated = await updateMicrosoftCalendarEvent('ms-token', 'ms-evt-99', { subject: 'Rescheduled Service' })
+      const updated = await updateMicrosoftCalendarEvent('ms-token', 'ms-evt-99', {
+        subject: 'Rescheduled Service',
+      })
       expect(updated.eventId).toBe('ms-evt-99')
 
       await deleteMicrosoftCalendarEvent('ms-token', 'ms-evt-99')

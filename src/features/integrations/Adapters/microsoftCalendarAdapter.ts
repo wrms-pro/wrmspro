@@ -91,13 +91,18 @@ export async function refreshMicrosoftToken(
 }
 
 /** Lists the user's calendars in Microsoft 365. */
-export async function listMicrosoftCalendars(accessToken: string): Promise<MicrosoftCalendarItem[]> {
-  const res = await fetch('https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,canEdit,isDefaultCalendar', {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: 'application/json',
-    },
-  })
+export async function listMicrosoftCalendars(
+  accessToken: string
+): Promise<MicrosoftCalendarItem[]> {
+  const res = await fetch(
+    'https://graph.microsoft.com/v1.0/me/calendars?$select=id,name,canEdit,isDefaultCalendar',
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: 'application/json',
+      },
+    }
+  )
   if (!res.ok) throw new Error(`Microsoft Graph API calendar list failed: ${res.statusText}`)
   const data = await res.json()
   return (data.value || []).map((cal: any) => ({
@@ -187,21 +192,30 @@ export async function updateMicrosoftCalendarEvent(
   if (event.bodyText !== undefined) body.body = { contentType: 'text', content: event.bodyText }
   if (event.locationName !== undefined) body.location = { displayName: event.locationName }
   if (event.startIso) {
-    body.start = { dateTime: event.startIso.replace('Z', ''), timeZone: event.timeZone || 'AUS Eastern Standard Time' }
+    body.start = {
+      dateTime: event.startIso.replace('Z', ''),
+      timeZone: event.timeZone || 'AUS Eastern Standard Time',
+    }
   }
   if (event.endIso) {
-    body.end = { dateTime: event.endIso.replace('Z', ''), timeZone: event.timeZone || 'AUS Eastern Standard Time' }
+    body.end = {
+      dateTime: event.endIso.replace('Z', ''),
+      timeZone: event.timeZone || 'AUS Eastern Standard Time',
+    }
   }
 
-  const res = await fetch(`https://graph.microsoft.com/v1.0/me/events/${encodeURIComponent(eventId)}`, {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
+  const res = await fetch(
+    `https://graph.microsoft.com/v1.0/me/events/${encodeURIComponent(eventId)}`,
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+    }
+  )
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))
@@ -213,11 +227,17 @@ export async function updateMicrosoftCalendarEvent(
 }
 
 /** Deletes a Microsoft calendar event. */
-export async function deleteMicrosoftCalendarEvent(accessToken: string, eventId: string): Promise<void> {
-  const res = await fetch(`https://graph.microsoft.com/v1.0/me/events/${encodeURIComponent(eventId)}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${accessToken}` },
-  })
+export async function deleteMicrosoftCalendarEvent(
+  accessToken: string,
+  eventId: string
+): Promise<void> {
+  const res = await fetch(
+    `https://graph.microsoft.com/v1.0/me/events/${encodeURIComponent(eventId)}`,
+    {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  )
   if (!res.ok && res.status !== 404) {
     throw new Error(`Microsoft 365 delete event failed: ${res.statusText}`)
   }
@@ -229,7 +249,9 @@ export async function getMicrosoftSchedule(
   userEmails: string[],
   startIso: string,
   endIso: string
-): Promise<Array<{ user: string; busySlots: Array<{ start: string; end: string; status: string }> }>> {
+): Promise<
+  Array<{ user: string; busySlots: Array<{ start: string; end: string; status: string }> }>
+> {
   const res = await fetch('https://graph.microsoft.com/v1.0/me/calendar/getSchedule', {
     method: 'POST',
     headers: {

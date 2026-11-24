@@ -96,7 +96,8 @@ export function ClosedDaysCard({ initialClosures, canEdit }: Props) {
     <AppCard
       title={t('title', { defaultMessage: 'Custom Closed Days' })}
       description={t('description', {
-        defaultMessage: 'Dates your workshop is closed for stocktaking, maintenance, staff events, or local holidays.',
+        defaultMessage:
+          'Dates your workshop is closed for stocktaking, maintenance, staff events, or local holidays.',
       })}
       action={
         canEdit ? (
@@ -122,10 +123,7 @@ export function ClosedDaysCard({ initialClosures, canEdit }: Props) {
         ) : (
           <div className="divide-y divide-border/60">
             {closures.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center justify-between py-2.5 text-sm"
-              >
+              <div key={c.id} className="flex items-center justify-between py-2.5 text-sm">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-foreground">{c.name}</span>
@@ -195,7 +193,8 @@ export function ClosedDaysCard({ initialClosures, canEdit }: Props) {
             </DialogTitle>
             <DialogDescription>
               {t('removeBody', {
-                defaultMessage: 'The workshop will be considered open during these dates unless covered by another closure.',
+                defaultMessage:
+                  'The workshop will be considered open during these dates unless covered by another closure.',
               })}
             </DialogDescription>
           </DialogHeader>

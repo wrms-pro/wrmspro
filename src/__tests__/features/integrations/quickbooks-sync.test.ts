@@ -64,9 +64,7 @@ describe('QuickBooks Online Accounting Integration Adapter', () => {
         ok: true,
         json: async () => ({
           QueryResponse: {
-            Customer: [
-              { Id: 'qbo-cust-101', DisplayName: 'John Smith Auto', SyncToken: '3' },
-            ],
+            Customer: [{ Id: 'qbo-cust-101', DisplayName: 'John Smith Auto', SyncToken: '3' }],
           },
         }),
       })

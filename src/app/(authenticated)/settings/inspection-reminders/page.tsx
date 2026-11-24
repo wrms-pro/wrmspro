@@ -23,6 +23,8 @@ export default async function InspectionRemindersSettingsPage() {
   ])
   const settings = result.success && result.data ? result.data : {}
   const technicians =
-    techResult.success && techResult.data ? techResult.data.map((t) => ({ id: t.id, name: t.name })) : []
+    techResult.success && techResult.data
+      ? techResult.data.map((t) => ({ id: t.id, name: t.name }))
+      : []
   return <InspectionRemindersSettings settings={settings} technicians={technicians} />
 }

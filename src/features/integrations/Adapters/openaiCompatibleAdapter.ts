@@ -11,7 +11,9 @@ export interface OpenAICompatibleConfig {
   modelName: string
 }
 
-export async function testOpenAICompatibleConnection(config: OpenAICompatibleConfig): Promise<boolean> {
+export async function testOpenAICompatibleConnection(
+  config: OpenAICompatibleConfig
+): Promise<boolean> {
   const url = config.endpointUrl.replace(/\/+$/, '') + '/chat/completions'
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',

@@ -471,7 +471,11 @@ describe('price lists', () => {
     // 20 is 35%, and reporting 50% would describe a sale that did not happen.
     const { markupPercent } = resolvePartPrice(
       { unitCost: 20, sellPrice: 0 },
-      { defaultMarkupPercent: 50, markupAppliesToInventory: true, priceList: { partsDiscountPercent: 10 } }
+      {
+        defaultMarkupPercent: 50,
+        markupAppliesToInventory: true,
+        priceList: { partsDiscountPercent: 10 },
+      }
     )
     expect(markupPercent).toBe(35)
   })

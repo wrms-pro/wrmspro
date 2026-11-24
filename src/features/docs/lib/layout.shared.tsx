@@ -3,7 +3,13 @@ import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared'
 function Logo() {
   return (
     <span className="flex items-center gap-2">
-      <img src="/wrms_pro_logo.png" alt="WRMS Pro" width={126} height={20} className="h-5 w-auto dark:hidden" />
+      <img
+        src="/wrms_pro_logo.png"
+        alt="WRMS Pro"
+        width={126}
+        height={20}
+        className="h-5 w-auto dark:hidden"
+      />
       <img
         src="/wrms_pro_logo_dark.png"
         alt="WRMS Pro"

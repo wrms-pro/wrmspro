@@ -35,7 +35,9 @@ describe('Encrypted Backup Cryptography Engine (AES-256-GCM)', () => {
   })
 
   it('rejects malformed payload strings lacking 3-part format', () => {
-    expect(() => decryptBackupData('not-valid-hex-payload')).toThrow('Malformed encrypted backup payload.')
+    expect(() => decryptBackupData('not-valid-hex-payload')).toThrow(
+      'Malformed encrypted backup payload.'
+    )
     expect(() => decryptBackupData('part1:part2')).toThrow('Malformed encrypted backup payload.')
   })
 

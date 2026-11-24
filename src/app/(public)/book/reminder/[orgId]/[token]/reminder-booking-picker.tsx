@@ -68,7 +68,14 @@ export function ReminderBookingPicker({
         <p className="mt-3 font-semibold">You're booked in</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {title} for your {vehicle},{' '}
-          {formatIn(timeZone, booked.start, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}.
+          {formatIn(timeZone, booked.start, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            hour: 'numeric',
+            minute: '2-digit',
+          })}
+          .
         </p>
       </div>
     )
@@ -86,7 +93,12 @@ export function ReminderBookingPicker({
           There are no free times online right now.
           {fallbackPhone && (
             <>
-              {' '}Call us on <a className="font-medium text-brand-text" href={`tel:${fallbackPhone}`}>{fallbackPhone}</a> to book.
+              {' '}
+              Call us on{' '}
+              <a className="font-medium text-brand-text" href={`tel:${fallbackPhone}`}>
+                {fallbackPhone}
+              </a>{' '}
+              to book.
             </>
           )}
         </p>
@@ -125,7 +137,10 @@ export function ReminderBookingPicker({
           </Button>
           {fallbackPhone && (
             <p className="text-center text-xs text-muted-foreground">
-              Prefer to call? <a className="font-medium" href={`tel:${fallbackPhone}`}>{fallbackPhone}</a>
+              Prefer to call?{' '}
+              <a className="font-medium" href={`tel:${fallbackPhone}`}>
+                {fallbackPhone}
+              </a>
             </p>
           )}
         </>

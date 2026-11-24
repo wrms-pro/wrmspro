@@ -16,7 +16,8 @@ interface AiConfig {
   model: string
 }
 
-export async function getAiConfig(organizationId: string,
+export async function getAiConfig(
+  organizationId: string,
   client: Prisma.TransactionClient | typeof db = db
 ): Promise<AiConfig> {
   const settings = await client.appSetting.findMany({
@@ -75,15 +76,18 @@ async function chatCompletion(
   const client = createClient(config)
 
   try {
-    const response = await client.chat.completions.create({
-      model: config.model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      temperature: 0.2,
-      max_tokens: 2000,
-    }, { timeout: 10000 })
+    const response = await client.chat.completions.create(
+      {
+        model: config.model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        temperature: 0.2,
+        max_tokens: 2000,
+      },
+      { timeout: 10000 }
+    )
 
     return response.choices[0]?.message?.content ?? ''
   } catch (error) {
@@ -110,15 +114,18 @@ export async function visionCompletion(
   ]
 
   try {
-    const response = await client.chat.completions.create({
-      model: config.model,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content },
-      ],
-      temperature: 0.2,
-      max_tokens: 1000,
-    }, { timeout: 10000 })
+    const response = await client.chat.completions.create(
+      {
+        model: config.model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content },
+        ],
+        temperature: 0.2,
+        max_tokens: 1000,
+      },
+      { timeout: 10000 }
+    )
 
     return response.choices[0]?.message?.content ?? ''
   } catch (error) {

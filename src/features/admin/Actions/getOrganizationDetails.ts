@@ -36,12 +36,8 @@ export async function getOrganizationDetails(organizationId: string) {
 
     // Service records and inspections are linked via Vehicle.organizationId
     const [serviceRecordCount, inspectionCount, members] = await Promise.all([
-      withTenant(organizationId, (tx) =>
-        tx.serviceRecord.count({ where: { organizationId } })
-      ),
-      withTenant(organizationId, (tx) =>
-        tx.inspection.count({ where: { organizationId } })
-      ),
+      withTenant(organizationId, (tx) => tx.serviceRecord.count({ where: { organizationId } })),
+      withTenant(organizationId, (tx) => tx.inspection.count({ where: { organizationId } })),
       db.organizationMember.findMany({
         where: { organizationId },
         select: {

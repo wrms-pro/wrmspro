@@ -206,7 +206,9 @@ export default async function VehicleDetailPage({
           inspections={
             inspectionsResult.success && inspectionsResult.data ? inspectionsResult.data : []
           }
-          quotes={quotesResult.success && quotesResult.data ? serialiseDecimals(quotesResult.data) : []}
+          quotes={
+            quotesResult.success && quotesResult.data ? serialiseDecimals(quotesResult.data) : []
+          }
           aiEnabled={aiEnabled}
           paginatedFindings={paginatedFindings}
           tireSets={tireSetsResult.success && tireSetsResult.data ? tireSetsResult.data : []}
@@ -215,9 +217,7 @@ export default async function VehicleDetailPage({
               ? conditionMarksResult.data
               : []
           }
-          markTypes={
-            markTypesResult.success && markTypesResult.data ? markTypesResult.data : []
-          }
+          markTypes={markTypesResult.success && markTypesResult.data ? markTypesResult.data : []}
         />
       </div>
     </>

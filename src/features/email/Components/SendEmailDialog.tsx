@@ -1,55 +1,50 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Loader2, Mail, Send } from "lucide-react";
-import { useGlassModal } from "@/components/glass-modal";
-import { useTranslations } from "next-intl";
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Loader2, Mail, Send } from 'lucide-react'
+import { useGlassModal } from '@/components/glass-modal'
+import { useTranslations } from 'next-intl'
 
 interface SendEmailDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  defaultEmail?: string;
-  entityLabel: string;
-  onSend: (email: string, message?: string) => Promise<{ success: boolean; error?: string }>;
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  defaultEmail?: string
+  entityLabel: string
+  onSend: (email: string, message?: string) => Promise<{ success: boolean; error?: string }>
 }
 
 export function SendEmailDialog({
   open,
   onOpenChange,
-  defaultEmail = "",
+  defaultEmail = '',
   entityLabel,
   onSend,
 }: SendEmailDialogProps) {
-  const modal = useGlassModal();
-  const tErr = useTranslations("common.errors");
-  const [sending, setSending] = useState(false);
-  const [email, setEmail] = useState(defaultEmail);
-  const [message, setMessage] = useState("");
+  const modal = useGlassModal()
+  const tErr = useTranslations('common.errors')
+  const [sending, setSending] = useState(false)
+  const [email, setEmail] = useState(defaultEmail)
+  const [message, setMessage] = useState('')
 
   const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-    setSending(true);
-    const result = await onSend(email, message || undefined);
+    e.preventDefault()
+    if (!email) return
+    setSending(true)
+    const result = await onSend(email, message || undefined)
     if (result.success) {
-      modal.open("success", "Email Sent", `${entityLabel} has been sent to ${email}`);
-      onOpenChange(false);
-      setMessage("");
+      modal.open('success', 'Email Sent', `${entityLabel} has been sent to ${email}`)
+      onOpenChange(false)
+      setMessage('')
     } else {
-      modal.open("error", tErr('error'), result.error || "Failed to send email");
+      modal.open('error', tErr('error'), result.error || 'Failed to send email')
     }
-    setSending(false);
-  };
+    setSending(false)
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -98,5 +93,5 @@ export function SendEmailDialog({
         </form>
       </DialogContent>
     </Dialog>
-  );
+  )
 }

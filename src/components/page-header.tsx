@@ -129,8 +129,14 @@ const breadcrumbMap: Record<string, BreadcrumbSegment[]> = {
   '/telegram': [{ key: 'telegram' }],
   '/whatsapp': [{ key: 'whatsapp' }],
   '/billing/recurring': [{ key: 'billing', href: '/billing' }, { key: 'billingHistory' }],
-  '/inventory/suppliers': [{ key: 'inventory', href: '/inventory' }, { key: 'suppliers', from: 'sidebar' }],
-  '/inventory/purchase-orders': [{ key: 'inventory', href: '/inventory' }, { key: 'purchaseOrders', from: 'sidebar' }],
+  '/inventory/suppliers': [
+    { key: 'inventory', href: '/inventory' },
+    { key: 'suppliers', from: 'sidebar' },
+  ],
+  '/inventory/purchase-orders': [
+    { key: 'inventory', href: '/inventory' },
+    { key: 'purchaseOrders', from: 'sidebar' },
+  ],
   '/vehicles': [{ key: 'vehicles', href: '/vehicles' }, { key: 'allVehicles' }],
   '/customers': [{ key: 'customers', href: '/customers' }, { key: 'allCustomers' }],
   '/work-orders': [{ key: 'workOrders', href: '/work-orders' }, { key: 'allWorkOrders' }],

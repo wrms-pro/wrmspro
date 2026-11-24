@@ -44,7 +44,10 @@ export async function lookupVehicleRegistry(raw: unknown) {
         throw new AppError('VALIDATION_ERROR', 'Enter a valid registration number first.')
       }
       if (source === 'vegvesen' && !normaliseNorwegianPlate(query) && !normaliseVin(query)) {
-        throw new AppError('VALIDATION_ERROR', 'Enter a valid Norwegian license plate or 17-character VIN.')
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'Enter a valid Norwegian license plate or 17-character VIN.'
+        )
       }
 
       // Read tenant integration settings for vehicle providers
@@ -68,7 +71,12 @@ export async function lookupVehicleRegistry(raw: unknown) {
         })
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err)
-        if (message.includes('required') || message.includes('configure') || message.includes('API key') || message.includes('username')) {
+        if (
+          message.includes('required') ||
+          message.includes('configure') ||
+          message.includes('API key') ||
+          message.includes('username')
+        ) {
           throw new AppError('VALIDATION_ERROR', message)
         }
         throw new AppError(
@@ -91,7 +99,9 @@ export async function lookupVehicleRegistry(raw: unknown) {
       return result
     },
     {
-      requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.VEHICLES }],
+      requiredPermissions: [
+        { action: PermissionAction.CREATE, subject: PermissionSubject.VEHICLES },
+      ],
     }
   )
 }

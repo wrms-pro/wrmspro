@@ -416,8 +416,7 @@ export function DataSettings({
           const ageHours = (now.getTime() - new Date(lastBackupAt).getTime()) / 3_600_000
           // Hourly schedule: green while fresh, amber once a couple of runs were
           // missed, red when a whole day has passed.
-          const dot =
-            ageHours < 3 ? 'bg-success' : ageHours < 26 ? 'bg-warning' : 'bg-destructive'
+          const dot = ageHours < 3 ? 'bg-success' : ageHours < 26 ? 'bg-warning' : 'bg-destructive'
           return (
             <AppCard
               icon={ShieldCheck}

@@ -14,7 +14,7 @@ import {
   Loader2,
   ShieldAlert,
 } from 'lucide-react'
-import { Card, } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -49,11 +49,7 @@ import {
 } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  createEquipment,
-  updateEquipment,
-  deleteEquipment,
-} from '../Actions/equipmentActions'
+import { createEquipment, updateEquipment, deleteEquipment } from '../Actions/equipmentActions'
 import type { EquipmentStatus } from '../Schema/equipmentSchema'
 
 export interface EquipmentItem {
@@ -115,12 +111,8 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
       modelNumber: item.modelNumber || '',
       manufacturer: item.manufacturer || '',
       status: item.status as EquipmentStatus,
-      serviceDueAt: item.serviceDueAt
-        ? toDateInputValue(item.serviceDueAt)
-        : '',
-      lastServicedAt: item.lastServicedAt
-        ? toDateInputValue(item.lastServicedAt)
-        : '',
+      serviceDueAt: item.serviceDueAt ? toDateInputValue(item.serviceDueAt) : '',
+      lastServicedAt: item.lastServicedAt ? toDateInputValue(item.lastServicedAt) : '',
       notes: item.notes || '',
     })
     setDialogOpen(true)
@@ -143,8 +135,12 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
           modelNumber: formData.modelNumber || null,
           manufacturer: formData.manufacturer || null,
           status: formData.status,
-          serviceDueAt: formData.serviceDueAt ? new Date(formData.serviceDueAt).toISOString() : null,
-          lastServicedAt: formData.lastServicedAt ? new Date(formData.lastServicedAt).toISOString() : null,
+          serviceDueAt: formData.serviceDueAt
+            ? new Date(formData.serviceDueAt).toISOString()
+            : null,
+          lastServicedAt: formData.lastServicedAt
+            ? new Date(formData.lastServicedAt).toISOString()
+            : null,
           notes: formData.notes || null,
         })
         toast.success('Equipment updated')
@@ -155,8 +151,12 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
           modelNumber: formData.modelNumber || null,
           manufacturer: formData.manufacturer || null,
           status: formData.status,
-          serviceDueAt: formData.serviceDueAt ? new Date(formData.serviceDueAt).toISOString() : null,
-          lastServicedAt: formData.lastServicedAt ? new Date(formData.lastServicedAt).toISOString() : null,
+          serviceDueAt: formData.serviceDueAt
+            ? new Date(formData.serviceDueAt).toISOString()
+            : null,
+          lastServicedAt: formData.lastServicedAt
+            ? new Date(formData.lastServicedAt).toISOString()
+            : null,
           notes: formData.notes || null,
         })
         toast.success('Equipment registered')
@@ -224,7 +224,9 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
         <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-lg flex items-center gap-3 text-amber-700 dark:text-amber-400">
           <ShieldAlert className="h-5 w-5 shrink-0" />
           <div className="text-sm">
-            <span className="font-semibold">{overdueCount} piece{overdueCount > 1 ? 's' : ''} of equipment</span>{' '}
+            <span className="font-semibold">
+              {overdueCount} piece{overdueCount > 1 ? 's' : ''} of equipment
+            </span>{' '}
             are overdue for routine maintenance or calibration inspection.
           </div>
         </div>
@@ -285,7 +287,9 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
                     <TableCell className="font-medium">
                       <div>{item.name}</div>
                       {item.modelNumber && (
-                        <div className="text-xs text-muted-foreground font-mono">{item.modelNumber}</div>
+                        <div className="text-xs text-muted-foreground font-mono">
+                          {item.modelNumber}
+                        </div>
                       )}
                     </TableCell>
                     <TableCell className="font-mono text-xs">{item.serialNumber || '—'}</TableCell>
@@ -297,13 +301,13 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
                       {item.status === 'maintenance' && (
                         <Badge className="bg-amber-600 text-white">In Maintenance</Badge>
                       )}
-                      {item.status === 'retired' && (
-                        <Badge variant="secondary">Retired</Badge>
-                      )}
+                      {item.status === 'retired' && <Badge variant="secondary">Retired</Badge>}
                     </TableCell>
                     <TableCell>
                       {item.serviceDueAt ? (
-                        <div className={`flex items-center gap-1.5 text-xs font-medium ${overdue ? 'text-red-600 dark:text-red-400 font-bold' : ''}`}>
+                        <div
+                          className={`flex items-center gap-1.5 text-xs font-medium ${overdue ? 'text-red-600 dark:text-red-400 font-bold' : ''}`}
+                        >
                           {overdue && <AlertTriangle className="h-3.5 w-3.5" />}
                           {new Date(item.serviceDueAt).toLocaleDateString('en-AU')}
                           {overdue && ' (Overdue)'}
@@ -313,12 +317,19 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
                       )}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {item.lastServicedAt ? new Date(item.lastServicedAt).toLocaleDateString('en-AU') : '—'}
+                      {item.lastServicedAt
+                        ? new Date(item.lastServicedAt).toLocaleDateString('en-AU')
+                        : '—'}
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Equipment actions">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            aria-label="Equipment actions"
+                          >
                             <MoreVertical className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -401,7 +412,9 @@ export function EquipmentList({ initialEquipment }: { initialEquipment: Equipmen
                   <Label htmlFor="eq-status">Operational Status</Label>
                   <Select
                     value={formData.status}
-                    onValueChange={(val: EquipmentStatus) => setFormData({ ...formData, status: val })}
+                    onValueChange={(val: EquipmentStatus) =>
+                      setFormData({ ...formData, status: val })
+                    }
                   >
                     <SelectTrigger id="eq-status">
                       <SelectValue />

@@ -49,29 +49,50 @@ export async function bookReminderSlot(raw: unknown): Promise<Result> {
       }
       const settings = await loadReminderBookingSettings(tx, organizationId)
       if (!settings.enabled || !settings.directBooking) {
-        throw new AppError('CONFLICT', 'Online booking is not available. Please contact the workshop.')
+        throw new AppError(
+          'CONFLICT',
+          'Online booking is not available. Please contact the workshop.'
+        )
       }
 
       const technicians = await eligibleTechnicians(tx, organizationId, settings)
       const windowEnd = new Date(now.getTime() + (settings.windowDays + 2) * 86_400_000)
-      const busy = await busyTimes(tx, organizationId, technicians.map((t) => t.id), now, windowEnd)
-      const slot = freeSlots({ settings, technicianIds: technicians.map((t) => t.id), busy, now }).find(
-        (s) => s.start.getTime() === start.getTime()
+      const busy = await busyTimes(
+        tx,
+        organizationId,
+        technicians.map((t) => t.id),
+        now,
+        windowEnd
       )
-      if (!slot) throw new AppError('CONFLICT', 'That time has just been taken. Please pick another.')
+      const slot = freeSlots({
+        settings,
+        technicianIds: technicians.map((t) => t.id),
+        busy,
+        now,
+      }).find((s) => s.start.getTime() === start.getTime())
+      if (!slot)
+        throw new AppError('CONFLICT', 'That time has just been taken. Please pick another.')
       const technician = technicians.find((t) => t.id === slot.technicianId)
 
       // New jobs take the workshop's tax defaults, as a job created in the app does.
       const taxRows = await tx.appSetting.findMany({
         where: {
           organizationId,
-          key: { in: [SETTING_KEYS.TAX_ENABLED, SETTING_KEYS.DEFAULT_TAX_RATE, SETTING_KEYS.TAX_INCLUSIVE] },
+          key: {
+            in: [
+              SETTING_KEYS.TAX_ENABLED,
+              SETTING_KEYS.DEFAULT_TAX_RATE,
+              SETTING_KEYS.TAX_INCLUSIVE,
+            ],
+          },
         },
         select: { key: true, value: true },
       })
       const tax = Object.fromEntries(taxRows.map((r) => [r.key, r.value]))
       const taxRate =
-        tax[SETTING_KEYS.TAX_ENABLED] === 'false' ? 0 : Number(tax[SETTING_KEYS.DEFAULT_TAX_RATE]) || 0
+        tax[SETTING_KEYS.TAX_ENABLED] === 'false'
+          ? 0
+          : Number(tax[SETTING_KEYS.DEFAULT_TAX_RATE]) || 0
 
       const job = await tx.serviceRecord.create({
         data: {
@@ -92,7 +113,12 @@ export async function bookReminderSlot(raw: unknown): Promise<Result> {
       })
 
       const claimed = await tx.reminder.updateMany({
-        where: { id: reminder.id, organizationId, bookingToken: token, bookedServiceRecordId: null },
+        where: {
+          id: reminder.id,
+          organizationId,
+          bookingToken: token,
+          bookedServiceRecordId: null,
+        },
         data: { bookedServiceRecordId: job.id, bookingToken: null, bookingTokenExpiresAt: null },
       })
       // Throwing rolls the job back with it: the link was used a moment ago.
@@ -107,7 +133,9 @@ export async function bookReminderSlot(raw: unknown): Promise<Result> {
       type: 'reminder_booked',
       title: 'Inspection booked',
       message: `${booked.reminder.vehicle?.customer?.name ?? 'A customer'} booked ${booked.reminder.title} for their ${
-        booked.reminder.vehicle ? `${booked.reminder.vehicle.make} ${booked.reminder.vehicle.model}` : 'vehicle'
+        booked.reminder.vehicle
+          ? `${booked.reminder.vehicle.make} ${booked.reminder.vehicle.model}`
+          : 'vehicle'
       }.`,
       entityType: 'ServiceRecord',
       entityId: booked.job.id,
@@ -116,10 +144,17 @@ export async function bookReminderSlot(raw: unknown): Promise<Result> {
     // No revalidatePath here: in a server action it also refreshes the page
     // the customer is on, which replaced their confirmation with "this link
     // has been used". The staff pages that show the job render per request.
-    return { success: true, start: booked.slot.start.toISOString(), end: booked.slot.end.toISOString() }
+    return {
+      success: true,
+      start: booked.slot.start.toISOString(),
+      end: booked.slot.end.toISOString(),
+    }
   } catch (error) {
     if (error instanceof AppError) return { success: false, error: error.message }
     log.error('Reminder booking failed', { organizationId, err: error })
-    return { success: false, error: 'The booking could not be made. Please try again or contact the workshop.' }
+    return {
+      success: false,
+      error: 'The booking could not be made. Please try again or contact the workshop.',
+    }
   }
 }

@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { parseCsv } from '@/features/import/Lib/csvParser'
-import {
-  guessColumnMapping,
-  validateRow,
-} from '@/features/import/Lib/importEngine'
+import { guessColumnMapping, validateRow } from '@/features/import/Lib/importEngine'
 
 describe('Spreadsheet CSV Parser', () => {
   it('parses standard comma-delimited CSV with header row', () => {

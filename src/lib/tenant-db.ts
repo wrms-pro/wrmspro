@@ -261,14 +261,11 @@ export async function warnIfConnectionBypassesRls(): Promise<void> {
     if (!row) return
 
     if (row.is_superuser && Number(row.policies) > 0) {
-      log.warn(
-        'Row-level security policies exist but this connection bypasses them',
-        {
-          role: 'superuser',
-          policies: Number(row.policies),
-          remedy: 'point DATABASE_URL at a role that is neither superuser nor table owner',
-        }
-      )
+      log.warn('Row-level security policies exist but this connection bypasses them', {
+        role: 'superuser',
+        policies: Number(row.policies),
+        remedy: 'point DATABASE_URL at a role that is neither superuser nor table owner',
+      })
     }
   } catch (error) {
     // Diagnostics must never be the reason a request fails.
@@ -344,4 +341,3 @@ export async function withCustomerSessionToken<T>(
     { timeout: options?.timeout ?? 15_000, maxWait: options?.maxWait ?? 5_000 }
   )
 }
-

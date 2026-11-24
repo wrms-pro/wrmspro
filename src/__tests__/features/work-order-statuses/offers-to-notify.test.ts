@@ -74,11 +74,13 @@ describe('Work Order Offers to Notify (D2 & A8)', () => {
         vehicle: '2022 Toyota Hilux',
         company_name: 'Apex Mechanical',
       })
-      expect(resolved).toBe('Hi David Miller, your 2022 Toyota Hilux is ready for pickup at Apex Mechanical.')
+      expect(resolved).toBe(
+        'Hi David Miller, your 2022 Toyota Hilux is ready for pickup at Apex Mechanical.'
+      )
     })
 
     it('preserves unknown tokens without stripping them', () => {
-      const template = 'G\'day {customer_name}, {unknown_custom_field} invoice is ready.'
+      const template = "G'day {customer_name}, {unknown_custom_field} invoice is ready."
       const resolved = interpolateSmsTemplate(template, {
         customer_name: 'Sarah',
       })

@@ -71,7 +71,10 @@ export const STATUS_COLORS = [
 export type StatusColor = (typeof STATUS_COLORS)[number]
 
 /** Written out in full so Tailwind sees every class with curated semantic tokens. */
-export const STATUS_COLOR_CLASSES: Record<StatusColor, { chip: string; dot: string; label: string }> = {
+export const STATUS_COLOR_CLASSES: Record<
+  StatusColor,
+  { chip: string; dot: string; label: string }
+> = {
   neutral: {
     chip: 'border-border bg-muted/60 text-foreground',
     dot: 'bg-muted-foreground',
@@ -103,15 +106,43 @@ export const STATUS_COLOR_CLASSES: Record<StatusColor, { chip: string; dot: stri
     label: 'Destructive',
   },
   // Backward-compatible aliases mapped cleanly to semantic tokens:
-  slate: { chip: 'border-border bg-muted/60 text-foreground', dot: 'bg-muted-foreground', label: 'Neutral' },
+  slate: {
+    chip: 'border-border bg-muted/60 text-foreground',
+    dot: 'bg-muted-foreground',
+    label: 'Neutral',
+  },
   blue: { chip: 'border-info/30 bg-info/10 text-info', dot: 'bg-info', label: 'Info (Blue)' },
   sky: { chip: 'border-info/30 bg-info/10 text-info', dot: 'bg-info', label: 'Info (Sky)' },
-  teal: { chip: 'border-success/30 bg-success/10 text-success', dot: 'bg-success', label: 'Success (Teal)' },
-  emerald: { chip: 'border-success/30 bg-success/10 text-success', dot: 'bg-success', label: 'Success (Emerald)' },
-  amber: { chip: 'border-warning/30 bg-warning/10 text-warning', dot: 'bg-warning', label: 'Warning (Amber)' },
-  orange: { chip: 'border-warning/30 bg-warning/10 text-warning', dot: 'bg-warning', label: 'Warning (Orange)' },
-  rose: { chip: 'border-destructive/30 bg-destructive/10 text-destructive-text', dot: 'bg-destructive', label: 'Destructive (Rose)' },
-  violet: { chip: 'border-brand/30 bg-brand/10 text-brand-text', dot: 'bg-brand', label: 'Brand (Violet)' },
+  teal: {
+    chip: 'border-success/30 bg-success/10 text-success',
+    dot: 'bg-success',
+    label: 'Success (Teal)',
+  },
+  emerald: {
+    chip: 'border-success/30 bg-success/10 text-success',
+    dot: 'bg-success',
+    label: 'Success (Emerald)',
+  },
+  amber: {
+    chip: 'border-warning/30 bg-warning/10 text-warning',
+    dot: 'bg-warning',
+    label: 'Warning (Amber)',
+  },
+  orange: {
+    chip: 'border-warning/30 bg-warning/10 text-warning',
+    dot: 'bg-warning',
+    label: 'Warning (Orange)',
+  },
+  rose: {
+    chip: 'border-destructive/30 bg-destructive/10 text-destructive-text',
+    dot: 'bg-destructive',
+    label: 'Destructive (Rose)',
+  },
+  violet: {
+    chip: 'border-brand/30 bg-brand/10 text-brand-text',
+    dot: 'bg-brand',
+    label: 'Brand (Violet)',
+  },
 }
 
 export function statusColorClasses(color: string | null | undefined) {

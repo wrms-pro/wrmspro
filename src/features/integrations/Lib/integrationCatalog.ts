@@ -14,7 +14,12 @@ import type { PlanFeatures } from '@/lib/features'
  * show: a sender address, a bot name, test or live mode.
  */
 
-export type IntegrationStatus = 'connected' | 'available' | 'built-in' | 'needs-credentials' | 'locked'
+export type IntegrationStatus =
+  | 'connected'
+  | 'available'
+  | 'built-in'
+  | 'needs-credentials'
+  | 'locked'
 
 export type IntegrationCategory =
   | 'ai'
@@ -75,8 +80,16 @@ export const INTEGRATION_KEYS: Record<
   string,
   { required: string[]; owned: string[]; selector?: [string, string] }
 > = {
-  openai: { required: ['ai.apiKey'], owned: ['ai.apiKey', 'ai.model'], selector: ['ai.provider', 'openai'] },
-  anthropic: { required: ['ai.apiKey'], owned: ['ai.apiKey', 'ai.model'], selector: ['ai.provider', 'anthropic'] },
+  openai: {
+    required: ['ai.apiKey'],
+    owned: ['ai.apiKey', 'ai.model'],
+    selector: ['ai.provider', 'openai'],
+  },
+  anthropic: {
+    required: ['ai.apiKey'],
+    owned: ['ai.apiKey', 'ai.model'],
+    selector: ['ai.provider', 'anthropic'],
+  },
   smtp: {
     required: ['email.smtp.host', 'email.smtp.fromEmail'],
     owned: [
@@ -104,7 +117,13 @@ export const INTEGRATION_KEYS: Record<
   },
   mailgun: {
     required: ['email.mailgun.apiKey', 'email.mailgun.domain', 'email.mailgun.fromEmail'],
-    owned: ['email.mailgun.apiKey', 'email.mailgun.domain', 'email.mailgun.region', 'email.mailgun.fromEmail', 'email.mailgun.fromName'],
+    owned: [
+      'email.mailgun.apiKey',
+      'email.mailgun.domain',
+      'email.mailgun.region',
+      'email.mailgun.fromEmail',
+      'email.mailgun.fromName',
+    ],
     selector: ['email.provider', 'mailgun'],
   },
   sendgrid: {
@@ -113,8 +132,19 @@ export const INTEGRATION_KEYS: Record<
     selector: ['email.provider', 'sendgrid'],
   },
   ses: {
-    required: ['email.ses.accessKeyId', 'email.ses.secretAccessKey', 'email.ses.region', 'email.ses.fromEmail'],
-    owned: ['email.ses.accessKeyId', 'email.ses.secretAccessKey', 'email.ses.region', 'email.ses.fromEmail', 'email.ses.fromName'],
+    required: [
+      'email.ses.accessKeyId',
+      'email.ses.secretAccessKey',
+      'email.ses.region',
+      'email.ses.fromEmail',
+    ],
+    owned: [
+      'email.ses.accessKeyId',
+      'email.ses.secretAccessKey',
+      'email.ses.region',
+      'email.ses.fromEmail',
+      'email.ses.fromName',
+    ],
     selector: ['email.provider', 'ses'],
   },
   twilio: {
@@ -134,15 +164,30 @@ export const INTEGRATION_KEYS: Record<
   },
   stripe: {
     required: ['payment.stripe.secretKey'],
-    owned: ['payment.stripe.secretKey', 'payment.stripe.publishableKey', 'payment.stripe.webhookSecret'],
+    owned: [
+      'payment.stripe.secretKey',
+      'payment.stripe.publishableKey',
+      'payment.stripe.webhookSecret',
+    ],
   },
   paypal: {
     required: ['payment.paypal.clientId', 'payment.paypal.clientSecret'],
     owned: ['payment.paypal.clientId', 'payment.paypal.clientSecret', 'payment.paypal.useSandbox'],
   },
   vipps: {
-    required: ['payment.vipps.clientId', 'payment.vipps.clientSecret', 'payment.vipps.subscriptionKey', 'payment.vipps.merchantSerialNumber'],
-    owned: ['payment.vipps.clientId', 'payment.vipps.clientSecret', 'payment.vipps.subscriptionKey', 'payment.vipps.merchantSerialNumber', 'payment.vipps.useTestMode'],
+    required: [
+      'payment.vipps.clientId',
+      'payment.vipps.clientSecret',
+      'payment.vipps.subscriptionKey',
+      'payment.vipps.merchantSerialNumber',
+    ],
+    owned: [
+      'payment.vipps.clientId',
+      'payment.vipps.clientSecret',
+      'payment.vipps.subscriptionKey',
+      'payment.vipps.merchantSerialNumber',
+      'payment.vipps.useTestMode',
+    ],
   },
   regcheck: {
     required: ['vehicle.regcheck.username'],
@@ -280,7 +325,10 @@ function isConnected(id: string, s: Settings): boolean {
 }
 
 function enabledPaymentProviders(s: Settings): string[] {
-  return (s['payment.providersEnabled'] ?? '').split(',').map((p) => p.trim()).filter(Boolean)
+  return (s['payment.providersEnabled'] ?? '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean)
 }
 
 export function integrationCatalog(s: Settings, features: PlanFeatures): Integration[] {
@@ -317,9 +365,12 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
   const whatsappConnected =
     features.whatsapp &&
     s['whatsapp.enabled'] === 'true' &&
-    ((s['whatsapp.provider'] === 'meta' && has(s, 'whatsapp.cred.meta.accessToken', 'whatsapp.cred.meta.phoneNumberId')) ||
-      (s['whatsapp.provider'] === 'twilio' && has(s, 'whatsapp.cred.twilio.accountSid', 'whatsapp.cred.twilio.authToken')))
-  const telegramConnected = features.telegram && s['telegram.enabled'] === 'true' && has(s, 'telegram.botToken')
+    ((s['whatsapp.provider'] === 'meta' &&
+      has(s, 'whatsapp.cred.meta.accessToken', 'whatsapp.cred.meta.phoneNumberId')) ||
+      (s['whatsapp.provider'] === 'twilio' &&
+        has(s, 'whatsapp.cred.twilio.accountSid', 'whatsapp.cred.twilio.authToken')))
+  const telegramConnected =
+    features.telegram && s['telegram.enabled'] === 'true' && has(s, 'telegram.botToken')
 
   const EMAIL = ['Outgoing email']
   const SMS = ['Text messages out', 'Customer replies in']
@@ -349,24 +400,108 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       aiModel
     ),
 
-    connectable('smtp', 'SMTP', 'messaging', 'Send invoices, quotes and reminders from your own mail server instead of the shared WRMS Pro sender.', '/settings/providers', features.smtp, EMAIL, from('email.smtp.fromEmail')),
-    connectable('resend', 'Resend', 'messaging', 'Send invoices, quotes and reminders through your Resend account.', '/settings/providers', features.smtp, EMAIL, from('email.resend.fromEmail')),
-    connectable('postmark', 'Postmark', 'messaging', 'Send invoices, quotes and reminders through your Postmark account.', '/settings/providers', features.smtp, EMAIL, from('email.postmark.fromEmail')),
-    connectable('mailgun', 'Mailgun', 'messaging', 'Send invoices, quotes and reminders through your Mailgun account.', '/settings/providers', features.smtp, EMAIL, from('email.mailgun.fromEmail')),
-    connectable('sendgrid', 'SendGrid', 'messaging', 'Send invoices, quotes and reminders through your SendGrid account.', '/settings/providers', features.smtp, EMAIL, from('email.sendgrid.fromEmail')),
-    connectable('ses', 'Amazon SES', 'messaging', 'Send invoices, quotes and reminders through your own Amazon SES account.', '/settings/providers', features.smtp, EMAIL, from('email.ses.fromEmail')),
+    connectable(
+      'smtp',
+      'SMTP',
+      'messaging',
+      'Send invoices, quotes and reminders from your own mail server instead of the shared WRMS Pro sender.',
+      '/settings/providers',
+      features.smtp,
+      EMAIL,
+      from('email.smtp.fromEmail')
+    ),
+    connectable(
+      'resend',
+      'Resend',
+      'messaging',
+      'Send invoices, quotes and reminders through your Resend account.',
+      '/settings/providers',
+      features.smtp,
+      EMAIL,
+      from('email.resend.fromEmail')
+    ),
+    connectable(
+      'postmark',
+      'Postmark',
+      'messaging',
+      'Send invoices, quotes and reminders through your Postmark account.',
+      '/settings/providers',
+      features.smtp,
+      EMAIL,
+      from('email.postmark.fromEmail')
+    ),
+    connectable(
+      'mailgun',
+      'Mailgun',
+      'messaging',
+      'Send invoices, quotes and reminders through your Mailgun account.',
+      '/settings/providers',
+      features.smtp,
+      EMAIL,
+      from('email.mailgun.fromEmail')
+    ),
+    connectable(
+      'sendgrid',
+      'SendGrid',
+      'messaging',
+      'Send invoices, quotes and reminders through your SendGrid account.',
+      '/settings/providers',
+      features.smtp,
+      EMAIL,
+      from('email.sendgrid.fromEmail')
+    ),
+    connectable(
+      'ses',
+      'Amazon SES',
+      'messaging',
+      'Send invoices, quotes and reminders through your own Amazon SES account.',
+      '/settings/providers',
+      features.smtp,
+      EMAIL,
+      from('email.ses.fromEmail')
+    ),
 
-    connectable('twilio', 'Twilio', 'messaging', 'Text job updates and reminders to customers from your Twilio number, and read their replies in Messages.', '/settings/providers', features.sms, SMS, sendsFrom),
-    connectable('vonage', 'Vonage', 'messaging', 'Text job updates and reminders to customers from your Vonage number, and read their replies in Messages.', '/settings/providers', features.sms, SMS, sendsFrom),
-    connectable('telnyx', 'Telnyx', 'messaging', 'Text job updates and reminders to customers from your Telnyx number, and read their replies in Messages.', '/settings/providers', features.sms, SMS, sendsFrom),
+    connectable(
+      'twilio',
+      'Twilio',
+      'messaging',
+      'Text job updates and reminders to customers from your Twilio number, and read their replies in Messages.',
+      '/settings/providers',
+      features.sms,
+      SMS,
+      sendsFrom
+    ),
+    connectable(
+      'vonage',
+      'Vonage',
+      'messaging',
+      'Text job updates and reminders to customers from your Vonage number, and read their replies in Messages.',
+      '/settings/providers',
+      features.sms,
+      SMS,
+      sendsFrom
+    ),
+    connectable(
+      'telnyx',
+      'Telnyx',
+      'messaging',
+      'Text job updates and reminders to customers from your Telnyx number, and read their replies in Messages.',
+      '/settings/providers',
+      features.sms,
+      SMS,
+      sendsFrom
+    ),
     {
       id: 'whatsapp',
       name: 'WhatsApp',
       category: 'messaging',
-      description: 'Chat with customers on WhatsApp through Meta WhatsApp Business or a Twilio number, with replies in Messages.',
+      description:
+        'Chat with customers on WhatsApp through Meta WhatsApp Business or a Twilio number, with replies in Messages.',
       manageHref: '/settings/providers',
       status: !features.whatsapp ? 'locked' : whatsappConnected ? 'connected' : 'available',
-      detail: whatsappConnected ? `Through ${s['whatsapp.provider'] === 'meta' ? 'Meta (WhatsApp Business)' : 'Twilio'}` : undefined,
+      detail: whatsappConnected
+        ? `Through ${s['whatsapp.provider'] === 'meta' ? 'Meta (WhatsApp Business)' : 'Twilio'}`
+        : undefined,
       canDisconnect: false,
       canTest: false,
       capabilities: ['WhatsApp messages out', 'Customer replies in'],
@@ -378,7 +513,10 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       description: 'Send job updates through your own Telegram bot and receive customer replies.',
       manageHref: '/settings/providers',
       status: !features.telegram ? 'locked' : telegramConnected ? 'connected' : 'available',
-      detail: telegramConnected && s['telegram.botUsername'] ? `@${s['telegram.botUsername']}` : undefined,
+      detail:
+        telegramConnected && s['telegram.botUsername']
+          ? `@${s['telegram.botUsername']}`
+          : undefined,
       canDisconnect: false,
       canTest: false,
       capabilities: ['Telegram messages out', 'Customer replies in'],
@@ -392,7 +530,10 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       '/settings/payment',
       features.payments,
       PAY,
-      paymentDetail('stripe', (s['payment.stripe.secretKey'] ?? '').startsWith('sk_live_') ? 'Live mode' : 'Test mode')
+      paymentDetail(
+        'stripe',
+        (s['payment.stripe.secretKey'] ?? '').startsWith('sk_live_') ? 'Live mode' : 'Test mode'
+      )
     ),
     connectable(
       'paypal',
@@ -419,7 +560,8 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       id: 'nhtsa',
       name: 'NHTSA (USA)',
       category: 'vehicle',
-      description: "Decode a VIN into make, model, year and engine details from the US government's free vehicle database. Works on the vehicle form, no account needed.",
+      description:
+        "Decode a VIN into make, model, year and engine details from the US government's free vehicle database. Works on the vehicle form, no account needed.",
       status: 'built-in',
       detail: 'No account needed',
       canDisconnect: false,
@@ -430,7 +572,8 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       id: 'rdw',
       name: 'RDW Open Data',
       category: 'vehicle',
-      description: "Fill in a vehicle from its Dutch number plate using the RDW's free public register. Works on the vehicle form, no account needed.",
+      description:
+        "Fill in a vehicle from its Dutch number plate using the RDW's free public register. Works on the vehicle form, no account needed.",
       status: 'built-in',
       detail: 'No account needed',
       canDisconnect: false,
@@ -445,7 +588,10 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       '/settings/integrations/regcheck',
       features.api,
       ['Plate lookup', 'Australian VIN & rego'],
-      () => (s['vehicle.regcheck.username'] ? `Account ${s['vehicle.regcheck.username']} (${s['vehicle.regcheck.country'] || 'AU'})` : undefined)
+      () =>
+        s['vehicle.regcheck.username']
+          ? `Account ${s['vehicle.regcheck.username']} (${s['vehicle.regcheck.country'] || 'AU'})`
+          : undefined
     ),
     connectable(
       'vegvesen',
@@ -465,7 +611,10 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       '/settings/integrations/openapi-automotive',
       features.api,
       ['European plate lookup', 'Technical vehicle data'],
-      () => (s['vehicle.openapi.token'] ? `Connected (${s['vehicle.openapi.country'] || 'GB'})` : undefined)
+      () =>
+        s['vehicle.openapi.token']
+          ? `Connected (${s['vehicle.openapi.country'] || 'GB'})`
+          : undefined
     ),
 
     connectable(
@@ -476,7 +625,10 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       '/settings/integrations/google-calendar',
       features.api,
       ['Work orders to calendar', 'Busy time from calendar', 'Google Meet links'],
-      () => (s['calendar.google.calendarName'] ? `Syncing with ${s['calendar.google.calendarName']}` : 'Connected to Google')
+      () =>
+        s['calendar.google.calendarName']
+          ? `Syncing with ${s['calendar.google.calendarName']}`
+          : 'Connected to Google'
     ),
     connectable(
       'microsoft-365',
@@ -486,7 +638,10 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       '/settings/integrations/microsoft-365',
       features.api,
       ['Work orders to calendar', 'Busy time from calendar', 'Teams video links'],
-      () => (s['calendar.microsoft.calendarName'] ? `Syncing with ${s['calendar.microsoft.calendarName']}` : 'Connected to Outlook')
+      () =>
+        s['calendar.microsoft.calendarName']
+          ? `Syncing with ${s['calendar.microsoft.calendarName']}`
+          : 'Connected to Outlook'
     ),
     connectable(
       'zoom',
@@ -506,7 +661,10 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       '/settings/integrations/quickbooks',
       features.api,
       ['Invoices to the ledger', 'Payments to the ledger', '10% Australian GST'],
-      () => (s['accounting.quickbooks.useSandbox'] === 'true' ? 'Connected (Sandbox)' : 'Connected (Live)')
+      () =>
+        s['accounting.quickbooks.useSandbox'] === 'true'
+          ? 'Connected (Sandbox)'
+          : 'Connected (Live)'
     ),
     connectable(
       'xero',
@@ -516,7 +674,10 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       '/settings/integrations/xero',
       features.api,
       ['Invoices to Xero', 'Payments to Xero', '10% Australian GST', 'Two-way customer sync'],
-      () => (s['accounting.xero.tenantName'] ? `Syncing with ${s['accounting.xero.tenantName']}` : 'Connected to Xero')
+      () =>
+        s['accounting.xero.tenantName']
+          ? `Syncing with ${s['accounting.xero.tenantName']}`
+          : 'Connected to Xero'
     ),
     connectable(
       'zoho',

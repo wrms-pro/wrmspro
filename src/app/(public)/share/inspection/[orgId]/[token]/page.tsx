@@ -155,7 +155,6 @@ export default async function PublicInspectionPage({
       hasExistingQuoteRequest={!!existingRequest}
       quoteShareUrl={quoteShareUrl}
       portalUrl={portalUrl}
-      
     />
   )
 }

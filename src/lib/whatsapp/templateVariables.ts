@@ -73,7 +73,9 @@ export async function resolveTemplateVariables(
     const record = await withTenant(context.organizationId, (tx) =>
       tx.serviceRecord.findFirst({
         where: { id: context.relatedEntityId, organizationId: context.organizationId },
-        select: { vehicle: { select: { make: true, model: true, year: true, licensePlate: true } } },
+        select: {
+          vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
+        },
       })
     )
     const vehicle = record?.vehicle

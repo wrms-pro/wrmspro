@@ -16,7 +16,12 @@ import { logger } from '@/lib/logger'
 
 const log = logger.child({ component: 'customers' })
 
-type DuplicateMatch = { id: string; name: string; customerNumber: string | null; field: 'email' | 'phone' }
+type DuplicateMatch = {
+  id: string
+  name: string
+  customerNumber: string | null
+  field: 'email' | 'phone'
+}
 
 /**
  * Look for a customer who is probably the same person.
@@ -79,22 +84,22 @@ export async function getCustomer(customerId: string) {
     async ({ userId, organizationId }) => {
       const customer = await withTenant(organizationId, (tx) =>
         tx.customer.findFirst({
-        where: { id: customerId, organizationId },
-        include: {
-          vehicles: {
-            where: { isArchived: false },
-            include: {
-              _count: { select: { serviceRecords: true } },
+          where: { id: customerId, organizationId },
+          include: {
+            vehicles: {
+              where: { isArchived: false },
+              include: {
+                _count: { select: { serviceRecords: true } },
+              },
+              orderBy: { updatedAt: 'desc' },
             },
-            orderBy: { updatedAt: 'desc' },
-          },
-          serviceRequests: {
-            include: {
-              vehicle: { select: { id: true, make: true, model: true, year: true } },
+            serviceRequests: {
+              include: {
+                vehicle: { select: { id: true, make: true, model: true, year: true } },
+              },
+              orderBy: { createdAt: 'desc' },
             },
-            orderBy: { createdAt: 'desc' },
           },
-        },
         })
       )
 
@@ -121,48 +126,48 @@ export async function createCustomer(input: unknown) {
         .parse(input)
 
       const customer = await withTenant(organizationId, async (tx) => {
-      const count = await tx.customer.count({ where: { organizationId } })
-      if (count >= features.maxCustomers) {
-        throw new FeatureGatedError(
-          'maxCustomers',
-          'Customer limit reached. Upgrade your plan to add more customers.'
-        )
-      }
-
-      if (!allowDuplicate) {
-        const match = await findDuplicateCustomer(
-          tx,
-          organizationId,
-          data.email?.trim().toLowerCase() || null,
-          data.phone || null
-        )
-        if (match) throw new ConflictError(duplicateMessage(match))
-      }
-
-      // Auto-assign the next sequential number when none was provided; the
-      // per-org unique index guards against races and manual duplicates.
-      let customerNumber = data.customerNumber?.trim() || null
-      if (!customerNumber) {
-        customerNumber = await nextCustomerNumber(organizationId, tx)
-      }
-
-      try {
-        const created = await tx.customer.create({
-          data: {
-            ...data,
-            customerNumber,
-            email: data.email || null,
-            userId,
-            organizationId,
-          },
-        })
-        return created
-      } catch (err: unknown) {
-        if (err && typeof err === 'object' && (err as { code?: string }).code === 'P2002') {
-          throw new Error('Customer number is already in use')
+        const count = await tx.customer.count({ where: { organizationId } })
+        if (count >= features.maxCustomers) {
+          throw new FeatureGatedError(
+            'maxCustomers',
+            'Customer limit reached. Upgrade your plan to add more customers.'
+          )
         }
-        throw err
-      }
+
+        if (!allowDuplicate) {
+          const match = await findDuplicateCustomer(
+            tx,
+            organizationId,
+            data.email?.trim().toLowerCase() || null,
+            data.phone || null
+          )
+          if (match) throw new ConflictError(duplicateMessage(match))
+        }
+
+        // Auto-assign the next sequential number when none was provided; the
+        // per-org unique index guards against races and manual duplicates.
+        let customerNumber = data.customerNumber?.trim() || null
+        if (!customerNumber) {
+          customerNumber = await nextCustomerNumber(organizationId, tx)
+        }
+
+        try {
+          const created = await tx.customer.create({
+            data: {
+              ...data,
+              customerNumber,
+              email: data.email || null,
+              userId,
+              organizationId,
+            },
+          })
+          return created
+        } catch (err: unknown) {
+          if (err && typeof err === 'object' && (err as { code?: string }).code === 'P2002') {
+            throw new Error('Customer number is already in use')
+          }
+          throw err
+        }
       })
 
       // Outside the transaction on purpose: claiming the WhatsApp thread is a
@@ -197,16 +202,16 @@ export async function updateCustomer(input: unknown) {
       try {
         result = await withTenant(organizationId, (tx) =>
           tx.customer.updateMany({
-          where: { id, organizationId },
-          data: {
-            ...data,
-            customerNumber:
-              data.customerNumber !== undefined ? data.customerNumber.trim() || null : undefined,
-            email: data.email || null,
-            company: data.company || null,
-            phone: data.phone || null,
-            address: data.address || null,
-          },
+            where: { id, organizationId },
+            data: {
+              ...data,
+              customerNumber:
+                data.customerNumber !== undefined ? data.customerNumber.trim() || null : undefined,
+              email: data.email || null,
+              company: data.company || null,
+              phone: data.phone || null,
+              address: data.address || null,
+            },
           })
         )
       } catch (err: unknown) {
@@ -450,19 +455,19 @@ export async function getPendingServiceRequests(limit = 5) {
     async ({ organizationId }) => {
       return withTenant(organizationId, (tx) =>
         tx.serviceRequest.findMany({
-        where: { organizationId, status: 'pending' },
-        select: {
-          id: true,
-          description: true,
-          preferredDate: true,
-          createdAt: true,
-          customer: { select: { id: true, name: true } },
-          vehicle: {
-            select: { id: true, make: true, model: true, year: true, licensePlate: true },
+          where: { organizationId, status: 'pending' },
+          select: {
+            id: true,
+            description: true,
+            preferredDate: true,
+            createdAt: true,
+            customer: { select: { id: true, name: true } },
+            vehicle: {
+              select: { id: true, make: true, model: true, year: true, licensePlate: true },
+            },
           },
-        },
-        orderBy: { createdAt: 'desc' },
-        take: limit,
+          orderBy: { createdAt: 'desc' },
+          take: limit,
         })
       )
     },
@@ -551,14 +556,13 @@ export async function createWorkOrderFromRequest(requestId: string) {
             where: { id: requestId, organizationId },
             data: { status: request.status },
           })
-        )
-          .catch((revertError) => {
-            log.error('Could not release a service request after a failed conversion', {
-              requestId,
-              organizationId,
-              err: revertError,
-            })
+        ).catch((revertError) => {
+          log.error('Could not release a service request after a failed conversion', {
+            requestId,
+            organizationId,
+            err: revertError,
           })
+        })
         throw err
       }
 

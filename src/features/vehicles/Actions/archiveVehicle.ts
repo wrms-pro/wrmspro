@@ -9,18 +9,18 @@ export async function archiveVehicle(vehicleId: string, reason?: string) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      const result = await tx.vehicle.updateMany({
-        where: { id: vehicleId, organizationId },
-        data: { isArchived: true, archiveReason: reason || null },
-      })
-      if (result.count === 0) throw new Error('Vehicle not found')
+        const result = await tx.vehicle.updateMany({
+          where: { id: vehicleId, organizationId },
+          data: { isArchived: true, archiveReason: reason || null },
+        })
+        if (result.count === 0) throw new Error('Vehicle not found')
 
-      revalidatePath('/')
-      revalidatePath('/vehicles')
-      revalidatePath(`/vehicles/${vehicleId}`)
+        revalidatePath('/')
+        revalidatePath('/vehicles')
+        revalidatePath(`/vehicles/${vehicleId}`)
 
-      return { success: true as const, vehicleId }
-    }),
+        return { success: true as const, vehicleId }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.UPDATE, subject: PermissionSubject.VEHICLES },

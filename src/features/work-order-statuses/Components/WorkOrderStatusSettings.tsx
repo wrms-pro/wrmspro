@@ -4,15 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import {
-  ArrowDown,
-  ArrowUp,
-  BellRing,
-  Loader2,
-  Pencil,
-  Plus,
-  Trash2,
-} from 'lucide-react'
+import { ArrowDown, ArrowUp, BellRing, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { AppCard } from '@/components/app-card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -76,7 +68,8 @@ const SUGGESTIONS = [
     stage: 'in-progress' as Stage,
     color: 'info' as StatusColor,
     notify: true,
-    message: 'Hi {customer_name}, we need your approval on your {vehicle} before proceeding. Please contact {company_name}.',
+    message:
+      'Hi {customer_name}, we need your approval on your {vehicle} before proceeding. Please contact {company_name}.',
   },
 ]
 
@@ -170,7 +163,11 @@ export function WorkOrderStatusSettings({ initialStatuses, canManage }: Props) {
       setDialogOpen(false)
       router.refresh()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t('failed', { defaultMessage: 'Could not save the status' }))
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : t('failed', { defaultMessage: 'Could not save the status' })
+      )
     } finally {
       setIsSaving(false)
     }
@@ -190,7 +187,11 @@ export function WorkOrderStatusSettings({ initialStatuses, canManage }: Props) {
       setToDelete(null)
       router.refresh()
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : t('failed', { defaultMessage: 'Could not remove status' }))
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : t('failed', { defaultMessage: 'Could not remove status' })
+      )
     } finally {
       setIsSaving(false)
     }
@@ -259,14 +260,16 @@ export function WorkOrderStatusSettings({ initialStatuses, canManage }: Props) {
         return (
           <AppCard
             key={stg}
-            title={stg === 'pending' ? 'Pending' : stg === 'in-progress' ? 'In Progress' : 'Completed'}
+            title={
+              stg === 'pending' ? 'Pending' : stg === 'in-progress' ? 'In Progress' : 'Completed'
+            }
             description={t(`stageHints.${stg}`, {
               defaultMessage:
                 stg === 'pending'
                   ? 'Before work starts. The job counts as open.'
                   : stg === 'in-progress'
-                  ? 'While the vehicle is being worked on. The job counts as open.'
-                  : 'The work is done. The customer can see and pay the invoice.',
+                    ? 'While the vehicle is being worked on. The job counts as open.'
+                    : 'The work is done. The customer can see and pay the invoice.',
             })}
             action={
               canManage ? (

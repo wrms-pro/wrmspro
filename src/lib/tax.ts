@@ -62,11 +62,7 @@ export function netLineTotal(
   taxRate: DecimalLike | number,
   taxInclusive: boolean
 ): number {
-  return netLineTotalExact(
-    Money.fromNumber(Number(lineTotal)),
-    taxRate,
-    taxInclusive
-  ).toNumber()
+  return netLineTotalExact(Money.fromNumber(Number(lineTotal)), taxRate, taxInclusive).toNumber()
 }
 
 /**

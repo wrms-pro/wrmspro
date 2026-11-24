@@ -217,7 +217,13 @@ describe('timesheet CSV', () => {
   it('writes one row per entry in workshop time', () => {
     // 08:00–10:30 UTC is 20:00–22:30 in Auckland.
     const [line] = timesheetCsvRows(
-      [row({ endedAt: new Date('2026-09-21T10:30:00Z'), adjustedByName: 'Mere Manager', source: 'manual' })],
+      [
+        row({
+          endedAt: new Date('2026-09-21T10:30:00Z'),
+          adjustedByName: 'Mere Manager',
+          source: 'manual',
+        }),
+      ],
       'Pacific/Auckland',
       NOW
     )
@@ -240,7 +246,10 @@ describe('timesheet CSV', () => {
   it('dates the end of a stretch that crosses midnight, and says when it is still running', () => {
     const rows = timesheetCsvRows(
       [
-        row({ startedAt: new Date('2026-09-22T22:00:00Z'), endedAt: new Date('2026-09-23T02:00:00Z') }),
+        row({
+          startedAt: new Date('2026-09-22T22:00:00Z'),
+          endedAt: new Date('2026-09-23T02:00:00Z'),
+        }),
         row({ startedAt: new Date('2026-09-23T11:00:00Z'), endedAt: null }),
       ],
       'UTC',
@@ -267,6 +276,11 @@ describe('timesheet CSV', () => {
     // A number is a number, even a negative one.
     expect(csvCell(-2.5)).toBe('-2.5')
     expect(csvCell(null)).toBe('')
-    expect(toCsv([['a', 1], ['b,c', null]])).toBe('a,1\r\n"b,c",')
+    expect(
+      toCsv([
+        ['a', 1],
+        ['b,c', null],
+      ])
+    ).toBe('a,1\r\n"b,c",')
   })
 })

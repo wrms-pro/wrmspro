@@ -19,7 +19,11 @@ import type { Prisma } from '@prisma/client'
  * 3. Direct edits by hand to the vehicle's odometer clear `readingJobId` and `readingBeforeJob`.
  */
 
-export const VEHICLE_READING = { mileage: true, readingJobId: true, readingBeforeJob: true } as const
+export const VEHICLE_READING = {
+  mileage: true,
+  readingJobId: true,
+  readingBeforeJob: true,
+} as const
 
 export interface VehicleReadingRow {
   mileage: number
@@ -108,7 +112,10 @@ export async function lockJobReading(
 
 export async function applyJobReading(client: ReadingClient, job: JobReading): Promise<boolean> {
   const reading = readingOf(job.reading)
-  if (job.previousReading !== undefined && (job.previousReading ?? null) === (job.reading ?? null)) {
+  if (
+    job.previousReading !== undefined &&
+    (job.previousReading ?? null) === (job.reading ?? null)
+  ) {
     return false
   }
   if (reading == null && readingOf(job.previousReading) == null) {

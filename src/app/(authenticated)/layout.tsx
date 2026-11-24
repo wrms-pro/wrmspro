@@ -87,18 +87,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const checkSubscription = isCloudMode() && !!organizationId
   const [verificationSetting, features, subscription, tireHotelEnabled, membership] =
     await Promise.all([
-    // email verification is mandatory
-    !data.isSuperAdmin && !data.emailVerified ? { value: 'true' } : null,
-    organizationId ? getFeatures(organizationId) : PLAN_FEATURES.free,
-    // Shares a round trip with getFeatures via React's cache().
-    checkSubscription && organizationId ? getSubscriptionForOrg(organizationId) : null,
-    // Tire hotel is opt-in, so the nav entry only exists once a workshop has
-    // switched the module on.
-    organizationId ? isTireHotelEnabled(organizationId) : false,
-    // Only members need their permissions resolved for sidebar visibility;
-    // owners and admins see everything.
-    isOwnerOrAdmin ? null : getCachedMembership(data.userId),
-  ])
+      // email verification is mandatory
+      !data.isSuperAdmin && !data.emailVerified ? { value: 'true' } : null,
+      organizationId ? getFeatures(organizationId) : PLAN_FEATURES.free,
+      // Shares a round trip with getFeatures via React's cache().
+      checkSubscription && organizationId ? getSubscriptionForOrg(organizationId) : null,
+      // Tire hotel is opt-in, so the nav entry only exists once a workshop has
+      // switched the module on.
+      organizationId ? isTireHotelEnabled(organizationId) : false,
+      // Only members need their permissions resolved for sidebar visibility;
+      // owners and admins see everything.
+      isOwnerOrAdmin ? null : getCachedMembership(data.userId),
+    ])
 
   if (verificationSetting?.value === 'true') {
     redirect('/auth/verify-email')
@@ -110,11 +110,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // If subscription has expired without a paid plan, redirect all operational routes
   // to /settings/subscription so the workshop cannot continue operating without subscribing.
   // Settings and auth routes remain accessible for plan selection, billing and account management.
-  if (
-    isSubscriptionExpired &&
-    !pathname.startsWith('/settings') &&
-    !pathname.startsWith('/auth')
-  ) {
+  if (isSubscriptionExpired && !pathname.startsWith('/settings') && !pathname.startsWith('/auth')) {
     redirect('/settings/subscription')
   }
 
@@ -137,90 +133,88 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <NextIntlClientProvider messages={messages}>
-    <ServiceTypeProvider serviceType={data.serviceType}>
-          {/* Accent line along the very top of the viewport — the card hairline at
+      <ServiceTypeProvider serviceType={data.serviceType}>
+        {/* Accent line along the very top of the viewport — the card hairline at
         page scale: primary on the left, gone by the far edge. Marks where the
         app begins against the browser chrome. */}
-          <div
-            aria-hidden
-            className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-linear-to-r from-brand via-brand/35 to-transparent"
-          />
-          {/* Watches for a notice posted while this page is already open. Here
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-linear-to-r from-brand via-brand/35 to-transparent"
+        />
+        {/* Watches for a notice posted while this page is already open. Here
               rather than beside the banner because the socket authenticates on
               the session cookie, which the sign-in page does not have. */}
-          <BroadcastBanner broadcast={broadcast} />
-          <BroadcastLive />
-          {/* The demo banner already occupies the header, and demo image tags
+        <BroadcastBanner broadcast={broadcast} />
+        <BroadcastLive />
+        {/* The demo banner already occupies the header, and demo image tags
         (demo-abc1234) are not versions a visitor should be notified about. */}
-          {!isDemoMode && (
-            <UpdateBanner
-              currentVersion={process.env.APP_VERSION || 'development'}
-              lastSeenVersion={data.lastSeenVersion}
-              releaseNotesUrl={
-                releaseNotesUrl()
-              }
-            />
-          )}
-          <SidebarProvider
-            defaultOpen={sidebarOpen}
-            style={
-              {
-                '--sidebar-width': '19rem',
-              } as React.CSSProperties
-            }
+        {!isDemoMode && (
+          <UpdateBanner
+            currentVersion={process.env.APP_VERSION || 'development'}
+            lastSeenVersion={data.lastSeenVersion}
+            releaseNotesUrl={releaseNotesUrl()}
+          />
+        )}
+        <SidebarProvider
+          defaultOpen={sidebarOpen}
+          style={
+            {
+              '--sidebar-width': '19rem',
+            } as React.CSSProperties
+          }
+        >
+          <DateSettingsProvider
+            dateFormat={data.dateFormat}
+            timeFormat={data.timeFormat}
+            timezone={data.timezone}
+            weekStartDay={data.weekStartDay}
           >
-            <DateSettingsProvider
-              dateFormat={data.dateFormat}
-              timeFormat={data.timeFormat}
-              timezone={data.timezone}
-              weekStartDay={data.weekStartDay}
+            <CurrencySettingsProvider
+              currencyCode={data.currencyCode}
+              currencyFormat={data.currencyFormat}
             >
-              <CurrencySettingsProvider
-                currencyCode={data.currencyCode}
-                currencyFormat={data.currencyFormat}
-              >
-                <ConfirmProvider>
-                  <FeatureHintProvider initialSeen={seenHints} pending={pendingHints}>
-                    <AppSidebar
-                      companyLogo={data.companyLogo}
-                      organizations={data.organizations}
-                      activeOrgId={data.organizationId}
-                      isSuperAdmin={data.isSuperAdmin}
-                      features={features}
-                      tireHotelEnabled={tireHotelEnabled}
-                      visibleSubjects={visibleSubjects}
-                      isAdminOrOwner={isOwnerOrAdmin}
-                    />
-                    <SidebarInset>
-                      {/* A flex column with a real height, so the `flex-1` every
+              <ConfirmProvider>
+                <FeatureHintProvider initialSeen={seenHints} pending={pendingHints}>
+                  <AppSidebar
+                    companyLogo={data.companyLogo}
+                    organizations={data.organizations}
+                    activeOrgId={data.organizationId}
+                    isSuperAdmin={data.isSuperAdmin}
+                    features={features}
+                    tireHotelEnabled={tireHotelEnabled}
+                    visibleSubjects={visibleSubjects}
+                    isAdminOrOwner={isOwnerOrAdmin}
+                  />
+                  <SidebarInset>
+                    {/* A flex column with a real height, so the `flex-1` every
                           page already writes on its wrapper actually resolves.
                           Without it a page that wants to fill the window (the
                           work board's week timeline) stopped at its content and
                           left the rest of the screen blank. */}
-                      {/* Clears the mobile bottom nav, including the home-indicator
+                    {/* Clears the mobile bottom nav, including the home-indicator
                           inset it sits on; pages that pin their own height use
                           the same figure (see settings/layout.tsx). */}
-                      <div className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
-                        {isSubscriptionExpired && !pathname.startsWith('/settings/subscription') && (
-                          <SubscriptionExpiredBanner />
-                        )}
-                        {children}
-                      </div>
-                    </SidebarInset>
-                    <SearchCommand />
-                    {isOwnerOrAdmin && <NotificationInitializer />}
-                    <OnlineTracker />
-                    {/* A workshop with no time zone gets the browser's, once. */}
-                    {organizationId && !data.timezone && <TimezoneBackfill />}
-                    <InstallBanner />
-                  </FeatureHintProvider>
-                </ConfirmProvider>
-              </CurrencySettingsProvider>
-            </DateSettingsProvider>
-          </SidebarProvider>
-          <MobileBottomNav isSuperAdmin={data.isSuperAdmin} tireHotelEnabled={tireHotelEnabled} />
-          {supportEnabled && <SupportBubble />}
-    </ServiceTypeProvider>
+                    <div className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+                      {isSubscriptionExpired && !pathname.startsWith('/settings/subscription') && (
+                        <SubscriptionExpiredBanner />
+                      )}
+                      {children}
+                    </div>
+                  </SidebarInset>
+                  <SearchCommand />
+                  {isOwnerOrAdmin && <NotificationInitializer />}
+                  <OnlineTracker />
+                  {/* A workshop with no time zone gets the browser's, once. */}
+                  {organizationId && !data.timezone && <TimezoneBackfill />}
+                  <InstallBanner />
+                </FeatureHintProvider>
+              </ConfirmProvider>
+            </CurrencySettingsProvider>
+          </DateSettingsProvider>
+        </SidebarProvider>
+        <MobileBottomNav isSuperAdmin={data.isSuperAdmin} tireHotelEnabled={tireHotelEnabled} />
+        {supportEnabled && <SupportBubble />}
+      </ServiceTypeProvider>
     </NextIntlClientProvider>
   )
 }

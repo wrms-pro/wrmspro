@@ -78,14 +78,31 @@ describe('freeSlots', () => {
   })
 
   it('respects the notice period and closed days', () => {
-    const noticed = freeSlots({ settings: { ...base, noticeHours: 3 }, technicianIds: ['t1'], busy: [], now: MONDAY_6AM })
+    const noticed = freeSlots({
+      settings: { ...base, noticeHours: 3 },
+      technicianIds: ['t1'],
+      busy: [],
+      now: MONDAY_6AM,
+    })
     expect(noticed[0].start.toISOString()).toBe(at('09:00').toISOString())
-    const weekendOnly = freeSlots({ settings: { ...base, days: [0, 6] }, technicianIds: ['t1'], busy: [], now: MONDAY_6AM })
+    const weekendOnly = freeSlots({
+      settings: { ...base, days: [0, 6] },
+      technicianIds: ['t1'],
+      busy: [],
+      now: MONDAY_6AM,
+    })
     expect(weekendOnly).toEqual([]) // Mon + Tue in the window, both closed
   })
 
   it('offers nothing without technicians or with closing before opening', () => {
     expect(freeSlots({ settings: base, technicianIds: [], busy: [], now: MONDAY_6AM })).toEqual([])
-    expect(freeSlots({ settings: { ...base, open: '12:00', close: '09:00' }, technicianIds: ['t1'], busy: [], now: MONDAY_6AM })).toEqual([])
+    expect(
+      freeSlots({
+        settings: { ...base, open: '12:00', close: '09:00' },
+        technicianIds: ['t1'],
+        busy: [],
+        now: MONDAY_6AM,
+      })
+    ).toEqual([])
   })
 })

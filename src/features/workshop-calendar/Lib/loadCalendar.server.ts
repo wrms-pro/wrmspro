@@ -9,11 +9,7 @@ import {
   type Absence,
   type WorkshopCalendar,
 } from './calendar'
-import {
-  resolveHolidayClosures,
-  type HolidayCache,
-  type HolidayChoices,
-} from './holidays'
+import { resolveHolidayClosures, type HolidayCache, type HolidayChoices } from './holidays'
 import { parseIcsCalendar } from './ics'
 
 /**
@@ -116,7 +112,12 @@ export async function loadWorkshopCalendar(
       regions = ['AU-NSW']
     }
 
-    const holidayClosures = resolveHolidayClosures(holidayCache, holidayChoices, regions, targetYear)
+    const holidayClosures = resolveHolidayClosures(
+      holidayCache,
+      holidayChoices,
+      regions,
+      targetYear
+    )
     closures.push(...holidayClosures)
 
     // Add external feeds

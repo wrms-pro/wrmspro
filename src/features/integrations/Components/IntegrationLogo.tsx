@@ -51,14 +51,29 @@ const TILES: Record<string, { letters: string; bg: string; fg?: string }> = {
   'openapi-automotive': { letters: 'OA', bg: '#1976D2' },
 }
 
-export function IntegrationLogo({ id, name, className }: { id: string; name: string; className?: string }) {
-  const base = cn('flex size-12 shrink-0 items-center justify-center rounded-xl ring-1 ring-border/60', className)
+export function IntegrationLogo({
+  id,
+  name,
+  className,
+}: {
+  id: string
+  name: string
+  className?: string
+}) {
+  const base = cn(
+    'flex size-12 shrink-0 items-center justify-center rounded-xl ring-1 ring-border/60',
+    className
+  )
   const icon = ICONS[id]
   if (icon) {
     // Near-black marks sit on a white tile so they read in dark mode too.
     const dark = parseInt(icon.hex, 16) < 0x333333
     return (
-      <span className={base} style={{ backgroundColor: dark ? '#FFFFFF' : `#${icon.hex}` }} aria-hidden>
+      <span
+        className={base}
+        style={{ backgroundColor: dark ? '#FFFFFF' : `#${icon.hex}` }}
+        aria-hidden
+      >
         <svg viewBox="0 0 24 24" className="size-6" fill={dark ? `#${icon.hex}` : '#FFFFFF'}>
           <path d={icon.path} />
         </svg>
@@ -69,7 +84,11 @@ export function IntegrationLogo({ id, name, className }: { id: string; name: str
   if (tile) {
     return (
       <span
-        className={cn(base, 'font-bold tracking-tight', tile.letters.length > 2 ? 'text-xs' : 'text-base')}
+        className={cn(
+          base,
+          'font-bold tracking-tight',
+          tile.letters.length > 2 ? 'text-xs' : 'text-base'
+        )}
         style={{ backgroundColor: tile.bg, color: tile.fg ?? '#FFFFFF' }}
         aria-hidden
       >

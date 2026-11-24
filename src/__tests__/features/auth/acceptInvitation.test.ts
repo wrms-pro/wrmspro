@@ -156,7 +156,10 @@ describe('acceptInvitation', () => {
 
   it('matches the invited email regardless of letter case', async () => {
     mockGetSession.mockResolvedValue(SESSION as any)
-    mockFindInvitation.mockResolvedValue({ ...VALID_INVITATION, email: SESSION.user.email.toUpperCase() } as any)
+    mockFindInvitation.mockResolvedValue({
+      ...VALID_INVITATION,
+      email: SESSION.user.email.toUpperCase(),
+    } as any)
     mockFindMembership.mockResolvedValue(null)
     mockTransaction.mockResolvedValue([{}, {}, {}] as any)
 

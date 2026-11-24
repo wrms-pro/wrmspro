@@ -22,10 +22,10 @@ export const closureInputSchema = z
     endTime: timeField,
     repeatsYearly: z.boolean().default(false),
   })
-  .refine(
-    (data) => data.startDate <= data.endDate,
-    { message: 'End date must be on or after start date', path: ['endDate'] }
-  )
+  .refine((data) => data.startDate <= data.endDate, {
+    message: 'End date must be on or after start date',
+    path: ['endDate'],
+  })
 
 export const absenceInputSchema = z
   .object({
@@ -38,10 +38,10 @@ export const absenceInputSchema = z
     reason: z.enum(['holiday', 'sick', 'training', 'other']).default('holiday'),
     note: z.string().trim().max(300).nullable().optional(),
   })
-  .refine(
-    (data) => data.startDate <= data.endDate,
-    { message: 'End date must be on or after start date', path: ['endDate'] }
-  )
+  .refine((data) => data.startDate <= data.endDate, {
+    message: 'End date must be on or after start date',
+    path: ['endDate'],
+  })
 
 export const dayHoursSchema = z
   .object({
@@ -49,10 +49,10 @@ export const dayHoursSchema = z
     start: z.string().refine(isTime, 'Must be a valid time in HH:mm format'),
     end: z.string().refine(isTime, 'Must be a valid time in HH:mm format'),
   })
-  .refine(
-    (data) => !data.open || data.start < data.end,
-    { message: 'Closing time must be after opening time', path: ['end'] }
-  )
+  .refine((data) => !data.open || data.start < data.end, {
+    message: 'Closing time must be after opening time',
+    path: ['end'],
+  })
 
 export const weekHoursSchema = z.array(dayHoursSchema).length(7)
 

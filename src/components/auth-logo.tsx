@@ -1,7 +1,7 @@
-"use client";
+'use client'
 
-import Image from "next/image";
-import { useHasCustomLogo } from "./auth-logo-provider";
+import Image from 'next/image'
+import { useHasCustomLogo } from './auth-logo-provider'
 
 /**
  * The WRMS Pro wordmark.
@@ -17,17 +17,17 @@ import { useHasCustomLogo } from "./auth-logo-provider";
  * at the dark-theme brand value, which clears 4.5:1 on the card. Both files
  * carry real alpha, so neither needs a blend mode to hide a white box.
  */
-const LOCKUP_W = 1447;
-const LOCKUP_H = 231;
+const LOCKUP_W = 1447
+const LOCKUP_H = 231
 
 export function AuthLogo({ alt }: { alt: string }) {
-  const hasCustomLogo = useHasCustomLogo();
+  const hasCustomLogo = useHasCustomLogo()
 
   if (hasCustomLogo) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img src="/api/public/logo" alt={alt} className="h-11 w-auto" />
-    );
+    )
   }
 
   return (
@@ -50,5 +50,5 @@ export function AuthLogo({ alt }: { alt: string }) {
         priority
       />
     </>
-  );
+  )
 }

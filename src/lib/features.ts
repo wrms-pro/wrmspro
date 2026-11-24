@@ -285,10 +285,10 @@ export const getFeatures = cache(async (organizationId: string): Promise<PlanFea
       where: { organizationId, key: { in: ['license.valid', 'license.expiresAt'] } },
     })
   )
-  
+
   const valid = settings.find((s) => s.key === 'license.valid')?.value === 'true'
   const expiresAt = settings.find((s) => s.key === 'license.expiresAt')?.value
-  
+
   const isExpired = expiresAt ? new Date(expiresAt) < new Date() : false
   const hasValidLicense = valid && !isExpired
 

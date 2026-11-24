@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { validateHandoffToken, submitHandoffUpload } from '@/features/handoff/Actions/handoffActions'
+import {
+  validateHandoffToken,
+  submitHandoffUpload,
+} from '@/features/handoff/Actions/handoffActions'
 
 vi.mock('@/lib/db', () => ({
   db: {
@@ -20,6 +23,20 @@ vi.mock('@/lib/tenant-db', () => ({
       },
       storedImage: {
         create: vi.fn().mockResolvedValue({ id: 'img-1' }),
+      },
+    }
+    return fn(mockTx)
+  }),
+  withCustomerSessionToken: vi.fn(async (token, fn) => {
+    const mockTx = {
+      serviceAttachment: {
+        create: vi.fn().mockResolvedValue({ id: 'att-1' }),
+      },
+      storedImage: {
+        create: vi.fn().mockResolvedValue({ id: 'img-1' }),
+      },
+      customerSession: {
+        findFirst: vi.fn().mockResolvedValue(null),
       },
     }
     return fn(mockTx)

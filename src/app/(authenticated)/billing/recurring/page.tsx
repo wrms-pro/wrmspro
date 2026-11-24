@@ -1,19 +1,19 @@
-import { getRecurringInvoices } from "@/features/billing/Actions/recurringInvoiceActions";
-import { getSettings } from "@/features/settings/Actions/settingsActions";
-import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
-import { PageHeader } from "@/components/page-header";
-import RecurringInvoicesClient from "@/features/billing/Components/RecurringInvoicesClient";
-import { withTenant } from "@/lib/tenant-db";
-import { getCachedSession, getCachedMembership } from "@/lib/cached-session";
-import { redirect } from "next/navigation";
-import { serialiseDecimals } from "@/lib/serialise-decimals";
+import { getRecurringInvoices } from '@/features/billing/Actions/recurringInvoiceActions'
+import { getSettings } from '@/features/settings/Actions/settingsActions'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { PageHeader } from '@/components/page-header'
+import RecurringInvoicesClient from '@/features/billing/Components/RecurringInvoicesClient'
+import { withTenant } from '@/lib/tenant-db'
+import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
+import { redirect } from 'next/navigation'
+import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function RecurringInvoicesPage() {
-  const session = await getCachedSession();
-  if (!session?.user?.id) redirect("/auth/sign-in");
+  const session = await getCachedSession()
+  if (!session?.user?.id) redirect('/auth/sign-in')
 
-  const membership = await getCachedMembership(session.user.id);
-  if (!membership?.organizationId) redirect("/onboarding");
+  const membership = await getCachedMembership(session.user.id)
+  if (!membership?.organizationId) redirect('/onboarding')
 
   const [result, settingsResult, vehicles] = await Promise.all([
     getRecurringInvoices(),
@@ -28,14 +28,14 @@ export default async function RecurringInvoicesPage() {
           year: true,
           customer: { select: { id: true, name: true } },
         },
-        orderBy: [{ make: "asc" }, { model: "asc" }],
+        orderBy: [{ make: 'asc' }, { model: 'asc' }],
       })
     ),
-  ]);
+  ])
 
-  const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {};
-  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || "AUD";
-  const invoices = result.success && result.data ? result.data : [];
+  const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {}
+  const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'
+  const invoices = result.success && result.data ? result.data : []
 
   return (
     <>
@@ -48,5 +48,5 @@ export default async function RecurringInvoicesPage() {
         />
       </div>
     </>
-  );
+  )
 }

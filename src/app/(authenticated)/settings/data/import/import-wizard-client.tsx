@@ -4,8 +4,21 @@ import { useState } from 'react'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
 import {
@@ -105,7 +118,9 @@ export function ImportWizardClient({ initialBatches }: { initialBatches: Existin
         if ((res.data.errorCount ?? 0) === 0) {
           toast.success(`All ${res.data.validCount ?? 0} rows passed validation!`)
         } else {
-          toast.warning(`Validated: ${res.data.validCount ?? 0} valid, ${res.data.errorCount ?? 0} row errors.`)
+          toast.warning(
+            `Validated: ${res.data.validCount ?? 0} valid, ${res.data.errorCount ?? 0} row errors.`
+          )
         }
       }
     } catch (err) {
@@ -143,9 +158,7 @@ export function ImportWizardClient({ initialBatches }: { initialBatches: Existin
         throw new Error(res.error || 'Failed to rollback import batch.')
       }
       toast.success(`Rolled back ${res.data.removedCount} records successfully.`)
-      setBatches((prev) =>
-        prev.map((b) => (b.id === batchId ? { ...b, status: 'undone' } : b))
-      )
+      setBatches((prev) => prev.map((b) => (b.id === batchId ? { ...b, status: 'undone' } : b)))
     } catch (err) {
       toast.error((err as Error).message || 'Failed to rollback import batch.')
     }
@@ -156,7 +169,8 @@ export function ImportWizardClient({ initialBatches }: { initialBatches: Existin
       <div>
         <h2 className="text-xl font-semibold tracking-tight">Spreadsheet Data Import Wizard</h2>
         <p className="text-sm text-muted-foreground">
-          Import your customers, vehicle fleets, and inventory parts from CSV spreadsheets with auto-mapping, validation, and undo rollback.
+          Import your customers, vehicle fleets, and inventory parts from CSV spreadsheets with
+          auto-mapping, validation, and undo rollback.
         </p>
       </div>
 
@@ -254,7 +268,8 @@ export function ImportWizardClient({ initialBatches }: { initialBatches: Existin
               <CardTitle>Step 2: Map Columns & Preview Data ({preview.totalRows} Rows)</CardTitle>
             </div>
             <CardDescription>
-              We automatically matched your CSV headers to WRMS Pro fields. Review or adjust mappings below.
+              We automatically matched your CSV headers to WRMS Pro fields. Review or adjust
+              mappings below.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -332,7 +347,8 @@ export function ImportWizardClient({ initialBatches }: { initialBatches: Existin
                     <AlertCircle className="h-5 w-5 text-amber-600" />
                   )}
                   <h4 className="font-semibold text-sm">
-                    Dry Run Result: {dryRunResult.validCount} Valid Rows / {dryRunResult.errorCount} Errors
+                    Dry Run Result: {dryRunResult.validCount} Valid Rows / {dryRunResult.errorCount}{' '}
+                    Errors
                   </h4>
                 </div>
                 {dryRunResult.errorCount > 0 && (
@@ -371,7 +387,8 @@ export function ImportWizardClient({ initialBatches }: { initialBatches: Existin
         <CardHeader>
           <CardTitle>Recent Import Batches</CardTitle>
           <CardDescription>
-            Audit log of previously executed imports. You can reverse an import to delete created records safely.
+            Audit log of previously executed imports. You can reverse an import to delete created
+            records safely.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -404,8 +421,8 @@ export function ImportWizardClient({ initialBatches }: { initialBatches: Existin
                             b.status === 'completed'
                               ? 'default'
                               : b.status === 'undone'
-                              ? 'secondary'
-                              : 'outline'
+                                ? 'secondary'
+                                : 'outline'
                           }
                           className="text-[10px]"
                         >

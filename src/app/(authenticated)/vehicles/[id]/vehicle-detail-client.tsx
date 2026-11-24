@@ -334,7 +334,7 @@ export function VehicleDetailClient({
 }) {
   const formatCurrency = useFormatCurrency()
   const serviceType = useServiceType()
-    const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
+  const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
   const router = useRouter()
   const searchParams = useSearchParams()
   const { formatDate } = useFormatDate()
@@ -513,7 +513,10 @@ export function VehicleDetailClient({
     if (deletingReminderIds.has(id)) return
     setDeletingReminderIds((prev) => new Set(prev).add(id))
     if (editingReminder?.id === id) setShowReminderForm(false)
-    const result = await deleteReminder(id).catch(() => ({ success: false as const, error: undefined }))
+    const result = await deleteReminder(id).catch(() => ({
+      success: false as const,
+      error: undefined,
+    }))
     if (result.success) {
       toast.success(t('reminderDeleted'))
       router.refresh()
@@ -681,7 +684,7 @@ export function VehicleDetailClient({
             )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t('openMenu')}>
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t('openMenu')}>
                   <MoreVertical className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -803,9 +806,7 @@ export function VehicleDetailClient({
                     <div className="flex cursor-help items-center gap-1.5">
                       <TrendingUp className="h-3.5 w-3.5" />
                       <span className="text-xs">
-                        {unitSystem === 'metric'
-                          ? t('predictedKm')
-                          : t('predictedMileage')}
+                        {unitSystem === 'metric' ? t('predictedKm') : t('predictedMileage')}
                       </span>
                       <span className="font-semibold text-foreground">
                         ~{predictionData.predictedMileage.toLocaleString()}

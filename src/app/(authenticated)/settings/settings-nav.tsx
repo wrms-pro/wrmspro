@@ -134,14 +134,24 @@ const settingsCategories: SettingsCategory[] = [
     items: [
       // AI providers are apps like the rest: set up from their cards here,
       // which open /settings/ai.
-      { key: 'integrations', href: '/settings/integrations', icon: Plug, alsoActiveFor: ['/settings/ai'] },
+      {
+        key: 'integrations',
+        href: '/settings/integrations',
+        icon: Plug,
+        alsoActiveFor: ['/settings/ai'],
+      },
       { key: 'webhooks', href: '/settings/webhooks', icon: Webhook, gate: 'api' },
     ],
   },
   {
     key: 'system',
     items: [
-      { key: 'data', href: '/settings/data', icon: Database, alsoActiveFor: ['/settings/data/import'] },
+      {
+        key: 'data',
+        href: '/settings/data',
+        icon: Database,
+        alsoActiveFor: ['/settings/data/import'],
+      },
       { key: 'dataImport', href: '/settings/data/import', icon: FileSpreadsheet },
       { key: 'install', href: '/settings/install', icon: Download },
       // Self-hosted: enter and validate a key. Cloud: white-label comes with

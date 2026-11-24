@@ -144,7 +144,10 @@ export function isZonedWeekend(date: Date, timeZone: string): boolean {
 }
 
 /** Validates and returns a safe IANA time zone, defaulting to Australia/Sydney. */
-export function safeTimeZone(value: string | null | undefined, fallback = 'Australia/Sydney'): string {
+export function safeTimeZone(
+  value: string | null | undefined,
+  fallback = 'Australia/Sydney'
+): string {
   if (!value) return fallback
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: value })

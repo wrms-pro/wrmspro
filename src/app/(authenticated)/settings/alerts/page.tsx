@@ -1,6 +1,6 @@
-import { getSettings } from "@/features/settings/Actions/settingsActions";
-import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
-import { AlertsSettings } from "./alerts-settings";
+import { getSettings } from '@/features/settings/Actions/settingsActions'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { AlertsSettings } from './alerts-settings'
 
 export default async function AlertsSettingsPage() {
   const result = await getSettings([
@@ -15,8 +15,8 @@ export default async function AlertsSettingsPage() {
     SETTING_KEYS.ALERTS_JOB_COMPLETED,
     SETTING_KEYS.ALERTS_JOB_PARKED,
     SETTING_KEYS.ALERTS_JOB_RESUMED,
-  ]);
-  const settings = result.success && result.data ? result.data : {};
+  ])
+  const settings = result.success && result.data ? result.data : {}
 
-  return <AlertsSettings settings={settings} />;
+  return <AlertsSettings settings={settings} />
 }

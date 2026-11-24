@@ -51,7 +51,9 @@ export function OpeningHoursSettings({
     try {
       const res = await setClosuresEnabled(val)
       if (!res.success) throw new Error(res.error || 'Failed to update setting')
-      toast.success(val ? 'Closures, holidays and leave enabled' : 'Closures, holidays and leave disabled')
+      toast.success(
+        val ? 'Closures, holidays and leave enabled' : 'Closures, holidays and leave disabled'
+      )
       router.refresh()
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Could not update setting')

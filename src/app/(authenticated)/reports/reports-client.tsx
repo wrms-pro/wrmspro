@@ -790,7 +790,9 @@ export default function ReportsClient({
                     >
                       <Icon className="mt-0.5 h-4 w-4 shrink-0" />
                       <span className="min-w-0">
-                        <span className="block text-sm font-medium">{t(`tabs.${report.labelKey}`)}</span>
+                        <span className="block text-sm font-medium">
+                          {t(`tabs.${report.labelKey}`)}
+                        </span>
                         <span className="block text-xs text-muted-foreground">
                           {t(`picker.descriptions.${report.labelKey}`)}
                         </span>
@@ -1292,7 +1294,10 @@ export default function ReportsClient({
                         {t('pastDueInvoices.pastDueInvoicesList')}
                       </CardTitle>
                       <Select value={pastDueFilter} onValueChange={setPastDueFilter}>
-                        <SelectTrigger aria-label={t('pastDueInvoices.filterByAge')} className="w-[160px] h-8 text-sm">
+                        <SelectTrigger
+                          aria-label={t('pastDueInvoices.filterByAge')}
+                          className="w-[160px] h-8 text-sm"
+                        >
                           <SelectValue placeholder={t('pastDueInvoices.filterByAge')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -1912,7 +1917,9 @@ export default function ReportsClient({
                               // Over capacity is not an error to hide. Someone
                               // who clocked ten hours against an eight-hour day
                               // did, and that is the number worth seeing.
-                              className={row.utilisationPercent > 100 ? 'text-destructive-text' : ''}
+                              className={
+                                row.utilisationPercent > 100 ? 'text-destructive-text' : ''
+                              }
                               title={t('technicians.utilisationOver', {
                                 days: row.daysWorked ?? 0,
                               })}

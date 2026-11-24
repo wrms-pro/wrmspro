@@ -4,7 +4,7 @@ import {
   GetObjectCommand,
   HeadObjectCommand,
   DeleteObjectCommand,
-  NotFound
+  NotFound,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import {
@@ -30,26 +30,29 @@ export class S3StorageDriver implements StorageDriver {
   constructor(bucket: string, region: string) {
     if (!bucket) throw new Error('S3_BUCKET_NAME is required for S3StorageDriver')
     this.bucket = bucket
-    
+
     // AWS Amplify reserves the AWS_* prefix for environment variables.
     // If the user set AMPLIFY_AWS_ACCESS_KEY_ID, we explicitly pass it.
     const accessKeyId = process.env.AMPLIFY_AWS_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID
-    const secretAccessKey = process.env.AMPLIFY_AWS_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY
+    const secretAccessKey =
+      process.env.AMPLIFY_AWS_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY
 
     // S3_ENDPOINT points the driver at an S3-compatible service (MinIO in
     // local testing, or R2 and the like); path-style addressing is what those
     // expect. Unset, this is plain AWS S3 as before.
     const endpoint = process.env.S3_ENDPOINT || undefined
 
-    this.client = new S3Client({ 
+    this.client = new S3Client({
       region: region || 'us-east-1',
       ...(endpoint ? { endpoint, forcePathStyle: true } : {}),
-      ...(accessKeyId && secretAccessKey ? {
-        credentials: {
-          accessKeyId,
-          secretAccessKey
-        }
-      } : {})
+      ...(accessKeyId && secretAccessKey
+        ? {
+            credentials: {
+              accessKeyId,
+              secretAccessKey,
+            },
+          }
+        : {}),
     })
   }
 
@@ -82,9 +85,9 @@ export class S3StorageDriver implements StorageDriver {
           Key: target,
         })
       )
-      
+
       if (!response.Body) return null
-      
+
       const bytes = await response.Body.transformToByteArray()
       return { bytes, size: bytes.byteLength }
     } catch (error) {
@@ -108,9 +111,9 @@ export class S3StorageDriver implements StorageDriver {
 
       if (!response.Body) return null
 
-      const totalSize = response.ContentRange 
-        ? parseInt(response.ContentRange.split('/')[1]) 
-        : response.ContentLength ?? 0
+      const totalSize = response.ContentRange
+        ? parseInt(response.ContentRange.split('/')[1])
+        : (response.ContentLength ?? 0)
 
       // response.Body in Node.js is a Readable stream which has toWeb() if imported from stream/web
       // but transformToWebStream is directly available on the SDK object in recent versions
@@ -162,7 +165,11 @@ export class S3StorageDriver implements StorageDriver {
     }
   }
 
-  async signedUploadUrl(key: StorageKey, contentType: string, expiresInSeconds: number): Promise<string> {
+  async signedUploadUrl(
+    key: StorageKey,
+    contentType: string,
+    expiresInSeconds: number
+  ): Promise<string> {
     try {
       // ContentType is signed in, so the browser must send exactly this type.
       const command = new PutObjectCommand({

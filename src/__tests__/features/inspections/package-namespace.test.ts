@@ -59,6 +59,8 @@ describe('presetPackageId', () => {
 
     expect(migrated('legacy/eu-roadworthiness')).toBe(presetPackageId('eu-roadworthiness'))
     expect(migrated('WRMS Pro/eu-roadworthiness')).toBe(presetPackageId('eu-roadworthiness'))
-    expect(migrated(presetPackageId('eu-roadworthiness'))).toBe(presetPackageId('eu-roadworthiness'))
+    expect(migrated(presetPackageId('eu-roadworthiness'))).toBe(
+      presetPackageId('eu-roadworthiness')
+    )
   })
 })

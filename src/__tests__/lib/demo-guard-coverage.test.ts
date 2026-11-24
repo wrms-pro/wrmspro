@@ -51,7 +51,9 @@ describe('demo mode', () => {
 
     // Without this the sweep passes when it matches nothing, and one rename of
     // an outbound helper is enough to make that happen.
-    expect(reaching, 'the sweep found almost no outward-reaching actions').toBeGreaterThanOrEqual(14)
+    expect(reaching, 'the sweep found almost no outward-reaching actions').toBeGreaterThanOrEqual(
+      14
+    )
     expect(unguarded).toEqual([])
   })
 })

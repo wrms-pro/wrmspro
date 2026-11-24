@@ -3,15 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ExternalLink,
-  Loader2,
-  PlugZap,
-  Save,
-  Unplug,
-} from 'lucide-react'
+import { ArrowLeft, CheckCircle2, ExternalLink, Loader2, PlugZap, Save, Unplug } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -172,7 +164,8 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
                   required
                 />
                 <p className="text-xs text-muted-foreground">
-                  Your registered account username on RegCheck.org.uk. Lookups consume purchased credits.
+                  Your registered account username on RegCheck.org.uk. Lookups consume purchased
+                  credits.
                 </p>
               </div>
 
@@ -229,7 +222,8 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
                   required
                 />
                 <p className="text-xs text-muted-foreground">
-                  Obtained from Statens vegvesen &ldquo;Din side&rdquo;. Enables official technical data and APK inspection date queries.
+                  Obtained from Statens vegvesen &ldquo;Din side&rdquo;. Enables official technical
+                  data and APK inspection date queries.
                 </p>
               </div>
             </div>
@@ -274,7 +268,8 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
               <div className="rounded-xl border bg-muted/40 p-4">
                 <h3 className="font-semibold text-sm">OAuth 2.0 Connection</h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Connect your Google account to automatically push scheduled work orders and check technician availability.
+                  Connect your Google account to automatically push scheduled work orders and check
+                  technician availability.
                 </p>
                 <div className="mt-4">
                   <Button asChild variant="default" size="sm">
@@ -287,7 +282,9 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
               </div>
 
               <div className="space-y-4 pt-2">
-                <h4 className="text-sm font-semibold">Custom Google Cloud App Credentials (Optional)</h4>
+                <h4 className="text-sm font-semibold">
+                  Custom Google Cloud App Credentials (Optional)
+                </h4>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="google-client-id">OAuth Client ID</Label>
@@ -329,7 +326,8 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
               <div className="rounded-xl border bg-muted/40 p-4">
                 <h3 className="font-semibold text-sm">Microsoft Entra ID Connection</h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Connect your Microsoft 365 / Outlook account to synchronize appointments and Teams video meeting links.
+                  Connect your Microsoft 365 / Outlook account to synchronize appointments and Teams
+                  video meeting links.
                 </p>
                 <div className="mt-4">
                   <Button asChild variant="default" size="sm">
@@ -360,7 +358,9 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
                       type="password"
                       placeholder="Enter Azure Client Secret"
                       value={values['calendar.microsoft.clientSecret'] || ''}
-                      onChange={(e) => handleChange('calendar.microsoft.clientSecret', e.target.value)}
+                      onChange={(e) =>
+                        handleChange('calendar.microsoft.clientSecret', e.target.value)
+                      }
                     />
                   </div>
                 </div>
@@ -374,7 +374,8 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
               <div className="rounded-xl border bg-muted/40 p-4">
                 <h3 className="font-semibold text-sm">Zoom Video Consultations</h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Connect Zoom to enable remote diagnosis video consultations. Customer-safe join links are provided on bookings.
+                  Connect Zoom to enable remote diagnosis video consultations. Customer-safe join
+                  links are provided on bookings.
                 </p>
                 <div className="mt-4">
                   <Button asChild variant="default" size="sm">
@@ -419,7 +420,8 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
               <div className="rounded-xl border bg-muted/40 p-4">
                 <h3 className="font-semibold text-sm">Intuit QuickBooks Online Connection</h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Synchronizes customers, issued invoices (with 10% Australian GST &amp; integer cents), and payments into your QuickBooks general ledger.
+                  Synchronizes customers, issued invoices (with 10% Australian GST &amp; integer
+                  cents), and payments into your QuickBooks general ledger.
                 </p>
                 <div className="mt-4">
                   <Button asChild variant="default" size="sm">
@@ -440,7 +442,9 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
                       id="qb-client-id"
                       placeholder="Enter Intuit App Client ID"
                       value={values['accounting.quickbooks.clientId'] || ''}
-                      onChange={(e) => handleChange('accounting.quickbooks.clientId', e.target.value)}
+                      onChange={(e) =>
+                        handleChange('accounting.quickbooks.clientId', e.target.value)
+                      }
                     />
                   </div>
                   <div className="space-y-2">
@@ -450,7 +454,9 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
                       type="password"
                       placeholder="Enter Intuit App Client Secret"
                       value={values['accounting.quickbooks.clientSecret'] || ''}
-                      onChange={(e) => handleChange('accounting.quickbooks.clientSecret', e.target.value)}
+                      onChange={(e) =>
+                        handleChange('accounting.quickbooks.clientSecret', e.target.value)
+                      }
                     />
                   </div>
                 </div>
@@ -462,7 +468,9 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
                       id="qb-realm-id"
                       placeholder="e.g. 1234567890"
                       value={values['accounting.quickbooks.realmId'] || ''}
-                      onChange={(e) => handleChange('accounting.quickbooks.realmId', e.target.value)}
+                      onChange={(e) =>
+                        handleChange('accounting.quickbooks.realmId', e.target.value)
+                      }
                     />
                   </div>
                   <div className="space-y-2">
@@ -471,7 +479,9 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
                       id="qb-sandbox"
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       value={values['accounting.quickbooks.useSandbox'] || 'false'}
-                      onChange={(e) => handleChange('accounting.quickbooks.useSandbox', e.target.value)}
+                      onChange={(e) =>
+                        handleChange('accounting.quickbooks.useSandbox', e.target.value)
+                      }
                     >
                       <option value="false">Production (Live)</option>
                       <option value="true">Sandbox (Development)</option>
@@ -484,7 +494,11 @@ export function IntegrationConfigForm({ integration, initialSettings }: Props) {
 
           <div className="flex items-center justify-end gap-3 border-t pt-5">
             <Button type="submit" disabled={saving}>
-              {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Save className="mr-1 h-4 w-4" />}
+              {saving ? (
+                <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="mr-1 h-4 w-4" />
+              )}
               Save Configuration
             </Button>
           </div>

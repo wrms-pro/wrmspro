@@ -436,9 +436,11 @@ export async function POST(request: NextRequest) {
         const items = lists.flatMap(
           (list) => (list.items as Record<string, unknown>[] | undefined) ?? []
         )
-        await restoreRows('price list items', (rows) =>
-          tx.priceListItem.createMany({ data: rows as never })
-        , items)
+        await restoreRows(
+          'price list items',
+          (rows) => tx.priceListItem.createMany({ data: rows as never }),
+          items
+        )
       }
 
       // 3. Insert customers

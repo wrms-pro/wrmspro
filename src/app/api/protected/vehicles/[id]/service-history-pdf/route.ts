@@ -87,27 +87,28 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     // earlier query rather than stated by this one.
     const records = await withTenant(ctx.organizationId, (tx) =>
       tx.serviceRecord.findMany({
-      where: { vehicleId: id, organizationId: ctx.organizationId },
-      orderBy: { serviceDate: 'desc' },
-      select: {
-        id: true,
-        title: true,
-        type: true,
-        status: true,
-        serviceDate: true,
-        mileage: true,
-        techName: true,
-        invoiceNumber: true,
-        cost: true,
-        totalAmount: true,
-        partItems: {
-          select: { name: true, quantity: true, unit: true, unitPrice: true, total: true },
+        where: { vehicleId: id, organizationId: ctx.organizationId },
+        orderBy: { serviceDate: 'desc' },
+        select: {
+          id: true,
+          title: true,
+          type: true,
+          status: true,
+          serviceDate: true,
+          mileage: true,
+          techName: true,
+          invoiceNumber: true,
+          cost: true,
+          totalAmount: true,
+          partItems: {
+            select: { name: true, quantity: true, unit: true, unitPrice: true, total: true },
+          },
+          laborItems: {
+            select: { description: true, hours: true, rate: true, total: true },
+          },
         },
-        laborItems: {
-          select: { description: true, hours: true, rate: true, total: true },
-        },
-      },
-    }))
+      })
+    )
 
     // Build settings map
     const settingsMap: Record<string, string> = {}

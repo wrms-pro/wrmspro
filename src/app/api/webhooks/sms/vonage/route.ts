@@ -1,37 +1,37 @@
-import { NextResponse } from "next/server";
-import { withTenant } from "@/lib/tenant-db";
-import { resolveInboundOrganization } from "@/features/sms/Lib/resolveInboundOrganization";
-import { notify } from "@/lib/notify";
-import { requestLogger } from "@/lib/request-context";
+import { NextResponse } from 'next/server'
+import { withTenant } from '@/lib/tenant-db'
+import { resolveInboundOrganization } from '@/features/sms/Lib/resolveInboundOrganization'
+import { notify } from '@/lib/notify'
+import { requestLogger } from '@/lib/request-context'
 
 export async function POST(request: Request) {
   try {
-    const url = new URL(request.url);
+    const url = new URL(request.url)
 
-    if (!url.searchParams.get("org_secret")) {
-      return NextResponse.json({ error: "Missing org_secret" }, { status: 400 });
+    if (!url.searchParams.get('org_secret')) {
+      return NextResponse.json({ error: 'Missing org_secret' }, { status: 400 })
     }
 
-    const organizationId = await resolveInboundOrganization(url);
+    const organizationId = await resolveInboundOrganization(url)
     if (!organizationId) {
-      return NextResponse.json({ error: "Invalid org_secret" }, { status: 403 });
+      return NextResponse.json({ error: 'Invalid org_secret' }, { status: 403 })
     }
 
     // Vonage sends JSON
     const payload = (await request.json()) as {
-      msisdn?: string;
-      to?: string;
-      text?: string;
-      messageId?: string;
-    };
+      msisdn?: string
+      to?: string
+      text?: string
+      messageId?: string
+    }
 
-    const from = payload.msisdn || "";
-    const to = payload.to || "";
-    const body = payload.text || "";
-    const messageId = payload.messageId;
+    const from = payload.msisdn || ''
+    const to = payload.to || ''
+    const body = payload.text || ''
+    const messageId = payload.messageId
 
     if (!from || !body) {
-      return NextResponse.json({ received: true });
+      return NextResponse.json({ received: true })
     }
 
     // The secret lookup above is the tenant-discovering query -- it is how this
@@ -47,43 +47,41 @@ export async function POST(request: Request) {
       const customer = await tx.customer.findFirst({
         where: { organizationId, phone: from },
         select: { id: true, name: true },
-      });
+      })
 
       const message = await tx.smsMessage.create({
         data: {
-          direction: "inbound",
+          direction: 'inbound',
           fromNumber: from,
           toNumber: to,
           body,
-          status: "received",
+          status: 'received',
           providerMsgId: messageId || undefined,
           organizationId,
           customerId: customer?.id,
         },
-      });
+      })
 
-      return { customer, message };
-    });
+      return { customer, message }
+    })
 
     await notify({
       organizationId,
-      type: "sms_inbound",
-      title: "New SMS received",
+      type: 'sms_inbound',
+      title: 'New SMS received',
       message: customer
         ? `${customer.name}: ${body.slice(0, 100)}`
         : `${from}: ${body.slice(0, 100)}`,
-      entityType: "sms_message",
+      entityType: 'sms_message',
       entityId: message.id,
-      entityUrl: customer
-        ? `/messages?customerId=${customer.id}`
-        : "/settings/sms",
-    });
+      entityUrl: customer ? `/messages?customerId=${customer.id}` : '/settings/sms',
+    })
 
-    return NextResponse.json({ received: true });
+    return NextResponse.json({ received: true })
   } catch (error) {
-    (await requestLogger({ route: "webhooks/sms/vonage" })).error("Inbound SMS failed", {
+    ;(await requestLogger({ route: 'webhooks/sms/vonage' })).error('Inbound SMS failed', {
       err: error,
-    });
-    return NextResponse.json({ received: true });
+    })
+    return NextResponse.json({ received: true })
   }
 }

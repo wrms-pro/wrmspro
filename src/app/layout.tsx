@@ -162,7 +162,10 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body className={`${jakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body
+        className={`${jakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+        suppressHydrationWarning
+      >
         {/* Google Analytics: marketing pages only -- see MarketingAnalytics. */}
         <MarketingAnalytics />
         <PostHogProvider

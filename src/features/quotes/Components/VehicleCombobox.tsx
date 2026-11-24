@@ -167,7 +167,12 @@ export function VehicleCombobox({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" role="combobox" aria-label={placeholder} className="w-full justify-between font-normal">
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-label={placeholder}
+          className="w-full justify-between font-normal"
+        >
           <span className="truncate">{selected ? formatVehicle(selected) : placeholder}</span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>

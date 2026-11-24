@@ -114,9 +114,11 @@ describe('withJobLease', () => {
     acquired()
     vi.mocked(db.$executeRaw).mockRejectedValue(new Error('gone'))
 
-    await expect(withJobLease('nightly', async () => {
-      // a job that does nothing, so only the lease handling is observed
-    })).resolves.toBe('ran')
+    await expect(
+      withJobLease('nightly', async () => {
+        // a job that does nothing, so only the lease handling is observed
+      })
+    ).resolves.toBe('ran')
   })
 
   it('identifies this process with a value it did not have before restart', () => {

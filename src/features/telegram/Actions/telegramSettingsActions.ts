@@ -52,7 +52,12 @@ export async function setTelegramSettings(settings: { botToken: string }) {
         // Reconnecting without retyping the token sends back its mask; use the
         // stored token, which is what the owner meant.
         let botToken = settings.botToken
-        if (!(ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN in withoutUntouchedSecrets({ [ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN]: botToken }))) {
+        if (
+          !(
+            ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN in
+            withoutUntouchedSecrets({ [ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN]: botToken })
+          )
+        ) {
           const stored = await tx.appSetting.findFirst({
             where: { organizationId, key: ORG_TELEGRAM_KEYS.TELEGRAM_BOT_TOKEN },
             select: { value: true },

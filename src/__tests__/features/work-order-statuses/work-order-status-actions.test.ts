@@ -178,11 +178,7 @@ describe('workOrderStatusActions', () => {
 
   describe('reorderWorkOrderStatuses', () => {
     it('updates sortOrder for all ids in the stage', async () => {
-      workOrderStatus.findMany.mockResolvedValue([
-        { id: 's-1' },
-        { id: 's-2' },
-        { id: 's-3' },
-      ])
+      workOrderStatus.findMany.mockResolvedValue([{ id: 's-1' }, { id: 's-2' }, { id: 's-3' }])
       workOrderStatus.update.mockResolvedValue({})
 
       const result = await reorderWorkOrderStatuses({

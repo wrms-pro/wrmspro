@@ -38,7 +38,8 @@ describe('alertJobActivity', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+      fn(db)) as never)
   })
   const job = { id: 'sr-1', title: 'Brakes', invoiceNumber: 'INV-1', vehicleId: 'v-1' }
 

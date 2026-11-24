@@ -1,27 +1,24 @@
-"use server";
+'use server'
 
-import { headers } from "next/headers";
-import { PLAN_PRICING } from "@/lib/pricing";
-import { getLocale, getTranslations } from "next-intl/server";
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { withTenant } from "@/lib/tenant-db";
-import { logAudit } from "@/lib/audit";
+import { headers } from 'next/headers'
+import { PLAN_PRICING } from '@/lib/pricing'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { auth } from '@/lib/auth'
+import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
+import { logAudit } from '@/lib/audit'
 import {
   installDefaultInspectionTemplates,
   installDefaultLaborPresets,
-} from "../Lib/onboardingDefaults";
-import { seedSampleData } from "../Lib/sampleData";
-import {
-  CHECKLIST_DISMISSED_KEY,
-  SAMPLE_DATA_IDS_KEY,
-} from "../Lib/onboardingKeys";
-import type { ActionResult } from "@/lib/with-auth";
-import { logger } from "@/lib/logger";
-import { setActiveOrgCookie } from "@/lib/active-org-cookie";
-import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
+} from '../Lib/onboardingDefaults'
+import { seedSampleData } from '../Lib/sampleData'
+import { CHECKLIST_DISMISSED_KEY, SAMPLE_DATA_IDS_KEY } from '../Lib/onboardingKeys'
+import type { ActionResult } from '@/lib/with-auth'
+import { logger } from '@/lib/logger'
+import { setActiveOrgCookie } from '@/lib/active-org-cookie'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 
-const log = logger.child({ component: "onboarding-provision" });
+const log = logger.child({ component: 'onboarding-provision' })
 
 export async function provisionOnboarding(
   workshopName: string,
@@ -30,30 +27,30 @@ export async function provisionOnboarding(
   timezone?: string
 ): Promise<ActionResult<{ organizationId: string }>> {
   try {
-    const session = await auth.api.getSession({ headers: new Headers(await headers()) });
+    const session = await auth.api.getSession({ headers: new Headers(await headers()) })
     if (!session?.user?.id) {
-      return { success: false, error: "Unauthorized" };
+      return { success: false, error: 'Unauthorized' }
     }
 
     // Guard against duplicate org creation
     const existingMembership = await db.organizationMember.findFirst({
       where: { userId: session.user.id },
-    });
+    })
     if (existingMembership) {
-      return { success: false, error: "You already belong to an organization" };
+      return { success: false, error: 'You already belong to an organization' }
     }
 
     const org = await db.$transaction(async (tx) => {
       const created = await tx.organization.create({
         data: { name: workshopName },
-      });
+      })
       await tx.organizationMember.create({
         data: {
           userId: session.user.id,
           organizationId: created.id,
-          role: "owner",
+          role: 'owner',
         },
-      });
+      })
       if (timezone) {
         await tx.appSetting.create({
           data: {
@@ -62,12 +59,12 @@ export async function provisionOnboarding(
             key: SETTING_KEYS.TIMEZONE,
             value: timezone,
           },
-        });
+        })
       }
-      return created;
-    });
+      return created
+    })
 
-    await setActiveOrgCookie(org.id);
+    await setActiveOrgCookie(org.id)
 
     // Find plan mapping
     const planMetaMap: Record<string, { price: number; maxMembers: number }> = {
@@ -75,12 +72,12 @@ export async function provisionOnboarding(
       small: { price: PLAN_PRICING.small.monthly, maxMembers: PLAN_PRICING.small.users },
       team: { price: PLAN_PRICING.team.monthly, maxMembers: PLAN_PRICING.team.users },
       large: { price: PLAN_PRICING.large.monthly, maxMembers: PLAN_PRICING.large.users },
-    };
-    const planMeta = planMetaMap[plan] ?? { price: 0, maxMembers: 1 };
-    
+    }
+    const planMeta = planMetaMap[plan] ?? { price: 0, maxMembers: 1 }
+
     // Set a dummy price ID for the plan
-    const dummyPriceId = `price_dummy_${plan}`;
-    
+    const dummyPriceId = `price_dummy_${plan}`
+
     // Upsert plan if needed
     const subscriptionPlan = await db.subscriptionPlan.upsert({
       where: { stripePriceId: dummyPriceId },
@@ -91,12 +88,12 @@ export async function provisionOnboarding(
         interval: 'month',
         maxMembers: planMeta.maxMembers,
       },
-      update: {}
-    });
+      update: {},
+    })
 
-    const now = new Date();
+    const now = new Date()
     // 14 day trial
-    const trialEnd = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
+    const trialEnd = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000)
 
     await withTenant(org.id, (tx) =>
       tx.subscription.upsert({
@@ -117,8 +114,8 @@ export async function provisionOnboarding(
           currentPeriodEnd: trialEnd,
         },
       })
-    );
-    
+    )
+
     await withTenant(org.id, (tx) =>
       tx.appSetting.upsert({
         where: { organizationId_key: { organizationId: org.id, key: 'license.plan' } },
@@ -130,24 +127,16 @@ export async function provisionOnboarding(
         },
         update: { value: plan },
       })
-    );
+    )
 
     try {
-      const [locale, t] = await Promise.all([
-        getLocale(),
-        getTranslations("onboarding"),
-      ]);
+      const [locale, t] = await Promise.all([getLocale(), getTranslations('onboarding')])
 
-      const template = await installDefaultInspectionTemplates(org.id, locale);
-      await installDefaultLaborPresets(org.id, session.user.id, t);
+      const template = await installDefaultInspectionTemplates(org.id, locale)
+      await installDefaultLaborPresets(org.id, session.user.id, t)
 
       if (loadSampleData) {
-        const sampleIds = await seedSampleData(
-          org.id,
-          session.user.id,
-          t,
-          template
-        );
+        const sampleIds = await seedSampleData(org.id, session.user.id, t, template)
         await withTenant(org.id, (tx) =>
           tx.appSetting.create({
             data: {
@@ -157,7 +146,7 @@ export async function provisionOnboarding(
               userId: session.user.id,
             },
           })
-        );
+        )
       }
 
       await withTenant(org.id, (tx) =>
@@ -165,46 +154,47 @@ export async function provisionOnboarding(
           data: {
             organizationId: org.id,
             key: CHECKLIST_DISMISSED_KEY,
-            value: "false",
+            value: 'false',
             userId: session.user.id,
           },
         })
-      );
+      )
     } catch (setupError) {
-      log.error("First-run setup failed", { err: setupError });
+      log.error('First-run setup failed', { err: setupError })
     }
 
-    const h = await headers();
-    const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
-    const userAgent = h.get("user-agent") || null;
-    const ctx = { userId: session.user.id, organizationId: org.id };
+    const h = await headers()
+    const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || null
+    const userAgent = h.get('user-agent') || null
+    const ctx = { userId: session.user.id, organizationId: org.id }
     logAudit(ctx, {
-      action: "auth.register",
+      action: 'auth.register',
       message: `New user registered: ${session.user.email}`,
-      ip, userAgent,
+      ip,
+      userAgent,
     }).catch((err) => {
       // Audit is best effort here -- onboarding must not fail over it -- but a
       // missing audit row should at least be visible.
-      log.warn("audit log write failed", { err });
-    });
+      log.warn('audit log write failed', { err })
+    })
     logAudit(ctx, {
-      action: "organization.create",
-      entity: "Organization",
+      action: 'organization.create',
+      entity: 'Organization',
       entityId: org.id,
       message: `Created organization: ${workshopName}`,
       metadata: { organizationName: workshopName },
-      ip, userAgent,
+      ip,
+      userAgent,
     }).catch((err) => {
       // Audit is best effort here -- onboarding must not fail over it -- but a
       // missing audit row should at least be visible.
-      log.warn("audit log write failed", { err });
-    });
+      log.warn('audit log write failed', { err })
+    })
 
-    return { success: true, data: { organizationId: org.id } };
+    return { success: true, data: { organizationId: org.id } }
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "An unexpected error occurred";
-    log.error("Onboarding provisioning failed", { reason: message });
-    return { success: false, error: message };
+    const message = error instanceof Error ? error.message : 'An unexpected error occurred'
+    log.error('Onboarding provisioning failed', { reason: message })
+    return { success: false, error: message }
   }
 }

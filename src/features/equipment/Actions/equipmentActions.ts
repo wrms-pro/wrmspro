@@ -5,10 +5,7 @@ import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { auditDetails } from '@/lib/audit'
-import {
-  createEquipmentSchema,
-  updateEquipmentSchema,
-} from '../Schema/equipmentSchema'
+import { createEquipmentSchema, updateEquipmentSchema } from '../Schema/equipmentSchema'
 
 export async function listEquipment(params?: {
   status?: string
@@ -41,17 +38,11 @@ export async function listEquipment(params?: {
           },
           take,
           skip,
-          orderBy: [
-            { status: 'asc' },
-            { serviceDueAt: 'asc' },
-            { name: 'asc' },
-          ],
+          orderBy: [{ status: 'asc' }, { serviceDueAt: 'asc' }, { name: 'asc' }],
         })
       }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.SERVICES },
-      ],
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
 }
@@ -67,9 +58,7 @@ export async function getEquipment(id: string) {
         return item
       }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.SERVICES },
-      ],
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
 }
@@ -127,12 +116,22 @@ export async function updateEquipment(rawInput: unknown) {
           where: { id: validated.id },
           data: {
             ...(validated.name !== undefined ? { name: validated.name } : {}),
-            ...(validated.serialNumber !== undefined ? { serialNumber: validated.serialNumber || null } : {}),
-            ...(validated.modelNumber !== undefined ? { modelNumber: validated.modelNumber || null } : {}),
-            ...(validated.manufacturer !== undefined ? { manufacturer: validated.manufacturer || null } : {}),
+            ...(validated.serialNumber !== undefined
+              ? { serialNumber: validated.serialNumber || null }
+              : {}),
+            ...(validated.modelNumber !== undefined
+              ? { modelNumber: validated.modelNumber || null }
+              : {}),
+            ...(validated.manufacturer !== undefined
+              ? { manufacturer: validated.manufacturer || null }
+              : {}),
             ...(validated.status !== undefined ? { status: validated.status } : {}),
-            ...(validated.serviceDueAt !== undefined ? { serviceDueAt: validated.serviceDueAt } : {}),
-            ...(validated.lastServicedAt !== undefined ? { lastServicedAt: validated.lastServicedAt } : {}),
+            ...(validated.serviceDueAt !== undefined
+              ? { serviceDueAt: validated.serviceDueAt }
+              : {}),
+            ...(validated.lastServicedAt !== undefined
+              ? { lastServicedAt: validated.lastServicedAt }
+              : {}),
             ...(validated.notes !== undefined ? { notes: validated.notes || null } : {}),
           },
         })

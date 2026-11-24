@@ -14,7 +14,11 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { amountOutstanding, effectiveTotal, sumPayments } from '@/features/invoices/Lib/invoiceAmounts'
+import {
+  amountOutstanding,
+  effectiveTotal,
+  sumPayments,
+} from '@/features/invoices/Lib/invoiceAmounts'
 import { Money } from '@/lib/money'
 
 type Rec = { totalAmount: number; cost: number; manuallyPaid?: boolean; payments: number[] }
@@ -31,7 +35,11 @@ function summarise(records: Rec[]) {
     collected = collected.add(paid)
     outstanding = outstanding.add(amountOutstanding(total, paid))
   }
-  return { revenue: revenue.toNumber(), collected: collected.toNumber(), outstanding: outstanding.toNumber() }
+  return {
+    revenue: revenue.toNumber(),
+    collected: collected.toNumber(),
+    outstanding: outstanding.toNumber(),
+  }
 }
 
 describe('amountOutstanding', () => {

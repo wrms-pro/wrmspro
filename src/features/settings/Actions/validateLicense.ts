@@ -24,15 +24,12 @@ export async function validateLicense(licenseKey: string) {
       let expiresAt = ''
 
       try {
-        const response = await fetch(
-          licenseValidateUrl(),
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ key, organizationId: ctx.organizationId }),
-            signal: AbortSignal.timeout(10000),
-          }
-        )
+        const response = await fetch(licenseValidateUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key, organizationId: ctx.organizationId }),
+          signal: AbortSignal.timeout(10000),
+        })
 
         if (!response.ok) {
           // A 5xx is no more an answer than a dropped connection, and the

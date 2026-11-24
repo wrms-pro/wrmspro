@@ -6,7 +6,10 @@ const ALGORITHM = 'aes-256-gcm'
  * Returns a 32-byte key derived from server environment secret or fallback.
  */
 function getMasterKey(): Buffer {
-  const secret = process.env.BETTER_AUTH_SECRET || process.env.CRON_SECRET || 'wrms-pro-master-backup-secret-key-32b'
+  const secret =
+    process.env.BETTER_AUTH_SECRET ||
+    process.env.CRON_SECRET ||
+    'wrms-pro-master-backup-secret-key-32b'
   return createHash('sha256').update(secret).digest()
 }
 

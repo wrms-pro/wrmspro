@@ -10,11 +10,7 @@ import {
   lookupFaultCodeSchema,
   searchFaultCodeSchema,
 } from '../Schema/faultCodeSchema'
-import {
-  decodeGenericDtc,
-  searchDtcDictionary,
-  type DtcCodeEntry,
-} from '../Lib/dtcDictionary'
+import { decodeGenericDtc, searchDtcDictionary, type DtcCodeEntry } from '../Lib/dtcDictionary'
 
 /**
  * Searches the bundled generic OBD-II/DTC fault code dictionary.
@@ -128,9 +124,7 @@ export async function listVehicleFaultCodes(vehicleId: string) {
         })
       }),
     {
-      requiredPermissions: [
-        { action: PermissionAction.READ, subject: PermissionSubject.VEHICLES },
-      ],
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
   )
 }

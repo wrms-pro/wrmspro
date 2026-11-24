@@ -16,35 +16,35 @@ export async function updateQuoteAttachment(input: unknown) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      const data = updateAttachmentSchema.parse(input)
+        const data = updateAttachmentSchema.parse(input)
 
-      const attachment = await tx.quoteAttachment.findFirst({
-        where: {
-          id: data.id,
-          quote: { organizationId },
-        },
-        include: {
-          quote: { select: { id: true } },
-        },
-      })
-      if (!attachment) throw new Error('Attachment not found')
+        const attachment = await tx.quoteAttachment.findFirst({
+          where: {
+            id: data.id,
+            quote: { organizationId },
+          },
+          include: {
+            quote: { select: { id: true } },
+          },
+        })
+        if (!attachment) throw new Error('Attachment not found')
 
-      const updated = await tx.quoteAttachment.update({
-        where: { id: data.id },
-        data: {
-          ...(data.description !== undefined && {
-            description: data.description,
-          }),
-          ...(data.includeInInvoice !== undefined && {
-            includeInInvoice: data.includeInInvoice,
-          }),
-        },
-      })
+        const updated = await tx.quoteAttachment.update({
+          where: { id: data.id },
+          data: {
+            ...(data.description !== undefined && {
+              description: data.description,
+            }),
+            ...(data.includeInInvoice !== undefined && {
+              includeInInvoice: data.includeInInvoice,
+            }),
+          },
+        })
 
-      revalidatePath(`/quotes/${attachment.quote.id}`)
+        revalidatePath(`/quotes/${attachment.quote.id}`)
 
-      return updated
-    }),
+        return updated
+      }),
     {
       requiredPermissions: [
         {

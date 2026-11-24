@@ -164,7 +164,10 @@ export function NotesTable({
                     )}
                     {n.isPinned ? t('unpin') : t('pin')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive-text" onClick={() => onDeleteNote(n.id)}>
+                  <DropdownMenuItem
+                    className="text-destructive-text"
+                    onClick={() => onDeleteNote(n.id)}
+                  >
                     <Trash2 className="mr-2 h-4 w-4" />
                     {t('delete')}
                   </DropdownMenuItem>

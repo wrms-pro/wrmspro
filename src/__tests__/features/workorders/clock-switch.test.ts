@@ -55,7 +55,8 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(getCachedSession).mockResolvedValue({ user: { id: 'user-1' } } as never)
   vi.mocked(getCachedMembership).mockResolvedValue({
     organizationId: ORG,
@@ -137,7 +138,10 @@ describe('clockIn', () => {
     expect(db.$transaction).toHaveBeenCalledTimes(1)
     expect(result.data?.switchedFrom).toEqual({ id: 'te-open', job: 'INV-2001' })
     await flush()
-    const event = vi.mocked(logAuditAfterResponse).mock.calls[0]?.[1] as { message: string; metadata: object }
+    const event = vi.mocked(logAuditAfterResponse).mock.calls[0]?.[1] as {
+      message: string
+      metadata: object
+    }
     expect(event.message).toMatch(/switched jobs from INV-2001/)
     expect(event.metadata).toEqual({ stoppedEntryId: 'te-open' })
   })
@@ -155,9 +159,9 @@ describe('clockIn', () => {
   it('records which surface clocked on, defaulting to the browser', async () => {
     await clockIn({ serviceRecordId: 'sr-1', source: 'app' })
     await clockIn({ serviceRecordId: 'sr-1' })
-    const sources = vi.mocked(db.timeEntry.create).mock.calls.map(
-      (call) => (call[0].data as { source: string }).source
-    )
+    const sources = vi
+      .mocked(db.timeEntry.create)
+      .mock.calls.map((call) => (call[0].data as { source: string }).source)
     expect(sources).toEqual(['app', 'web'])
   })
 

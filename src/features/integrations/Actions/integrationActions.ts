@@ -16,7 +16,12 @@ import {
   lookupRegCheck,
   lookupVegvesen,
 } from '../Adapters/vehicleRegistryAdapters'
-import { DISCONNECTABLE, INTEGRATION_KEYS, TESTABLE, integrationCatalog } from '../Lib/integrationCatalog'
+import {
+  DISCONNECTABLE,
+  INTEGRATION_KEYS,
+  TESTABLE,
+  integrationCatalog,
+} from '../Lib/integrationCatalog'
 
 /**
  * Settings -> Integrations: one view of every service, with its real state.
@@ -78,7 +83,10 @@ export async function disconnectIntegration(input: unknown) {
       demoGuard()
       const { id } = idInput.parse(input)
       if (!DISCONNECTABLE.has(id)) {
-        throw new AppError('VALIDATION_ERROR', 'That integration is disconnected from its own settings page.')
+        throw new AppError(
+          'VALIDATION_ERROR',
+          'That integration is disconnected from its own settings page.'
+        )
       }
       const keys = INTEGRATION_KEYS[id]
 
@@ -92,12 +100,16 @@ export async function disconnectIntegration(input: unknown) {
 
         const remove = [...keys.owned]
         // Only clear the "active provider" choice if it points at this one.
-        if (keys.selector && value(keys.selector[0]) === keys.selector[1]) remove.push(keys.selector[0])
+        if (keys.selector && value(keys.selector[0]) === keys.selector[1])
+          remove.push(keys.selector[0])
         await tx.appSetting.deleteMany({ where: { organizationId, key: { in: remove } } })
 
         const enabled = value('payment.providersEnabled')
         if (enabled !== undefined) {
-          const remaining = enabled.split(',').map((p) => p.trim()).filter((p) => p && p !== id)
+          const remaining = enabled
+            .split(',')
+            .map((p) => p.trim())
+            .filter((p) => p && p !== id)
           await tx.appSetting.updateMany({
             where: { organizationId, key: 'payment.providersEnabled' },
             data: { value: remaining.join(',') },
@@ -164,7 +176,9 @@ export async function saveIntegrationSettings(input: unknown) {
       return { id, saved: entries.length }
     },
     {
-      requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }],
+      requiredPermissions: [
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
+      ],
     }
   )
 }
@@ -190,7 +204,10 @@ export async function testIntegrationConnection(input: unknown) {
         try {
           provider = getPaymentProvider(id, settings)
         } catch {
-          throw new AppError('VALIDATION_ERROR', 'Its credentials are not all saved yet. Finish setting it up on the Payment settings page.')
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'Its credentials are not all saved yet. Finish setting it up on the Payment settings page.'
+          )
         }
         try {
           await provider.validateCredentials()
@@ -209,9 +226,15 @@ export async function testIntegrationConnection(input: unknown) {
         if (!username) throw new AppError('VALIDATION_ERROR', 'RegCheck username is not saved yet.')
         try {
           // Probe RegCheck with a test plate query
-          await lookupRegCheck('TEST12', { username, country: settings['vehicle.regcheck.country'] || 'AU' })
+          await lookupRegCheck('TEST12', {
+            username,
+            country: settings['vehicle.regcheck.country'] || 'AU',
+          })
         } catch (err: any) {
-          if (err.message?.includes('username is incorrect') || err.message?.includes('No credits')) {
+          if (
+            err.message?.includes('username is incorrect') ||
+            err.message?.includes('No credits')
+          ) {
             throw new AppError('VALIDATION_ERROR', err.message)
           }
         }
@@ -227,7 +250,10 @@ export async function testIntegrationConnection(input: unknown) {
           await lookupVegvesen('XX00000', { apiKey })
         } catch (err: any) {
           if (err.message?.includes('401') || err.message?.includes('403')) {
-            throw new AppError('VALIDATION_ERROR', 'Statens vegvesen rejected the API key (401/403).')
+            throw new AppError(
+              'VALIDATION_ERROR',
+              'Statens vegvesen rejected the API key (401/403).'
+            )
           }
         }
         return { id, ok: true as const }
@@ -236,12 +262,19 @@ export async function testIntegrationConnection(input: unknown) {
       // 4. OpenAPI Automotive
       if (id === 'openapi-automotive') {
         const token = settings['vehicle.openapi.token']
-        if (!token) throw new AppError('VALIDATION_ERROR', 'OpenAPI Automotive token is not saved yet.')
+        if (!token)
+          throw new AppError('VALIDATION_ERROR', 'OpenAPI Automotive token is not saved yet.')
         try {
-          await lookupOpenApiAutomotive('TEST1', { token, country: (settings['vehicle.openapi.country'] || 'GB') as any })
+          await lookupOpenApiAutomotive('TEST1', {
+            token,
+            country: (settings['vehicle.openapi.country'] || 'GB') as any,
+          })
         } catch (err: any) {
           if (err.message?.includes('401') || err.message?.includes('403')) {
-            throw new AppError('VALIDATION_ERROR', 'OpenAPI Automotive rejected the token (401/403).')
+            throw new AppError(
+              'VALIDATION_ERROR',
+              'OpenAPI Automotive rejected the token (401/403).'
+            )
           }
         }
         return { id, ok: true as const }
@@ -250,11 +283,18 @@ export async function testIntegrationConnection(input: unknown) {
       // 5. Google Calendar
       if (id === 'google-calendar') {
         const token = settings['calendar.google.accessToken']
-        if (!token) throw new AppError('VALIDATION_ERROR', 'Google Calendar is not connected yet. Connect your Google account first.')
+        if (!token)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'Google Calendar is not connected yet. Connect your Google account first.'
+          )
         try {
           await listGoogleCalendars(token)
         } catch (err: any) {
-          throw new AppError('VALIDATION_ERROR', `Google Calendar connection check failed: ${err.message}`)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            `Google Calendar connection check failed: ${err.message}`
+          )
         }
         return { id, ok: true as const }
       }
@@ -262,11 +302,18 @@ export async function testIntegrationConnection(input: unknown) {
       // 6. Microsoft 365
       if (id === 'microsoft-365') {
         const token = settings['calendar.microsoft.accessToken']
-        if (!token) throw new AppError('VALIDATION_ERROR', 'Microsoft 365 is not connected yet. Connect your Microsoft account first.')
+        if (!token)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'Microsoft 365 is not connected yet. Connect your Microsoft account first.'
+          )
         try {
           await listMicrosoftCalendars(token)
         } catch (err: any) {
-          throw new AppError('VALIDATION_ERROR', `Microsoft 365 connection check failed: ${err.message}`)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            `Microsoft 365 connection check failed: ${err.message}`
+          )
         }
         return { id, ok: true as const }
       }
@@ -274,12 +321,19 @@ export async function testIntegrationConnection(input: unknown) {
       // 7. Zoom
       if (id === 'zoom') {
         const token = settings['video.zoom.accessToken']
-        if (!token) throw new AppError('VALIDATION_ERROR', 'Zoom is not connected yet. Connect your Zoom account first.')
+        if (!token)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'Zoom is not connected yet. Connect your Zoom account first.'
+          )
         const res = await fetch('https://api.zoom.us/v2/users/me', {
           headers: { Authorization: `Bearer ${token}` },
         })
         if (!res.ok) {
-          throw new AppError('VALIDATION_ERROR', `Zoom rejected the access token (${res.status}). Please reconnect.`)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            `Zoom rejected the access token (${res.status}). Please reconnect.`
+          )
         }
         return { id, ok: true as const }
       }
@@ -290,14 +344,23 @@ export async function testIntegrationConnection(input: unknown) {
         const realmId = settings['accounting.quickbooks.realmId']
         const useSandbox = settings['accounting.quickbooks.useSandbox'] === 'true'
         if (!token || !realmId) {
-          throw new AppError('VALIDATION_ERROR', 'QuickBooks is not connected yet. Connect your Intuit account first.')
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'QuickBooks is not connected yet. Connect your Intuit account first.'
+          )
         }
         const host = useSandbox ? 'sandbox-quickbooks.api.intuit.com' : 'quickbooks.api.intuit.com'
-        const res = await fetch(`https://${host}/v3/company/${encodeURIComponent(realmId)}/companyinfo/${encodeURIComponent(realmId)}`, {
-          headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-        })
+        const res = await fetch(
+          `https://${host}/v3/company/${encodeURIComponent(realmId)}/companyinfo/${encodeURIComponent(realmId)}`,
+          {
+            headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+          }
+        )
         if (!res.ok) {
-          throw new AppError('VALIDATION_ERROR', `QuickBooks rejected the token or realmId (${res.status}). Please reconnect.`)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            `QuickBooks rejected the token or realmId (${res.status}). Please reconnect.`
+          )
         }
         return { id, ok: true as const }
       }
@@ -307,7 +370,10 @@ export async function testIntegrationConnection(input: unknown) {
         const token = settings['accounting.xero.accessToken']
         const tenantId = settings['accounting.xero.tenantId']
         if (!token || !tenantId) {
-          throw new AppError('VALIDATION_ERROR', 'Xero is not connected yet. Connect your Xero account first.')
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'Xero is not connected yet. Connect your Xero account first.'
+          )
         }
         const res = await fetch('https://api.xero.com/api.xro/2.0/Organisation', {
           headers: {
@@ -317,7 +383,10 @@ export async function testIntegrationConnection(input: unknown) {
           },
         })
         if (!res.ok) {
-          throw new AppError('VALIDATION_ERROR', `Xero rejected the token or tenant (${res.status}). Please reconnect.`)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            `Xero rejected the token or tenant (${res.status}). Please reconnect.`
+          )
         }
         return { id, ok: true as const }
       }
@@ -327,16 +396,25 @@ export async function testIntegrationConnection(input: unknown) {
         const token = settings['accounting.zoho.accessToken']
         const orgId = settings['accounting.zoho.organizationId']
         if (!token || !orgId) {
-          throw new AppError('VALIDATION_ERROR', 'Zoho Books is not connected yet. Connect your Zoho account first.')
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'Zoho Books is not connected yet. Connect your Zoho account first.'
+          )
         }
-        const res = await fetch(`https://www.zohoapis.com.au/books/v3/organizations/${encodeURIComponent(orgId)}`, {
-          headers: {
-            Authorization: `Zoho-oauthtoken ${token}`,
-            Accept: 'application/json',
-          },
-        })
+        const res = await fetch(
+          `https://www.zohoapis.com.au/books/v3/organizations/${encodeURIComponent(orgId)}`,
+          {
+            headers: {
+              Authorization: `Zoho-oauthtoken ${token}`,
+              Accept: 'application/json',
+            },
+          }
+        )
         if (!res.ok) {
-          throw new AppError('VALIDATION_ERROR', `Zoho Books rejected the token or organization (${res.status}). Please reconnect.`)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            `Zoho Books rejected the token or organization (${res.status}). Please reconnect.`
+          )
         }
         return { id, ok: true as const }
       }
@@ -347,7 +425,9 @@ export async function testIntegrationConnection(input: unknown) {
         if (!endpointUrl) {
           throw new AppError('VALIDATION_ERROR', 'Custom AI endpoint URL is not configured yet.')
         }
-        const { testOpenAICompatibleConnection } = await import('../Adapters/openaiCompatibleAdapter')
+        const { testOpenAICompatibleConnection } = await import(
+          '../Adapters/openaiCompatibleAdapter'
+        )
         await testOpenAICompatibleConnection({
           endpointUrl,
           apiKey: settings['ai.custom.apiKey'],
@@ -371,7 +451,10 @@ export async function testIntegrationConnection(input: unknown) {
         const accessKeyId = settings['storage.s3.accessKeyId']
         const secretAccessKey = settings['storage.s3.secretAccessKey']
         if (!bucket || !accessKeyId || !secretAccessKey) {
-          throw new AppError('VALIDATION_ERROR', 'S3 bucket, Access Key ID, and Secret Access Key are required.')
+          throw new AppError(
+            'VALIDATION_ERROR',
+            'S3 bucket, Access Key ID, and Secret Access Key are required.'
+          )
         }
         const { testS3DestinationConnection } = await import('../Adapters/s3DestinationAdapter')
         await testS3DestinationConnection({
@@ -387,7 +470,9 @@ export async function testIntegrationConnection(input: unknown) {
       return { id, ok: true as const }
     },
     {
-      requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS }],
+      requiredPermissions: [
+        { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
+      ],
     }
   )
 }

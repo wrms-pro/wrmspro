@@ -114,7 +114,13 @@ export function AdminUserDetails({ user }: { user: UserDetails }) {
                 <Badge variant="outline" className="border-warning/30 bg-warning/10 text-warning">
                   {t('userDetails.notVerified')}
                 </Badge>
-                <Button size="sm" variant="outline" className="h-7 text-xs" onClick={handleMarkVerified} disabled={verifying}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs"
+                  onClick={handleMarkVerified}
+                  disabled={verifying}
+                >
                   <BadgeCheck className="mr-1 h-3 w-3" />
                   {t('userDetails.markVerified')}
                 </Button>

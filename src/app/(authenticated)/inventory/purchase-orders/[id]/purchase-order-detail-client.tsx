@@ -304,9 +304,7 @@ export function PurchaseOrderDetailClient({
                         className="text-right"
                         aria-label={t('receivingNow')}
                         value={receipts[line.id] ?? '0'}
-                        onChange={(e) =>
-                          setReceipts({ ...receipts, [line.id]: e.target.value })
-                        }
+                        onChange={(e) => setReceipts({ ...receipts, [line.id]: e.target.value })}
                       />
                     </TableCell>
                   </TableRow>

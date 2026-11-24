@@ -1,10 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import {
-  type OpenAICompatibleConfig,
-} from '@/features/integrations/Adapters/openaiCompatibleAdapter'
-import {
-  testS3DestinationConnection,
-} from '@/features/integrations/Adapters/s3DestinationAdapter'
+import { type OpenAICompatibleConfig } from '@/features/integrations/Adapters/openaiCompatibleAdapter'
+import { testS3DestinationConnection } from '@/features/integrations/Adapters/s3DestinationAdapter'
 
 describe('Custom OpenAI-Compatible LLM Adapter', () => {
   it('handles custom endpoint URL normalization', () => {

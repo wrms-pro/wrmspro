@@ -51,26 +51,26 @@ CREATE TABLE "technician_absences" (
 );
 
 -- AlterTable
-ALTER TABLE "service_records" ADD COLUMN "warrantyStatus" TEXT;
-ALTER TABLE "service_records" ADD COLUMN "warrantyMonths" INTEGER;
-ALTER TABLE "service_records" ADD COLUMN "warrantyMileage" INTEGER;
-ALTER TABLE "service_records" ADD COLUMN "warrantyExpiresAt" TIMESTAMP(3);
-ALTER TABLE "service_records" ADD COLUMN "warrantyNotes" TEXT;
-ALTER TABLE "service_records" ADD COLUMN "customStatusId" TEXT;
-ALTER TABLE "service_records" ADD COLUMN "customStatusSince" TIMESTAMP(3);
+ALTER TABLE "service_records" ADD COLUMN IF NOT EXISTS "warrantyStatus" TEXT;
+ALTER TABLE "service_records" ADD COLUMN IF NOT EXISTS "warrantyMonths" INTEGER;
+ALTER TABLE "service_records" ADD COLUMN IF NOT EXISTS "warrantyMileage" INTEGER;
+ALTER TABLE "service_records" ADD COLUMN IF NOT EXISTS "warrantyExpiresAt" TIMESTAMP(3);
+ALTER TABLE "service_records" ADD COLUMN IF NOT EXISTS "warrantyNotes" TEXT;
+ALTER TABLE "service_records" ADD COLUMN IF NOT EXISTS "customStatusId" TEXT;
+ALTER TABLE "service_records" ADD COLUMN IF NOT EXISTS "customStatusSince" TIMESTAMP(3);
 
 -- AlterTable
-ALTER TABLE "quotes" ADD COLUMN "warrantyStatus" TEXT;
-ALTER TABLE "quotes" ADD COLUMN "warrantyMonths" INTEGER;
-ALTER TABLE "quotes" ADD COLUMN "warrantyMileage" INTEGER;
-ALTER TABLE "quotes" ADD COLUMN "warrantyNotes" TEXT;
+ALTER TABLE "quotes" ADD COLUMN IF NOT EXISTS "warrantyStatus" TEXT;
+ALTER TABLE "quotes" ADD COLUMN IF NOT EXISTS "warrantyMonths" INTEGER;
+ALTER TABLE "quotes" ADD COLUMN IF NOT EXISTS "warrantyMileage" INTEGER;
+ALTER TABLE "quotes" ADD COLUMN IF NOT EXISTS "warrantyNotes" TEXT;
 
 -- AlterTable
-ALTER TABLE "invoices" ADD COLUMN "warrantyStatus" TEXT;
-ALTER TABLE "invoices" ADD COLUMN "warrantyMonths" INTEGER;
-ALTER TABLE "invoices" ADD COLUMN "warrantyMileage" INTEGER;
-ALTER TABLE "invoices" ADD COLUMN "warrantyExpiresAt" TIMESTAMP(3);
-ALTER TABLE "invoices" ADD COLUMN "warrantyNotes" TEXT;
+ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "warrantyStatus" TEXT;
+ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "warrantyMonths" INTEGER;
+ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "warrantyMileage" INTEGER;
+ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "warrantyExpiresAt" TIMESTAMP(3);
+ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "warrantyNotes" TEXT;
 
 -- CreateIndex
 CREATE INDEX "work_order_statuses_organizationId_stage_sortOrder_idx" ON "work_order_statuses"("organizationId", "stage", "sortOrder");

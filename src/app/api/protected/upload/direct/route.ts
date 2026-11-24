@@ -94,10 +94,14 @@ export async function POST(request: NextRequest) {
       const extension = extensionOf(parsed.data.fileName)
       const contentType = VIDEO_TYPES[extension]
       if (!contentType) {
-        return NextResponse.json({ error: 'Only MP4, WebM and MOV videos are supported' }, { status: 400 })
+        return NextResponse.json(
+          { error: 'Only MP4, WebM and MOV videos are supported' },
+          { status: 400 }
+        )
       }
       const oversized = checkUploadSize(parsed.data, MAX_SIZE)
-      if (oversized) return NextResponse.json({ error: oversized.error }, { status: oversized.status })
+      if (oversized)
+        return NextResponse.json({ error: oversized.error }, { status: oversized.status })
 
       const filename = `${crypto.randomUUID()}.${extension}`
       const uploadUrl = await storage.signedUploadUrl(
@@ -114,7 +118,11 @@ export async function POST(request: NextRequest) {
 
       // The key is rebuilt from the caller's own organisation, so a finish call
       // can only ever claim an object inside that tenant's prefix.
-      const key = { organizationId: ctx.organizationId, category: 'services', filename: parsed.data.filename }
+      const key = {
+        organizationId: ctx.organizationId,
+        category: 'services',
+        filename: parsed.data.filename,
+      }
       const meta = await storage.stat(key)
       if (!meta) return NextResponse.json({ error: 'Upload not found' }, { status: 404 })
 
@@ -125,7 +133,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error }, { status })
       }
 
-      if (meta.size > MAX_SIZE) return reject(`File must be under ${MAX_SIZE / (1024 * 1024)}MB`, 413)
+      if (meta.size > MAX_SIZE)
+        return reject(`File must be under ${MAX_SIZE / (1024 * 1024)}MB`, 413)
 
       // Same rule as every other upload: the type is what the bytes say, not
       // what the name or the browser claimed.

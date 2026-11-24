@@ -365,11 +365,7 @@ export function LaborPresetForm({
       >
         <DialogHeader>
           <DialogTitle>{preset ? t('form.editPackage') : t('form.addPackage')}</DialogTitle>
-          <DocsLink
-            href="/docs/workshop/labor-presets"
-            variant="hint"
-            className="self-start"
-          />
+          <DocsLink href="/docs/workshop/labor-presets" variant="hint" className="self-start" />
         </DialogHeader>
 
         {/* Mode tabs */}

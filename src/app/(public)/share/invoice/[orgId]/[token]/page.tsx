@@ -281,7 +281,6 @@ export default async function PublicInvoicePage({
       customFields={customFields}
       findings={findings}
       telegramBotLink={telegramBotLink}
-      
       taxLabel={taxLineName(
         {
           taxLabel: settingsMap['workshop.taxLabel'],

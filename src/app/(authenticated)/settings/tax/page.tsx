@@ -1,8 +1,8 @@
-import { getSettings } from "@/features/settings/Actions/settingsActions";
-import { getTaxBackfillCounts } from "@/features/settings/Actions/applyTaxRateToExisting";
-import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
-import { TaxSettings } from "./tax-settings";
-import { parseTaxComponents } from "@/lib/tax-components";
+import { getSettings } from '@/features/settings/Actions/settingsActions'
+import { getTaxBackfillCounts } from '@/features/settings/Actions/applyTaxRateToExisting'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { TaxSettings } from './tax-settings'
+import { parseTaxComponents } from '@/lib/tax-components'
 
 export default async function TaxSettingsPage() {
   const [result, backfillResult] = await Promise.all([
@@ -14,12 +14,12 @@ export default async function TaxSettingsPage() {
       SETTING_KEYS.TAX_COMPONENTS,
     ]),
     getTaxBackfillCounts(),
-  ]);
-  const settings = result.success && result.data ? result.data : {};
+  ])
+  const settings = result.success && result.data ? result.data : {}
   const taxBackfillCounts =
     backfillResult.success && backfillResult.data
       ? backfillResult.data
-      : { serviceRecords: 0, quotes: 0 };
+      : { serviceRecords: 0, quotes: 0 }
 
   return (
     <TaxSettings
@@ -27,5 +27,5 @@ export default async function TaxSettingsPage() {
       taxBackfillCounts={taxBackfillCounts}
       taxComponents={parseTaxComponents(settings[SETTING_KEYS.TAX_COMPONENTS])}
     />
-  );
+  )
 }

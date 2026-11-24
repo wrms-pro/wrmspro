@@ -92,7 +92,9 @@ export function IntegrationDetailClient({
 
   const isPasswordKey = (key: string) => {
     const k = key.toLowerCase()
-    return k.includes('secret') || k.includes('token') || k.includes('password') || k.includes('key')
+    return (
+      k.includes('secret') || k.includes('token') || k.includes('password') || k.includes('key')
+    )
   }
 
   return (

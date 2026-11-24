@@ -52,21 +52,28 @@ export async function POST(request: Request) {
     const signature = request.headers.get('stripe-signature')
 
     if (!signature) {
-      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Missing stripe-signature header')
+      ;(await requestLogger({ route: 'webhooks/subscription' })).error(
+        'Missing stripe-signature header'
+      )
       return NextResponse.json({ error: 'Missing stripe-signature header' }, { status: 400 })
     }
 
     const config = await getStripeConfig()
     if (!config.webhookSecret) {
-      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Webhook secret not configured in DB/env')
+      ;(await requestLogger({ route: 'webhooks/subscription' })).error(
+        'Webhook secret not configured in DB/env'
+      )
       return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 })
     }
 
-    let stripe: Stripe;
+    let stripe: Stripe
     try {
       stripe = await getStripeClient()
     } catch (err) {
-      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Failed to initialize Stripe client', { err })
+      ;(await requestLogger({ route: 'webhooks/subscription' })).error(
+        'Failed to initialize Stripe client',
+        { err }
+      )
       return NextResponse.json({ error: 'Stripe configuration error' }, { status: 500 })
     }
     let event: Stripe.Event
@@ -74,7 +81,9 @@ export async function POST(request: Request) {
     try {
       event = stripe.webhooks.constructEvent(body, signature, config.webhookSecret)
     } catch (err) {
-      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Invalid stripe signature', { err })
+      ;(await requestLogger({ route: 'webhooks/subscription' })).error('Invalid stripe signature', {
+        err,
+      })
       return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
     }
 
@@ -90,7 +99,9 @@ export async function POST(request: Request) {
         const plan = session.metadata.plan
 
         if (!organizationId || !plan) {
-          ;(await requestLogger({ route: 'webhooks/subscription' })).error('Missing metadata in checkout session')
+          ;(await requestLogger({ route: 'webhooks/subscription' })).error(
+            'Missing metadata in checkout session'
+          )
           return NextResponse.json({ error: 'Missing metadata' }, { status: 400 })
         }
 
@@ -98,7 +109,9 @@ export async function POST(request: Request) {
           typeof session.subscription === 'string' ? session.subscription : session.subscription?.id
 
         if (!subscriptionId) {
-          ;(await requestLogger({ route: 'webhooks/subscription' })).error('No subscription ID in checkout session')
+          ;(await requestLogger({ route: 'webhooks/subscription' })).error(
+            'No subscription ID in checkout session'
+          )
           return NextResponse.json({ error: 'No subscription ID in session' }, { status: 400 })
         }
 
@@ -110,7 +123,10 @@ export async function POST(request: Request) {
         const summary = summariseStripeSubscription(subscription, config)
         const planKey = summary.plan ?? (isPricedPlan(plan) ? plan : null)
         if (!planKey) {
-          ;(await requestLogger({ route: 'webhooks/subscription' })).error('Checkout for an unknown plan', { plan })
+          ;(await requestLogger({ route: 'webhooks/subscription' })).error(
+            'Checkout for an unknown plan',
+            { plan }
+          )
           return NextResponse.json({ error: 'Unknown plan' }, { status: 400 })
         }
         const extraUsersCount =
@@ -215,7 +231,9 @@ export async function POST(request: Request) {
         // else, so a workshop that moved plan kept the old plan's features --
         // paying for more and not getting it, or paying less and keeping it.
         const summary = summariseStripeSubscription(subscription, config)
-        const planRecord = summary.plan ? await planRecordFor(summary.plan, config, summary.interval) : null
+        const planRecord = summary.plan
+          ? await planRecordFor(summary.plan, config, summary.interval)
+          : null
         const orgId = existing.organizationId
         const owner = summary.plan
           ? ((await db.organizationMember.findFirst({
@@ -243,7 +261,12 @@ export async function POST(request: Request) {
           if (summary.plan && owner) {
             await tx.appSetting.upsert({
               where: { organizationId_key: { organizationId: orgId, key: 'license.plan' } },
-              create: { organizationId: orgId, key: 'license.plan', value: summary.plan, userId: owner.userId },
+              create: {
+                organizationId: orgId,
+                key: 'license.plan',
+                value: summary.plan,
+                userId: owner.userId,
+              },
               update: { value: summary.plan },
             })
           }
@@ -313,17 +336,14 @@ export async function POST(request: Request) {
         const isNewBillingModel =
           invoice.parent != null && invoice.parent.type === 'subscription_details'
 
-        const subscriptionDetails = isNewBillingModel
-          ? invoice.parent!.subscription_details
-          : null
+        const subscriptionDetails = isNewBillingModel ? invoice.parent!.subscription_details : null
 
         // Resolve the subscription ID: prefer the parent path (new model), then
         // fall back to the top-level field (legacy subscriptions).
         const rawSubscriptionId = isNewBillingModel
           ? subscriptionDetails?.subscription
           : (invoice as unknown as { subscription?: string | null }).subscription
-        const subscriptionId =
-          typeof rawSubscriptionId === 'string' ? rawSubscriptionId : null
+        const subscriptionId = typeof rawSubscriptionId === 'string' ? rawSubscriptionId : null
 
         // Stripe copies the subscription's metadata onto the invoice at
         // finalization, so the organisation arrives with the event and this
@@ -334,8 +354,7 @@ export async function POST(request: Request) {
         const metaOrgId = subscriptionDetails?.metadata?.organizationId ?? null
 
         if (subscriptionId) {
-          const orgId =
-            metaOrgId ?? (await resolveSubscriptionOrganization(subscriptionId, stripe))
+          const orgId = metaOrgId ?? (await resolveSubscriptionOrganization(subscriptionId, stripe))
           if (orgId) {
             await withTenant(orgId, async (tx) => {
               // updateMany, not findUnique-then-update: the read existed only
@@ -359,15 +378,12 @@ export async function POST(request: Request) {
         const isNewBillingModel =
           invoice.parent != null && invoice.parent.type === 'subscription_details'
 
-        const subscriptionDetails = isNewBillingModel
-          ? invoice.parent!.subscription_details
-          : null
+        const subscriptionDetails = isNewBillingModel ? invoice.parent!.subscription_details : null
 
         const rawSubscriptionId = isNewBillingModel
           ? subscriptionDetails?.subscription
           : (invoice as unknown as { subscription?: string | null }).subscription
-        const subscriptionId =
-          typeof rawSubscriptionId === 'string' ? rawSubscriptionId : null
+        const subscriptionId = typeof rawSubscriptionId === 'string' ? rawSubscriptionId : null
 
         const metaOrgId = subscriptionDetails?.metadata?.organizationId ?? null
 
@@ -375,10 +391,11 @@ export async function POST(request: Request) {
           try {
             const subscription = await stripe.subscriptions.retrieve(subscriptionId)
             const summary = summariseStripeSubscription(subscription, config)
-            const planRecord = summary.plan ? await planRecordFor(summary.plan, config, summary.interval) : null
+            const planRecord = summary.plan
+              ? await planRecordFor(summary.plan, config, summary.interval)
+              : null
             const orgId =
-              metaOrgId ??
-              (await resolveSubscriptionOrganization(subscriptionId, stripe))
+              metaOrgId ?? (await resolveSubscriptionOrganization(subscriptionId, stripe))
 
             if (orgId) {
               const owner = summary.plan
@@ -438,4 +455,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
   }
 }
-

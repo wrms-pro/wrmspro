@@ -52,11 +52,7 @@ export interface ZohoInvoiceInput {
   referenceNumber?: string
 }
 
-export function getZohoOAuthUrl(
-  clientId: string,
-  redirectUri: string,
-  state: string
-): string {
+export function getZohoOAuthUrl(clientId: string, redirectUri: string, state: string): string {
   const config: OAuthClientConfig = {
     ...ZOHO_AUTH_CONFIG,
     clientId,
@@ -138,15 +134,18 @@ export async function syncZohoContact(
       : undefined,
   }
 
-  const res = await fetch(`${ZOHO_API_BASE}/contacts?organization_id=${encodeURIComponent(organizationId)}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Zoho-oauthtoken ${accessToken}`,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
+  const res = await fetch(
+    `${ZOHO_API_BASE}/contacts?organization_id=${encodeURIComponent(organizationId)}`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Zoho-oauthtoken ${accessToken}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+    }
+  )
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))
@@ -191,15 +190,18 @@ export async function syncZohoInvoice(
     line_items: lineItems,
   }
 
-  const res = await fetch(`${ZOHO_API_BASE}/invoices?organization_id=${encodeURIComponent(organizationId)}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Zoho-oauthtoken ${accessToken}`,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(body),
-  })
+  const res = await fetch(
+    `${ZOHO_API_BASE}/invoices?organization_id=${encodeURIComponent(organizationId)}`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Zoho-oauthtoken ${accessToken}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+    }
+  )
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}))

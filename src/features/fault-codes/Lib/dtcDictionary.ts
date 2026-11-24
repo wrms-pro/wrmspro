@@ -20,9 +20,21 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Fuel and Air Metering',
     title: 'Mass or Volume Air Flow Circuit Malfunction',
-    description: 'The Engine Control Module (ECM) detects an unexpected signal frequency or voltage from the Mass Air Flow (MAF) sensor.',
-    symptoms: ['Check Engine Light illuminated', 'Engine hesitation or stalling', 'Rough idling', 'Decreased fuel economy', 'Black exhaust smoke'],
-    causes: ['Faulty or dirty MAF sensor', 'Air intake duct leak / vacuum leak', 'Damaged wiring or loose connector', 'Clogged air filter'],
+    description:
+      'The Engine Control Module (ECM) detects an unexpected signal frequency or voltage from the Mass Air Flow (MAF) sensor.',
+    symptoms: [
+      'Check Engine Light illuminated',
+      'Engine hesitation or stalling',
+      'Rough idling',
+      'Decreased fuel economy',
+      'Black exhaust smoke',
+    ],
+    causes: [
+      'Faulty or dirty MAF sensor',
+      'Air intake duct leak / vacuum leak',
+      'Damaged wiring or loose connector',
+      'Clogged air filter',
+    ],
     severity: 'medium',
   },
   {
@@ -30,9 +42,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Fuel and Air Metering',
     title: 'Mass or Volume Air Flow Circuit Range/Performance Problem',
-    description: 'The MAF sensor output does not agree with calculated airflow based on throttle position, RPM, and manifold absolute pressure.',
-    symptoms: ['Loss of engine power', 'Rough engine run', 'Check Engine Light on', 'Hard starting'],
-    causes: ['Contaminated hot wire on MAF sensor', 'Cracked intake tube between MAF and throttle body', 'Dirty air filter', 'Exhaust restriction (clogged catalytic converter)'],
+    description:
+      'The MAF sensor output does not agree with calculated airflow based on throttle position, RPM, and manifold absolute pressure.',
+    symptoms: [
+      'Loss of engine power',
+      'Rough engine run',
+      'Check Engine Light on',
+      'Hard starting',
+    ],
+    causes: [
+      'Contaminated hot wire on MAF sensor',
+      'Cracked intake tube between MAF and throttle body',
+      'Dirty air filter',
+      'Exhaust restriction (clogged catalytic converter)',
+    ],
     severity: 'medium',
   },
   {
@@ -40,9 +63,15 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Fuel and Air Metering',
     title: 'Mass or Volume Air Flow Circuit Low Input',
-    description: 'The signal voltage from the MAF sensor dropped below the lower operational threshold (typically < 0.2V).',
+    description:
+      'The signal voltage from the MAF sensor dropped below the lower operational threshold (typically < 0.2V).',
     symptoms: ['Rough idle', 'Engine stalling', 'Check engine light on', 'Poor acceleration'],
-    causes: ['Short to ground in signal circuit', 'Broken signal wire', 'Faulty sensor ground', 'Failed MAF sensor'],
+    causes: [
+      'Short to ground in signal circuit',
+      'Broken signal wire',
+      'Faulty sensor ground',
+      'Failed MAF sensor',
+    ],
     severity: 'medium',
   },
   {
@@ -50,9 +79,14 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Fuel and Air Metering',
     title: 'Intake Air Temperature Sensor 1 Circuit High Input',
-    description: 'The IAT sensor circuit voltage is higher than calibrated (indicating open circuit or extremely cold air reading).',
+    description:
+      'The IAT sensor circuit voltage is higher than calibrated (indicating open circuit or extremely cold air reading).',
     symptoms: ['Check Engine Light', 'Poor fuel economy', 'Rich fuel mixture symptoms'],
-    causes: ['Disconnected IAT sensor plug', 'Open circuit in IAT signal or ground line', 'Internal failure of IAT sensor'],
+    causes: [
+      'Disconnected IAT sensor plug',
+      'Open circuit in IAT signal or ground line',
+      'Internal failure of IAT sensor',
+    ],
     severity: 'low',
   },
   {
@@ -60,9 +94,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Engine Coolant Temperature',
     title: 'Engine Coolant Temperature Circuit Malfunction',
-    description: 'The ECM detects an abnormal voltage or erratic reading from the Engine Coolant Temperature (ECT) sensor.',
-    symptoms: ['Temperature gauge not working or reading erratic', 'Cooling fans running constantly', 'Hard starting when warm', 'Poor fuel economy'],
-    causes: ['Defective ECT sensor', 'Corroded sensor pins/connector', 'Low coolant level / air in cooling system', 'Faulty thermostat'],
+    description:
+      'The ECM detects an abnormal voltage or erratic reading from the Engine Coolant Temperature (ECT) sensor.',
+    symptoms: [
+      'Temperature gauge not working or reading erratic',
+      'Cooling fans running constantly',
+      'Hard starting when warm',
+      'Poor fuel economy',
+    ],
+    causes: [
+      'Defective ECT sensor',
+      'Corroded sensor pins/connector',
+      'Low coolant level / air in cooling system',
+      'Faulty thermostat',
+    ],
     severity: 'medium',
   },
   {
@@ -70,9 +115,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Engine Cooling System',
     title: 'Coolant Thermostat (Coolant Temperature Below Thermostat Regulating Temperature)',
-    description: 'The engine coolant has not reached operating temperature within a specified run time or drive cycle.',
-    symptoms: ['Heater blows lukewarm air', 'Check Engine Light', 'Slightly higher fuel consumption', 'Temperature gauge stays low'],
-    causes: ['Thermostat stuck open or opening prematurely', 'Faulty ECT sensor', 'Low coolant level', 'Radiator fan running continuously'],
+    description:
+      'The engine coolant has not reached operating temperature within a specified run time or drive cycle.',
+    symptoms: [
+      'Heater blows lukewarm air',
+      'Check Engine Light',
+      'Slightly higher fuel consumption',
+      'Temperature gauge stays low',
+    ],
+    causes: [
+      'Thermostat stuck open or opening prematurely',
+      'Faulty ECT sensor',
+      'Low coolant level',
+      'Radiator fan running continuously',
+    ],
     severity: 'low',
   },
   {
@@ -80,9 +136,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Fuel and Air Metering / O2 Sensor',
     title: 'O2 Sensor Circuit Malfunction (Bank 1, Sensor 1)',
-    description: 'The upstream oxygen sensor in Bank 1 is not outputting a reliable voltage signal within the expected switching range.',
-    symptoms: ['Check Engine Light', 'Failed emissions test', 'Increased fuel consumption', 'Subtle engine surging'],
-    causes: ['Exhaust leak upstream of O2 sensor', 'Damaged wiring or melted harness', 'O2 sensor element contamination', 'Internal sensor heater failure'],
+    description:
+      'The upstream oxygen sensor in Bank 1 is not outputting a reliable voltage signal within the expected switching range.',
+    symptoms: [
+      'Check Engine Light',
+      'Failed emissions test',
+      'Increased fuel consumption',
+      'Subtle engine surging',
+    ],
+    causes: [
+      'Exhaust leak upstream of O2 sensor',
+      'Damaged wiring or melted harness',
+      'O2 sensor element contamination',
+      'Internal sensor heater failure',
+    ],
     severity: 'medium',
   },
   {
@@ -90,9 +157,18 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'O2 Sensor Heater Circuit',
     title: 'O2 Sensor Heater Circuit Malfunction (Bank 1, Sensor 1)',
-    description: 'The internal heater element of the upstream O2 sensor failed to draw expected current or circuit is open.',
-    symptoms: ['Check Engine Light', 'Delayed closed-loop operation', 'Higher cold-start emissions'],
-    causes: ['Blown O2 heater fuse', 'Open circuit in heater element inside O2 sensor', 'Harness fault or ground fault'],
+    description:
+      'The internal heater element of the upstream O2 sensor failed to draw expected current or circuit is open.',
+    symptoms: [
+      'Check Engine Light',
+      'Delayed closed-loop operation',
+      'Higher cold-start emissions',
+    ],
+    causes: [
+      'Blown O2 heater fuse',
+      'Open circuit in heater element inside O2 sensor',
+      'Harness fault or ground fault',
+    ],
     severity: 'low',
   },
   {
@@ -100,9 +176,21 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Fuel and Air Metering',
     title: 'System Too Lean (Bank 1)',
-    description: 'The ECM has added maximum positive fuel trim (typically > 20-25%) to compensate for an unmetered air leak or insufficient fuel delivery in Bank 1.',
-    symptoms: ['Check Engine Light illuminated', 'Rough idling or lean misfires', 'Hesitation upon acceleration', 'Decreased fuel efficiency'],
-    causes: ['Intake manifold vacuum leak or PCV hose leak', 'Dirty/faulty MAF sensor', 'Low fuel pressure or clogged fuel filter', 'Clogged fuel injectors', 'Exhaust leak before upstream O2 sensor'],
+    description:
+      'The ECM has added maximum positive fuel trim (typically > 20-25%) to compensate for an unmetered air leak or insufficient fuel delivery in Bank 1.',
+    symptoms: [
+      'Check Engine Light illuminated',
+      'Rough idling or lean misfires',
+      'Hesitation upon acceleration',
+      'Decreased fuel efficiency',
+    ],
+    causes: [
+      'Intake manifold vacuum leak or PCV hose leak',
+      'Dirty/faulty MAF sensor',
+      'Low fuel pressure or clogged fuel filter',
+      'Clogged fuel injectors',
+      'Exhaust leak before upstream O2 sensor',
+    ],
     severity: 'medium',
   },
   {
@@ -110,9 +198,22 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Fuel and Air Metering',
     title: 'System Too Rich (Bank 1)',
-    description: 'The ECM has subtracted maximum fuel trim because the fuel-air mixture has excessive fuel or insufficient air.',
-    symptoms: ['Check Engine Light', 'Black smoke from exhaust', 'Pungent fuel smell', 'Fouled spark plugs', 'Sluggish throttle response'],
-    causes: ['Leaking fuel injector', 'Excessive fuel pressure (faulty regulator)', 'Faulty MAF or MAP sensor reading high', 'Stuck open EVAP purge valve', 'Restricted air intake'],
+    description:
+      'The ECM has subtracted maximum fuel trim because the fuel-air mixture has excessive fuel or insufficient air.',
+    symptoms: [
+      'Check Engine Light',
+      'Black smoke from exhaust',
+      'Pungent fuel smell',
+      'Fouled spark plugs',
+      'Sluggish throttle response',
+    ],
+    causes: [
+      'Leaking fuel injector',
+      'Excessive fuel pressure (faulty regulator)',
+      'Faulty MAF or MAP sensor reading high',
+      'Stuck open EVAP purge valve',
+      'Restricted air intake',
+    ],
     severity: 'medium',
   },
   {
@@ -120,9 +221,15 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Fuel and Air Metering',
     title: 'System Too Lean (Bank 2)',
-    description: 'Bank 2 fuel trim indicates an excessively lean air-fuel ratio requiring maximum positive trim correction.',
+    description:
+      'Bank 2 fuel trim indicates an excessively lean air-fuel ratio requiring maximum positive trim correction.',
     symptoms: ['Check Engine Light', 'Hesitation under load', 'Rough idle'],
-    causes: ['Vacuum leak affecting Bank 2 intake runners', 'Restricted Bank 2 injectors', 'MAF sensor contamination', 'Upstream exhaust leak'],
+    causes: [
+      'Vacuum leak affecting Bank 2 intake runners',
+      'Restricted Bank 2 injectors',
+      'MAF sensor contamination',
+      'Upstream exhaust leak',
+    ],
     severity: 'medium',
   },
   {
@@ -130,9 +237,21 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Ignition System / Misfire',
     title: 'Random / Multiple Cylinder Misfire Detected',
-    description: 'Crankshaft position sensor variation detects irregular rotational speed fluctuations across multiple random cylinders, indicating widespread misfiring.',
-    symptoms: ['Flashing Check Engine Light (severe catalyst damage warning)', 'Severe engine shaking and vibration', 'Loss of engine power', 'Fuel smell from exhaust'],
-    causes: ['Worn or fouled spark plugs', 'Faulty ignition coils or spark plug wires', 'Vacuum leak or intake boot tear', 'Low fuel pressure', 'Crankshaft position sensor fault'],
+    description:
+      'Crankshaft position sensor variation detects irregular rotational speed fluctuations across multiple random cylinders, indicating widespread misfiring.',
+    symptoms: [
+      'Flashing Check Engine Light (severe catalyst damage warning)',
+      'Severe engine shaking and vibration',
+      'Loss of engine power',
+      'Fuel smell from exhaust',
+    ],
+    causes: [
+      'Worn or fouled spark plugs',
+      'Faulty ignition coils or spark plug wires',
+      'Vacuum leak or intake boot tear',
+      'Low fuel pressure',
+      'Crankshaft position sensor fault',
+    ],
     severity: 'critical',
   },
   {
@@ -140,9 +259,19 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Ignition System / Misfire',
     title: 'Cylinder 1 Misfire Detected',
-    description: 'Specific misfires detected in cylinder 1 based on crankshaft acceleration timing.',
-    symptoms: ['Check Engine Light (flashing under load)', 'Noticeable engine stumble/shake', 'Exhaust pop'],
-    causes: ['Faulty cylinder 1 spark plug', 'Defective cylinder 1 ignition coil/lead', 'Cylinder 1 fuel injector clogged or leaking', 'Low cylinder 1 compression'],
+    description:
+      'Specific misfires detected in cylinder 1 based on crankshaft acceleration timing.',
+    symptoms: [
+      'Check Engine Light (flashing under load)',
+      'Noticeable engine stumble/shake',
+      'Exhaust pop',
+    ],
+    causes: [
+      'Faulty cylinder 1 spark plug',
+      'Defective cylinder 1 ignition coil/lead',
+      'Cylinder 1 fuel injector clogged or leaking',
+      'Low cylinder 1 compression',
+    ],
     severity: 'high',
   },
   {
@@ -152,7 +281,12 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     title: 'Cylinder 2 Misfire Detected',
     description: 'Specific misfires detected in cylinder 2.',
     symptoms: ['Check Engine Light', 'Engine stutter', 'Vibration at idle'],
-    causes: ['Cylinder 2 spark plug worn', 'Cylinder 2 coil failure', 'Injector fault', 'Mechanical compression loss'],
+    causes: [
+      'Cylinder 2 spark plug worn',
+      'Cylinder 2 coil failure',
+      'Injector fault',
+      'Mechanical compression loss',
+    ],
     severity: 'high',
   },
   {
@@ -162,7 +296,12 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     title: 'Cylinder 3 Misfire Detected',
     description: 'Specific misfires detected in cylinder 3.',
     symptoms: ['Check Engine Light', 'Engine stutter', 'Vibration at idle'],
-    causes: ['Cylinder 3 spark plug worn', 'Cylinder 3 coil failure', 'Injector fault', 'Mechanical compression loss'],
+    causes: [
+      'Cylinder 3 spark plug worn',
+      'Cylinder 3 coil failure',
+      'Injector fault',
+      'Mechanical compression loss',
+    ],
     severity: 'high',
   },
   {
@@ -172,7 +311,12 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     title: 'Cylinder 4 Misfire Detected',
     description: 'Specific misfires detected in cylinder 4.',
     symptoms: ['Check Engine Light', 'Engine stutter', 'Vibration at idle'],
-    causes: ['Cylinder 4 spark plug worn', 'Cylinder 4 coil failure', 'Injector fault', 'Mechanical compression loss'],
+    causes: [
+      'Cylinder 4 spark plug worn',
+      'Cylinder 4 coil failure',
+      'Injector fault',
+      'Mechanical compression loss',
+    ],
     severity: 'high',
   },
   {
@@ -180,9 +324,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Ignition System / Crank Position',
     title: 'Crankshaft Position Sensor A Circuit Malfunction',
-    description: 'The ECM has lost the primary engine rotational position signal required for ignition timing and injector pulse sync.',
-    symptoms: ['Engine cranks but will not start', 'Engine dies while driving and will not restart until cooled', 'Check Engine Light', 'Intermittent tachometer drop to zero'],
-    causes: ['Defective crankshaft position sensor', 'Damaged reluctor wheel / trigger wheel', 'Melted or broken sensor wiring harness', 'Sensor loose or improperly gapped'],
+    description:
+      'The ECM has lost the primary engine rotational position signal required for ignition timing and injector pulse sync.',
+    symptoms: [
+      'Engine cranks but will not start',
+      'Engine dies while driving and will not restart until cooled',
+      'Check Engine Light',
+      'Intermittent tachometer drop to zero',
+    ],
+    causes: [
+      'Defective crankshaft position sensor',
+      'Damaged reluctor wheel / trigger wheel',
+      'Melted or broken sensor wiring harness',
+      'Sensor loose or improperly gapped',
+    ],
     severity: 'critical',
   },
   {
@@ -190,9 +345,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Ignition System / Cam Position',
     title: 'Camshaft Position Sensor Circuit Malfunction (Bank 1 or Single Sensor)',
-    description: 'The ECM is not receiving a valid digital or analog pulse train from the Bank 1 camshaft position sensor.',
-    symptoms: ['Extended crank time before start', 'Limp home mode', 'Check Engine Light', 'Poor acceleration'],
-    causes: ['Failed camshaft position sensor', 'Worn timing belt or stretched timing chain causing phase misalignment', 'Wiring harness damage', 'Oil sludging on sensor pick-up'],
+    description:
+      'The ECM is not receiving a valid digital or analog pulse train from the Bank 1 camshaft position sensor.',
+    symptoms: [
+      'Extended crank time before start',
+      'Limp home mode',
+      'Check Engine Light',
+      'Poor acceleration',
+    ],
+    causes: [
+      'Failed camshaft position sensor',
+      'Worn timing belt or stretched timing chain causing phase misalignment',
+      'Wiring harness damage',
+      'Oil sludging on sensor pick-up',
+    ],
     severity: 'high',
   },
   {
@@ -200,9 +366,19 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Auxiliary Emission Controls',
     title: 'Exhaust Gas Recirculation Flow Insufficient Detected',
-    description: 'The differential pressure or temperature change during EGR valve opening is less than the calibrated threshold.',
-    symptoms: ['Check Engine Light', 'Engine ping/knock under acceleration', 'Failed emissions test'],
-    causes: ['Carbon blockage in EGR passages or intake ports', 'Faulty EGR valve or solenoid', 'Cracked or disconnected vacuum hose to EGR', 'Defective EGR DPFE sensor'],
+    description:
+      'The differential pressure or temperature change during EGR valve opening is less than the calibrated threshold.',
+    symptoms: [
+      'Check Engine Light',
+      'Engine ping/knock under acceleration',
+      'Failed emissions test',
+    ],
+    causes: [
+      'Carbon blockage in EGR passages or intake ports',
+      'Faulty EGR valve or solenoid',
+      'Cracked or disconnected vacuum hose to EGR',
+      'Defective EGR DPFE sensor',
+    ],
     severity: 'low',
   },
   {
@@ -210,9 +386,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Catalyst System',
     title: 'Catalyst System Efficiency Below Threshold (Bank 1)',
-    description: 'The switching frequency of downstream oxygen sensor 2 mirrors upstream sensor 1, indicating the catalytic converter has lost oxygen storage capacity.',
-    symptoms: ['Check Engine Light illuminated', 'Exhaust odor (sulfur / rotten egg smell)', 'Failed emissions inspection', 'Sluggish acceleration if converter is melting or restricted'],
-    causes: ['Degraded or poisoned catalytic converter', 'Exhaust leak near downstream O2 sensor', 'Prolonged engine misfire that overheated catalyst', 'Contaminated downstream O2 sensor'],
+    description:
+      'The switching frequency of downstream oxygen sensor 2 mirrors upstream sensor 1, indicating the catalytic converter has lost oxygen storage capacity.',
+    symptoms: [
+      'Check Engine Light illuminated',
+      'Exhaust odor (sulfur / rotten egg smell)',
+      'Failed emissions inspection',
+      'Sluggish acceleration if converter is melting or restricted',
+    ],
+    causes: [
+      'Degraded or poisoned catalytic converter',
+      'Exhaust leak near downstream O2 sensor',
+      'Prolonged engine misfire that overheated catalyst',
+      'Contaminated downstream O2 sensor',
+    ],
     severity: 'medium',
   },
   {
@@ -220,9 +407,18 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Catalyst System',
     title: 'Catalyst System Efficiency Below Threshold (Bank 2)',
-    description: 'The Bank 2 catalytic converter oxygen storage efficiency has degraded below emissions compliance limits.',
-    symptoms: ['Check Engine Light', 'Failed emissions test', 'Rotten egg sulfur smell from exhaust'],
-    causes: ['Bank 2 catalytic converter worn out', 'Exhaust leak near Bank 2 sensors', 'Rich/lean running conditions destroying catalyst'],
+    description:
+      'The Bank 2 catalytic converter oxygen storage efficiency has degraded below emissions compliance limits.',
+    symptoms: [
+      'Check Engine Light',
+      'Failed emissions test',
+      'Rotten egg sulfur smell from exhaust',
+    ],
+    causes: [
+      'Bank 2 catalytic converter worn out',
+      'Exhaust leak near Bank 2 sensors',
+      'Rich/lean running conditions destroying catalyst',
+    ],
     severity: 'medium',
   },
   {
@@ -230,9 +426,15 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Evaporative Emission Control System',
     title: 'Evaporative Emission Control System Malfunction',
-    description: 'The EVAP system monitor failed to maintain a vacuum or purge fuel vapor pressure as commanded.',
+    description:
+      'The EVAP system monitor failed to maintain a vacuum or purge fuel vapor pressure as commanded.',
     symptoms: ['Check Engine Light', 'Fuel vapor smell around vehicle', 'Failed gas cap test'],
-    causes: ['Loose, missing, or cracked fuel filler cap', 'Cracked EVAP vapor line', 'Faulty purge solenoid or vent valve', 'Damaged charcoal canister'],
+    causes: [
+      'Loose, missing, or cracked fuel filler cap',
+      'Cracked EVAP vapor line',
+      'Faulty purge solenoid or vent valve',
+      'Damaged charcoal canister',
+    ],
     severity: 'low',
   },
   {
@@ -240,9 +442,15 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Evaporative Emission Control System',
     title: 'Evaporative Emission Control System Leak Detected (Small Leak)',
-    description: 'The EVAP diagnostic monitor detected a pressure bleed-down equivalent to a small hole (approx 0.040 inch).',
+    description:
+      'The EVAP diagnostic monitor detected a pressure bleed-down equivalent to a small hole (approx 0.040 inch).',
     symptoms: ['Check Engine Light', 'No noticeable driving impact'],
-    causes: ['Loose gas cap gasket', 'Hairline crack in rubber vapor hose', 'Stuck vent valve seal', 'Corroded filler neck'],
+    causes: [
+      'Loose gas cap gasket',
+      'Hairline crack in rubber vapor hose',
+      'Stuck vent valve seal',
+      'Corroded filler neck',
+    ],
     severity: 'low',
   },
   {
@@ -250,9 +458,14 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Evaporative Emission Control System',
     title: 'Evaporative Emission Control System Leak Detected (Gross Leak)',
-    description: 'A massive bleed down or total absence of vacuum was measured during the EVAP monitor check.',
+    description:
+      'A massive bleed down or total absence of vacuum was measured during the EVAP monitor check.',
     symptoms: ['Check Engine Light', 'Fuel smell'],
-    causes: ['Fuel cap completely missing or loose', 'Disconnected EVAP hose under vehicle', 'EVAP canister cracked or open vent valve'],
+    causes: [
+      'Fuel cap completely missing or loose',
+      'Disconnected EVAP hose under vehicle',
+      'EVAP canister cracked or open vent valve',
+    ],
     severity: 'low',
   },
   {
@@ -260,9 +473,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Vehicle Speed Control and Idle System',
     title: 'Vehicle Speed Sensor Malfunction',
-    description: 'The ECM is not receiving a reliable speed pulse signal while the vehicle is in gear and engine is revved.',
-    symptoms: ['Speedometer inoperative or jumping', 'Harsh automatic transmission shifts', 'ABS warning light', 'Cruise control inoperative'],
-    causes: ['Failed Vehicle Speed Sensor (VSS)', 'Damaged VSS drive gear in transmission', 'Harness fault or broken wire', 'Wheel speed sensor fault (on vehicles using ABS for speed)'],
+    description:
+      'The ECM is not receiving a reliable speed pulse signal while the vehicle is in gear and engine is revved.',
+    symptoms: [
+      'Speedometer inoperative or jumping',
+      'Harsh automatic transmission shifts',
+      'ABS warning light',
+      'Cruise control inoperative',
+    ],
+    causes: [
+      'Failed Vehicle Speed Sensor (VSS)',
+      'Damaged VSS drive gear in transmission',
+      'Harness fault or broken wire',
+      'Wheel speed sensor fault (on vehicles using ABS for speed)',
+    ],
     severity: 'medium',
   },
   {
@@ -271,8 +495,17 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     subsystem: 'Vehicle Speed Control and Idle System',
     title: 'Idle Air Control System Malfunction',
     description: 'Engine idle RPM cannot be regulated within the target RPM window.',
-    symptoms: ['Engine idle fluctuates or surges', 'Engine stalls at stoplights', 'Idle speed excessively high (>1200 RPM)'],
-    causes: ['Carbon build-up in throttle body or IAC valve', 'Defective Idle Air Control (IAC) motor', 'Large intake vacuum leak', 'Throttle stop screw misadjusted'],
+    symptoms: [
+      'Engine idle fluctuates or surges',
+      'Engine stalls at stoplights',
+      'Idle speed excessively high (>1200 RPM)',
+    ],
+    causes: [
+      'Carbon build-up in throttle body or IAC valve',
+      'Defective Idle Air Control (IAC) motor',
+      'Large intake vacuum leak',
+      'Throttle stop screw misadjusted',
+    ],
     severity: 'medium',
   },
   {
@@ -280,9 +513,19 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Transmission Control System',
     title: 'Transmission Control System Malfunction (MIL Request)',
-    description: 'The Transmission Control Module (TCM) has requested the ECM illuminate the Check Engine Light due to an internal gearbox fault.',
-    symptoms: ['Check Engine Light', 'Transmission in Limp Mode (locked in 3rd or 4th gear)', 'Harsh engagement', 'Shift flares'],
-    causes: ['TCM has stored specific transmission trouble codes (P07xx, P08xx)', 'Low transmission fluid level', 'Faulty shift solenoid or valve body'],
+    description:
+      'The Transmission Control Module (TCM) has requested the ECM illuminate the Check Engine Light due to an internal gearbox fault.',
+    symptoms: [
+      'Check Engine Light',
+      'Transmission in Limp Mode (locked in 3rd or 4th gear)',
+      'Harsh engagement',
+      'Shift flares',
+    ],
+    causes: [
+      'TCM has stored specific transmission trouble codes (P07xx, P08xx)',
+      'Low transmission fluid level',
+      'Faulty shift solenoid or valve body',
+    ],
     severity: 'high',
   },
   {
@@ -290,9 +533,19 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Powertrain',
     subsystem: 'Transmission Control System',
     title: 'Incorrect Gear Ratio',
-    description: 'The transmission input shaft speed does not correspond to output shaft speed for the selected gear, indicating mechanical slipping.',
-    symptoms: ['Engine revs without accelerating (gear slipping)', 'Limp mode', 'Transmission overheating'],
-    causes: ['Low transmission fluid level or dirty fluid', 'Worn internal clutches or bands', 'Defective shift solenoids', 'Internal hydraulic pressure loss'],
+    description:
+      'The transmission input shaft speed does not correspond to output shaft speed for the selected gear, indicating mechanical slipping.',
+    symptoms: [
+      'Engine revs without accelerating (gear slipping)',
+      'Limp mode',
+      'Transmission overheating',
+    ],
+    causes: [
+      'Low transmission fluid level or dirty fluid',
+      'Worn internal clutches or bands',
+      'Defective shift solenoids',
+      'Internal hydraulic pressure loss',
+    ],
     severity: 'critical',
   },
   {
@@ -300,9 +553,19 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Chassis',
     subsystem: 'Antilock Brake System (ABS)',
     title: 'Left Front Wheel Speed Sensor Circuit Malfunction',
-    description: 'The ABS module is not receiving a valid pulse frequency from the left front wheel speed sensor.',
-    symptoms: ['ABS and Traction Control warning lights illuminated', 'Premature ABS activation during gentle braking', 'Hill hold inoperative'],
-    causes: ['Damaged left front wheel speed sensor or tone ring', 'Broken sensor wire from steering movements', 'Debris or metal shavings on magnetic encoder', 'Wheel bearing play'],
+    description:
+      'The ABS module is not receiving a valid pulse frequency from the left front wheel speed sensor.',
+    symptoms: [
+      'ABS and Traction Control warning lights illuminated',
+      'Premature ABS activation during gentle braking',
+      'Hill hold inoperative',
+    ],
+    causes: [
+      'Damaged left front wheel speed sensor or tone ring',
+      'Broken sensor wire from steering movements',
+      'Debris or metal shavings on magnetic encoder',
+      'Wheel bearing play',
+    ],
     severity: 'medium',
   },
   {
@@ -310,9 +573,14 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Chassis',
     subsystem: 'Antilock Brake System (ABS)',
     title: 'Right Front Wheel Speed Sensor Circuit Malfunction',
-    description: 'The ABS module detects an open circuit, short, or missing signal from the right front wheel speed sensor.',
+    description:
+      'The ABS module detects an open circuit, short, or missing signal from the right front wheel speed sensor.',
     symptoms: ['ABS warning light', 'Stability control disabled'],
-    causes: ['Right front sensor failure', 'Tone ring damage or corrosion', 'Connector pin fretting'],
+    causes: [
+      'Right front sensor failure',
+      'Tone ring damage or corrosion',
+      'Connector pin fretting',
+    ],
     severity: 'medium',
   },
   {
@@ -320,7 +588,8 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Chassis',
     subsystem: 'Antilock Brake System (ABS)',
     title: 'Right Rear Wheel Speed Sensor Circuit Malfunction',
-    description: 'The ABS module detected erratic or absent speed signal from the right rear sensor.',
+    description:
+      'The ABS module detected erratic or absent speed signal from the right rear sensor.',
     symptoms: ['ABS warning light', 'TCS disabled'],
     causes: ['Sensor fault', 'Tone ring contamination', 'Harness cut'],
     severity: 'medium',
@@ -330,9 +599,14 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Body',
     subsystem: 'Supplemental Restraint System (SRS)',
     title: 'Driver Frontal Stage 1 Deployment Control',
-    description: 'Resistance in the driver frontal airbag stage 1 squib circuit is out of specified range.',
+    description:
+      'Resistance in the driver frontal airbag stage 1 squib circuit is out of specified range.',
     symptoms: ['Airbag / SRS warning light on continuously', 'Airbag system disabled in collision'],
-    causes: ['Defective clockspring / spiral cable behind steering wheel', 'Loose yellow SRS connector', 'Faulty airbag squib'],
+    causes: [
+      'Defective clockspring / spiral cable behind steering wheel',
+      'Loose yellow SRS connector',
+      'Faulty airbag squib',
+    ],
     severity: 'critical',
   },
   {
@@ -340,9 +614,14 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Body',
     subsystem: 'Supplemental Restraint System (SRS)',
     title: 'Right Side Airbag Deployment Control',
-    description: 'Circuit resistance out of range for the passenger side curtain or seat thorax airbag.',
+    description:
+      'Circuit resistance out of range for the passenger side curtain or seat thorax airbag.',
     symptoms: ['SRS warning light on'],
-    causes: ['Loose connector under passenger seat', 'Seat adjustment harness strain', 'Defective side squib'],
+    causes: [
+      'Loose connector under passenger seat',
+      'Seat adjustment harness strain',
+      'Defective side squib',
+    ],
     severity: 'critical',
   },
   {
@@ -350,9 +629,20 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     system: 'Network',
     subsystem: 'CAN Bus Communication',
     title: 'Lost Communication With Engine Control Module (ECM/PCM)',
-    description: 'Other control modules on the CAN bus (TCM, ABS, BCM) have ceased receiving periodic heartbeat messages from the ECM.',
-    symptoms: ['Multiple warning lights illuminated (Engine, ABS, Airbag)', 'No-crank / no-start condition', 'Transmission defaults to limp mode', 'Loss of electronic power steering'],
-    causes: ['Blown ECM power fuse or failed main relay', 'CAN High or CAN Low bus wire shorted to ground or open', 'Poor ECM chassis ground connection', 'Internal ECM hardware failure'],
+    description:
+      'Other control modules on the CAN bus (TCM, ABS, BCM) have ceased receiving periodic heartbeat messages from the ECM.',
+    symptoms: [
+      'Multiple warning lights illuminated (Engine, ABS, Airbag)',
+      'No-crank / no-start condition',
+      'Transmission defaults to limp mode',
+      'Loss of electronic power steering',
+    ],
+    causes: [
+      'Blown ECM power fuse or failed main relay',
+      'CAN High or CAN Low bus wire shorted to ground or open',
+      'Poor ECM chassis ground connection',
+      'Internal ECM hardware failure',
+    ],
     severity: 'critical',
   },
   {
@@ -361,8 +651,17 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     subsystem: 'CAN Bus Communication',
     title: 'Lost Communication with Transmission Control Module (TCM)',
     description: 'ECM and other modules have lost high-speed CAN communication with the TCM.',
-    symptoms: ['Transmission locked in limp mode', 'PRNDL indicator blank or flashing', 'Harsh shift into gear'],
-    causes: ['TCM power supply/ground failure', 'Connector corrosion at transmission harness', 'CAN bus communication wire fault', 'Defective TCM'],
+    symptoms: [
+      'Transmission locked in limp mode',
+      'PRNDL indicator blank or flashing',
+      'Harsh shift into gear',
+    ],
+    causes: [
+      'TCM power supply/ground failure',
+      'Connector corrosion at transmission harness',
+      'CAN bus communication wire fault',
+      'Defective TCM',
+    ],
     severity: 'high',
   },
   {
@@ -371,8 +670,17 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     subsystem: 'CAN Bus Communication',
     title: 'Lost Communication With Anti-Lock Brake System (ABS) Control Module',
     description: 'The ABS module heartbeat frame has timed out on the powertrain CAN network.',
-    symptoms: ['ABS, Brake, and Stability Control lights on', 'Speedometer inoperative on CAN-derived vehicles', 'Odometer not advancing'],
-    causes: ['Blown ABS pump/module fuse', 'Corroded ABS module multi-pin connector', 'Damaged twisted pair CAN wiring', 'Failed ABS module electronic control unit'],
+    symptoms: [
+      'ABS, Brake, and Stability Control lights on',
+      'Speedometer inoperative on CAN-derived vehicles',
+      'Odometer not advancing',
+    ],
+    causes: [
+      'Blown ABS pump/module fuse',
+      'Corroded ABS module multi-pin connector',
+      'Damaged twisted pair CAN wiring',
+      'Failed ABS module electronic control unit',
+    ],
     severity: 'high',
   },
 ]
@@ -444,8 +752,15 @@ export function decodeGenericDtc(code: string): DtcCodeEntry {
       ? `Standard SAE/ISO Diagnostic Trouble Code ${norm}`
       : `Manufacturer Proprietary Code ${norm}`,
     description: `Diagnostic Trouble Code ${norm} registered in ${system} controller (${subsystem}). Consult vehicle workshop manual or diagnostic scan tool for manufacturer-specific test procedures.`,
-    symptoms: ['Warning light illuminated on instrument cluster', 'Possible drivability or functional degradation'],
-    causes: ['Sensor out of calibrated range', 'Wiring harness or connector fault', 'Mechanical or electrical subsystem fault'],
+    symptoms: [
+      'Warning light illuminated on instrument cluster',
+      'Possible drivability or functional degradation',
+    ],
+    causes: [
+      'Sensor out of calibrated range',
+      'Wiring harness or connector fault',
+      'Mechanical or electrical subsystem fault',
+    ],
     severity: prefix === 'P' || prefix === 'U' ? 'medium' : 'low',
   }
 }

@@ -184,9 +184,9 @@ export function VehicleForm({
   // only empty fields, through the same path as a scanned document.
   const [lookingUp, setLookingUp] = useState<'nhtsa' | 'rdw' | null>(null)
   const lookUp = async (source: 'nhtsa' | 'rdw') => {
-    const field = formRef.current?.elements.namedItem(source === 'nhtsa' ? 'vin' : 'licensePlate') as
-      | HTMLInputElement
-      | null
+    const field = formRef.current?.elements.namedItem(
+      source === 'nhtsa' ? 'vin' : 'licensePlate'
+    ) as HTMLInputElement | null
     setLookingUp(source)
     try {
       const result = await lookupVehicleRegistry({ source, query: field?.value ?? '' })
@@ -400,7 +400,8 @@ export function VehicleForm({
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
-                      role="combobox" aria-label={t('customer')}
+                      role="combobox"
+                      aria-label={t('customer')}
                       aria-expanded={customerOpen}
                       className="w-full justify-between font-normal"
                     >
@@ -582,9 +583,7 @@ export function VehicleForm({
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="licensePlate">
-                      {t('licensePlate')}
-                    </Label>
+                    <Label htmlFor="licensePlate">{t('licensePlate')}</Label>
                     <Button
                       type="button"
                       variant="link"
@@ -635,13 +634,8 @@ export function VehicleForm({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="transmission">
-                  {t('transmission')}
-                </Label>
-                <Select
-                  name="transmission"
-                  defaultValue={vehicle?.transmission ?? 'automatic'}
-                >
+                <Label htmlFor="transmission">{t('transmission')}</Label>
+                <Select name="transmission" defaultValue={vehicle?.transmission ?? 'automatic'}>
                   <SelectTrigger id="transmission">
                     <SelectValue />
                   </SelectTrigger>
@@ -655,9 +649,7 @@ export function VehicleForm({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="engineSize">
-                    {t('engineSize')}
-                  </Label>
+                  <Label htmlFor="engineSize">{t('engineSize')}</Label>
                   <Input
                     id="engineSize"
                     name="engineSize"

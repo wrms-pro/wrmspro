@@ -1,23 +1,23 @@
-import type { Money } from "@/lib/money";
+import type { Money } from '@/lib/money'
 
 export interface CheckoutRequest {
-  amount: number;
-  currency: string;
-  invoiceNumber: string;
-  description: string;
-  successUrl: string;
-  cancelUrl: string;
-  serviceRecordId: string;
-  orgId: string;
+  amount: number
+  currency: string
+  invoiceNumber: string
+  description: string
+  successUrl: string
+  cancelUrl: string
+  serviceRecordId: string
+  orgId: string
 }
 
 export interface CheckoutResult {
-  redirectUrl: string;
-  externalId: string;
+  redirectUrl: string
+  externalId: string
 }
 
 export interface VerifyResult {
-  paid: boolean;
+  paid: boolean
   /**
    * What the provider says was paid, exactly.
    *
@@ -27,7 +27,7 @@ export interface VerifyResult {
    * written straight into a Decimal(19,4) column, so the rounding error is not
    * transient -- it is what the customer's payment record says forever.
    */
-  amount: Money;
+  amount: Money
   /**
    * The reference this application attached when it created the payment --
    * PayPal's `custom_id`, Vipps's `reference` -- as read back from the
@@ -41,15 +41,15 @@ export interface VerifyResult {
    * Undefined when the provider did not return it, which the webhook treats
    * as unverifiable.
    */
-  reference?: string;
+  reference?: string
 }
 
 export interface PaymentProvider {
-  createCheckout(req: CheckoutRequest): Promise<CheckoutResult>;
-  verifyPayment(externalId: string): Promise<VerifyResult | null>;
+  createCheckout(req: CheckoutRequest): Promise<CheckoutResult>
+  verifyPayment(externalId: string): Promise<VerifyResult | null>
   /**
    * Prove the saved credentials work, with a read-only call that charges and
    * creates nothing. Throws when the provider rejects them.
    */
-  validateCredentials(): Promise<void>;
+  validateCredentials(): Promise<void>
 }

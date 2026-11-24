@@ -104,7 +104,10 @@ export function fallbackAustralianHolidays(year: number): NagerHoliday[] {
 /**
  * Fetches public holidays from Nager.Date API with timeout and fallback.
  */
-export async function fetchNagerHolidays(country = 'AU', year = new Date().getFullYear()): Promise<NagerHoliday[]> {
+export async function fetchNagerHolidays(
+  country = 'AU',
+  year = new Date().getFullYear()
+): Promise<NagerHoliday[]> {
   try {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 6000)

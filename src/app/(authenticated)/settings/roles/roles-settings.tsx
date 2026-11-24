@@ -16,16 +16,7 @@ import { createRole } from '@/features/team/Actions/createRole'
 import { updateRole } from '@/features/team/Actions/updateRole'
 import { deleteRole } from '@/features/team/Actions/deleteRole'
 import { permissionGroups, PermissionAction } from '@/lib/permissions'
-import {
-  Crown,
-  Loader2,
-  Pencil,
-  Plus,
-  Shield,
-  ShieldCheck,
-  Trash2,
-  User,
-} from 'lucide-react'
+import { Crown, Loader2, Pencil, Plus, Shield, ShieldCheck, Trash2, User } from 'lucide-react'
 
 const ACTION_LABEL_OVERRIDES: Record<string, string> = {
   'tire_hotel:manage': 'manage_storage',
@@ -160,7 +151,9 @@ export function RolesSettings({
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-semibold">Roles & Permissions</h2>
-        <p className="text-sm text-muted-foreground">Manage organizational access roles and granular permissions</p>
+        <p className="text-sm text-muted-foreground">
+          Manage organizational access roles and granular permissions
+        </p>
       </div>
 
       {isAdmin && (
@@ -271,8 +264,13 @@ export function RolesSettings({
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {permissionGroups.map((group) => (
-                      <div key={group.subject} className="space-y-2 rounded-md border bg-card p-3 shadow-sm hover:border-brand/30 transition-colors">
-                        <p className="text-sm font-semibold capitalize text-brand">{tPerm(`subjects.${group.subject}`)}</p>
+                      <div
+                        key={group.subject}
+                        className="space-y-2 rounded-md border bg-card p-3 shadow-sm hover:border-brand/30 transition-colors"
+                      >
+                        <p className="text-sm font-semibold capitalize text-brand">
+                          {tPerm(`subjects.${group.subject}`)}
+                        </p>
                         <div className="space-y-2">
                           {group.permissions.map((perm) => {
                             const key = `${perm.action}:${group.subject}`
@@ -298,7 +296,12 @@ export function RolesSettings({
                 </div>
               )}
               <div className="flex gap-2 pt-4 border-t">
-                <Button onClick={handleSaveRole} disabled={loading || !roleName.trim()} size="sm" className="min-w-24">
+                <Button
+                  onClick={handleSaveRole}
+                  disabled={loading || !roleName.trim()}
+                  size="sm"
+                  className="min-w-24"
+                >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {editingRole ? t('team.updateRole') : t('team.createRole')}
                 </Button>
@@ -314,7 +317,9 @@ export function RolesSettings({
               <ShieldCheck className="h-10 w-10 text-muted-foreground/30" />
               <div className="space-y-1">
                 <p className="text-sm font-medium">{t('team.noCustomRoles')}</p>
-                <p className="text-xs text-muted-foreground">Create a role like "Technician" or "Service Writer" to restrict access.</p>
+                <p className="text-xs text-muted-foreground">
+                  Create a role like "Technician" or "Service Writer" to restrict access.
+                </p>
               </div>
             </div>
           )}
@@ -397,7 +402,9 @@ export function RolesSettings({
             <Badge variant="outline" className={`w-24 justify-center ${roleColors.member}`}>
               <User className="mr-1.5 h-3.5 w-3.5" /> {t('team.memberLabel')}
             </Badge>
-            <span className="text-muted-foreground leading-snug">{t('team.memberDescription')}</span>
+            <span className="text-muted-foreground leading-snug">
+              {t('team.memberDescription')}
+            </span>
           </div>
         </div>
       </AppCard>

@@ -82,7 +82,11 @@ async function uploadDirect(
   })
   if (put.status < 200 || put.status >= 300) throw new Error('Upload to storage failed')
 
-  const finish = await postJson({ action: 'finish', filename: start.data.filename, fileName: file.name })
+  const finish = await postJson({
+    action: 'finish',
+    filename: start.data.filename,
+    fileName: file.name,
+  })
   if (finish.status !== 200) {
     throw new Error(typeof finish.data.error === 'string' ? finish.data.error : 'Upload failed')
   }

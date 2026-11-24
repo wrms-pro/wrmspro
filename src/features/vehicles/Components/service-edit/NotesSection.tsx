@@ -179,9 +179,7 @@ export function NotesSection({
             <AlertDialogDescription>{t('aiDialogDescription')}</AlertDialogDescription>
           </AlertDialogHeader>
           {notesHaveContent && (
-            <p className="text-sm text-warning dark:text-warning">
-              {t('aiOverwriteDescription')}
-            </p>
+            <p className="text-sm text-warning dark:text-warning">{t('aiOverwriteDescription')}</p>
           )}
           <div className="flex items-center gap-2">
             <input

@@ -122,11 +122,14 @@ export function SignUpForm({
       if (inviteToken) landingQuery.set('invite', inviteToken)
       if (redirectTo) landingQuery.set('redirect', safeInternalPath(redirectTo))
       const verifiedLanding = landingQuery.size ? `/onboarding?${landingQuery}` : '/onboarding'
-      const result = await signUp.email({ name, email, password, callbackURL: verifiedLanding }, {
-        headers: {
-          'x-turnstile-token': turnstileToken
+      const result = await signUp.email(
+        { name, email, password, callbackURL: verifiedLanding },
+        {
+          headers: {
+            'x-turnstile-token': turnstileToken,
+          },
         }
-      })
+      )
       if (result.error) {
         const message = result.error.message || t('errors.couldNotCreate')
         const lower = message.toLowerCase()
@@ -222,12 +225,26 @@ export function SignUpForm({
         <div className="absolute inset-0 grid-bg opacity-20" />
         <div className="absolute -top-[20%] -left-[10%] h-[70%] w-[70%] rounded-full bg-brand/20 blur-[120px] mix-blend-screen animate-pulse" />
         <div className="absolute bottom-[10%] -right-[10%] h-[60%] w-[60%] rounded-full bg-chart-3/20 blur-[120px] mix-blend-screen" />
-        
+
         <div className="relative z-10 p-12 text-center max-w-lg">
           <div className="mb-8 flex justify-center">
             <span className="inline-flex size-16 items-center justify-center rounded-2xl border border-border bg-background/60">
-              <Image src="/wrms_app_logo.png" alt="" aria-hidden="true" width={460} height={460} className="size-9 dark:hidden" />
-              <Image src="/wrms_app_logo_dark.png" alt="" aria-hidden="true" width={460} height={460} className="hidden size-9 dark:block" />
+              <Image
+                src="/wrms_app_logo.png"
+                alt=""
+                aria-hidden="true"
+                width={460}
+                height={460}
+                className="size-9 dark:hidden"
+              />
+              <Image
+                src="/wrms_app_logo_dark.png"
+                alt=""
+                aria-hidden="true"
+                width={460}
+                height={460}
+                className="hidden size-9 dark:block"
+              />
             </span>
           </div>
           <h2 className="text-4xl font-bold tracking-tight mb-4">{t('panelTitle')}</h2>
@@ -238,7 +255,7 @@ export function SignUpForm({
       {/* Right side: Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 relative overflow-hidden">
         <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-brand/10 blur-[100px]" />
-        
+
         <div className="w-full max-w-md relative z-10">
           <div className="mb-8 text-center lg:text-left">
             <h1 className="text-3xl font-bold tracking-tight">{t('title')}</h1>
@@ -333,7 +350,10 @@ export function SignUpForm({
                 }}
                 className="h-5 w-5 shrink-0 rounded border-border accent-primary"
               />
-              <Label htmlFor="terms" className="text-sm font-medium text-muted-foreground leading-snug cursor-pointer">
+              <Label
+                htmlFor="terms"
+                className="text-sm font-medium text-muted-foreground leading-snug cursor-pointer"
+              >
                 {t('agreeToTerms')}{' '}
                 <Link
                   prefetch={false}
@@ -371,7 +391,11 @@ export function SignUpForm({
               </div>
             )}
 
-            <Button type="submit" className="h-12 w-full text-base font-medium rounded-xl mt-2" disabled={loading || (!!turnstileSiteKey && !turnstileToken)}>
+            <Button
+              type="submit"
+              className="h-12 w-full text-base font-medium rounded-xl mt-2"
+              disabled={loading || (!!turnstileSiteKey && !turnstileToken)}
+            >
               {loading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
               {inviteToken ? t('createAccountJoin') : t('createAccount')}
             </Button>
@@ -403,7 +427,11 @@ export function SignUpForm({
 
           <p className="mt-8 text-center text-sm text-muted-foreground">
             {t('alreadyHaveAccount')}{' '}
-            <Link href="/auth/sign-in" prefetch={false} className="font-semibold text-brand-text hover:underline">
+            <Link
+              href="/auth/sign-in"
+              prefetch={false}
+              className="font-semibold text-brand-text hover:underline"
+            >
               {tc('buttons.signIn')}
             </Link>
           </p>

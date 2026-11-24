@@ -87,13 +87,17 @@ async function seedIfEmpty() {
 
 /** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
 export async function runDemoReset(): Promise<void> {
-  await withJobLease('demo-reset', async () => {
-    try {
-      await runSeed()
-    } catch (err) {
-      log.error('Scheduled reset failed', { err })
-    }
-  }, 1800000)
+  await withJobLease(
+    'demo-reset',
+    async () => {
+      try {
+        await runSeed()
+      } catch (err) {
+        log.error('Scheduled reset failed', { err })
+      }
+    },
+    1800000
+  )
 }
 
 /**

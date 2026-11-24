@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from 'react'
 
-type FlowStep = { label: string; note?: string; href?: string };
+type FlowStep = { label: string; note?: string; href?: string }
 
 /**
  * A workflow diagram: an ordered list of stages joined by arrows. Built from
@@ -12,9 +12,9 @@ export function Flow({
   title,
   direction = 'row',
 }: {
-  steps: FlowStep[];
-  title: string;
-  direction?: 'row' | 'column';
+  steps: FlowStep[]
+  title: string
+  direction?: 'row' | 'column'
 }) {
   return (
     <figure className="not-prose my-6 rounded-lg border border-fd-border bg-fd-card p-4">
@@ -40,7 +40,7 @@ export function Flow({
         ))}
       </ol>
     </figure>
-  );
+  )
 }
 
 function FlowBox({ step, index }: { step: FlowStep; index: number }) {
@@ -50,13 +50,13 @@ function FlowBox({ step, index }: { step: FlowStep; index: number }) {
       <span className="text-sm font-medium">{step.label}</span>
       {step.note ? <span className="text-xs text-fd-muted-foreground">{step.note}</span> : null}
     </>
-  );
-  const cls = 'flex min-w-28 flex-col rounded-md border border-fd-border bg-fd-background px-3 py-2';
+  )
+  const cls = 'flex min-w-28 flex-col rounded-md border border-fd-border bg-fd-background px-3 py-2'
   return step.href ? (
     <a href={step.href} className={`${cls} hover:border-wrms-brand`}>
       {inner}
     </a>
   ) : (
     <span className={cls}>{inner}</span>
-  );
+  )
 }

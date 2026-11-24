@@ -13,10 +13,11 @@ import { defineConfig, devices } from '@playwright/test'
  * Configured for Australian locale and workshop timezone (Australia/Sydney).
  */
 
-const baseURL = process.env.PLAYWRIGHT_TEST_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+const baseURL =
+  process.env.PLAYWRIGHT_TEST_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
 export default defineConfig({
-  testDir: './e2e/specs',
+  testDir: './e2e',
   timeout: 60_000,
   expect: {
     timeout: 10_000,
@@ -25,14 +26,12 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  reporter: [
-    ['list'],
-    ['html', { outputFolder: 'playwright-report', open: 'never' }],
-  ],
+  reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
   use: {
     baseURL,
     locale: 'en-AU',
     timezoneId: 'Australia/Sydney',
+    storageState: 'e2e/.auth/user.json',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

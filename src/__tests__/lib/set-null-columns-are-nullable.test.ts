@@ -50,7 +50,10 @@ function setNullRelations(): Relation[] {
       found.push({
         model,
         field: name[1],
-        scalars: fields[1].split(',').map((f) => f.trim()).filter(Boolean),
+        scalars: fields[1]
+          .split(',')
+          .map((f) => f.trim())
+          .filter(Boolean),
       })
     }
   }

@@ -27,7 +27,10 @@ export function crossedThreshold(
 }
 
 /** Call after tires have been put on a shelf, outside the write's transaction. */
-export async function warnIfTireHotelNearlyFull(organizationId: string, added: number): Promise<void> {
+export async function warnIfTireHotelNearlyFull(
+  organizationId: string,
+  added: number
+): Promise<void> {
   try {
     const settings = await getTireHotelSettings(organizationId)
     const { capacity, stored } = await withTenant(organizationId, async (tx) => {

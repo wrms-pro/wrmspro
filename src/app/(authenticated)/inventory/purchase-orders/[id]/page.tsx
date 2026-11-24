@@ -5,11 +5,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { PageHeader } from '@/components/page-header'
 import { PurchaseOrderDetailClient } from './purchase-order-detail-client'
 
-export default async function PurchaseOrderPage({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
+export default async function PurchaseOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const [result, settingsResult] = await Promise.all([
     getPurchaseOrder(id),

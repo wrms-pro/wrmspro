@@ -278,7 +278,7 @@ export function InvoiceView({
   customFields?: CustomField[]
   findings?: Array<{ description: string; severity: string; notes: string | null }>
   telegramBotLink?: string
-  
+
   taxLabel?: string
 }) {
   const t = useTranslations('share.invoice')
@@ -1410,11 +1410,7 @@ export function InvoiceView({
                     {showWrmsProBranding && (
                       <div className="mt-3 flex items-center justify-end gap-1.5">
                         <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
-                        <img
-                          src="/wrms_app_logo.png"
-                          alt="WRMS Pro"
-                          className="h-3.5 w-3.5"
-                        />
+                        <img src="/wrms_app_logo.png" alt="WRMS Pro" className="h-3.5 w-3.5" />
                         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
                           WRMS Pro
                         </span>
@@ -1807,7 +1803,13 @@ export function InvoiceView({
         {showWrmsProBranding ? (
           <div className="flex items-center justify-center gap-1.5">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
-            <Image src="/wrms_app_logo.png" alt="WRMS Pro" width={16} height={16} className="h-4 w-4" />
+            <Image
+              src="/wrms_app_logo.png"
+              alt="WRMS Pro"
+              width={16}
+              height={16}
+              className="h-4 w-4"
+            />
             <a
               href="https://wrms.com"
               target="_blank"

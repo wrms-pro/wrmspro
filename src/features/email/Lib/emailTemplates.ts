@@ -43,8 +43,16 @@ export type EmailTemplateDefinition = {
   defaultBody: string
 }
 
-const COMPANY: Variable = { name: 'companyName', description: 'Your workshop name', sample: 'QA Motors' }
-const CUSTOMER: Variable = { name: 'customerName', description: "The customer's name", sample: 'Sam Taylor' }
+const COMPANY: Variable = {
+  name: 'companyName',
+  description: 'Your workshop name',
+  sample: 'QA Motors',
+}
+const CUSTOMER: Variable = {
+  name: 'customerName',
+  description: "The customer's name",
+  sample: 'Sam Taylor',
+}
 const MESSAGE: Variable = {
   name: 'message',
   description: 'The note typed when sending (empty if none)',
@@ -105,8 +113,16 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateKind, EmailTemplateDefinition>
     label: 'Customer message',
     description: 'Wraps a message typed to a customer, such as a job status update.',
     variables: [
-      { name: 'subject', description: 'The subject typed when sending', sample: 'Your vehicle is ready' },
-      { name: 'message', description: 'The message typed when sending', sample: 'Your car is ready to collect.' },
+      {
+        name: 'subject',
+        description: 'The subject typed when sending',
+        sample: 'Your vehicle is ready',
+      },
+      {
+        name: 'message',
+        description: 'The message typed when sending',
+        sample: 'Your car is ready to collect.',
+      },
       COMPANY,
     ],
     requiredInBody: ['message'],
@@ -121,12 +137,16 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateKind, EmailTemplateDefinition>
     variables: [
       CUSTOMER,
       COMPANY,
-      { name: 'link', description: 'The one-time sign-in link', sample: 'https://example.com/portal/sign-in' },
+      {
+        name: 'link',
+        description: 'The one-time sign-in link',
+        sample: 'https://example.com/portal/sign-in',
+      },
     ],
     requiredInBody: ['link'],
     defaultSubject: 'Sign in to {companyName} portal',
     defaultBody:
-      'Hi {customerName},\n\nUse the link below to sign in to the {companyName} customer portal:\n\n{link}\n\nThis link expires in 15 minutes. If you didn\'t request this, you can ignore this email.',
+      "Hi {customerName},\n\nUse the link below to sign in to the {companyName} customer portal:\n\n{link}\n\nThis link expires in 15 minutes. If you didn't request this, you can ignore this email.",
   },
   teamInvitation: {
     kind: 'teamInvitation',
@@ -136,7 +156,11 @@ export const EMAIL_TEMPLATES: Record<EmailTemplateKind, EmailTemplateDefinition>
     variables: [
       COMPANY,
       { name: 'role', description: 'The role they are invited as', sample: 'Technician' },
-      { name: 'link', description: 'The link to accept the invitation', sample: 'https://example.com/auth/sign-up?invite=…' },
+      {
+        name: 'link',
+        description: 'The link to accept the invitation',
+        sample: 'https://example.com/auth/sign-up?invite=…',
+      },
     ],
     // The Accept button and the copy-paste URL under it are always added, so
     // the link cannot be worded out of the email.
@@ -181,7 +205,8 @@ export function validateEmailTemplate(
   if (!subject.trim()) return 'The subject cannot be empty.'
   if (!body.trim()) return 'The message cannot be empty.'
   if (subject.length > SUBJECT_MAX) return `Keep the subject under ${SUBJECT_MAX} characters.`
-  if (body.length > BODY_MAX) return `Keep the message under ${BODY_MAX.toLocaleString('en')} characters.`
+  if (body.length > BODY_MAX)
+    return `Keep the message under ${BODY_MAX.toLocaleString('en')} characters.`
   const known = new Set(definition.variables.map((v) => v.name))
   const unknown = [...new Set([...placeholdersIn(subject), ...placeholdersIn(body)])].filter(
     (name) => !known.has(name)
@@ -248,7 +273,9 @@ export function renderEmailTemplate(
             if (name !== undefined) {
               if (!(name in values)) return escapeHtml(`{${name}}`)
               const value = values[name] ?? ''
-              return name === 'link' && value ? linkHtml(value) : escapeHtml(value).replace(/\n/g, '<br/>')
+              return name === 'link' && value
+                ? linkHtml(value)
+                : escapeHtml(value).replace(/\n/g, '<br/>')
             }
             return escapeHtml(text ?? '')
           })

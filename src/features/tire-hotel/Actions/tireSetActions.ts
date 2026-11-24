@@ -114,117 +114,117 @@ export async function getTireSetsPaginated(params: {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
+        await requireTireHotel(organizationId)
 
-      const page = params.page || 1
-      const pageSize = params.pageSize || 20
-      const skip = (page - 1) * pageSize
-      const mode = 'insensitive' as Prisma.QueryMode
+        const page = params.page || 1
+        const pageSize = params.pageSize || 20
+        const skip = (page - 1) * pageSize
+        const mode = 'insensitive' as Prisma.QueryMode
 
-      const where: Prisma.TireSetWhereInput = { organizationId }
+        const where: Prisma.TireSetWhereInput = { organizationId }
 
-      // "needs_prep" is not a set status but a question about its work list, so
-      // it filters on outstanding treatments and leaves the status alone.
-      if (params.status === 'needs_prep') {
-        where.treatments = { some: { status: 'pending' } }
-        where.status = { not: 'disposed' }
-      } else if (params.status && params.status !== 'all') {
-        where.status = params.status
-      } else {
-        // A written-off set is history. After a few years a shop would have
-        // more scrapped sets than live ones, and the default view is meant to
-        // answer what is here now.
-        where.status = { not: 'disposed' }
-      }
-      if (params.season && params.season !== 'all') where.season = params.season
-      if (params.warehouseId) where.location = { warehouseId: params.warehouseId }
-
-      if (params.search) {
-        const q = params.search.trim()
-        where.OR = [
-          { reference: { contains: q, mode } },
-          { brand: { contains: q, mode } },
-          { model: { contains: q, mode } },
-          { size: { contains: q, mode } },
-          { dotCode: { contains: q, mode } },
-          { location: { code: { contains: q, mode } } },
-          { customer: { name: { contains: q, mode } } },
-          { vehicle: { licensePlate: { contains: q, mode } } },
-          { vehicle: { make: { contains: q, mode } } },
-          { vehicle: { model: { contains: q, mode } } },
-        ]
-      }
-
-      const dir = params.sortOrder || 'desc'
-      const orderBy: Prisma.TireSetOrderByWithRelationInput = (() => {
-        switch (params.sortBy) {
-          case 'reference':
-            return { reference: dir }
-          case 'season':
-            return { season: dir }
-          case 'status':
-            return { status: dir }
-          case 'checkedInAt':
-            return { checkedInAt: dir }
-          case 'customer':
-            return { customer: { name: dir } }
-          default:
-            return { updatedAt: dir }
+        // "needs_prep" is not a set status but a question about its work list, so
+        // it filters on outstanding treatments and leaves the status alone.
+        if (params.status === 'needs_prep') {
+          where.treatments = { some: { status: 'pending' } }
+          where.status = { not: 'disposed' }
+        } else if (params.status && params.status !== 'all') {
+          where.status = params.status
+        } else {
+          // A written-off set is history. After a few years a shop would have
+          // more scrapped sets than live ones, and the default view is meant to
+          // answer what is here now.
+          where.status = { not: 'disposed' }
         }
-      })()
+        if (params.season && params.season !== 'all') where.season = params.season
+        if (params.warehouseId) where.location = { warehouseId: params.warehouseId }
 
-      const [records, total, statusGroups, needsPrepCount] = await Promise.all([
-        tx.tireSet.findMany({
-          where,
-          orderBy,
-          skip,
-          take: pageSize,
-          include: {
-            location: {
-              select: { id: true, code: true, warehouse: { select: { id: true, name: true } } },
-            },
-            vehicle: {
-              select: { id: true, make: true, model: true, year: true, licensePlate: true },
-            },
-            customer: { select: { id: true, name: true, phone: true } },
-            measurements: {
-              orderBy: { measuredAt: 'desc' },
-              take: 8,
-              select: { condition: true, treadDepthMm: true, position: true, measuredAt: true },
-            },
-            treatments: { select: { type: true, status: true } },
-          },
-        }),
-        tx.tireSet.count({ where }),
-        tx.tireSet.groupBy({
-          by: ['status'],
-          where: { organizationId },
-          _count: { _all: true },
-        }),
-        tx.tireSet.count({
-          // Matches the filter itself: a written-off set is not outstanding
-          // work, so the badge must not count it either.
-          where: {
-            organizationId,
-            status: { not: 'disposed' },
-            treatments: { some: { status: 'pending' } },
-          },
-        }),
-      ])
+        if (params.search) {
+          const q = params.search.trim()
+          where.OR = [
+            { reference: { contains: q, mode } },
+            { brand: { contains: q, mode } },
+            { model: { contains: q, mode } },
+            { size: { contains: q, mode } },
+            { dotCode: { contains: q, mode } },
+            { location: { code: { contains: q, mode } } },
+            { customer: { name: { contains: q, mode } } },
+            { vehicle: { licensePlate: { contains: q, mode } } },
+            { vehicle: { make: { contains: q, mode } } },
+            { vehicle: { model: { contains: q, mode } } },
+          ]
+        }
 
-      const statusCounts: Record<string, number> = {}
-      for (const group of statusGroups) statusCounts[group.status] = group._count._all
-      statusCounts.needs_prep = needsPrepCount
+        const dir = params.sortOrder || 'desc'
+        const orderBy: Prisma.TireSetOrderByWithRelationInput = (() => {
+          switch (params.sortBy) {
+            case 'reference':
+              return { reference: dir }
+            case 'season':
+              return { season: dir }
+            case 'status':
+              return { status: dir }
+            case 'checkedInAt':
+              return { checkedInAt: dir }
+            case 'customer':
+              return { customer: { name: dir } }
+            default:
+              return { updatedAt: dir }
+          }
+        })()
 
-      return {
-        records,
-        total,
-        page,
-        pageSize,
-        totalPages: Math.ceil(total / pageSize),
-        statusCounts,
-      }
-    }),
+        const [records, total, statusGroups, needsPrepCount] = await Promise.all([
+          tx.tireSet.findMany({
+            where,
+            orderBy,
+            skip,
+            take: pageSize,
+            include: {
+              location: {
+                select: { id: true, code: true, warehouse: { select: { id: true, name: true } } },
+              },
+              vehicle: {
+                select: { id: true, make: true, model: true, year: true, licensePlate: true },
+              },
+              customer: { select: { id: true, name: true, phone: true } },
+              measurements: {
+                orderBy: { measuredAt: 'desc' },
+                take: 8,
+                select: { condition: true, treadDepthMm: true, position: true, measuredAt: true },
+              },
+              treatments: { select: { type: true, status: true } },
+            },
+          }),
+          tx.tireSet.count({ where }),
+          tx.tireSet.groupBy({
+            by: ['status'],
+            where: { organizationId },
+            _count: { _all: true },
+          }),
+          tx.tireSet.count({
+            // Matches the filter itself: a written-off set is not outstanding
+            // work, so the badge must not count it either.
+            where: {
+              organizationId,
+              status: { not: 'disposed' },
+              treatments: { some: { status: 'pending' } },
+            },
+          }),
+        ])
+
+        const statusCounts: Record<string, number> = {}
+        for (const group of statusGroups) statusCounts[group.status] = group._count._all
+        statusCounts.needs_prep = needsPrepCount
+
+        return {
+          records,
+          total,
+          page,
+          pageSize,
+          totalPages: Math.ceil(total / pageSize),
+          statusCounts,
+        }
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -233,50 +233,50 @@ export async function getTireSet(id: string) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
+        await requireTireHotel(organizationId)
 
-      const set = await tx.tireSet.findFirst({
-        where: { id, organizationId },
-        include: {
-          location: {
-            select: {
-              id: true,
-              code: true,
-              capacity: true,
-              warehouse: { select: { id: true, name: true } },
+        const set = await tx.tireSet.findFirst({
+          where: { id, organizationId },
+          include: {
+            location: {
+              select: {
+                id: true,
+                code: true,
+                capacity: true,
+                warehouse: { select: { id: true, name: true } },
+              },
+            },
+            vehicle: {
+              select: {
+                id: true,
+                make: true,
+                model: true,
+                year: true,
+                licensePlate: true,
+                vin: true,
+              },
+            },
+            customer: { select: { id: true, name: true, phone: true, email: true } },
+            measurements: {
+              orderBy: { measuredAt: 'desc' },
+              include: {
+                measuredBy: { select: { id: true, name: true } },
+                images: { orderBy: { sortOrder: 'asc' } },
+              },
+            },
+            movements: {
+              orderBy: { createdAt: 'desc' },
+              include: { performedBy: { select: { id: true, name: true } } },
+            },
+            treatments: {
+              orderBy: { createdAt: 'asc' },
+              include: { completedBy: { select: { id: true, name: true } } },
             },
           },
-          vehicle: {
-            select: {
-              id: true,
-              make: true,
-              model: true,
-              year: true,
-              licensePlate: true,
-              vin: true,
-            },
-          },
-          customer: { select: { id: true, name: true, phone: true, email: true } },
-          measurements: {
-            orderBy: { measuredAt: 'desc' },
-            include: {
-              measuredBy: { select: { id: true, name: true } },
-              images: { orderBy: { sortOrder: 'asc' } },
-            },
-          },
-          movements: {
-            orderBy: { createdAt: 'desc' },
-            include: { performedBy: { select: { id: true, name: true } } },
-          },
-          treatments: {
-            orderBy: { createdAt: 'asc' },
-            include: { completedBy: { select: { id: true, name: true } } },
-          },
-        },
-      })
-      if (!set) throw new Error('Tire set not found')
-      return set
-    }),
+        })
+        if (!set) throw new Error('Tire set not found')
+        return set
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -291,113 +291,116 @@ export async function checkInTireSet(input: unknown) {
   return withAuth(
     async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
-      const data = checkInSchema.parse(input)
+        await requireTireHotel(organizationId)
+        const data = checkInSchema.parse(input)
 
-      const created = await withTenant(organizationId, async (tx) => {
-        const location = await assertRoom(tx, data.locationId, organizationId, data.quantity)
+        const created = await withTenant(organizationId, async (tx) => {
+          const location = await assertRoom(tx, data.locationId, organizationId, data.quantity)
 
-        if (data.vehicleId) {
-          const vehicle = await tx.vehicle.findFirst({
-            where: { id: data.vehicleId, organizationId },
-            select: { id: true, customerId: true },
+          if (data.vehicleId) {
+            const vehicle = await tx.vehicle.findFirst({
+              where: { id: data.vehicleId, organizationId },
+              select: { id: true, customerId: true },
+            })
+            if (!vehicle) throw new Error('Vehicle not found')
+            // Fall back to the vehicle's owner so the set is always reachable
+            // from the customer side, even when staff skipped that field.
+            if (!data.customerId && vehicle.customerId) data.customerId = vehicle.customerId
+          }
+
+          const reference = await nextReference(tx, organizationId)
+          const now = new Date()
+
+          const set = await tx.tireSet.create({
+            data: {
+              reference,
+              season: data.season,
+              studded: data.studded ?? false,
+              brand: data.brand || null,
+              model: data.model || null,
+              size: data.size || null,
+              dotCode: data.dotCode || null,
+              loadSpeedIndex: data.loadSpeedIndex || null,
+              withRims: data.withRims ?? false,
+              rimType: data.rimType || null,
+              hasTpms: data.hasTpms ?? false,
+              quantity: data.quantity,
+              status: 'stored',
+              notes: data.notes || null,
+              locationId: location.id,
+              vehicleId: data.vehicleId || null,
+              customerId: data.customerId || null,
+              organizationId,
+              userId,
+              checkedInAt: now,
+            },
           })
-          if (!vehicle) throw new Error('Vehicle not found')
-          // Fall back to the vehicle's owner so the set is always reachable
-          // from the customer side, even when staff skipped that field.
-          if (!data.customerId && vehicle.customerId) data.customerId = vehicle.customerId
-        }
 
-        const reference = await nextReference(tx, organizationId)
-        const now = new Date()
-
-        const set = await tx.tireSet.create({
-          data: {
-            reference,
-            season: data.season,
-            studded: data.studded ?? false,
-            brand: data.brand || null,
-            model: data.model || null,
-            size: data.size || null,
-            dotCode: data.dotCode || null,
-            loadSpeedIndex: data.loadSpeedIndex || null,
-            withRims: data.withRims ?? false,
-            rimType: data.rimType || null,
-            hasTpms: data.hasTpms ?? false,
-            quantity: data.quantity,
-            status: 'stored',
-            notes: data.notes || null,
-            locationId: location.id,
-            vehicleId: data.vehicleId || null,
-            customerId: data.customerId || null,
-            organizationId,
-            userId,
-            checkedInAt: now,
-          },
-        })
-
-        const movement = await tx.tireMovement.create({
-          data: {
-            type: 'check_in',
-            toLocationId: location.id,
-            toCode: location.code,
-            note: data.note || null,
-            tireSetId: set.id,
-            organizationId,
-            performedById: userId,
-          },
-        })
-
-        const rows = measurementRows(data.measurements, userId)
-        if (rows) {
-          await tx.tireMeasurement.createMany({
-            data: rows.map((row) => ({ ...row, tireSetId: set.id, movementId: movement.id })),
-          })
-        }
-
-        if (data.treatments?.length) {
-          await tx.tireTreatment.createMany({
-            data: data.treatments.map((type) => ({
-              type,
-              status: 'pending',
+          const movement = await tx.tireMovement.create({
+            data: {
+              type: 'check_in',
+              toLocationId: location.id,
+              toCode: location.code,
+              note: data.note || null,
               tireSetId: set.id,
               organizationId,
-            })),
-            skipDuplicates: true,
+              performedById: userId,
+            },
           })
-        }
 
-        // Started from a work order, so that job is what these tires came in
-        // on. Only claimed when the job is not already about another set, so
-        // storing a second set never quietly rewrites the first one's link.
-        if (data.serviceRecordId) {
-          const record = await tx.serviceRecord.findFirst({
-            where: { id: data.serviceRecordId, organizationId },
-            select: { id: true, tireSetId: true },
-          })
-          if (record && !record.tireSetId) {
-            await tx.serviceRecord.update({
-              where: { id: record.id },
-              data: { tireSetId: set.id },
+          const rows = measurementRows(data.measurements, userId)
+          if (rows) {
+            await tx.tireMeasurement.createMany({
+              data: rows.map((row) => ({ ...row, tireSetId: set.id, movementId: movement.id })),
             })
           }
-        }
 
-        return { ...set, locationCode: location.code }
-      })
+          if (data.treatments?.length) {
+            await tx.tireTreatment.createMany({
+              data: data.treatments.map((type) => ({
+                type,
+                status: 'pending',
+                tireSetId: set.id,
+                organizationId,
+              })),
+              skipDuplicates: true,
+            })
+          }
 
-      revalidateTireHotel()
-      if (data.serviceRecordId) revalidatePath(`/vehicles/${created.vehicleId}`)
-      await warnIfTireHotelNearlyFull(organizationId, created.quantity)
-      return created
-    }),
+          // Started from a work order, so that job is what these tires came in
+          // on. Only claimed when the job is not already about another set, so
+          // storing a second set never quietly rewrites the first one's link.
+          if (data.serviceRecordId) {
+            const record = await tx.serviceRecord.findFirst({
+              where: { id: data.serviceRecordId, organizationId },
+              select: { id: true, tireSetId: true },
+            })
+            if (record && !record.tireSetId) {
+              await tx.serviceRecord.update({
+                where: { id: record.id },
+                data: { tireSetId: set.id },
+              })
+            }
+          }
+
+          return { ...set, locationCode: location.code }
+        })
+
+        revalidateTireHotel()
+        if (data.serviceRecordId) revalidatePath(`/vehicles/${created.vehicleId}`)
+        await warnIfTireHotelNearlyFull(organizationId, created.quantity)
+        return created
+      }),
     {
       requiredPermissions: CREATE,
       audit: ({ result }) => ({
         action: 'tire_set.check_in',
         entity: 'TireSet',
         entityId: result.id,
-        details: { key: 'tire_set_check_in', params: { ref: result.reference ?? result.id, code: result.locationCode } },
+        details: {
+          key: 'tire_set_check_in',
+          params: { ref: result.reference ?? result.id, code: result.locationCode },
+        },
         metadata: { quantity: result.quantity },
       }),
     }
@@ -415,49 +418,49 @@ export async function getSetsForForecast() {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
+        await requireTireHotel(organizationId)
 
-      const where = { organizationId, status: { not: 'disposed' } }
+        const where = { organizationId, status: { not: 'disposed' } }
 
-      // Capped, because this loads every reading for every set and a large
-      // hotel would otherwise pull tens of thousands of rows into one page.
-      // The count comes back with it so the page can say what it left out
-      // rather than presenting a corner of the racks as the whole picture.
-      const LIMIT = 2000
+        // Capped, because this loads every reading for every set and a large
+        // hotel would otherwise pull tens of thousands of rows into one page.
+        // The count comes back with it so the page can say what it left out
+        // rather than presenting a corner of the racks as the whole picture.
+        const LIMIT = 2000
 
-      const [total, sets] = await Promise.all([
-        tx.tireSet.count({ where }),
-        tx.tireSet.findMany({
-          where,
-          orderBy: { checkedInAt: 'desc' },
-          take: LIMIT,
-          select: {
-            id: true,
-            reference: true,
-            season: true,
-            size: true,
-            brand: true,
-            quantity: true,
-            status: true,
-            customer: { select: { id: true, name: true } },
-            vehicle: { select: { id: true, licensePlate: true, make: true, model: true } },
-            measurements: {
-              orderBy: { measuredAt: 'desc' },
-              take: 24,
-              select: {
-                position: true,
-                treadDepthMm: true,
-                condition: true,
-                measuredAt: true,
-                movementId: true,
+        const [total, sets] = await Promise.all([
+          tx.tireSet.count({ where }),
+          tx.tireSet.findMany({
+            where,
+            orderBy: { checkedInAt: 'desc' },
+            take: LIMIT,
+            select: {
+              id: true,
+              reference: true,
+              season: true,
+              size: true,
+              brand: true,
+              quantity: true,
+              status: true,
+              customer: { select: { id: true, name: true } },
+              vehicle: { select: { id: true, licensePlate: true, make: true, model: true } },
+              measurements: {
+                orderBy: { measuredAt: 'desc' },
+                take: 24,
+                select: {
+                  position: true,
+                  treadDepthMm: true,
+                  condition: true,
+                  measuredAt: true,
+                  movementId: true,
+                },
               },
             },
-          },
-        }),
-      ])
+          }),
+        ])
 
-      return { sets, total, shown: sets.length }
-    }),
+        return { sets, total, shown: sets.length }
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -481,48 +484,48 @@ export async function getReturningSets(input: {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
+        await requireTireHotel(organizationId)
 
-      const { customerId, vehicleId } = input
-      if (!customerId && !vehicleId) return []
+        const { customerId, vehicleId } = input
+        if (!customerId && !vehicleId) return []
 
-      return tx.tireSet.findMany({
-        where: {
-          organizationId,
-          status: 'released',
-          OR: [...(vehicleId ? [{ vehicleId }] : []), ...(customerId ? [{ customerId }] : [])],
-        },
-        orderBy: { checkedOutAt: 'desc' },
-        take: 12,
-        select: {
-          id: true,
-          reference: true,
-          season: true,
-          studded: true,
-          brand: true,
-          model: true,
-          size: true,
-          quantity: true,
-          withRims: true,
-          hasTpms: true,
-          checkedOutAt: true,
-          vehicleId: true,
-          customerId: true,
-          vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
-          measurements: {
-            orderBy: { measuredAt: 'desc' },
-            take: 8,
-            select: {
-              position: true,
-              treadDepthMm: true,
-              condition: true,
-              measuredAt: true,
-              movementId: true,
+        return tx.tireSet.findMany({
+          where: {
+            organizationId,
+            status: 'released',
+            OR: [...(vehicleId ? [{ vehicleId }] : []), ...(customerId ? [{ customerId }] : [])],
+          },
+          orderBy: { checkedOutAt: 'desc' },
+          take: 12,
+          select: {
+            id: true,
+            reference: true,
+            season: true,
+            studded: true,
+            brand: true,
+            model: true,
+            size: true,
+            quantity: true,
+            withRims: true,
+            hasTpms: true,
+            checkedOutAt: true,
+            vehicleId: true,
+            customerId: true,
+            vehicle: { select: { make: true, model: true, year: true, licensePlate: true } },
+            measurements: {
+              orderBy: { measuredAt: 'desc' },
+              take: 8,
+              select: {
+                position: true,
+                treadDepthMm: true,
+                condition: true,
+                measuredAt: true,
+                movementId: true,
+              },
             },
           },
-        },
-      })
-    }),
+        })
+      }),
     { requiredPermissions: READ }
   )
 }
@@ -539,104 +542,107 @@ export async function returnTireSet(input: unknown) {
   return withAuth(
     async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
-      const data = returnSetSchema.parse(input)
+        await requireTireHotel(organizationId)
+        const data = returnSetSchema.parse(input)
 
-      const returned = await withTenant(organizationId, async (tx) => {
-        const set = await tx.tireSet.findFirst({
-          where: { id: data.id, organizationId },
-          select: { id: true, reference: true, status: true, quantity: true, vehicleId: true },
-        })
-        if (!set) throw new Error('Tire set not found')
-        if (set.status === 'stored') throw new Error('This set is already in storage')
-        if (set.status === 'disposed') {
-          throw new Error('This set was written off and cannot be stored again')
-        }
-
-        const quantity = data.quantity ?? set.quantity
-        const location = await assertRoom(tx, data.locationId, organizationId, quantity)
-
-        const movement = await tx.tireMovement.create({
-          data: {
-            type: 'check_in',
-            toLocationId: location.id,
-            toCode: location.code,
-            note: data.note || null,
-            tireSetId: set.id,
-            organizationId,
-            performedById: userId,
-          },
-        })
-
-        const rows = measurementRows(data.measurements, userId)
-        if (rows) {
-          await tx.tireMeasurement.createMany({
-            data: rows.map((row) => ({ ...row, tireSetId: set.id, movementId: movement.id })),
+        const returned = await withTenant(organizationId, async (tx) => {
+          const set = await tx.tireSet.findFirst({
+            where: { id: data.id, organizationId },
+            select: { id: true, reference: true, status: true, quantity: true, vehicleId: true },
           })
-        }
+          if (!set) throw new Error('Tire set not found')
+          if (set.status === 'stored') throw new Error('This set is already in storage')
+          if (set.status === 'disposed') {
+            throw new Error('This set was written off and cannot be stored again')
+          }
 
-        if (data.treatments?.length) {
-          // A wash asked for this season is a new request, even if the same
-          // work was finished last season. One row per kind of work per set is
-          // the model, so the settled row is reopened rather than duplicated.
-          await tx.tireTreatment.updateMany({
-            where: { tireSetId: set.id, type: { in: data.treatments } },
-            data: { status: 'pending', completedAt: null, completedById: null },
-          })
-          await tx.tireTreatment.createMany({
-            data: data.treatments.map((type) => ({
-              type,
-              status: 'pending',
+          const quantity = data.quantity ?? set.quantity
+          const location = await assertRoom(tx, data.locationId, organizationId, quantity)
+
+          const movement = await tx.tireMovement.create({
+            data: {
+              type: 'check_in',
+              toLocationId: location.id,
+              toCode: location.code,
+              note: data.note || null,
               tireSetId: set.id,
               organizationId,
-            })),
-            skipDuplicates: true,
+              performedById: userId,
+            },
           })
-        }
 
-        if (data.serviceRecordId) {
-          const record = await tx.serviceRecord.findFirst({
-            where: { id: data.serviceRecordId, organizationId },
-            select: { id: true, tireSetId: true },
-          })
-          if (record && !record.tireSetId) {
-            await tx.serviceRecord.update({
-              where: { id: record.id },
-              data: { tireSetId: set.id },
+          const rows = measurementRows(data.measurements, userId)
+          if (rows) {
+            await tx.tireMeasurement.createMany({
+              data: rows.map((row) => ({ ...row, tireSetId: set.id, movementId: movement.id })),
             })
           }
-        }
 
-        const updated = await tx.tireSet.update({
-          // The status is part of the condition, not just something checked
-          // earlier. Two of these running at once both read the old status;
-          // the UPDATE re-checks it under a row lock, so the loser matches
-          // nothing, raises, and rolls back its movement rows with it.
-          where: { id: set.id, status: set.status },
-          data: {
-            status: 'stored',
-            locationId: location.id,
-            quantity,
-            checkedInAt: new Date(),
-            checkedOutAt: null,
-          },
+          if (data.treatments?.length) {
+            // A wash asked for this season is a new request, even if the same
+            // work was finished last season. One row per kind of work per set is
+            // the model, so the settled row is reopened rather than duplicated.
+            await tx.tireTreatment.updateMany({
+              where: { tireSetId: set.id, type: { in: data.treatments } },
+              data: { status: 'pending', completedAt: null, completedById: null },
+            })
+            await tx.tireTreatment.createMany({
+              data: data.treatments.map((type) => ({
+                type,
+                status: 'pending',
+                tireSetId: set.id,
+                organizationId,
+              })),
+              skipDuplicates: true,
+            })
+          }
+
+          if (data.serviceRecordId) {
+            const record = await tx.serviceRecord.findFirst({
+              where: { id: data.serviceRecordId, organizationId },
+              select: { id: true, tireSetId: true },
+            })
+            if (record && !record.tireSetId) {
+              await tx.serviceRecord.update({
+                where: { id: record.id },
+                data: { tireSetId: set.id },
+              })
+            }
+          }
+
+          const updated = await tx.tireSet.update({
+            // The status is part of the condition, not just something checked
+            // earlier. Two of these running at once both read the old status;
+            // the UPDATE re-checks it under a row lock, so the loser matches
+            // nothing, raises, and rolls back its movement rows with it.
+            where: { id: set.id, status: set.status },
+            data: {
+              status: 'stored',
+              locationId: location.id,
+              quantity,
+              checkedInAt: new Date(),
+              checkedOutAt: null,
+            },
+          })
+
+          return { ...updated, locationCode: location.code }
         })
 
-        return { ...updated, locationCode: location.code }
-      })
-
-      revalidateTireHotel()
-      if (returned.vehicleId) revalidatePath(`/vehicles/${returned.vehicleId}`)
-      await warnIfTireHotelNearlyFull(organizationId, returned.quantity)
-      return returned
-    }),
+        revalidateTireHotel()
+        if (returned.vehicleId) revalidatePath(`/vehicles/${returned.vehicleId}`)
+        await warnIfTireHotelNearlyFull(organizationId, returned.quantity)
+        return returned
+      }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
         action: 'tire_set.return',
         entity: 'TireSet',
         entityId: result.id,
-        details: { key: 'tire_set_return', params: { ref: result.reference ?? result.id, code: result.locationCode } },
+        details: {
+          key: 'tire_set_return',
+          params: { ref: result.reference ?? result.id, code: result.locationCode },
+        },
         metadata: { quantity: result.quantity },
       }),
     }
@@ -656,49 +662,49 @@ export async function disposeTireSet(input: unknown) {
   return withAuth(
     async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
-      const data = disposeSetSchema.parse(input)
+        await requireTireHotel(organizationId)
+        const data = disposeSetSchema.parse(input)
 
-      const disposed = await withTenant(organizationId, async (tx) => {
-        const set = await tx.tireSet.findFirst({
-          where: { id: data.id, organizationId },
-          include: { location: { select: { id: true, code: true } } },
+        const disposed = await withTenant(organizationId, async (tx) => {
+          const set = await tx.tireSet.findFirst({
+            where: { id: data.id, organizationId },
+            include: { location: { select: { id: true, code: true } } },
+          })
+          if (!set) throw new Error('Tire set not found')
+          if (set.status === 'disposed') throw new Error('This set is already written off')
+
+          await tx.tireMovement.create({
+            data: {
+              type: 'dispose',
+              // Freeing a shelf is worth recording as coming off it, so the
+              // rack history still explains where the space went.
+              fromLocationId: set.location?.id ?? null,
+              fromCode: set.location?.code ?? null,
+              note: data.note || null,
+              tireSetId: set.id,
+              organizationId,
+              performedById: userId,
+            },
+          })
+
+          return tx.tireSet.update({
+            // The status is part of the condition, not just something checked
+            // earlier. Two of these running at once both read the old status;
+            // the UPDATE re-checks it under a row lock, so the loser matches
+            // nothing, raises, and rolls back its movement rows with it.
+            where: { id: set.id, status: set.status },
+            data: {
+              status: 'disposed',
+              locationId: null,
+              checkedOutAt: set.checkedOutAt ?? new Date(),
+            },
+          })
         })
-        if (!set) throw new Error('Tire set not found')
-        if (set.status === 'disposed') throw new Error('This set is already written off')
 
-        await tx.tireMovement.create({
-          data: {
-            type: 'dispose',
-            // Freeing a shelf is worth recording as coming off it, so the
-            // rack history still explains where the space went.
-            fromLocationId: set.location?.id ?? null,
-            fromCode: set.location?.code ?? null,
-            note: data.note || null,
-            tireSetId: set.id,
-            organizationId,
-            performedById: userId,
-          },
-        })
-
-        return tx.tireSet.update({
-          // The status is part of the condition, not just something checked
-          // earlier. Two of these running at once both read the old status;
-          // the UPDATE re-checks it under a row lock, so the loser matches
-          // nothing, raises, and rolls back its movement rows with it.
-          where: { id: set.id, status: set.status },
-          data: {
-            status: 'disposed',
-            locationId: null,
-            checkedOutAt: set.checkedOutAt ?? new Date(),
-          },
-        })
-      })
-
-      revalidateTireHotel()
-      if (disposed.vehicleId) revalidatePath(`/vehicles/${disposed.vehicleId}`)
-      return disposed
-    }),
+        revalidateTireHotel()
+        if (disposed.vehicleId) revalidatePath(`/vehicles/${disposed.vehicleId}`)
+        return disposed
+      }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -716,49 +722,49 @@ export async function checkOutTireSet(input: unknown) {
   return withAuth(
     async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
-      const data = checkOutSchema.parse(input)
+        await requireTireHotel(organizationId)
+        const data = checkOutSchema.parse(input)
 
-      const updated = await withTenant(organizationId, async (tx) => {
-        const set = await tx.tireSet.findFirst({
-          where: { id: data.id, organizationId },
-          include: { location: { select: { id: true, code: true } } },
-        })
-        if (!set) throw new Error('Tire set not found')
-        if (set.status !== 'stored') throw new Error('This set is not currently in storage')
-
-        const movement = await tx.tireMovement.create({
-          data: {
-            type: 'check_out',
-            fromLocationId: set.location?.id ?? null,
-            fromCode: set.location?.code ?? null,
-            note: data.note || null,
-            tireSetId: set.id,
-            organizationId,
-            performedById: userId,
-          },
-        })
-
-        const rows = measurementRows(data.measurements, userId)
-        if (rows) {
-          await tx.tireMeasurement.createMany({
-            data: rows.map((row) => ({ ...row, tireSetId: set.id, movementId: movement.id })),
+        const updated = await withTenant(organizationId, async (tx) => {
+          const set = await tx.tireSet.findFirst({
+            where: { id: data.id, organizationId },
+            include: { location: { select: { id: true, code: true } } },
           })
-        }
+          if (!set) throw new Error('Tire set not found')
+          if (set.status !== 'stored') throw new Error('This set is not currently in storage')
 
-        return tx.tireSet.update({
-          // The status is part of the condition, not just something checked
-          // earlier. Two of these running at once both read the old status;
-          // the UPDATE re-checks it under a row lock, so the loser matches
-          // nothing, raises, and rolls back its movement rows with it.
-          where: { id: set.id, status: 'stored' },
-          data: { status: 'released', locationId: null, checkedOutAt: new Date() },
+          const movement = await tx.tireMovement.create({
+            data: {
+              type: 'check_out',
+              fromLocationId: set.location?.id ?? null,
+              fromCode: set.location?.code ?? null,
+              note: data.note || null,
+              tireSetId: set.id,
+              organizationId,
+              performedById: userId,
+            },
+          })
+
+          const rows = measurementRows(data.measurements, userId)
+          if (rows) {
+            await tx.tireMeasurement.createMany({
+              data: rows.map((row) => ({ ...row, tireSetId: set.id, movementId: movement.id })),
+            })
+          }
+
+          return tx.tireSet.update({
+            // The status is part of the condition, not just something checked
+            // earlier. Two of these running at once both read the old status;
+            // the UPDATE re-checks it under a row lock, so the loser matches
+            // nothing, raises, and rolls back its movement rows with it.
+            where: { id: set.id, status: 'stored' },
+            data: { status: 'released', locationId: null, checkedOutAt: new Date() },
+          })
         })
-      })
 
-      revalidateTireHotel()
-      return updated
-    }),
+        revalidateTireHotel()
+        return updated
+      }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -776,47 +782,53 @@ export async function relocateTireSet(input: unknown) {
   return withAuth(
     async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
-      const data = relocateSchema.parse(input)
+        await requireTireHotel(organizationId)
+        const data = relocateSchema.parse(input)
 
-      const updated = await withTenant(organizationId, async (tx) => {
-        const set = await tx.tireSet.findFirst({
-          where: { id: data.id, organizationId },
-          include: { location: { select: { id: true, code: true } } },
-        })
-        if (!set) throw new Error('Tire set not found')
-        if (set.status !== 'stored') throw new Error('This set is not currently in storage')
-        if (set.locationId === data.toLocationId) throw new Error('The set is already there')
+        const updated = await withTenant(organizationId, async (tx) => {
+          const set = await tx.tireSet.findFirst({
+            where: { id: data.id, organizationId },
+            include: { location: { select: { id: true, code: true } } },
+          })
+          if (!set) throw new Error('Tire set not found')
+          if (set.status !== 'stored') throw new Error('This set is not currently in storage')
+          if (set.locationId === data.toLocationId) throw new Error('The set is already there')
 
-        const target = await assertRoom(tx, data.toLocationId, organizationId, set.quantity, set.id)
-
-        await tx.tireMovement.create({
-          data: {
-            type: 'relocate',
-            fromLocationId: set.location?.id ?? null,
-            fromCode: set.location?.code ?? null,
-            toLocationId: target.id,
-            toCode: target.code,
-            note: data.note || null,
-            tireSetId: set.id,
+          const target = await assertRoom(
+            tx,
+            data.toLocationId,
             organizationId,
-            performedById: userId,
-          },
+            set.quantity,
+            set.id
+          )
+
+          await tx.tireMovement.create({
+            data: {
+              type: 'relocate',
+              fromLocationId: set.location?.id ?? null,
+              fromCode: set.location?.code ?? null,
+              toLocationId: target.id,
+              toCode: target.code,
+              note: data.note || null,
+              tireSetId: set.id,
+              organizationId,
+              performedById: userId,
+            },
+          })
+
+          const moved = await tx.tireSet.update({
+            // Same reason as the transitions above: a set checked out while this
+            // was in flight must not be moved into a location it no longer
+            // occupies, which would leave that location counting it.
+            where: { id: set.id, status: 'stored' },
+            data: { locationId: target.id },
+          })
+          return { ...moved, fromCode: set.location?.code ?? null, toCode: target.code }
         })
 
-        const moved = await tx.tireSet.update({
-          // Same reason as the transitions above: a set checked out while this
-          // was in flight must not be moved into a location it no longer
-          // occupies, which would leave that location counting it.
-          where: { id: set.id, status: 'stored' },
-          data: { locationId: target.id },
-        })
-        return { ...moved, fromCode: set.location?.code ?? null, toCode: target.code }
-      })
-
-      revalidateTireHotel()
-      return updated
-    }),
+        revalidateTireHotel()
+        return updated
+      }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -842,89 +854,95 @@ export async function updateTireSet(input: unknown) {
   return withAuth(
     async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
-      const { id, measurements, ...data } = updateTireSetSchema.parse(input)
+        await requireTireHotel(organizationId)
+        const { id, measurements, ...data } = updateTireSetSchema.parse(input)
 
-      const updated = await withTenant(organizationId, async (tx) => {
-        const set = await tx.tireSet.findFirst({ where: { id, organizationId } })
-        if (!set) throw new Error('Tire set not found')
+        const updated = await withTenant(organizationId, async (tx) => {
+          const set = await tx.tireSet.findFirst({ where: { id, organizationId } })
+          if (!set) throw new Error('Tire set not found')
 
-        // Growing the set has to fit where it already sits.
-        // New readings are recorded as a fresh round, under a movement of
-        // their own, so the history says when somebody measured again rather
-        // than quietly rewriting what was recorded at check-in.
-        if (measurements?.length) {
-          const rows = measurementRows(measurements, userId)
-          const latest = await tx.tireMeasurement.findMany({
-            where: { tireSetId: set.id },
-            orderBy: { measuredAt: 'desc' },
-            take: 8,
-            select: { position: true, treadDepthMm: true, condition: true, measuredAt: true },
-          })
-          const newest = latest[0]?.measuredAt?.getTime()
-          const current = new Map(
-            latest
-              .filter((m) => m.measuredAt.getTime() === newest)
-              .map((m) => [m.position, `${m.treadDepthMm ?? ''}|${m.condition}`])
-          )
-          // Only when something actually differs. Saving the dialog without
-          // touching a reading should not litter the history with rounds
-          // identical to the one above them.
-          const changed =
-            !rows ||
-            rows.length !== current.size ||
-            rows.some(
-              (row) => current.get(row.position) !== `${row.treadDepthMm ?? ''}|${row.condition}`
+          // Growing the set has to fit where it already sits.
+          // New readings are recorded as a fresh round, under a movement of
+          // their own, so the history says when somebody measured again rather
+          // than quietly rewriting what was recorded at check-in.
+          if (measurements?.length) {
+            const rows = measurementRows(measurements, userId)
+            const latest = await tx.tireMeasurement.findMany({
+              where: { tireSetId: set.id },
+              orderBy: { measuredAt: 'desc' },
+              take: 8,
+              select: { position: true, treadDepthMm: true, condition: true, measuredAt: true },
+            })
+            const newest = latest[0]?.measuredAt?.getTime()
+            const current = new Map(
+              latest
+                .filter((m) => m.measuredAt.getTime() === newest)
+                .map((m) => [m.position, `${m.treadDepthMm ?? ''}|${m.condition}`])
             )
+            // Only when something actually differs. Saving the dialog without
+            // touching a reading should not litter the history with rounds
+            // identical to the one above them.
+            const changed =
+              !rows ||
+              rows.length !== current.size ||
+              rows.some(
+                (row) => current.get(row.position) !== `${row.treadDepthMm ?? ''}|${row.condition}`
+              )
 
-          if (rows && changed) {
-            const movement = await tx.tireMovement.create({
-              data: {
-                type: 'measure',
-                toLocationId: set.locationId,
-                toCode: null,
-                tireSetId: set.id,
-                organizationId,
-                performedById: userId,
-              },
-            })
-            await tx.tireMeasurement.createMany({
-              data: rows.map((row) => ({ ...row, tireSetId: set.id, movementId: movement.id })),
-            })
+            if (rows && changed) {
+              const movement = await tx.tireMovement.create({
+                data: {
+                  type: 'measure',
+                  toLocationId: set.locationId,
+                  toCode: null,
+                  tireSetId: set.id,
+                  organizationId,
+                  performedById: userId,
+                },
+              })
+              await tx.tireMeasurement.createMany({
+                data: rows.map((row) => ({ ...row, tireSetId: set.id, movementId: movement.id })),
+              })
+            }
           }
-        }
 
-        if (data.quantity !== undefined && data.quantity > set.quantity && set.locationId) {
-          await assertRoom(tx, set.locationId, organizationId, data.quantity - set.quantity, set.id)
-        }
+          if (data.quantity !== undefined && data.quantity > set.quantity && set.locationId) {
+            await assertRoom(
+              tx,
+              set.locationId,
+              organizationId,
+              data.quantity - set.quantity,
+              set.id
+            )
+          }
 
-        return tx.tireSet.update({
-          where: { id },
-          data: {
-            ...(data.season !== undefined ? { season: data.season } : {}),
-            ...(data.studded !== undefined ? { studded: data.studded } : {}),
-            ...(data.brand !== undefined ? { brand: data.brand || null } : {}),
-            ...(data.model !== undefined ? { model: data.model || null } : {}),
-            ...(data.size !== undefined ? { size: data.size || null } : {}),
-            ...(data.dotCode !== undefined ? { dotCode: data.dotCode || null } : {}),
-            ...(data.loadSpeedIndex !== undefined
-              ? { loadSpeedIndex: data.loadSpeedIndex || null }
-              : {}),
-            ...(data.withRims !== undefined ? { withRims: data.withRims } : {}),
-            ...(data.rimType !== undefined ? { rimType: data.rimType || null } : {}),
-            ...(data.hasTpms !== undefined ? { hasTpms: data.hasTpms } : {}),
-            ...(data.quantity !== undefined ? { quantity: data.quantity } : {}),
-            ...(data.notes !== undefined ? { notes: data.notes || null } : {}),
-            ...(data.status !== undefined ? { status: data.status } : {}),
-            ...(data.vehicleId !== undefined ? { vehicleId: data.vehicleId || null } : {}),
-            ...(data.customerId !== undefined ? { customerId: data.customerId || null } : {}),
-          },
+          return tx.tireSet.update({
+            where: { id },
+            data: {
+              ...(data.season !== undefined ? { season: data.season } : {}),
+              ...(data.studded !== undefined ? { studded: data.studded } : {}),
+              ...(data.brand !== undefined ? { brand: data.brand || null } : {}),
+              ...(data.model !== undefined ? { model: data.model || null } : {}),
+              ...(data.size !== undefined ? { size: data.size || null } : {}),
+              ...(data.dotCode !== undefined ? { dotCode: data.dotCode || null } : {}),
+              ...(data.loadSpeedIndex !== undefined
+                ? { loadSpeedIndex: data.loadSpeedIndex || null }
+                : {}),
+              ...(data.withRims !== undefined ? { withRims: data.withRims } : {}),
+              ...(data.rimType !== undefined ? { rimType: data.rimType || null } : {}),
+              ...(data.hasTpms !== undefined ? { hasTpms: data.hasTpms } : {}),
+              ...(data.quantity !== undefined ? { quantity: data.quantity } : {}),
+              ...(data.notes !== undefined ? { notes: data.notes || null } : {}),
+              ...(data.status !== undefined ? { status: data.status } : {}),
+              ...(data.vehicleId !== undefined ? { vehicleId: data.vehicleId || null } : {}),
+              ...(data.customerId !== undefined ? { customerId: data.customerId || null } : {}),
+            },
+          })
         })
-      })
 
-      revalidateTireHotel()
-      return updated
-    }),
+        revalidateTireHotel()
+        return updated
+      }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
@@ -942,33 +960,36 @@ export async function addMeasurements(input: { tireSetId: string; measurements: 
   return withAuth(
     async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
+        await requireTireHotel(organizationId)
 
-      const set = await tx.tireSet.findFirst({
-        where: { id: input.tireSetId, organizationId },
-        select: { id: true, reference: true },
-      })
-      if (!set) throw new Error('Tire set not found')
+        const set = await tx.tireSet.findFirst({
+          where: { id: input.tireSetId, organizationId },
+          select: { id: true, reference: true },
+        })
+        if (!set) throw new Error('Tire set not found')
 
-      const { measurementSchema } = await import('../Schema/tireHotelSchema')
-      const parsed = measurementSchema.array().max(20).parse(input.measurements)
-      const rows = measurementRows(parsed, userId)
-      if (!rows?.length) throw new Error('Nothing to record')
+        const { measurementSchema } = await import('../Schema/tireHotelSchema')
+        const parsed = measurementSchema.array().max(20).parse(input.measurements)
+        const rows = measurementRows(parsed, userId)
+        if (!rows?.length) throw new Error('Nothing to record')
 
-      await tx.tireMeasurement.createMany({
-        data: rows.map((row) => ({ ...row, tireSetId: set.id })),
-      })
+        await tx.tireMeasurement.createMany({
+          data: rows.map((row) => ({ ...row, tireSetId: set.id })),
+        })
 
-      revalidateTireHotel()
-      return { id: set.id, reference: set.reference, count: rows.length }
-    }),
+        revalidateTireHotel()
+        return { id: set.id, reference: set.reference, count: rows.length }
+      }),
     {
       requiredPermissions: UPDATE,
       audit: ({ result }) => ({
         action: 'tire_measurement.create',
         entity: 'TireSet',
         entityId: result.id,
-        details: { key: 'tire_measurement_create', params: { count: result.count, ref: result.reference ?? result.id } },
+        details: {
+          key: 'tire_measurement_create',
+          params: { count: result.count, ref: result.reference ?? result.id },
+        },
       }),
     }
   )
@@ -978,21 +999,21 @@ export async function deleteTireSet(id: string) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
+        await requireTireHotel(organizationId)
 
-      const set = await tx.tireSet.findFirst({
-        where: { id, organizationId },
-        select: { id: true, reference: true, status: true },
-      })
-      if (!set) throw new Error('Tire set not found')
-      if (set.status === 'stored') {
-        throw new Error('Check the set out before deleting it, so the shelf count stays right')
-      }
+        const set = await tx.tireSet.findFirst({
+          where: { id, organizationId },
+          select: { id: true, reference: true, status: true },
+        })
+        if (!set) throw new Error('Tire set not found')
+        if (set.status === 'stored') {
+          throw new Error('Check the set out before deleting it, so the shelf count stays right')
+        }
 
-      await tx.tireSet.delete({ where: { id } })
-      revalidateTireHotel()
-      return { id, reference: set.reference }
-    }),
+        await tx.tireSet.delete({ where: { id } })
+        revalidateTireHotel()
+        return { id, reference: set.reference }
+      }),
     {
       requiredPermissions: DELETE,
       audit: ({ result }) => ({

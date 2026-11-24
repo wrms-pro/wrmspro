@@ -12,7 +12,9 @@ export interface S3DestinationConfig {
   secretAccessKey: string
 }
 
-export async function testS3DestinationConnection(config: S3DestinationConfig): Promise<{ ok: boolean; bucket: string }> {
+export async function testS3DestinationConnection(
+  config: S3DestinationConfig
+): Promise<{ ok: boolean; bucket: string }> {
   if (!config.bucket || !config.accessKeyId || !config.secretAccessKey) {
     throw new Error('Missing bucket name, Access Key ID, or Secret Access Key.')
   }

@@ -13,12 +13,13 @@
  */
 
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import {
-  planForSubscription,
-  SubscriptionExpiredError,
-} from '@/lib/features'
+import { planForSubscription, SubscriptionExpiredError } from '@/lib/features'
 import { startTrial, hasUserConsumedTrial } from '@/lib/trial'
-import { mapStripeStatus, resolveLicensePlan, expireLocalTrial } from '@/lib/cron/check-subscriptions'
+import {
+  mapStripeStatus,
+  resolveLicensePlan,
+  expireLocalTrial,
+} from '@/lib/cron/check-subscriptions'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 
@@ -82,7 +83,9 @@ describe('Strict 14-Day Free Trial Enforcement', () => {
       expect(planForSubscription(expiredTrial, daysAfter(14))).toBe('free')
 
       // Day 14 + 1 second: past expiration
-      expect(planForSubscription(expiredTrial, new Date(daysAfter(14).getTime() + 1000))).toBe('free')
+      expect(planForSubscription(expiredTrial, new Date(daysAfter(14).getTime() + 1000))).toBe(
+        'free'
+      )
 
       // Day 20: well past expiration
       expect(planForSubscription(expiredTrial, daysAfter(20))).toBe('free')
@@ -130,9 +133,7 @@ describe('Strict 14-Day Free Trial Enforcement', () => {
     it('detects if user already belongs to an organization that received a trial', async () => {
       const mockTx = {
         organizationMember: {
-          findMany: vi.fn().mockResolvedValue([
-            { organizationId: 'org-old-1' },
-          ]),
+          findMany: vi.fn().mockResolvedValue([{ organizationId: 'org-old-1' }]),
         },
         subscription: {
           findFirst: vi.fn().mockResolvedValue({

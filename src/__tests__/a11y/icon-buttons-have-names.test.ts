@@ -90,7 +90,10 @@ function scan() {
   let total = 0
   for (const file of files) {
     const source = readFileSync(file, 'utf8')
-    const rel = file.slice(SRC.length + 1).split('\\').join('/')
+    const rel = file
+      .slice(SRC.length + 1)
+      .split('\\')
+      .join('/')
     for (const button of iconOnlyButtons(source)) {
       total++
       if (NAMED.test(button.open)) continue
@@ -125,7 +128,14 @@ describe('icon-only buttons', () => {
   })
 
   it('the exemption list still describes files that exist', () => {
-    const names = new Set(files.map((f) => f.slice(SRC.length + 1).split('\\').join('/')))
+    const names = new Set(
+      files.map((f) =>
+        f
+          .slice(SRC.length + 1)
+          .split('\\')
+          .join('/')
+      )
+    )
     const stale = Object.keys(KNOWN_UNNAMED).filter((f) => !names.has(f))
     expect(stale, 'KNOWN_UNNAMED names a file that is gone').toEqual([])
   })

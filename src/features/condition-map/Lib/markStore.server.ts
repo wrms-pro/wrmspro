@@ -48,7 +48,8 @@ export async function assertSheetOpen(
       if (!inspection) throw new Error('Inspection not found')
       if (inspection.status === 'completed')
         throw new Error('Reopen the inspection to change its condition map')
-      if (scope.inspectionItemId && inspection.items.length === 0) throw new Error('Check not found')
+      if (scope.inspectionItemId && inspection.items.length === 0)
+        throw new Error('Check not found')
       return {
         inspectionId: scope.inspectionId,
         inspectionItemId: scope.inspectionItemId ?? '',

@@ -40,7 +40,10 @@ function sources(dir: string, out: Array<{ rel: string; source: string }> = []) 
       if (name !== '__tests__' && name !== 'node_modules') sources(full, out)
     } else if (name.endsWith('.ts') || name.endsWith('.tsx')) {
       out.push({
-        rel: full.slice(ROOT.length + 1).split(sep).join('/'),
+        rel: full
+          .slice(ROOT.length + 1)
+          .split(sep)
+          .join('/'),
         source: readFileSync(full, 'utf8'),
       })
     }

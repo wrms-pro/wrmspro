@@ -156,7 +156,10 @@ function scopeDocsLoaders(config: NextConfig): NextConfig {
   const docsOnly = { path: /(^|\/)content\/docs\// }
   const scoped = Object.fromEntries(
     Object.entries(rules).map(([glob, rule]) =>
-      ['*.json', '*.yaml'].includes(glob) && rule && typeof rule === 'object' && !Array.isArray(rule)
+      ['*.json', '*.yaml'].includes(glob) &&
+      rule &&
+      typeof rule === 'object' &&
+      !Array.isArray(rule)
         ? [glob, { ...rule, condition: docsOnly }]
         : [glob, rule]
     )

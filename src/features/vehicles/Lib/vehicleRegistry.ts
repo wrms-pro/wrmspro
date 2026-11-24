@@ -79,12 +79,19 @@ export async function lookupRegistry(
   }
 
   if (source === 'regcheck') {
-    const username = options?.regcheck?.username || creds['vehicle.regcheck.username'] || process.env.REGCHECK_USERNAME
+    const username =
+      options?.regcheck?.username ||
+      creds['vehicle.regcheck.username'] ||
+      process.env.REGCHECK_USERNAME
     if (!username) {
-      throw new Error('RegCheck username is required. Please configure it in Settings -> Integrations.')
+      throw new Error(
+        'RegCheck username is required. Please configure it in Settings -> Integrations.'
+      )
     }
-    const country = options?.country || options?.regcheck?.country || creds['vehicle.regcheck.country'] || 'AU'
-    const state = options?.state || options?.regcheck?.state || creds['vehicle.regcheck.state'] || 'NSW'
+    const country =
+      options?.country || options?.regcheck?.country || creds['vehicle.regcheck.country'] || 'AU'
+    const state =
+      options?.state || options?.regcheck?.state || creds['vehicle.regcheck.state'] || 'NSW'
     return lookupRegCheck(query, {
       username,
       country,
@@ -94,9 +101,12 @@ export async function lookupRegistry(
   }
 
   if (source === 'vegvesen') {
-    const apiKey = options?.vegvesen?.apiKey || creds['vehicle.vegvesen.apiKey'] || process.env.VEGVESEN_API_KEY
+    const apiKey =
+      options?.vegvesen?.apiKey || creds['vehicle.vegvesen.apiKey'] || process.env.VEGVESEN_API_KEY
     if (!apiKey) {
-      throw new Error('Statens vegvesen API key is required. Please configure it in Settings -> Integrations.')
+      throw new Error(
+        'Statens vegvesen API key is required. Please configure it in Settings -> Integrations.'
+      )
     }
     return lookupVegvesen(query, {
       apiKey,
@@ -105,11 +115,19 @@ export async function lookupRegistry(
   }
 
   if (source === 'openapi-automotive') {
-    const token = options?.openapi?.token || creds['vehicle.openapi.token'] || process.env.OPENAPI_AUTOMOTIVE_TOKEN
+    const token =
+      options?.openapi?.token ||
+      creds['vehicle.openapi.token'] ||
+      process.env.OPENAPI_AUTOMOTIVE_TOKEN
     if (!token) {
-      throw new Error('OpenAPI Automotive token is required. Please configure it in Settings -> Integrations.')
+      throw new Error(
+        'OpenAPI Automotive token is required. Please configure it in Settings -> Integrations.'
+      )
     }
-    const country = (options?.country || options?.openapi?.country || creds['vehicle.openapi.country'] || 'GB') as 'FR' | 'IT' | 'ES' | 'PT' | 'GB'
+    const country = (options?.country ||
+      options?.openapi?.country ||
+      creds['vehicle.openapi.country'] ||
+      'GB') as 'FR' | 'IT' | 'ES' | 'PT' | 'GB'
     return lookupOpenApiAutomotive(query, {
       token,
       country,

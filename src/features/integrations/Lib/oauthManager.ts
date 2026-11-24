@@ -47,7 +47,11 @@ export function generateCodeChallenge(verifier: string): string {
 }
 
 /** Builds a standards-compliant OAuth 2.0 authorization URL with PKCE and state. */
-export function buildAuthorizationUrl(config: OAuthClientConfig, state: string, codeVerifier?: string): string {
+export function buildAuthorizationUrl(
+  config: OAuthClientConfig,
+  state: string,
+  codeVerifier?: string
+): string {
   const url = new URL(config.authorizeUrl)
   url.searchParams.set('response_type', 'code')
   url.searchParams.set('client_id', config.clientId)
@@ -113,7 +117,8 @@ export async function exchangeAuthorizationCode(
     )
   }
 
-  const expiresIn = typeof raw.expires_in === 'number' ? raw.expires_in : parseInt(raw.expires_in ?? '3600', 10)
+  const expiresIn =
+    typeof raw.expires_in === 'number' ? raw.expires_in : parseInt(raw.expires_in ?? '3600', 10)
   return {
     accessToken: raw.access_token,
     refreshToken: raw.refresh_token,
@@ -126,7 +131,10 @@ export async function exchangeAuthorizationCode(
 }
 
 /** Refreshes an expired OAuth access token using the refresh token. */
-export async function refreshOAuthToken(config: OAuthClientConfig, refreshToken: string): Promise<TokenPayload> {
+export async function refreshOAuthToken(
+  config: OAuthClientConfig,
+  refreshToken: string
+): Promise<TokenPayload> {
   const body = new URLSearchParams()
   body.set('grant_type', 'refresh_token')
   body.set('refresh_token', refreshToken)
@@ -157,7 +165,8 @@ export async function refreshOAuthToken(config: OAuthClientConfig, refreshToken:
     )
   }
 
-  const expiresIn = typeof raw.expires_in === 'number' ? raw.expires_in : parseInt(raw.expires_in ?? '3600', 10)
+  const expiresIn =
+    typeof raw.expires_in === 'number' ? raw.expires_in : parseInt(raw.expires_in ?? '3600', 10)
   return {
     accessToken: raw.access_token,
     refreshToken: raw.refresh_token || refreshToken, // Some vendors reuse current refresh token

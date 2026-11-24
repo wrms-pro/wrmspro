@@ -42,7 +42,10 @@ import {
   validateEmailTemplate,
 } from '@/features/email/Lib/emailTemplates'
 import { sendNotificationEmail } from '@/features/email/Actions/emailActions'
-import { resetEmailTemplate, saveEmailTemplate } from '@/features/email/Actions/emailTemplateActions'
+import {
+  resetEmailTemplate,
+  saveEmailTemplate,
+} from '@/features/email/Actions/emailTemplateActions'
 
 const builtIn = (kind: keyof typeof EMAIL_TEMPLATES) => ({
   subject: EMAIL_TEMPLATES[kind].defaultSubject,
@@ -56,7 +59,9 @@ describe('renderEmailTemplate', () => {
       { invoiceNumber: 'INV-1', customerName: '<script>alert(1)</script>' }
     )
     expect(subject).toBe('Invoice INV-1')
-    expect(html).toBe('<p>Hi &lt;script&gt;alert(1)&lt;/script&gt;,<br/>thanks.</p>\n<p>See you soon.</p>')
+    expect(html).toBe(
+      '<p>Hi &lt;script&gt;alert(1)&lt;/script&gt;,<br/>thanks.</p>\n<p>See you soon.</p>'
+    )
   })
 
   it('drops a paragraph left empty by an untyped note', () => {
@@ -65,12 +70,19 @@ describe('renderEmailTemplate', () => {
   })
 
   it('renders a link as a link, escaped', () => {
-    const { html } = renderEmailTemplate({ subject: 's', body: 'Go: {link}' }, { link: 'https://x.test/a?b=1&c="2"' })
-    expect(html).toBe('<p>Go: <a href="https://x.test/a?b=1&amp;c=&quot;2&quot;">https://x.test/a?b=1&amp;c=&quot;2&quot;</a></p>')
+    const { html } = renderEmailTemplate(
+      { subject: 's', body: 'Go: {link}' },
+      { link: 'https://x.test/a?b=1&c="2"' }
+    )
+    expect(html).toBe(
+      '<p>Go: <a href="https://x.test/a?b=1&amp;c=&quot;2&quot;">https://x.test/a?b=1&amp;c=&quot;2&quot;</a></p>'
+    )
   })
 
   it('keeps line breaks inside a typed message', () => {
-    const { html } = renderEmailTemplate(builtIn('customerMessage'), { message: 'Line one\nLine two' })
+    const { html } = renderEmailTemplate(builtIn('customerMessage'), {
+      message: 'Line one\nLine two',
+    })
     expect(html).toBe('<p>Line one<br/>Line two</p>')
   })
 })
@@ -78,13 +90,20 @@ describe('renderEmailTemplate', () => {
 describe('validateEmailTemplate', () => {
   it('accepts every built-in template', () => {
     for (const template of Object.values(EMAIL_TEMPLATES)) {
-      expect(validateEmailTemplate(template.kind, template.defaultSubject, template.defaultBody), template.kind).toBeNull()
+      expect(
+        validateEmailTemplate(template.kind, template.defaultSubject, template.defaultBody),
+        template.kind
+      ).toBeNull()
     }
   })
 
   it('refuses unknown placeholders, missing required ones, and empty text', () => {
-    expect(validateEmailTemplate('invoiceSent', 'Invoice {invoiceNumbr}', 'x')).toMatch(/Unknown placeholder: \{invoiceNumbr\}/)
-    expect(validateEmailTemplate('portalSignIn', 'Sign in', 'Hello {customerName}')).toMatch(/must include \{link\}/)
+    expect(validateEmailTemplate('invoiceSent', 'Invoice {invoiceNumbr}', 'x')).toMatch(
+      /Unknown placeholder: \{invoiceNumbr\}/
+    )
+    expect(validateEmailTemplate('portalSignIn', 'Sign in', 'Hello {customerName}')).toMatch(
+      /must include \{link\}/
+    )
     expect(validateEmailTemplate('quoteSent', '  ', 'x')).toMatch(/subject cannot be empty/)
     expect(validateEmailTemplate('quoteSent', 'x', '')).toMatch(/message cannot be empty/)
   })
@@ -93,8 +112,15 @@ describe('validateEmailTemplate', () => {
 describe('resolveEmailTemplate', () => {
   it('uses the saved wording, else the built-in one', () => {
     const keys = emailTemplateKeys('quoteSent')
-    expect(resolveEmailTemplate('quoteSent', {})).toMatchObject({ isCustom: false, subject: EMAIL_TEMPLATES.quoteSent.defaultSubject })
-    expect(resolveEmailTemplate('quoteSent', { [keys.subject]: 'S', [keys.body]: 'B' })).toEqual({ subject: 'S', body: 'B', isCustom: true })
+    expect(resolveEmailTemplate('quoteSent', {})).toMatchObject({
+      isCustom: false,
+      subject: EMAIL_TEMPLATES.quoteSent.defaultSubject,
+    })
+    expect(resolveEmailTemplate('quoteSent', { [keys.subject]: 'S', [keys.body]: 'B' })).toEqual({
+      subject: 'S',
+      body: 'B',
+      isCustom: true,
+    })
   })
 })
 
@@ -102,16 +128,26 @@ describe('the real send path uses the template', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+      fn(db)) as never)
     vi.mocked(getCachedSession).mockResolvedValue({ user: { id: 'u1' } } as never)
-    vi.mocked(getCachedMembership).mockResolvedValue({ organizationId: 'org-a', role: 'owner', roleId: null, customRole: null } as never)
+    vi.mocked(getCachedMembership).mockResolvedValue({
+      organizationId: 'org-a',
+      role: 'owner',
+      roleId: null,
+      customRole: null,
+    } as never)
     vi.mocked(db.user.findUnique).mockResolvedValue({ isSuperAdmin: false } as never)
     vi.mocked(db.organization.findUnique).mockResolvedValue({ name: 'QA Motors' } as never)
   })
 
   it('sends the built-in wording when nothing is saved', async () => {
     vi.mocked(db.appSetting.findMany).mockResolvedValue([] as never)
-    await sendNotificationEmail({ recipientEmail: 'c@example.com', subject: 'Ready', body: 'Come get it' })
+    await sendNotificationEmail({
+      recipientEmail: 'c@example.com',
+      subject: 'Ready',
+      body: 'Come get it',
+    })
     const mail = vi.mocked(sendOrgMail).mock.calls[0][1] as { subject: string; html: string }
     expect(mail.subject).toBe('Ready')
     expect(mail.html).toContain('<p>Come get it</p>')
@@ -119,14 +155,20 @@ describe('the real send path uses the template', () => {
 
   it('sends the saved wording once one is saved', async () => {
     const keys = emailTemplateKeys('customerMessage')
-    vi.mocked(db.appSetting.findMany).mockImplementation((async (args: { where: { key?: { in?: string[] } } }) =>
+    vi.mocked(db.appSetting.findMany).mockImplementation((async (args: {
+      where: { key?: { in?: string[] } }
+    }) =>
       args.where.key?.in?.includes(keys.subject)
         ? [
             { key: keys.subject, value: '[{companyName}] {subject}' },
             { key: keys.body, value: 'Hello from {companyName}.\n\n{message}' },
           ]
         : []) as never)
-    await sendNotificationEmail({ recipientEmail: 'c@example.com', subject: 'Ready', body: '<b>Come</b>' })
+    await sendNotificationEmail({
+      recipientEmail: 'c@example.com',
+      subject: 'Ready',
+      body: '<b>Come</b>',
+    })
     const mail = vi.mocked(sendOrgMail).mock.calls[0][1] as { subject: string; html: string }
     expect(mail.subject).toBe('[QA Motors] Ready')
     expect(mail.html).toContain('<p>Hello from QA Motors.</p>')
@@ -135,18 +177,29 @@ describe('the real send path uses the template', () => {
   })
 
   it('saves valid wording, refuses invalid, and restores by removing the stored copy', async () => {
-    const ok = await saveEmailTemplate({ kind: 'portalSignIn', subject: 'Sign in', body: 'Hi {customerName}: {link}' })
+    const ok = await saveEmailTemplate({
+      kind: 'portalSignIn',
+      subject: 'Sign in',
+      body: 'Hi {customerName}: {link}',
+    })
     expect(ok.success).toBe(true)
     expect(vi.mocked(db.appSetting.upsert)).toHaveBeenCalledTimes(2)
 
-    const bad = await saveEmailTemplate({ kind: 'portalSignIn', subject: 'Sign in', body: 'No link here' })
+    const bad = await saveEmailTemplate({
+      kind: 'portalSignIn',
+      subject: 'Sign in',
+      body: 'No link here',
+    })
     expect(bad.success).toBe(false)
     expect(bad.error).toMatch(/must include \{link\}/)
     expect(vi.mocked(db.appSetting.upsert)).toHaveBeenCalledTimes(2)
 
     await resetEmailTemplate({ kind: 'portalSignIn' })
     expect(vi.mocked(db.appSetting.deleteMany).mock.calls[0][0]).toEqual({
-      where: { organizationId: 'org-a', key: { in: ['email.template.portalSignIn.subject', 'email.template.portalSignIn.body'] } },
+      where: {
+        organizationId: 'org-a',
+        key: { in: ['email.template.portalSignIn.subject', 'email.template.portalSignIn.body'] },
+      },
     })
   })
 })

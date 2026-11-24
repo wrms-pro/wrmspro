@@ -3,10 +3,7 @@ import { getGoogleOAuthUrl } from '@/features/integrations/Adapters/googleCalend
 import { getMicrosoftOAuthUrl } from '@/features/integrations/Adapters/microsoftCalendarAdapter'
 import { getQuickBooksOAuthUrl } from '@/features/integrations/Adapters/quickbooksAdapter'
 import { getZoomOAuthUrl } from '@/features/integrations/Adapters/zoomAdapter'
-import {
-  generateCodeVerifier,
-  generateOAuthState,
-} from '@/features/integrations/Lib/oauthManager'
+import { generateCodeVerifier, generateOAuthState } from '@/features/integrations/Lib/oauthManager'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { withTenant } from '@/lib/tenant-db'
 
@@ -70,7 +67,8 @@ export async function GET(request: Request, { params }: RouteParams) {
   let authUrl: string | null = null
 
   if (provider === 'google' || provider === 'google-calendar') {
-    const clientId = settings['calendar.google.clientId'] || process.env.GOOGLE_INTEGRATION_CLIENT_ID
+    const clientId =
+      settings['calendar.google.clientId'] || process.env.GOOGLE_INTEGRATION_CLIENT_ID
     if (!clientId) {
       return NextResponse.redirect(
         new URL('/settings/integrations/google-calendar?error=missing_client_id', request.url)
@@ -78,7 +76,8 @@ export async function GET(request: Request, { params }: RouteParams) {
     }
     authUrl = getGoogleOAuthUrl(clientId, redirectUri, state, codeVerifier)
   } else if (provider === 'microsoft' || provider === 'microsoft-365') {
-    const clientId = settings['calendar.microsoft.clientId'] || process.env.MICROSOFT_INTEGRATION_CLIENT_ID
+    const clientId =
+      settings['calendar.microsoft.clientId'] || process.env.MICROSOFT_INTEGRATION_CLIENT_ID
     if (!clientId) {
       return NextResponse.redirect(
         new URL('/settings/integrations/microsoft-365?error=missing_client_id', request.url)
@@ -94,7 +93,8 @@ export async function GET(request: Request, { params }: RouteParams) {
     }
     authUrl = getZoomOAuthUrl(clientId, redirectUri, state, codeVerifier)
   } else if (provider === 'quickbooks') {
-    const clientId = settings['accounting.quickbooks.clientId'] || process.env.QUICKBOOKS_INTEGRATION_CLIENT_ID
+    const clientId =
+      settings['accounting.quickbooks.clientId'] || process.env.QUICKBOOKS_INTEGRATION_CLIENT_ID
     if (!clientId) {
       return NextResponse.redirect(
         new URL('/settings/integrations/quickbooks?error=missing_client_id', request.url)

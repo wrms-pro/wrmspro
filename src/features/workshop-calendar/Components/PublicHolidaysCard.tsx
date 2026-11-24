@@ -16,11 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  AUSTRALIAN_REGIONS,
-  type HolidayCache,
-  type HolidayChoices,
-} from '../Lib/holidays'
+import { AUSTRALIAN_REGIONS, type HolidayCache, type HolidayChoices } from '../Lib/holidays'
 import {
   refreshPublicHolidays,
   saveHolidayChoices,
@@ -88,12 +84,17 @@ export function PublicHolidaysCard({ cache, initialChoices, initialRegions, canE
     <AppCard
       title={t('title', { defaultMessage: 'Australian Public Holidays' })}
       description={t('description', {
-        defaultMessage: 'Official Australian national and state public holidays. Days switched on are marked as closed in workshop availability.',
+        defaultMessage:
+          'Official Australian national and state public holidays. Days switched on are marked as closed in workshop availability.',
       })}
       action={
         canEdit ? (
           <div className="flex items-center gap-2">
-            <Select value={region} onValueChange={handleRegionChange} disabled={saving || refreshing}>
+            <Select
+              value={region}
+              onValueChange={handleRegionChange}
+              disabled={saving || refreshing}
+            >
               <SelectTrigger className="h-8 w-44 text-xs" aria-label="Select State/Territory">
                 <SelectValue placeholder="Select State/Territory" />
               </SelectTrigger>

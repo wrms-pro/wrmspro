@@ -144,10 +144,9 @@ describe('the notice shipped beside the fonts', () => {
     const licenceText = join(process.cwd(), 'public/fonts/OFL.txt')
     if (existsSync(licenceText)) {
       const text = readFileSync(licenceText, 'utf8')
-      expect(
-        text,
-        'public/fonts/OFL.txt is not the SIL Open Font License'
-      ).toContain('SIL OPEN FONT LICENSE')
+      expect(text, 'public/fonts/OFL.txt is not the SIL Open Font License').toContain(
+        'SIL OPEN FONT LICENSE'
+      )
       expect(text.length, 'the licence text is truncated').toBeGreaterThan(3000)
     } else {
       expect(
@@ -159,10 +158,7 @@ describe('the notice shipped beside the fonts', () => {
 })
 
 describe('the licence inventory', () => {
-  const inventory = readFileSync(
-    join(process.cwd(), 'docs/legal/third-party-software.md'),
-    'utf8'
-  )
+  const inventory = readFileSync(join(process.cwd(), 'docs/legal/third-party-software.md'), 'utf8')
 
   it('records the version actually bundled', () => {
     expect(inventory).toContain('3.015')

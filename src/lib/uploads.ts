@@ -281,7 +281,11 @@ export function validateUpload(
   const ooxml = resolveOoxml(bytes)
   if (ooxml) {
     if (!policy.allow.includes(ooxml.ext)) {
-      return { ok: false, error: `${ooxml.ext.toUpperCase()} files are not allowed here`, status: 400 }
+      return {
+        ok: false,
+        error: `${ooxml.ext.toUpperCase()} files are not allowed here`,
+        status: 400,
+      }
     }
     return { ok: true, extension: ooxml.ext, mime: ooxml.mime }
   }

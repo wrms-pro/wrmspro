@@ -23,9 +23,8 @@ const packageJson = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
   scripts: Record<string, string>
 }
 
-const referenced = <T,>(pattern: RegExp, map: (m: RegExpMatchArray) => T): T[] => [
-  ...new Set([...ci.matchAll(pattern)].map((m) => map(m) as unknown as string)),
-] as unknown as T[]
+const referenced = <T>(pattern: RegExp, map: (m: RegExpMatchArray) => T): T[] =>
+  [...new Set([...ci.matchAll(pattern)].map((m) => map(m) as unknown as string))] as unknown as T[]
 
 // Hyphens and dots are in the class deliberately: the first version stopped
 // at a hyphen, so renaming `check:tenancy` to `check:tenancy-renamed` still
@@ -53,13 +52,12 @@ describe('the CI workflow', () => {
     expect(existsSync(join(ROOT, file)), `CI applies ${file}, which is not in the repo`).toBe(true)
   })
 
-  it.each(tsScripts.length > 0 ? tsScripts : ['(none referenced)'])(
-    'names %s, which exists',
-    (file) => {
-      if (file === '(none referenced)') return
-      expect(existsSync(join(ROOT, file)), `CI names ${file}, which is not in the repo`).toBe(true)
-    }
-  )
+  it.each(
+    tsScripts.length > 0 ? tsScripts : ['(none referenced)']
+  )('names %s, which exists', (file) => {
+    if (file === '(none referenced)') return
+    expect(existsSync(join(ROOT, file)), `CI names ${file}, which is not in the repo`).toBe(true)
+  })
 })
 
 describe('the manual SQL', () => {
@@ -109,7 +107,9 @@ describe('the manual SQL', () => {
   it('runs every script the mapping above credits', () => {
     const missing = Object.entries(appliedByScript)
       .filter(([, script]) => !ci.includes(`npm run ${script}`))
-      .map(([file, script]) => `${file} is credited to \`npm run ${script}\`, which CI does not run`)
+      .map(
+        ([file, script]) => `${file} is credited to \`npm run ${script}\`, which CI does not run`
+      )
 
     expect(missing, missing.join('\n')).toEqual([])
   })

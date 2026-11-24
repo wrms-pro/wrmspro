@@ -151,6 +151,9 @@ export async function POST(request: NextRequest) {
       fileSize: stored.length,
     })
   } catch (error) {
-    return apiError(error, { fallback: 'Upload failed', context: { route: 'upload/service-files' } })
+    return apiError(error, {
+      fallback: 'Upload failed',
+      context: { route: 'upload/service-files' },
+    })
   }
 }

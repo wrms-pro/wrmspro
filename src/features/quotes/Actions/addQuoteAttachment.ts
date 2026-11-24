@@ -22,47 +22,47 @@ export async function addQuoteAttachment(input: unknown) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      const data = addAttachmentSchema.parse(input)
+        const data = addAttachmentSchema.parse(input)
 
-      const quote = await tx.quote.findFirst({
-        where: {
-          id: data.quoteId,
-          organizationId,
-        },
-        select: { id: true },
-      })
-      if (!quote) throw new Error('Quote not found')
-
-      const limitKey = CATEGORY_LIMIT_MAP[data.attachment.category]
-      if (limitKey) {
-        const features = await getFeatures(organizationId)
-        const maxAllowed = features[limitKey] as number
-        const currentCount = await tx.quoteAttachment.count({
+        const quote = await tx.quote.findFirst({
           where: {
+            id: data.quoteId,
+            organizationId,
+          },
+          select: { id: true },
+        })
+        if (!quote) throw new Error('Quote not found')
+
+        const limitKey = CATEGORY_LIMIT_MAP[data.attachment.category]
+        if (limitKey) {
+          const features = await getFeatures(organizationId)
+          const maxAllowed = features[limitKey] as number
+          const currentCount = await tx.quoteAttachment.count({
+            where: {
+              quoteId: quote.id,
+              category: data.attachment.category,
+            },
+          })
+          if (currentCount >= maxAllowed) {
+            const label =
+              data.attachment.category.charAt(0).toUpperCase() + data.attachment.category.slice(1)
+            throw new Error(
+              `${label} limit reached (${currentCount}/${maxAllowed}). Upgrade your plan for more.`
+            )
+          }
+        }
+
+        const attachment = await tx.quoteAttachment.create({
+          data: {
+            ...data.attachment,
             quoteId: quote.id,
-            category: data.attachment.category,
           },
         })
-        if (currentCount >= maxAllowed) {
-          const label =
-            data.attachment.category.charAt(0).toUpperCase() + data.attachment.category.slice(1)
-          throw new Error(
-            `${label} limit reached (${currentCount}/${maxAllowed}). Upgrade your plan for more.`
-          )
-        }
-      }
 
-      const attachment = await tx.quoteAttachment.create({
-        data: {
-          ...data.attachment,
-          quoteId: quote.id,
-        },
-      })
+        revalidatePath(`/quotes/${quote.id}`)
 
-      revalidatePath(`/quotes/${quote.id}`)
-
-      return attachment
-    }),
+        return attachment
+      }),
     {
       requiredPermissions: [
         {

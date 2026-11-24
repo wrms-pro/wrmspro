@@ -12,9 +12,7 @@ vi.mock('next-intl/server', () => ({
 }))
 
 vi.mock('@/features/condition-map/Lib/loadMarks.server', () => ({
-  markTypeCatalogue: vi.fn().mockResolvedValue([
-    { id: 'm1', sortOrder: 1 },
-  ]),
+  markTypeCatalogue: vi.fn().mockResolvedValue([{ id: 'm1', sortOrder: 1 }]),
 }))
 
 vi.mock('@/lib/tenant-db', () => ({

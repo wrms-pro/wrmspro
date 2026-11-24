@@ -88,17 +88,16 @@ describe('upload routes check size before reading the body', () => {
     expect(routes.length).toBeGreaterThanOrEqual(4)
   })
 
-  it.each(allRoutes.map((r) => [r.name, r.source]))(
-    '%s either delegates or guards its own read',
-    (name, source) => {
-      const delegates = source.includes('receiveUpload(')
-      const guards = source.includes('checkUploadSize(')
-      expect(
-        delegates || guards,
-        `${name} neither delegates to receiveUpload nor calls checkUploadSize`
-      ).toBe(true)
-    }
-  )
+  it.each(
+    allRoutes.map((r) => [r.name, r.source])
+  )('%s either delegates or guards its own read', (name, source) => {
+    const delegates = source.includes('receiveUpload(')
+    const guards = source.includes('checkUploadSize(')
+    expect(
+      delegates || guards,
+      `${name} neither delegates to receiveUpload nor calls checkUploadSize`
+    ).toBe(true)
+  })
 
   it.each(routes.map((r) => [r.name, r.source]))('%s', (name, source) => {
     const guard = source.indexOf('checkUploadSize(')

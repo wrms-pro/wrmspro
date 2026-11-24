@@ -15,14 +15,15 @@ import { PageHeader } from '@/components/page-header'
 
 export default async function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [result, settingsResult, layoutData, customersResult, priceListsResult] =
-    await Promise.all([
+  const [result, settingsResult, layoutData, customersResult, priceListsResult] = await Promise.all(
+    [
       getCustomer(id),
       getSettings([SETTING_KEYS.UNIT_SYSTEM]),
       getLayoutData(),
       getCustomersList(),
       getPriceLists(),
-    ])
+    ]
+  )
   const priceLists =
     priceListsResult.success && priceListsResult.data
       ? priceListsResult.data.map((l) => ({ id: l.id, name: l.name }))

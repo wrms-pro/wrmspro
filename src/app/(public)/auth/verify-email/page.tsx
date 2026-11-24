@@ -139,7 +139,10 @@ export default function VerifyEmailPage() {
           )}
 
           {error && (
-            <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive-text">
+            <p
+              role="alert"
+              className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive-text"
+            >
               {error}
             </p>
           )}
@@ -164,21 +167,13 @@ export default function VerifyEmailPage() {
               ) : (
                 <Mail className="mr-2 h-4 w-4" />
               )}
-              {cooldown > 0
-                ? t('resendCooldown', { seconds: cooldown })
-                : t('resend')}
+              {cooldown > 0 ? t('resendCooldown', { seconds: cooldown }) : t('resend')}
             </Button>
           )}
 
-          <p className="text-center text-xs text-muted-foreground">
-            {t('checkSpam')}
-          </p>
+          <p className="text-center text-xs text-muted-foreground">{t('checkSpam')}</p>
 
-          <Button
-            variant="ghost"
-            className="h-11 w-full"
-            onClick={handleSignOut}
-          >
+          <Button variant="ghost" className="h-11 w-full" onClick={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />
             {session ? t('signOut') : t('backToSignIn')}
           </Button>

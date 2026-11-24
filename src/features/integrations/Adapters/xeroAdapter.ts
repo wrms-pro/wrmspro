@@ -73,11 +73,7 @@ export interface XeroPaymentInput {
   reference?: string
 }
 
-export function getXeroOAuthUrl(
-  clientId: string,
-  redirectUri: string,
-  state: string
-): string {
+export function getXeroOAuthUrl(clientId: string, redirectUri: string, state: string): string {
   const config: OAuthClientConfig = {
     ...XERO_AUTH_CONFIG,
     clientId,
@@ -117,9 +113,9 @@ export async function refreshXeroToken(
 }
 
 /** Retrieves authorized Xero tenants (organisations) for an access token. */
-export async function getXeroConnections(accessToken: string): Promise<
-  Array<{ id: string; tenantId: string; tenantType: string; tenantName: string }>
-> {
+export async function getXeroConnections(
+  accessToken: string
+): Promise<Array<{ id: string; tenantId: string; tenantType: string; tenantName: string }>> {
   const res = await fetch('https://api.xero.com/connections', {
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -166,7 +162,9 @@ export async function syncXeroContact(
         LastName: contact.lastName?.trim(),
         EmailAddress: contact.email?.trim(),
         TaxNumber: contact.taxNumber?.trim(),
-        Phones: contact.phone ? [{ PhoneType: 'DEFAULT', PhoneNumber: contact.phone.trim() }] : undefined,
+        Phones: contact.phone
+          ? [{ PhoneType: 'DEFAULT', PhoneNumber: contact.phone.trim() }]
+          : undefined,
         Addresses: contact.addressLine1
           ? [
               {
@@ -226,7 +224,9 @@ export async function syncXeroInvoice(
     return {
       Description: line.description,
       Quantity: line.quantity || 1,
-      UnitAmount: line.unitPriceCents ? Number((line.unitPriceCents / 100).toFixed(2)) : lineDollars,
+      UnitAmount: line.unitPriceCents
+        ? Number((line.unitPriceCents / 100).toFixed(2))
+        : lineDollars,
       AccountCode: line.accountCode || '200',
       TaxType: taxType,
     }

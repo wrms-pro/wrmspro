@@ -57,7 +57,7 @@ All tests must be executed and confirmed green before production merge:
 # 1. Vitest Unit & Integration Battery (3,981 tests across 288 files)
 npm test
 
-# 2. Full Playwright E2E Suite (92 tests across Chromium & Mobile Chrome)
+# 2. Full Playwright E2E Suite (112 tests across Chromium & Mobile Chrome)
 # Requires running server on http://localhost:3000 seeded with active subscription
 npx playwright test
 
@@ -109,7 +109,7 @@ Copy `.env.example` to `.env` and verify via `npm run check:env`. Key production
 
 **VERDICT: `READY AFTER SPECIFIC APPROVALS`**
 
-The release branch passes all 3,981 Vitest tests (288 files), all 92 Playwright E2E tests, all 88/88 RLS tenant isolation checks, and all repository safety gates. Release is gated strictly on owner execution of external infrastructure items:
+The release branch passes all 3,981 Vitest tests (288 files), all 112 Playwright E2E tests, all 88/88 RLS tenant isolation checks, and all repository safety gates. Release is gated strictly on owner execution of external infrastructure items:
 
 1. **BLK-01 (Repository Privatization):** Convert GitHub repository from public to private before merging or pushing proprietary assets.
 2. **BLK-02 (Credential Rotation):** Rotate all legacy keys exposed in prior commits.

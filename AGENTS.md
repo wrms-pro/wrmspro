@@ -66,7 +66,7 @@ Before submitting a pull request, all automated quality gates must be executed a
 npm run check:env           # Verify all environment variables against .env.example
 npm run check               # Biome formatting and lint check (check:fix auto-formats)
 npm run typecheck           # TypeScript typecheck (tsc --noEmit)
-npm test                    # Vitest unit & integration test suite (247 files, 3,613 tests)
+npm test                    # Vitest unit & integration test suite (288 files, 3,981 tests)
 npm run check:tenancy       # Static verification of tenant scoping across 45 models
 npm run check:tenant-escape # Verify no queries escape withTenant transactions
 npm run check:network-in-tx # Disallow external network requests inside database transactions

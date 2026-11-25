@@ -31,7 +31,7 @@ All migrations in this release branch are **100% additive**. No columns or table
 |:---|:---|:---|:---:|:---|
 | 1–61 | `0_init` through `20260926120000_reminder_customer_booking` | Baseline | Yes | Pre-existing production migrations applied up to 16 Oct 2026 baseline. |
 | 62 | `20261122100000_wave1_workshop_workflow_hours_warranty` | Schema | Yes | Adds `workshop_hours`, `workshop_closures`, `warranty_claims`. Adds `warrantyMonths` with `IF NOT EXISTS` to prevent collision with historical warranty tracking. |
-| 63 | `20261122110000_wave2_condition_faults_meters_equipment` | Schema | Yes | Adds `condition_marks`, `diagnostic_codes`, `vehicle_meters`, `equipment_registers`, `customer_number_sequences`. Safe default sequences. |
+| 63 | `20261122110000_wave2_condition_faults_meters_equipment` | Schema | Yes | Adds `condition_marks`, `diagnostic_codes`, `vehicle_meters`, `equipment`. (Customer numbering `CUST-1001` is computed sequentially via PostgreSQL max-regex queries directly on `customers.customerNumber`, requiring no separate sequence table). |
 | 64 | `20261122140000_wave3_platform_documents_floor_ops` | Schema | Yes | Adds `import_batches`, `import_row_errors`, `backup_destinations`, `realtime_activities`. All nullable foreign keys. |
 
 ---

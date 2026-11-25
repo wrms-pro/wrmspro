@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { getCachedSession, getCachedMembership } from './cached-session'
 import { getCachedUserFlags } from './cached-user'
 import { db } from './db'
-import { withTenant } from './tenant-db'
+import { withTenant, withUserContext } from './tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getFeatures } from './features'
 import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
@@ -102,13 +102,15 @@ export const getLayoutData = cache(async (): Promise<AuthResult> => {
           })
         )
       : null,
-    db.organizationMember.findMany({
-      where: { userId: session.user.id },
-      select: {
-        role: true,
-        organization: { select: { id: true, name: true } },
-      },
-    }),
+    withUserContext(session.user.id, (tx) =>
+      tx.organizationMember.findMany({
+        where: { userId: session.user.id },
+        select: {
+          role: true,
+          organization: { select: { id: true, name: true } },
+        },
+      })
+    ),
   ])
 
   const orgMap = new Map(orgSettings?.map((s) => [s.key, s.value]) ?? [])

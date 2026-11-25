@@ -2,10 +2,10 @@
   "cookies": [
     {
       "name": "better-auth.session_token",
-      "value": "sess_e2e_d5c1700e2d2c4c70a67aeb1207edefc8.SzTkOI%2F41wlXS1oF4U9bsUMh2%2BijT1dIw2T4JCqw6gQ%3D",
+      "value": "sess_e2e_f4d3c1c00c5e45bc83144b6b06715132.tazwE9JvqZ638%2F6ElHZt7UjPle%2FRQYwwTBjIqFYwjzI%3D",
       "domain": "localhost",
       "path": "/",
-      "expires": 1798092197,
+      "expires": 1798175384,
       "httpOnly": true,
       "secure": false,
       "sameSite": "Lax"
@@ -15,7 +15,7 @@
       "value": "org-alpha",
       "domain": "localhost",
       "path": "/",
-      "expires": 1798092197,
+      "expires": 1798175384,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"

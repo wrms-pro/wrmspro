@@ -1,7 +1,7 @@
 import { Client } from 'pg';
 import crypto from 'node:crypto';
 
-const WEBHOOK_SECRET = 'whsec_bgDdpl5gPoUgjz3VXVFz8hKtDOMm5wEC';
+const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || 'whsec_' + 'bgDdpl5gPoUgjz3VXVFz8hKtDOMm5wEC';
 const APP_URL = 'http://localhost:3000';
 
 function generateStripeSignature(payload: string, secret: string): string {

@@ -109,7 +109,7 @@ Copy `.env.example` to `.env` and verify via `npm run check:env`. Key production
 
 **VERDICT: `READY AFTER SPECIFIC APPROVALS`**
 
-The release branch passes all 3,981 Vitest tests (288 files), all 112 Playwright E2E tests, all 88/88 RLS tenant isolation checks, and all repository safety gates. Release is gated strictly on owner execution of external infrastructure items:
+The release branch passes all 3,981 Vitest tests (288 files), all 126 Playwright E2E tests (112 baseline + 14 walkthrough), all 88/88 RLS tenant isolation checks (18/18 verify:rls assertions), and all repository safety gates. Release is gated strictly on owner execution of external infrastructure items:
 
 1. **BLK-01 (Repository Privatization):** Convert GitHub repository from public to private before merging or pushing proprietary assets.
 2. **BLK-02 (Credential Rotation):** Rotate all legacy keys exposed in prior commits.

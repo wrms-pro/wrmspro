@@ -11,8 +11,8 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence: proprietary" src="https://img.shields.io/badge/licence-proprietary-b32424"></a>
   <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
-  <img alt="Vitest: 3204" src="https://img.shields.io/badge/vitest-3204%20passing-2e7d32">
-  <img alt="Playwright: 92" src="https://img.shields.io/badge/playwright-92%20passing-2e7d32">
+  <img alt="Vitest: 3981" src="https://img.shields.io/badge/vitest-3981%20passing-2e7d32">
+  <img alt="Playwright: 112" src="https://img.shields.io/badge/playwright-112%20passing-2e7d32">
   <img alt="RLS: 88/88" src="https://img.shields.io/badge/RLS-88%2F88%20isolated-2e7d32">
 </p>
 
@@ -50,8 +50,8 @@ security that enforces it, and the CI gates that keep it honest are in place.
 
 What is genuinely proven:
 
-- **3,204 tests across 214 files**, green (Vitest unit & integration battery)
-- **92 Playwright E2E browser tests**, green across Chromium & Mobile Chrome (32 parity specs + 60 core/money/integration/use-cases/trial specs with real HMAC-SHA256 authenticated sessions)
+- **3,981 tests across 288 files**, green (Vitest unit & integration battery)
+- **112 Playwright E2E browser tests**, green across Chromium & Mobile Chrome (56 desktop Chromium + 56 mobile Chrome Pixel 7: true money lifecycle, parity specs, core money, integrations, use-cases, and trial specs with real HMAC-SHA256 authenticated sessions)
 - **Row-level security verified against real Postgres** — 88/88 tenant tables verified with FORCE RLS (`npm run check:full-isolation`), fail-closed uncontexted access, and 18/18 isolation tests passing (`npm run verify:rls`)
 - **101 total database tables reconciled in `docs/rls-table-ledger.md`** (58 direct tenant + 4 dual-arm/credential + 26 cascade child with parent `EXISTS` RLS + 13 platform/exempt tables)
 - **64 Prisma migrations apply cleanly** in strict sequence with zero schema drift

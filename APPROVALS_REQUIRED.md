@@ -1,8 +1,8 @@
 # WRMS Pro — Master Production Approvals, Blocker Register & A1–A8 Crosswalk
 
-**Document Date:** 24 November 2026  
+**Document Date:** 25 November 2026  
 **Auditor Role:** Principal Software Architect, Senior Full-Stack Engineer, SaaS Billing Specialist & AWS Infrastructure Engineer  
-**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `1977254`)  
+**Release Branch:** `release/wrmspro-parity-audit` (Release HEAD: `b61ea82`)  
 **Target Production Branch:** `origin/main` (`fa84a3c`)  
 **Current Release Verdict:** **READY AFTER SPECIFIC APPROVALS**  
 
@@ -46,7 +46,7 @@
 | **BLK-12** | BLK-11 | Realtime | Multi-instance realtime limitations and in-memory notification bus fallback. | **RESOLVED & DOCUMENTED** — Workboard client falls back to server action re-fetch on navigation. |
 | **BLK-13** | BLK-12 | AWS / DNS | Route 53 custom domain association for `app.wrmspro.com.au` pointing to CloudFront. | **AWAITING OWNER ACTION** — Target: `d1srbl925fmf13.cloudfront.net.` (CNAME, TTL 300). |
 | **BLK-14** | BLK-14 | Email / SMTP | `SMTP_SECURE` port 465 direct TLS vs port 587 STARTTLS upgrade. | **RESOLVED** — Verified in `src/lib/email.ts` line 156 with live nodemailer verification. |
-| **BLK-15** | BLK-15 | Testing | Playwright E2E classification separating genuine browser workflows from UI probes. | **RESOLVED** — 92/92 tests passing across 15 specs with real authenticated session. |
+| **BLK-15** | BLK-15 | Testing | Playwright E2E classification separating genuine browser workflows from UI probes. | **RESOLVED** — 112/112 tests passing across 16 specs with real authenticated session. |
 | **BLK-16** | BLK-16 | Commercial | Self-hosting documentation vs commercial SaaS platform alignment. | **AWAITING OWNER DECISION (OD-05)** — Pure SaaS recommended for WRMS Pro. |
 | **BLK-17** | BLK-17 | Database / RLS | Stripe webhook subscription metadata backfill (`organizationId`). | **RESOLVED IN CODE** — `scripts/backfill-stripe-metadata.ts` prepared; scoped lookup implemented. |
 | **BLK-18** | BLK-18, BLK-21 | Communications | Inbound SMS webhook URLs requiring `?org=<id>` parameter under RLS. | **AWAITING WORKSHOP ACTION (OD-04)** — Handled with graceful fallback logging in code. |

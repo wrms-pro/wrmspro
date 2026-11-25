@@ -6,7 +6,7 @@
 **Auditor / Engineer:** Antigravity (Principal Full-Stack Engineer, WRMS Pro)  
 **Branch:** `release/wrmspro-parity-audit`  
 **Release HEAD:** `62cdff3` (Clean working tree, 30 commits ahead of `origin/main` `fa84a3c`)  
-**Quality Baseline:** 286 test files, 3,971 unit/integration tests passing (100% pass)  
+**Quality Baseline:** 288 test files, 3,981 unit/integration tests passing (100% pass)  
 **Owner Approval:** Formally granted on 22 November 2026 for Phase 0 Matrix, all 7 Exclusions, and Amendments A1–A8  
 
 ---
@@ -20,7 +20,7 @@
 | **Wave 2** | Vehicle & Job Tools (Condition Map, Fault Codes, Meters, Equip, Cust Ref) | **COMPLETED** | 5 / 5 | 3 tables added (77 multi-tenant, 90 total) | 13 suites / 550 tests (100% pass) |
 | **Wave 3** | Platform & Operations (Import, Reminders, Designer, Realtime, Backups, Floor) | **COMPLETED** | 10 / 10 | 11 tables added (88 multi-tenant, 101 total) | 7 suites / 494 tests (100% pass) |
 | **Wave 4** | Integrations (Xero AU, PayPal AUD, Zoho, Whisper, S3 Backup, Multi-SMS/WA) | **COMPLETED** | 7 / 7 | Full adapter suite registered & diagnostic tested | 9 suites / 59 tests (100% pass) |
-| **Final Gate** | Amendments A1–A8 & Dropped Scope S1–S8 Reconciliation | **COMPLETED** | All 12 items (D1–D12) + A1–A8 + S1–S8 | Canonical RLS (88 tables: 55 direct, 23 cascade, 4 dual-arm, 4 Better Auth exempt, 2 migration) | 286 files / 3,971 tests (100% pass) |
+| **Final Gate** | Amendments A1–A8 & Dropped Scope S1–S8 Reconciliation | **COMPLETED** | All 12 items (D1–D12) + A1–A8 + S1–S8 | Canonical RLS (88 tenant tables + 13 exempt = 101 total) | 288 files / 3,981 tests (100% pass) |
 
 ---
 
@@ -397,7 +397,8 @@ All requirements V1 through V10 of Gate V have been executed and proven with rea
 - S1 Settings navigation, S2 mobile handoff tests (4/4 passed), S3 demo guard AST, S4 SMS abstraction, S5 restore rehearsals, S6 import undo, S7 leased cron jobs, S8 realtime bus ADR-041.
 
 ### 8.10 Master Final Quality Gates
-- **Vitest Full Suite:** 286 test files passed, 3,971 tests passed (0 failures).
+- **Vitest Full Suite:** 288 test files passed, 3,981 tests passed (0 failures).
+- **Playwright Full Suite:** 112 browser E2E tests passed (56 Desktop Chromium + 56 Mobile Chrome Pixel 7).
 - **TypeScript:** 0 type errors.
 - **Biome Linter:** 0 errors across 1,474 files.
 - **Next.js Production Build:** 257/257 routes compiled, bundled & optimized (Exit code 0).

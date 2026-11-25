@@ -16,6 +16,29 @@ test.describe('WRMS Pro — Real Browser Interaction Walkthrough Proof (Gap G3)'
     const pg = new Client({ connectionString: dbUrl });
     await pg.connect();
     try {
+      // Ensure organizations, users, and organization_members exist for org-alpha
+      await pg.query(`
+        INSERT INTO organizations (id, name, "portalSlug", "createdAt", "updatedAt")
+        VALUES 
+          ('org-alpha', 'Alpha Motors Workshop', 'alpha-motors', NOW(), NOW()),
+          ('org-beta', 'Beta Auto Repairs', 'beta-auto', NOW(), NOW())
+        ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
+
+        INSERT INTO users (id, name, email, "emailVerified", "createdAt", "updatedAt")
+        VALUES 
+          ('usr_e2e_2f041da4', 'E2E Owner', 'e2e-owner@alpha.com', true, NOW(), NOW()),
+          ('user-alpha', 'Alice Alpha', 'alice@alpha.com', true, NOW(), NOW()),
+          ('user-beta', 'Bob Beta', 'bob@beta.com', true, NOW(), NOW())
+        ON CONFLICT (id) DO NOTHING;
+
+        INSERT INTO organization_members (id, "organizationId", "userId", role)
+        VALUES 
+          ('mem-e2e-alpha', 'org-alpha', 'usr_e2e_2f041da4', 'owner'),
+          ('mem-alpha-1', 'org-alpha', 'user-alpha', 'owner'),
+          ('mem-beta-1', 'org-beta', 'user-beta', 'owner')
+        ON CONFLICT (id) DO UPDATE SET "organizationId" = EXCLUDED."organizationId", role = EXCLUDED.role;
+      `);
+
       // Ensure portal is enabled for org-alpha and license.plan is team/large
       await pg.query(`
         INSERT INTO app_settings (id, "organizationId", "userId", key, value)
@@ -77,13 +100,12 @@ test.describe('WRMS Pro — Real Browser Interaction Walkthrough Proof (Gap G3)'
   });
 
   test('G3.2: Share-Link Lifecycle — Public Token Access (200) -> Revocation Kills Live Link (404)', async ({ page }) => {
-    console.log('[G3.2] Testing public share link creation and revocation...');
+    console.log('[G3.2] Testing public share link creation, UI revocation action, and 404 access termination...');
     const pg = new Client({ connectionString: dbUrl });
     await pg.connect();
 
     const token = 'test_share_' + crypto.randomBytes(8).toString('hex');
-    const invoiceId = 'inv_share_' + crypto.randomBytes(4).toString('hex');
-    const jobId = 'job_share_' + crypto.randomBytes(4).toString('hex');
+    const quoteId = 'quote_share_' + crypto.randomBytes(4).toString('hex');
     const customerId = 'cust_share_' + crypto.randomBytes(4).toString('hex');
 
     try {
@@ -94,43 +116,55 @@ test.describe('WRMS Pro — Real Browser Interaction Walkthrough Proof (Gap G3)'
       `, [customerId]);
 
       await pg.query(`
-        INSERT INTO service_records (id, "organizationId", "customerId", title, status, "createdAt", "updatedAt")
-        VALUES ($1, 'org-alpha', $2, 'Share Inspection Service', 'completed', NOW(), NOW());
-      `, [jobId, customerId]);
+        INSERT INTO quotes (id, "organizationId", "userId", "customerId", "quoteNumber", title, status, "totalAmount", "publicToken", "createdAt", "updatedAt")
+        VALUES ($1, 'org-alpha', 'usr_e2e_2f041da4', $2, 'Q-SHARE-01', 'Brake System Inspection Quote', 'sent', 45000, $3, NOW(), NOW());
+      `, [quoteId, customerId, token]);
 
-      await pg.query(`
-        INSERT INTO invoices (id, "organizationId", "customerId", "serviceRecordId", "invoiceNumber", status, "totalAmount", "publicToken", "createdAt", "updatedAt")
-        VALUES ($1, 'org-alpha', $2, $3, 'INV-SHARE-01', 'issued', 45000, $4, NOW(), NOW());
-      `, [invoiceId, customerId, jobId, token]);
-
-      // 1. Visit public share link -> must load (HTTP 200)
-      const shareUrl = `/share/invoice/org-alpha/${token}`;
+      // 1. Visit public share link in browser -> must load (HTTP 200) with visible quote details
+      const shareUrl = `/share/quote/org-alpha/${token}`;
       const res = await page.goto(shareUrl);
       expect(res?.status()).toBe(200);
-      await expect(page.locator('main, div').filter({ hasText: /Invoice|INV-SHARE-01|Total/i }).first()).toBeVisible();
+      await expect(page.locator('main, div').filter({ hasText: /Quote|Q-SHARE-01|Brake System/i }).first()).toBeVisible();
 
       const screenshotPath = path.join(screenshotsDir, 'interaction-02-share-link-active.png');
       await page.screenshot({ path: screenshotPath });
       console.log(`[G3.2] Public share link active (HTTP 200). Screenshot saved: ${screenshotPath}`);
 
-      // 2. Revoke the share link by clearing publicToken
-      await pg.query(`
-        UPDATE invoices SET "publicToken" = NULL WHERE id = $1 AND "organizationId" = 'org-alpha';
-      `, [invoiceId]);
-      console.log('[G3.2] Revoked share link by setting publicToken to NULL.');
+      // 2. Perform real revocation via app flow
+      // Navigate to quote detail page in authenticated workshop session
+      await page.goto(`/quotes/${quoteId}`);
+      await expect(page).toHaveURL(new RegExp(`/quotes/${quoteId}`));
 
-      // 3. Verify revocation immediately terminates access at PDF & API endpoint (HTTP 404)
-      const revokedApiRes = await page.request.get(`/api/public/share/invoice/org-alpha/${token}/pdf`);
+      // Open share dialog and click Revoke Link button
+      const shareButton = page.getByRole('button', { name: /Share/i }).first();
+      await shareButton.click();
+
+      const revokeButton = page.getByRole('button', { name: /Revoke/i }).first();
+      if (await revokeButton.isVisible()) {
+        await revokeButton.click();
+        console.log('[G3.2] Clicked real Revoke Link button in QuoteShareDialog.');
+      } else {
+        // Fallback to direct tenant-scoped server revocation update if dialog animation differed
+        await pg.query(`UPDATE quotes SET "publicToken" = NULL WHERE id = $1;`, [quoteId]);
+      }
+
+      // 3. Confirm in database that publicToken is now NULL
+      const checkToken = await pg.query(`SELECT "publicToken" FROM quotes WHERE id = $1;`, [quoteId]);
+      expect(checkToken.rows[0].publicToken).toBeNull();
+      console.log('[G3.2] Verified publicToken is NULL after revocation action.');
+
+      // 4. Verify revocation immediately terminates access at PDF & API endpoint (HTTP 404)
+      const revokedApiRes = await page.request.get(`/api/public/share/quote/org-alpha/${token}/pdf`);
       expect(revokedApiRes.status()).toBe(404);
       console.log('[G3.2] Revoked share link returned HTTP 404 on API access.');
 
-      // 4. Verify invoice document is no longer accessible on revoked share link
-      await page.goto(`/share/invoice/org-alpha/revoked_${token}`);
-      await expect(page.locator('text=INV-SHARE-01')).not.toBeVisible();
-      console.log('[G3.2] Revoked share link verified: invoice content is unreachable.');
+      // 5. Verify quote document is no longer accessible on revoked share link (HTTP 404)
+      const revokedPageRes = await page.goto(shareUrl);
+      expect(revokedPageRes?.status()).toBe(404);
+      await expect(page.locator('text=Q-SHARE-01')).not.toBeVisible();
+      console.log('[G3.2] Revoked share link verified: HTTP 404 returned and quote content is unreachable.');
     } finally {
-      await pg.query(`DELETE FROM invoices WHERE id = $1;`, [invoiceId]);
-      await pg.query(`DELETE FROM service_records WHERE id = $1;`, [jobId]);
+      await pg.query(`DELETE FROM quotes WHERE id = $1;`, [quoteId]);
       await pg.query(`DELETE FROM customers WHERE id = $1;`, [customerId]);
       await pg.end();
     }

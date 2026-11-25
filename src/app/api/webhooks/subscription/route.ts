@@ -144,8 +144,8 @@ export async function POST(request: Request) {
             ? subscription.customer
             : (subscription.customer?.id ?? null)
 
-        await withTenant(organizationId, (tx) =>
-          tx.subscription.upsert({
+        await withTenant(organizationId, async (tx) => {
+          await tx.subscription.upsert({
             where: { organizationId },
             create: {
               organizationId,
@@ -176,19 +176,14 @@ export async function POST(request: Request) {
               cancelAtPeriodEnd: false,
             },
           })
-        )
 
-        // organization_members carries no policy, so this stays on the module
-        // client; membership is what establishes an organisation in the first
-        // place.
-        const orgMember = await db.organizationMember.findFirst({
-          where: { organizationId },
-          select: { userId: true },
-        })
+          const orgMember = await tx.organizationMember.findFirst({
+            where: { organizationId },
+            select: { userId: true },
+          })
 
-        if (orgMember) {
-          await withTenant(organizationId, (tx) =>
-            tx.appSetting.upsert({
+          if (orgMember) {
+            await tx.appSetting.upsert({
               where: { organizationId_key: { organizationId, key: 'license.plan' } },
               create: {
                 organizationId,
@@ -198,8 +193,8 @@ export async function POST(request: Request) {
               },
               update: { value: planKey },
             })
-          )
-        }
+          }
+        })
 
         break
       }
@@ -235,18 +230,19 @@ export async function POST(request: Request) {
           ? await planRecordFor(summary.plan, config, summary.interval)
           : null
         const orgId = existing.organizationId
-        const owner = summary.plan
-          ? ((await db.organizationMember.findFirst({
-              where: { organizationId: orgId, role: 'owner' },
-              select: { userId: true },
-            })) ??
-            (await db.organizationMember.findFirst({
-              where: { organizationId: orgId },
-              select: { userId: true },
-            })))
-          : null
 
         await withTenant(orgId, async (tx) => {
+          const owner = summary.plan
+            ? ((await tx.organizationMember.findFirst({
+                where: { organizationId: orgId, role: 'owner' },
+                select: { userId: true },
+              })) ??
+              (await tx.organizationMember.findFirst({
+                where: { organizationId: orgId },
+                select: { userId: true },
+              })))
+            : null
+
           await tx.subscription.update({
             where: { stripeSubscriptionId: subscription.id },
             data: {
@@ -292,14 +288,12 @@ export async function POST(request: Request) {
         if (existing) {
           const orgId = existing.organizationId
 
-          // organization_members carries no policy, so it stays on the module
-          // client; everything else is this workshop's.
-          const member = await db.organizationMember.findFirst({
-            where: { organizationId: orgId },
-            select: { userId: true },
-          })
-
           await withTenant(orgId, async (tx) => {
+            const member = await tx.organizationMember.findFirst({
+              where: { organizationId: orgId },
+              select: { userId: true },
+            })
+
             await tx.subscription.update({
               where: { stripeSubscriptionId: subscription.id },
               data: { status: 'canceled' },

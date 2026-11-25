@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-11-24T06:27:31.277Z",
+    "generatedAt": "2026-11-25T04:10:36.554Z",
     "database": "wrms_disposable_full",
     "totalTables": 101,
     "directTenantTables": 62,
@@ -56,9 +56,11 @@
     "ai_chat_messages": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "ai_chat_messages_tenant_isolation"
+      ],
       "columnCount": 5,
       "columns": [
         "id",
@@ -89,9 +91,11 @@
     "ai_generated_messages": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "ai_generated_messages_tenant_isolation"
+      ],
       "columnCount": 6,
       "columns": [
         "id",
@@ -272,9 +276,11 @@
     "custom_field_values": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "custom_field_values_tenant_isolation"
+      ],
       "columnCount": 5,
       "columns": [
         "id",
@@ -306,9 +312,11 @@
     "customer_sessions": {
       "classification": "credential-scoped",
       "hasOrganizationId": true,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "customer_sessions_tenant_isolation"
+      ],
       "columnCount": 6,
       "columns": [
         "id",
@@ -454,9 +462,11 @@
     "fuel_logs": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "fuel_logs_tenant_isolation"
+      ],
       "columnCount": 12,
       "columns": [
         "id",
@@ -521,9 +531,11 @@
     "inspection_items": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "inspection_items_tenant_isolation"
+      ],
       "columnCount": 22,
       "columns": [
         "id",
@@ -616,9 +628,11 @@
     "inspection_template_items": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "inspection_template_items_tenant_isolation"
+      ],
       "columnCount": 15,
       "columns": [
         "id",
@@ -641,9 +655,11 @@
     "inspection_template_sections": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "inspection_template_sections_tenant_isolation"
+      ],
       "columnCount": 6,
       "columns": [
         "id",
@@ -806,9 +822,11 @@
     "labor_preset_items": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "labor_preset_items_tenant_isolation"
+      ],
       "columnCount": 7,
       "columns": [
         "id",
@@ -823,9 +841,11 @@
     "labor_preset_parts": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "labor_preset_parts_tenant_isolation"
+      ],
       "columnCount": 9,
       "columns": [
         "id",
@@ -880,9 +900,11 @@
     "notes": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "notes_tenant_isolation"
+      ],
       "columnCount": 7,
       "columns": [
         "id",
@@ -919,9 +941,11 @@
     "organization_members": {
       "classification": "credential-scoped",
       "hasOrganizationId": true,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "organization_members_tenant_isolation"
+      ],
       "columnCount": 5,
       "columns": [
         "id",
@@ -970,9 +994,11 @@
     "payments": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "payments_tenant_isolation"
+      ],
       "columnCount": 11,
       "columns": [
         "id",
@@ -1005,9 +1031,11 @@
     "price_list_items": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "price_list_items_tenant_isolation"
+      ],
       "columnCount": 6,
       "columns": [
         "id",
@@ -1041,9 +1069,11 @@
     "purchase_order_lines": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "purchase_order_lines_tenant_isolation"
+      ],
       "columnCount": 8,
       "columns": [
         "id",
@@ -1085,9 +1115,11 @@
     "quote_attachments": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "quote_attachments_tenant_isolation"
+      ],
       "columnCount": 10,
       "columns": [
         "id",
@@ -1105,9 +1137,11 @@
     "quote_labor": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "quote_labor_tenant_isolation"
+      ],
       "columnCount": 8,
       "columns": [
         "id",
@@ -1123,9 +1157,11 @@
     "quote_parts": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "quote_parts_tenant_isolation"
+      ],
       "columnCount": 12,
       "columns": [
         "id",
@@ -1221,9 +1257,11 @@
     "recurring_invoices": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "recurring_invoices_tenant_isolation"
+      ],
       "columnCount": 17,
       "columns": [
         "id",
@@ -1248,9 +1286,11 @@
     "recurring_labor": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "recurring_labor_tenant_isolation"
+      ],
       "columnCount": 6,
       "columns": [
         "id",
@@ -1264,9 +1304,11 @@
     "recurring_parts": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "recurring_parts_tenant_isolation"
+      ],
       "columnCount": 6,
       "columns": [
         "id",
@@ -1386,9 +1428,11 @@
     "service_attachments": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "service_attachments_tenant_isolation"
+      ],
       "columnCount": 10,
       "columns": [
         "id",
@@ -1406,9 +1450,11 @@
     "service_labor": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "service_labor_tenant_isolation"
+      ],
       "columnCount": 7,
       "columns": [
         "id",
@@ -1423,9 +1469,11 @@
     "service_parts": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "service_parts_tenant_isolation"
+      ],
       "columnCount": 11,
       "columns": [
         "id",
@@ -1625,9 +1673,11 @@
     "stored_images": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "stored_images_tenant_isolation"
+      ],
       "columnCount": 8,
       "columns": [
         "id",
@@ -1724,9 +1774,11 @@
     "team_invitations": {
       "classification": "credential-scoped",
       "hasOrganizationId": true,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "team_invitations_tenant_isolation"
+      ],
       "columnCount": 10,
       "columns": [
         "id",
@@ -1887,9 +1939,11 @@
     "tire_measurements": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "tire_measurements_tenant_isolation"
+      ],
       "columnCount": 11,
       "columns": [
         "id",
@@ -2076,9 +2130,11 @@
     "vehicle_findings": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "vehicle_findings_tenant_isolation"
+      ],
       "columnCount": 16,
       "columns": [
         "id",
@@ -2157,9 +2213,11 @@
     "webhook_deliveries": {
       "classification": "cascade",
       "hasOrganizationId": false,
-      "rlsEnabled": false,
+      "rlsEnabled": true,
       "forceRls": true,
-      "policies": [],
+      "policies": [
+        "webhook_deliveries_tenant_isolation"
+      ],
       "columnCount": 15,
       "columns": [
         "id",

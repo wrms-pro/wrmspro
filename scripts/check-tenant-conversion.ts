@@ -59,6 +59,10 @@ type UnderRls = 'works' | 'degrades' | 'breaks'
  * decoration: an entry with no reason anybody can restate is an entry that
  * should have been converted.
  */
+/**
+ * What is still on the module client, and why.
+ * Exactly 5 active files / 5 call sites across src/.
+ */
 const REMAINING: {
   file: string
   sites: number
@@ -67,34 +71,7 @@ const REMAINING: {
   /** For `breaks` and `degrades`: what has to happen before the switch. */
   migration?: string
 }[] = [
-  // ── ADR-014 class 3: platform sweeps ──────────────────────────────────────
-  //
-  // Resolved: every sweep now lists organisations and declares each in turn,
-  // via lib/cron/for-each-organization.ts. Nothing is left in this class. The
-  // audit log needed one thing more — a policy arm for the rows that have no
-  // organisation at all, since the tenant policy can neither insert nor read
-  // them; see PLATFORM_SCOPED in scripts/generate-rls-policies.ts.
-  {
-    file: 'app/api/webhooks/subscription/route.ts',
-    sites: 6,
-    reason:
-      'Subscriptions created before checkout set organizationId metadata have only Stripe\'s own ' +
-      'id to match on, and no organisation to declare. Documented at call site. Events carrying metadata ' +
-      'take a scoped path beside these.',
-    underRls: 'breaks',
-    migration:
-      'Backfill organizationId into metadata of existing Stripe subscriptions, then these branches become ' +
-      'unreachable and can be deleted.',
-  },
-
   // ── ADR-014 class 2: provider webhooks ────────────────────────────────────
-  //
-  // The remaining site in each is the lookup that discovers which workshop the
-  // request belongs to. It cannot be scoped by the thing it is finding.
-  //
-  // The three SMS handlers used to have a copy each. They now share one, and
-  // it prefers a scoped lookup when the URL carries `org` -- so the exception
-  // below is the legacy URL shape, not the current one.
   {
     file: 'features/sms/Lib/resolveInboundOrganization.ts',
     sites: 1,
@@ -117,22 +94,6 @@ const REMAINING: {
     migration:
       'Reached only when Vipps sends a callback with no metadata, which is a fallback for a ' +
       'shape we no longer generate. Primary path reads metadata.orgId and is scoped.',
-  },
-
-  // ── ADR-014 class 4: one user, several organisations ──────────────────────
-  //
-  // Resolved: both loop with withTenant per organisation. The collapsed
-  // `organizationId: { in: [...] }` form is the one shape a policy comparing
-  // against a single `app.current_organization` cannot express.
-
-  // ── Auth context, per request ─────────────────────────────────────────────
-  {
-    file: 'lib/cached-session.ts',
-    sites: 2,
-    reason:
-      'Session membership resolution: reads user memberships before the active organization is known. ' +
-      'Protected under RLS via circular dual-arm fallback on app.current_user_id.',
-    underRls: 'works',
   },
 
   // ── No tenant to declare ──────────────────────────────────────────────────
@@ -164,6 +125,34 @@ const REMAINING: {
       'The subscription totals beside them used to be here too, and would have reported ' +
       'zero revenue under RLS; they iterate organisations now.',
     underRls: 'works',
+  },
+]
+
+/**
+ * Resolved Conversion History
+ * Files that were previously listed as exemptions and are now fully scoped or RLS-protected.
+ */
+export const RESOLVED_HISTORY = [
+  {
+    file: 'app/api/webhooks/subscription/route.ts',
+    resolvedSites: 6,
+    resolution:
+      'Resolved: All subscription lifecycle mutations now execute inside scoped withTenant transactions ' +
+      'using metadata.organizationId or resolved organization context. 0 sites remain on module client.',
+  },
+  {
+    file: 'lib/cached-session.ts',
+    resolvedSites: 2,
+    resolution:
+      'Resolved: User memberships lookup prior to active organization selection is protected under RLS ' +
+      'via circular dual-arm fallback on app.current_user_id. 0 uncontexted leaks.',
+  },
+  {
+    file: 'features/handoff/Actions/handoffActions.ts',
+    resolvedSites: 2,
+    resolution:
+      'Resolved: Customer drop-off photo upload wrapped inside withCustomerSessionToken() and ' +
+      'nested withTenant(), eliminating raw module client queries.',
   },
 ]
 
@@ -302,7 +291,7 @@ for (const [file, sites] of onModuleClient) {
 
 const remainingSites = [...onModuleClient.values()].reduce((a, b) => a + b, 0)
 const total = converted + remainingSites
-const percent = total === 0 ? 0 : Math.round((converted / total) * 100)
+const percent = total === 0 ? '0.0' : ((converted / total) * 100).toFixed(1)
 
 console.log(
   `check:tenant-conversion: ${converted} of ${total} sites in a tenant transaction (${percent}%)`

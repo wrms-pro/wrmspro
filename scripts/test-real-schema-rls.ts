@@ -46,7 +46,13 @@ async function main() {
   `);
 
   // Explicit object ownership transfer to wrms_migrator_full
-  console.log('[2/10] Transferring ownership of all 84 tables and database objects to wrms_migrator_full...');
+  const tableCountRes = await adminClient.query(
+    "SELECT COUNT(*) FROM pg_tables WHERE schemaname = 'public'"
+  );
+  const totalTables = tableCountRes.rows[0].count;
+  console.log(
+    `[2/10] Transferring ownership of all ${totalTables} public tables (88 tenant + 13 exempt) and database objects to wrms_migrator_full...`
+  );
   await adminClient.query(`
     DO $$
     DECLARE

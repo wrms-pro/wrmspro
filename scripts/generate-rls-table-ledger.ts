@@ -6,8 +6,10 @@ async function main() {
   const dbUrl = process.env.DATABASE_URL || 'postgresql://wrms:wrms@localhost:5432/wrms_disposable_full';
   const client = new Client({ connectionString: dbUrl });
   await client.connect();
+  try {
+    await client.query("SET statement_timeout = '60s'; SET lock_timeout = '10s';");
 
-  const res = await client.query(`
+    const res = await client.query(`
     SELECT 
       t.tablename,
       c.relrowsecurity AS rls_enabled,
@@ -197,6 +199,9 @@ async function main() {
 
   fs.writeFileSync(path.join(process.cwd(), 'docs/database-catalog-export.json'), JSON.stringify(catalogExport, null, 2), 'utf8');
   console.log('✓ Successfully regenerated docs/database-catalog-export.json');
+  } finally {
+    await client.end();
+  }
 }
 
 main().catch(err => {

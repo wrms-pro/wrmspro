@@ -38,18 +38,7 @@ async function main() {
 
   const ledgerRows: any[] = [];
   const catalogExport: Record<string, any> = {
-    metadata: {
-      generatedAt: new Date().toISOString(),
-      database: 'wrms_disposable_full',
-      totalTables: tables.length,
-      directTenantTables: 0,
-      cascadeChildTables: 0,
-      authPlatformTables: 6,
-      platformReferenceTables: 4,
-      systemTables: 2,
-      prismaTables: 1,
-      totalTenantIsolatedTables: 88,
-    },
+    metadata: {},
     tables: {},
   };
 
@@ -88,7 +77,9 @@ async function main() {
   const prismaTables = new Set(['_prisma_migrations']);
 
   let directTenantCount = 0;
+  let dualArmCount = 0;
   let cascadeChildCount = 0;
+  let exemptCount = 0;
 
   for (const t of tables) {
     const name: string = t.tablename;
@@ -100,15 +91,19 @@ async function main() {
 
     if (prismaTables.has(name)) {
       tableClass = 'prisma';
+      exemptCount++;
       coveringTest = 'prisma/migrations (Prisma engine internal)';
     } else if (systemTables.has(name)) {
       tableClass = 'system';
+      exemptCount++;
       coveringTest = 'src/__tests__/features/gates/job-leases-and-rate-limit.test.ts';
     } else if (authTables.has(name)) {
       tableClass = 'auth-platform';
+      exemptCount++;
       coveringTest = 'src/__tests__/auth/rls-auth-e2e.test.ts';
     } else if (platformRefTables.has(name)) {
       tableClass = 'platform-root';
+      exemptCount++;
       coveringTest = 'src/__tests__/features/organizations/organization-access.test.ts';
     } else if (cascadeChildMap[name]) {
       tableClass = 'cascade';
@@ -116,16 +111,18 @@ async function main() {
       coveringTest = 'scripts/test-real-schema-rls.ts (Step 9 child parent-derived isolation)';
     } else if (name === 'audit_logs') {
       tableClass = 'dual-arm';
-      directTenantCount++;
+      dualArmCount++;
       coveringTest = 'scripts/verify-rls.ts (Tests 8-12 dual-arm platform/workshop scope)';
     } else if (name === 'organization_members' || name === 'team_invitations' || name === 'customer_sessions') {
       tableClass = 'credential-scoped';
-      directTenantCount++;
+      dualArmCount++;
       coveringTest = 'scripts/test-real-schema-rls.ts (Step 8 credential isolation)';
     } else if (hasOrgId) {
       tableClass = 'tenant';
       directTenantCount++;
       coveringTest = 'scripts/verify-rls.ts & check:full-isolation';
+    } else {
+      throw new Error(`Unclassified table in live database: ${name}`);
     }
 
     const inInventory = tableClass === 'tenant' || tableClass === 'cascade' || tableClass === 'dual-arm' || tableClass === 'credential-scoped';
@@ -152,9 +149,22 @@ async function main() {
     };
   }
 
-  catalogExport.metadata.directTenantTables = directTenantCount;
-  catalogExport.metadata.cascadeChildTables = cascadeChildCount;
-  catalogExport.metadata.totalTenantIsolatedTables = directTenantCount + cascadeChildCount;
+  catalogExport.metadata = {
+    generatedAt: new Date().toISOString(),
+    database: 'wrms_disposable_full',
+    totalTables: tables.length,
+    directTenantTables: directTenantCount,
+    dualArmAndCredentialTables: dualArmCount,
+    cascadeChildTables: cascadeChildCount,
+    totalTenantIsolatedTables: directTenantCount + dualArmCount + cascadeChildCount,
+    totalExemptTables: exemptCount,
+    exemptBreakdown: {
+      authPlatformTables: authTables.size,
+      platformReferenceTables: platformRefTables.size,
+      systemTables: systemTables.size,
+      prismaTables: prismaTables.size,
+    },
+  };
 
   // Generate markdown ledger
   let md = `# WRMS Pro — Full-Schema Database & RLS Table Ledger\n\n`;

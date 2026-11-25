@@ -1,15 +1,19 @@
 {
   "metadata": {
-    "generatedAt": "2026-11-25T04:54:37.978Z",
+    "generatedAt": "2026-11-25T04:58:40.572Z",
     "database": "wrms_disposable_full",
     "totalTables": 101,
-    "directTenantTables": 62,
+    "directTenantTables": 58,
+    "dualArmAndCredentialTables": 4,
     "cascadeChildTables": 26,
-    "authPlatformTables": 6,
-    "platformReferenceTables": 4,
-    "systemTables": 2,
-    "prismaTables": 1,
-    "totalTenantIsolatedTables": 88
+    "totalTenantIsolatedTables": 88,
+    "totalExemptTables": 13,
+    "exemptBreakdown": {
+      "authPlatformTables": 6,
+      "platformReferenceTables": 4,
+      "systemTables": 2,
+      "prismaTables": 1
+    }
   },
   "tables": {
     "_prisma_migrations": {

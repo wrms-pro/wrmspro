@@ -213,6 +213,14 @@ ALTER TABLE "technician_login_codes" ADD CONSTRAINT "technician_login_codes_orga
 ALTER TABLE "technician_login_codes" ADD CONSTRAINT "technician_login_codes_technicianId_fkey" FOREIGN KEY ("technicianId") REFERENCES "technicians"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Row Level Security (RLS) Policies
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'wrms_app') THEN
+        CREATE ROLE wrms_app;
+    END IF;
+END
+$$;
+
 ALTER TABLE "import_batches" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "import_batches" FORCE ROW LEVEL SECURITY;
 CREATE POLICY "import_batches_tenant_isolation" ON "import_batches"

@@ -142,8 +142,33 @@ async function main() {
   }
 
   console.log('\n[4/5] Testing fail-closed behavior on uncontexted queries across ALL 88 tables (FULL COVERAGE)...');
+  
+  // Ensure unprivileged runtime test role exists and has permissions on target database
+  await adminClient.query(`
+    DO $$
+    BEGIN
+      IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'wrms_app_full') THEN
+        CREATE ROLE wrms_app_full WITH LOGIN PASSWORD 'app_secret_456' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+      ELSE
+        ALTER ROLE wrms_app_full WITH LOGIN PASSWORD 'app_secret_456' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+      END IF;
+    END
+    $$;
+  `);
+
+  const parsedUrl = new URL(dbUrl);
+  const dbName = parsedUrl.pathname.replace(/^\//, '') || 'wrms_ci';
+  await adminClient.query(`GRANT CONNECT ON DATABASE "${dbName}" TO wrms_app_full;`);
+  await adminClient.query(`GRANT USAGE ON SCHEMA public TO wrms_app_full;`);
+  await adminClient.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO wrms_app_full;`);
+  await adminClient.query(`GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO wrms_app_full;`);
+
+  const appDbUrl = new URL(dbUrl);
+  appDbUrl.username = 'wrms_app_full';
+  appDbUrl.password = 'app_secret_456';
+
   const appClient = new Client({
-    connectionString: 'postgresql://wrms_app_full:app_secret_456@localhost:5432/wrms_disposable_full',
+    connectionString: appDbUrl.toString(),
   });
   await appClient.connect();
 

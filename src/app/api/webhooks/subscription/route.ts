@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
 import { requestLogger } from '@/lib/request-context'
+import { downgradeExpiredSubscription } from '@/lib/features'
 
 const subOrgCache = new Map<string, string>()
 
@@ -221,6 +222,23 @@ export async function POST(request: Request) {
           return NextResponse.json({ received: true })
         }
 
+        const orgId = existing.organizationId
+
+        // Handle trials ending without payment or subscription cancellations/failures
+        const isEndedWithoutPayment =
+          subscription.status === 'canceled' ||
+          subscription.status === 'unpaid' ||
+          subscription.status === 'past_due' ||
+          subscription.status === 'incomplete_expired' ||
+          (subscription.status === 'trialing' &&
+            subscription.trial_end != null &&
+            Date.now() >= subscription.trial_end * 1000)
+
+        if (isEndedWithoutPayment) {
+          await downgradeExpiredSubscription(existing.id, orgId)
+          break
+        }
+
         // A plan or seat change made in Stripe's billing portal arrives only
         // as this event. It used to update the status and dates and nothing
         // else, so a workshop that moved plan kept the old plan's features --
@@ -229,7 +247,6 @@ export async function POST(request: Request) {
         const planRecord = summary.plan
           ? await planRecordFor(summary.plan, config, summary.interval)
           : null
-        const orgId = existing.organizationId
 
         await withTenant(orgId, async (tx) => {
           const owner = summary.plan
@@ -280,41 +297,13 @@ export async function POST(request: Request) {
           ? await withTenant(metaOrgId, (tx) =>
               tx.subscription.findFirst({
                 where: { stripeSubscriptionId: subscription.id, organizationId: metaOrgId },
-                select: { organizationId: true },
+                select: { id: true, organizationId: true },
               })
             )
           : null
 
         if (existing) {
-          const orgId = existing.organizationId
-
-          await withTenant(orgId, async (tx) => {
-            const member = await tx.organizationMember.findFirst({
-              where: { organizationId: orgId },
-              select: { userId: true },
-            })
-
-            await tx.subscription.update({
-              where: { stripeSubscriptionId: subscription.id },
-              data: { status: 'canceled' },
-            })
-
-            // Downgrade license plan
-            if (member) {
-              await tx.appSetting.upsert({
-                where: {
-                  organizationId_key: { organizationId: orgId, key: 'license.plan' },
-                },
-                create: {
-                  organizationId: orgId,
-                  key: 'license.plan',
-                  value: 'free',
-                  userId: member.userId,
-                },
-                update: { value: 'free' },
-              })
-            }
-          })
+          await downgradeExpiredSubscription(existing.id, existing.organizationId)
         }
 
         break

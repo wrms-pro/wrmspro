@@ -367,9 +367,67 @@ export class SubscriptionExpiredError extends AuthorizationError {
 }
 
 /**
+ * Automatically downgrades an expired subscription to the free tier:
+ * 1. Ensures the 'plan_free' tier exists in subscription_plans.
+ * 2. Sets the subscription status to 'canceled' and planId to 'plan_free'.
+ * 3. Sets license.plan to 'free' in appSetting.
+ */
+export async function downgradeExpiredSubscription(
+  subscriptionId: string,
+  organizationId: string
+): Promise<void> {
+  let freePlan = await db.subscriptionPlan.findFirst({
+    where: { OR: [{ id: 'plan_free' }, { name: 'Free' }] },
+    select: { id: true },
+  })
+
+  if (!freePlan) {
+    freePlan = await db.subscriptionPlan.create({
+      data: {
+        id: 'plan_free',
+        name: 'Free',
+        price: 0,
+        maxMembers: 1,
+        interval: 'month',
+      },
+      select: { id: true },
+    })
+  }
+
+  const orgMember = await db.organizationMember.findFirst({
+    where: { organizationId },
+    select: { userId: true },
+  })
+
+  await withTenant(organizationId, async (tx) => {
+    await tx.subscription.update({
+      where: { id: subscriptionId },
+      data: {
+        status: 'canceled',
+        planId: freePlan.id,
+      },
+    })
+
+    if (orgMember) {
+      await tx.appSetting.upsert({
+        where: { organizationId_key: { organizationId, key: 'license.plan' } },
+        create: {
+          organizationId,
+          key: 'license.plan',
+          value: 'free',
+          userId: orgMember.userId,
+        },
+        update: { value: 'free' },
+      })
+    }
+  })
+}
+
+/**
  * Returns whether an organisation currently has an active paid subscription
  * or an unexpired 14-day trial. Pure check on subscription status and period dates.
- * If a local trial has lapsed past its end date, lazily triggers database self-healing.
+ * If a local or Stripe trial has lapsed past its end date, automatically downgrades
+ * the database record to status 'canceled', planId 'plan_free', and license.plan 'free'.
  */
 export async function isSubscriptionActive(
   organizationId: string,
@@ -379,21 +437,22 @@ export async function isSubscriptionActive(
   const subscription = await getSubscriptionForOrg(organizationId)
   const plan = planForSubscription(subscription, now)
 
-  // Lazily self-heal lapsed local 14-day free trials so the database status
-  // transitions from 'trialing' to 'incomplete_expired' without requiring an external cron.
-  if (
-    plan === 'free' &&
+  // Defense-in-depth: if subscription is trialing and period has expired,
+  // or if plan evaluates to 'free' on a trialing subscription, automatically
+  // downgrade the subscription row and organization settings immediately.
+  const isTrialExpired =
     subscription &&
-    !subscription.stripeSubscriptionId &&
     subscription.status === 'trialing' &&
-    subscription.currentPeriodEnd &&
-    now > subscription.currentPeriodEnd
-  ) {
-    import('./cron/check-subscriptions')
-      .then(({ expireLocalTrial }) => expireLocalTrial(subscription.id, organizationId))
-      .catch(() => {
-        // Entitlement is already blocked by planForSubscription; ignore background error
-      })
+    ((subscription.currentPeriodEnd != null && now > subscription.currentPeriodEnd) ||
+      plan === 'free')
+
+  if (isTrialExpired) {
+    try {
+      await downgradeExpiredSubscription(subscription.id, organizationId)
+    } catch {
+      // Entitlement is blocked by returning false; safe ignore on db failure
+    }
+    return false
   }
 
   return plan !== 'free'

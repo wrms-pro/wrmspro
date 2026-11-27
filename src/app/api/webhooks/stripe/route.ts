@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server'
 import Stripe from 'stripe'
+import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { Money } from '@/lib/money'
 import { columnFromMoney } from '@/lib/money-prisma'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { requestLogger } from '@/lib/request-context'
+import { downgradeExpiredSubscription } from '@/lib/features'
 
 export async function POST(request: Request) {
   try {
@@ -19,6 +21,55 @@ export async function POST(request: Request) {
       unverifiedEvent = JSON.parse(body) as Stripe.Event
     } catch {
       return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
+    }
+
+    if (
+      unverifiedEvent.type === 'customer.subscription.updated' ||
+      unverifiedEvent.type === 'customer.subscription.deleted'
+    ) {
+      const subscription = (unverifiedEvent.data as Stripe.Event.Data).object as Stripe.Subscription
+      const routingOrgId = subscription.metadata?.organizationId ?? subscription.metadata?.orgId
+
+      // Find subscription in DB
+      let subRecord = routingOrgId
+        ? await withTenant(routingOrgId, (tx) =>
+            tx.subscription.findFirst({
+              where: { stripeSubscriptionId: subscription.id, organizationId: routingOrgId },
+            })
+          )
+        : null
+
+      if (!subRecord) {
+        const orgs = await db.organization.findMany({ select: { id: true } })
+        for (const org of orgs) {
+          const s = await withTenant(org.id, (tx) =>
+            tx.subscription.findFirst({
+              where: { stripeSubscriptionId: subscription.id, organizationId: org.id },
+            })
+          )
+          if (s) {
+            subRecord = s
+            break
+          }
+        }
+      }
+
+      if (subRecord) {
+        const isEndedWithoutPayment =
+          subscription.status === 'canceled' ||
+          subscription.status === 'unpaid' ||
+          subscription.status === 'past_due' ||
+          subscription.status === 'incomplete_expired' ||
+          (subscription.status === 'trialing' &&
+            subscription.trial_end != null &&
+            Date.now() >= subscription.trial_end * 1000)
+
+        if (isEndedWithoutPayment) {
+          await downgradeExpiredSubscription(subRecord.id, subRecord.organizationId)
+        }
+      }
+
+      return NextResponse.json({ received: true })
     }
 
     if (unverifiedEvent.type !== 'checkout.session.completed') {

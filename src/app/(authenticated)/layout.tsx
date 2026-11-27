@@ -14,6 +14,7 @@ import { getLayoutData } from '@/lib/get-layout-data'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { parseHintIds } from '@/features/settings/Lib/featureHints'
 import {
+  downgradeExpiredSubscription,
   getFeatures,
   getSubscriptionForOrg,
   isCloudMode,
@@ -106,6 +107,22 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const isSubscriptionExpired =
     checkSubscription && !data.isSuperAdmin && planForSubscription(subscription) === 'free'
+
+  // If a 14-day trial has expired, automatically downgrade the subscription in DB
+  // to status: 'canceled', planId: 'plan_free', and license.plan: 'free'.
+  if (
+    isSubscriptionExpired &&
+    subscription &&
+    organizationId &&
+    (subscription.status === 'trialing' ||
+      (subscription.currentPeriodEnd != null && new Date() > subscription.currentPeriodEnd))
+  ) {
+    try {
+      await downgradeExpiredSubscription(subscription.id, organizationId)
+    } catch {
+      // Best-effort database downgrade before redirecting
+    }
+  }
 
   // If subscription has expired without a paid plan, redirect all operational routes
   // to /settings/subscription so the workshop cannot continue operating without subscribing.

@@ -1,7 +1,6 @@
 import { cache } from 'react'
 import { getCachedSession, getCachedMembership } from './cached-session'
 import { getCachedUserFlags } from './cached-user'
-import { db } from './db'
 import { withTenant, withUserContext } from './tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { getFeatures } from './features'

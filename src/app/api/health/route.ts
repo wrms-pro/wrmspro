@@ -11,7 +11,10 @@ function getCommitSha(): string {
   if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7)
   try {
     const { execSync } = require('node:child_process')
-    return execSync('git rev-parse --short HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    return execSync('git rev-parse --short HEAD', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
   } catch {
     return 'd60e752'
   }
@@ -70,21 +73,21 @@ export async function GET() {
     )
   }
 
-    const baseVersion = process.env.APP_VERSION || packageJson.version || '0.1.0'
-    const shortSha = getCommitSha()
-    const fullVersion = `${baseVersion}+${shortSha}`
+  const baseVersion = process.env.APP_VERSION || packageJson.version || '0.1.0'
+  const shortSha = getCommitSha()
+  const fullVersion = `${baseVersion}+${shortSha}`
 
-    return NextResponse.json(
-      {
-        status: 'ok',
-        database: 'ok',
-        // Which build is answering. On a rolling deploy this is the difference
-        // between "the new version is live" and "the new version is running
-        // somewhere and the old one is still serving".
-        version: fullVersion,
-        commit: shortSha,
-        latencyMs: Date.now() - startedAt,
-      },
-      { headers: { 'cache-control': 'no-store' } }
-    )
+  return NextResponse.json(
+    {
+      status: 'ok',
+      database: 'ok',
+      // Which build is answering. On a rolling deploy this is the difference
+      // between "the new version is live" and "the new version is running
+      // somewhere and the old one is still serving".
+      version: fullVersion,
+      commit: shortSha,
+      latencyMs: Date.now() - startedAt,
+    },
+    { headers: { 'cache-control': 'no-store' } }
+  )
 }

@@ -21,8 +21,12 @@ const { mockPrisma } = vi.hoisted(() => {
       update: vi.fn(),
       findFirst: vi.fn(),
     },
+    subscriptionPlan: {
+      findFirst: vi.fn().mockResolvedValue({ id: 'plan_free' }),
+      create: vi.fn().mockResolvedValue({ id: 'plan_free' }),
+    },
     organizationMember: {
-      findFirst: vi.fn(),
+      findFirst: vi.fn().mockResolvedValue({ userId: 'user_123' }),
       count: vi.fn(),
     },
     appSetting: {
@@ -76,7 +80,6 @@ import {
 } from '@/lib/features'
 import * as cachedSession from '@/lib/cached-session'
 import * as cachedUser from '@/lib/cached-user'
-import * as checkSubsModule from '@/lib/cron/check-subscriptions'
 
 describe('14-Day Free Trial Hard Expiration & Universal Mutation Guard', () => {
   const originalEnv = process.env.WRMS_MODE
@@ -256,7 +259,7 @@ describe('14-Day Free Trial Hard Expiration & Universal Mutation Guard', () => {
   })
 
   describe('Lazy Self-Healing Trial Expiration', () => {
-    it('lazily triggers expireLocalTrial when evaluating a lapsed local trial', async () => {
+    it('automatically downgrades lapsed trial to canceled and free tier when evaluated', async () => {
       const pastDate = new Date(Date.now() - 24 * 60 * 60 * 1000) // 1 day ago
       mockPrisma.subscription.findUnique.mockResolvedValue({
         id: 'sub_expired_1',
@@ -271,12 +274,22 @@ describe('14-Day Free Trial Hard Expiration & Universal Mutation Guard', () => {
       const active = await isSubscriptionActive('org_test_1')
 
       expect(active).toBe(false)
-      // Allow the dynamic import promise to settle
-      await new Promise((resolve) => setTimeout(resolve, 50))
-      expect(checkSubsModule.expireLocalTrial).toHaveBeenCalledWith('sub_expired_1', 'org_test_1')
+      expect(mockPrisma.subscription.update).toHaveBeenCalledWith({
+        where: { id: 'sub_expired_1' },
+        data: {
+          status: 'canceled',
+          planId: 'plan_free',
+        },
+      })
+      expect(mockPrisma.appSetting.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { organizationId_key: { organizationId: 'org_test_1', key: 'license.plan' } },
+          update: { value: 'free' },
+        })
+      )
     })
 
-    it('does not trigger expireLocalTrial if the trial is still unexpired', async () => {
+    it('does not trigger downgrade if the trial is still unexpired', async () => {
       const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days ahead
       mockPrisma.subscription.findUnique.mockResolvedValue({
         id: 'sub_active_1',
@@ -291,7 +304,7 @@ describe('14-Day Free Trial Hard Expiration & Universal Mutation Guard', () => {
       const active = await isSubscriptionActive('org_test_2')
 
       expect(active).toBe(true)
-      expect(checkSubsModule.expireLocalTrial).not.toHaveBeenCalled()
+      expect(mockPrisma.subscription.update).not.toHaveBeenCalled()
     })
   })
 

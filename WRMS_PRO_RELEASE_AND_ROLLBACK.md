@@ -35,6 +35,14 @@
    - Documented dynamic PL/pgSQL ownership transfer loop avoiding `ALTER SCHEMA OWNER` trap.
    - Executed isolated database test suite proving `NOBYPASSRLS`, `FORCE RLS`, and 9 isolation cases.
    - Investigated the 3 excluded tables and reconciled the 10 unconverted sites into 3 pre-switch migration blockers.
+8. `2026-11-27`: `fix(billing): resolve 14-day trial expiration bug, harden subscription webhooks & finalize QA audit`
+   - Implemented `downgradeExpiredSubscription` ensuring free tier downgrade (`status: 'canceled'`, `planId: 'plan_free'`, `license.plan: 'free'`).
+   - Audited and updated `requireActiveSubscription` guard to synchronously verify `currentPeriodEnd < new Date()` and downgrade lapsed trials before throwing `SubscriptionExpiredError`.
+   - Updated `DashboardLayout` to trigger database self-healing downgrade upon access and redirect to `/settings/subscription`.
+   - Hardened `customer.subscription.updated` in both `/api/webhooks/subscription` and `/api/webhooks/stripe` to handle trials ending without payment (`canceled`, `unpaid`, `past_due`, `incomplete_expired`).
+   - Created automated audit script `scripts/final-qa-audit.ts` (100% passed across health, public routes, and protected redirect gates).
+   - Added `src/__tests__/compliance/australian-compliance.test.ts` (12/12 passed) and `src/__tests__/features/subscription/trial-webhook-downgrade.test.ts` (4/4 passed).
+   - Confirmed 0 TypeScript errors (`tsc --noEmit`), 0 Biome linter errors across all 1,491 files, and verified 88/88 tenant tables under `wrms_app_full` RLS (NOBYPASSRLS).
 
 ---
 

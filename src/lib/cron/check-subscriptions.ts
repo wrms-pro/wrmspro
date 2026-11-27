@@ -6,6 +6,7 @@ import { forEachOrganization } from './for-each-organization'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
+import { downgradeExpiredSubscription } from '@/lib/features'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'check-subscriptions' })
@@ -133,27 +134,11 @@ async function cancelOrphanedSubscription(subId: string, organizationId: string)
 
 /**
  * Expire a local 14-day free trial whose period has lapsed.
- * Transitions status to 'incomplete_expired' and sets license.plan to 'free'.
+ * Automatically downgrades subscription status to 'canceled', planId to 'plan_free',
+ * and sets license.plan to 'free'.
  */
 export async function expireLocalTrial(subId: string, organizationId: string) {
-  const orgMember = await db.organizationMember.findFirst({
-    where: { organizationId },
-    select: { userId: true },
-  })
-
-  await withTenant(organizationId, async (tx) => {
-    await tx.subscription.update({
-      where: { id: subId },
-      data: { status: 'incomplete_expired' },
-    })
-    if (orgMember) {
-      await tx.appSetting.upsert({
-        where: { organizationId_key: { organizationId, key: 'license.plan' } },
-        create: { organizationId, key: 'license.plan', value: 'free', userId: orgMember.userId },
-        update: { value: 'free' },
-      })
-    }
-  })
+  await downgradeExpiredSubscription(subId, organizationId)
   log.info('Expired lapsed local 14-day free trial', { organizationId, subscriptionId: subId })
 }
 

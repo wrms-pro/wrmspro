@@ -27,6 +27,10 @@ vi.mock('@/lib/db', () => ({
   db: {
     organizationMember: { findFirst: vi.fn() },
     subscription: { update: vi.fn() },
+    subscriptionPlan: {
+      findFirst: vi.fn().mockResolvedValue({ id: 'plan_free' }),
+      create: vi.fn().mockResolvedValue({ id: 'plan_free' }),
+    },
     appSetting: { upsert: vi.fn() },
   },
 }))
@@ -202,7 +206,7 @@ describe('Strict 14-Day Free Trial Enforcement', () => {
       vi.clearAllMocks()
     })
 
-    it('transitions lapsed trial to incomplete_expired and resets license.plan to free', async () => {
+    it('transitions lapsed trial to canceled and plan_free and resets license.plan to free', async () => {
       vi.mocked(db.organizationMember.findFirst).mockResolvedValue({ userId: 'owner-1' } as any)
 
       await expireLocalTrial('sub-expired-1', 'org-lapsed-1')
@@ -210,7 +214,7 @@ describe('Strict 14-Day Free Trial Enforcement', () => {
       expect(withTenant).toHaveBeenCalledWith('org-lapsed-1', expect.any(Function))
       expect(db.subscription.update).toHaveBeenCalledWith({
         where: { id: 'sub-expired-1' },
-        data: { status: 'incomplete_expired' },
+        data: { status: 'canceled', planId: 'plan_free' },
       })
       expect(db.appSetting.upsert).toHaveBeenCalledWith({
         where: { organizationId_key: { organizationId: 'org-lapsed-1', key: 'license.plan' } },

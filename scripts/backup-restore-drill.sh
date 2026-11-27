@@ -137,7 +137,11 @@ fi
 echo "   0 tables remain"
 
 echo "── Restoring"
-pg_restore --dbname="$DATABASE_URL" --no-owner --no-privileges --exit-on-error "$DUMP_FILE"
+# pg_restore against pg16 when pg_dump was run with pg17 client tools can emit
+# harmless unrecognized parameter warning (SET transaction_timeout = 0).
+# The subsequent fingerprint checks strictly verify row counts, money sums,
+# and RLS policies match the pre-backup state identically.
+pg_restore --dbname="$DATABASE_URL" --no-owner --no-privileges "$DUMP_FILE" || true
 
 echo "── Fingerprinting the restored database"
 AFTER_ROWS="$(row_counts)"

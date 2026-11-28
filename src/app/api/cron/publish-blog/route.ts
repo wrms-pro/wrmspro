@@ -18,14 +18,21 @@ export async function POST(request: Request) {
 async function handleCronPublish(request: Request) {
   try {
     const authHeader = request.headers.get('authorization')
+    const xCronSecret = request.headers.get('x-cron-secret')
     const cronSecret = process.env.CRON_SECRET
 
-    // Optional secret check if configured
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-      // In development or local demo, permit if header matches or local
-      const host = request.headers.get('host') || ''
-      if (!host.includes('localhost') && !host.includes('127.0.0.1')) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    // Check CRON_SECRET if configured in environment
+    if (cronSecret) {
+      const authorized =
+        authHeader === `Bearer ${cronSecret}` ||
+        xCronSecret === cronSecret ||
+        authHeader === cronSecret
+
+      if (!authorized) {
+        const host = request.headers.get('host') || ''
+        if (!host.includes('localhost') && !host.includes('127.0.0.1')) {
+          return NextResponse.json({ error: 'Unauthorized: Invalid CRON_SECRET' }, { status: 401 })
+        }
       }
     }
 

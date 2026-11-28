@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { sanitizeHtml } from '@/features/blog/Lib/sanitizeHtml'
 import {
   PermissionAction,
@@ -8,6 +8,23 @@ import {
   type MembershipForAuthorization,
 } from '@/lib/permissions'
 import { getPosts, getPost } from '@/lib/blog'
+import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
+import { GET as getWorkOrders } from '@/app/api/work-orders/route'
+
+vi.mock('@/lib/cached-session', () => ({
+  getCachedSession: vi.fn(),
+  getCachedMembership: vi.fn(),
+}))
+
+vi.mock('@/lib/tenant-db', () => ({
+  withTenant: vi.fn(async (_orgId, work) =>
+    work({
+      serviceRecord: {
+        findMany: vi.fn().mockResolvedValue([]),
+      },
+    })
+  ),
+}))
 
 describe('Phase 7: Blog Module & Role-Based Access Isolation', () => {
   describe('Server-side HTML Sanitizer (XSS Prevention)', () => {
@@ -183,6 +200,34 @@ describe('Phase 7: Blog Module & Role-Based Access Isolation', () => {
     it('returns null for nonexistent post slug', async () => {
       const post = await getPost('non-existent-random-slug-99999')
       expect(post).toBeNull()
+    })
+  })
+
+  describe('Blogger API Access Boundary (/api/work-orders)', () => {
+    it('strictly returns HTTP 403 when a Blogger attempts to access /api/work-orders', async () => {
+      // Mock session and membership for a dedicated Blogger
+      vi.mocked(getCachedSession).mockResolvedValue({
+        user: { id: 'usr_blogger_999', isSuperAdmin: false },
+      } as never)
+
+      vi.mocked(getCachedMembership).mockResolvedValue({
+        organizationId: 'org_test_123',
+        role: 'member',
+        roleId: 'role_blogger_999',
+        customRole: {
+          isAdmin: false,
+          permissions: [
+            { action: PermissionAction.READ, subject: PermissionSubject.BLOG },
+            { action: PermissionAction.UPDATE, subject: PermissionSubject.BLOG },
+            { action: PermissionAction.APPROVE, subject: PermissionSubject.BLOG },
+          ],
+        },
+      } as never)
+
+      const response = await getWorkOrders()
+      expect(response.status).toBe(403)
+      const data = await response.json()
+      expect(data.error).toContain('Forbidden: Blogger role is strictly isolated from work orders')
     })
   })
 })

@@ -111,20 +111,61 @@ export function softwareSchema() {
     name: SITE_NAME,
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'Workshop Management Software',
-    operatingSystem: 'Web browser',
+    operatingSystem: 'Web browser, iOS, Android',
     url: SITE_URL,
-    description: SITE_DESCRIPTION,
+    description:
+      'Streamline your auto repair shop with WRMS Pro. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
     publisher: { '@id': absoluteUrl('/#organization') },
+    offers: {
+      '@type': 'Offer',
+      price: '49',
+      priceCurrency: 'AUD',
+    },
+    areaServed: {
+      '@type': 'Country',
+      name: 'Australia',
+    },
     featureList: [
-      'Work order management',
-      'Invoicing and quotes',
-      'Customer and vehicle records',
-      'Parts and inventory control',
-      'Workshop scheduling',
-      'Customer portal',
-      'Vehicle inspections',
-      'Reporting',
+      'Work order management built for Australian bays',
+      'GST-compliant invoicing and quotes',
+      'Customer and vehicle records connected to Rego and VIN',
+      'Parts and inventory control with barcode scanning',
+      'Workshop scheduling and bay calendar',
+      'Customer portal with quote approval',
+      '75-point vehicle inspections with photos',
+      'Australian Consumer Law (ACL) statutory warranty tracking',
+      'Tire hotel seasonal storage management',
     ],
+  }
+}
+
+export function localBusinessSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AutomotiveBusiness',
+    '@id': absoluteUrl('/#business'),
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl('/icons/icon-512.png'),
+    image: absoluteUrl('/images/wrms_opengraph.png'),
+    description:
+      '#1 Workshop Management Software in Australia. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
+    priceRange: '$$',
+    currenciesAccepted: 'AUD',
+    paymentAccepted: 'Credit Card, Direct Debit',
+    areaServed: {
+      '@type': 'Country',
+      name: 'Australia',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: COMPANY.streetAddress,
+      addressLocality: COMPANY.addressLocality,
+      addressRegion: COMPANY.addressRegion,
+      postalCode: COMPANY.postalCode,
+      addressCountry: COMPANY.addressCountry,
+    },
+    email: COMPANY.email,
   }
 }
 
@@ -160,6 +201,7 @@ export function articleSchema(post: {
   publishedAt: string
   updatedAt?: string
   author: string
+  coverImage?: string
 }) {
   return {
     '@context': 'https://schema.org',
@@ -167,10 +209,13 @@ export function articleSchema(post: {
     headline: post.title,
     description: post.description,
     url: absoluteUrl(`/blog/${post.slug}`),
+    image: post.coverImage
+      ? absoluteUrl(post.coverImage)
+      : absoluteUrl('/images/wrms_opengraph.png'),
     mainEntityOfPage: { '@type': 'WebPage', '@id': absoluteUrl(`/blog/${post.slug}`) },
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
-    author: { '@type': 'Organization', name: post.author, url: SITE_URL },
+    author: { '@type': 'Person', name: post.author },
     publisher: { '@id': absoluteUrl('/#organization') },
   }
 }

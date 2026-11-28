@@ -2,6 +2,37 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.5.0] - 2026-11-28 (Enterprise SEO, Australian Ranking Optimizations & Role Invite Flow)
+
+### Added & Refined
+- **Phase 1: Admin Role Management & Invite Flow**:
+  - Enhanced `assignRoleByEmail` server action with full email invite capability: automatically provisions user accounts if not yet registered.
+  - Added dedicated support for `Blogger` role in invite flow: ensures `Blogger` custom role with scoped blog-only permissions (`blog.read`, `blog.create`, `blog.update`, `blog.delete`, `blog.approve`) is assigned, maintaining complete workshop isolation.
+  - Refined role selector in `admin-users.tsx` with dedicated Super Admin, Workshop Admin, and Blogger options accompanied by descriptive security boundaries.
+  - Verified with 6 unit tests in `src/__tests__/features/admin/assign-role-by-email.test.ts`.
+
+- **Phase 2: Enterprise SEO Foundation (Australian Automotive Focus)**:
+  - Homepage & Global Metadata: updated `<title>` to `"WRMS Pro | #1 Workshop Management Software in Australia"` and enriched descriptions with Australian GST, ACL compliance, digital inspections, and workshop management keywords.
+  - Structured Data (JSON-LD):
+    - Added `localBusinessSchema()` with `AutomotiveBusiness` schema for WRMS Pro (Sydney NSW 2000, Australia, AUD currency).
+    - Enhanced `softwareSchema()` with AUD pricing ($49/month), operating systems, and Australian workshop features.
+    - Enhanced `articleSchema()` with direct author and cover image absolute URLs.
+    - Injected `localBusinessSchema()` into homepage head alongside Organization, WebSite, and SoftwareApplication schemas.
+    - Added Australian GST and Australian Consumer Law (ACL) statutory warranty questions and answers to homepage FAQ schema.
+
+- **Phase 3: Sitemap, Robots.txt & Media Optimization**:
+  - Strict `robots.ts` crawler directives: blocks private and dynamic routes (`/dashboard/`, `/settings/`, `/portal/`, `/admin/`, `/api/`, `/share/`, `/auth/`), permits public content (`/`, `/blog/`, `/use-cases/`, `/pricing`), and points directly to sitemap index.
+  - Media & Next/Image: Configured `images.unsplash.com` in `next.config.ts` remote patterns. Updated public blog index and article pages to Next.js `<Image />` with responsive dimensions and lazy loading.
+
+- **Phase 4: SXO & Content Internal Linking**:
+  - Added contextual internal links in blog articles pointing to core workshop feature use-cases: Auto Repair Workshops, Digital Vehicle Inspections, GST Invoicing & Billing, and Plans & Pricing.
+
+- **Phase 5: Full QA Verification**:
+  - TypeScript: 0 errors (`npm run typecheck`).
+  - Biome: 0 errors (`npm run check` across 1,558 files).
+  - Prisma: Schema valid (`npx prisma validate`).
+  - Vitest: 301 test files passed, 4,055 tests passing, 0 failures (`npx vitest run`).
+
 ## [v2.4.0] - 2026-11-28 (Demo Flow, Role Refinement, UI Polish & Final QA)
 
 ### Added & Refined

@@ -114,7 +114,9 @@ export function AdminUsers({
   const tableNav = useTableKeyboardNav()
   const [assignDialogOpen, setAssignDialogOpen] = useState(false)
   const [assignEmail, setAssignEmail] = useState('')
-  const [assignRoleChoice, setAssignRoleChoice] = useState<'super_admin' | 'admin'>('admin')
+  const [assignRoleChoice, setAssignRoleChoice] = useState<'super_admin' | 'admin' | 'blogger'>(
+    'admin'
+  )
   const [assigning, setAssigning] = useState(false)
 
   const handleAssignRoleSubmit = async (e: React.FormEvent) => {
@@ -252,15 +254,16 @@ export function AdminUsers({
           <DialogTrigger asChild>
             <Button size="sm" variant="outline" className="gap-1.5 shrink-0">
               <ShieldCheck className="h-4 w-4" />
-              Assign Role by Email
+              Invite / Assign Role
             </Button>
           </DialogTrigger>
           <DialogContent>
             <form onSubmit={handleAssignRoleSubmit} className="space-y-4">
               <DialogHeader>
-                <DialogTitle>Assign Role by Email</DialogTitle>
+                <DialogTitle>Invite User / Assign Role</DialogTitle>
                 <DialogDescription>
-                  Assign Super Admin (platform-wide) or Admin role to any user by email address.
+                  Invite a user or assign permissions by email. Choose Super Admin, Admin, or
+                  Blogger.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
@@ -279,14 +282,23 @@ export function AdminUsers({
                   <Label htmlFor="assign-role">Role</Label>
                   <Select
                     value={assignRoleChoice}
-                    onValueChange={(v) => setAssignRoleChoice(v as 'super_admin' | 'admin')}
+                    onValueChange={(v) =>
+                      setAssignRoleChoice(v as 'super_admin' | 'admin' | 'blogger')
+                    }
                   >
                     <SelectTrigger id="assign-role">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="admin">Admin</SelectItem>
-                      <SelectItem value="super_admin">Super Admin</SelectItem>
+                      <SelectItem value="super_admin">
+                        Super Admin — Full access (Billing, Settings, Team, Blog, Workshop Ops)
+                      </SelectItem>
+                      <SelectItem value="admin">
+                        Admin — Workshop Ops &amp; Blog Management
+                      </SelectItem>
+                      <SelectItem value="blogger">
+                        Blogger — Strictly Blog access only (403 on other routes)
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

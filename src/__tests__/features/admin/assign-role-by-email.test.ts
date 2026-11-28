@@ -12,10 +12,15 @@ vi.mock('@/lib/db', () => ({
     user: {
       findUnique: vi.fn(),
       update: vi.fn(),
+      create: vi.fn(),
     },
     organizationMember: {
       findFirst: vi.fn(),
       upsert: vi.fn(),
+    },
+    role: {
+      findFirst: vi.fn(),
+      create: vi.fn(),
     },
   },
 }))
@@ -104,5 +109,69 @@ describe('assignRoleByEmail', () => {
       where: { id: 'target-2' },
       data: { isSuperAdmin: true },
     })
+  })
+
+  it('allows assigning Blogger role and ensures Blogger role in organization', async () => {
+    vi.mocked(getCachedSession).mockResolvedValue({
+      user: { id: 'admin-1' },
+      session: { id: 's1' },
+    } as any)
+    vi.mocked(db.user.findUnique)
+      .mockResolvedValueOnce({ id: 'admin-1', isSuperAdmin: false } as any) // caller
+      .mockResolvedValueOnce({ id: 'target-blogger', email: 'writer@autohauz.com.au' } as any) // target
+    vi.mocked(db.organizationMember.findFirst).mockResolvedValue({
+      organizationId: 'org-123',
+      role: 'owner',
+    } as any)
+    vi.mocked(db.role.findFirst).mockResolvedValue({
+      id: 'role-blogger-1',
+      name: 'Blogger',
+    } as any)
+    vi.mocked(db.organizationMember.upsert).mockResolvedValue({} as any)
+
+    const res = await assignRoleByEmail({
+      email: 'writer@autohauz.com.au',
+      role: 'blogger',
+    })
+    expect(res.success).toBe(true)
+    expect(res.message).toContain('Blogger')
+    expect(db.organizationMember.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        update: { role: 'member', roleId: 'role-blogger-1' },
+      })
+    )
+  })
+
+  it('auto-creates user record when inviting a user that does not yet exist', async () => {
+    vi.mocked(getCachedSession).mockResolvedValue({
+      user: { id: 'admin-1' },
+      session: { id: 's1' },
+    } as any)
+    vi.mocked(db.user.findUnique)
+      .mockResolvedValueOnce({ id: 'admin-1', isSuperAdmin: false } as any) // caller
+      .mockResolvedValueOnce(null) // target does not exist yet
+    vi.mocked(db.user.create).mockResolvedValue({
+      id: 'new-user-1',
+      email: 'newtech@autohauz.com.au',
+      name: 'newtech',
+    } as any)
+    vi.mocked(db.organizationMember.findFirst).mockResolvedValue({
+      organizationId: 'org-123',
+      role: 'admin',
+    } as any)
+    vi.mocked(db.organizationMember.upsert).mockResolvedValue({} as any)
+
+    const res = await assignRoleByEmail({
+      email: 'newtech@autohauz.com.au',
+      role: 'admin',
+    })
+    expect(res.success).toBe(true)
+    expect(db.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          email: 'newtech@autohauz.com.au',
+        }),
+      })
+    )
   })
 })

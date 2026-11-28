@@ -2,16 +2,17 @@
 
 import { getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { z } from 'zod'
 
 const assignRoleByEmailSchema = z.object({
   email: z.string().email(),
-  role: z.enum(['super_admin', 'admin', 'member']),
+  role: z.enum(['super_admin', 'admin', 'blogger', 'member']),
 })
 
 export async function assignRoleByEmail(input: {
   email: string
-  role: 'super_admin' | 'admin' | 'member'
+  role: 'super_admin' | 'admin' | 'blogger' | 'member'
 }) {
   try {
     const session = await getCachedSession()
@@ -34,13 +35,24 @@ export async function assignRoleByEmail(input: {
     }
 
     const { email, role } = assignRoleByEmailSchema.parse(input)
-    const targetUser = await db.user.findUnique({
-      where: { email },
+    const normalizedEmail = email.toLowerCase().trim()
+
+    let targetUser = await db.user.findUnique({
+      where: { email: normalizedEmail },
     })
 
+    // If user does not exist yet, create user record to support the invite flow
     if (!targetUser) {
-      return { success: false, error: `No user found with email ${email}` }
+      targetUser = await db.user.create({
+        data: {
+          email: normalizedEmail,
+          name: normalizedEmail.split('@')[0],
+          emailVerified: false,
+        },
+      })
     }
+
+    const orgId = member?.organizationId
 
     if (role === 'super_admin') {
       if (!currentUser?.isSuperAdmin) {
@@ -50,11 +62,79 @@ export async function assignRoleByEmail(input: {
         where: { id: targetUser.id },
         data: { isSuperAdmin: true },
       })
-      return { success: true, message: `User ${email} has been promoted to Super Admin` }
+      if (orgId) {
+        await db.organizationMember.upsert({
+          where: {
+            userId_organizationId: {
+              userId: targetUser.id,
+              organizationId: orgId,
+            },
+          },
+          update: { role: 'admin', roleId: null },
+          create: {
+            userId: targetUser.id,
+            organizationId: orgId,
+            role: 'admin',
+          },
+        })
+      }
+      return { success: true, message: `User ${normalizedEmail} has been promoted to Super Admin` }
+    }
+
+    if (role === 'blogger') {
+      if (!orgId) {
+        return {
+          success: false,
+          error: 'An active organization is required to assign Blogger role',
+        }
+      }
+
+      let bloggerRole = await db.role.findFirst({
+        where: { organizationId: orgId, name: 'Blogger' },
+      })
+
+      if (!bloggerRole) {
+        bloggerRole = await db.role.create({
+          data: {
+            organizationId: orgId,
+            name: 'Blogger',
+            isAdmin: false,
+            permissions: {
+              create: [
+                { action: PermissionAction.READ, subject: PermissionSubject.BLOG },
+                { action: PermissionAction.CREATE, subject: PermissionSubject.BLOG },
+                { action: PermissionAction.UPDATE, subject: PermissionSubject.BLOG },
+                { action: PermissionAction.DELETE, subject: PermissionSubject.BLOG },
+                { action: PermissionAction.APPROVE, subject: PermissionSubject.BLOG },
+              ],
+            },
+          },
+        })
+      }
+
+      await db.organizationMember.upsert({
+        where: {
+          userId_organizationId: {
+            userId: targetUser.id,
+            organizationId: orgId,
+          },
+        },
+        update: { role: 'member', roleId: bloggerRole.id },
+        create: {
+          userId: targetUser.id,
+          organizationId: orgId,
+          role: 'member',
+          roleId: bloggerRole.id,
+        },
+      })
+
+      return {
+        success: true,
+        message: `User ${normalizedEmail} assigned dedicated Blogger role (strictly isolated to Blog module)`,
+      }
     }
 
     // Role is admin or member
-    const orgId = member?.organizationId
     if (orgId) {
       await db.organizationMember.upsert({
         where: {
@@ -72,7 +152,7 @@ export async function assignRoleByEmail(input: {
       })
     }
 
-    return { success: true, message: `User ${email} assigned role "${role}"` }
+    return { success: true, message: `User ${normalizedEmail} assigned role "${role}"` }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Failed to assign role'
     return { success: false, error: message }

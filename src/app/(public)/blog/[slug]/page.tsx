@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
@@ -124,11 +125,16 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </p>
 
           {post.coverImage && (
-            <div className="mt-8 overflow-hidden rounded-2xl border border-border">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+            <div className="relative mt-8 overflow-hidden rounded-2xl border border-border">
+              <Image
                 src={post.coverImage}
                 alt={post.title}
+                width={800}
+                height={400}
+                priority
+                unoptimized={
+                  !post.coverImage.startsWith('/') && !post.coverImage.includes('unsplash.com')
+                }
                 className="w-full max-h-96 object-cover"
               />
             </div>
@@ -168,11 +174,39 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <aside className="mt-16 rounded-2xl border border-border bg-card p-8">
           <h2 className="text-lg font-semibold">Run your workshop on WRMS Pro</h2>
           <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">
-            Work orders, invoicing, parts and scheduling in one place.
+            Work orders, invoicing, parts and scheduling in one place. Built specifically for
+            Australian automotive repairers with GST compliance and Australian Consumer Law
+            standards.
           </p>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <Link
+              href="/use-cases/auto-repair-workshops"
+              className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground"
+            >
+              Auto Repair Workshops
+            </Link>
+            <Link
+              href="/use-cases/servicing-inspections"
+              className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground"
+            >
+              Digital Vehicle Inspections
+            </Link>
+            <Link
+              href="/use-cases/billing-invoicing"
+              className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground"
+            >
+              GST Invoicing & Billing
+            </Link>
+            <Link
+              href="/pricing"
+              className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/40 hover:text-foreground"
+            >
+              Plans & Pricing
+            </Link>
+          </div>
           <Link
             href="/auth/sign-up"
-            className="mt-5 inline-flex h-11 items-center rounded-md bg-brand px-6 font-medium text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="mt-6 inline-flex h-11 items-center rounded-md bg-brand px-6 font-medium text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             Create an account
           </Link>

@@ -7,12 +7,10 @@ import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
 import { AuthButtons } from './auth-buttons'
 import {
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_TAGLINE,
   absoluteUrl,
   faqSchema,
   jsonLd,
+  localBusinessSchema,
   organizationSchema,
   softwareSchema,
   websiteSchema,
@@ -192,6 +190,14 @@ const WORKFLOW_STEPS = [
 
 const FAQS = [
   {
+    q: 'Is WRMS Pro GST-compliant for Australian workshops?',
+    a: 'Yes, 100%. WRMS Pro natively calculates 10% Australian GST, produces ATO-compliant tax invoices, supports Australian Business Numbers (ABN), and generates GST breakdown reports ready for BAS submission.',
+  },
+  {
+    q: 'Does WRMS Pro support Australian Consumer Law (ACL) warranty requirements?',
+    a: 'Yes. WRMS Pro includes built-in statutory warranty tracking, mandatory ACL consumer guarantee statements on invoices, and digital inspection audit trails.',
+  },
+  {
     q: 'How long does it take to get started?',
     a: 'Most workshops are running the same day. Customers, vehicles and parts import from a spreadsheet, so you are not retyping records you already have.',
   },
@@ -264,24 +270,30 @@ const FOOTER_SECTIONS = [
 ]
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} — ${SITE_TAGLINE}`,
-  description: SITE_DESCRIPTION,
+  title: 'WRMS Pro | #1 Workshop Management Software in Australia',
+  description:
+    'Streamline your auto repair shop with WRMS Pro. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
   alternates: { canonical: absoluteUrl('/') },
   openGraph: {
     type: 'website',
     url: absoluteUrl('/'),
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
-    description: SITE_DESCRIPTION,
+    title: 'WRMS Pro | #1 Workshop Management Software in Australia',
+    description:
+      'Streamline your auto repair shop with WRMS Pro. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
     images: [{ url: absoluteUrl('/images/wrms_opengraph.png'), width: 1200, height: 630 }],
   },
   keywords: [
     'workshop management software',
+    'auto repair software Australia',
+    'mechanic software Sydney',
+    'workshop management system',
     'automotive workshop software Australia',
     'mechanic workshop software',
-    'auto repair software',
-    'workshop job management',
-    'workshop invoicing software',
-    'vehicle management software',
+    'car service software Australia',
+    'invoicing software for mechanics Australia',
+    'digital vehicle inspections Australia',
+    'GST compliant workshop software',
+    'repair shop software',
   ],
 }
 
@@ -299,6 +311,10 @@ export default function LandingPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(localBusinessSchema()) }}
       />
       <script
         type="application/ld+json"

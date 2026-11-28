@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { AuthLogo } from '@/components/auth-logo'
 import { getPosts } from '@/lib/blog'
@@ -99,11 +100,16 @@ export default async function BlogIndexPage() {
                     {post.description}
                   </p>
                   {post.coverImage && (
-                    <div className="mt-4 overflow-hidden rounded-xl border border-border">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                    <div className="relative mt-4 overflow-hidden rounded-xl border border-border">
+                      <Image
                         src={post.coverImage}
                         alt={post.title}
+                        width={400}
+                        height={220}
+                        unoptimized={
+                          !post.coverImage.startsWith('/') &&
+                          !post.coverImage.includes('unsplash.com')
+                        }
                         className="w-full max-h-60 object-cover"
                       />
                     </div>

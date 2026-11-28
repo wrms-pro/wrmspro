@@ -27,7 +27,12 @@ const nextConfig: NextConfig = {
   // framework (and so which advisories) to try, and nothing needs it.
   poweredByHeader: false,
   images: {
-    remotePatterns: [],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+    ],
   },
   allowedDevOrigins: ['10.0.0.217', '192.168.30.111'],
   serverExternalPackages: ['pg', '@prisma/adapter-pg', 'bcrypt'],

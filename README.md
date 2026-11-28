@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence: proprietary" src="https://img.shields.io/badge/licence-proprietary-b32424"></a>
   <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
-  <img alt="Vitest: 4049" src="https://img.shields.io/badge/vitest-4049%20passing-2e7d32">
+  <img alt="Vitest: 4055" src="https://img.shields.io/badge/vitest-4055%20passing-2e7d32">
   <img alt="Playwright: 112" src="https://img.shields.io/badge/playwright-112%20passing-2e7d32">
   <img alt="RLS: 88/88" src="https://img.shields.io/badge/RLS-88%2F88%20isolated-2e7d32">
 </p>

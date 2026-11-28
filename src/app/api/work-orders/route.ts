@@ -36,6 +36,7 @@ export async function GET() {
 
   if (!isOwnerOrAdmin && !isSuperAdmin) {
     // Critical security check: Blogger role is strictly isolated from core workshop data
+    // Bloggers are redirected to /blog-admin by the authenticated layout.
     if (isBloggerRole(membership)) {
       return NextResponse.json(
         { error: 'Forbidden: Blogger role is strictly isolated from work orders' },

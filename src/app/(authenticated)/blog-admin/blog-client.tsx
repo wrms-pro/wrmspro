@@ -147,7 +147,7 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
             asChild
             className="gap-1.5 bg-brand text-brand-foreground hover:bg-brand/90"
           >
-            <Link href="/blog/new">
+            <Link href="/blog-admin/edit/new">
               <Plus className="size-4" />
               New Article
             </Link>
@@ -351,7 +351,7 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
                           </div>
                         </div>
                         <Button variant="ghost" size="sm" asChild>
-                          <Link href={`/blog/${p.id}`}>Edit</Link>
+                          <Link href={`/blog-admin/edit/${p.id}`}>Edit</Link>
                         </Button>
                       </div>
                     ))
@@ -380,7 +380,7 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
                     preserves resale value.
                   </p>
                   <Button size="sm" variant="ghost" asChild className="mt-2 text-xs text-brand">
-                    <Link href="/blog/new?template=service-reminder">
+                    <Link href="/blog-admin/edit/new?template=service-reminder">
                       Generate This Outline <ArrowUpRight className="ml-1 size-3" />
                     </Link>
                   </Button>
@@ -400,7 +400,7 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
                     dispels dealership servicing myths.
                   </p>
                   <Button size="sm" variant="ghost" asChild className="mt-2 text-xs text-brand">
-                    <Link href="/blog/new?template=statutory-warranty">
+                    <Link href="/blog-admin/edit/new?template=statutory-warranty">
                       Generate This Outline <ArrowUpRight className="ml-1 size-3" />
                     </Link>
                   </Button>
@@ -436,7 +436,7 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
                     <TableCell>
                       <div className="space-y-1">
                         <Link
-                          href={`/blog/${post.id}`}
+                          href={`/blog-admin/edit/${post.id}`}
                           className="font-semibold text-foreground hover:text-brand hover:underline"
                         >
                           {post.title}
@@ -498,7 +498,7 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem asChild>
-                            <Link href={`/blog/${post.id}`} className="gap-2">
+                            <Link href={`/blog-admin/edit/${post.id}`} className="gap-2">
                               <Edit className="size-4" />
                               Edit Article
                             </Link>

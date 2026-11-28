@@ -264,7 +264,7 @@ export function AppSidebar({
   const blogItems = [
     {
       titleKey: 'sidebar.blog' as const,
-      url: '/blog',
+      url: '/blog-admin',
       icon: BookOpen,
       subject: 'blog',
     },

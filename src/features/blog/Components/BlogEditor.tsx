@@ -177,7 +177,7 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
         )
 
         if (!initialData?.id && res.data.id) {
-          router.replace(`/blog/${res.data.id}`)
+          router.replace(`/blog-admin/edit/${res.data.id}`)
         } else {
           router.refresh()
         }
@@ -216,7 +216,7 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/blog">
+            <Link href="/blog-admin">
               <ArrowLeft className="mr-1.5 size-4" />
               Back to Articles
             </Link>

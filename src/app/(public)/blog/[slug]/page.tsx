@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { AuthLogo } from '@/components/auth-logo'
-import { getPost, getPosts } from '@/lib/blog'
+import { getPost } from '@/lib/blog'
 import { sanitizeHtml } from '@/features/blog/Lib/sanitizeHtml'
 import {
   SITE_NAME,
@@ -16,12 +16,9 @@ import {
 } from '@/lib/seo'
 import { COMPANY } from '@/lib/company'
 
-export const dynamicParams = true
-
-export async function generateStaticParams() {
-  const posts = await getPosts()
-  return posts.map((post) => ({ slug: post.slug }))
-}
+// Force server-side rendering at request time so the database is never
+// queried during the Amplify build phase (no DB available at build time).
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
   params,

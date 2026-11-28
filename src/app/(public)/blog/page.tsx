@@ -5,6 +5,10 @@ import { getPosts } from '@/lib/blog'
 import { SITE_NAME, absoluteUrl, breadcrumbSchema, jsonLd, DEFAULT_OG_IMAGE } from '@/lib/seo'
 import { COMPANY } from '@/lib/company'
 
+// Force server-side rendering at request time so the database is never
+// queried during the Amplify build phase (no DB available at build time).
+export const dynamic = 'force-dynamic'
+
 const TITLE = 'Workshop management guides and articles'
 const DESCRIPTION =
   'Practical writing on running an automotive workshop: job flow, invoicing, parts control, scheduling and getting paid on time.'

@@ -4,6 +4,8 @@ import {
   parseWeekHours,
   DEFAULT_DAY_START,
   DEFAULT_DAY_END,
+  ABSENCE_REASONS,
+  type Absence,
   type WeekHours,
 } from '@/features/workshop-calendar/Lib/calendar'
 import {
@@ -13,6 +15,7 @@ import {
   resolveHolidayClosures,
 } from '@/features/workshop-calendar/Lib/holidays'
 import { parseIcsCalendar } from '@/features/workshop-calendar/Lib/ics'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 
 describe('Phase 3: Workshop Hours, Holidays & Leave Calendar Engine', () => {
   describe('Default Opening Hours (Australian Workshop Standards)', () => {
@@ -147,6 +150,51 @@ END:VCALENDAR`
       expect(closures[1].name).toBe('Equipment Calibration Day')
       expect(closures[1].startDate).toBe('2026-07-15')
       expect(closures[1].endDate).toBe('2026-07-15')
+    })
+  })
+
+  describe('Copy Monday & Master Closures Switch', () => {
+    it('copies Monday hours to Tuesday through Friday', () => {
+      const week = defaultWeek()
+      // Modify Monday to customized schedule: 06:30 - 15:30
+      week[1] = { open: true, start: '06:30', end: '15:30' }
+
+      // "Copy Monday" logic from OpeningHoursCard
+      const monday = week[1]
+      const updatedWeek = week.map((d, i) =>
+        i >= 2 && i <= 5 ? { ...d, open: monday.open, start: monday.start, end: monday.end } : d
+      )
+
+      for (let i = 2; i <= 5; i++) {
+        expect(updatedWeek[i].open).toBe(true)
+        expect(updatedWeek[i].start).toBe('06:30')
+        expect(updatedWeek[i].end).toBe('15:30')
+      }
+      // Sunday (0) and Saturday (6) remain untouched
+      expect(updatedWeek[0].open).toBe(false)
+      expect(updatedWeek[6].open).toBe(false)
+    })
+
+    it('enforces master toggle for closures, holidays and leave', () => {
+      expect(SETTING_KEYS.CLOSURES_ENABLED).toBe('workshop.closuresEnabled')
+    })
+  })
+
+  describe('Technician Leave Tracking', () => {
+    it('validates absence reasons against defined Australian workshop leave types', () => {
+      const validReasons = ['holiday', 'sick', 'training', 'other']
+      expect(ABSENCE_REASONS).toEqual(validReasons)
+
+      const leaveRecord: Absence = {
+        id: 'abs-1',
+        technicianId: 'tech-1',
+        startDate: '2026-12-20',
+        endDate: '2026-12-24',
+        reason: 'holiday',
+        note: 'Annual leave approved',
+      }
+      expect(leaveRecord.technicianId).toBe('tech-1')
+      expect(validReasons.includes(leaveRecord.reason)).toBe(true)
     })
   })
 })

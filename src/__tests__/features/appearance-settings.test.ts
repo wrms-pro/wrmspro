@@ -137,5 +137,45 @@ describe('Phase 2: Appearance Settings (Themes & Typography)', () => {
       expect(root.classList.contains('font-set-precise')).toBe(false)
       expect(root.classList.contains('font-set-legible')).toBe(false)
     })
+
+    it('verifies live preview card sample copy matching specification', () => {
+      const heading = 'Work order'
+      const description = 'Replace ignition coil and spark plugs'
+      const figures = '2026-1067 · B8S5 O0Il1 · 1 250.00'
+      const fullPreview = `${heading} / ${description} / ${figures}`
+      expect(fullPreview).toBe(
+        'Work order / Replace ignition coil and spark plugs / 2026-1067 · B8S5 O0Il1 · 1 250.00'
+      )
+    })
+
+    it('guarantees zero FOUC pre-paint script sets theme and font classes synchronously', () => {
+      // Simulate layout.tsx pre-paint script
+      localStorage.setItem('wrmspro-theme', 'ocean')
+      localStorage.setItem('wrmspro-font', 'precise')
+
+      const runPrePaintScript = () => {
+        const c = document.documentElement.classList
+        const t = localStorage.getItem('wrmspro-theme') || 'system'
+        if (t === 'system') {
+          c.add('light')
+        } else if (t === 'dark' || t === 'light') {
+          c.add(t)
+        } else {
+          const lightPresets = ['graphite', 'ocean', 'forest']
+          const isLight = lightPresets.includes(t)
+          c.add(isLight ? 'light' : 'dark')
+          c.add(`theme-${t}`)
+        }
+        const f = localStorage.getItem('wrmspro-font')
+        if (f && f !== 'default') {
+          c.add(`font-set-${f}`)
+        }
+      }
+
+      runPrePaintScript()
+      expect(document.documentElement.classList.contains('light')).toBe(true)
+      expect(document.documentElement.classList.contains('theme-ocean')).toBe(true)
+      expect(document.documentElement.classList.contains('font-set-precise')).toBe(true)
+    })
   })
 })

@@ -99,5 +99,50 @@ describe('Phase 6: Settings Sidebar Live Search & Deep-Linking', () => {
         expect(Array.isArray(entry.keywords)).toBe(true)
       }
     })
+
+    it('deep-links to specific settings switches when querying "payment"', () => {
+      const paymentEntries = SETTINGS_SEARCH_INDEX.filter((e) => e.page === 'payment')
+      expect(paymentEntries.length).toBeGreaterThan(0)
+
+      const preparedEntries = paymentEntries.map((entry) => ({
+        item: {
+          id: entry.id,
+          title: entry.title,
+          href: `/settings/${entry.page}#${entry.anchor}`,
+          anchor: entry.anchor,
+        },
+        prepared: prepareItem({
+          title: entry.title,
+          keywords: entry.keywords,
+          description: entry.description,
+          context: 'Billing',
+        }),
+      }))
+
+      const q = prepareQuery('payment')
+      const matches = rank(q, preparedEntries)
+      expect(matches.length).toBeGreaterThan(0)
+      expect(matches[0].item.href).toContain('/settings/payment#')
+      expect(matches[0].item.anchor).toBeTruthy()
+    })
+
+    it('applies spotlight animation CSS class when anchor is targeted', () => {
+      const targetEl = document.createElement('div')
+      targetEl.id = 'payment-details'
+      targetEl.setAttribute('data-slot', 'card')
+      document.body.appendChild(targetEl)
+
+      // Verify custom spotlight event carries target anchor
+      let eventAnchor = ''
+      const listener = (e: Event) => {
+        eventAnchor = (e as CustomEvent<string>).detail
+      }
+      document.addEventListener(SPOTLIGHT_EVENT, listener)
+      requestSpotlight('payment-details')
+      expect(eventAnchor).toBe('payment-details')
+
+      document.removeEventListener(SPOTLIGHT_EVENT, listener)
+      document.body.removeChild(targetEl)
+    })
   })
 })

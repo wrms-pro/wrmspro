@@ -558,6 +558,7 @@ export async function getBlogCategories() {
       withTenant(organizationId, async (tx) => {
         return tx.blogCategory.findMany({
           where: { organizationId },
+          take: 100,
           orderBy: { name: 'asc' },
           include: { _count: { select: { posts: true } } },
         })

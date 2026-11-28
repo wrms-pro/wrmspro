@@ -62,7 +62,8 @@
     "tireForecast": "La prossima stagione",
     "whatsapp": "WhatsApp",
     "faultCodes": "Veicoli",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "blog": "Blog"
   },
   "search": "Cerca...",
   "shortcut": "Ctrl+K",
@@ -123,6 +124,8 @@
     "suppliers": "Fornitori",
     "purchaseOrders": "Ordini d’acquisto",
     "faultCodes": "Veicoli",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "marketing": "Marketing",
+    "blog": "Blog"
   }
 }

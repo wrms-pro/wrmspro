@@ -62,7 +62,8 @@
     "tireForecast": "Kitas sezonas",
     "whatsapp": "„WhatsApp“",
     "faultCodes": "Transporto priemonės",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "blog": "Blog"
   },
   "search": "Ieškoti...",
   "shortcut": "Ctrl+K",
@@ -123,6 +124,8 @@
     "suppliers": "Tiekėjai",
     "purchaseOrders": "Pirkimo užsakymai",
     "faultCodes": "Transporto priemonės",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "marketing": "Marketing",
+    "blog": "Blog"
   }
 }

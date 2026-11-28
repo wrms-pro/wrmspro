@@ -326,6 +326,11 @@ export const EXCLUDED_MODELS: Readonly<Record<string, string>> = {
     'Remote S3/R2 backup target configurations (ADR-040), managed under Data Settings.',
   BackupRun:
     'Execution history and logs of remote S3 backups, regenerated during backup operations.',
+  BlogPost:
+    'Marketing and technical blog post articles, managed independently from core workshop records.',
+  BlogCategory: 'Blog category taxonomies, managed independently from core workshop records.',
+  BlogTag: 'Blog tag taxonomies, managed independently from core workshop records.',
+  BlogMedia: 'Blog media upload metadata, managed independently from core workshop records.',
   ConditionMark: 'Vehicle visual inspection panel damage coordinates, tied to inspection workflow.',
   ConditionMarkType:
     'Configurable vehicle inspection damage categories, managed under Inspection settings.',

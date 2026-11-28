@@ -242,7 +242,7 @@ export function SettingsNav({
       <div className="space-y-3">
         <SettingsSearch features={features} isCloud={isCloud} supportEnabled={supportEnabled} />
         <Select value={activeItem?.href ?? pathname} onValueChange={(value) => router.push(value)}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger aria-label={t('title')} className="w-full">
             <SelectValue placeholder={t('title')} />
           </SelectTrigger>
           <SelectContent>

@@ -6,5 +6,11 @@
   "searchFailed": "Wyszukiwanie jest chwilowo niedostępne. Spróbuj ponownie za moment.",
   "recentCustomers": "Ostatni klienci",
   "services": "Historia serwisowa",
-  "toClose": "aby zamknąć"
+  "toClose": "aby zamknąć",
+  "settingsSearch": {
+    "placeholder": "Search settings…",
+    "label": "Search settings",
+    "empty": "No setting matches “{query}”",
+    "shortcutHint": "Press {shortcut} anywhere to search"
+  }
 }

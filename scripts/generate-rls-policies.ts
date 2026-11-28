@@ -82,6 +82,7 @@ const CASCADE_CHILD_TABLES: Record<string, string> = {
   webhook_deliveries: `EXISTS (SELECT 1 FROM webhooks p WHERE p.id = webhook_deliveries."webhookId" AND p."organizationId" = current_setting('${SETTING}', true))`,
   labor_preset_items: `EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_items."presetId" AND p."organizationId" = current_setting('${SETTING}', true))`,
   labor_preset_parts: `EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_parts."presetId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  blog_tags_on_posts: `EXISTS (SELECT 1 FROM blog_posts p WHERE p.id = blog_tags_on_posts."postId" AND p."organizationId" = current_setting('${SETTING}', true))`,
 }
 
 type Table = { model: string; table: string; nullable: boolean }
@@ -265,8 +266,8 @@ function sql(): string {
 
 function main(): void {
   const direct = directTenantTables()
-  if (direct.length !== 58) {
-    report(`Expected 58 direct tenant tables, found ${direct.length}`)
+  if (direct.length !== 62) {
+    report(`Expected 62 direct tenant tables, found ${direct.length}`)
   }
 
   if (process.argv.includes('--write')) {

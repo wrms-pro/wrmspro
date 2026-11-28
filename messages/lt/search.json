@@ -6,5 +6,11 @@
   "searchFailed": "Paieška šiuo metu neveikia. Bandykite dar kartą po akimirkos.",
   "recentCustomers": "Naujausi klientai",
   "services": "Serviso įrašai",
-  "toClose": "kad uždarytumėte"
+  "toClose": "kad uždarytumėte",
+  "settingsSearch": {
+    "placeholder": "Search settings…",
+    "label": "Search settings",
+    "empty": "No setting matches “{query}”",
+    "shortcutHint": "Press {shortcut} anywhere to search"
+  }
 }

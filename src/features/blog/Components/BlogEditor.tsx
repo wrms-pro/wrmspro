@@ -539,7 +539,7 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
             <div className="space-y-2">
               <Label className="text-xs text-muted-foreground">Status</Label>
               <Select value={status} onValueChange={(v) => setStatus(v)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Publication status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -590,7 +590,7 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
             <div className="space-y-2">
               <Label className="text-xs text-muted-foreground">Category</Label>
               <Select value={categoryId} onValueChange={(v) => setCategoryId(v)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Select Category">
                   <SelectValue placeholder="Select Category" />
                 </SelectTrigger>
                 <SelectContent>

@@ -947,7 +947,8 @@
       "forest": "Miškas",
       "midnight": "Vidurnaktis",
       "carbon": "Karbonas",
-      "system": "Sistemos"
+      "system": "Sistemos",
+      "amber": "Amber"
     },
     "dateTimeTitle": "Data ir laikas",
     "dateTimeDescription": "Konfigūruokite, kaip datos ir laikai rodomi visoje programoje.",
@@ -964,7 +965,30 @@
     "dateLabel": "Data",
     "dateTimeLabel": "Data ir laikas",
     "saveSettings": "Išsaugoti nustatymus",
-    "saved": "Nustatymai išsaugoti"
+    "saved": "Nustatymai išsaugoti",
+    "fontLabel": "Font",
+    "fontHint": "Choose the typefaces the app is set in. The choice is saved on this device.",
+    "fontSampleHeading": "Work order",
+    "fontSampleText": "Replace ignition coil and spark plugs",
+    "appearanceSaved": "Appearance settings saved on this device.",
+    "fonts": {
+      "default": {
+        "name": "Default (Geist)",
+        "description": "Geist & Geist Mono — modern, balanced sans with clear figures."
+      },
+      "workshop": {
+        "name": "Workshop (IBM Plex)",
+        "description": "Barlow Condensed & IBM Plex — rugged, high-density shop floor display."
+      },
+      "precise": {
+        "name": "Precise (Inter + JetBrains)",
+        "description": "Inter & JetBrains Mono — engineered legibility with clear code glyphs."
+      },
+      "legible": {
+        "name": "Legible (Atkinson)",
+        "description": "Atkinson Hyperlegible — maximum distinction between similar characters (0/O, 1/l/I)."
+      }
+    }
   },
   "data": {
     "title": "Duomenų valdymas",

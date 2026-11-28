@@ -10,7 +10,8 @@ export function requestSpotlight(anchor: string) {
   document.dispatchEvent(new CustomEvent(SPOTLIGHT_EVENT, { detail: anchor }))
 }
 
-const FOCUSABLE = 'input, textarea, select, button, [role="switch"], [role="combobox"], [tabindex]'
+const FOCUSABLE =
+  'input, textarea, select, button, [role~="switch"], [role~="combobox"], [tabindex]'
 
 /**
  * Brings the element with this id into view and lights it up for a moment.

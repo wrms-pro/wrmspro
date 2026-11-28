@@ -6,5 +6,11 @@
   "searchFailed": "Поиск сейчас недоступен. Повторите попытку через мгновение.",
   "recentCustomers": "Недавние клиенты",
   "services": "История работ",
-  "toClose": "чтобы закрыть"
+  "toClose": "чтобы закрыть",
+  "settingsSearch": {
+    "placeholder": "Search settings…",
+    "label": "Search settings",
+    "empty": "No setting matches “{query}”",
+    "shortcutHint": "Press {shortcut} anywhere to search"
+  }
 }

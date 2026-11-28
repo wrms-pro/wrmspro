@@ -947,7 +947,8 @@
       "forest": "Orman",
       "midnight": "Gece Yarısı",
       "carbon": "Karbon",
-      "system": "Sistem"
+      "system": "Sistem",
+      "amber": "Amber"
     },
     "dateTimeTitle": "Tarih & Saat",
     "dateTimeDescription": "Uygulama genelinde tarihlerin ve saatlerin nasıl görüntüleneceğini yapılandırın.",
@@ -964,7 +965,30 @@
     "dateLabel": "Tarih",
     "dateTimeLabel": "Tarih & Saat",
     "saveSettings": "Ayarları Kaydet",
-    "saved": "Ayarlar kaydedildi"
+    "saved": "Ayarlar kaydedildi",
+    "fontLabel": "Font",
+    "fontHint": "Choose the typefaces the app is set in. The choice is saved on this device.",
+    "fontSampleHeading": "Work order",
+    "fontSampleText": "Replace ignition coil and spark plugs",
+    "appearanceSaved": "Appearance settings saved on this device.",
+    "fonts": {
+      "default": {
+        "name": "Default (Geist)",
+        "description": "Geist & Geist Mono — modern, balanced sans with clear figures."
+      },
+      "workshop": {
+        "name": "Workshop (IBM Plex)",
+        "description": "Barlow Condensed & IBM Plex — rugged, high-density shop floor display."
+      },
+      "precise": {
+        "name": "Precise (Inter + JetBrains)",
+        "description": "Inter & JetBrains Mono — engineered legibility with clear code glyphs."
+      },
+      "legible": {
+        "name": "Legible (Atkinson)",
+        "description": "Atkinson Hyperlegible — maximum distinction between similar characters (0/O, 1/l/I)."
+      }
+    }
   },
   "data": {
     "title": "Veri Yönetimi",

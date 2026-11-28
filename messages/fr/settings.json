@@ -947,7 +947,8 @@
       "forest": "Forêt",
       "midnight": "Minuit",
       "carbon": "Carbone",
-      "system": "Système"
+      "system": "Système",
+      "amber": "Amber"
     },
     "dateTimeTitle": "Date et heure",
     "dateTimeDescription": "Configurez l'affichage des dates et heures dans l'application.",
@@ -964,7 +965,30 @@
     "dateLabel": "Date",
     "dateTimeLabel": "Date et heure",
     "saveSettings": "Enregistrer les paramètres",
-    "saved": "Paramètres enregistrés"
+    "saved": "Paramètres enregistrés",
+    "fontLabel": "Font",
+    "fontHint": "Choose the typefaces the app is set in. The choice is saved on this device.",
+    "fontSampleHeading": "Work order",
+    "fontSampleText": "Replace ignition coil and spark plugs",
+    "appearanceSaved": "Appearance settings saved on this device.",
+    "fonts": {
+      "default": {
+        "name": "Default (Geist)",
+        "description": "Geist & Geist Mono — modern, balanced sans with clear figures."
+      },
+      "workshop": {
+        "name": "Workshop (IBM Plex)",
+        "description": "Barlow Condensed & IBM Plex — rugged, high-density shop floor display."
+      },
+      "precise": {
+        "name": "Precise (Inter + JetBrains)",
+        "description": "Inter & JetBrains Mono — engineered legibility with clear code glyphs."
+      },
+      "legible": {
+        "name": "Legible (Atkinson)",
+        "description": "Atkinson Hyperlegible — maximum distinction between similar characters (0/O, 1/l/I)."
+      }
+    }
   },
   "data": {
     "title": "Gestion des données",

@@ -6,5 +6,11 @@
   "searchFailed": "Søk er utilgjengelig akkurat nå. Prøv igjen om et øyeblikk.",
   "recentCustomers": "Nylige kunder",
   "services": "Servicehistorikk",
-  "toClose": "for å lukke"
+  "toClose": "for å lukke",
+  "settingsSearch": {
+    "placeholder": "Search settings…",
+    "label": "Search settings",
+    "empty": "No setting matches “{query}”",
+    "shortcutHint": "Press {shortcut} anywhere to search"
+  }
 }

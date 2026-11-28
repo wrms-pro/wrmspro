@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary & Master Blocker Triage
 
-An independent, evidence-based, end-to-end audit and functional upgrade of the WRMS Pro platform was conducted across the codebase, database architecture, AWS infrastructure, external integrations, subscription lifecycles, and TorqVoice functional comparison.
+An independent, evidence-based, end-to-end audit and functional upgrade of the WRMS Pro platform was conducted across the codebase, database architecture, AWS infrastructure, external integrations, subscription lifecycles, and REFERENCE functional comparison.
 
 Every item identified in the audit protocol has been resolved in source code or individually classified across the four standardized audit states:
 

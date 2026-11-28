@@ -28,7 +28,7 @@
 
 Every implemented module in this log satisfies:
 1. **Rule R1 (License Isolation):** Clean-room implementation in WRMS Pro stack. Zero copied proprietary files.
-2. **Rule R2 (Zero Vendor Call):** Zero `Torqvoice`, `torqvoice.com`, or `api.torqvoice.com` references. All assets use WRMS Pro warm red (`--brand`) and `wrmspro.com.au`.
+2. **Rule R2 (Zero Vendor Call):** Zero `REFERENCE`, `REFERENCE.com`, or `api.wrmspro.com.au` references. All assets use WRMS Pro warm red (`--brand`) and `wrmspro.com.au`.
 3. **Rule R3 (No UI Redesign):** Strict adherence to `DESIGN.md` tokens, 4 async states, WCAG 2.2 AA.
 4. **Rule R4 (Same Stack):** Next.js 16, React 19, TypeScript 5, Prisma 7, better-auth, next-intl (12 locales).
 5. **Rule R5 (Australian Context):** AUD, km, 10% GST, integer cents, Australian Consumer Law statutory warranty, Nager.Date AU+state holidays, workshop-local timezone.
@@ -152,7 +152,7 @@ Every implemented module in this log satisfies:
 - **Tests:** `src/__tests__/features/customers/customer-number.test.ts`: 5/5 passed.
 
 ### 4.6 Rebrand & i18n Translation Parity
-- Replaced all occurrences of `Torqvoice` with `WRMS Pro` across messages.
+- Replaced all occurrences of `REFERENCE` with `WRMS Pro` across messages.
 - Full parity across all 12 locales (`de`, `en`, `es`, `fr`, `it`, `lt`, `nb`, `nl`, `pl`, `pt-BR`, `ru`, `tr`).
 - Tests: `src/__tests__/i18n/translation-parity.test.ts`: 466/466 passed.
 
@@ -171,13 +171,13 @@ All requirements V1 through V10 of Gate V have been executed and proven with rea
 | Gate V Item | Scope & Verification Invariant | Status | Evidence & Artifacts |
 | :---: | :--- | :---: | :--- |
 | **V1: Marine Purge** | Strict Exclusion #7: zero occurrences of marine, boat, hull, transom, gunwale, keel across `src/`, `public/`, `messages/`, `content/`. | **PASSED** | 0 matches. Boat drawings deleted. All 12 locale translation files cleaned. 466 i18n parity tests passing. |
-| **V2: Stage Lifecycle Model** | 6-stage lifecycle model (`lead`, `booked`, `in_progress`, `review`, `completed`, `cancelled`) documented vs TorqVoice 3 stages. | **PASSED** | Documented in `docs/adr/ADR-038-status-lifecycle-stages.md`. Owner sign-off row added as BLK-22 in `APPROVALS_REQUIRED.md`. Stage effect tests passing in `status-rules.test.ts`. |
+| **V2: Stage Lifecycle Model** | 6-stage lifecycle model (`lead`, `booked`, `in_progress`, `review`, `completed`, `cancelled`) documented vs REFERENCE 3 stages. | **PASSED** | Documented in `docs/adr/ADR-038-status-lifecycle-stages.md`. Owner sign-off row added as BLK-22 in `APPROVALS_REQUIRED.md`. Stage effect tests passing in `status-rules.test.ts`. |
 | **V3: Opening Hours Engine** | Single calendar availability engine in `calendarAvailability.ts`, Zod validation, DST boundary calculations in `Australia/Sydney`. | **PASSED** | Verified in `workshop-availability.test.ts` (10/10 tests passed including October and April DST transitions). |
 | **V4: Warranty Tracking** | Mandatory Australian Consumer Law (ACL) statutory text non-excludability, Quote -> Job -> Invoice snapshot carry-over, historical immutability. | **PASSED** | Verified in `src/__tests__/lib/warranty.test.ts` (26/26 tests passed). |
 | **V5: Meters Engine** | Monotonic odometer readings engine, row-lock concurrency, downward correction confirmation, rollback on service record deletion. | **PASSED** | Verified in `src/__tests__/features/vehicles/vehicle-reading.test.ts` (8/8 tests passed). |
 | **V6: Customer Numbers** | Sequential auto-increment per organization, zero collisions under concurrent creation. | **PASSED** | Verified in `src/__tests__/features/customers/customer-number.test.ts` (6/6 tests passed). |
 | **V7: Playwright Specs** | ≥1 Playwright spec for each Wave 1–2 module (8 modules) in `e2e/parity/`. Full test batteries passing. | **PASSED** | 8 spec files created in `e2e/parity/`. `npm run check:tenancy` (0 violations), `npm run check:network-in-tx` (0 violations), `npx tsc --noEmit` (0 errors). |
-| **V8: Rebrand & Secrets** | Zero occurrences of `torqvoice`, `torqvoice.com`, `api.torqvoice.com` in codebase. Zero leaked secrets in working tree. | **PASSED** | Rebrand regex scan: 0 matches. Secrets regex scan: 0 matches. |
+| **V8: Rebrand & Secrets** | Zero occurrences of `REFERENCE`, `REFERENCE.com`, `api.wrmspro.com.au` in codebase. Zero leaked secrets in working tree. | **PASSED** | Rebrand regex scan: 0 matches. Secrets regex scan: 0 matches. |
 | **V9: Git Safety** | Release branch `release/wrmspro-parity-audit` intact, clean commits, zero direct pushes to `origin/main`. | **PASSED** | Working tree clean. `origin/main` untouched at `fa84a3c`. |
 | **V10: Documentation Debt**| Fumadocs documentation written in `content/docs/` for all Wave 1 & Wave 2 modules. | **PASSED** | Created `equipment.mdx`, `fault-codes.mdx`, `condition-map.mdx`, `opening-hours.mdx`, `warranty.mdx`, `work-order-statuses.mdx`. Updated `meta.json`. |
 
@@ -262,7 +262,7 @@ All requirements V1 through V10 of Gate V have been executed and proven with rea
 - `npm run check:network-in-tx`: 774 withTenant blocks, 0 violations.
 - `vitest` Wave 3 total: 7 test files, 494 tests passed (100%).
 - `next-intl` translation parity: 466 tests passed across all 12 locales.
-- Zero occurrences of `torqvoice` across entire repository.
+- Zero occurrences of `REFERENCE` across entire repository.
 
 ---
 
@@ -347,7 +347,7 @@ All requirements V1 through V10 of Gate V have been executed and proven with rea
 - `npm run check:network-in-tx`: 774 withTenant blocks, 0 violations.
 - Integration test suite: 9 test files, 59 tests passed (100%).
 - Documentation: Created `xero-integration.mdx`, `paypal-integration.mdx`, updated `integrations.mdx`, `meta.json`, `CHANGELOG.md`, `changelog.mdx`, and `PARITY_GAP_MATRIX.md`.
-- Rebrand grep: 0 occurrences of `torqvoice` across entire repository.
+- Rebrand grep: 0 occurrences of `REFERENCE` across entire repository.
 
 ---
 

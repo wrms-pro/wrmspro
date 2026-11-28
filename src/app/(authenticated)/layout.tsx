@@ -8,7 +8,7 @@ import { FeatureHintProvider } from '@/components/feature-hint'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { cookies, headers } from 'next/headers'
 import { SearchCommand } from '@/features/search/Components/SearchCommand'
-import { ShortcutsHelpDialog } from '@/features/shortcuts/Components/ShortcutsHelpDialog'
+import { ShortcutsProvider } from '@/features/shortcuts/Components/ShortcutsProvider'
 import { NotificationInitializer } from '@/features/notifications/Components/NotificationInitializer'
 import { ConfirmProvider } from '@/components/confirm-dialog'
 import { getLayoutData } from '@/lib/get-layout-data'
@@ -206,39 +206,41 @@ export default async function DashboardLayout({ children }: { children: React.Re
             >
               <ConfirmProvider>
                 <FeatureHintProvider initialSeen={seenHints} pending={pendingHints}>
-                  <AppSidebar
-                    companyLogo={data.companyLogo}
-                    organizations={data.organizations}
-                    activeOrgId={data.organizationId}
-                    isSuperAdmin={data.isSuperAdmin}
-                    features={features}
-                    tireHotelEnabled={tireHotelEnabled}
-                    visibleSubjects={visibleSubjects}
-                    isAdminOrOwner={isOwnerOrAdmin}
-                  />
-                  <SidebarInset>
-                    {/* A flex column with a real height, so the `flex-1` every
-                          page already writes on its wrapper actually resolves.
-                          Without it a page that wants to fill the window (the
-                          work board's week timeline) stopped at its content and
-                          left the rest of the screen blank. */}
-                    {/* Clears the mobile bottom nav, including the home-indicator
-                          inset it sits on; pages that pin their own height use
-                          the same figure (see settings/layout.tsx). */}
-                    <div className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
-                      {isSubscriptionExpired && !pathname.startsWith('/settings/subscription') && (
-                        <SubscriptionExpiredBanner />
-                      )}
-                      {children}
-                    </div>
-                  </SidebarInset>
-                  <SearchCommand />
-                  <ShortcutsHelpDialog />
-                  {isOwnerOrAdmin && <NotificationInitializer />}
-                  <OnlineTracker />
-                  {/* A workshop with no time zone gets the browser's, once. */}
-                  {organizationId && !data.timezone && <TimezoneBackfill />}
-                  <InstallBanner />
+                  <ShortcutsProvider>
+                    <AppSidebar
+                      companyLogo={data.companyLogo}
+                      organizations={data.organizations}
+                      activeOrgId={data.organizationId}
+                      isSuperAdmin={data.isSuperAdmin}
+                      features={features}
+                      tireHotelEnabled={tireHotelEnabled}
+                      visibleSubjects={visibleSubjects}
+                      isAdminOrOwner={isOwnerOrAdmin}
+                    />
+                    <SidebarInset>
+                      {/* A flex column with a real height, so the `flex-1` every
+                            page already writes on its wrapper actually resolves.
+                            Without it a page that wants to fill the window (the
+                            work board's week timeline) stopped at its content and
+                            left the rest of the screen blank. */}
+                      {/* Clears the mobile bottom nav, including the home-indicator
+                            inset it sits on; pages that pin their own height use
+                            the same figure (see settings/layout.tsx). */}
+                      <div className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+                        {isSubscriptionExpired &&
+                          !pathname.startsWith('/settings/subscription') && (
+                            <SubscriptionExpiredBanner />
+                          )}
+                        {children}
+                      </div>
+                    </SidebarInset>
+                    <SearchCommand />
+                    {isOwnerOrAdmin && <NotificationInitializer />}
+                    <OnlineTracker />
+                    {/* A workshop with no time zone gets the browser's, once. */}
+                    {organizationId && !data.timezone && <TimezoneBackfill />}
+                    <InstallBanner />
+                  </ShortcutsProvider>
                 </FeatureHintProvider>
               </ConfirmProvider>
             </CurrencySettingsProvider>

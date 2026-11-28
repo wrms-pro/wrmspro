@@ -1,0 +1,46 @@
+---
+title: Blog Module & Marketing Automation
+description: Manage and publish automotive repair guides, Australian statutory warranty advisories, and SEO marketing content.
+---
+
+# Blog & Marketing Automation
+
+The WRMS Pro Blog Module empowers workshops to publish customer-facing maintenance guides, logbook servicing education, and statutory warranty articles to grow local customer reach and establish technical authority.
+
+## Role-Based Access Isolation (Blogger Role)
+
+Workshops employing external copywriters, marketing agencies, or specialized staff can assign the dedicated **Blogger** role:
+
+- **Strict Route Isolation:** Users assigned the Blogger role can access only `/blog-admin` and blog management API routes.
+- **Fail-Closed Security:** Blogger users attempting to navigate to `/dashboard`, `/work-orders`, `/invoices`, `/customers`, or `/settings` receive a 403 Forbidden redirect.
+- **Clean Navigation:** The sidebar automatically simplifies to display only blog management tools.
+
+## Article Authoring & Rich Text Editor
+
+The blog editor is built on the TipTap rich-text framework and provides:
+- Markdown-compatible formatting (Headings, bold, italics, underline, lists, blockquotes, code blocks).
+- Server-side HTML sanitization stripping malicious scripts, inline onerror handlers, and javascript URIs.
+- Dynamic word count and reading time calculation.
+- Auto-slug generation and SEO open-graph descriptions.
+
+## AI Draft Automation
+
+1. In **Blog Manager (`/blog-admin`)**, navigate to the **Blog Automation & AI Drafts** card.
+2. Enter your LLM API Key (placeholder: `sk-...`) and click **Save Key**. The key is stored securely in your browser's local vault (`wrmspro-llm-api-key`).
+3. When authoring an article in the editor, click **Generate Draft** to immediately generate a comprehensive, structured automotive repair outline complete with headings, diagnostic checklists, and tags.
+
+## Automated Post Publishing
+
+Articles can be saved in four distinct states:
+- **Draft:** Work-in-progress, not visible publicly.
+- **Scheduled:** Queued for future publication with a specific timestamp.
+- **Published:** Live and indexed on the public `/blog`.
+- **Archived:** Preserved in historical records.
+
+The cron worker at `/api/cron/publish-blog` checks every 15 minutes for scheduled posts whose release timestamp has arrived, automatically transitioning them to `published`. The cron endpoint is secured via `Authorization: Bearer <CRON_SECRET>`.
+
+## Public Presentation & RSS Feed
+
+- **Public Blog:** Accessible at `/blog` with zero client-side hydration delays and request-time server rendering (`force-dynamic`).
+- **Article Reader:** Accessible at `/blog/[slug]` with JSON-LD structured schema and OpenGraph preview tags.
+- **Dynamic RSS Feed:** Fully compliant XML feed published at `/blog/rss.xml` for RSS readers, newsletter syndication, and social autoposters.

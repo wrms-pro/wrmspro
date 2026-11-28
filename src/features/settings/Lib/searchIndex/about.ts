@@ -3,11 +3,11 @@ import type { SettingsEntry } from './types'
 /** About: the card, the version line and the outside links. */
 export const aboutEntries: SettingsEntry[] = [
   {
-    id: 'about.torqvoice',
+    id: 'about.wrmspro',
     page: 'about',
     title: 'about.title',
-    anchor: 'about-torqvoice',
-    keywords: ['about', 'about torqvoice', 'info', 'website'],
+    anchor: 'about-wrmspro',
+    keywords: ['about', 'about wrms pro', 'info', 'website'],
   },
   {
     id: 'about.version',

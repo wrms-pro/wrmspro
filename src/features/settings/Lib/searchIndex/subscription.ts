@@ -50,7 +50,7 @@ export const subscriptionEntries: SettingsEntry[] = [
     page: 'subscription',
     title: 'subscription.manageTitle',
     anchor: 'subscription-manage',
-    keywords: ['manage subscription', 'billing', 'receipts', 'invoices from torqvoice'],
+    keywords: ['manage subscription', 'billing', 'receipts', 'invoices from wrms pro'],
   },
   {
     id: 'subscription.manageBilling',

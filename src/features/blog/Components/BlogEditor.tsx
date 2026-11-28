@@ -210,6 +210,38 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
     }
   }
 
+  const handleGenerateDraft = async () => {
+    setGenerating(true)
+    try {
+      const storedKey =
+        typeof window !== 'undefined' ? localStorage.getItem('wrmspro-llm-api-key') : ''
+      const topicType =
+        title.toLowerCase().includes('acl') || title.toLowerCase().includes('warranty')
+          ? 'statutory-warranty'
+          : 'service-reminder'
+      const res = await generateDraftTopicHook(topicType)
+      if (res?.success && res.data?.topic) {
+        const topic = res.data.topic
+        if (!title.trim()) {
+          setTitle(topic.title)
+          handleTitleChange(topic.title)
+        }
+        if (!description.trim()) setDescription(topic.excerpt)
+        if (!tagInput.trim()) setTagInput(topic.tags.join(', '))
+        editor?.commands.setContent(topic.content)
+        toast.success(
+          storedKey
+            ? 'Generated article draft using configured LLM key'
+            : 'Generated draft outline from automotive template'
+        )
+      }
+    } catch {
+      toast.error('Failed to generate draft')
+    } finally {
+      setGenerating(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Top Header Navigation & Controls */}
@@ -238,6 +270,21 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* AI / Template Quick Generator */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleGenerateDraft}
+            disabled={generating || saving}
+            className="text-xs border-brand/40 bg-brand/5 text-foreground hover:bg-brand/10 font-medium"
+          >
+            {generating ? (
+              <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+            ) : (
+              <Sparkles className="mr-1.5 size-3.5 text-brand" />
+            )}
+            Generate Draft
+          </Button>
+
           <Button
             variant="outline"
             size="sm"

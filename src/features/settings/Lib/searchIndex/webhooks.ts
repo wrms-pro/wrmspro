@@ -100,7 +100,7 @@ export const webhooksEntries: SettingsEntry[] = [
       'verify signature',
       'hmac',
       'sha256',
-      'x-torqvoice-signature',
+      'x-wrms-signature',
       'headers',
       'webhook secret',
     ],

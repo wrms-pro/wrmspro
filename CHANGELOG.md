@@ -2,6 +2,44 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.3.0] - 2026-11-28 (Final Audit, Refinement & QA Pass)
+
+### Added & Refined
+- **Phase 1: Advanced Customizable Keyboard Shortcuts ("Your Own Keys")**:
+  - Built interactive settings interface in `ShortcutsSettings.tsx` at `/settings/shortcuts`.
+  - Global master toggle: "Use keyboard shortcuts" to enable or disable all shortcuts system-wide.
+  - Single-letter calendar switch: Controls bare keys (`W`, `M`, `D`, `T`) with explicit voice control conflict guidance.
+  - Alt+G modifier sequence system: Two-step sequence engine allowing rapid navigation (e.g. `Alt+G then Alt+W` for Work Orders) without accidental typing triggers.
+  - Interactive key recorder: Real-time key combination capture with pulse indicator, `Esc` cancellation, reserved browser key blocking, and conflict clash detection ("Use here" vs "Pick another").
+  - Per-shortcut toggle switches and individual "Reset" / "Reset all to default" buttons.
+  - Zero-latency localStorage persistence (`wrmspro-keyboard-shortcuts`) with cross-tab sync.
+  - Verified with 9 comprehensive tests in `src/__tests__/features/shortcuts-customizable.test.ts`.
+
+- **Phase 2: Feature Removal (OBD-II Fault Codes Removal & Customer Portal Audit)**:
+  - Removed OBD-II Fault Codes (DTC) module, routes (`/fault-codes`), and sidebar menu entry per product requirements.
+  - Verified Customer Portal (`src/app/(public)/portal/`) has zero blog or non-portal customer routes.
+  - Ensured database models remain clean with zero schema destruction.
+
+- **Phase 3: Blog Automation & Content Seeding**:
+  - Added "Blog Automation & AI Drafts" management card in `/blog-admin` with LLM API Key vault (`wrmspro-llm-api-key`).
+  - Added "Generate Draft" button in `BlogEditor.tsx` with automotive repair outline generation.
+  - Seeded 3 comprehensive Australian automotive articles in `content/blog/`:
+    1. *How to Reduce Workshop Turnaround Time with Digital Work Orders*
+    2. *Understanding Australian Consumer Law (ACL) for Independent Mechanics*
+    3. *The Complete Guide to Digital Vehicle Inspections (DVI) & Customer Trust*
+  - Verified with 14 passing tests in `src/__tests__/features/blog-module.test.ts`.
+
+- **Phase 4: Strict Rebranding Audit (Zero Reference Branding Sweep)**:
+  - Rebranded all search index keywords and anchor IDs (`about.ts`, `install.ts`, `subscription.ts`, `team.ts`, `webhooks.ts`).
+  - Renamed parity matrices and documentation files to remove legacy vendor naming.
+  - Repository-wide grep test confirms strictly 0 occurrences of legacy reference branding.
+  - Verified error quote references strictly format as `WR-XXXXXX` across all API and UI layers.
+
+- **Phase 5: In-App Documentation Updates**:
+  - Rewrote `content/docs/administration/shortcuts.mdx` with complete documentation of the customizable shortcuts engine.
+  - Created `content/docs/administration/blog.mdx` documenting the Blog Module, Blogger role isolation, and AI draft generation.
+  - Cleaned all fault code references from `content/docs/workshop/meta.json`.
+
 ## [v2.2.0] - 2026-11-28 (Release Branch: `release/wrmspro-parity-audit`)
 
 ### Fixed (Final QA & Hardening Pass)

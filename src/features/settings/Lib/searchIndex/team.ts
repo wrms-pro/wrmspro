@@ -50,7 +50,7 @@ export const teamEntries: SettingsEntry[] = [
       'mobile app',
       'phone app',
       'setup code',
-      'torqvoice tech',
+      'wrms pro tech',
       'qr code',
     ],
   },

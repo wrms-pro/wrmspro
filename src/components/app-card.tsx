@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
  * a scrolling list instead of becoming the scroll area itself.
  */
 export function AppCard({
+  id,
   icon: Icon,
   title,
   badge,
@@ -29,6 +30,7 @@ export function AppCard({
   className,
   contentClassName,
 }: {
+  id?: string
   icon?: ComponentType<{ className?: string }>
   title: ReactNode
   /** Small count pill after the title. Pass `list.length || undefined` to hide zeros. */
@@ -48,6 +50,7 @@ export function AppCard({
 }) {
   return (
     <div
+      id={id}
       data-slot="card"
       className={cn(
         'group/card relative flex flex-col overflow-hidden rounded-2xl border border-border/40 bg-card/70 backdrop-blur-3xl text-card-foreground',

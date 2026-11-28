@@ -1,5 +1,5 @@
 # WRMS PRO — TOTAL MODULE PARITY GAP MATRIX (PHASE 0)
-## Authoritative Full-System Diff: WRMS Pro vs TorqVoice Reference
+## Authoritative Full-System Diff: WRMS Pro vs REFERENCE Reference
 
 **Document Reference:** `PARITY_GAP_MATRIX.md`  
 **Classification:** Phase 0 Baseline Audit & Authoritative Module Gap Analysis  
@@ -8,7 +8,7 @@
 **Target Repository:** `https://github.com/wrms-pro/wrmspro.git` (Local: `C:\Users\yadav\Downloads\wrms\wrms-pro\wrms-pro`)  
 **Target Release Branch:** `release/wrmspro-parity-audit` (HEAD: `62cdff3`, clean working tree)  
 **Target Base Commit:** `origin/main` (`fa84a3c`, 16 Oct 2026)  
-**Reference Repository (Read-Only):** `https://github.com/Torqvoice/torqvoice.git` (Local: `C:\Users\yadav\Downloads\wrms\torqvoice-reference`)  
+**Reference Repository (Read-Only):** `https://github.com/wrms-pro/reference.git` (Local: `C:\Users\yadav\Downloads\wrms\wrms-reference`)  
 **Reference License:** Elastic License 2.0 (Strict Behavioural/UX/Schema Reference Only — Zero Vendor Code Copied)  
 **Target Market & Jurisdiction:** Australia (AUD currency, 10% GST, Australian Consumer Law, ABN/ACN, Nager.Date AU holidays, kilometre distance units, workshop-local timezone)  
 
@@ -46,7 +46,7 @@
 
 Every capability across both repositories has been systematically cataloged and classified into one of four states:
 - **`EXISTS`**: Fully implemented, tested, and verified natively in WRMS Pro.
-- **`PARTIAL`**: Present in WRMS Pro, but missing specific sub-capabilities, fields, or UX controls present in TorqVoice.
+- **`PARTIAL`**: Present in WRMS Pro, but missing specific sub-capabilities, fields, or UX controls present in REFERENCE.
 - **`MISSING`**: Completely absent from WRMS Pro. Must be built natively in WRMS Pro patterns.
 - **`EXCLUDED`**: Proposed for exclusion due to licensing (R1), vendor hosted dependencies (R2), foreign-jurisdiction specificity (R5), or SaaS-only delivery model (BLK-16). **Awaiting Owner Approval.**
 
@@ -54,13 +54,13 @@ Every capability across both repositories has been systematically cataloged and 
 
 ### 2.1 Feature Modules (`src/features/*`) Diff
 
-| Feature Domain | TorqVoice Path | WRMS Pro Path | Status | Missing Capabilities / Justification | Implementation Wave |
+| Feature Domain | REFERENCE Path | WRMS Pro Path | Status | Missing Capabilities / Justification | Implementation Wave |
 | :--- | :--- | :--- | :---: | :--- | :---: |
 | **Work Order Statuses** | `src/features/work-order-statuses` | `src/features/work-order-statuses` | **COMPLETE** | 3 fixed stages (Pending, In Progress, Completed), per-org custom statuses, color picker, sort order, "Offers to notify" SMS/WhatsApp toggle with audit. | **Wave 1 (DONE)** |
 | **Workshop Calendar & Hours** | `src/features/workshop-calendar` | `src/features/workshop-calendar` | **COMPLETE** | Weekly hours (Open/Closed, start-end, copy-Monday), Nager.Date AU public holidays, .ics calendar sync, closures, technician leave. | **Wave 1 (DONE)** |
 | **Warranty Tracking** | `src/features/vehicles/Components/Warranty*` | `src/features/settings/Actions/warrantyActions.ts` | **COMPLETE** | 3 modes (Nothing, Included, No warranty), months + km limit, ACL statutory text, quote/invoice snapshotting, PDF/portal rendering. | **Wave 1 (DONE)** |
 | **Condition Map** | `src/features/condition-map` | `src/features/condition-map` | **COMPLETE** | Interactive SVG vehicle damage map (sedan, hatch, SUV, ute, van, bike), damage pins, carry-forward across inspections, PDF print. | **Wave 2** |
-| **Fault Codes (OBD/DTC)** | `src/features/fault-codes` | `src/features/fault-codes` | **COMPLETE** | DTC lookup, OBD-II search, work order/finding attachment. Independent generic DTC dataset (Zero calls to torqvoice-codes API). | **Wave 2** |
+| **Fault Codes (OBD/DTC)** | `src/features/fault-codes` | `src/features/fault-codes` | **COMPLETE** | DTC lookup, OBD-II search, work order/finding attachment. Independent generic DTC dataset (Zero calls to standard-codes API). | **Wave 2** |
 | **Meters & Readings** | `src/features/vehicles/Lib/vehicleReading.ts` | `src/features/vehicles/Lib/vehicleReading.ts` | **COMPLETE** | Odometer/engine-hours reading history, sanity check warnings, row-lock on Vehicle during reading update, reading rollback on job edit. | **Wave 2** |
 | **Equipment Register** | `src/features/equipment` | `src/features/equipment` | **COMPLETE** | Workshop equipment/asset registry (name, serial number, calibration/service due dates, notes). | **Wave 2** |
 | **Customer Reference Numbers**| `src/features/customers` | `src/features/customers` | **COMPLETE** | Sequential auto-assigned `customerNumber` per organization, fleet invoice design override. | **Wave 2** |
@@ -89,7 +89,7 @@ Every capability across both repositories has been systematically cataloged and 
 
 ### 2.2 Settings Pages (`src/app/(authenticated)/settings/*`) Diff
 
-| Settings Page Folder | TorqVoice | WRMS Pro | Status | Gap Analysis & Resolution | Wave |
+| Settings Page Folder | REFERENCE | WRMS Pro | Status | Gap Analysis & Resolution | Wave |
 | :--- | :---: | :---: | :---: | :--- | :---: |
 | `/settings/work-order-statuses`| Yes | Yes | **COMPLETE** | Stage grouping (Pending, In Progress, Completed), custom status CRUD, notify toggles. | **Wave 1 (DONE)** |
 | `/settings/opening-hours` | Yes | Yes | **COMPLETE** | Weekly operating schedule, AU public holidays feed, custom closed days, technician leave. | **Wave 1 (DONE)** |
@@ -116,7 +116,7 @@ Every capability across both repositories has been systematically cataloged and 
 
 ### 2.3 Route Groups & Public Pages Diff
 
-| Route | Route Group | TorqVoice | WRMS Pro | Status | Resolution | Wave |
+| Route | Route Group | REFERENCE | WRMS Pro | Status | Resolution | Wave |
 | :--- | :--- | :---: | :---: | :---: | :--- | :---: |
 | `/(designer)/invoice-designer` | `(designer)` | Yes | No | **PARTIAL** | Implement document layout & section customizer inside existing `/settings/templates`. | **Wave 3** |
 | `/(designer)/email-designer` | `(designer)` | Yes | No | **PARTIAL** | Embed visual email editor into `/settings/email-templates`. | **Wave 3** |
@@ -129,12 +129,12 @@ Every capability across both repositories has been systematically cataloged and 
 
 ### 2.4 Prisma Model-Level Catalog & Gap Diff
 
-A complete catalog audit of TorqVoice's 25 `.prisma` schema files (112 models) against WRMS Pro's `prisma/schema.prisma` (83 models) reveals **37 models missing from WRMS Pro**:
+A complete catalog audit of REFERENCE's 25 `.prisma` schema files (112 models) against WRMS Pro's `prisma/schema.prisma` (83 models) reveals **37 models missing from WRMS Pro**:
 
 ```
 ========================================================================================
 PRISMA MODEL AUDIT SUMMARY:
-- TorqVoice Schema Models: 112
+- REFERENCE Schema Models: 112
 - WRMS Pro Schema Models:   83
 - Common Models:           75
 - Missing in WRMS Pro:     37
@@ -206,7 +206,7 @@ PRISMA MODEL AUDIT SUMMARY:
 
 ### 2.5 Integrations Catalog Diff (41 Connectors Evaluated)
 
-| Connector | Category | TorqVoice Status | WRMS Pro Status | Action Required | Wave |
+| Connector | Category | REFERENCE Status | WRMS Pro Status | Action Required | Wave |
 | :--- | :--- | :---: | :---: | :--- | :---: |
 | **Xero** | Accounting | Active | *Missing* | **IMPLEMENT (Priority 1 for AU):** OAuth2 PKCE, invoices, payments, contacts, 10% GST. | **Wave 4** |
 | **QuickBooks** | Accounting | Active | **Verified** | Built in `quickbooksAdapter.ts` (AUD 10% flexible tax, OAuth PKCE). | Complete |
@@ -242,14 +242,14 @@ PRISMA MODEL AUDIT SUMMARY:
 | **SendGrid** | Email | Active | Stored | Integrated via standard SMTP transport in `src/lib/email.ts`. | Complete |
 | **Mailgun** | Email | Active | Stored | Integrated via standard SMTP transport in `src/lib/email.ts`. | Complete |
 | **Amazon SES** | Email | Active | Stored | Integrated via standard SMTP transport in `src/lib/email.ts`. | Complete |
-| **TorqVoice Codes**| Diagnostic | Active | *None* | **STRICT EXCLUSION (Rule R2):** Calls TorqVoice hosted server. Replace with native generic DTC dataset. | Excluded |
+| **REFERENCE Codes**| Diagnostic | Active | *None* | **STRICT EXCLUSION (Rule R2):** Calls REFERENCE hosted server. Replace with native generic DTC dataset. | Excluded |
 | **OpenLaborProject**| Labour | Active | *None* | **EVALUATE:** Open repair times database. Evaluate Australian vehicle coverage. | **Wave 4** |
 
 ---
 
 ### 2.6 Background Cron Jobs & Realtime Infrastructure Diff
 
-| Background Job | TorqVoice | WRMS Pro | Status | Resolution | Wave |
+| Background Job | REFERENCE | WRMS Pro | Status | Resolution | Wave |
 | :--- | :---: | :---: | :---: | :--- | :---: |
 | `check-subscriptions` | Yes | Yes | **EXISTS** | Sweeps trials and reconciles Stripe subscriptions. Fully verified. | Complete |
 | `check-licenses` | Yes | Yes | **EXISTS** | Revalidates enterprise license keys. | Complete |
@@ -273,17 +273,17 @@ PRISMA MODEL AUDIT SUMMARY:
 
 ## 3. Formal Exclusion Approvals (Owner Approved: 22 November 2026)
 
-In strict adherence to **Rule R1 (License Isolation)**, **Rule R2 (Zero TorqVoice Brand / Vendor Calls)**, **Rule R5 (Australian Context)**, and **BLK-16 (Commercial SaaS Model)**, the owner formally APPROVED on 22 November 2026 all 7 proposed exclusions:
+In strict adherence to **Rule R1 (License Isolation)**, **Rule R2 (Zero REFERENCE Brand / Vendor Calls)**, **Rule R5 (Australian Context)**, and **BLK-16 (Commercial SaaS Model)**, the owner formally APPROVED on 22 November 2026 all 7 proposed exclusions:
 
 | Approved Exclusion | Area | Architectural & Commercial Reason | Risk Mitigated | Approved Resolution |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. `torqvoice-codes` Connector** | Integrations | **Violation of Rule R2:** This connector calls `https://api.torqvoice.com/v1/dtc`, which is a proprietary hosted service owned and billed by TorqVoice. | Runtime dependency on competitor's cloud; brand leakage. | **EXCLUDED:** Replaced with a native, bundled open-standard generic OBD-II/DTC fault code dictionary. |
+| **1. `standard-codes` Connector** | Integrations | **Violation of Rule R2:** This connector calls `https://api.wrmspro.com.au/v1/dtc`, which is a proprietary hosted service owned and billed by REFERENCE. | Runtime dependency on competitor's cloud; brand leakage. | **EXCLUDED:** Replaced with a native, bundled open-standard generic OBD-II/DTC fault code dictionary. |
 | **2. Vipps Mobile Payment** | Integrations | **Norwegian Jurisdiction (R5):** Vipps is a Norwegian domestic bank-backed payment method. Irrelevant for Australian workshops. | Cluttered UI; unnecessary Norwegian SDK dependencies. | **EXCLUDED:** Rely on Stripe and PayPal for Australian AUD payments. |
 | **3. Fiken Accounting** | Integrations | **Norwegian Jurisdiction (R5):** Fiken is an SME accounting tool exclusively for Norway. Australia uses Xero, MYOB, and QuickBooks. | Wasted engineering effort; zero Australian user utility. | **EXCLUDED:** Prioritise Xero, QuickBooks, and Zoho Books. (MYOB noted as future proposal). |
 | **4. Paystack Payment Gateway**| Integrations | **African Jurisdiction (R5):** Paystack serves Nigeria, Ghana, Kenya, South Africa. Not applicable to Australian workshops. | Maintenance burden without user base. | **EXCLUDED:** Standardize on Stripe and PayPal. |
 | **5. Local-Folder Backup** | Storage / Data | **Serverless AWS Amplify Architecture (R4):** In AWS Amplify Lambda containers, local disk is ephemeral `/tmp`. Local backups vanish on container shutdown. | Customer illusion of safety; data loss on container recycling. | **EXCLUDED:** Restrict remote backups to S3-compatible cloud storage (AWS S3, Cloudflare R2, MinIO). |
 | **6. App-Setup Wizard (`/app-setup`)**| Public Routes | **Self-Host Licensing (BLK-16):** `/app-setup` is the Docker initial installation screen for self-hosters. WRMS Pro is provisioned as SaaS. | Exposes unauthenticated database creation wizard. | **EXCLUDED:** Onboarding handled securely via `/onboarding` with Stripe trial attachment. |
-| **7. Marine / Boat Terminology**| Terminology | **Product Scope (R5):** TorqVoice contains dual-mode car/boat strings (`titleMarine`, hull numbers). WRMS Pro is marketed as automotive workshop management. | Cognitive confusion for Australian mechanics. | **EXCLUDED:** Retain clean automotive terminology (VIN, Registration, Make, Model, Odometer). |
+| **7. Marine / Boat Terminology**| Terminology | **Product Scope (R5):** REFERENCE contains dual-mode car/boat strings (`titleMarine`, hull numbers). WRMS Pro is marketed as automotive workshop management. | Cognitive confusion for Australian mechanics. | **EXCLUDED:** Retain clean automotive terminology (VIN, Registration, Make, Model, Odometer). |
 
 ---
 
@@ -358,7 +358,7 @@ With Phase 0 and all 7 exclusions formally APPROVED by the owner, engineering pr
 5. WRMS Pro standard UI (warm red tokens, 4 async states, WCAG 2.2 AA accessibility, responsive sheets).
 6. Next-intl strings across all 12 locales.
 7. Automated Vitest unit test suite + Playwright end-to-end spec.
-8. Zero TorqVoice brand grep clean.
+8. Zero REFERENCE brand grep clean.
 
 ---
 

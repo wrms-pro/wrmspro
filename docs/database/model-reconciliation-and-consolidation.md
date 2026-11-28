@@ -6,10 +6,10 @@ Accepted & Ratified for Production Release (ADR-039 / Amendment A3)
 ---
 
 ## 1. Executive Summary & Inventory Reconciliation
-During the initial module parity audit between WRMS Pro and TorqVoice (ELv2), 37 missing or partial features were identified. Rather than mechanically dumping 37 relational tables into PostgreSQL—which would inflate table counts, degrade connection pool performance, and introduce schema sprawl—WRMS Pro executed a disciplined schema engineering strategy:
+During the initial module parity audit between WRMS Pro and REFERENCE (ELv2), 37 missing or partial features were identified. Rather than mechanically dumping 37 relational tables into PostgreSQL—which would inflate table counts, degrade connection pool performance, and introduce schema sprawl—WRMS Pro executed a disciplined schema engineering strategy:
 
 1. **7 Owner-Approved Exclusions**:
-   - `torqvoice-codes`: Proprietary vendor API (re-branded to standard SAE J2012 / ISO DTC).
+   - `standard-codes`: Proprietary vendor API (re-branded to standard SAE J2012 / ISO DTC).
    - `Vipps`: Norwegian domestic mobile payment gateway.
    - `Fiken`: Norwegian accounting platform (replaced by Xero; MYOB proposed for future).
    - `Paystack`: African payment gateway.

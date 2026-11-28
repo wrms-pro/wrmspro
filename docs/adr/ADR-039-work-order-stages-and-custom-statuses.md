@@ -9,7 +9,7 @@ Automotive workshop management requires both operational flexibility for technic
 Historical codebase analysis:
 - **WRMS Pro at `fa84a3c`**: Defined a 7-status transition graph in `src/lib/work-order-status.ts` (`pending`, `in-progress`, `paused`, `waiting-parts`, `waiting-approval`, `completed`, `cancelled`). It prevented the catastrophic `pending -> completed` jump that would otherwise raise an invoice against work that was never started.
 - **Wave 1 Implementation**: Introduced tenant-customizable workflow statuses (`WorkOrderStatus`) organized under a fixed 3-stage model (`pending`, `in-progress`, `completed`).
-- **External Reference (TorqVoice ELv2)**: Implemented 6 arbitrary stages (`lead`, `booked`, `in_progress`, `review`, `completed`, `cancelled`).
+- **External Reference (REFERENCE ELv2)**: Implemented 6 arbitrary stages (`lead`, `booked`, `in_progress`, `review`, `completed`, `cancelled`).
 
 To achieve complete module parity without compromising database integrity or business logic, WRMS Pro reconciles the architecture by preserving the 7-status transition state machine as the source of truth, organizing custom workflow statuses under the 3 macro stages, and enforcing stage-level transition inheritance and portal/queue separation.
 
@@ -62,7 +62,7 @@ Custom statuses defined by an organisation inherit the transition constraints of
 | `cancelled` | `completed` (terminal) | Stopped (`isActiveWork = false`) | Yes | No | Excluded (Never payable, non-billable) | Excluded (Zero deletions) |
 
 ### Table 2: 6-Stage Reference -> Reconciled Stage Architecture Migration
-| External Reference (TorqVoice) | Reconciled Native Stage | Native Status Target | Clock State | Revenue Report Impact |
+| External Reference (REFERENCE) | Reconciled Native Stage | Native Status Target | Clock State | Revenue Report Impact |
 | :--- | :--- | :--- | :--- | :--- |
 | `lead` | `pending` | `pending` | Paused | Excluded |
 | `booked` | `pending` | `pending` | Paused | Excluded |

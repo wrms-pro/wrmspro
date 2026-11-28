@@ -14,7 +14,7 @@ export const installEntries: SettingsEntry[] = [
       'add to home screen',
       'desktop app',
       'mobile app',
-      'add torqvoice to this device',
+      'add wrms pro to this device',
     ],
   },
   {

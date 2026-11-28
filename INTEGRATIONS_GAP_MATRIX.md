@@ -3,7 +3,7 @@
 **Document ID:** WRMS-INT-GAP-001  
 **Project:** WRMS Pro — Workshop Repair Management Software  
 **Target Release:** `release/wrmspro-parity-audit` (Release HEAD: `2ebf5f0`)  
-**Reference Architecture:** TorqVoice (Elastic License 2.0; Cleanroom Independent Implementation)  
+**Reference Architecture:** REFERENCE (Elastic License 2.0; Cleanroom Independent Implementation)  
 **Date:** 21 November 2026  
 **Auditor / Architect:** Principal Software Architect & Production Release Manager  
 **Gate Status:** REVIEW COMPLETE — AWAITING PLATFORM DEVELOPER APP REGISTRATION  
@@ -16,7 +16,7 @@ This document provides the definitive architectural gap matrix comparing the bas
 
 Prior to this engineering phase, seven of the nine advertised external services displayed either a permanent placeholder status (`Coming soon` or `needs-credentials`) without active adapters, API routes, or configuration interfaces, while two open vehicle registries (NHTSA and RDW) lacked expanded regional coverage. 
 
-Following a cleanroom, proprietary engineering implementation that strictly avoided copying Elastic License 2.0 source code from the TorqVoice reference, all nine integrations have now been fully implemented, tested with 100% test pass rates (251 test files, 3,655 / 3,655 unit/integration tests passing), and verified against official schemas and endpoints.
+Following a cleanroom, proprietary engineering implementation that strictly avoided copying Elastic License 2.0 source code from the REFERENCE reference, all nine integrations have now been fully implemented, tested with 100% test pass rates (251 test files, 3,655 / 3,655 unit/integration tests passing), and verified against official schemas and endpoints.
 
 ---
 

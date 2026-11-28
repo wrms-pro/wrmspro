@@ -37,7 +37,7 @@ it is not distributed, and there is no self-hosted edition.
 |---|---|
 | **Front of house** | customers, sequential customer numbers, vehicles, bookings, a work board |
 | **The job** | service records, custom statuses & stages, technician time, inspections with shareable reports, vehicle condition maps |
-| **Workshop tools** | diagnostic fault codes (SAE J2012 DTC), equipment register & calibration alerts, operating hours & AU public holidays |
+| **Workshop tools** | customizable keyboard shortcuts (Alt+G sequences, single-letter toggles, re-bindable keys), equipment register & calibration alerts, operating hours & AU public holidays |
 | **Money** | quotes, invoices, payments, Stripe billing, ACL statutory warranty tracking, integer-cent arithmetic throughout |
 | **Stock** | inventory, stock movements, suppliers, purchase orders |
 | **Tyres** | tyre hotel — warehouses, sets, measurements, movements, treatments |

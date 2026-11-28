@@ -1,27 +1,57 @@
 ---
 title: Keyboard Shortcuts
-description: Power-user keyboard navigation and quick-action shortcuts for rapid workshop floor operations.
+description: Customizable keyboard shortcuts, single-key toggles, and Alt+G sequences for high-speed workshop floor operations.
 ---
 
-# Keyboard Shortcuts
+# Advanced Keyboard Shortcuts
 
-Accelerate daily workshop tasks and navigation using built-in keyboard shortcuts.
+WRMS Pro features a fully customizable, persistent keyboard shortcut engine designed for high-efficiency workshop floor operations. Every user can configure their own key bindings, which persist across all devices.
 
-## Global Shortcuts
-- `?`: Open keyboard shortcuts cheat sheet.
-- `/`: Global quick search (customers, vehicles, work orders).
-- `Esc`: Close any active modal dialog or drawer.
+## Global Preferences & Toggles
 
-## Fast Navigation
-- `g then d`: Jump to Workshop Dashboard
-- `g then w`: Jump to Work Board
-- `g then v`: Jump to Vehicles Directory
-- `g then c`: Jump to Customers Directory
-- `g then i`: Jump to Invoices
-- `g then q`: Jump to Quotes
+Navigate to **Settings → Shortcuts** to configure your personal key bindings:
 
-## Quick Actions
-- `n then w`: Create New Work Order
-- `n then q`: Create New Quote
-- `n then c`: Create New Customer
-- `n then v`: Create New Vehicle
+- **Use keyboard shortcuts (Master Switch):** Turns all keyboard shortcuts across WRMS Pro on or off.
+- **Single-letter keys (Calendar Toggle):** Controls bare single-character keys used exclusively in the Bay Calendar (e.g., `W` for Week view, `D` for Day view, `M` for Month view, `T` for Today). Switch off if you use speech recognition, voice control software, or accidentally trigger calendar navigation while browsing.
+- **Alt+G Sequence System:** Enables rapid two-step navigation without triggering while typing. Press `Alt+G`, then `Alt` and a destination letter within 1.5 seconds. For example, `Alt+G then Alt+W` immediately opens **Work Orders**.
+
+## Key Combinations & Destinations
+
+### General Operations
+- **Quick Search:** `Ctrl+K` (Windows) / `⌘K` (Mac) or `/`
+- **Save Form:** `Ctrl+S` / `⌘S`
+- **Toggle Sidebar:** `Ctrl+B` / `⌘B`
+- **Shortcuts Cheat Sheet:** `?` or `Ctrl+/`
+
+### Quick Creation
+- **New Work Order:** `Alt+W`
+- **New Quote:** `Alt+Q`
+- **New Customer:** `Alt+C`
+- **New Vehicle:** `Alt+K`
+- **New Inventory Part:** `Alt+P`
+- **New Appointment:** `Alt+L`
+- **New Inspection:** `Alt+I`
+
+### Go to Navigation (`Alt+G` then letter)
+- `Alt+G then Alt+D` → Dashboard
+- `Alt+G then Alt+W` → Work Orders
+- `Alt+G then Alt+Q` → Quotes
+- `Alt+G then Alt+C` → Customers
+- `Alt+G then Alt+K` → Vehicles
+- `Alt+G then Alt+P` → Parts & Inventory
+- `Alt+G then Alt+I` → Inspections
+- `Alt+G then Alt+L` → Calendar
+- `Alt+G then Alt+O` → Work Board
+- `Alt+G then Alt+M` → Messages
+- `Alt+G then Alt+R` → Reminders
+- `Alt+G then Alt+B` → Billing & Subscription
+- Other destinations (Reports, Timesheets, Settings, Tire Hotel, Labor Presets, Audit Log, Blog) can be assigned custom single-key or modifier combinations.
+
+## Rebinding Shortcuts
+
+1. In **Settings → Shortcuts**, locate the shortcut you wish to customize.
+2. Click **Change**. The recorder will illuminate with an animated pulse.
+3. Press your desired key combination (e.g., `Ctrl+Shift+W`).
+4. To cancel recording at any time, press `Esc`.
+5. If the combination conflicts with another shortcut, a clash banner provides instant options to **Use here** or **Pick another**.
+6. Click **Reset** on any row to return to the default key, or click **Reset all to default** to restore all initial workshop bindings.

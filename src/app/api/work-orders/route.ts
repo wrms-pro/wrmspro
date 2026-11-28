@@ -7,6 +7,7 @@ import {
   PermissionSubject,
 } from '@/lib/permissions'
 import { withTenant } from '@/lib/tenant-db'
+import { apiError } from '@/lib/api-error'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,10 +78,7 @@ export async function GET() {
 
     return NextResponse.json({ success: true, data: workOrders })
   } catch (err: unknown) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Internal Server Error' },
-      { status: 500 }
-    )
+    return apiError(err, { fallback: 'Internal Server Error' })
   }
 }
 

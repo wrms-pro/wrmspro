@@ -5,7 +5,7 @@ import { TableActionsHead } from '@/components/table-actions-head'
 import { interactiveRow } from '@/lib/interactive-row'
 import { useDebouncedSearch } from '@/hooks/use-debounced-search'
 
-import { useCallback, useTransition } from 'react'
+import { useState, useCallback, useTransition } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -13,6 +13,23 @@ import { useConfirm } from '@/components/confirm-dialog'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import {
   Table,
   TableBody,
@@ -43,6 +60,7 @@ import {
 import { useFormatDate } from '@/lib/use-format-date'
 import { toggleSuperAdmin } from '../Actions/toggleSuperAdmin'
 import { deleteUser } from '../Actions/deleteUser'
+import { assignRoleByEmail } from '../Actions/assignRoleByEmail'
 
 type UserRow = {
   id: string
@@ -94,6 +112,29 @@ export function AdminUsers({
   const { formatDate, formatDateTime } = useFormatDate()
   const [isPending, startTransition] = useTransition()
   const tableNav = useTableKeyboardNav()
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false)
+  const [assignEmail, setAssignEmail] = useState('')
+  const [assignRoleChoice, setAssignRoleChoice] = useState<'super_admin' | 'admin'>('admin')
+  const [assigning, setAssigning] = useState(false)
+
+  const handleAssignRoleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!assignEmail.trim()) return
+    setAssigning(true)
+    const res = await assignRoleByEmail({
+      email: assignEmail.trim(),
+      role: assignRoleChoice,
+    })
+    setAssigning(false)
+    if (res.success) {
+      toast.success(res.message || 'Role assigned successfully')
+      setAssignDialogOpen(false)
+      setAssignEmail('')
+      router.refresh()
+    } else {
+      toast.error(res.error || 'Failed to assign role')
+    }
+  }
 
   const navigate = useCallback(
     (params: Record<string, string | number | undefined>) => {
@@ -192,18 +233,76 @@ export function AdminUsers({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <form onSubmit={handleSearch} className="relative flex-1 sm:max-w-sm">
-          <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t('users.searchPlaceholder')}
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="h-9 pl-9"
-            {...tableNav.searchInputProps}
-          />
-        </form>
-        {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-1">
+          <form onSubmit={handleSearch} className="relative flex-1 sm:max-w-sm">
+            <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder={t('users.searchPlaceholder')}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="h-9 pl-9"
+              {...tableNav.searchInputProps}
+            />
+          </form>
+          {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+        </div>
+
+        <Dialog open={assignDialogOpen} onOpenChange={setAssignDialogOpen}>
+          <DialogTrigger asChild>
+            <Button size="sm" variant="outline" className="gap-1.5 shrink-0">
+              <ShieldCheck className="h-4 w-4" />
+              Assign Role by Email
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <form onSubmit={handleAssignRoleSubmit} className="space-y-4">
+              <DialogHeader>
+                <DialogTitle>Assign Role by Email</DialogTitle>
+                <DialogDescription>
+                  Assign Super Admin (platform-wide) or Admin role to any user by email address.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="assign-email">User Email</Label>
+                  <Input
+                    id="assign-email"
+                    type="email"
+                    placeholder="user@example.com"
+                    value={assignEmail}
+                    onChange={(e) => setAssignEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="assign-role">Role</Label>
+                  <Select
+                    value={assignRoleChoice}
+                    onValueChange={(v) => setAssignRoleChoice(v as 'super_admin' | 'admin')}
+                  >
+                    <SelectTrigger id="assign-role">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="admin">Admin</SelectItem>
+                      <SelectItem value="super_admin">Super Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="ghost" onClick={() => setAssignDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={assigning || !assignEmail.trim()}>
+                  {assigning && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+                  Assign Role
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Card list (phones + small tablets) */}

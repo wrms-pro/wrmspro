@@ -291,13 +291,8 @@ const FOCUS_LINK =
 export default function LandingPage() {
   // Yearly prices only once they can be bought; see annualBillingAdvertised.
   const showAnnual = annualBillingAdvertised()
-  // "Try live demo" needs a demo site (DEMO_MODE=true, its own database) to
-  // point at. Without one the button led to the ordinary sign-in page, so it
-  // becomes "See pricing" until NEXT_PUBLIC_DEMO_URL names that site.
-  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL?.replace(/\/+$/, '')
-  const secondaryCta = demoUrl
-    ? { href: `${demoUrl}/auth/sign-in?demo=1`, label: 'Try live demo' }
-    : { href: '/pricing', label: 'See pricing' }
+  // Prominent "See Live Demo" CTA immediately launches the live demo tenant
+  const secondaryCta = { href: '/api/demo/login', label: 'See Live Demo' }
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-brand/25">
       {/* ── Structured data ─────────────────────────────────────────── */}
@@ -403,6 +398,9 @@ export default function LandingPage() {
                     Docs
                   </Link>
                   <div className="h-px bg-border my-2" />
+                  <Link href="/api/demo/login" className="text-lg font-semibold text-brand">
+                    See Live Demo
+                  </Link>
                   <Link href="/auth/sign-in" className="text-lg font-medium text-muted-foreground">
                     Sign in
                   </Link>

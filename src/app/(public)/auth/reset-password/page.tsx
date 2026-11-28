@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { authClient } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { Loader2, XCircle } from 'lucide-react'
 import { AuthLogo } from '@/components/auth-logo'
@@ -95,9 +95,8 @@ function ResetPasswordInner() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="new-password">{t('newPassword')}</Label>
-          <Input
+          <PasswordInput
             id="new-password"
-            type="password"
             placeholder={t('newPasswordPlaceholder')}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -109,9 +108,8 @@ function ResetPasswordInner() {
 
         <div className="space-y-2">
           <Label htmlFor="confirm-password">{t('confirmPassword')}</Label>
-          <Input
+          <PasswordInput
             id="confirm-password"
-            type="password"
             placeholder={t('confirmPasswordPlaceholder')}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}

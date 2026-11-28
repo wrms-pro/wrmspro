@@ -8,7 +8,8 @@
       "communications": "Коммуникации",
       "workshop": "Мастерская",
       "integrations": "Приложения и API",
-      "system": "Система"
+      "system": "Система",
+      "appearance": "Внешний вид"
     },
     "items": {
       "company": {

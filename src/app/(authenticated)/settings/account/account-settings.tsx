@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -452,9 +453,8 @@ export function AccountSettings({
               {hasPassword && (
                 <div className="space-y-2">
                   <Label htmlFor="profile-email-password">{t('account.emailChangePassword')}</Label>
-                  <Input
+                  <PasswordInput
                     id="profile-email-password"
-                    type="password"
                     autoComplete="current-password"
                     value={emailChangePassword}
                     onChange={(e) => setEmailChangePassword(e.target.value)}
@@ -527,27 +527,24 @@ export function AccountSettings({
             <div className="grid gap-4 sm:grid-cols-1 max-w-sm">
               <div className="space-y-2">
                 <Label htmlFor="currentPassword">{t('account.currentPassword')}</Label>
-                <Input
+                <PasswordInput
                   id="currentPassword"
-                  type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="newPassword">{t('account.newPassword')}</Label>
-                <Input
+                <PasswordInput
                   id="newPassword"
-                  type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">{t('account.confirmNewPassword')}</Label>
-                <Input
+                <PasswordInput
                   id="confirmPassword"
-                  type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                 />
@@ -593,9 +590,8 @@ export function AccountSettings({
             <p className="text-sm text-muted-foreground">{t('account.twoFactorDisablePrompt')}</p>
             <div className="max-w-sm space-y-2">
               <Label htmlFor="2fa-disable-password">{t('account.password')}</Label>
-              <Input
+              <PasswordInput
                 id="2fa-disable-password"
-                type="password"
                 value={twoFactorPassword}
                 onChange={(e) => setTwoFactorPassword(e.target.value)}
                 placeholder={t('account.enterPassword')}
@@ -648,9 +644,8 @@ export function AccountSettings({
               </DialogHeader>
               <div className="space-y-2 py-2">
                 <Label htmlFor="2fa-enable-password">{t('account.password')}</Label>
-                <Input
+                <PasswordInput
                   id="2fa-enable-password"
-                  type="password"
                   value={twoFactorPassword}
                   onChange={(e) => setTwoFactorPassword(e.target.value)}
                   placeholder={t('account.enterPassword')}
@@ -757,6 +752,15 @@ export function AccountSettings({
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Active Sessions notice for shared demo environment */}
+      {session?.user?.email?.toLowerCase().includes('demo') && (
+        <AppCard icon={Shield} title="Active Sessions" contentClassName="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            This is a shared demo environment. Other visitors&apos; sessions are hidden for privacy.
+          </p>
+        </AppCard>
+      )}
 
       {/* Account deletion moved to Settings -> Data, where all destructive
           data operations live together. */}

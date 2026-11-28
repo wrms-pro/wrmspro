@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Eye, EyeOff, Loader2, PlayCircle, XCircle } from 'lucide-react'
+import { Loader2, XCircle } from 'lucide-react'
+import { PasswordInput } from '@/components/ui/password-input'
 import { AuthLogo } from '@/components/auth-logo'
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
 import { safeInternalPath } from '@/lib/safe-redirect'
@@ -40,16 +41,7 @@ function GoogleIcon(props: React.ComponentProps<'svg'>) {
   )
 }
 
-const DEMO_EMAIL = 'demo@wrms-pro.com'
-const DEMO_PASSWORD = 'demo'
-
-function SignInFormInner({
-  registrationDisabled,
-  demoMode = false,
-}: {
-  registrationDisabled: boolean
-  demoMode?: boolean
-}) {
+function SignInFormInner({ registrationDisabled }: { registrationDisabled: boolean }) {
   const t = useTranslations('auth.signIn')
   const tc = useTranslations('common')
   const [email, setEmail] = useState('')
@@ -126,40 +118,15 @@ function SignInFormInner({
     }
   }
 
-  const handleDemoSignIn = async () => {
-    setLoading(true)
-    setError('')
-    try {
-      // The middleware gates every POST to sign-in/email on a Turnstile
-      // token, so the demo button has to present one too -- it was sending
-      // none, which made demo sign-in fail outright wherever Turnstile is
-      // configured.
-      const result = await signIn.email(
-        { email: DEMO_EMAIL, password: DEMO_PASSWORD },
-        { headers: { 'x-turnstile-token': turnstileToken } }
-      )
-      if (result.error) {
-        setError(result.error.message || tc('errors.unexpected'))
-        resetTurnstile()
-        setLoading(false)
-      } else {
-        window.location.href = '/dashboard'
-      }
-    } catch {
-      setError(tc('errors.unexpected'))
-      setLoading(false)
-    }
-  }
-
-  // Auto-sign-in when arriving with ?demo=1 (deep-link from marketing site)
+  // Auto-redirect to demo bypass when arriving with ?demo=1 (deep-link from marketing site)
   const autoTriggered = useRef(false)
   useEffect(() => {
-    if (!demoMode || autoTriggered.current) return
-    if (searchParams.get('demo') !== '1') return
-    autoTriggered.current = true
-    void handleDemoSignIn()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoMode, searchParams])
+    if (autoTriggered.current) return
+    if (searchParams.get('demo') === '1') {
+      autoTriggered.current = true
+      window.location.href = '/api/demo/login'
+    }
+  }, [searchParams])
 
   const { data: session, isPending } = useSession()
   useEffect(() => {
@@ -246,35 +213,6 @@ function SignInFormInner({
           </div>
         )}
 
-        {demoMode && (
-          <div className="mb-6">
-            <Button
-              type="button"
-              className="h-12 w-full rounded-xl shadow-md transition-all hover:scale-[1.02]"
-              disabled={loading}
-              onClick={handleDemoSignIn}
-            >
-              {loading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <PlayCircle className="mr-2 h-4 w-4" />
-              )}
-              Try the demo
-            </Button>
-            <p className="mt-3 text-center text-xs text-muted-foreground">
-              Or sign in manually with{' '}
-              <code className="rounded-md bg-secondary/50 px-1.5 py-0.5 border border-border/50">
-                {DEMO_EMAIL}
-              </code>{' '}
-              /{' '}
-              <code className="rounded-md bg-secondary/50 px-1.5 py-0.5 border border-border/50">
-                {DEMO_PASSWORD}
-              </code>
-            </p>
-            <Separator className="my-6 opacity-50" />
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email" className="font-semibold">
@@ -305,31 +243,15 @@ function SignInFormInner({
                 {t('forgotPassword')}
               </Link>
             </div>
-            <div className="relative">
-              <Input
-                ref={passwordRef}
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder={t('passwordPlaceholder')}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl pr-12"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                // Not in the tab order: a keyboard user tabbing from the password
-                // field wants the submit button, not this. It stays reachable by
-                // pointer and to screen readers via the label below.
-                tabIndex={-1}
-                aria-label={showPassword ? tc('form.hidePassword') : tc('form.showPassword')}
-                aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 z-10"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
+            <PasswordInput
+              ref={passwordRef}
+              id="password"
+              placeholder={t('passwordPlaceholder')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="h-12 bg-background/50 border-border/50 focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all rounded-xl"
+            />
           </div>
 
           {turnstileSiteKey && (
@@ -414,13 +336,7 @@ function SignInFormInner({
   )
 }
 
-export function SignInForm({
-  registrationDisabled,
-  demoMode = false,
-}: {
-  registrationDisabled: boolean
-  demoMode?: boolean
-}) {
+export function SignInForm({ registrationDisabled }: { registrationDisabled: boolean }) {
   const tPanel = useTranslations('auth.signIn')
   return (
     <div className="min-h-screen w-full flex bg-background">
@@ -467,7 +383,7 @@ export function SignInForm({
 
         <div className="w-full max-w-md relative z-10">
           <Suspense fallback={<div className="h-[500px] w-full rounded-2xl glass animate-pulse" />}>
-            <SignInFormInner registrationDisabled={registrationDisabled} demoMode={demoMode} />
+            <SignInFormInner registrationDisabled={registrationDisabled} />
           </Suspense>
         </div>
       </div>

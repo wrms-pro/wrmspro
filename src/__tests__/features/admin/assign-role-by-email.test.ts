@@ -1,0 +1,108 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { assignRoleByEmail } from '@/features/admin/Actions/assignRoleByEmail'
+import { db } from '@/lib/db'
+import { getCachedSession } from '@/lib/cached-session'
+
+vi.mock('@/lib/cached-session', () => ({
+  getCachedSession: vi.fn(),
+}))
+
+vi.mock('@/lib/db', () => ({
+  db: {
+    user: {
+      findUnique: vi.fn(),
+      update: vi.fn(),
+    },
+    organizationMember: {
+      findFirst: vi.fn(),
+      upsert: vi.fn(),
+    },
+  },
+}))
+
+describe('assignRoleByEmail', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('rejects unauthenticated requests', async () => {
+    vi.mocked(getCachedSession).mockResolvedValue(null)
+    const res = await assignRoleByEmail({
+      email: 'target@example.com',
+      role: 'admin',
+    })
+    expect(res.success).toBe(false)
+    expect(res.error).toBe('Unauthorized')
+  })
+
+  it('rejects regular members without admin or super admin privileges', async () => {
+    vi.mocked(getCachedSession).mockResolvedValue({
+      user: { id: 'member-1' },
+      session: { id: 's1' },
+    } as any)
+    vi.mocked(db.user.findUnique).mockResolvedValue({ id: 'member-1', isSuperAdmin: false } as any)
+    vi.mocked(db.organizationMember.findFirst).mockResolvedValue({ role: 'member' } as any)
+
+    const res = await assignRoleByEmail({
+      email: 'target@example.com',
+      role: 'admin',
+    })
+    expect(res.success).toBe(false)
+    expect(res.error).toContain('Forbidden')
+  })
+
+  it('allows workshop Owner/Admin to assign admin role to a user by email', async () => {
+    vi.mocked(getCachedSession).mockResolvedValue({
+      user: { id: 'admin-1' },
+      session: { id: 's1' },
+    } as any)
+    vi.mocked(db.user.findUnique)
+      .mockResolvedValueOnce({ id: 'admin-1', isSuperAdmin: false } as any) // caller
+      .mockResolvedValueOnce({ id: 'target-1', email: 'tech@autohauz.com.au' } as any) // target
+    vi.mocked(db.organizationMember.findFirst).mockResolvedValue({
+      organizationId: 'org-123',
+      role: 'owner',
+    } as any)
+    vi.mocked(db.organizationMember.upsert).mockResolvedValue({} as any)
+
+    const res = await assignRoleByEmail({
+      email: 'tech@autohauz.com.au',
+      role: 'admin',
+    })
+    expect(res.success).toBe(true)
+    expect(res.message).toContain('tech@autohauz.com.au assigned role "admin"')
+    expect(db.organizationMember.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          userId_organizationId: {
+            userId: 'target-1',
+            organizationId: 'org-123',
+          },
+        },
+      })
+    )
+  })
+
+  it('allows Super Admin to promote a user to Super Admin', async () => {
+    vi.mocked(getCachedSession).mockResolvedValue({
+      user: { id: 'super-1' },
+      session: { id: 's1' },
+    } as any)
+    vi.mocked(db.user.findUnique)
+      .mockResolvedValueOnce({ id: 'super-1', isSuperAdmin: true } as any) // caller
+      .mockResolvedValueOnce({ id: 'target-2', email: 'lead@wrmspro.com' } as any) // target
+    vi.mocked(db.organizationMember.findFirst).mockResolvedValue(null)
+    vi.mocked(db.user.update).mockResolvedValue({} as any)
+
+    const res = await assignRoleByEmail({
+      email: 'lead@wrmspro.com',
+      role: 'super_admin',
+    })
+    expect(res.success).toBe(true)
+    expect(res.message).toContain('promoted to Super Admin')
+    expect(db.user.update).toHaveBeenCalledWith({
+      where: { id: 'target-2' },
+      data: { isSuperAdmin: true },
+    })
+  })
+})

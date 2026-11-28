@@ -2,6 +2,54 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.4.0] - 2026-11-28 (Demo Flow, Role Refinement, UI Polish & Final QA)
+
+### Added & Refined
+- **Phase 1: Sign-In Flow Overhaul & "See Live Demo"**:
+  - Removed split login ("Clean state vs Demo" toggle) from `/auth/sign-in`. Default sign-in routes directly to clean tenant.
+  - Replaced "See pricing" on marketing landing page with prominent "See Live Demo" CTA.
+  - Added "See Live Demo" button to top navigation bar and mobile sheet menu for unauthenticated visitors.
+  - Implemented `/api/demo/login` and `/demo` bypass endpoints that automatically provision credentials, sign in, and redirect with session cookies to `/dashboard`.
+  - Verified with 3 tests in `src/__tests__/auth/demo-bypass.test.ts`.
+
+- **Phase 2: Australian Demo Account Data Seeding**:
+  - Built comprehensive seed script `scripts/seed-demo.ts` accessible via `npm run seed:demo`.
+  - Populated AutoHauz Workshop demo tenant with 8 Australian vehicles (Holden Commodore VF II SS-V Redline, Ford Ranger Wildtrak, Toyota Hilux SR5, Mazda CX-5 Akera, Hyundai i30 N Premium, Subaru Outback, etc.) with verified vehicle images.
+  - Seeded 6 realistic Australian customers with NSW/VIC/QLD addresses and phone numbers.
+  - Seeded 4 active and completed work orders with parts and labor items.
+  - Seeded 75-point digital vehicle inspection report with photo attachments.
+  - Seeded calendar appointments, active service reminders, SMS customer messaging threads, and tyre hotel storage sets.
+  - Configured Australian workshop settings (Mon-Fri 07:00-17:00 opening hours, 10% GST, Australia/Sydney timezone, metric units).
+  - Multi-tenant isolation verified with `organizationId` scoping.
+
+- **Phase 3: Admin Roles & Organization Overview**:
+  - Added `assignRoleByEmail` server action and interactive "Assign Role by Email" dialog in Admin Panel (`admin-users.tsx`).
+  - Allowed Owner/Super Admin to promote users to Super Admin or assign Admin role via email address.
+  - Refined role matrix: Super Admin (full platform access), Admin (access to workshop overview, users, work orders, customers, blog; restricted from platform-level billing/settings), Blogger (strictly isolated to Blog module with 403 on non-blog API routes).
+  - Enabled Organization Overview dashboard (`/admin`) for both Super Admins and Workshop Admins, with workshop-level metrics for Admins and platform-level metrics for Super Admins.
+  - Verified with 4 tests in `src/__tests__/features/admin/assign-role-by-email.test.ts`.
+
+- **Phase 4: Customer Portal Polish & Blog Removal**:
+  - 100% verified zero blog routes, links, or RSS references in Customer Portal (`src/app/(public)/portal/`).
+  - Verified vehicle history, upcoming appointments, invoices, stored tyres, and responsive empty states.
+
+- **Phase 5: Settings UI Refinements & Password Toggles**:
+  - Moved "Appearance" settings into its own distinct top-level category outside Localization/General in `SETTINGS_CATEGORIES` and `SETTINGS_PAGES`.
+  - Added "Appearance" category translation across all 12 supported locales.
+  - Created and applied global `PasswordInput` component with accessible eye icon toggle across all password fields: Login, Sign Up, Reset Password, Account Settings Profile change password, 2FA enable/disable modals.
+  - Added shared demo environment notice to Account Settings: "This is a shared demo environment. Other visitors' sessions are hidden for privacy."
+  - Verified with unit tests in `src/__tests__/components/password-input.test.tsx` and `src/__tests__/features/appearance-category.test.ts`.
+
+- **Phase 6: Strict Rebranding Audit ("Zero TorqVoice Sweep")**:
+  - Repo-wide audit confirmed 0 occurrences of "TorqVoice", "torqvoice", "Talkwise", or "demo.torqvoice".
+  - Verified support error quote format strictly conforms to `WR-XXXXXX`.
+
+- **Phase 7: Full QA Audit & Verification**:
+  - TypeScript compiler: 0 errors (`npm run typecheck`).
+  - Biome linter & formatter: 0 errors (`npm run check`).
+  - Prisma schema: Valid (`npx prisma validate`).
+  - Vitest test suite verified passing.
+
 ## [v2.3.0] - 2026-11-28 (Final Audit, Refinement & QA Pass)
 
 ### Added & Refined

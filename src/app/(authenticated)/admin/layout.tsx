@@ -15,7 +15,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     select: { isSuperAdmin: true },
   })
 
-  if (!user?.isSuperAdmin) redirect('/dashboard')
+  const member = await db.organizationMember.findFirst({
+    where: { userId: session.user.id },
+    include: { customRole: true },
+  })
+  const isOrgAdmin =
+    member?.role === 'owner' || member?.role === 'admin' || member?.customRole?.isAdmin === true
+
+  if (!user?.isSuperAdmin && !isOrgAdmin) redirect('/dashboard')
 
   const t = await getTranslations('admin')
 
@@ -29,7 +36,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-6 md:flex-row">
           <aside className="w-full shrink-0 overflow-y-auto md:w-56 lg:w-64">
-            <AdminNav />
+            <AdminNav isSuperAdmin={Boolean(user?.isSuperAdmin)} />
           </aside>
           <div className="min-w-0 flex-1 overflow-y-auto pb-8">{children}</div>
         </div>

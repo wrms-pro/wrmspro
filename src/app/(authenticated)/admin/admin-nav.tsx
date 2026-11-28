@@ -33,13 +33,17 @@ const adminNav = [
   },
 ]
 
-export function AdminNav() {
+export function AdminNav({ isSuperAdmin = false }: { isSuperAdmin?: boolean }) {
   const pathname = usePathname()
   const t = useTranslations('admin')
 
+  const items = isSuperAdmin
+    ? adminNav
+    : adminNav.filter((item) => item.href === '/admin' || item.href === '/admin/users')
+
   return (
     <nav className="flex flex-col gap-1">
-      {adminNav.map((item) => {
+      {items.map((item) => {
         const isActive =
           item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href)
         return (

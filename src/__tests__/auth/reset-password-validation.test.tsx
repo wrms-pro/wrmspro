@@ -22,6 +22,8 @@ vi.mock('lucide-react', () => ({
   Gauge: () => <svg data-testid="icon-gauge" />,
   Loader2: () => <svg data-testid="icon-loader" />,
   XCircle: () => <svg data-testid="icon-xcircle" />,
+  Eye: () => <svg data-testid="icon-eye" />,
+  EyeOff: () => <svg data-testid="icon-eye-off" />,
 }))
 
 // Mock UI components (pass-through)

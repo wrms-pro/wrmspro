@@ -42,6 +42,7 @@ export type SettingsPageKey =
 
 export type SettingsCategoryKey =
   | 'general'
+  | 'appearance'
   | 'billing'
   | 'communications'
   | 'workshop'
@@ -65,6 +66,7 @@ export type SettingsPage = {
 
 export const SETTINGS_CATEGORIES: SettingsCategoryKey[] = [
   'general',
+  'appearance',
   'billing',
   'communications',
   'workshop',
@@ -78,8 +80,9 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   { key: 'account', href: '/settings/account', category: 'general' },
   { key: 'team', href: '/settings/team', category: 'general' },
   { key: 'localization', href: '/settings/localization', category: 'general' },
-  { key: 'appearance', href: '/settings/appearance', category: 'general' },
   { key: 'shortcuts', href: '/settings/shortcuts', category: 'general' },
+
+  { key: 'appearance', href: '/settings/appearance', category: 'appearance' },
 
   { key: 'invoice', href: '/settings/invoice', category: 'billing' },
   { key: 'templates', href: '/settings/templates', category: 'billing', gate: 'customTemplates' },

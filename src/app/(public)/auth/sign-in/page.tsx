@@ -33,10 +33,5 @@ export default async function SignInPage({
         select: { value: true },
       })
 
-  return (
-    <SignInForm
-      registrationDisabled={isDemoMode || regSetting?.value === 'true'}
-      demoMode={isDemoMode}
-    />
-  )
+  return <SignInForm registrationDisabled={isDemoMode || regSetting?.value === 'true'} />
 }

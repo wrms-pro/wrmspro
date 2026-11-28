@@ -1,6 +1,7 @@
 import { PageHeader } from '@/components/page-header'
 import { SettingsNav } from './settings-nav'
 import { SettingsPermissionProvider } from './settings-permission-context'
+import { SettingsSpotlight } from '@/features/settings/Components/SettingsSpotlight'
 import { getLayoutData } from '@/lib/get-layout-data'
 import { getFeatures, isCloudMode } from '@/lib/features'
 import { isSupportEnabled } from '@/lib/support'
@@ -44,6 +45,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
 
   return (
     <SettingsPermissionProvider canEdit={canEditSettings}>
+      <SettingsSpotlight />
       <div className="flex h-[calc(100svh-3.5rem-env(safe-area-inset-bottom))] md:h-svh flex-col">
         <PageHeader />
         <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 pt-0">

@@ -2,6 +2,56 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.1.0] - 2026-11-28 (Release Branch: `release/wrmspro-parity-audit`)
+
+### Added & Fixed (Feature Parity Sweep, Blocker Fixes & Blog Module)
+- **Phase 1: Dashboard Blocker Crash Resolved (`WR-S3PEFC`)**:
+  - Eliminated full-page unhandled crash caused by database query failures and unmigrated columns.
+  - Implemented independent widget-level error boundaries in `dashboard-client.tsx` and server fallback stats in `page.tsx`.
+  - Added inline retryable toast notification banner preventing user lockout.
+  - Verified with 4 unit & integration tests in `dashboard-resilience.test.ts`.
+- **Phase 2: Appearance Settings (Themes & Typography)**:
+  - 8 distinct WCAG-compliant color themes (`light`, `dark`, `graphite`, `ocean`, `forest`, `midnight`, `carbon`, `amber`) plus `system` in `src/lib/themes.ts`.
+  - 4 specialized font sets (`default`, `workshop`, `precise`, `legible`) with live job card preview in `FontSetPicker.tsx`.
+  - Clean-room localStorage persistence (`wrmspro-theme`, `wrmspro-font`) and zero-FOUC pre-paint script in `layout.tsx`.
+  - Verified with 8 tests in `appearance-settings.test.ts`.
+- **Phase 3: Workshop Operating Hours, AU Holidays & Calendar Feeds**:
+  - Enforced Mon–Fri 07:00–17:00 default workshop hours with "Copy Monday" action.
+  - Master switch for closures, leave, and public holidays in `calendar.ts`.
+  - Statutory Australian public holidays for all 8 states and territories (NSW, VIC, QLD, WA, SA, TAS, ACT, NT) via Nager.Date.
+  - RFC 5545 `.ics` external holiday calendar feed subscription management (`HolidayFeedsCard.tsx`).
+  - Verified with 7 tests in `workshop-calendar.test.ts`.
+- **Phase 4: OBD-II Diagnostic Trouble Code (DTC) Directory Parity**:
+  - Full SAE J2012 / ISO open-standard fault code dataset across Powertrain (P0/P2), Chassis (C0), Body (B0), and Network (U0) in `dtcDictionary.ts`.
+  - Strict deduplication guarantee ("A fault code that was found no longer has two").
+  - Attach fault codes directly to active vehicles and work orders (`attachFaultCode`, `AttachFindingDialog`).
+  - Verified with 6 tests in `fault-codes.test.ts`.
+- **Phase 5: Tire Hotel Parity**:
+  - End-to-end customer storage set tracking: rack/shelf coordinate allocation, capacity arithmetic with occupancy bands (`empty`, `comfortable`, `tight`, `full`, `over`).
+  - Work order add-on integration, service reminders, and customer portal stored tires tab with tread depths in mm and seasonal badges.
+  - Verified with 4 tests in `tire-hotel-parity.test.ts`.
+- **Phase 6: Settings Sidebar Live Search & Deep-Linking**:
+  - Instant client-side search input at the top of the settings sidebar.
+  - Scored fuzzy and token matching engine (`matcher.ts`) with character highlight `<mark>`.
+  - Deep linking directly to individual cards, switches, and fields.
+  - Spotlight animation ring (`wrmspro:settings-spotlight`) highlighting matched settings.
+  - Keyboard navigation (ArrowDown, ArrowUp, Enter, Escape).
+  - Verified with 6 tests in `settings-search.test.ts`.
+- **Phase 7: Proprietary Blog Module, Blogger Role & Public Marketing Feeds**:
+  - Multi-tenant database models: `BlogPost`, `BlogCategory`, `BlogTag`, `BlogTagOnPost`, `BlogMedia`.
+  - Clean-room server-side HTML sanitizer (`sanitizeHtml.ts`) stripping scripts, malicious event handlers, and unsafe protocols for zero XSS risk.
+  - TipTap rich-text editor with markdown shortcuts, headings, lists, tables, code, blockquotes, and live preview (`BlogEditor.tsx`).
+  - Dedicated "Blogger" staff role with granular permissions (`blog.view`, `blog.write`, `blog.publish`).
+  - Strict Blogger role route isolation: blocked from non-blog operational routes (`/dashboard`, `/work-orders`, `/invoices`, `/settings`), redirected to `/blog`.
+  - Automated auto-publish queue (`/api/cron/publish-blog`).
+  - Public marketing blog at `/blog` and `/blog/[slug]` with dynamic RSS feed at `/blog/rss.xml` and seeded Australian workshop articles.
+  - Full audit log coverage (`blog_create`, `blog_update`, `blog_publish`, `blog_delete`).
+  - Verified with 13 tests in `blog-module.test.ts`.
+- **Phase 8: Parity Gap Sweep & Keyboard Shortcuts Parity**:
+  - Global cheat sheet dialog (`ShortcutsHelpDialog.tsx`) triggered by `?` keypress.
+  - Full keyboard shortcuts registry covering global, navigation, and workshop actions.
+  - Complete parity gap sweep documented in Gap Register.
+
 ## [v2.0.0-rc1] - 2026-11-24 (Release Branch: `release/wrmspro-parity-audit`)
 
 ### Added (Final Verification, Hardening & Playwright E2E Battery)

@@ -54,7 +54,7 @@ export interface Interval {
   end: Date
 }
 
-export const DEFAULT_DAY_START = '08:00'
+export const DEFAULT_DAY_START = '07:00'
 export const DEFAULT_DAY_END = '17:00'
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/

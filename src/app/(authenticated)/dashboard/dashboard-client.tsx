@@ -257,6 +257,7 @@ const observationSeverityColors: Record<string, string> = {
 
 export function DashboardClient({
   stats,
+  statsError,
   currencyCode = 'AUD',
   upcomingReminders = [],
   vehiclesDueForService = [],
@@ -307,6 +308,7 @@ export function DashboardClient({
   customWidgets?: CustomWidget[]
   onboardingChecklist?: OnboardingChecklistData | null
   tireHotelSummary?: TireHotelSummary | null
+  statsError?: string | null
 }) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('dashboard')
@@ -362,7 +364,25 @@ export function DashboardClient({
 
   const persistLayout = (next: DashboardLayout) => {
     setLayout(next)
-    void saveDashboardLayout(next)
+    saveDashboardLayout(next)
+      .then((res) => {
+        if (res && !res.success) {
+          toast.error(res.error || 'Something went wrong saving layout. Click to retry.', {
+            action: {
+              label: 'Retry',
+              onClick: () => persistLayout(next),
+            },
+          })
+        }
+      })
+      .catch(() => {
+        toast.error('Something went wrong saving layout. Click to retry.', {
+          action: {
+            label: 'Retry',
+            onClick: () => persistLayout(next),
+          },
+        })
+      })
   }
   const commitCards = (cards: DashboardLayout['cards']) => persistLayout({ ...layout, cards })
   const toggleCard = (id: string) =>
@@ -371,13 +391,25 @@ export function DashboardClient({
       hidden: hiddenSet.has(id) ? layout.hidden.filter((h) => h !== id) : [...layout.hidden, id],
     })
   const handleResetLayout = () => {
-    setLayout(
-      normalizeLayout(
-        DEFAULT_LAYOUT,
-        widgets.map((w) => customCardId(w.id))
-      )
+    const next = normalizeLayout(
+      DEFAULT_LAYOUT,
+      widgets.map((w) => customCardId(w.id))
     )
-    void resetDashboardLayout()
+    setLayout(next)
+    resetDashboardLayout()
+      .then((res) => {
+        if (res && !res.success) {
+          toast.error(res.error || 'Something went wrong resetting layout.', {
+            action: {
+              label: 'Retry',
+              onClick: () => handleResetLayout(),
+            },
+          })
+        }
+      })
+      .catch(() => {
+        toast.error('Something went wrong resetting layout.')
+      })
   }
 
   const handleWidgetSaved = (w: CustomWidget) => {
@@ -487,6 +519,18 @@ export function DashboardClient({
   return (
     <TooltipProvider>
       <div className="space-y-4">
+        {statsError && (
+          <div className="flex items-center justify-between rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{statsError}</span>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => router.refresh()}>
+              <RotateCcw className="mr-1 h-3.5 w-3.5" />
+              Retry
+            </Button>
+          </div>
+        )}
         {/* Quick stats row */}
         <div
           className={`grid grid-cols-2 gap-2 ${stats.isAdmin ? (stats.lowStockParts > 0 ? 'sm:grid-cols-5' : 'sm:grid-cols-4') : 'sm:grid-cols-2'}`}

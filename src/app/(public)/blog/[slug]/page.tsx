@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { AuthLogo } from '@/components/auth-logo'
 import { getPost, getPosts } from '@/lib/blog'
+import { sanitizeHtml } from '@/features/blog/Lib/sanitizeHtml'
 import {
   SITE_NAME,
   absoluteUrl,
@@ -14,6 +15,8 @@ import {
   DEFAULT_OG_IMAGE,
 } from '@/lib/seo'
 import { COMPANY } from '@/lib/company'
+
+export const dynamicParams = true
 
 export async function generateStaticParams() {
   const posts = await getPosts()
@@ -123,6 +126,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {post.description}
           </p>
 
+          {post.coverImage && (
+            <div className="mt-8 overflow-hidden rounded-2xl border border-border">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={post.coverImage}
+                alt={post.title}
+                className="w-full max-h-96 object-cover"
+              />
+            </div>
+          )}
+
           {/*
             Typography is set here rather than with a prose plugin, which is
             not installed. Headings step down from the h1 above so the document
@@ -143,7 +157,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               [&_th]:border-b [&_th]:border-border [&_th]:py-2 [&_th]:font-semibold
               [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
           >
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+            {post.content.trim().startsWith('<') ? (
+              <div
+                className="space-y-4"
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
+              />
+            ) : (
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+            )}
           </div>
         </article>
 

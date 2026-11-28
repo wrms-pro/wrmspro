@@ -8,6 +8,7 @@ import { FeatureHintProvider } from '@/components/feature-hint'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { cookies, headers } from 'next/headers'
 import { SearchCommand } from '@/features/search/Components/SearchCommand'
+import { ShortcutsHelpDialog } from '@/features/shortcuts/Components/ShortcutsHelpDialog'
 import { NotificationInitializer } from '@/features/notifications/Components/NotificationInitializer'
 import { ConfirmProvider } from '@/components/confirm-dialog'
 import { getLayoutData } from '@/lib/get-layout-data'
@@ -25,7 +26,12 @@ import { UpdateBanner } from '@/components/update-banner'
 import { BroadcastLive } from '@/components/broadcast-live'
 import { CurrencySettingsProvider } from '@/components/currency-settings-context'
 import { getCachedMembership } from '@/lib/cached-session'
-import { PermissionAction, PermissionSubject, resolveAuthorization } from '@/lib/permissions'
+import {
+  isBloggerRole,
+  PermissionAction,
+  PermissionSubject,
+  resolveAuthorization,
+} from '@/lib/permissions'
 import { OnlineTracker } from '@/components/online-tracker'
 import { InstallBanner } from '@/components/pwa-install-prompt'
 import { MobileBottomNav } from '@/components/mobile-bottom-nav'
@@ -131,6 +137,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/settings/subscription')
   }
 
+  // Enforce Blogger role isolation: a staff member assigned dedicated Blogger role
+  // is strictly isolated to the Blog module and blocked from all core workshop routes.
+  if (isBloggerRole(membership)) {
+    if (!pathname.startsWith('/blog') && !pathname.startsWith('/api/blog')) {
+      redirect('/blog')
+    }
+  }
+
   // Feature hints and licence keys come from getLayoutData's settings query,
   // so the layout no longer opens a second transaction for them.
   const settingValues = data.layoutSettings
@@ -219,6 +233,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                     </div>
                   </SidebarInset>
                   <SearchCommand />
+                  <ShortcutsHelpDialog />
                   {isOwnerOrAdmin && <NotificationInitializer />}
                   <OnlineTracker />
                   {/* A workshop with no time zone gets the browser's, once. */}

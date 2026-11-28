@@ -904,6 +904,10 @@ model Organization {
   backupRuns                  BackupRun[]
   memberSignatures            MemberSignature[]
   technicianLoginCodes        TechnicianLoginCode[]
+  blogPosts                   BlogPost[]
+  blogCategories              BlogCategory[]
+  blogTags                    BlogTag[]
+  blogMedia                   BlogMedia[]
 
   @@map("organizations")
 }
@@ -2484,4 +2488,95 @@ model TechnicianLoginCode {
   @@unique([organizationId, technicianId])
   @@index([organizationId])
   @@map("technician_login_codes")
+}
+
+/// Marketing and technical knowledge articles published by workshop staff or dedicated bloggers.
+model BlogPost {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String
+  description    String?
+  content        String          @db.Text
+  coverImage     String?
+  author         String          @default("WRMS Pro")
+  status         String          @default("draft") /// draft, scheduled, published, archived
+  publishedAt    DateTime?
+  scheduledFor   DateTime?
+  readingMinutes Int             @default(1)
+  categoryId     String?
+  category       BlogCategory?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags           BlogTagOnPost[]
+  media          BlogMedia[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status])
+  @@index([publishedAt])
+  @@map("blog_posts")
+}
+
+/// Category taxonomies for organization blog posts.
+model BlogCategory {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String
+  description    String?
+  posts          BlogPost[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+  @@map("blog_categories")
+}
+
+/// Tag taxonomies for organization blog posts.
+model BlogTag {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String
+  posts          BlogTagOnPost[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+  @@map("blog_tags")
+}
+
+model BlogTagOnPost {
+  postId String
+  tagId  String
+  post   BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+  @@map("blog_tags_on_posts")
+}
+
+/// Media assets uploaded and attached to blog posts.
+model BlogMedia {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  url            String
+  fileName       String
+  fileSize       Int
+  mimeType       String
+  altText        String?
+  postId         String?
+  post           BlogPost?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId])
+  @@index([postId])
+  @@map("blog_media")
 }

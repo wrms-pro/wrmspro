@@ -1,9 +1,8 @@
 import { getPosts } from '@/lib/blog'
 import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from '@/lib/seo'
 
-// The feed is built entirely from markdown on disk, which cannot change
-// between deploys, so it is prerendered rather than read per request.
-export const dynamic = 'force-static'
+// Dynamically generate the feed from database published posts and file posts
+export const dynamic = 'force-dynamic'
 
 /** XML has five characters that cannot appear raw in text or an attribute. */
 function escapeXml(value: string): string {

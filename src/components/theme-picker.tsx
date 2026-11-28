@@ -21,15 +21,16 @@ function ThemeSwatch({ colors }: { colors: [string, string, string] }) {
   )
 }
 
-/**
- * Grid of theme presets. Selecting one applies it immediately and stores it in
- * the browser, so there is nothing to save on the server.
- */
-export function ThemePicker() {
+export function ThemePicker({
+  selectedTheme,
+  onSelect,
+}: {
+  selectedTheme?: ThemePreference
+  onSelect?: (theme: ThemePreference) => void
+}) {
   const t = useTranslations('settings')
-  // The stored preference is only known on the client; `hydrated` says when
-  // it has been read, so no card is marked selected before that.
-  const { theme, setTheme, hydrated: mounted } = useTheme()
+  const { theme, setTheme, hydrated } = useTheme()
+  const activeTheme = selectedTheme || theme
 
   const options: Array<{
     id: ThemePreference
@@ -41,27 +42,34 @@ export function ThemePicker() {
       label: t(`appearance.themes.${definition.id}`),
       swatch: definition.swatch,
     })),
+    { id: 'system', label: t('appearance.themes.system') || 'System' },
   ]
+
+  const handleSelect = (id: ThemePreference) => {
+    setTheme(id)
+    onSelect?.(id)
+  }
 
   return (
     <div
       className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
       role="radiogroup"
-      aria-label={t('appearance.themeLabel')}
+      aria-label={t('appearance.themeLabel') || 'Theme'}
     >
       {options.map((option) => {
-        const selected = mounted && theme === option.id
+        const selected = hydrated && activeTheme === option.id
         return (
           <button
             key={option.id}
             type="button"
             role="radio"
             aria-checked={selected}
-            onClick={() => setTheme(option.id)}
+            data-testid={`theme-option-${option.id}`}
+            onClick={() => handleSelect(option.id)}
             className={cn(
-              'group relative rounded-lg border p-2 text-left transition-colors',
+              'group relative rounded-lg border p-2 text-left transition-colors cursor-pointer',
               'hover:border-brand/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              selected ? 'border-brand ring-2 ring-brand/40' : 'border-border'
+              selected ? 'border-brand ring-2 ring-brand/40 bg-brand/5' : 'border-border'
             )}
           >
             {option.swatch ? (

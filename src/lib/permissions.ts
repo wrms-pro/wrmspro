@@ -51,6 +51,8 @@ export enum PermissionSubject {
    * nor the other way round.
    */
   TIMESHEETS = 'timesheets',
+  /** Workshop blog and marketing content management. */
+  BLOG = 'blog',
 }
 
 export type PermissionInput = {
@@ -257,6 +259,17 @@ export const permissionGroups: PermissionGroup[] = [
       { action: PermissionAction.UPDATE, label: 'Edit' },
     ],
   },
+  {
+    name: 'Blog',
+    subject: PermissionSubject.BLOG,
+    permissions: [
+      { action: PermissionAction.READ, label: 'View blog articles (blog.view)' },
+      { action: PermissionAction.CREATE, label: 'Create blog articles (blog.create)' },
+      { action: PermissionAction.UPDATE, label: 'Write & edit articles (blog.write)' },
+      { action: PermissionAction.DELETE, label: 'Delete blog articles (blog.delete)' },
+      { action: PermissionAction.APPROVE, label: 'Publish articles (blog.publish)' },
+    ],
+  },
 ]
 
 export function hasPermission(
@@ -378,4 +391,30 @@ export function canManageBilling(membership: MembershipForAuthorization): boolea
     action: PermissionAction.UPDATE,
     subject: PermissionSubject.SETTINGS,
   })
+}
+
+/**
+ * Checks whether a staff member holds a dedicated "Blogger" role.
+ * A Blogger has blog permissions but is strictly isolated from core workshop data
+ * (work orders, customers, vehicles, financial billing, inventory).
+ */
+export function isBloggerRole(membership: MembershipForAuthorization | null | undefined): boolean {
+  if (!membership || !membership.roleId) return false
+  if (membership.role === 'owner' || membership.role === 'admin') return false
+  if (membership.customRole?.isAdmin) return false
+
+  const permissions = membership.customRole?.permissions ?? []
+  const hasBlog = permissions.some((p) => p.subject === PermissionSubject.BLOG)
+  const hasCoreWorkshopAccess = permissions.some(
+    (p) =>
+      p.subject === PermissionSubject.WORK_ORDERS ||
+      p.subject === PermissionSubject.INVOICES ||
+      p.subject === PermissionSubject.BILLING ||
+      p.subject === PermissionSubject.CUSTOMERS ||
+      p.subject === PermissionSubject.VEHICLES ||
+      p.subject === PermissionSubject.INVENTORY ||
+      p.subject === PermissionSubject.SETTINGS
+  )
+
+  return hasBlog && !hasCoreWorkshopAccess
 }

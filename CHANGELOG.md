@@ -2,6 +2,16 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.2.0] - 2026-11-28 (Release Branch: `release/wrmspro-parity-audit`)
+
+### Fixed (Final QA & Hardening Pass)
+- **API Error Leak Guard (`work-orders/route.ts`)**: Replaced raw `err.message` interpolation in the work-orders catch block with `apiError(err, { fallback: 'Internal Server Error' })`. All 14 no-error-message-leak tests confirmed passing (`src/__tests__/api/no-error-message-leaks.test.ts`).
+- **Blog Module — Blogger Role 403 Isolation (API Layer)**: `GET /api/work-orders` and `POST /api/work-orders` now explicitly return HTTP 403 (`Forbidden: Blogger role is strictly isolated from work orders`) when called by any staff member whose custom role satisfies `isBloggerRole()`. Role boundary is enforced at: (1) UI layout redirect in `src/app/(authenticated)/layout.tsx`, (2) sidebar subject filter in `src/components/app-sidebar.tsx`, and (3) server API guard in `src/app/api/work-orders/route.ts`.
+- **Biome Format Fixes**: Resolved multi-line ternary formatting divergences in `workshop-calendar.test.ts` after `npx biome check --write`. 1,548 files verified clean.
+- **Severity Enum Expansion (`attachFaultCodeSchema`)**: Expanded allowed fault-code severity values to include `low`, `medium`, `high`, and `critical` in addition to the existing `minor`, `needs_work`, `immediate_attention`, `urgent`. Added `mapSeverity()` bridge helper in `faultCodeActions.ts`.
+- **TypeScript Compile**: 0 errors (`npx tsc --noEmit`). All new Blog, Blogger isolation, and API guard modules pass strict type checking.
+- **Prisma Schema**: Schema valid (`npx prisma validate`). Blog module models (`BlogPost`, `BlogCategory`, `BlogTag`, `BlogTagOnPost`, `BlogMedia`) correctly defined with tenant-scoped `organizationId` FKs and RLS-compatible structure.
+
 ## [v2.1.0] - 2026-11-28 (Release Branch: `release/wrmspro-parity-audit`)
 
 ### Added & Fixed (Feature Parity Sweep, Blocker Fixes & Blog Module)

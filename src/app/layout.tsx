@@ -22,6 +22,7 @@ import { ConnectionStatus } from '@/components/connection-status'
 import { NavigationProgress } from '@/components/navigation-progress'
 import Script from 'next/script'
 import './globals.css'
+import './fonts.css'
 
 const jakartaSans = Plus_Jakarta_Sans({
   variable: '--font-geist-sans',
@@ -145,7 +146,7 @@ export default async function RootLayout({
           id="theme-script"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var t=localStorage.getItem('WRMS Pro-theme')||localStorage.getItem('wrms-theme')||'light';if(t!=='light'&&t!=='dark'){t='light'}c.add(t)}catch(e){c.add('light')}})()`,
+            __html: `(function(){try{var c=document.documentElement.classList;var p=location.pathname;if(p.indexOf('/share/')===0||p.indexOf('/portal')===0){c.add('light');return}var t=localStorage.getItem('wrmspro-theme')||localStorage.getItem('WRMS Pro-theme')||localStorage.getItem('wrms-theme')||'system';if(t==='system'||!t){var d=window.matchMedia('(prefers-color-scheme: dark)').matches;c.add(d?'dark':'light')}else if(t==='dark'||t==='light'){c.add(t)}else{var lightPresets=['graphite','ocean','forest'];var isLight=lightPresets.indexOf(t)!==-1;c.add(isLight?'light':'dark');c.add('theme-'+t)}var f=localStorage.getItem('wrmspro-font')||localStorage.getItem('wrms-font');if(f&&f!=='default'){c.add('font-set-'+f)}}catch(e){c.add('light')}})()`,
           }}
         />
         {/* Chrome fires `beforeinstallprompt` once, as soon as it has read the

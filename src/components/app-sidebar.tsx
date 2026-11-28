@@ -40,6 +40,7 @@ import {
   Activity,
   BarChart3,
   Bell,
+  BookOpen,
   Building2,
   CalendarDays,
   Car,
@@ -260,6 +261,15 @@ export function AppSidebar({
     },
   ].filter((item) => canAccess(item.subject))
 
+  const blogItems = [
+    {
+      titleKey: 'sidebar.blog' as const,
+      url: '/blog',
+      icon: BookOpen,
+      subject: 'blog',
+    },
+  ].filter((item) => canAccess(item.subject))
+
   const closeMobileSidebar = () => {
     if (isMobile) setOpenMobile(false)
   }
@@ -467,6 +477,14 @@ export function AppSidebar({
           <SidebarGroup>
             <SidebarGroupLabel>{t('sidebar.business')}</SidebarGroupLabel>
             <SidebarMenu className="gap-2">{renderNavGroup(businessItems)}</SidebarMenu>
+          </SidebarGroup>
+        )}
+
+        {/* Marketing / Blog */}
+        {blogItems.length > 0 && activeOrgId && (
+          <SidebarGroup>
+            <SidebarGroupLabel>{t('sidebar.marketing')}</SidebarGroupLabel>
+            <SidebarMenu className="gap-2">{renderNavGroup(blogItems)}</SidebarMenu>
           </SidebarGroup>
         )}
 

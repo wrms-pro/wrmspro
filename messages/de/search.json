@@ -6,5 +6,11 @@
   "searchFailed": "Die Suche ist derzeit nicht verfügbar. Bitte versuchen Sie es gleich erneut.",
   "recentCustomers": "Zuletzt genutzte Kunden",
   "services": "Serviceeinträge",
-  "toClose": "zum Schließen"
+  "toClose": "zum Schließen",
+  "settingsSearch": {
+    "placeholder": "Search settings…",
+    "label": "Search settings",
+    "empty": "No setting matches “{query}”",
+    "shortcutHint": "Press {shortcut} anywhere to search"
+  }
 }

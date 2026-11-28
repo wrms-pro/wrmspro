@@ -43,26 +43,27 @@ function directTenantTables(): string[] {
 
 const policed = [...SQL.matchAll(/CREATE POLICY "(\w+)_tenant_isolation"/g)].map((m) => m[1]).sort()
 
-describe('RLS policy coverage (88/88 tables)', () => {
+describe('RLS policy coverage (93/93 tables)', () => {
   const directTables = directTenantTables()
 
   it('found all direct tenant tables in prisma schema', () => {
-    // 62 Prisma models carrying organizationId
-    expect(directTables.length).toBe(62)
+    // 66 Prisma models carrying organizationId (62 direct + 4 circular/platform)
+    expect(directTables.length).toBe(66)
   })
 
-  it('policies all 88 tenant tables without omissions', () => {
-    expect(policed).toHaveLength(88)
+  it('policies all 93 tenant tables without omissions', () => {
+    expect(policed).toHaveLength(93)
     // Every direct table (including the 3 circular-fallback tables and audit_logs) is policed
     for (const t of directTables) {
       expect(policed).toContain(t)
     }
   })
 
-  it('includes policies for all 26 cascade child tables', () => {
+  it('includes policies for all 27 cascade child tables', () => {
     const cascadeExpected = [
       'ai_chat_messages',
       'ai_generated_messages',
+      'blog_tags_on_posts',
       'custom_field_values',
       'fuel_logs',
       'inspection_items',
@@ -88,7 +89,7 @@ describe('RLS policy coverage (88/88 tables)', () => {
       'vehicle_findings',
       'webhook_deliveries',
     ]
-    expect(cascadeExpected).toHaveLength(26)
+    expect(cascadeExpected).toHaveLength(27)
     for (const child of cascadeExpected) {
       expect(policed).toContain(child)
     }
@@ -101,12 +102,12 @@ describe('RLS policy coverage (88/88 tables)', () => {
     expect(RAW_SQL).toMatch(/circular/)
   })
 
-  it('forces the policies on the table owner too (88 enabled, 88 forced)', () => {
+  it('forces the policies on the table owner too (93 enabled, 93 forced)', () => {
     const enabled = SQL.match(/^[^-].*ENABLE ROW LEVEL SECURITY;$/gm) ?? []
     const forced = SQL.match(/^[^-].*FORCE ROW LEVEL SECURITY;$/gm) ?? []
-    expect(enabled).toHaveLength(88)
-    expect(forced).toHaveLength(88)
-    expect(policed).toHaveLength(88)
+    expect(enabled).toHaveLength(93)
+    expect(forced).toHaveLength(93)
+    expect(policed).toHaveLength(93)
   })
 
   it('warns that the current connection role bypasses it entirely', () => {

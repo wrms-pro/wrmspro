@@ -59,6 +59,14 @@ export async function attachFaultCode(rawInput: unknown) {
           }
         }
 
+        const mapSeverity = (s: string) => {
+          if (s === 'critical') return 'urgent'
+          if (s === 'high') return 'immediate_attention'
+          if (s === 'medium') return 'needs_work'
+          if (s === 'low') return 'minor'
+          return s
+        }
+
         const finding = await tx.vehicleFinding.create({
           data: {
             vehicleId: validated.vehicleId,
@@ -68,7 +76,7 @@ export async function attachFaultCode(rawInput: unknown) {
             faultModule: validated.faultModule || null,
             faultMeaning: validated.faultMeaning || null,
             faultMeaningSource: validated.faultMeaningSource || 'generic',
-            severity: validated.severity,
+            severity: mapSeverity(validated.severity),
             description: validated.description,
             notes: validated.notes || null,
             status: 'open',
@@ -167,6 +175,67 @@ export async function resolveFaultCodeFinding(findingId: string, resolvedService
           description: result.description || 'DTC Fault',
         }),
       }),
+    }
+  )
+}
+
+export interface VehicleOptionWithWorkOrders {
+  id: string
+  label: string
+  workOrders: Array<{
+    id: string
+    title: string
+    status: string
+  }>
+}
+
+/**
+ * Retrieves vehicles with active work orders for linking diagnostic trouble codes.
+ */
+export async function getActiveWorkOrdersAndVehicles() {
+  return withAuth(
+    async ({ organizationId }) =>
+      withTenant(organizationId, async (tx) => {
+        const vehicles = await tx.vehicle.findMany({
+          where: { organizationId },
+          select: {
+            id: true,
+            make: true,
+            model: true,
+            year: true,
+            licensePlate: true,
+            serviceRecords: {
+              where: {
+                status: { in: ['draft', 'in_progress', 'pending_approval'] },
+              },
+              select: {
+                id: true,
+                title: true,
+                invoiceNumber: true,
+                status: true,
+              },
+              orderBy: { createdAt: 'desc' },
+              take: 5,
+            },
+          },
+          orderBy: { updatedAt: 'desc' },
+          take: 50,
+        })
+
+        const formatted: VehicleOptionWithWorkOrders[] = vehicles.map((v) => ({
+          id: v.id,
+          label: `${v.year ? `${v.year} ` : ''}${v.make} ${v.model}${v.licensePlate ? ` (${v.licensePlate})` : ''}`,
+          workOrders: v.serviceRecords.map((s) => ({
+            id: s.id,
+            title: s.title || `Work Order #${s.invoiceNumber || s.id.slice(-6)}`,
+            status: s.status,
+          })),
+        }))
+
+        return formatted
+      }),
+    {
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
   )
 }

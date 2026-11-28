@@ -590,3 +590,48 @@ export async function updatePortalSlug(slug: string | null): Promise<ActionResul
     }
   )
 }
+
+/**
+ * The tyres the workshop stores for one of the customer's vehicles, for that
+ * vehicle's portal page.
+ */
+export async function getPortalVehicleTires(vehicleId: string) {
+  return withPortalAuth(async ({ customerId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+      const sets = await tx.tireSet.findMany({
+        where: {
+          organizationId,
+          status: 'stored',
+          vehicleId,
+          vehicle: { customerId },
+        },
+        select: {
+          id: true,
+          season: true,
+          studded: true,
+          brand: true,
+          model: true,
+          size: true,
+          quantity: true,
+          withRims: true,
+          measurements: {
+            select: {
+              position: true,
+              treadDepthMm: true,
+            },
+            orderBy: { measuredAt: 'desc' },
+            take: 4,
+          },
+          checkedInAt: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+
+      return sets.map(({ checkedInAt, createdAt, ...set }) => ({
+        ...set,
+        storedSince: (checkedInAt ?? createdAt).toISOString(),
+      }))
+    })
+  )
+}

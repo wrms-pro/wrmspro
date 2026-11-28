@@ -62,7 +62,8 @@
     "tireForecast": "Следующий сезон",
     "whatsapp": "WhatsApp",
     "faultCodes": "Транспортные средства",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "blog": "Blog"
   },
   "search": "Поиск...",
   "shortcut": "Ctrl+K",
@@ -123,6 +124,8 @@
     "suppliers": "Поставщики",
     "purchaseOrders": "Заказы на закупку",
     "faultCodes": "Транспортные средства",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "marketing": "Marketing",
+    "blog": "Blog"
   }
 }

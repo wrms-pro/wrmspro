@@ -62,7 +62,8 @@
     "tireForecast": "Volgend seizoen",
     "whatsapp": "WhatsApp",
     "faultCodes": "Voertuigen",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "blog": "Blog"
   },
   "search": "Zoeken...",
   "shortcut": "Ctrl+K",
@@ -123,6 +124,8 @@
     "suppliers": "Leveranciers",
     "purchaseOrders": "Inkooporders",
     "faultCodes": "Voertuigen",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "marketing": "Marketing",
+    "blog": "Blog"
   }
 }

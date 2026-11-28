@@ -30,6 +30,8 @@ jobs:
       - run: npx prisma generate
 
       - run: npm run typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
 
       # Multi-tenancy here is enforced by convention, not by the type system.
       # This is the check that makes the convention hold: it fails the build on

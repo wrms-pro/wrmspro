@@ -1,24 +1,6 @@
 import { readFile, readdir } from 'fs/promises'
 import { join } from 'path'
-
-/**
- * File-backed blog posts.
- *
- * Markdown files on disk rather than rows in the database, deliberately:
- *
- * - Posts are reviewed the same way code is. A drafting script can open a
- *   pull request, and a person reads it before it is public. Google's spam
- *   policy on scaled content abuse is aimed squarely at sites that publish
- *   generated pages without that step, and the penalty is site-wide, so the
- *   review gate is the feature rather than an inconvenience.
- * - Every post is in git, so a bad edit is recoverable and every change has
- *   an author and a date.
- * - Nothing to migrate, no admin screen to build, and the marketing site keeps
- *   working if the database is down.
- *
- * Frontmatter is parsed here rather than with gray-matter: the field set is
- * small and fixed, and it saves a dependency.
- */
+import { db } from '@/lib/db'
 
 export type BlogPost = {
   slug: string
@@ -31,6 +13,8 @@ export type BlogPost = {
   draft: boolean
   readingMinutes: number
   content: string
+  category?: string
+  coverImage?: string
 }
 
 const BLOG_DIR = join(process.cwd(), 'content', 'blog')
@@ -56,13 +40,12 @@ function parseFrontmatter(raw: string): { data: Record<string, string>; body: st
   return { data, body: match[2] }
 }
 
-/** 200 wpm is the usual reading estimate; close enough to be useful, honest enough not to promise precision. */
 function readingMinutes(body: string): number {
   const words = body.trim().split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.round(words / 200))
 }
 
-function toPost(fileName: string, raw: string): BlogPost {
+function toFilePost(fileName: string, raw: string): BlogPost {
   const { data, body } = parseFrontmatter(raw)
   return {
     slug: fileName.replace(/\.md$/, ''),
@@ -83,25 +66,111 @@ function toPost(fileName: string, raw: string): BlogPost {
   }
 }
 
-/** Published posts, newest first. Drafts never reach the site or the sitemap. */
+/**
+ * Published posts, newest first. Queries live database first and merges with file posts.
+ */
 export async function getPosts(): Promise<BlogPost[]> {
-  let files: string[]
+  const postsMap = new Map<string, BlogPost>()
+
+  // 1. Fetch from Database
   try {
-    files = await readdir(BLOG_DIR)
+    const dbPosts = await db.blogPost.findMany({
+      where: {
+        status: 'published',
+        publishedAt: { lte: new Date() },
+      },
+      orderBy: { publishedAt: 'desc' },
+      include: {
+        category: { select: { name: true } },
+        tags: { include: { tag: { select: { name: true } } } },
+      },
+    })
+
+    for (const p of dbPosts) {
+      postsMap.set(p.slug, {
+        slug: p.slug,
+        title: p.title,
+        description: p.description || '',
+        publishedAt: p.publishedAt ? p.publishedAt.toISOString() : p.createdAt.toISOString(),
+        updatedAt: p.updatedAt ? p.updatedAt.toISOString() : undefined,
+        author: p.author || 'WRMS Pro',
+        tags: p.tags.map((t) => t.tag.name),
+        draft: false,
+        readingMinutes: p.readingMinutes || readingMinutes(p.content),
+        content: p.content,
+        category: p.category?.name,
+        coverImage: p.coverImage || undefined,
+      })
+    }
   } catch {
-    return []
+    // Database might be warming up or offline; continue to file fallback
   }
 
-  const posts = await Promise.all(
-    files
-      .filter((f) => f.endsWith('.md'))
-      .map(async (f) => toPost(f, await readFile(join(BLOG_DIR, f), 'utf8')))
-  )
+  // 2. Fetch from Disk Files
+  try {
+    const files = await readdir(BLOG_DIR)
+    const filePosts = await Promise.all(
+      files
+        .filter((f) => f.endsWith('.md'))
+        .map(async (f) => toFilePost(f, await readFile(join(BLOG_DIR, f), 'utf8')))
+    )
 
-  return posts.filter((p) => !p.draft).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+    for (const fp of filePosts) {
+      if (!fp.draft && !postsMap.has(fp.slug)) {
+        postsMap.set(fp.slug, fp)
+      }
+    }
+  } catch {
+    // Files directory not present
+  }
+
+  return Array.from(postsMap.values()).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 }
 
 export async function getPost(slug: string): Promise<BlogPost | null> {
-  const posts = await getPosts()
-  return posts.find((p) => p.slug === slug) ?? null
+  // 1. Check Database
+  try {
+    const dbPost = await db.blogPost.findFirst({
+      where: {
+        slug,
+        status: 'published',
+      },
+      include: {
+        category: { select: { name: true } },
+        tags: { include: { tag: { select: { name: true } } } },
+      },
+    })
+
+    if (dbPost) {
+      return {
+        slug: dbPost.slug,
+        title: dbPost.title,
+        description: dbPost.description || '',
+        publishedAt: dbPost.publishedAt
+          ? dbPost.publishedAt.toISOString()
+          : dbPost.createdAt.toISOString(),
+        updatedAt: dbPost.updatedAt ? dbPost.updatedAt.toISOString() : undefined,
+        author: dbPost.author || 'WRMS Pro',
+        tags: dbPost.tags.map((t) => t.tag.name),
+        draft: false,
+        readingMinutes: dbPost.readingMinutes || readingMinutes(dbPost.content),
+        content: dbPost.content,
+        category: dbPost.category?.name,
+        coverImage: dbPost.coverImage || undefined,
+      }
+    }
+  } catch {
+    // DB fallback
+  }
+
+  // 2. Check File
+  try {
+    const raw = await readFile(join(BLOG_DIR, `${slug}.md`), 'utf8')
+    const fp = toFilePost(`${slug}.md`, raw)
+    if (!fp.draft) return fp
+  } catch {
+    // Not found
+  }
+
+  return null
 }

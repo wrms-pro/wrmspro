@@ -37,10 +37,14 @@ export const KEYBOARD_SHORTCUTS: KeyboardShortcut[] = [
   { key: 'g c', label: 'g then c', description: 'Go to Customers', category: 'navigation' },
   { key: 'g i', label: 'g then i', description: 'Go to Invoices', category: 'navigation' },
   { key: 'g q', label: 'g then q', description: 'Go to Quotes', category: 'navigation' },
+  { key: 'g t', label: 'g then t', description: 'Go to Tire Hotel', category: 'navigation' },
+  { key: 'g b', label: 'g then b', description: 'Go to Blog Articles', category: 'navigation' },
+  { key: 'g s', label: 'g then s', description: 'Go to Settings', category: 'navigation' },
 
   // Actions
   { key: 'n w', label: 'n then w', description: 'Create new Work Order', category: 'actions' },
   { key: 'n q', label: 'n then q', description: 'Create new Quote', category: 'actions' },
   { key: 'n c', label: 'n then c', description: 'Create new Customer', category: 'actions' },
   { key: 'n v', label: 'n then v', description: 'Create new Vehicle', category: 'actions' },
+  { key: 'n b', label: 'n then b', description: 'Create new Blog Article', category: 'actions' },
 ]

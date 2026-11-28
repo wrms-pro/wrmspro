@@ -6,5 +6,11 @@
   "searchFailed": "Arama şu anda kullanılamıyor. Lütfen birazdan tekrar deneyin.",
   "recentCustomers": "Son müşteriler",
   "services": "Servis kayıtları",
-  "toClose": "kapatmak için"
+  "toClose": "kapatmak için",
+  "settingsSearch": {
+    "placeholder": "Search settings…",
+    "label": "Search settings",
+    "empty": "No setting matches “{query}”",
+    "shortcutHint": "Press {shortcut} anywhere to search"
+  }
 }

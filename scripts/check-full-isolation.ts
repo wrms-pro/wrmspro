@@ -23,6 +23,7 @@ async function main() {
 
   const directTenantTables = [
     'ai_chats', 'app_settings', 'backup_destinations', 'backup_runs',
+    'blog_categories', 'blog_media', 'blog_posts', 'blog_tags',
     'condition_mark_types', 'condition_marks', 'custom_field_definitions',
     'customer_magic_links', 'customer_sms_codes', 'customers',
     'dashboard_widgets', 'document_design_snapshots', 'document_designs',
@@ -46,7 +47,7 @@ async function main() {
   ];
 
   const cascadeChildTables = [
-    'ai_chat_messages', 'ai_generated_messages', 'custom_field_values',
+    'ai_chat_messages', 'ai_generated_messages', 'blog_tags_on_posts', 'custom_field_values',
     'fuel_logs', 'inspection_items', 'inspection_template_items',
     'inspection_template_sections', 'labor_preset_items', 'labor_preset_parts',
     'notes', 'payments', 'price_list_items', 'purchase_order_lines',

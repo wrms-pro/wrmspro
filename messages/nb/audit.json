@@ -217,7 +217,11 @@
     "technician_kiosk_create_token": "Created Tablet Kiosk Token",
     "technician_pin_set": "Set Technician Quick PIN",
     "backup_restore_executed": "Sikkerhetskopi-gjenoppretting utført",
-    "share_links_revoke": "Delingslenke tilbakekalt"
+    "share_links_revoke": "Delingslenke tilbakekalt",
+    "blog_create": "Created Blog Article",
+    "blog_update": "Updated Blog Article",
+    "blog_publish": "Published Blog Article",
+    "blog_delete": "Deleted Blog Article"
   },
   "summary": {
     "customField_create": "Opprettet egendefinert felt Â«{name}Â»",
@@ -361,6 +365,10 @@
     "condition_mark_remove": "Removed condition mark",
     "condition_mark_carry": "Carried forward {count, plural, one {# condition mark} other {# condition marks}}",
     "condition_map_on_invoice_on": "Enabled condition map on invoice",
-    "condition_map_on_invoice_off": "Disabled condition map on invoice"
+    "condition_map_on_invoice_off": "Disabled condition map on invoice",
+    "blog_create": "Created article \"{title}\"",
+    "blog_update": "Updated article \"{title}\"",
+    "blog_publish": "Changed publication status of \"{title}\" to {status}",
+    "blog_delete": "Deleted article \"{title}\""
   }
 }

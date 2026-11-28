@@ -62,7 +62,8 @@
     "tireForecast": "Neste sesong",
     "whatsapp": "WhatsApp",
     "faultCodes": "Kjøretøy",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "blog": "Blog"
   },
   "search": "Søk...",
   "shortcut": "Ctrl+K",
@@ -123,6 +124,8 @@
     "suppliers": "Leverandører",
     "purchaseOrders": "Innkjøpsordrer",
     "faultCodes": "Kjøretøy",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "marketing": "Marketing",
+    "blog": "Blog"
   }
 }

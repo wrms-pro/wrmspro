@@ -1,9 +1,12 @@
 import { PortalShell } from '@/features/portal/Components/PortalShell'
-import { getPortalVehicleDetail } from '@/features/portal/Actions/portalActions'
+import {
+  getPortalVehicleDetail,
+  getPortalVehicleTires,
+} from '@/features/portal/Actions/portalActions'
 import { AppCard } from '@/components/app-card'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ClipboardCheck, Download, Wrench } from 'lucide-react'
+import { ClipboardCheck, Download, Wrench, CircleDot } from 'lucide-react'
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { withTenant } from '@/lib/tenant-db'
@@ -27,8 +30,9 @@ export default async function PortalVehicleDetailPage({
   const t = await getTranslations('portal.vehicles')
   const tInvoices = await getTranslations('portal.invoices')
   const tWarranty = await getTranslations('vehicles.services.warranty.status')
-  const [result, workshopSettings] = await Promise.all([
+  const [result, tiresRes, workshopSettings] = await Promise.all([
     getPortalVehicleDetail(vehicleId),
+    getPortalVehicleTires(vehicleId).catch(() => null),
     withTenant(orgId, (tx) =>
       tx.appSetting.findMany({
         where: {
@@ -39,6 +43,7 @@ export default async function PortalVehicleDetailPage({
       })
     ),
   ])
+  const tires = tiresRes?.success ? (tiresRes.data ?? []) : []
   const setting = (key: string) => workshopSettings.find((s) => s.key === key)?.value
   // Automotive workshop
   // The workshop's own unit, as everywhere else in the app. This said "mi"
@@ -86,6 +91,9 @@ export default async function PortalVehicleDetailPage({
             <TabsTrigger value="inspections">
               {t('inspectionsTab', { count: v.inspections.length })}
             </TabsTrigger>
+            {tires.length > 0 && (
+              <TabsTrigger value="tires">Stored Tyres ({tires.length})</TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="service-history" className="mt-4">
@@ -228,6 +236,55 @@ export default async function PortalVehicleDetailPage({
               )}
             </AppCard>
           </TabsContent>
+
+          {tires.length > 0 && (
+            <TabsContent value="tires" className="mt-4">
+              <AppCard icon={CircleDot} title="Stored Tyres (Tyre Hotel)" badge={tires.length}>
+                <div className="divide-y divide-border/60">
+                  {tires.map((set) => (
+                    <div key={set.id} className="py-4 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h4 className="font-semibold text-base">
+                              {[set.brand, set.model].filter(Boolean).join(' ') || 'Tyre Set'}
+                            </h4>
+                            <Badge variant="outline" className="capitalize">
+                              {set.season} tyres
+                            </Badge>
+                            {set.withRims && <Badge variant="secondary">On Rims</Badge>}
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-0.5">
+                            {set.size} · {set.quantity} tyres
+                            {set.studded ? ' · Studded' : ''}
+                          </p>
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          Stored since {formatPortalDate(set.storedSince)}
+                        </span>
+                      </div>
+
+                      {set.measurements && set.measurements.length > 0 && (
+                        <div className="mt-3 rounded-md bg-muted/40 p-2.5 text-xs">
+                          <span className="font-medium text-foreground">Tread Depth (mm): </span>
+                          <span className="text-muted-foreground tabular-nums">
+                            {set.measurements
+                              .map((m) =>
+                                m.treadDepthMm != null
+                                  ? `${m.position ? `${m.position}: ` : ''}${m.treadDepthMm} mm`
+                                  : null
+                              )
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </AppCard>
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </PortalShell>

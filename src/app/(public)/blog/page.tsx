@@ -94,6 +94,16 @@ export default async function BlogIndexPage() {
                   <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">
                     {post.description}
                   </p>
+                  {post.coverImage && (
+                    <div className="mt-4 overflow-hidden rounded-xl border border-border">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={post.coverImage}
+                        alt={post.title}
+                        className="w-full max-h-60 object-cover"
+                      />
+                    </div>
+                  )}
                   {post.tags.length > 0 && (
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {post.tags.map((tag) => (

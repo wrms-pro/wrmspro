@@ -62,7 +62,8 @@
     "tireForecast": "Gelecek sezon",
     "whatsapp": "WhatsApp",
     "faultCodes": "Araçlar",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "blog": "Blog"
   },
   "search": "Ara...",
   "shortcut": "Ctrl+K",
@@ -123,6 +124,8 @@
     "suppliers": "Tedarikçiler",
     "purchaseOrders": "Satın alma siparişleri",
     "faultCodes": "Araçlar",
-    "equipment": "Equipment"
+    "equipment": "Equipment",
+    "marketing": "Marketing",
+    "blog": "Blog"
   }
 }

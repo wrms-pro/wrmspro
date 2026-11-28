@@ -31,11 +31,11 @@
 --      SET LOCAL, not SET: it is scoped to the transaction, so a pooled
 --      connection cannot carry one tenant's value into another tenant's query.
 --
--- Covers ALL 88 tenant tables:
---   - 58 direct tenant tables ("organizationId")
+-- Covers ALL 93 tenant tables:
+--   - 62 direct tenant tables ("organizationId")
 --   - 1 platform-scoped dual-arm tables (audit_logs)
 --   - 3 circular-safe dual-arm tables (organization_members, team_invitations, customer_sessions)
---   - 26 cascade child tables (parent-derived EXISTS RLS)
+--   - 27 cascade child tables (parent-derived EXISTS RLS)
 --
 -- ==========================================================================
 -- STAGE 1 -- the application role. Run once, as a superuser.
@@ -57,7 +57,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 -- FORCE as well as ENABLE, so the table owner is subject to them too.
 
 -- --------------------------------------------------------------------------
--- 1. Direct Tenant Tables (58 tables)
+-- 1. Direct Tenant Tables (62 tables)
 -- --------------------------------------------------------------------------
 -- ai_chats
 ALTER TABLE "ai_chats" ENABLE ROW LEVEL SECURITY;
@@ -88,6 +88,38 @@ ALTER TABLE "backup_runs" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "backup_runs" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "backup_runs_tenant_isolation" ON "backup_runs";
 CREATE POLICY "backup_runs_tenant_isolation" ON "backup_runs"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- blog_categories
+ALTER TABLE "blog_categories" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "blog_categories" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "blog_categories_tenant_isolation" ON "blog_categories";
+CREATE POLICY "blog_categories_tenant_isolation" ON "blog_categories"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- blog_media
+ALTER TABLE "blog_media" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "blog_media" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "blog_media_tenant_isolation" ON "blog_media";
+CREATE POLICY "blog_media_tenant_isolation" ON "blog_media"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- blog_posts
+ALTER TABLE "blog_posts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "blog_posts" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "blog_posts_tenant_isolation" ON "blog_posts";
+CREATE POLICY "blog_posts_tenant_isolation" ON "blog_posts"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- blog_tags
+ALTER TABLE "blog_tags" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "blog_tags" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "blog_tags_tenant_isolation" ON "blog_tags";
+CREATE POLICY "blog_tags_tenant_isolation" ON "blog_tags"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 
@@ -562,7 +594,7 @@ CREATE POLICY "team_invitations_tenant_isolation" ON "team_invitations"
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true) OR token = current_setting('app.invitation_token', true));
 
 -- --------------------------------------------------------------------------
--- 4. Cascade Child Tables with Parent-Derived EXISTS (26 tables)
+-- 4. Cascade Child Tables with Parent-Derived EXISTS (27 tables)
 -- --------------------------------------------------------------------------
 -- ai_chat_messages
 ALTER TABLE "ai_chat_messages" ENABLE ROW LEVEL SECURITY;
@@ -579,6 +611,14 @@ DROP POLICY IF EXISTS "ai_generated_messages_tenant_isolation" ON "ai_generated_
 CREATE POLICY "ai_generated_messages_tenant_isolation" ON "ai_generated_messages"
     USING (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = ai_generated_messages."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)))
     WITH CHECK (EXISTS (SELECT 1 FROM vehicles p WHERE p.id = ai_generated_messages."vehicleId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- blog_tags_on_posts
+ALTER TABLE "blog_tags_on_posts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "blog_tags_on_posts" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "blog_tags_on_posts_tenant_isolation" ON "blog_tags_on_posts";
+CREATE POLICY "blog_tags_on_posts_tenant_isolation" ON "blog_tags_on_posts"
+    USING (EXISTS (SELECT 1 FROM blog_posts p WHERE p.id = blog_tags_on_posts."postId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM blog_posts p WHERE p.id = blog_tags_on_posts."postId" AND p."organizationId" = current_setting('app.current_organization', true)));
 
 -- custom_field_values
 ALTER TABLE "custom_field_values" ENABLE ROW LEVEL SECURITY;

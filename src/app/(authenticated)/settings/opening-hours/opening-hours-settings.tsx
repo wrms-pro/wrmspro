@@ -8,6 +8,10 @@ import { AppCard } from '@/components/app-card'
 import { Switch } from '@/components/ui/switch'
 import { OpeningHoursCard } from '@/features/workshop-calendar/Components/OpeningHoursCard'
 import { PublicHolidaysCard } from '@/features/workshop-calendar/Components/PublicHolidaysCard'
+import {
+  HolidayFeedsCard,
+  type FeedItem,
+} from '@/features/workshop-calendar/Components/HolidayFeedsCard'
 import { ClosedDaysCard } from '@/features/workshop-calendar/Components/ClosedDaysCard'
 import { TimeOffList } from '@/features/workshop-calendar/Components/TimeOffList'
 import type { TechnicianOption } from '@/features/workshop-calendar/Components/TimeOffDialog'
@@ -25,6 +29,7 @@ interface Props {
   cache: HolidayCache | null
   holidayChoices: HolidayChoices
   holidayRegions: string[]
+  initialFeeds?: FeedItem[]
   closuresEnabled: boolean
   canEdit: boolean
 }
@@ -37,6 +42,7 @@ export function OpeningHoursSettings({
   cache,
   holidayChoices,
   holidayRegions,
+  initialFeeds = [],
   closuresEnabled,
   canEdit,
 }: Props) {
@@ -98,6 +104,8 @@ export function OpeningHoursSettings({
             initialRegions={holidayRegions}
             canEdit={canEdit}
           />
+
+          <HolidayFeedsCard initialFeeds={initialFeeds} canEdit={canEdit} />
 
           <ClosedDaysCard initialClosures={initialClosures} canEdit={canEdit} />
 

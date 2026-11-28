@@ -114,6 +114,16 @@ const ALLOWLIST: Array<{ file: string; reason: string }> = [
       'sign-in page shows a logo if ANY organisation has one -- worth revisiting when the ' +
       'sign-in page becomes tenant-aware (per-domain or per-slug).',
   },
+  {
+    file: 'lib/blog.ts',
+    reason:
+      'Public marketing blog queries, served unauthenticated on wrmspro.com.au/blog before any tenant session exists.',
+  },
+  {
+    file: 'features/blog/Actions/blogActions.ts',
+    reason:
+      'Scheduled blog publication cron sweep across all organizations due for publishing.',
+  },
 ]
 
 /** Models with no tenant column of their own; they are reached through a parent. */

@@ -6,5 +6,11 @@
   "searchFailed": "La recherche est momentanément indisponible. Veuillez réessayer dans un instant.",
   "recentCustomers": "Clients récents",
   "services": "Interventions",
-  "toClose": "pour fermer"
+  "toClose": "pour fermer",
+  "settingsSearch": {
+    "placeholder": "Search settings…",
+    "label": "Search settings",
+    "empty": "No setting matches “{query}”",
+    "shortcutHint": "Press {shortcut} anywhere to search"
+  }
 }

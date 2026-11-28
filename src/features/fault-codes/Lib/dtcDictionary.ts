@@ -683,12 +683,213 @@ export const COMMON_DTC_CODES: DtcCodeEntry[] = [
     ],
     severity: 'high',
   },
+  {
+    code: 'P2002',
+    system: 'Powertrain',
+    subsystem: 'Diesel Exhaust Aftertreatment',
+    title: 'Diesel Particulate Filter Efficiency Below Threshold (Bank 1)',
+    description:
+      'The differential pressure across the diesel particulate filter (DPF) indicates soot accumulation or filter substrate breakdown below required emissions limits.',
+    symptoms: [
+      'DPF warning light on',
+      'Engine in limp-home mode',
+      'Reduced fuel economy',
+      'Frequent regeneration cycles',
+    ],
+    causes: [
+      'Soot or ash saturated DPF core',
+      'Differential pressure sensor failure or blocked sensing lines',
+      'Exhaust temperature sensor malfunction',
+      'Failed automatic regeneration cycle',
+    ],
+    severity: 'high',
+  },
+  {
+    code: 'P2015',
+    system: 'Powertrain',
+    subsystem: 'Intake Manifold Runner Control',
+    title: 'Intake Manifold Runner Position Sensor/Switch Circuit Range/Performance',
+    description:
+      'The intake manifold tumble flap or swirl flap position feedback sensor signal is out of calibrated range compared to actuator command.',
+    symptoms: [
+      'Check Engine Light on',
+      'Loss of low-RPM torque',
+      'Rough idle or engine hesitation',
+    ],
+    causes: [
+      'Worn flap shaft stop bumper or excessive mechanical play',
+      'Intake manifold runner flap actuator motor failure',
+      'Carbon build-up in intake manifold ports',
+      'Faulty position potentiometer',
+    ],
+    severity: 'medium',
+  },
+  {
+    code: 'P2187',
+    system: 'Powertrain',
+    subsystem: 'Fuel and Air Metering',
+    title: 'System Too Lean at Idle (Bank 1)',
+    description:
+      'The oxygen or air-fuel ratio sensor detects an excessively lean mixture at idle that exceeds fuel trim adaptation limits.',
+    symptoms: [
+      'Rough or hunting idle',
+      'Engine stalling at traffic lights',
+      'Check Engine Light illuminated',
+    ],
+    causes: [
+      'Unmetered vacuum leak (PCV valve diaphragm, intake manifold gasket)',
+      'Faulty purge valve stuck open',
+      'Low fuel delivery pressure at idle',
+      'Dirty or faulty MAF sensor',
+    ],
+    severity: 'medium',
+  },
+  {
+    code: 'P2188',
+    system: 'Powertrain',
+    subsystem: 'Fuel and Air Metering',
+    title: 'System Too Rich at Idle (Bank 1)',
+    description:
+      'The oxygen sensor detects an excessively rich mixture at idle that the ECU cannot trim back sufficiently.',
+    symptoms: ['Strong unburnt fuel odor from exhaust', 'Sooty black spark plugs', 'Unstable idle'],
+    causes: [
+      'Leaking fuel injector',
+      'Faulty fuel pressure regulator (high fuel rail pressure)',
+      'Stuck open canister purge valve delivering fuel vapor',
+      'Restricted engine air intake',
+    ],
+    severity: 'medium',
+  },
+  {
+    code: 'C0031',
+    system: 'Chassis',
+    subsystem: 'Wheel Speed Sensors',
+    title: 'Left Front Wheel Speed Sensor Malfunction',
+    description:
+      'The ABS module detects an erratic or absent signal frequency from the left front tone ring/magnetic encoder.',
+    symptoms: [
+      'ABS and Traction Control lights illuminated',
+      'Premature ABS pulsation on light braking',
+    ],
+    causes: [
+      'Contaminated magnetic reluctor ring on wheel bearing',
+      'Damaged wheel speed sensor cable or connector',
+      'Defective Hall-effect speed sensor',
+    ],
+    severity: 'medium',
+  },
+  {
+    code: 'C0045',
+    system: 'Chassis',
+    subsystem: 'Brake Hydraulic System',
+    title: 'Brake Pressure Sensor Circuit Malfunction',
+    description:
+      'The master cylinder hydraulic line pressure transducer reports an impossible voltage offset or open circuit.',
+    symptoms: ['Stability control unavailable', 'ABS warning chime and dash message'],
+    causes: [
+      'Faulty master cylinder pressure transducer',
+      'Hydraulic unit wiring harness fault',
+      'Brake pedal travel sensor misalignment',
+    ],
+    severity: 'high',
+  },
+  {
+    code: 'B0010',
+    system: 'Body',
+    subsystem: 'Supplemental Restraint System (SRS)',
+    title: 'Driver Front Airbag Squib Circuit 1 Open',
+    description:
+      'The restraint control module detects an open circuit or high loop resistance across the driver airbag detonator circuit.',
+    symptoms: ['Airbag / SRS warning lamp permanently lit', 'Airbag safety system disabled'],
+    causes: [
+      'Clock spring (spiral cable) fractured inside steering column',
+      'Driver airbag connector disconnected or unlatched',
+      'Faulty airbag igniter squib',
+    ],
+    severity: 'critical',
+  },
+  {
+    code: 'B0020',
+    system: 'Body',
+    subsystem: 'Supplemental Restraint System (SRS)',
+    title: 'Left Side Airbag Deployment Control Malfunction',
+    description:
+      'SRS module detects an open or short circuit on the left side thorax or curtain airbag deployment stage.',
+    symptoms: ['SRS warning indicator illuminated'],
+    causes: [
+      'Under-seat wiring harness connector strain or oxidation',
+      'Curtain airbag connection displaced',
+      'Side impact satellite crash sensor fault',
+    ],
+    severity: 'critical',
+  },
+  {
+    code: 'U0001',
+    system: 'Network',
+    subsystem: 'CAN Bus Communication',
+    title: 'High Speed CAN Communication Bus Malfunction',
+    description:
+      'The primary high-speed Controller Area Network (CAN) bus is open, shorted together, or shorted to power/ground.',
+    symptoms: [
+      'Multiple dashboard warning lights (Engine, ABS, Airbag, Transmission)',
+      'Gauges drop to zero or sweep erratically',
+      'Engine will not crank or start',
+    ],
+    causes: [
+      'Shorted CAN-High or CAN-Low twisted pair wiring',
+      'Missing 120-ohm terminating resistor in ECM or gateway module',
+      'Water ingress in main cabin junction block or gateway',
+    ],
+    severity: 'critical',
+  },
+  {
+    code: 'U0140',
+    system: 'Network',
+    subsystem: 'CAN Bus Communication',
+    title: 'Lost Communication With Body Control Module (BCM)',
+    description:
+      'Periodic heartbeat telegrams from the central Body Control Module have timed out on the vehicle network bus.',
+    symptoms: [
+      'Interior lighting, power locks, or wipers inoperative',
+      'Keyless ignition or immobilizer fault',
+    ],
+    causes: [
+      'BCM main power feed fuse blown',
+      'Corroded ground point under dashboard',
+      'CAN transceiver fault in BCM',
+    ],
+    severity: 'high',
+  },
+  {
+    code: 'U0155',
+    system: 'Network',
+    subsystem: 'CAN Bus Communication',
+    title: 'Lost Communication With Instrument Panel Cluster (IPC)',
+    description:
+      'Diagnostic gateway and control modules cannot communicate with the instrument cluster display module.',
+    symptoms: [
+      'Dead dashboard gauge needles and blank LCD screens',
+      'Turn indicator tick sound inoperative',
+    ],
+    causes: [
+      'Instrument cluster harness unclipped',
+      'Internal solder joint fracture in cluster motherboard',
+      'Cluster power supply drop',
+    ],
+    severity: 'high',
+  },
 ]
 
-/** Map for O(1) exact code lookups */
+/**
+ * Deduplicated Map for O(1) exact code lookups.
+ * Enforces "A fault code that was found no longer has two".
+ */
 const DTC_MAP = new Map<string, DtcCodeEntry>(
   COMMON_DTC_CODES.map((entry) => [entry.code.toUpperCase(), entry])
 )
+
+/** Storage key for browser recent lookups (Strict clean-room branding) */
+export const RECENT_DTC_STORAGE_KEY = 'wrmspro.faultCodes.recent'
 
 /**
  * Standard SAE J2012 structural decoding for any valid OBD-II code.
@@ -802,5 +1003,16 @@ export function searchDtcDictionary(query: string, limit = 20): DtcCodeEntry[] {
     results.push(decodeGenericDtc(q))
   }
 
-  return results
+  // Strict deduplication: A fault code that was found no longer has two
+  const seen = new Set<string>()
+  const uniqueResults: DtcCodeEntry[] = []
+  for (const r of results) {
+    const codeKey = r.code.toUpperCase()
+    if (!seen.has(codeKey)) {
+      seen.add(codeKey)
+      uniqueResults.push(r)
+    }
+  }
+
+  return uniqueResults
 }

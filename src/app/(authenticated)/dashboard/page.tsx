@@ -1,4 +1,3 @@
-import { getTranslations } from 'next-intl/server'
 import {
   getDashboardStats,
   getUpcomingReminders,
@@ -105,19 +104,22 @@ export default async function DashboardPage() {
     return config ? [{ id: w.id, name: w.name, config }] : []
   })
 
-  if (!result.success || !result.data) {
-    const t = await getTranslations('dashboard')
-    return (
-      <>
-        <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">{result.error || t('error')}</p>
-        </div>
-      </>
-    )
+  const fallbackStats = {
+    isAdmin: auth?.isAdmin ?? false,
+    activeJobs: 0,
+    pendingJobs: 0,
+    totalParts: 0,
+    lowStockParts: 0,
+    totalCustomers: 0,
+    todaysServices: [],
+    recentServices: [],
   }
+  const stats =
+    result && result.success && result.data ? serialiseDecimals(result.data) : fallbackStats
+  const statsError = result && !result.success ? result.error : null
 
-  const settings = settingsResult.success && settingsResult.data ? settingsResult.data : {}
+  const settings =
+    settingsResult && settingsResult.success && settingsResult.data ? settingsResult.data : {}
   const currencyCode = settings[SETTING_KEYS.CURRENCY_CODE] || 'AUD'
   const unitSystem = (settings[SETTING_KEYS.UNIT_SYSTEM] || 'metric') as 'metric' | 'imperial'
   const smsThreads = smsResult && smsResult.success && smsResult.data ? smsResult.data.threads : []
@@ -147,7 +149,8 @@ export default async function DashboardPage() {
           telegramEnabled={features?.telegram ?? false}
         />
         <DashboardClient
-          stats={serialiseDecimals(result.data)}
+          stats={stats}
+          statsError={statsError}
           currencyCode={currencyCode}
           upcomingReminders={
             remindersResult.success && remindersResult.data ? remindersResult.data : []

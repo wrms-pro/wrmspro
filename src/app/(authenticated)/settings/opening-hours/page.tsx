@@ -69,6 +69,7 @@ export default async function OpeningHoursPage() {
         cache={holidayData?.cache ?? null}
         holidayChoices={holidayData?.choices ?? {}}
         holidayRegions={holidayData?.regions ?? ['AU-NSW']}
+        initialFeeds={holidayData?.feeds ?? []}
         closuresEnabled={holidayData?.closuresEnabled ?? true}
         canEdit={canEdit}
       />

@@ -17,6 +17,35 @@ export async function getRoles() {
           orderBy: { name: 'asc' },
         })
 
+        // Auto-seed dedicated Blogger role if not present for this organization
+        if (!roles.some((r) => r.name.toLowerCase() === 'blogger')) {
+          try {
+            const bloggerRole = await tx.role.create({
+              data: {
+                organizationId,
+                name: 'Blogger',
+                isAdmin: false,
+                permissions: {
+                  create: [
+                    { action: PermissionAction.READ, subject: PermissionSubject.BLOG },
+                    { action: PermissionAction.CREATE, subject: PermissionSubject.BLOG },
+                    { action: PermissionAction.UPDATE, subject: PermissionSubject.BLOG },
+                    { action: PermissionAction.DELETE, subject: PermissionSubject.BLOG },
+                    { action: PermissionAction.APPROVE, subject: PermissionSubject.BLOG },
+                  ],
+                },
+              },
+              include: {
+                permissions: { select: { action: true, subject: true } },
+                _count: { select: { members: true } },
+              },
+            })
+            roles.push(bloggerRole)
+          } catch {
+            // Concurrency or already exists
+          }
+        }
+
         return roles.map((r) => ({
           id: r.id,
           name: r.name,

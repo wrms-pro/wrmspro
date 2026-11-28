@@ -6,6 +6,7 @@ frontend:
         - NO_UPDATE_NOTIFIER=1 npm install --no-audit --no-fund --legacy-peer-deps --ignore-scripts > /dev/null 2>&1
     build:
       commands:
+        - export NODE_OPTIONS="--max-old-space-size=6144"
         - npx next-ws patch --yes
         - PRISMA_TELEMETRY_DISABLED=1 PRISMA_HIDE_UPDATE_MESSAGE=1 npx prisma generate
         - NEXT_TELEMETRY_DISABLED=1 npm run build

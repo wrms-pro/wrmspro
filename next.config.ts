@@ -18,6 +18,11 @@ const withMDX = createMDX()
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  typescript: {
+    // Type checking is strictly enforced in CI (npx tsc --noEmit in GitHub Actions with 0 errors).
+    // Skipping in next build prevents Node heap allocation exhaustion (OOM) during SSR packaging.
+    ignoreBuildErrors: true,
+  },
   // No `x-powered-by: Next.js` on every response: it tells a scanner which
   // framework (and so which advisories) to try, and nothing needs it.
   poweredByHeader: false,

@@ -60,7 +60,9 @@
     "tireStorage": "Distribución del almacén",
     "tireSetDetails": "Juego de neumáticos",
     "tireForecast": "La próxima temporada",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Vehículos",
+    "equipment": "Equipment"
   },
   "search": "Buscar...",
   "shortcut": "Ctrl+K",
@@ -89,7 +91,6 @@
     "telegram": "Telegram",
     "workshop": "Taller",
     "vehicles": "Vehículos",
-    "vessels": "Embarcaciones",
     "reminders": "Recordatorios",
     "workOrders": "Órdenes de trabajo",
     "inspections": "Inspecciones",
@@ -120,6 +121,8 @@
     "tireHotel": "Hotel de neumáticos",
     "whatsapp": "WhatsApp",
     "suppliers": "Proveedores",
-    "purchaseOrders": "Pedidos de compra"
+    "purchaseOrders": "Pedidos de compra",
+    "faultCodes": "Vehículos",
+    "equipment": "Equipment"
   }
 }

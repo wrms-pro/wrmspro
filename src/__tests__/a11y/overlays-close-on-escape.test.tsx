@@ -185,9 +185,8 @@ describe('the datetime picker is named by its callers', () => {
     const pickers = source.split('<DateTimePicker').length - 1
     const labelled = source.split('timeLabels=').length - 1
     expect(pickers, `${file} renders no DateTimePicker; update this list`).toBeGreaterThan(0)
-    expect(
-      labelled,
-      `${file} has ${pickers} DateTimePicker(s) and ${labelled} labelled`
-    ).toBe(pickers)
+    expect(labelled, `${file} has ${pickers} DateTimePicker(s) and ${labelled} labelled`).toBe(
+      pickers
+    )
   })
 })

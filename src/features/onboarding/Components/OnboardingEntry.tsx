@@ -1,19 +1,19 @@
-"use client";
+'use client'
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { Loader2, Mail, XCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { acceptInvitation } from "@/features/team/Actions/acceptInvitation";
-import { safeInternalPath } from "@/lib/safe-redirect";
-import { OnboardingWizard } from "./OnboardingWizard";
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { Loader2, Mail, XCircle } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { acceptInvitation } from '@/features/team/Actions/acceptInvitation'
+import { safeInternalPath } from '@/lib/safe-redirect'
+import { OnboardingWizard } from './OnboardingWizard'
 
 export type PendingInvitation = {
-  token: string;
-  organizationName: string;
-  role: string;
-};
+  token: string
+  organizationName: string
+  role: string
+}
 
 /**
  * The first screen after sign-up.
@@ -33,33 +33,33 @@ export function OnboardingEntry({
   redirectTo,
   userName,
 }: {
-  invitation: PendingInvitation | null;
-  hasMembership: boolean;
-  redirectTo?: string;
-  userName: string;
+  invitation: PendingInvitation | null
+  hasMembership: boolean
+  redirectTo?: string
+  userName: string
 }) {
-  const t = useTranslations("onboarding.invite");
-  const router = useRouter();
-  const [declined, setDeclined] = useState(false);
-  const [joining, setJoining] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const t = useTranslations('onboarding.invite')
+  const router = useRouter()
+  const [declined, setDeclined] = useState(false)
+  const [joining, setJoining] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   if (!invitation || declined) {
-    return <OnboardingWizard redirectTo={redirectTo} userName={userName} />;
+    return <OnboardingWizard redirectTo={redirectTo} userName={userName} />
   }
 
   const join = async () => {
-    setJoining(true);
-    setError(null);
-    const result = await acceptInvitation({ token: invitation.token });
+    setJoining(true)
+    setError(null)
+    const result = await acceptInvitation({ token: invitation.token })
     if (!result.success) {
-      setError(result.error || t("failed"));
-      setJoining(false);
-      return;
+      setError(result.error || t('failed'))
+      setJoining(false)
+      return
     }
-    router.push(safeInternalPath(redirectTo));
-    router.refresh();
-  };
+    router.push(safeInternalPath(redirectTo))
+    router.refresh()
+  }
 
   return (
     <div className="relative z-10 w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-background/80 p-8 shadow-2xl backdrop-blur-xl sm:p-12">
@@ -67,9 +67,9 @@ export function OnboardingEntry({
         <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-brand/10 shadow-inner">
           <Mail className="h-10 w-10 text-brand" />
         </div>
-        <h1 className="mb-3 text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="mb-3 text-3xl font-bold tracking-tight">{t('title')}</h1>
         <p className="mb-8 max-w-md text-lg text-muted-foreground">
-          {t("description", { organization: invitation.organizationName, role: invitation.role })}
+          {t('description', { organization: invitation.organizationName, role: invitation.role })}
         </p>
 
         {error && (
@@ -86,7 +86,7 @@ export function OnboardingEntry({
           disabled={joining}
         >
           {joining && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
-          {joining ? t("joining") : t("join", { organization: invitation.organizationName })}
+          {joining ? t('joining') : t('join', { organization: invitation.organizationName })}
         </Button>
 
         {!hasMembership && (
@@ -96,10 +96,10 @@ export function OnboardingEntry({
             disabled={joining}
             className="mt-6 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
-            {t("createOwn")}
+            {t('createOwn')}
           </button>
         )}
       </div>
     </div>
-  );
+  )
 }

@@ -60,7 +60,9 @@
     "tireStorage": "Układ magazynu",
     "tireSetDetails": "Komplet opon",
     "tireForecast": "Następny sezon",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Pojazdy",
+    "equipment": "Equipment"
   },
   "search": "Szukaj...",
   "shortcut": "Ctrl+K",
@@ -89,7 +91,6 @@
     "telegram": "Telegram",
     "workshop": "Warsztat",
     "vehicles": "Pojazdy",
-    "vessels": "Jednostki",
     "reminders": "Przypomnienia",
     "workOrders": "Zlecenia",
     "inspections": "Przeglądy",
@@ -120,6 +121,8 @@
     "tireHotel": "Hotel opon",
     "whatsapp": "WhatsApp",
     "suppliers": "Dostawcy",
-    "purchaseOrders": "Zamówienia zakupu"
+    "purchaseOrders": "Zamówienia zakupu",
+    "faultCodes": "Pojazdy",
+    "equipment": "Equipment"
   }
 }

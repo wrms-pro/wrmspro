@@ -143,6 +143,8 @@ const CLASSIFICATION: Record<string, Kind> = {
   'InspectionItem.measuredValue': 'MEASUREMENT',
   'TireMeasurement.treadDepthMm': 'MEASUREMENT',
   'TireMeasurement.pressureBar': 'MEASUREMENT',
+  'ConditionMark.x': 'MEASUREMENT',
+  'ConditionMark.y': 'MEASUREMENT',
 }
 
 type Column = {

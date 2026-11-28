@@ -3,7 +3,16 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, CheckCircle2, Loader2, Plug, PlugZap, Search, Unplug, Webhook } from 'lucide-react'
+import {
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  Plug,
+  PlugZap,
+  Search,
+  Unplug,
+  Webhook,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { useConfirm } from '@/components/confirm-dialog'
 import { Badge } from '@/components/ui/badge'
@@ -12,7 +21,7 @@ import { Input } from '@/components/ui/input'
 import { testOrgEmailConnection } from '@/features/email/Actions/emailSettingsActions'
 import {
   disconnectIntegration,
-  testPaymentConnection,
+  testIntegrationConnection,
 } from '@/features/integrations/Actions/integrationActions'
 import { IntegrationLogo } from '@/features/integrations/Components/IntegrationLogo'
 import {
@@ -42,8 +51,8 @@ export function IntegrationsSettings({ integrations }: { integrations: Integrati
         <div>
           <h2 className="text-lg font-semibold">Integrations</h2>
           <p className="text-sm text-muted-foreground">
-            Services connected to your workshop, and the ones you can add. Each is set up once and then
-            works in the background.
+            Services connected to your workshop, and the ones you can add. Each is set up once and
+            then works in the background.
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
@@ -55,12 +64,21 @@ export function IntegrationsSettings({ integrations }: { integrations: Integrati
       </div>
 
       {connected.length > 0 && (
-        <Panel icon={PlugZap} title="Connected" subtitle="Working for your workshop now." count={connected.length}>
+        <Panel
+          icon={PlugZap}
+          title="Connected"
+          subtitle="Working for your workshop now."
+          count={connected.length}
+        >
           <CardGrid items={connected} />
         </Panel>
       )}
 
-      <Panel icon={Plug} title="Available" subtitle="Services you can add. Each one is set up once and runs in the background.">
+      <Panel
+        icon={Plug}
+        title="Available"
+        subtitle="Services you can add. Each one is set up once and runs in the background."
+      >
         <AvailableBrowser items={available} />
       </Panel>
     </div>
@@ -120,7 +138,10 @@ function AvailableBrowser({ items }: { items: Integration[] }) {
   return (
     <div className="space-y-4">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -173,19 +194,24 @@ function IntegrationCard({ integration }: { integration: Integration }) {
   const confirm = useConfirm()
   const [busy, setBusy] = useState<'test' | 'disconnect' | null>(null)
   const isPayment = PAYMENT_IDS.has(integration.id)
+  const isEmail = ['smtp', 'resend', 'postmark', 'mailgun', 'sendgrid', 'ses'].includes(
+    integration.id
+  )
 
   async function test() {
     setBusy('test')
     try {
-      const result = isPayment ? await testPaymentConnection({ id: integration.id }) : await testOrgEmailConnection()
+      const result = isEmail
+        ? await testOrgEmailConnection()
+        : await testIntegrationConnection({ id: integration.id })
       if (!result.success) {
         toast.error(result.error ?? `${integration.name} could not be reached.`)
         return
       }
       toast.success(
-        isPayment
-          ? `${integration.name} accepted the saved credentials.`
-          : `Test email sent to ${(result.data as { sentTo?: string })?.sentTo ?? 'you'}.`
+        isEmail
+          ? `Test email sent to ${(result.data as { sentTo?: string })?.sentTo ?? 'you'}.`
+          : `${integration.name} accepted the saved credentials.`
       )
     } finally {
       setBusy(null)
@@ -229,9 +255,14 @@ function IntegrationCard({ integration }: { integration: Integration }) {
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-semibold leading-tight">
             {integration.name}
-            {status === 'connected' && <CheckCircle2 className="h-4 w-4 text-success" aria-label="Connected" />}
+            {status === 'connected' && (
+              <CheckCircle2 className="h-4 w-4 text-success" aria-label="Connected" />
+            )}
           </p>
-          <p className="mt-1 line-clamp-3 text-sm text-muted-foreground" title={integration.description}>
+          <p
+            className="mt-1 line-clamp-3 text-sm text-muted-foreground"
+            title={integration.description}
+          >
             {integration.description}
           </p>
         </div>
@@ -247,24 +278,40 @@ function IntegrationCard({ integration }: { integration: Integration }) {
         </ul>
       )}
 
-      {integration.detail && <p className="mt-3 text-xs text-muted-foreground">{integration.detail}</p>}
+      {integration.detail && (
+        <p className="mt-3 text-xs text-muted-foreground">{integration.detail}</p>
+      )}
       {status === 'needs-credentials' && integration.blockedReason && (
         <p className="mt-3 text-xs text-muted-foreground">{integration.blockedReason}</p>
       )}
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-5">
-        <span className="text-xs text-muted-foreground">{CATEGORY_LABELS[integration.category]}</span>
+        <span className="text-xs text-muted-foreground">
+          {CATEGORY_LABELS[integration.category]}
+        </span>
         <div className="flex flex-wrap items-center gap-2">
           {status === 'connected' && (
             <SaveButton>
               {integration.canTest && (
-                <Button type="button" variant="ghost" size="sm" onClick={test} disabled={busy !== null}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={test}
+                  disabled={busy !== null}
+                >
                   {busy === 'test' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                  {isPayment ? 'Test' : 'Send test'}
+                  {isPayment ? 'Test' : isEmail ? 'Send test' : 'Check connection'}
                 </Button>
               )}
               {integration.canDisconnect && (
-                <Button type="button" variant="ghost" size="sm" onClick={disconnect} disabled={busy !== null}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={disconnect}
+                  disabled={busy !== null}
+                >
                   {busy === 'disconnect' ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                   ) : (

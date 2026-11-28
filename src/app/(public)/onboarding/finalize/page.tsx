@@ -1,37 +1,37 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { getStripeClient } from "@/lib/stripe-config";
-import { FinalizeView } from "./finalize-view";
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { auth } from '@/lib/auth'
+import { getStripeClient } from '@/lib/stripe-config'
+import { FinalizeView } from './finalize-view'
 
 export default async function OnboardingFinalizePage({
   searchParams,
 }: {
-  searchParams: Promise<{ session_id?: string; redirect?: string }>;
+  searchParams: Promise<{ session_id?: string; redirect?: string }>
 }) {
-  const params = await searchParams;
-  const sessionId = params.session_id;
+  const params = await searchParams
+  const sessionId = params.session_id
 
-  const session = await auth.api.getSession({ headers: new Headers(await headers()) });
+  const session = await auth.api.getSession({ headers: new Headers(await headers()) })
   if (!session?.user?.id) {
-    redirect("/auth/sign-in");
+    redirect('/auth/sign-in')
   }
 
   if (!sessionId) {
-    redirect("/onboarding");
+    redirect('/onboarding')
   }
 
-  const stripe = await getStripeClient();
-  let checkoutSession;
+  const stripe = await getStripeClient()
+  let checkoutSession
   try {
-    checkoutSession = await stripe.checkout.sessions.retrieve(sessionId);
+    checkoutSession = await stripe.checkout.sessions.retrieve(sessionId)
   } catch {
-    redirect("/onboarding");
+    redirect('/onboarding')
   }
 
   // Ensure this is an onboarding subscription checkout
-  if (checkoutSession.metadata?.type !== "onboarding_subscription") {
-    redirect("/onboarding");
+  if (checkoutSession.metadata?.type !== 'onboarding_subscription') {
+    redirect('/onboarding')
   }
 
   return (
@@ -42,5 +42,5 @@ export default async function OnboardingFinalizePage({
       </div>
       <FinalizeView sessionId={sessionId} />
     </div>
-  );
+  )
 }

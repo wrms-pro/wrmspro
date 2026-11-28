@@ -168,7 +168,9 @@ export function PaymentsSection({
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="paymentssection-select-1" className="text-xs">{t('method')}</Label>
+                  <Label htmlFor="paymentssection-select-1" className="text-xs">
+                    {t('method')}
+                  </Label>
                   <Select value={paymentMethod} onValueChange={setPaymentMethod}>
                     <SelectTrigger id="paymentssection-select-1">
                       <SelectValue />

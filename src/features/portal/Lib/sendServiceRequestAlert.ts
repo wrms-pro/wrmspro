@@ -7,45 +7,44 @@
  * submissions fail. Nothing in this module is allowed to throw.
  */
 
-import { db } from "@/lib/db";
-import { withTenant } from "@/lib/tenant-db";
-import { getOrgFromAddress, sendOrgMail } from "@/lib/email";
-import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
+import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
+import { getOrgFromAddress, sendOrgMail } from '@/lib/email'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import {
   buildServiceRequestEmailHtml,
   buildServiceRequestSubject,
   formatPreferredDate,
   parseRecipientList,
-} from "./serviceRequestAlert";
-import { logger } from "@/lib/logger";
+} from './serviceRequestAlert'
+import { logger } from '@/lib/logger'
 
-const log = logger.child({ component: "portal/service-request-alert" });
-
+const log = logger.child({ component: 'portal/service-request-alert' })
 
 /** Fallback recipients when no addresses are configured. */
 async function getDefaultRecipients(organizationId: string): Promise<string[]> {
   const members = await db.organizationMember.findMany({
-    where: { organizationId, role: { in: ["owner", "admin"] } },
+    where: { organizationId, role: { in: ['owner', 'admin'] } },
     select: { user: { select: { email: true } } },
-  });
+  })
 
   return parseRecipientList(
     members
       .map((m) => m.user?.email)
       .filter(Boolean)
-      .join(","),
-  );
+      .join(',')
+  )
 }
 
 export interface ServiceRequestAlertInput {
-  organizationId: string;
-  customerId: string;
-  customerName: string;
-  customerEmail: string | null;
-  customerPhone: string | null;
-  vehicleLabel: string;
-  description: string;
-  preferredDate: Date | null;
+  organizationId: string
+  customerId: string
+  customerName: string
+  customerEmail: string | null
+  customerPhone: string | null
+  vehicleLabel: string
+  description: string
+  preferredDate: Date | null
 }
 
 /**
@@ -55,9 +54,7 @@ export interface ServiceRequestAlertInput {
  * for every ordinary "not configured" case: the feature is off, nobody is
  * listed, or no sender could be resolved. Callers use it for logging only.
  */
-export async function sendServiceRequestAlert(
-  input: ServiceRequestAlertInput,
-): Promise<number> {
+export async function sendServiceRequestAlert(input: ServiceRequestAlertInput): Promise<number> {
   try {
     const settingRows = await withTenant(input.organizationId, (tx) =>
       tx.appSetting.findMany({
@@ -72,28 +69,26 @@ export async function sendServiceRequestAlert(
         },
         select: { key: true, value: true },
       })
-    );
+    )
 
-    const settings = new Map(settingRows.map((r) => [r.key, r.value]));
-    if (settings.get(SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL) !== "true") {
-      return 0;
+    const settings = new Map(settingRows.map((r) => [r.key, r.value]))
+    if (settings.get(SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL) !== 'true') {
+      return 0
     }
 
     // An explicit list wins outright. A workshop that routes these to a shared
     // service@ mailbox does not also want them in every owner's personal inbox.
     const configured = parseRecipientList(
-      settings.get(SETTING_KEYS.SERVICE_REQUEST_ALERTS_RECIPIENTS),
-    );
+      settings.get(SETTING_KEYS.SERVICE_REQUEST_ALERTS_RECIPIENTS)
+    )
     const recipients =
-      configured.length > 0
-        ? configured
-        : await getDefaultRecipients(input.organizationId);
+      configured.length > 0 ? configured : await getDefaultRecipients(input.organizationId)
 
     if (recipients.length === 0) {
-      log.warn("Alerts are enabled but no valid recipients are configured", {
+      log.warn('Alerts are enabled but no valid recipients are configured', {
         organizationId: input.organizationId,
-      });
-      return 0;
+      })
+      return 0
     }
 
     const org = await db.organization
@@ -101,29 +96,29 @@ export async function sendServiceRequestAlert(
         where: { id: input.organizationId },
         select: { name: true },
       })
-      .catch(() => null);
+      .catch(() => null)
 
     // Resolving the sender reads the org's email provider settings, which is
     // exactly what is missing when email was never set up. Without a sender
     // there is no honest way to send, so stop here rather than invent one.
-    let fromAddress: string;
+    let fromAddress: string
     try {
-      fromAddress = await getOrgFromAddress(input.organizationId);
+      fromAddress = await getOrgFromAddress(input.organizationId)
     } catch (error) {
-      log.error("Could not resolve a sender address; email is likely not configured", {
+      log.error('Could not resolve a sender address; email is likely not configured', {
         organizationId: input.organizationId,
         err: error,
-      });
-      return 0;
+      })
+      return 0
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "");
-    const organizationName = org?.name ?? "your workshop";
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, '')
+    const organizationName = org?.name ?? 'your workshop'
 
     const subject = buildServiceRequestSubject({
       customerName: input.customerName,
       vehicleLabel: input.vehicleLabel,
-    });
+    })
     const html = buildServiceRequestEmailHtml({
       organizationName,
       customerName: input.customerName,
@@ -132,15 +127,13 @@ export async function sendServiceRequestAlert(
       vehicleLabel: input.vehicleLabel,
       description: input.description,
       preferredDate: formatPreferredDate(input.preferredDate),
-      requestUrl: appUrl
-        ? `${appUrl}/customers/${input.customerId}?tab=requests`
-        : null,
-    });
+      requestUrl: appUrl ? `${appUrl}/customers/${input.customerId}?tab=requests` : null,
+    })
 
     // One message per recipient rather than a shared To line, so staff
     // addresses are not disclosed to each other, and so one bad address costs
     // only its own send.
-    let sent = 0;
+    let sent = 0
     for (const recipient of recipients) {
       try {
         await sendOrgMail(input.organizationId, {
@@ -148,18 +141,18 @@ export async function sendServiceRequestAlert(
           from: fromAddress,
           subject,
           html,
-        });
-        sent++;
+        })
+        sent++
       } catch (error) {
-        log.error("Alert email failed", { recipient, err: error });
+        log.error('Alert email failed', { recipient, err: error })
       }
     }
 
-    return sent;
+    return sent
   } catch (error) {
     // Settings lookup, member lookup, anything unforeseen. The request is
     // already saved; losing the email is the acceptable outcome here.
-    log.error("Service request alert failed", { err: error });
-    return 0;
+    log.error('Service request alert failed', { err: error })
+    return 0
   }
 }

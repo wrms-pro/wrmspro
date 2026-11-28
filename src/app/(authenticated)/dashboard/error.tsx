@@ -25,7 +25,8 @@ export default function DashboardError({
         </div>
         <h1 className="mb-2 text-2xl font-bold tracking-tight">Failed to load dashboard</h1>
         <p className="mb-8 max-w-md text-muted-foreground">
-          We encountered an error while attempting to load your dashboard data. This might be a temporary network issue.
+          We encountered an error while attempting to load your dashboard data. This might be a
+          temporary network issue.
         </p>
         <Button onClick={() => reset()} className="gap-2">
           <RotateCcw className="h-4 w-4" />

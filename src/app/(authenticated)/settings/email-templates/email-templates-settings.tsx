@@ -2,7 +2,17 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Eye, FileText, Loader2, Mail, MessageSquare, RotateCcw, Save, UsersRound, Globe } from 'lucide-react'
+import {
+  Eye,
+  FileText,
+  Loader2,
+  Mail,
+  MessageSquare,
+  RotateCcw,
+  Save,
+  UsersRound,
+  Globe,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { AppCard } from '@/components/app-card'
 import { useConfirm } from '@/components/confirm-dialog'
@@ -77,7 +87,12 @@ export function EmailTemplatesSettings({ templates }: { templates: Template[] })
                     </p>
                     <p className="truncate text-xs text-muted-foreground">{template.description}</p>
                   </div>
-                  <Button type="button" variant="outline" size="sm" onClick={() => setEditing(template)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setEditing(template)}
+                  >
                     Edit
                   </Button>
                 </li>
@@ -87,11 +102,7 @@ export function EmailTemplatesSettings({ templates }: { templates: Template[] })
       ))}
 
       {editing && (
-        <TemplateEditor
-          key={editing.kind}
-          template={editing}
-          onClose={() => setEditing(null)}
-        />
+        <TemplateEditor key={editing.kind} template={editing} onClose={() => setEditing(null)} />
       )}
     </div>
   )
@@ -232,11 +243,16 @@ function TemplateEditor({ template, onClose }: { template: Template; onClose: ()
                   </Button>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground">Select one to insert it into the message.</p>
+              <p className="text-xs text-muted-foreground">
+                Select one to insert it into the message.
+              </p>
             </div>
 
             {error && (
-              <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive-text">
+              <p
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive-text"
+              >
                 {error}
               </p>
             )}
@@ -270,7 +286,11 @@ function TemplateEditor({ template, onClose }: { template: Template; onClose: ()
               )}
             </SaveButton>
             <Button type="button" variant="outline" onClick={showPreview} disabled={previewing}>
-              {previewing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+              {previewing ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden />
+              )}
               Preview
             </Button>
           </div>
@@ -280,7 +300,11 @@ function TemplateEditor({ template, onClose }: { template: Template; onClose: ()
             </Button>
             <SaveButton>
               <Button type="button" onClick={save} disabled={saving}>
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Save className="h-4 w-4" aria-hidden />}
+                {saving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                ) : (
+                  <Save className="h-4 w-4" aria-hidden />
+                )}
                 Save
               </Button>
             </SaveButton>

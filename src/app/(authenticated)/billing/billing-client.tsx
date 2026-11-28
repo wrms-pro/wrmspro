@@ -1,20 +1,19 @@
-"use client";
+'use client'
 
-
-import { useTableKeyboardNav } from "@/hooks/use-table-keyboard-nav";
+import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav'
 import { TableActionsHead } from '@/components/table-actions-head'
-import { interactiveRow } from '@/lib/interactive-row';
-import { useDebouncedSearch } from '@/hooks/use-debounced-search';
-import { useCallback, useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useFormatDate } from "@/lib/use-format-date";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { interactiveRow } from '@/lib/interactive-row'
+import { useDebouncedSearch } from '@/hooks/use-debounced-search'
+import { useCallback, useState, useTransition } from 'react'
+import Link from 'next/link'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { useFormatDate } from '@/lib/use-format-date'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Dialog,
   DialogContent,
@@ -22,16 +21,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { toast } from "sonner";
-import { voidInvoice } from "@/features/invoices/Actions/invoiceVoidActions";
-import { Card, CardContent } from "@/components/ui/card";
+} from '@/components/ui/dropdown-menu'
+import { toast } from 'sonner'
+import { voidInvoice } from '@/features/invoices/Actions/invoiceVoidActions'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -39,9 +38,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { DataTablePagination } from "@/components/data-table-pagination";
-import { TableCellLink } from "@/components/table-cell-link";
+} from '@/components/ui/table'
+import { DataTablePagination } from '@/components/data-table-pagination'
+import { TableCellLink } from '@/components/table-cell-link'
 import {
   Ban,
   Loader2,
@@ -53,98 +52,98 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { useFormatCurrency } from '@/components/currency-settings-context'
-import { Money } from "@/lib/money";
+import { Money } from '@/lib/money'
 
 interface BillingRecord {
-  id: string;
-  title: string;
-  invoiceNumber: string | null;
-  serviceDate: Date;
-  startDateTime: Date | null;
-  totalAmount: number;
-  totalPaid: number;
-  status: string;
+  id: string
+  title: string
+  invoiceNumber: string | null
+  serviceDate: Date
+  startDateTime: Date | null
+  totalAmount: number
+  totalPaid: number
+  status: string
   vehicle: {
-    id: string;
-    make: string;
-    model: string;
-    year: number;
-    licensePlate: string | null;
-  } | null;
+    id: string
+    make: string
+    model: string
+    year: number
+    licensePlate: string | null
+  } | null
   customer: {
-    id: string;
-    name: string;
-  } | null;
+    id: string
+    name: string
+  } | null
   /** Null for records raised before the Invoice split — those cannot be voided. */
-  invoiceId: string | null;
-  voidedAt: Date | string | null;
+  invoiceId: string | null
+  voidedAt: Date | string | null
 }
 
 interface PaginatedBillingData {
-  records: BillingRecord[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
+  records: BillingRecord[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
   summary: {
-    totalRevenue: number;
-    totalPaid: number;
-    outstanding: number;
-    paidCount: number;
-    unpaidCount: number;
-    partialCount: number;
-  };
+    totalRevenue: number
+    totalPaid: number
+    outstanding: number
+    paidCount: number
+    unpaidCount: number
+    partialCount: number
+  }
 }
 
 interface BillingClientProps {
-  data: PaginatedBillingData;
-  currencyCode?: string;
-  search: string;
-  statusFilter: string;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
+  data: PaginatedBillingData
+  currencyCode?: string
+  search: string
+  statusFilter: string
+  sortBy?: string
+  sortOrder?: 'asc' | 'desc'
 }
 
 const STATUS_TABS = [
-  { titleKey: "history.statusAll", value: "all" },
-  { titleKey: "history.statusPaid", value: "paid" },
-  { titleKey: "history.statusPartial", value: "partial" },
-  { titleKey: "history.statusUnpaid", value: "unpaid" },
-] as const;
+  { titleKey: 'history.statusAll', value: 'all' },
+  { titleKey: 'history.statusPaid', value: 'paid' },
+  { titleKey: 'history.statusPartial', value: 'partial' },
+  { titleKey: 'history.statusUnpaid', value: 'unpaid' },
+] as const
 
 export default function BillingClient({
   data,
-  currencyCode = "AUD",
+  currencyCode = 'AUD',
   search,
   statusFilter,
-  sortBy = "",
-  sortOrder = "desc",
+  sortBy = '',
+  sortOrder = 'desc',
 }: BillingClientProps) {
-  const formatCurrency = useFormatCurrency();
-  const router = useRouter();
-  const t = useTranslations("billing");
-  const tButtons = useTranslations("common.buttons");
-  const { formatDate } = useFormatDate();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-  const tableNav = useTableKeyboardNav();
+  const formatCurrency = useFormatCurrency()
+  const router = useRouter()
+  const t = useTranslations('billing')
+  const tButtons = useTranslations('common.buttons')
+  const { formatDate } = useFormatDate()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const [isPending, startTransition] = useTransition()
+  const tableNav = useTableKeyboardNav()
 
   /** The invoice the void dialog is open for, if any. */
   const [voiding, setVoiding] = useState<{
-    invoiceId: string;
-    number: string | null;
-    paid: number;
-  } | null>(null);
-  const [voidReason, setVoidReason] = useState("");
-  const [voidBusy, setVoidBusy] = useState(false);
+    invoiceId: string
+    number: string | null
+    paid: number
+  } | null>(null)
+  const [voidReason, setVoidReason] = useState('')
+  const [voidBusy, setVoidBusy] = useState(false)
 
   async function confirmVoid() {
-    if (!voiding) return;
-    setVoidBusy(true);
+    if (!voiding) return
+    setVoidBusy(true)
     try {
       const result = await voidInvoice({
         invoiceId: voiding.invoiceId,
@@ -153,64 +152,66 @@ export default function BillingClient({
         // action refuses a paid invoice unless the caller has been told the
         // money is not coming back on its own.
         acknowledgePayments: voiding.paid > 0,
-      });
+      })
       if (!result.success) {
-        toast.error(result.error || t("history.voidFailed"));
-        return;
+        toast.error(result.error || t('history.voidFailed'))
+        return
       }
-      toast.success(t("history.voided"));
-      setVoiding(null);
-      setVoidReason("");
-      router.refresh();
+      toast.success(t('history.voided'))
+      setVoiding(null)
+      setVoidReason('')
+      router.refresh()
     } finally {
-      setVoidBusy(false);
+      setVoidBusy(false)
     }
   }
 
   const createQueryString = useCallback(
     (params: Record<string, string>) => {
-      const newParams = new URLSearchParams(searchParams.toString());
+      const newParams = new URLSearchParams(searchParams.toString())
       for (const [key, value] of Object.entries(params)) {
         if (value) {
-          newParams.set(key, value);
+          newParams.set(key, value)
         } else {
-          newParams.delete(key);
+          newParams.delete(key)
         }
       }
-      return newParams.toString();
+      return newParams.toString()
     },
     [searchParams]
-  );
+  )
 
   const handleSort = useCallback(
     (column: string) => {
-      const newOrder = sortBy === column && sortOrder === "asc" ? "desc" : "asc";
+      const newOrder = sortBy === column && sortOrder === 'asc' ? 'desc' : 'asc'
       startTransition(() => {
         router.push(
-          `${pathname}?${createQueryString({ sortBy: column, sortOrder: newOrder, page: "1" })}`
-        );
-      });
+          `${pathname}?${createQueryString({ sortBy: column, sortOrder: newOrder, page: '1' })}`
+        )
+      })
     },
     [createQueryString, pathname, router, sortBy, sortOrder]
-  );
+  )
 
   const SortIcon = ({ column }: { column: string }) => {
-    if (sortBy !== column) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-50" />;
-    return sortOrder === "asc"
-      ? <ArrowUp className="ml-1 h-3 w-3" />
-      : <ArrowDown className="ml-1 h-3 w-3" />;
-  };
+    if (sortBy !== column) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-50" />
+    return sortOrder === 'asc' ? (
+      <ArrowUp className="ml-1 h-3 w-3" />
+    ) : (
+      <ArrowDown className="ml-1 h-3 w-3" />
+    )
+  }
 
   const handleStatusChange = (status: string) => {
     startTransition(() => {
       router.push(
         `${pathname}?${createQueryString({
-          status: status === "all" ? "" : status,
-          page: "1",
+          status: status === 'all' ? '' : status,
+          page: '1',
         })}`
-      );
-    });
-  };
+      )
+    })
+  }
 
   // Live search: filters as you type, no Enter required. Submitting the
   // form (Enter) commits immediately, bypassing the debounce.
@@ -222,68 +223,82 @@ export default function BillingClient({
     startTransition(() => {
       router.push(
         `${pathname}?${createQueryString({
-          search: term ?? "",
-          page: "1",
+          search: term ?? '',
+          page: '1',
         })}`
-      );
-    });
-  });
+      )
+    })
+  })
 
   const handleNavigate = (params: Record<string, string | number | undefined>) => {
-    const merged: Record<string, string> = {};
+    const merged: Record<string, string> = {}
     for (const [key, value] of Object.entries(params)) {
-      if (value !== undefined && value !== "") {
-        merged[key] = String(value);
+      if (value !== undefined && value !== '') {
+        merged[key] = String(value)
       }
     }
     startTransition(() => {
-      router.push(`${pathname}?${createQueryString(merged)}`);
-    });
-  };
+      router.push(`${pathname}?${createQueryString(merged)}`)
+    })
+  }
 
   const handleRowClick = (record: BillingRecord) => {
     router.push(
-      record.vehicle
-        ? `/vehicles/${record.vehicle.id}/service/${record.id}`
-        : `/sales/${record.id}`
-    );
-  };
+      record.vehicle ? `/vehicles/${record.vehicle.id}/service/${record.id}` : `/sales/${record.id}`
+    )
+  }
 
-  const fmt = (amount: number) => formatCurrency(amount, currencyCode);
+  const fmt = (amount: number) => formatCurrency(amount, currencyCode)
 
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
-      case "paid":
-        return <Badge className="border-success/30 bg-success/10 text-success hover:bg-success/10">{t("history.statusPaid")}</Badge>;
-      case "partial":
-        return <Badge className="border-warning/30 bg-warning/10 text-warning hover:bg-warning/10">{t("history.statusPartial")}</Badge>;
-      case "unpaid":
-        return <Badge className="border-destructive/30 bg-destructive/10 text-destructive-text hover:bg-destructive/10">{t("history.statusUnpaid")}</Badge>;
+      case 'paid':
+        return (
+          <Badge className="border-success/30 bg-success/10 text-success hover:bg-success/10">
+            {t('history.statusPaid')}
+          </Badge>
+        )
+      case 'partial':
+        return (
+          <Badge className="border-warning/30 bg-warning/10 text-warning hover:bg-warning/10">
+            {t('history.statusPartial')}
+          </Badge>
+        )
+      case 'unpaid':
+        return (
+          <Badge className="border-destructive/30 bg-destructive/10 text-destructive-text hover:bg-destructive/10">
+            {t('history.statusUnpaid')}
+          </Badge>
+        )
       default:
-        return <Badge variant="secondary">{status}</Badge>;
+        return <Badge variant="secondary">{status}</Badge>
     }
-  };
+  }
 
   const getBalanceColor = (status: string) => {
     switch (status.toLowerCase()) {
-      case "paid":
-        return "text-success";
-      case "partial":
-        return "text-warning";
-      case "unpaid":
-        return "text-destructive-text";
+      case 'paid':
+        return 'text-success'
+      case 'partial':
+        return 'text-warning'
+      case 'unpaid':
+        return 'text-destructive-text'
       default:
-        return "";
+        return ''
     }
-  };
+  }
 
   return (
     <div className="space-y-6">
       {/* Navigation */}
       <div className="flex items-center gap-3">
-        <Button variant="outline" size="sm" disabled>{t("history.title")}</Button>
+        <Button variant="outline" size="sm" disabled>
+          {t('history.title')}
+        </Button>
         <Link href="/billing/recurring">
-          <Button variant="outline" size="sm">{t("history.recurring")}</Button>
+          <Button variant="outline" size="sm">
+            {t('history.recurring')}
+          </Button>
         </Link>
       </div>
 
@@ -296,10 +311,8 @@ export default function BillingClient({
               <DollarSign className="h-4 w-4 text-info" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{t("history.totalRevenue")}</p>
-              <p className="text-lg font-bold leading-tight">
-                {fmt(data.summary.totalRevenue)}
-              </p>
+              <p className="text-xs text-muted-foreground">{t('history.totalRevenue')}</p>
+              <p className="text-lg font-bold leading-tight">{fmt(data.summary.totalRevenue)}</p>
             </div>
           </CardContent>
         </Card>
@@ -310,10 +323,8 @@ export default function BillingClient({
               <TrendingUp className="h-4 w-4 text-success" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{t("history.collected")}</p>
-              <p className="text-lg font-bold leading-tight">
-                {fmt(data.summary.totalPaid)}
-              </p>
+              <p className="text-xs text-muted-foreground">{t('history.collected')}</p>
+              <p className="text-lg font-bold leading-tight">{fmt(data.summary.totalPaid)}</p>
             </div>
           </CardContent>
         </Card>
@@ -324,10 +335,8 @@ export default function BillingClient({
               <AlertCircle className="h-4 w-4 text-destructive-text" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{t("history.outstanding")}</p>
-              <p className="text-lg font-bold leading-tight">
-                {fmt(data.summary.outstanding)}
-              </p>
+              <p className="text-xs text-muted-foreground">{t('history.outstanding')}</p>
+              <p className="text-lg font-bold leading-tight">{fmt(data.summary.outstanding)}</p>
             </div>
           </CardContent>
         </Card>
@@ -341,10 +350,9 @@ export default function BillingClient({
             <Button
               key={tab.value}
               variant={
-                statusFilter === tab.value ||
-                (tab.value === "all" && !statusFilter)
-                  ? "default"
-                  : "outline"
+                statusFilter === tab.value || (tab.value === 'all' && !statusFilter)
+                  ? 'default'
+                  : 'outline'
               }
               size="sm"
               className="h-9 shrink-0 sm:h-8"
@@ -352,13 +360,13 @@ export default function BillingClient({
               disabled={isPending}
             >
               {t(tab.titleKey)}
-              {tab.value === "paid" && (
+              {tab.value === 'paid' && (
                 <span className="ml-1 text-xs">({data.summary.paidCount})</span>
               )}
-              {tab.value === "partial" && (
+              {tab.value === 'partial' && (
                 <span className="ml-1 text-xs">({data.summary.partialCount})</span>
               )}
-              {tab.value === "unpaid" && (
+              {tab.value === 'unpaid' && (
                 <span className="ml-1 text-xs">({data.summary.unpaidCount})</span>
               )}
             </Button>
@@ -369,7 +377,7 @@ export default function BillingClient({
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder={t("history.searchPlaceholder")}
+              placeholder={t('history.searchPlaceholder')}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               className="h-9 w-full pl-9 sm:w-[250px]"
@@ -380,8 +388,8 @@ export default function BillingClient({
             type="submit"
             size="sm"
             disabled={isPending}
-            aria-label={t("history.search")}
-            title={t("history.search")}
+            aria-label={t('history.search')}
+            title={t('history.search')}
             className="h-9 w-9 shrink-0 p-0 md:h-8 md:w-auto md:px-3"
           >
             {isPending ? (
@@ -389,7 +397,7 @@ export default function BillingClient({
             ) : (
               <>
                 <Search className="h-4 w-4 md:hidden" />
-                <span className="hidden md:inline">{t("history.search")}</span>
+                <span className="hidden md:inline">{t('history.search')}</span>
               </>
             )}
           </Button>
@@ -400,13 +408,13 @@ export default function BillingClient({
       <div className="space-y-2 md:hidden">
         {data.records.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            {t("history.noRecords")}
+            {t('history.noRecords')}
           </div>
         ) : (
           data.records.map((record) => {
             const balance = Money.fromNumber(record.totalAmount)
               .subtract(Money.fromNumber(record.totalPaid))
-              .toNumber();
+              .toNumber()
             return (
               <button
                 key={record.id}
@@ -429,20 +437,18 @@ export default function BillingClient({
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
                   {getStatusBadge(record.status)}
-                  <span className={cn("font-medium", getBalanceColor(record.status))}>
-                    {t("history.columnBalance")}: {fmt(balance)}
+                  <span className={cn('font-medium', getBalanceColor(record.status))}>
+                    {t('history.columnBalance')}: {fmt(balance)}
                   </span>
                   <span className="font-mono text-muted-foreground">
                     {formatDate(new Date(record.serviceDate))}
                   </span>
                   {record.invoiceNumber && (
-                    <span className="font-mono text-muted-foreground">
-                      {record.invoiceNumber}
-                    </span>
+                    <span className="font-mono text-muted-foreground">{record.invoiceNumber}</span>
                   )}
                 </div>
               </button>
-            );
+            )
           })
         )}
       </div>
@@ -459,37 +465,71 @@ export default function BillingClient({
           <TableHeader>
             <TableRow>
               <TableHead className="whitespace-nowrap">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("invoiceNumber")}>
-                  {t("history.columnInvoice")}<SortIcon column="invoiceNumber" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('invoiceNumber')}
+                >
+                  {t('history.columnInvoice')}
+                  <SortIcon column="invoiceNumber" />
                 </button>
               </TableHead>
               <TableHead className="whitespace-nowrap">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("title")}>
-                  {t("history.columnTitle")}<SortIcon column="title" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('title')}
+                >
+                  {t('history.columnTitle')}
+                  <SortIcon column="title" />
                 </button>
               </TableHead>
               <TableHead className="whitespace-nowrap">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("vehicle")}>
-                  {t("history.columnVehicle")}<SortIcon column="vehicle" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('vehicle')}
+                >
+                  {t('history.columnVehicle')}
+                  <SortIcon column="vehicle" />
                 </button>
               </TableHead>
               <TableHead className="hidden whitespace-nowrap 2xl:table-cell">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("customer")}>
-                  {t("history.columnCustomer")}<SortIcon column="customer" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('customer')}
+                >
+                  {t('history.columnCustomer')}
+                  <SortIcon column="customer" />
                 </button>
               </TableHead>
               <TableHead className="whitespace-nowrap">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("date")}>
-                  {t("history.columnDate")}<SortIcon column="date" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('date')}
+                >
+                  {t('history.columnDate')}
+                  <SortIcon column="date" />
                 </button>
               </TableHead>
               <TableHead className="whitespace-nowrap">
-                <button type="button" className="ml-auto flex items-center hover:text-foreground" onClick={() => handleSort("total")}>
-                  {t("history.columnTotal")}<SortIcon column="total" />
+                <button
+                  type="button"
+                  className="ml-auto flex items-center hover:text-foreground"
+                  onClick={() => handleSort('total')}
+                >
+                  {t('history.columnTotal')}
+                  <SortIcon column="total" />
                 </button>
               </TableHead>
-              <TableHead className="whitespace-nowrap text-right">{t("history.columnPaid")}</TableHead>
-              <TableHead className="whitespace-nowrap text-right">{t("history.columnBalance")}</TableHead>
+              <TableHead className="whitespace-nowrap text-right">
+                {t('history.columnPaid')}
+              </TableHead>
+              <TableHead className="whitespace-nowrap text-right">
+                {t('history.columnBalance')}
+              </TableHead>
               <TableActionsHead className="w-10" />
             </TableRow>
           </TableHeader>
@@ -497,14 +537,14 @@ export default function BillingClient({
             {data.records.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={9} className="h-24 text-center">
-                  {t("history.noRecords")}
+                  {t('history.noRecords')}
                 </TableCell>
               </TableRow>
             ) : (
               data.records.map((record) => {
                 const balance = Money.fromNumber(record.totalAmount)
-              .subtract(Money.fromNumber(record.totalPaid))
-              .toNumber();
+                  .subtract(Money.fromNumber(record.totalPaid))
+                  .toNumber()
                 return (
                   <TableRow
                     key={record.id}
@@ -512,21 +552,23 @@ export default function BillingClient({
                     {...interactiveRow(() => handleRowClick(record))}
                   >
                     <TableCell className="whitespace-nowrap font-medium">
-                      {record.invoiceNumber || "\u2014"}
+                      {record.invoiceNumber || '\u2014'}
                       {record.voidedAt && (
                         <Badge variant="outline" className="ml-2">
-                          {t("history.voided")}
+                          {t('history.voided')}
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell className="max-w-[170px] truncate" title={record.title}>{record.title}</TableCell>
+                    <TableCell className="max-w-[170px] truncate" title={record.title}>
+                      {record.title}
+                    </TableCell>
                     <TableCell className="max-w-[160px] truncate">
                       {record.vehicle ? (
                         <TableCellLink href={`/vehicles/${record.vehicle.id}`}>
                           {record.vehicle.year} {record.vehicle.make} {record.vehicle.model}
                         </TableCellLink>
                       ) : (
-                        "\u2014"
+                        '\u2014'
                       )}
                       {record.customer && (
                         <span className="block truncate text-xs text-muted-foreground 2xl:hidden">
@@ -540,7 +582,7 @@ export default function BillingClient({
                           {record.customer.name}
                         </TableCellLink>
                       ) : (
-                        "\u2014"
+                        '\u2014'
                       )}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
@@ -554,14 +596,12 @@ export default function BillingClient({
                     </TableCell>
                     <TableCell
                       className={cn(
-                        "whitespace-nowrap text-right font-medium",
+                        'whitespace-nowrap text-right font-medium',
                         getBalanceColor(record.status)
                       )}
                     >
                       {fmt(balance)}
-                      <span className="ml-2 inline-block">
-                        {getStatusBadge(record.status)}
-                      </span>
+                      <span className="ml-2 inline-block">{getStatusBadge(record.status)}</span>
                     </TableCell>
                     {/* The menu stops the click reaching the row, which would
                         otherwise navigate away underneath the dialog. */}
@@ -575,7 +615,7 @@ export default function BillingClient({
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label={t("history.rowActions")}
+                              aria-label={t('history.rowActions')}
                             >
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
@@ -592,14 +632,14 @@ export default function BillingClient({
                               }
                             >
                               <Ban className="mr-2 h-4 w-4" />
-                              {t("history.voidInvoice")}
+                              {t('history.voidInvoice')}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}
                     </TableCell>
                   </TableRow>
-                );
+                )
               })
             )}
           </TableBody>
@@ -621,45 +661,45 @@ export default function BillingClient({
         open={voiding !== null}
         onOpenChange={(open) => {
           if (!open) {
-            setVoiding(null);
-            setVoidReason("");
+            setVoiding(null)
+            setVoidReason('')
           }
         }}
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{t("history.voidTitle")}</DialogTitle>
+            <DialogTitle>{t('history.voidTitle')}</DialogTitle>
             <DialogDescription>
-              {t("history.voidBody", {
-                number: voiding?.number ?? "",
+              {t('history.voidBody', {
+                number: voiding?.number ?? '',
               })}
             </DialogDescription>
           </DialogHeader>
           {voiding && voiding.paid > 0 && (
             <p className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
-              {t("history.voidPaidWarning", { amount: formatCurrency(voiding.paid) })}
+              {t('history.voidPaidWarning', { amount: formatCurrency(voiding.paid) })}
             </p>
           )}
           <div className="grid gap-2">
-            <Label htmlFor="void-reason">{t("history.voidReason")}</Label>
+            <Label htmlFor="void-reason">{t('history.voidReason')}</Label>
             <Textarea
               id="void-reason"
               rows={3}
               value={voidReason}
               onChange={(e) => setVoidReason(e.target.value)}
-              placeholder={t("history.voidReasonPlaceholder")}
+              placeholder={t('history.voidReasonPlaceholder')}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setVoiding(null)}>
-              {tButtons("cancel")}
+              {tButtons('cancel')}
             </Button>
             <Button
               variant="destructive"
               onClick={confirmVoid}
               disabled={voidBusy || voidReason.trim().length < 3}
             >
-              {t("history.voidInvoice")}
+              {t('history.voidInvoice')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -672,5 +712,5 @@ export default function BillingClient({
         </div>
       )}
     </div>
-  );
+  )
 }

@@ -150,6 +150,34 @@
       "priceLists": {
         "title": "Prislister",
         "description": "Flåte- og bedriftspriser"
+      },
+      "workOrderStatuses": {
+        "title": "Arbeidsordrestatuser",
+        "description": "Faser og egne statusnavn"
+      },
+      "openingHours": {
+        "title": "Åpningstider og fravær",
+        "description": "Ukeplan, stengte dager og helligdager"
+      },
+      "warranty": {
+        "title": "Garanti",
+        "description": "Garantivilkår og frister"
+      },
+      "conditionMarks": {
+        "title": "Merketyper",
+        "description": "Gi de innebygde typene nytt navn eller ny farge, skjul dem du aldri bruker, og legg til egne. Hver type har en form i tillegg til en farge, så den er lesbar også på en svart-hvitt utskrift."
+      },
+      "shortcuts": {
+        "title": "Snarveier",
+        "description": "Tastatursnarveier"
+      },
+      "shareLinks": {
+        "title": "Delingslenker",
+        "description": "Offentlige kundelenker og utløp"
+      },
+      "dataImport": {
+        "title": "Regnearkimport",
+        "description": "Importer kunder, kjøretøy og deler"
       }
     },
     "pro": "PRO"
@@ -194,9 +222,7 @@
     "serviceType": "Tjenestetype",
     "serviceTypeDescription": "Velg typen tjeneste verkstedet ditt tilbyr. Dette endrer feltetiketter i hele applikasjonen.",
     "automotive": "Bil",
-    "automotiveDescription": "Biler, lastebiler og andre kjøretøy",
-    "marineService": "Marine",
-    "marineServiceDescription": "Båter, yachter og marine fartøy"
+    "automotiveDescription": "Biler, lastebiler og andre kjøretøy"
   },
   "account": {
     "profileTitle": "Profil",
@@ -1613,5 +1639,136 @@
     "title": "Prislister",
     "unknownPart": "Ukjent del",
     "updated": "Prisliste oppdatert"
+  },
+  "workOrderStatuses": {
+    "title": "Statuser for arbeidsordre",
+    "description": "Dine egne navn på stegene en jobb går gjennom. Hver status ligger under ett av de tre stadiene og vises i menyen til det stadiet på alle arbeidsordre.",
+    "cardTitle": "Stadier og statuser",
+    "suggestionsLabel": "Hurtigvalg",
+    "suggestions": {
+      "readyForPickup": {
+        "name": "Klar til henting",
+        "message": "Hei {customer_name}, din {vehicle} er klar til henting. {company_name}"
+      },
+      "waitingForCustomer": {
+        "name": "Venter på kunde"
+      },
+      "waitingForApproval": {
+        "name": "Venter på godkjenning",
+        "message": "Hei {customer_name}, vi trenger din godkjenning før vi fortsetter på din {vehicle}. Ta kontakt med oss. {company_name}"
+      }
+    },
+    "stageHints": {
+      "pending": "Før arbeidet starter. Jobben regnes som åpen.",
+      "in-progress": "Mens det arbeides på kjøretøyet. Jobben regnes som åpen.",
+      "completed": "Arbeidet er ferdig. Kunden kan se og betale fakturaen, og jobben forsvinner fra mekanikerens liste."
+    },
+    "add": "Legg til status",
+    "builtIn": "Innebygd",
+    "asksToNotify": "Tilbyr varsling",
+    "notifyHint": "Når en jobb får denne statusen, tilbys det å sende kunden en melding. Ingenting sendes før du bekrefter.",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned",
+    "edit": "Rediger",
+    "remove": "Fjern",
+    "empty": "Ingen egne statuser her ennå.",
+    "removeTitle": "Fjerne {name}?",
+    "removeBody": "Den forsvinner fra menyene. Jobber som har den, viser den fortsatt.",
+    "addTitle": "Ny status",
+    "editTitle": "Rediger status",
+    "dialogBody": "En status er et navn med en farge. Stadiet den ligger under, avgjør hvordan jobben behandles.",
+    "name": "Navn",
+    "namePlaceholder": "Klar til henting",
+    "stage": "Stadium",
+    "color": "Farge",
+    "notify": "Tilby å varsle kunden",
+    "message": "Melding",
+    "tokens": "Sett inn:",
+    "cancel": "Avbryt",
+    "save": "Lagre",
+    "saved": "Status lagret",
+    "failed": "Kunne ikke lagre statusen",
+    "messageEmptyHint": "Står feltet tomt, sendes teksten over.",
+    "useSuggested": "Rediger denne teksten"
+  },
+  "warranty": {
+    "title": "Garanti",
+    "description": "Bestem hva tilbudene og fakturaene dine sier om garanti. Hvert nye dokument starter herfra, og du kan fortsatt endre det på hvert enkelt.",
+    "designHint": "Skrives ut i Garanti-seksjonen i faktura- og tilbudsdesignet ditt. Hvis du har skjult seksjonen under Maler, slå den på igjen. Designet Kompakt har den ikke med.",
+    "defaultStatus": "Nye tilbud og arbeidsordre sier",
+    "status": {
+      "none": "Ingenting",
+      "included": "Garanti inkludert",
+      "not_included": "Ingen garanti"
+    },
+    "statusHint": {
+      "none": "Garanti nevnes ikke før noen fyller det ut på dokumentet.",
+      "included": "Nye dokumenter starter med perioden og vilkårene nedenfor.",
+      "not_included": "Nye dokumenter forteller kunden at ingen verkstedgaranti er inkludert."
+    },
+    "includedTitle": "Når garanti er inkludert",
+    "includedHint": "Perioden og vilkårene et dokument får når det tilbyr garanti.",
+    "months": "Varighet (måneder)",
+    "mileage": "Distansegrense ({unit})",
+    "mileageHint": "La stå tomt for ingen distansegrense.",
+    "terms": "Garantivilkår",
+    "termsPlaceholder": "f.eks. 12 måneder på deler og arbeid. Slitedeler dekkes ikke.",
+    "termsHint": "Skrives ut under garantien på tilbud og fakturaer.",
+    "notIncludedTitle": "Når garanti ikke er inkludert",
+    "notIncludedHint": "Det kunden leser når et dokument sier at garanti ikke er inkludert.",
+    "notIncludedText": "Erklæring",
+    "notIncludedPlaceholder": "f.eks. Verkstedet gir ingen garanti på deler kunden selv har levert. Dine lovfestede rettigheter påvirkes ikke.",
+    "legalHint": "Dette gjelder verkstedets egen garanti. I mange land, blant annet i EU, EØS og Storbritannia, har kunder også lovfestede rettigheter som ikke kan avtales bort. La feltet stå tomt, så sier dokumentet at lovfestede rettigheter ikke påvirkes.",
+    "applyTitle": "Bruk standardene på",
+    "applyToQuotes": "Nye tilbud",
+    "applyToQuotesHint": "Kunden ser garantien før de godtar.",
+    "applyToWorkOrders": "Nye arbeidsordre",
+    "applyToWorkOrdersHint": "Skrives ut på fakturaen. En arbeidsorder laget fra et tilbud beholder det tilbudet sa.",
+    "save": "Lagre garantiinnstillinger",
+    "saved": "Garantiinnstillinger lagret",
+    "saveFailed": "Kunne ikke lagre garantiinnstillingene"
+  },
+  "markTypes": {
+    "title": "Merketyper",
+    "description": "Gi de innebygde typene nytt navn eller ny farge, skjul dem du aldri bruker, og legg til egne. Hver type har en form i tillegg til en farge, så den er lesbar også på en svart-hvitt utskrift.",
+    "cardTitle": "Typer",
+    "add": "Legg til type",
+    "addTitle": "Ny merketype",
+    "editTitle": "Rediger merketype",
+    "dialogBody": "Et navn med dine egne ord, en form og en farge. Fylt betyr et alvorlig merke.",
+    "previewHint": "Mindre og alvorlig",
+    "name": "Navn",
+    "namePlaceholder": "f.eks. Fortauskant",
+    "shape": "Form",
+    "color": "Farge",
+    "customColor": "Hex-farge",
+    "colorInvalid": "Skriv fargen som seks hex-tegn, som #2563eb",
+    "hidden": "Skjult i velgeren",
+    "hiddenHint": "Merker av denne typen vises og skrives ut likevel.",
+    "hiddenBadge": "Skjult",
+    "builtin": "Innebygd",
+    "show": "Vis i velgeren",
+    "hide": "Skjul i velgeren",
+    "edit": "Rediger",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned",
+    "restore": "Tilbakestill",
+    "restoreTitle": "Tilbakestille «{name}»?",
+    "restoreBody": "Typen får tilbake navnet, formen og fargen appen leveres med.",
+    "remove": "Fjern",
+    "removeTitle": "Fjerne «{name}»?",
+    "removeBody": "Bare en type ingen merker bruker kan fjernes. Skjul den hvis det finnes merker av den.",
+    "save": "Lagre",
+    "cancel": "Avbryt",
+    "saved": "Lagret",
+    "failed": "Kunne ikke lagre",
+    "shapes": {
+      "circle": "Sirkel",
+      "diamond": "Rombe",
+      "triangle": "Trekant",
+      "square": "Firkant",
+      "cross": "Kryss",
+      "hex": "Sekskant"
+    }
   }
 }

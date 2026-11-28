@@ -10,7 +10,9 @@ import { randomUUID } from 'crypto'
 import { toSafeDate } from '@/lib/invoice-utils'
 import { serviceDateOrderBy } from '@/lib/date-sort'
 import { notificationBus } from '@/lib/notification-bus'
+import { statusColumns, stageOf } from '@/features/work-order-statuses/Lib/stages'
 import { assertTransition } from '@/lib/work-order-status'
+import { AppError } from '@/lib/errors'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { reconcileInventoryForParts } from '@/features/inventory/Lib/reconcileStock'
 import { logger } from '@/lib/logger'
@@ -19,6 +21,8 @@ import { deleteStoredFile } from '@/lib/storage'
 import { issueInvoiceNumber } from '@/lib/document-numbers'
 import { columnFromMoney, type MoneyColumnInput, moneyFromColumn } from '@/lib/money-prisma'
 import { alertJobActivity, statusActivity } from '@/features/notifications/Lib/jobActivityAlerts'
+import { requireActiveSubscription } from '@/lib/features'
+import { normalizeWarranty, computeWarrantyExpiration } from '@/lib/warranty'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -359,8 +363,9 @@ export async function getServiceRecord(recordId: string) {
 
 export async function createServiceRecord(input: unknown) {
   return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async ({ userId, organizationId }) => {
+      await requireActiveSubscription(organizationId, 'create work orders')
+      return withTenant(organizationId, async (tx) => {
         const data = createServiceSchema.parse(input)
 
         // Two shapes: a vehicle-linked work order, or a counter sale (no vehicle)
@@ -445,11 +450,24 @@ export async function createServiceRecord(input: unknown) {
           serviceDate,
           invoiceDate,
           invoiceDueDate,
+          warrantyStatus,
           warrantyMonths,
           warrantyMileage,
           warrantyNotes,
+          warrantyExpiresAt,
           ...recordData
         } = data
+
+        const safeServiceDate = toSafeDate(serviceDate) ?? new Date()
+        const normWarranty = normalizeWarranty({
+          warrantyStatus,
+          warrantyMonths,
+          warrantyMileage,
+          warrantyNotes,
+          warrantyExpiresAt:
+            warrantyExpiresAt ??
+            (warrantyMonths ? computeWarrantyExpiration(safeServiceDate, warrantyMonths) : null),
+        })
 
         const record = await withTenant(organizationId, async (tx) => {
           const created = await tx.serviceRecord.create({
@@ -462,19 +480,14 @@ export async function createServiceRecord(input: unknown) {
               taxInclusive,
               shopName,
               invoiceNumber,
-              serviceDate: toSafeDate(serviceDate) ?? new Date(),
-              invoiceDate: toSafeDate(invoiceDate) ?? toSafeDate(serviceDate) ?? new Date(),
+              serviceDate: safeServiceDate,
+              invoiceDate: toSafeDate(invoiceDate) ?? safeServiceDate,
               invoiceDueDate: toSafeDate(invoiceDueDate),
-              warrantyMonths: warrantyMonths || null,
-              warrantyMileage: warrantyMileage || null,
-              warrantyNotes: warrantyNotes || null,
-              warrantyExpiresAt: warrantyMonths
-                ? (() => {
-                    const base = new Date(serviceDate || Date.now())
-                    base.setMonth(base.getMonth() + warrantyMonths)
-                    return base
-                  })()
-                : null,
+              warrantyStatus: normWarranty.warrantyStatus,
+              warrantyMonths: normWarranty.warrantyMonths,
+              warrantyMileage: normWarranty.warrantyMileage,
+              warrantyNotes: normWarranty.warrantyNotes,
+              warrantyExpiresAt: normWarranty.warrantyExpiresAt,
             },
           })
 
@@ -602,8 +615,10 @@ export async function createServiceRecord(input: unknown) {
         if (data.vehicleId) revalidatePath(`/vehicles/${data.vehicleId}`)
         revalidatePath('/services')
         return record
-      }),
+      })
+    },
     {
+      requireSubscription: true,
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.SERVICES },
       ],
@@ -650,11 +665,56 @@ export async function updateServiceRecord(input: unknown) {
           serviceDate: _sd,
           invoiceDate: _id,
           invoiceDueDate: _idd,
+          warrantyStatus: _ws,
           warrantyMonths: _wm,
           warrantyMileage: _wmil,
           warrantyNotes: _wn,
+          warrantyExpiresAt: _wexp,
           ...recordData
         } = data
+
+        const hasWarrantyUpdate =
+          data.warrantyStatus !== undefined ||
+          data.warrantyMonths !== undefined ||
+          data.warrantyMileage !== undefined ||
+          data.warrantyNotes !== undefined ||
+          data.warrantyExpiresAt !== undefined
+
+        let normUpdateWarranty:
+          | {
+              warrantyStatus: string | null
+              warrantyMonths: number | null
+              warrantyMileage: number | null
+              warrantyNotes: string | null
+              warrantyExpiresAt: Date | null
+            }
+          | undefined = undefined
+
+        if (hasWarrantyUpdate) {
+          const effectiveDate = toSafeDate(data.serviceDate) ?? existing.serviceDate
+          const normalized = normalizeWarranty({
+            warrantyStatus:
+              data.warrantyStatus !== undefined ? data.warrantyStatus : existing.warrantyStatus,
+            warrantyMonths:
+              data.warrantyMonths !== undefined ? data.warrantyMonths : existing.warrantyMonths,
+            warrantyMileage:
+              data.warrantyMileage !== undefined ? data.warrantyMileage : existing.warrantyMileage,
+            warrantyNotes:
+              data.warrantyNotes !== undefined ? data.warrantyNotes : existing.warrantyNotes,
+          })
+          const expires =
+            normalized.warrantyStatus === 'included' && normalized.warrantyMonths
+              ? data.warrantyExpiresAt instanceof Date
+                ? data.warrantyExpiresAt
+                : (toSafeDate(data.warrantyExpiresAt) ??
+                  computeWarrantyExpiration(effectiveDate, normalized.warrantyMonths))
+              : null
+
+          normUpdateWarranty = {
+            ...normalized,
+            warrantyExpiresAt: expires,
+          }
+        }
 
         // A null vehicleId from the client means "no vehicle" (counter sale) —
         // treat it as no-change rather than detaching an existing vehicle.
@@ -714,23 +774,16 @@ export async function updateServiceRecord(input: unknown) {
               serviceDate: toSafeDate(data.serviceDate),
               invoiceDate: toSafeDate(data.invoiceDate),
               invoiceDueDate: toSafeDate(data.invoiceDueDate),
+              warrantyStatus:
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyStatus : undefined,
               warrantyMonths:
-                data.warrantyMonths !== undefined ? data.warrantyMonths || null : undefined,
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyMonths : undefined,
               warrantyMileage:
-                data.warrantyMileage !== undefined ? data.warrantyMileage || null : undefined,
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyMileage : undefined,
               warrantyNotes:
-                data.warrantyNotes !== undefined ? data.warrantyNotes || null : undefined,
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyNotes : undefined,
               warrantyExpiresAt:
-                data.warrantyMonths !== undefined
-                  ? data.warrantyMonths
-                    ? (() => {
-                        const serviceDate = data.serviceDate || existing.serviceDate
-                        const base = new Date(serviceDate)
-                        base.setMonth(base.getMonth() + data.warrantyMonths)
-                        return base
-                      })()
-                    : null
-                  : undefined,
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyExpiresAt : undefined,
             },
           })
 
@@ -752,6 +805,16 @@ export async function updateServiceRecord(input: unknown) {
                   : undefined,
               invoiceDate: toSafeDate(data.invoiceDate),
               invoiceDueDate: toSafeDate(data.invoiceDueDate),
+              warrantyStatus:
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyStatus : undefined,
+              warrantyMonths:
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyMonths : undefined,
+              warrantyMileage:
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyMileage : undefined,
+              warrantyNotes:
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyNotes : undefined,
+              warrantyExpiresAt:
+                normUpdateWarranty !== undefined ? normUpdateWarranty.warrantyExpiresAt : undefined,
             },
           })
 
@@ -861,7 +924,12 @@ export async function updateServiceRecord(input: unknown) {
         const activity = statusActivity(existing.status, record.status)
         if (activity) await alertJobActivity(organizationId, activity, record)
         if (record.technicianId !== existing.technicianId) {
-          await alertJobActivity(organizationId, 'technicianChanged', record, record.techName ?? undefined)
+          await alertJobActivity(
+            organizationId,
+            'technicianChanged',
+            record,
+            record.techName ?? undefined
+          )
         }
 
         // Notify workboard if status changed
@@ -907,7 +975,11 @@ export async function updateServiceRecord(input: unknown) {
   )
 }
 
-export async function updateServiceStatus(recordId: string, status: string) {
+export async function updateServiceStatus(
+  recordId: string,
+  status: string,
+  customStatusId?: string | null
+) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
@@ -927,9 +999,32 @@ export async function updateServiceStatus(recordId: string, status: string) {
         // nobody had started.
         assertTransition(record.status, status)
 
+        let customStatusObj = null
+        if (customStatusId) {
+          customStatusObj = await tx.workOrderStatus.findFirst({
+            where: { id: customStatusId, organizationId, archivedAt: null },
+          })
+          if (!customStatusObj) {
+            throw new Error('Custom status not found')
+          }
+          if (customStatusObj.stage !== stageOf(status)) {
+            throw new Error(
+              `Status "${customStatusObj.name}" belongs to stage "${customStatusObj.stage}", not "${stageOf(status)}"`
+            )
+          }
+          if (customStatusObj.stage === 'completed' && stageOf(record.status) === 'pending') {
+            throw new AppError(
+              'CONFLICT',
+              `A job in stage "pending" cannot move to a completed status directly.`
+            )
+          }
+        }
+
+        const updateData = statusColumns(status, customStatusObj)
+
         await tx.serviceRecord.update({
           where: { id: recordId },
-          data: { status },
+          data: updateData,
         })
 
         const activity = statusActivity(record.status, status)

@@ -257,7 +257,10 @@ describe('clockOut', () => {
     expect(result.error).toMatch(/not found/i)
     expect(db.timeEntry.update, 'nothing should have been written').not.toHaveBeenCalled()
 
-    const where = vi.mocked(db.timeEntry.findFirst).mock.calls[0]?.[0]?.where as Record<string, unknown>
+    const where = vi.mocked(db.timeEntry.findFirst).mock.calls[0]?.[0]?.where as Record<
+      string,
+      unknown
+    >
     expect(where.organizationId).toBe(ORG)
   })
 })
@@ -304,7 +307,10 @@ describe('getTimeEntriesForRecord', () => {
 
     await getTimeEntriesForRecord('sr-1')
 
-    const where = vi.mocked(db.timeEntry.findMany).mock.calls[0]?.[0]?.where as Record<string, unknown>
+    const where = vi.mocked(db.timeEntry.findMany).mock.calls[0]?.[0]?.where as Record<
+      string,
+      unknown
+    >
     expect(where.organizationId).toBe(ORG)
   })
 })

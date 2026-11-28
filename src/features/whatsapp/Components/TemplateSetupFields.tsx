@@ -144,7 +144,12 @@ export function TemplateSetupFields({
         <div className="space-y-1 rounded-lg border border-dashed bg-muted/30 p-3">
           <p className="text-xs font-medium">{t('mediaUrlLabel')}</p>
           <div className="flex items-center gap-2">
-            <Input readOnly value={`${mediaUrlPrefix}{{n}}`} aria-label={t('mediaUrlLabel')} className="font-mono text-xs" />
+            <Input
+              readOnly
+              value={`${mediaUrlPrefix}{{n}}`}
+              aria-label={t('mediaUrlLabel')}
+              className="font-mono text-xs"
+            />
             <Button
               type="button"
               variant="outline"

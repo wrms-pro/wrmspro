@@ -34,6 +34,7 @@ export async function getInvoiceLayoutConfig() {
       }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+      skipSubscriptionCheck: true,
     }
   )
 }
@@ -99,6 +100,7 @@ export async function getQuoteLayoutConfig() {
       }),
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+      skipSubscriptionCheck: true,
     }
   )
 }

@@ -60,7 +60,9 @@
     "tireStorage": "Storage Layout",
     "tireSetDetails": "Tire Set",
     "tireForecast": "Next season",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Fault Codes",
+    "equipment": "Equipment Register"
   },
   "search": "Search...",
   "shortcut": "Ctrl+K",
@@ -89,7 +91,6 @@
     "telegram": "Telegram",
     "workshop": "Workshop",
     "vehicles": "Vehicles",
-    "vessels": "Vessels",
     "reminders": "Reminders",
     "workOrders": "Work Orders",
     "inspections": "Inspections",
@@ -120,6 +121,8 @@
     "tireHotel": "Tire hotel",
     "whatsapp": "WhatsApp",
     "suppliers": "Suppliers",
-    "purchaseOrders": "Purchase orders"
+    "purchaseOrders": "Purchase orders",
+    "faultCodes": "Fault Codes",
+    "equipment": "Equipment Register"
   }
 }

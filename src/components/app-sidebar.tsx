@@ -37,6 +37,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import {
+  Activity,
   BarChart3,
   Bell,
   Building2,
@@ -63,11 +64,11 @@ import {
   Plus,
   Receipt,
   Settings,
-  Ship,
   ShieldCheck,
   Timer,
   Truck,
   Users,
+  Wrench,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { switchOrganization } from '@/features/team/Actions/switchOrganization'
@@ -124,8 +125,6 @@ export function AppSidebar({
   const [creatingOrg, setCreatingOrg] = React.useState(false)
 
   const serviceType = useServiceType()
-  const isMarine = serviceType === 'marine'
-
   const canAccess = (subject: string) => !visibleSubjects || visibleSubjects.includes(subject)
 
   const clientItems = [
@@ -145,9 +144,9 @@ export function AppSidebar({
 
   const workshopItems = [
     {
-      titleKey: isMarine ? ('sidebar.vessels' as const) : ('sidebar.vehicles' as const),
+      titleKey: 'sidebar.vehicles' as const,
       url: '/vehicles',
-      icon: isMarine ? Ship : Car,
+      icon: Car,
       subject: 'vehicles',
     },
     { titleKey: 'sidebar.reminders' as const, url: '/reminders', icon: Bell, subject: 'vehicles' },
@@ -174,6 +173,18 @@ export function AppSidebar({
       url: '/work-board',
       icon: Columns3,
       subject: 'work_board',
+    },
+    {
+      titleKey: 'sidebar.faultCodes' as const,
+      url: '/fault-codes',
+      icon: Activity,
+      subject: 'vehicles',
+    },
+    {
+      titleKey: 'sidebar.equipment' as const,
+      url: '/equipment',
+      icon: Wrench,
+      subject: 'work_orders',
     },
     // Opt-in module: hidden entirely until the workshop turns it on in
     // settings, and pointed out once when it appears, since a link that shows

@@ -6,11 +6,12 @@ import { forEachOrganization } from './for-each-organization'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
+import { downgradeExpiredSubscription } from '@/lib/features'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'check-subscriptions' })
 
-function mapStripeStatus(stripeStatus: string): string {
+export function mapStripeStatus(stripeStatus: string): string {
   switch (stripeStatus) {
     case 'active':
       return 'active'
@@ -23,7 +24,7 @@ function mapStripeStatus(stripeStatus: string): string {
   }
 }
 
-function resolveLicensePlan(internalStatus: string, planName: string): string {
+export function resolveLicensePlan(internalStatus: string, planName: string): string {
   if (internalStatus !== 'active' && internalStatus !== 'trialing') {
     return 'free'
   }
@@ -40,7 +41,16 @@ function resolveLicensePlan(internalStatus: string, planName: string): string {
 
 async function syncSubscription(
   stripe: Stripe,
-  sub: { id: string; organizationId: string; stripeSubscriptionId: string | null; status: string; currentPeriodStart: Date | null; currentPeriodEnd: Date | null; cancelAtPeriodEnd: boolean; plan: { name: string } },
+  sub: {
+    id: string
+    organizationId: string
+    stripeSubscriptionId: string | null
+    status: string
+    currentPeriodStart: Date | null
+    currentPeriodEnd: Date | null
+    cancelAtPeriodEnd: boolean
+    plan: { name: string }
+  }
 ) {
   const stripeSub = await stripe.subscriptions.retrieve(sub.stripeSubscriptionId!)
 
@@ -122,27 +132,43 @@ async function cancelOrphanedSubscription(subId: string, organizationId: string)
   })
 }
 
+/**
+ * Expire a local 14-day free trial whose period has lapsed.
+ * Automatically downgrades subscription status to 'canceled', planId to 'plan_free',
+ * and sets license.plan to 'free'.
+ */
+export async function expireLocalTrial(subId: string, organizationId: string) {
+  await downgradeExpiredSubscription(subId, organizationId)
+  log.info('Expired lapsed local 14-day free trial', { organizationId, subscriptionId: subId })
+}
+
 /** One tick of the job, callable by the timer below or over HTTP (see cron/jobs.ts). */
 export async function runCheckSubscriptions(): Promise<void> {
   await withJobLease('check-subscriptions', async () => {
     try {
       const config = await getStripeConfig()
-      if (!config.secretKey) return
+      let stripe: Stripe | null = null
+      if (config.secretKey) {
+        try {
+          stripe = await getStripeClient()
+        } catch (stripeErr) {
+          log.warn('Stripe client initialization failed; continuing with local trial sweep', {
+            err: stripeErr,
+          })
+        }
+      }
 
-      const stripe = await getStripeClient()
       // One workshop at a time. ADR-014 class 3, resolved by iterating
       // rather than by an exempt connection -- see `for-each-organization.ts`.
       //
-      // A workshop has at most one subscription, so this is one small indexed
-      // read each rather than a scan, and Stripe is only called for the ones
-      // that have a subscription at all.
+      // Checks both Stripe subscriptions and local 14-day trials so lapsed trials
+      // are accurately expired even if no payment method was provided.
       const sweep = await forEachOrganization('check-subscriptions', (organizationId) =>
         withTenant(organizationId, (tx) =>
           tx.subscription.findMany({
             where: {
               organizationId,
               status: { in: ['active', 'past_due', 'trialing'] },
-              stripeSubscriptionId: { not: null },
             },
             include: { plan: true },
           })
@@ -152,8 +178,26 @@ export async function runCheckSubscriptions(): Promise<void> {
 
       let synced = 0
       let errors = 0
+      const now = new Date()
 
       for (const sub of subscriptions) {
+        // Local 14-day trial without Stripe subscription
+        if (!sub.stripeSubscriptionId) {
+          if (sub.status === 'trialing' && sub.currentPeriodEnd && now > sub.currentPeriodEnd) {
+            try {
+              await expireLocalTrial(sub.id, sub.organizationId)
+              synced++
+            } catch (err) {
+              errors++
+              log.error('Could not expire lapsed local trial', { subscriptionId: sub.id, err })
+            }
+          }
+          continue
+        }
+
+        // Subscription backed by Stripe
+        if (!stripe) continue
+
         try {
           const changed = await syncSubscription(stripe, sub)
           if (changed) synced++

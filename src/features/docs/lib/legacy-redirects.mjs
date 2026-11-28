@@ -49,4 +49,4 @@ export const LEGACY_DOC_REDIRECTS = {
   '/docs/installation': '/docs/administration/install-app',
   '/docs/integrations/whatsapp': '/docs/customer-experience/whatsapp',
   '/docs/tutorials/migrate-customers': '/docs/getting-started/data-import',
-};
+}

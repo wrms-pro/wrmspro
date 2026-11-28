@@ -11,6 +11,11 @@ import { runDueReminders } from './reminder-alerts'
 import { runReportSchedules } from './report-schedules'
 import { runScheduledMessages } from './scheduled-messages'
 import { runCleanupWebhookDeliveries, runWebhookDeliveries } from './webhook-deliveries'
+import { runWorkshopHolidays } from './workshop-holidays'
+import { runAppointmentNotifications } from './appointment-notifications'
+import { runScheduledBackups } from './backup-runs'
+import { runHeartbeat } from './heartbeat'
+import { runSweepOrphanFiles } from './sweep-orphan-files'
 
 /**
  * Every scheduled job, by name, with the schedule it expects.
@@ -46,6 +51,11 @@ export const CRON_JOBS = {
   'cleanup-portal-sessions': { schedule: '0 2 * * *', run: runCleanupPortalSessions },
   'cleanup-audit-logs': { schedule: '0 3 * * *', run: runCleanupAuditLogs },
   'cleanup-webhook-deliveries': { schedule: '30 3 * * *', run: runCleanupWebhookDeliveries },
+  'workshop-holidays': { schedule: '0 2 * * *', run: runWorkshopHolidays },
+  'appointment-notifications': { schedule: '*/30 * * * *', run: runAppointmentNotifications },
+  'backup-runs': { schedule: '0 3 * * *', run: runScheduledBackups },
+  'sweep-orphan-files': { schedule: '0 4 * * *', run: runSweepOrphanFiles },
+  heartbeat: { schedule: '*/5 * * * *', run: runHeartbeat },
   'cleanup-status-reports': {
     schedule: '0 4 * * *',
     run: async () => {

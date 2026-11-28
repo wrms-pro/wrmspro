@@ -94,7 +94,11 @@ async function auditPage(url) {
     for (const [, raw] of blocks) {
       try {
         const parsed = JSON.parse(raw)
-        if (!parsed['@type']) add('ERROR', url, 'structured-data', 'block has no @type')
+        const hasType =
+          parsed['@type'] ||
+          (Array.isArray(parsed) && parsed.every((p) => p['@type'])) ||
+          (parsed['@graph'] && Array.isArray(parsed['@graph']) && parsed['@graph'].every((p) => p['@type']))
+        if (!hasType) add('ERROR', url, 'structured-data', 'block has no @type')
       } catch (err) {
         add('ERROR', url, 'structured-data', `invalid JSON: ${err.message}`)
       }

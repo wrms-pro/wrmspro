@@ -175,6 +175,20 @@ export const SETTING_KEYS = {
   DEFAULT_WARRANTY_MONTHS: 'defaultWarrantyMonths',
   DEFAULT_WARRANTY_MILEAGE: 'defaultWarrantyMileage',
   DEFAULT_WARRANTY_NOTES: 'defaultWarrantyNotes',
+  OPENING_HOURS: 'workshop.openingHours',
+  CLOSURES_ENABLED: 'workshop.closuresEnabled',
+  HOLIDAY_COUNTRY: 'holidays.country',
+  HOLIDAY_REGIONS: 'holidays.regions',
+  HOLIDAY_CHOICES: 'holidays.choices',
+  HOLIDAY_CACHE: 'holidays.cache',
+  HOLIDAY_FEEDS: 'holidays.feeds',
+  WARRANTY_DEFAULT_STATUS: 'warranty.defaultStatus',
+  WARRANTY_DEFAULT_MONTHS: 'warranty.defaultMonths',
+  WARRANTY_DEFAULT_MILEAGE: 'warranty.defaultMileage',
+  WARRANTY_DEFAULT_TERMS: 'warranty.defaultTerms',
+  WARRANTY_NOT_INCLUDED_TEXT: 'warranty.notIncludedText',
+  WARRANTY_APPLY_TO_QUOTES: 'warranty.applyToQuotes',
+  WARRANTY_APPLY_TO_WORK_ORDERS: 'warranty.applyToWorkOrders',
 } as const
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS]

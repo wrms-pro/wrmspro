@@ -1,0 +1,27 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { USE_CASES } from '@/lib/use-cases-data'
+import { absoluteUrl } from '@/lib/seo'
+import { UseCasePageView } from '@/components/use-case-view'
+
+const DATA = USE_CASES['tyre-shops']
+
+export const metadata: Metadata = {
+  title: DATA.title,
+  description: DATA.description,
+  alternates: { canonical: absoluteUrl(`/use-cases/${DATA.slug}`) },
+  openGraph: {
+    images: [
+      { url: absoluteUrl(DATA.screenshots.primary.src), width: 1200, height: 630, alt: DATA.title },
+    ],
+    type: 'website',
+    url: absoluteUrl(`/use-cases/${DATA.slug}`),
+    title: DATA.title,
+    description: DATA.description,
+  },
+}
+
+export default function TyreShopsPage() {
+  if (!DATA) notFound()
+  return <UseCasePageView data={DATA} />
+}

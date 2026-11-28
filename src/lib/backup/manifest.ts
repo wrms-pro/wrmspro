@@ -322,14 +322,37 @@ export const BACKUP_ENTITIES: readonly BackupEntity[] = [
  */
 export const EXCLUDED_MODELS: Readonly<Record<string, string>> = {
   AiChat: 'Assistant conversation history, not a workshop record.',
+  BackupDestination:
+    'Remote S3/R2 backup target configurations (ADR-040), managed under Data Settings.',
+  BackupRun:
+    'Execution history and logs of remote S3 backups, regenerated during backup operations.',
+  ConditionMark: 'Vehicle visual inspection panel damage coordinates, tied to inspection workflow.',
+  ConditionMarkType:
+    'Configurable vehicle inspection damage categories, managed under Inspection settings.',
   CustomerMagicLink: 'Single-use portal login link, expires within the hour.',
   CustomerSession: 'Portal session, recreated when the customer signs in.',
   CustomerSmsCode: 'One-time code, valid for minutes.',
   DashboardWidget: 'Per-user dashboard layout, tied to user accounts a backup does not carry.',
+  DocumentDesign: 'Custom document layout templates, managed under Invoice/Document Designer.',
+  DocumentDesignSnapshot:
+    'Historical frozen document layout snapshots frozen at quote/invoice creation.',
+  Equipment: 'Workshop equipment and machinery asset register, managed under Equipment module.',
+  ImportBatch: 'Historical spreadsheet data import execution batches, not active workshop records.',
+  ImportRowError: 'Spreadsheet import error logs, transient to historical data migration sessions.',
+  InspectionReminderCampaign:
+    'Periodic vehicle inspection reminder campaign templates, managed under Reminders.',
+  InspectionReminderSend: 'Individual send logs for inspection reminder campaigns, not restored.',
+  MemberSignature: 'Technician digital signatures, managed under Technician and Team profiles.',
   OrganizationMember: 'Membership of user accounts; people are restored by inviting them.',
+  RealtimeActivity:
+    'Ephemeral real-time activity event bus stream, transient to live browser sessions.',
   Subscription: 'Billing state owned by Stripe, not by us.',
   TeamInvitation: 'Pending invitation, expires on its own.',
+  TechnicianAbsence: 'Technician leave and absence records, managed under Workshop Calendar.',
+  TechnicianLoginCode: 'Temporary kiosk floor login PIN codes, regenerated upon tablet enrollment.',
   WebhookDelivery: 'Delivery log for a webhook, rewritten every time one fires.',
+  WorkOrderStatus: 'Custom workflow status definitions, managed under Workshop Settings.',
+  WorkshopClosure: 'Workshop operating calendar closures, managed under Operating Hours.',
 }
 
 /**

@@ -1,0 +1,58 @@
+---
+title: PayPal Checkout Integration
+description: Accept online payments, credit cards, debit cards, and PayPal AUD balances for customer quotes and invoices.
+audience: [Workshop Owner, Administrator]
+keywords: [paypal, payments, checkout, credit card, aud, invoices]
+---
+
+# PayPal Checkout Integration
+
+WRMS Pro supports PayPal REST API v2 alongside Stripe, providing Australian automotive workshops and their clients with flexible payment choices including PayPal wallet balances, linked Australian bank accounts, and major debit/credit cards (Visa, Mastercard, American Express).
+
+## Key Capabilities
+
+- **Australian Dollar (AUD) Native**: All transactions are denominated in AUD integer cents, matching Australian banking and accounting practices.
+- **Hosted Checkout & In-App Portal**: Customers can pay online invoices through secure PayPal-hosted checkout or within the authenticated WRMS Pro customer portal.
+- **Deposit & Final Payment Support**: Accept advance booking deposits on online appointments or full payment upon completion of repair work orders.
+- **Automated Work Order Settlement**: Successful PayPal order capture automatically updates the work order payment status and logs an immutable financial audit record.
+
+---
+
+## Setting Up PayPal
+
+### 1. Retrieve PayPal Developer Credentials
+
+1. Log in to the [PayPal Developer Dashboard](https://developer.paypal.com) using your workshop's PayPal Business account.
+2. Under **Apps & Credentials**, select **Live** (or **Sandbox** for testing).
+3. Click **Create App** and name it `WRMS Pro Payments`.
+4. Copy your **Client ID** and **Secret Key**.
+
+### 2. Configure in WRMS Pro
+
+1. In WRMS Pro, navigate to **Settings → Payment** (`/settings/payment`) or **Settings → Apps & API → PayPal** (`/settings/integrations/paypal`).
+2. Enter the following details:
+   - **Environment**: Select `Live` (or `Sandbox` during trial testing).
+   - **Client ID**: Paste your PayPal Client ID.
+   - **Secret Key**: Paste your PayPal Secret Key.
+3. Click **Save & Test Connection**.
+4. WRMS Pro executes an OAuth client credentials handshake against PayPal's identity endpoint (`/v1/oauth2/token`) to verify that the credentials are valid and active.
+
+---
+
+## Customer Checkout Experience
+
+When a customer opens a public invoice link or logs into the Customer Portal:
+1. They are presented with the total due in AUD with 10% GST broken down clearly.
+2. Clicking **Pay with PayPal** opens the PayPal checkout modal.
+3. The customer authenticates with PayPal or selects **Pay with Card**.
+4. Once authorized, WRMS Pro executes an immediate `/v2/checkout/orders/{id}/capture` request.
+5. The invoice is marked as **PAID**, an Australian tax receipt is generated and emailed to the customer, and the payment is recorded in the workshop's daily settlement report.
+
+---
+
+## Disconnecting or Switching Payment Providers
+
+To disconnect PayPal:
+1. Navigate to **Settings → Apps & API → PayPal**.
+2. Click **Disconnect Integration** and confirm.
+3. Stored API keys are securely purged from the organization's settings. Historical payment records and transaction IDs remain preserved for accounting and audit compliance.

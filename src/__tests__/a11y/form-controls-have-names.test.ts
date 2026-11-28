@@ -148,7 +148,10 @@ function scan(tag: string, placeholderNames: boolean) {
 
       if (!named) {
         const line = source.slice(0, at).split('\n').length
-        const relative = file.slice(process.cwd().length + 1).split('\\').join('/')
+        const relative = file
+          .slice(process.cwd().length + 1)
+          .split('\\')
+          .join('/')
         unnamed.push(`${relative}:${line}`)
       }
       c = tags.exec(source)

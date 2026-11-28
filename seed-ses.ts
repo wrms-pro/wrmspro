@@ -9,7 +9,7 @@ async function main() {
     { key: 'ses.secretAccessKey', value: process.env.AWS_SECRET_ACCESS_KEY || '' },
     { key: 'ses.region', value: 'us-east-1' },
     { key: 'ses.fromEmail', value: 'admin.car365@gmail.com' },
-    { key: 'ses.fromName', value: 'WRMS Pro' }
+    { key: 'ses.fromName', value: 'WRMS Pro' },
   ]
 
   for (const setting of settings) {
@@ -20,7 +20,7 @@ async function main() {
     await prisma.systemSetting.upsert({
       where: { key: setting.key },
       update: { value: setting.value },
-      create: { key: setting.key, value: setting.value }
+      create: { key: setting.key, value: setting.value },
     })
     // biome-ignore lint/suspicious/noConsole: CLI script output
     console.log(`Upserted ${setting.key}`)
@@ -31,7 +31,7 @@ async function main() {
 }
 
 main()
-  .catch(e => {
+  .catch((e) => {
     console.error(e)
     process.exit(1)
   })

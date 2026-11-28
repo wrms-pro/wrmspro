@@ -28,7 +28,8 @@ import { describe, expect, it } from 'vitest'
 const ROOT = join(process.cwd(), 'src')
 
 /** The UTC-calendar-date idioms, in the spellings actually used here. */
-const UTC_DATE = /toISOString\(\)\s*\.\s*(?:split\(['"]T['"]\)\[0\]|slice\(0,\s*10\)|substring\(0,\s*10\))/
+const UTC_DATE =
+  /toISOString\(\)\s*\.\s*(?:split\(['"]T['"]\)\[0\]|slice\(0,\s*10\)|substring\(0,\s*10\))/
 
 /**
  * Client files allowed to keep it, with the reason.
@@ -61,7 +62,10 @@ for (const file of files(ROOT)) {
   // search over the whole file -- a mention in a comment must not count.
   if (!/^\s*(['"])use client\1/.test(source)) continue
 
-  const relative = file.slice(ROOT.length + 1).split('\\').join('/')
+  const relative = file
+    .slice(ROOT.length + 1)
+    .split('\\')
+    .join('/')
   clientFiles.push(relative)
 
   if (!UTC_DATE.test(source)) continue

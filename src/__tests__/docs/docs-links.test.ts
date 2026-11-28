@@ -25,7 +25,11 @@ function walk(dir: string, ext: string[]): string[] {
 
 /** `/docs/a/b#x` → does content/docs/a/b.mdx or content/docs/a/b/index.mdx exist? */
 function pageExists(url: string): boolean {
-  const path = url.split('#')[0].split('?')[0].replace(/^\/docs\/?/, '').replace(/\/$/, '')
+  const path = url
+    .split('#')[0]
+    .split('?')[0]
+    .replace(/^\/docs\/?/, '')
+    .replace(/\/$/, '')
   if (path === '') return existsSync(join(CONTENT, 'index.mdx'))
   return existsSync(join(CONTENT, `${path}.mdx`)) || existsSync(join(CONTENT, path, 'index.mdx'))
 }
@@ -35,7 +39,8 @@ const mdxFiles = walk(CONTENT, ['.mdx'])
 describe('documentation links', () => {
   it('every /docs link in the app points to an existing page', () => {
     const sources = walk(join(ROOT, 'src'), ['.ts', '.tsx']).filter(
-      (f) => !f.includes('__tests__') && !f.includes(join('features', 'docs', 'lib', 'legacy-redirects'))
+      (f) =>
+        !f.includes('__tests__') && !f.includes(join('features', 'docs', 'lib', 'legacy-redirects'))
     )
     const broken: string[] = []
     for (const file of sources) {
@@ -48,7 +53,10 @@ describe('documentation links', () => {
   })
 
   it('the About page guides point to existing pages', () => {
-    const about = readFileSync(join(ROOT, 'src/app/(authenticated)/settings/about/page.tsx'), 'utf8')
+    const about = readFileSync(
+      join(ROOT, 'src/app/(authenticated)/settings/about/page.tsx'),
+      'utf8'
+    )
     const paths = [...about.matchAll(/path: '([^']+)'/g)].map((m) => `/docs${m[1]}`)
     expect(paths.length).toBeGreaterThan(0)
     expect(paths.filter((p) => !pageExists(p))).toEqual([])
@@ -65,7 +73,8 @@ describe('documentation links', () => {
           [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1])
         ),
       ]
-      for (const link of links) if (!pageExists(link)) broken.push(`${relative(CONTENT, file)} → ${link}`)
+      for (const link of links)
+        if (!pageExists(link)) broken.push(`${relative(CONTENT, file)} → ${link}`)
     }
     expect(broken).toEqual([])
   })
@@ -74,7 +83,8 @@ describe('documentation links', () => {
     const missing: string[] = []
     for (const file of mdxFiles) {
       for (const m of readFileSync(file, 'utf8').matchAll(/src="(\/docs\/screenshots\/[^"]+)"/g)) {
-        if (!existsSync(join(ROOT, 'public', m[1]))) missing.push(`${relative(CONTENT, file)} → ${m[1]}`)
+        if (!existsSync(join(ROOT, 'public', m[1])))
+          missing.push(`${relative(CONTENT, file)} → ${m[1]}`)
       }
     }
     expect(missing).toEqual([])
@@ -83,7 +93,9 @@ describe('documentation links', () => {
   it('every screenshot has alt text', () => {
     const noAlt: string[] = []
     for (const file of mdxFiles) {
-      for (const m of readFileSync(file, 'utf8').matchAll(/<Screenshot[^>]*?src="[^"]+"[^>]*?\/>/gs)) {
+      for (const m of readFileSync(file, 'utf8').matchAll(
+        /<Screenshot[^>]*?src="[^"]+"[^>]*?\/>/gs
+      )) {
         if (!/alt="[^"]{10,}"/.test(m[0])) noAlt.push(relative(CONTENT, file))
       }
     }
@@ -103,7 +115,9 @@ describe('documentation links', () => {
       const rel = relative(CONTENT, file).replace(/\\/g, '/')
       const parts = rel.split('/')
       if (parts.length !== 2 || parts[1] === 'index.mdx') continue
-      const meta = JSON.parse(readFileSync(join(CONTENT, parts[0], 'meta.json'), 'utf8')) as { pages: string[] }
+      const meta = JSON.parse(readFileSync(join(CONTENT, parts[0], 'meta.json'), 'utf8')) as {
+        pages: string[]
+      }
       if (!meta.pages.includes(parts[1].replace(/\.mdx$/, ''))) unlisted.push(rel)
     }
     expect(unlisted).toEqual([])

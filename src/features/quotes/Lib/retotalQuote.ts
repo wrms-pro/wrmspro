@@ -49,9 +49,7 @@ export async function retotalQuote(
   ])
 
   const subtotal = Money.sum(
-    [...parts, ...labor]
-      .filter((line) => !line.excluded)
-      .map((line) => moneyFromColumn(line.total))
+    [...parts, ...labor].filter((line) => !line.excluded).map((line) => moneyFromColumn(line.total))
   )
   const discountAmount = calculateDiscountAmountExact({
     subtotal,

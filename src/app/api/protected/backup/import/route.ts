@@ -316,6 +316,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  try {
+    const { requireActiveSubscription } = await import('@/lib/features')
+    await requireActiveSubscription(ctx.organizationId, 'import backup data')
+  } catch (err) {
+    return apiError(err, { fallback: 'Import failed', context: { route: 'backup/import' } })
+  }
+
   let backup: BackupData
   let zipFiles: JSZip | null = null
 
@@ -429,9 +436,11 @@ export async function POST(request: NextRequest) {
         const items = lists.flatMap(
           (list) => (list.items as Record<string, unknown>[] | undefined) ?? []
         )
-        await restoreRows('price list items', (rows) =>
-          tx.priceListItem.createMany({ data: rows as never })
-        , items)
+        await restoreRows(
+          'price list items',
+          (rows) => tx.priceListItem.createMany({ data: rows as never }),
+          items
+        )
       }
 
       // 3. Insert customers

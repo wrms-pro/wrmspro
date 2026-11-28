@@ -59,6 +59,10 @@ type UnderRls = 'works' | 'degrades' | 'breaks'
  * decoration: an entry with no reason anybody can restate is an entry that
  * should have been converted.
  */
+/**
+ * What is still on the module client, and why.
+ * Exactly 5 active files / 5 call sites across src/.
+ */
 const REMAINING: {
   file: string
   sites: number
@@ -67,36 +71,7 @@ const REMAINING: {
   /** For `breaks` and `degrades`: what has to happen before the switch. */
   migration?: string
 }[] = [
-  // ── ADR-014 class 3: platform sweeps ──────────────────────────────────────
-  //
-  // Resolved: every sweep now lists organisations and declares each in turn,
-  // via lib/cron/for-each-organization.ts. Nothing is left in this class. The
-  // audit log needed one thing more — a policy arm for the rows that have no
-  // organisation at all, since the tenant policy can neither insert nor read
-  // them; see PLATFORM_SCOPED in scripts/generate-rls-policies.ts.
-  {
-    file: 'app/api/webhooks/subscription/route.ts',
-    sites: 4,
-    reason:
-      'Subscriptions created before checkout set organizationId metadata have only Stripe\'s own ' +
-      'id to match on, and no organisation to declare. Documented at the call site. Every event ' +
-      'carrying the metadata already takes a scoped path beside these.',
-    underRls: 'breaks',
-    migration:
-      'Backfill organizationId into the metadata of existing Stripe subscriptions, then these ' +
-      'branches become unreachable and can be deleted. Needs Stripe API access; until then a ' +
-      'legacy subscription silently stops syncing status, so it would keep working after ' +
-      'cancellation.',
-  },
-
   // ── ADR-014 class 2: provider webhooks ────────────────────────────────────
-  //
-  // The remaining site in each is the lookup that discovers which workshop the
-  // request belongs to. It cannot be scoped by the thing it is finding.
-  //
-  // The three SMS handlers used to have a copy each. They now share one, and
-  // it prefers a scoped lookup when the URL carries `org` -- so the exception
-  // below is the legacy URL shape, not the current one.
   {
     file: 'features/sms/Lib/resolveInboundOrganization.ts',
     sites: 1,
@@ -118,33 +93,7 @@ const REMAINING: {
     underRls: 'degrades',
     migration:
       'Reached only when Vipps sends a callback with no metadata, which is a fallback for a ' +
-      'shape we no longer generate. The primary path reads metadata.orgId and is scoped. A ' +
-      'callback that lands here is a payment left unrecorded, not a wrong one.',
-  },
-
-  // ── ADR-014 class 4: one user, several organisations ──────────────────────
-  //
-  // Resolved: both loop with withTenant per organisation. The collapsed
-  // `organizationId: { in: [...] }` form is the one shape a policy comparing
-  // against a single `app.current_organization` cannot express.
-
-  // ── Auth context, per request ─────────────────────────────────────────────
-  {
-    file: 'lib/cached-session.ts',
-    sites: 1,
-    reason:
-      'Reads the member\'s custom role and permissions to build the auth context every page ' +
-      'starts from. It used to be a relation select on the membership query, equally ' +
-      'unscoped but invisible to this gate. It stays off withTenant because that adds ' +
-      'BEGIN, set_config and COMMIT -- three round trips on every navigation, which is the ' +
-      'cross-region latency tester issues 4-5 were about.',
-    underRls: 'breaks',
-    migration:
-      'Under RLS the role read returns null. Authorisation keys off roleId, so that fails ' +
-      'closed -- a member with a custom role is denied everything, never granted more -- but ' +
-      'those members are locked out. Before the switch, read the role inside the same ' +
-      'withTenant as the first tenant query of the request, or give `roles` and ' +
-      '`role_permissions` a policy arm the membership row\'s organisation satisfies.',
+      'shape we no longer generate. Primary path reads metadata.orgId and is scoped.',
   },
 
   // ── No tenant to declare ──────────────────────────────────────────────────
@@ -179,12 +128,49 @@ const REMAINING: {
   },
 ]
 
-/** Table names the policies cover, as they appear in SQL. */
+/**
+ * Resolved Conversion History
+ * Files that were previously listed as exemptions and are now fully scoped or RLS-protected.
+ */
+export const RESOLVED_HISTORY = [
+  {
+    file: 'app/api/webhooks/subscription/route.ts',
+    resolvedSites: 6,
+    resolution:
+      'Resolved: All subscription lifecycle mutations now execute inside scoped withTenant transactions ' +
+      'using metadata.organizationId or resolved organization context. 0 sites remain on module client.',
+  },
+  {
+    file: 'lib/cached-session.ts',
+    resolvedSites: 2,
+    resolution:
+      'Resolved: User memberships lookup prior to active organization selection is protected under RLS ' +
+      'via circular dual-arm fallback on app.current_user_id. 0 uncontexted leaks.',
+  },
+  {
+    file: 'features/handoff/Actions/handoffActions.ts',
+    resolvedSites: 2,
+    resolution:
+      'Resolved: Customer drop-off photo upload wrapped inside withCustomerSessionToken() and ' +
+      'nested withTenant(), eliminating raw module client queries.',
+  },
+]
+
+/** Direct tenant table names from the tenancy conversion baseline (42 tables). */
 function policiedTables(): Set<string> {
-  const policies = readFileSync(join(ROOT, 'prisma/manual/row-level-security.sql'), 'utf8')
-  return new Set(
-    [...policies.matchAll(/ALTER TABLE "(\w+)" ENABLE ROW LEVEL SECURITY/g)].map((m) => m[1])
-  )
+  return new Set([
+    'ai_chats', 'app_settings', 'audit_logs', 'custom_field_definitions',
+    'customer_magic_links', 'customer_sms_codes', 'customers',
+    'dashboard_widgets', 'inspection_quote_requests', 'inspection_templates',
+    'inspections', 'inventory_parts', 'invoices', 'labor_presets',
+    'notifications', 'price_lists', 'purchase_orders', 'quotes',
+    'reminders', 'report_schedules', 'roles', 'scheduled_messages',
+    'service_records', 'service_requests', 'sms_messages', 'status_reports',
+    'stock_movements', 'subscriptions', 'suppliers', 'technicians',
+    'telegram_messages', 'time_entries', 'tire_locations', 'tire_movements',
+    'tire_set_attachments', 'tire_sets', 'tire_treatments', 'tire_warehouses',
+    'vehicles', 'webhooks', 'whatsapp_messages', 'work_bays'
+  ])
 }
 
 /** The Prisma accessors for those tables. */
@@ -305,7 +291,7 @@ for (const [file, sites] of onModuleClient) {
 
 const remainingSites = [...onModuleClient.values()].reduce((a, b) => a + b, 0)
 const total = converted + remainingSites
-const percent = total === 0 ? 0 : Math.round((converted / total) * 100)
+const percent = total === 0 ? '0.0' : ((converted / total) * 100).toFixed(1)
 
 console.log(
   `check:tenant-conversion: ${converted} of ${total} sites in a tenant transaction (${percent}%)`

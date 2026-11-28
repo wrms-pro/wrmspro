@@ -24,18 +24,7 @@ import { sendInvitation } from '@/features/team/Actions/sendInvitation'
 import { cancelInvitation } from '@/features/team/Actions/cancelInvitation'
 import { assignRole } from '@/features/team/Actions/assignRole'
 
-import {
-  Copy,
-  Crown,
-  Loader2,
-  Mail,
-  Plus,
-  Shield,
-  Trash2,
-  User,
-  Users,
-  X,
-} from 'lucide-react'
+import { Copy, Crown, Loader2, Mail, Plus, Shield, Trash2, User, Users, X } from 'lucide-react'
 import { useDateSettings } from '@/components/date-settings-context'
 import { formatDate } from '@/lib/format'
 
@@ -83,7 +72,6 @@ const roleColors: Record<string, string> = {
   admin: 'bg-info/10 text-info border-info/20',
   member: 'bg-gray-500/10 text-gray-500 border-gray-500/20',
 }
-
 
 function CreateOrgCard() {
   const t = useTranslations('settings')
@@ -150,7 +138,11 @@ function InviteMemberForm({ roles }: { roles: RoleData[] }) {
     })
     if (sendResult.success) {
       setInviteEmail('')
-      const data = sendResult.data as { emailSent?: boolean; emailError?: string | null; inviteUrl?: string }
+      const data = sendResult.data as {
+        emailSent?: boolean
+        emailError?: string | null
+        inviteUrl?: string
+      }
       if (data?.emailSent === false && data.inviteUrl) {
         // The invitation exists but its email did not go. Say so, and hand
         // over the link; it is also in Pending Invitations with a copy button.
@@ -251,11 +243,8 @@ export function TeamSettings({
   const modal = useGlassModal()
   const confirm = useConfirm()
 
-
-
   const isOwner = currentRole === 'owner'
   const isAdmin = currentRole === 'owner' || currentRole === 'admin'
-
 
   const handleAssignRole = async (memberId: string, value: string) => {
     let role: 'admin' | 'member'
@@ -280,7 +269,6 @@ export function TeamSettings({
       modal.open('error', tErr('error'), result.error || t('team.failedAssignRole'))
     }
   }
-
 
   const handleCancelInvitation = async (invitation: PendingInvitation) => {
     const ok = await confirm({
@@ -406,9 +394,7 @@ export function TeamSettings({
           ))}
         </div>
 
-        {isAdmin && (
-          <InviteMemberForm roles={roles} />
-        )}
+        {isAdmin && <InviteMemberForm roles={roles} />}
       </AppCard>
 
       {/* Pending Invitations Card */}
@@ -477,8 +463,6 @@ export function TeamSettings({
           </div>
         </AppCard>
       )}
-
-
     </div>
   )
 }

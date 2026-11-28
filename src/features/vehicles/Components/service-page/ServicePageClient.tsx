@@ -118,8 +118,7 @@ export function ServicePageClient({
   const [showDateCheck, setShowDateCheck] = useState(false)
   const dateCheckResolveRef = useRef<((proceed: boolean) => void) | null>(null)
   const today = startOfDay()
-  const suggestedDueDate =
-    defaultDueDays > 0 ? addDays(today, defaultDueDays) : today
+  const suggestedDueDate = defaultDueDays > 0 ? addDays(today, defaultDueDays) : today
   const [pendingInvoiceDate, setPendingInvoiceDate] = useState<Date>(today)
   const [pendingDueDate, setPendingDueDate] = useState<Date>(suggestedDueDate)
   const [updatingDates, setUpdatingDates] = useState(false)
@@ -582,10 +581,7 @@ export function ServicePageClient({
                 onClick={async () => {
                   if (updatingDates) return
                   const now = startOfDay()
-                  const due =
-                    defaultDueDays > 0
-                      ? addDays(now, defaultDueDays)
-                      : addDays(now, 14)
+                  const due = defaultDueDays > 0 ? addDays(now, defaultDueDays) : addDays(now, 14)
                   setPendingInvoiceDate(now)
                   setPendingDueDate(due)
                   setUpdatingDates(true)

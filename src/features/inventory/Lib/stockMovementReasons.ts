@@ -7,12 +7,12 @@
  * breaks the build.
  */
 export const STOCK_MOVEMENT_REASONS = [
-  "service_record",
-  "service_record_deleted",
-  "quote_conversion",
-  "manual_adjustment",
-  "bulk_markup",
+  'service_record',
+  'service_record_deleted',
+  'quote_conversion',
+  'manual_adjustment',
+  'bulk_markup',
   // Written when goods are received on a purchase order. It was missing here,
   // so the history showed the raw code and could not be filtered by it.
-  "purchase_order_receipt",
-] as const;
+  'purchase_order_receipt',
+] as const

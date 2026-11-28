@@ -1,6 +1,10 @@
 name: Build & Test
 
 on:
+  push:
+    branches:
+      - main
+      - 'release/**'
   pull_request:
     branches: [main]
 
@@ -18,7 +22,8 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run lint
+      - name: Biome Lint & Format Check
+        run: npx biome check .
 
       # Must precede typecheck and tests: both resolve types from the
       # generated client under src/generated/prisma, which is gitignored.
@@ -365,6 +370,9 @@ jobs:
       # That last one is the reason the application must not connect as one.
       - name: Row-level security isolates tenants
         run: npm run verify:rls
+
+      - name: Full-schema 88-table tenant isolation gate
+        run: npm run check:full-isolation
 
       # The restore drill, last of all, because it destroys the database.
       #

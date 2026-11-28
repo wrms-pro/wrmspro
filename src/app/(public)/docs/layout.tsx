@@ -20,7 +20,10 @@ export const metadata: Metadata = {
  */
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <RootProvider theme={{ enabled: false }} search={{ options: { api: '/api/public/docs-search' } }}>
+    <RootProvider
+      theme={{ enabled: false }}
+      search={{ options: { api: '/api/public/docs-search' } }}
+    >
       <DocsLayout tree={source.getPageTree()} {...baseOptions()}>
         {children}
       </DocsLayout>

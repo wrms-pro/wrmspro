@@ -76,7 +76,6 @@
     "sections": "Grupper",
     "graded": "{graded}/{total} vurdert",
     "vehicle": "Kjøretøy",
-    "vessel": "Fartøy",
     "customer": "Kunde",
     "plate": "Kjennemerke",
     "registration": "Registrering",
@@ -255,7 +254,7 @@
     "groupDescription": {
       "regulatory": "Sjekklister for periodisk kjøretøykontroll bygget på direktiv 2014/45/EU.",
       "workshop": "Generelle service- og salgssjekklister som ikke er knyttet til et regelverk.",
-      "specialist": "Sjekklister for drivlinjer og fartøy som krever egen prosedyre."
+      "specialist": "Sjekklister for drivlinjer og spesialkjøretøy som krever egen prosedyre."
     },
     "euScale": "EUs mangelskala",
     "basicScale": "Godkjent / merknad / ikke godkjent"

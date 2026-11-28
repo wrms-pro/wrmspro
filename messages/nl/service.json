@@ -51,7 +51,6 @@
     "date": "Datum",
     "type": "Type",
     "mileage": "Kilometerstand",
-    "mileageMarine": "Motoruren",
     "status": "Status",
     "technician": "Technicus",
     "invoiceNumber": "Factuurnummer",

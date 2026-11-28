@@ -139,7 +139,10 @@ export function validateSql(sql: string): { valid: boolean; error?: string } {
   // need a quoted qualifier here (`v.id`, `vehicles.id`), so refusing the
   // form costs nothing and closes every spelling at once.
   if (/"[^"]*"\s*\./.test(trimmed)) {
-    return { valid: false, error: 'Quoted qualifiers are not allowed; write column references as alias.column.' }
+    return {
+      valid: false,
+      error: 'Quoted qualifiers are not allowed; write column references as alias.column.',
+    }
   }
 
   // Functions that run SQL of their own, resolve a table from a string, or
@@ -189,7 +192,8 @@ export function validateSql(sql: string): { valid: boolean; error?: string } {
   // a name that opens a subquery or is a keyword is skipped rather than
   // judged, and the search_path in executeOrgScopedQuery is what catches
   // whatever a scan of the text cannot.
-  const tableRefPattern = /\b(?:FROM|JOIN)\s+((?:"?[a-z_][a-z0-9_]*"?(?:\s+(?:AS\s+)?[a-z_][a-z0-9_]*)?\s*,\s*)*"?[a-z_][a-z0-9_]*"?)/gi
+  const tableRefPattern =
+    /\b(?:FROM|JOIN)\s+((?:"?[a-z_][a-z0-9_]*"?(?:\s+(?:AS\s+)?[a-z_][a-z0-9_]*)?\s*,\s*)*"?[a-z_][a-z0-9_]*"?)/gi
   const skip = new Set(['select', 'lateral', 'only', 'values', 'unnest', 'generate_series'])
   let match
   while ((match = tableRefPattern.exec(trimmed)) !== null) {

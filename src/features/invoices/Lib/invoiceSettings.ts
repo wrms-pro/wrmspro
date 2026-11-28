@@ -34,9 +34,7 @@ export interface InvoiceDocumentSettings {
   timezone: string | undefined
 }
 
-export function readInvoiceSettings(
-  settingsMap: Record<string, string>
-): InvoiceDocumentSettings {
+export function readInvoiceSettings(settingsMap: Record<string, string>): InvoiceDocumentSettings {
   return {
     bankAccount: settingsMap['invoice.bankAccount'] || '',
     orgNumber: settingsMap['invoice.orgNumber'] || '',

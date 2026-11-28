@@ -73,7 +73,9 @@ describe('planForSubscription', () => {
 
   describe('plan-name matching', () => {
     it('is case-insensitive', () => {
-      expect(planForSubscription(subscription({ plan: { name: 'STARTER MONTHLY' } }), NOW)).toBe('starter')
+      expect(planForSubscription(subscription({ plan: { name: 'STARTER MONTHLY' } }), NOW)).toBe(
+        'starter'
+      )
       expect(planForSubscription(subscription({ plan: { name: 'large annual' } }), NOW)).toBe(
         'large'
       )

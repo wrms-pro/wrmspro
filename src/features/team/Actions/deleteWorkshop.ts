@@ -1,14 +1,14 @@
-"use server";
+'use server'
 
-import { z } from "zod";
-import { db } from "@/lib/db";
-import { withAuth } from "@/lib/with-auth";
-import { withTenant } from "@/lib/tenant-db";
-import { demoGuard } from "@/lib/demo";
-import { deleteOrganizationWithData } from "@/lib/delete-user-data";
-import { clearActiveOrgCookie } from "@/lib/active-org-cookie";
+import { z } from 'zod'
+import { db } from '@/lib/db'
+import { withAuth } from '@/lib/with-auth'
+import { withTenant } from '@/lib/tenant-db'
+import { demoGuard } from '@/lib/demo'
+import { deleteOrganizationWithData } from '@/lib/delete-user-data'
+import { clearActiveOrgCookie } from '@/lib/active-org-cookie'
 
-const deleteWorkshopSchema = z.object({ confirmName: z.string() });
+const deleteWorkshopSchema = z.object({ confirmName: z.string() })
 
 /**
  * Owner-only self-service deletion of the active workshop and all of its
@@ -19,38 +19,38 @@ const deleteWorkshopSchema = z.object({ confirmName: z.string() });
  * for an organization that no longer exists violates the foreign key.
  */
 export async function deleteWorkshop(input: unknown) {
-  return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-    // The shared demo user owns the demo org, so without this guard any
-    // visitor could delete the demo.
-    demoGuard();
+  return withAuth(async ({ userId, organizationId }) =>
+    withTenant(organizationId, async (tx) => {
+      // The shared demo user owns the demo org, so without this guard any
+      // visitor could delete the demo.
+      demoGuard()
 
-    const membership = await tx.organizationMember.findFirst({
-      where: { userId, organizationId },
-      select: { role: true },
-    });
-    if (membership?.role !== "owner") {
-      throw new Error("Only the workshop owner can delete the workshop");
-    }
+      const membership = await tx.organizationMember.findFirst({
+        where: { userId, organizationId },
+        select: { role: true },
+      })
+      if (membership?.role !== 'owner') {
+        throw new Error('Only the workshop owner can delete the workshop')
+      }
 
-    const org = await db.organization.findUnique({
-      where: { id: organizationId },
-      select: { name: true },
-    });
-    if (!org) throw new Error("Workshop not found");
+      const org = await db.organization.findUnique({
+        where: { id: organizationId },
+        select: { name: true },
+      })
+      if (!org) throw new Error('Workshop not found')
 
-    const { confirmName } = deleteWorkshopSchema.parse(input);
-    if (confirmName !== org.name) {
-      throw new Error("The confirmation text does not match the workshop name");
-    }
+      const { confirmName } = deleteWorkshopSchema.parse(input)
+      if (confirmName !== org.name) {
+        throw new Error('The confirmation text does not match the workshop name')
+      }
 
-    await deleteOrganizationWithData(organizationId, userId);
+      await deleteOrganizationWithData(organizationId, userId)
 
-    // The stale cookie would point at the deleted org; without it the layout
-    // falls back to another membership, or to onboarding if none remain.
-    await clearActiveOrgCookie();
+      // The stale cookie would point at the deleted org; without it the layout
+      // falls back to another membership, or to onboarding if none remain.
+      await clearActiveOrgCookie()
 
-    return { deleted: true, name: org.name };
-  }));
+      return { deleted: true, name: org.name }
+    })
+  )
 }

@@ -87,7 +87,10 @@ export function TaxComponentsCard({ initial }: { initial: TaxComponent[] }) {
             </p>
           )}
           {rows.map((row, index) => (
-            <div key={index} className="grid gap-2 rounded-md border p-3 sm:grid-cols-[1fr_7rem_1fr_auto] sm:items-end">
+            <div
+              key={index}
+              className="grid gap-2 rounded-md border p-3 sm:grid-cols-[1fr_7rem_1fr_auto] sm:items-end"
+            >
               <div className="grid gap-1.5">
                 <Label htmlFor={`tax-name-${index}`}>Name</Label>
                 <Input
@@ -145,7 +148,9 @@ export function TaxComponentsCard({ initial }: { initial: TaxComponent[] }) {
               variant="outline"
               size="sm"
               disabled={rows.length >= MAX_TAX_COMPONENTS}
-              onClick={() => setRows((current) => [...current, { name: '', rate: '', registrationNumber: '' }])}
+              onClick={() =>
+                setRows((current) => [...current, { name: '', rate: '', registrationNumber: '' }])
+              }
             >
               <Plus className="h-4 w-4" aria-hidden />
               Add tax
@@ -153,7 +158,9 @@ export function TaxComponentsCard({ initial }: { initial: TaxComponent[] }) {
             {rows.length > 0 && (
               <p className="text-sm">
                 <span className="text-muted-foreground">Combined rate: </span>
-                <span className="font-semibold tabular-nums">{combined === null ? '—' : `${combined}%`}</span>
+                <span className="font-semibold tabular-nums">
+                  {combined === null ? '—' : `${combined}%`}
+                </span>
               </p>
             )}
           </div>
@@ -169,7 +176,11 @@ export function TaxComponentsCard({ initial }: { initial: TaxComponent[] }) {
       <SaveButton>
         <Separator />
         <Button type="button" onClick={save} disabled={saving}>
-          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+          {saving ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="mr-2 h-4 w-4" />
+          )}
           Save taxes
         </Button>
       </SaveButton>

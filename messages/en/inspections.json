@@ -76,7 +76,6 @@
     "sections": "Sections",
     "graded": "{graded}/{total} graded",
     "vehicle": "Vehicle",
-    "vessel": "Vessel",
     "customer": "Customer",
     "plate": "Plate",
     "registration": "Registration",
@@ -255,7 +254,7 @@
     "groupDescription": {
       "regulatory": "Periodic technical inspection checklists built on Directive 2014/45/EU.",
       "workshop": "General service and sales checklists that are not tied to a regulation.",
-      "specialist": "Checklists for drivetrains and vessels that need their own procedure."
+      "specialist": "Checklists for drivetrains and specialized vehicles that need their own procedure."
     },
     "euScale": "EU defect scale",
     "basicScale": "Pass / attention / fail"

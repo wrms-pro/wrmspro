@@ -328,7 +328,9 @@ export function CustomerForm({
                 placeholder={t('companyPlaceholder')}
                 defaultValue={customer?.company ?? ''}
                 aria-invalid={!!fieldErrors.company}
-                onChange={() => fieldErrors.company && setFieldErrors((p) => ({ ...p, company: '' }))}
+                onChange={() =>
+                  fieldErrors.company && setFieldErrors((p) => ({ ...p, company: '' }))
+                }
               />
               {fieldErrors.company && (
                 <p className="text-xs font-medium text-destructive-text">{fieldErrors.company}</p>
@@ -391,7 +393,10 @@ export function CustomerForm({
                   // Re-run the same submit, this time telling the server the
                   // operator has seen the match and meant it.
                   handleSubmit(
-                    { preventDefault: () => undefined, currentTarget: form } as unknown as React.FormEvent<HTMLFormElement>,
+                    {
+                      preventDefault: () => undefined,
+                      currentTarget: form,
+                    } as unknown as React.FormEvent<HTMLFormElement>,
                     true
                   )
                 }}

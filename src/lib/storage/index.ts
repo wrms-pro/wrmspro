@@ -6,7 +6,6 @@ import { resolveUploadPath } from '@/lib/resolve-upload-path'
 import { currentTenantId } from '@/lib/tenant-db'
 import { logger } from '@/lib/logger'
 
-
 const log = logger.child({ component: 'storage' })
 export { LocalStorageDriver } from './local-driver'
 export { StorageError } from './types'

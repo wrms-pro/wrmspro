@@ -71,7 +71,9 @@ export async function getPriceList(priceListId: string) {
           include: {
             items: {
               include: {
-                inventoryPart: { select: { id: true, name: true, partNumber: true, sellPrice: true } },
+                inventoryPart: {
+                  select: { id: true, name: true, partNumber: true, sellPrice: true },
+                },
               },
               orderBy: { inventoryPart: { name: 'asc' } },
             },

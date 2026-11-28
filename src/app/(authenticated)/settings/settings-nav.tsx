@@ -16,6 +16,8 @@ import {
   Banknote,
   Building2,
   CalendarClock,
+  Car,
+  Clock,
   CreditCard,
   Database,
   Disc3,
@@ -25,6 +27,7 @@ import {
   Globe,
   Info,
   Key,
+  ListChecks,
   Mail,
   Plug,
   Layout,
@@ -38,6 +41,9 @@ import {
   Wrench,
   BellRing,
   LifeBuoy,
+  FileSpreadsheet,
+  Keyboard,
+  Share2,
 } from 'lucide-react'
 
 type SettingsNavItem = {
@@ -74,6 +80,7 @@ const settingsCategories: SettingsCategory[] = [
       { key: 'account', href: '/settings/account', icon: UserCog },
       { key: 'team', href: '/settings/team', icon: UsersRound },
       { key: 'roles', href: '/settings/roles', icon: ShieldCheck },
+      { key: 'shortcuts', href: '/settings/shortcuts', icon: Keyboard },
       { key: 'localization', href: '/settings/localization', icon: Globe },
       { key: 'support', href: '/settings/support', icon: LifeBuoy, supportOnly: true },
     ],
@@ -93,6 +100,7 @@ const settingsCategories: SettingsCategory[] = [
     items: [
       { key: 'providers', href: '/settings/providers', icon: MessagesSquare },
       { key: 'emailTemplates', href: '/settings/email-templates', icon: Mail },
+      { key: 'shareLinks', href: '/settings/share-links', icon: Share2 },
       {
         key: 'customerPortal',
         href: '/settings/customer-portal',
@@ -105,6 +113,10 @@ const settingsCategories: SettingsCategory[] = [
     key: 'workshop',
     items: [
       { key: 'workshop', href: '/settings/workshop', icon: Wrench },
+      { key: 'workOrderStatuses', href: '/settings/work-order-statuses', icon: ListChecks },
+      { key: 'openingHours', href: '/settings/opening-hours', icon: Clock },
+      { key: 'warranty', href: '/settings/warranty', icon: ShieldCheck },
+      { key: 'conditionMarks', href: '/settings/condition-marks', icon: Car },
       { key: 'maintenance', href: '/settings/maintenance', icon: Gauge },
       { key: 'inspectionReminders', href: '/settings/inspection-reminders', icon: CalendarClock },
       { key: 'alerts', href: '/settings/alerts', icon: BellRing },
@@ -122,14 +134,25 @@ const settingsCategories: SettingsCategory[] = [
     items: [
       // AI providers are apps like the rest: set up from their cards here,
       // which open /settings/ai.
-      { key: 'integrations', href: '/settings/integrations', icon: Plug, alsoActiveFor: ['/settings/ai'] },
+      {
+        key: 'integrations',
+        href: '/settings/integrations',
+        icon: Plug,
+        alsoActiveFor: ['/settings/ai'],
+      },
       { key: 'webhooks', href: '/settings/webhooks', icon: Webhook, gate: 'api' },
     ],
   },
   {
     key: 'system',
     items: [
-      { key: 'data', href: '/settings/data', icon: Database },
+      {
+        key: 'data',
+        href: '/settings/data',
+        icon: Database,
+        alsoActiveFor: ['/settings/data/import'],
+      },
+      { key: 'dataImport', href: '/settings/data/import', icon: FileSpreadsheet },
       { key: 'install', href: '/settings/install', icon: Download },
       // Self-hosted: enter and validate a key. Cloud: white-label comes with
       // the plan, so the page only reports whether it is on.

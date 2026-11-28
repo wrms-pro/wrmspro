@@ -86,28 +86,31 @@ export async function getOnboardingChecklist() {
           allDone,
           hasSampleData: hasAnySampleIds(sampleIds),
         }
-      })
+      }),
+    { skipSubscriptionCheck: true }
   )
 }
 
 export async function dismissOnboardingChecklist() {
-  return withAuth(async ({ organizationId, userId }) =>
-    withTenant(organizationId, async (tx) => {
-      await tx.appSetting.upsert({
-        where: {
-          organizationId_key: { organizationId, key: CHECKLIST_DISMISSED_KEY },
-        },
-        create: {
-          organizationId,
-          key: CHECKLIST_DISMISSED_KEY,
-          value: 'true',
-          userId,
-        },
-        update: { value: 'true' },
-      })
-      revalidatePath('/')
-      return { dismissed: true }
-    })
+  return withAuth(
+    async ({ organizationId, userId }) =>
+      withTenant(organizationId, async (tx) => {
+        await tx.appSetting.upsert({
+          where: {
+            organizationId_key: { organizationId, key: CHECKLIST_DISMISSED_KEY },
+          },
+          create: {
+            organizationId,
+            key: CHECKLIST_DISMISSED_KEY,
+            value: 'true',
+            userId,
+          },
+          update: { value: 'true' },
+        })
+        revalidatePath('/')
+        return { dismissed: true }
+      }),
+    { skipSubscriptionCheck: true }
   )
 }
 

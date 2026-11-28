@@ -9,7 +9,6 @@
     "vin": "VIN: {vin}",
     "plate": "Plaka: {plate}",
     "mileage": "Kilometre: {mileage}",
-    "mileageMarine": "Motor Saatleri: {mileage}",
     "km": "km",
     "mi": "mi",
     "service": "Servis",
@@ -109,7 +108,6 @@
     "vin": "VIN: {vin}",
     "plate": "Plaka: {plate}",
     "mileage": "Kilometre: {mileage}",
-    "mileageMarine": "Motor Saatleri: {mileage}",
     "customer": "Müşteri",
     "inspectionDetails": "Muayene Detayları",
     "statusCompleted": "Tamamlandı",
@@ -167,8 +165,7 @@
     "serviceTitle": "Servis",
     "type": "Tür",
     "status": "Durum",
-    "mileageCol": "Kilometre",
-    "mileageColMarine": "Motor Saati"
+    "mileageCol": "Kilometre"
   },
   "common": {
     "poweredBy": "Destekleyen"

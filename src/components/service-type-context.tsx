@@ -1,28 +1,21 @@
-"use client";
+'use client'
 
-import { createContext, useContext } from "react";
+import { createContext, useContext } from 'react'
 
-type ServiceType = "automotive" | "marine";
+type ServiceType = 'automotive'
 
-const ServiceTypeContext = createContext<ServiceType>("automotive");
+const ServiceTypeContext = createContext<ServiceType>('automotive')
 
 export function ServiceTypeProvider({
-  serviceType,
+  serviceType: _serviceType,
   children,
 }: {
-  serviceType?: string;
-  children: React.ReactNode;
+  serviceType?: string
+  children: React.ReactNode
 }) {
-  const value: ServiceType =
-    serviceType === "marine" ? "marine" : "automotive";
-
-  return (
-    <ServiceTypeContext.Provider value={value}>
-      {children}
-    </ServiceTypeContext.Provider>
-  );
+  return <ServiceTypeContext.Provider value="automotive">{children}</ServiceTypeContext.Provider>
 }
 
 export function useServiceType(): ServiceType {
-  return useContext(ServiceTypeContext);
+  return useContext(ServiceTypeContext)
 }

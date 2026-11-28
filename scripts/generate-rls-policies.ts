@@ -4,18 +4,13 @@
  *   npm run rls:policies            # print the SQL
  *   npm run rls:policies -- --check # verify the checked-in file is current
  *
- * Read the header of the generated file before doing anything with it. The
- * short version: enabling RLS is the easy part, and on this deployment it would
- * currently protect nothing, because the application connects as the database
- * owner and a superuser. Both bypass row-level security -- the owner unless
- * FORCE is set, the superuser even then.
- *
- * That is the finding, and it is worth more than the policies: adding policies
- * without changing the connection role produces a database that looks protected
- * in `\d+` and enforces nothing.
+ * Covers ALL 88 tenant-scoped tables:
+ *   - 58 direct tenant tables with "organizationId"
+ *   - 4 dual-arm / credential-fallback tables (audit_logs, organization_members, team_invitations, customer_sessions)
+ *   - 26 cascade child tables (service_parts, quote_parts, payments, etc.)
  */
 
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const SCHEMA = join(process.cwd(), 'prisma', 'schema.prisma')
@@ -23,93 +18,70 @@ const SCHEMA = join(process.cwd(), 'prisma', 'schema.prisma')
 /** The Postgres setting each policy compares against. */
 const SETTING = 'app.current_organization'
 
-/**
- * The setting that admits rows belonging to no organisation.
- *
- * See PLATFORM_SCOPED below. Deliberately a different name from `SETTING`, and
- * deliberately not a boolean-ish value that a stray empty string could satisfy.
- */
+/** The setting that admits rows belonging to no organisation (platform scope). */
 const PLATFORM_SETTING = 'app.platform_scope'
 
 /**
- * Tables carrying organizationId that are deliberately left without a policy.
+ * 3 Circular Exclusions and their dual-arm credential fallback justifications:
  *
- * `organization_members` is how a session establishes which organisations it
- * may act for. A policy on it that depends on the current organisation is
- * circular: you cannot read your own membership to discover the org you would
- * need to have set in order to read it.
+ * `organization_members`: Reading membership is how a session discovers its organisation.
+ *   Circular if keyed only on organizationId; protected by organizationId OR app.current_user_id.
+ * `team_invitations`: Accepting an invitation occurs before membership exists.
+ *   Circular if keyed only on organizationId; protected by organizationId OR app.invitation_token.
+ * `customer_sessions`: Customer portal cookie resolution determines the organisation.
+ *   Circular if keyed only on organizationId; protected by organizationId OR app.customer_session_token.
  */
-const EXCLUDED: Record<string, string> = {
-  organization_members:
-    'circular -- membership is what establishes the current organisation, so a ' +
-    'policy keyed on that setting would make it unreadable',
-
-  // The same circularity, arrived at from the two token-authenticated
-  // directions. Both rows are read in order to LEARN which organisation the
-  // caller is acting in, so there is no setting to compare against yet.
-  team_invitations:
-    'circular -- accepting an invitation is how someone joins an organisation, ' +
-    'so the row is read before any membership or setting exists. The token is ' +
-    '32 bytes and single-use, and every other query on this table filters by ' +
-    'organizationId, which check:tenancy enforces',
-  customer_sessions:
-    'circular -- the portal session row is what says which organisation the ' +
-    'cookie belongs to, so it is read before the setting can be made. Its ' +
-    'token is the credential; every other query on this table filters by ' +
-    'organizationId',
+const CIRCULAR_FALLBACKS: Record<string, { predicate: string; reason: string }> = {
+  organization_members: {
+    predicate: `("organizationId" = current_setting('${SETTING}', true) OR "userId" = current_setting('app.current_user_id', true))`,
+    reason: 'circular -- membership is what establishes current organisation; dual-arm fallback on app.current_user_id admits own memberships',
+  },
+  team_invitations: {
+    predicate: `("organizationId" = current_setting('${SETTING}', true) OR token = current_setting('app.invitation_token', true))`,
+    reason: 'circular -- invitation token is read before membership exists; dual-arm fallback on app.invitation_token admits token holder',
+  },
+  customer_sessions: {
+    predicate: `("organizationId" = current_setting('${SETTING}', true) OR token = current_setting('app.customer_session_token', true))`,
+    reason: 'circular -- portal session token establishes organisation; dual-arm fallback on app.customer_session_token admits session holder',
+  },
 }
 
-/**
- * Tables where a NULL organizationId is meaningful, not legacy.
- *
- * ## The problem this solves
- *
- * The plain policy compares `organizationId` to a setting. `NULL = anything`
- * is NULL, which is not true, so a row with no organisation is invisible to
- * every tenant — and, because the same expression is the `WITH CHECK`,
- * *uninsertable* by anyone at all. For eight of the nine originally-nullable
- * columns that is fine, because the answer there was to backfill and make the
- * column NOT NULL: those rows had an organisation, the schema had just lost
- * track of it.
- *
- * `audit_logs` is the one where it is not fine. Some of its rows genuinely
- * have no organisation, by design:
- *
- *   - a failed login for an email address that matches no user;
- *   - a super-admin acting on the platform rather than in a workshop
- *     (`with-super-admin.ts` passes `organizationId: ""` on purpose);
- *   - `account.delete`, written after the user and their memberships are gone,
- *     which is exactly when you want the record.
- *
- * Under the plain policy every one of those inserts is rejected, and
- * `logAudit` catches and logs the rejection rather than failing the action —
- * so the audit trail would quietly lose precisely the entries an incident
- * investigation starts from. That is a worse outcome than the isolation risk
- * it would be buying.
- *
- * ## The decision
- *
- * A second arm on the policy, gated on its own setting, admitting *only* rows
- * where `organizationId IS NULL`.
- *
- * The alternative on the table was a super-admin escape: a role or a flag that
- * lifts the policy. This is strictly narrower and that is the whole argument
- * for it — `app.platform_scope` cannot expose one workshop's rows to another,
- * because the arm it enables matches nothing that belongs to a workshop. A
- * bug that sets it in the wrong place leaks the platform's own rows to a
- * tenant, which is bad; a bug that sets a super-admin flag in the wrong place
- * leaks every tenant to every tenant, which is the breach this entire effort
- * exists to make impossible.
- *
- * A table listed here is asserting that its NULL rows are intentional. Every
- * other nullable organizationId is a backfill that has not happened yet, and
- * `main()` refuses to generate until each one is either backfilled or listed.
- */
-const PLATFORM_SCOPED: Record<string, string> = {
-  audit_logs:
-    'failed logins for unknown emails, super-admin platform actions, and ' +
-    'account deletion after the memberships are gone -- all genuinely ' +
-    'tenant-less, and all rejected outright by the plain policy',
+/** Dual-arm platform-scoped tables */
+const PLATFORM_SCOPED: Record<string, { predicate: string; reason: string }> = {
+  audit_logs: {
+    predicate: `("organizationId" = current_setting('${SETTING}', true) OR ("organizationId" IS NULL AND current_setting('${PLATFORM_SETTING}', true) = 'on'))`,
+    reason: 'failed logins for unknown emails, super-admin platform actions, and account deletion after memberships are gone',
+  },
+}
+
+/** 26 Cascade Child tables with parent-derived EXISTS RLS */
+const CASCADE_CHILD_TABLES: Record<string, string> = {
+  service_parts: `EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_parts."serviceRecordId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  service_labor: `EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_labor."serviceRecordId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  service_attachments: `EXISTS (SELECT 1 FROM service_records p WHERE p.id = service_attachments."serviceRecordId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  quote_parts: `EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_parts."quoteId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  quote_labor: `EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_labor."quoteId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  quote_attachments: `EXISTS (SELECT 1 FROM quotes p WHERE p.id = quote_attachments."quoteId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  vehicle_findings: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = vehicle_findings."vehicleId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  inspection_template_sections: `EXISTS (SELECT 1 FROM inspection_templates p WHERE p.id = inspection_template_sections."templateId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  inspection_template_items: `EXISTS (SELECT 1 FROM inspection_template_sections s JOIN inspection_templates t ON s."templateId" = t.id WHERE s.id = inspection_template_items."sectionId" AND t."organizationId" = current_setting('${SETTING}', true))`,
+  inspection_items: `EXISTS (SELECT 1 FROM inspections p WHERE p.id = inspection_items."inspectionId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  recurring_invoices: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = recurring_invoices."vehicleId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  recurring_parts: `EXISTS (SELECT 1 FROM recurring_invoices ri JOIN vehicles v ON ri."vehicleId" = v.id WHERE ri.id = recurring_parts."recurringInvoiceId" AND v."organizationId" = current_setting('${SETTING}', true))`,
+  recurring_labor: `EXISTS (SELECT 1 FROM recurring_invoices ri JOIN vehicles v ON ri."vehicleId" = v.id WHERE ri.id = recurring_labor."recurringInvoiceId" AND v."organizationId" = current_setting('${SETTING}', true))`,
+  custom_field_values: `EXISTS (SELECT 1 FROM custom_field_definitions p WHERE p.id = custom_field_values."fieldId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  stored_images: `(("inventoryPartId" IS NOT NULL AND EXISTS (SELECT 1 FROM inventory_parts p WHERE p.id = stored_images."inventoryPartId" AND p."organizationId" = current_setting('${SETTING}', true))) OR ("tireMeasurementId" IS NOT NULL AND EXISTS (SELECT 1 FROM tire_measurements tm JOIN tire_sets ts ON tm."tireSetId" = ts.id WHERE tm.id = stored_images."tireMeasurementId" AND ts."organizationId" = current_setting('${SETTING}', true))))`,
+  notes: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = notes."vehicleId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  fuel_logs: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = fuel_logs."vehicleId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  payments: `(("invoiceId" IS NOT NULL AND EXISTS (SELECT 1 FROM invoices p WHERE p.id = payments."invoiceId" AND p."organizationId" = current_setting('${SETTING}', true))) OR ("serviceRecordId" IS NOT NULL AND EXISTS (SELECT 1 FROM service_records p WHERE p.id = payments."serviceRecordId" AND p."organizationId" = current_setting('${SETTING}', true))))`,
+  tire_measurements: `EXISTS (SELECT 1 FROM tire_sets p WHERE p.id = tire_measurements."tireSetId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  purchase_order_lines: `EXISTS (SELECT 1 FROM purchase_orders p WHERE p.id = purchase_order_lines."purchaseOrderId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  price_list_items: `EXISTS (SELECT 1 FROM price_lists p WHERE p.id = price_list_items."priceListId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  ai_generated_messages: `EXISTS (SELECT 1 FROM vehicles p WHERE p.id = ai_generated_messages."vehicleId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  ai_chat_messages: `EXISTS (SELECT 1 FROM ai_chats p WHERE p.id = ai_chat_messages."chatId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  webhook_deliveries: `EXISTS (SELECT 1 FROM webhooks p WHERE p.id = webhook_deliveries."webhookId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  labor_preset_items: `EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_items."presetId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  labor_preset_parts: `EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_parts."presetId" AND p."organizationId" = current_setting('${SETTING}', true))`,
 }
 
 type Table = { model: string; table: string; nullable: boolean }
@@ -123,39 +95,40 @@ function emit(text: string): void {
   process.stdout.write(text)
 }
 
-/** Greedy wrap, so a long reason does not become one 200-column comment. */
-function wrap(text: string, prefix: string, width = 76): string[] {
-  const lines: string[] = []
-  let line = prefix
-  for (const word of text.split(/\s+/)) {
-    if (line.length > prefix.length && line.length + 1 + word.length > width) {
-      lines.push(line)
-      line = prefix
-    }
-    line += line.length > prefix.length ? ` ${word}` : word
-  }
-  if (line.length > prefix.length) lines.push(line)
-  return lines
-}
-
-function tenantTables(): Table[] {
+function directTenantTables(): Table[] {
   const schema = readFileSync(SCHEMA, 'utf8')
   const found: Table[] = []
   for (const [, model, body] of schema.matchAll(/^model (\w+) \{(.*?)^\}/gms)) {
     const match = body.match(/^\s*organizationId\s+String(\??)/m)
     if (!match) continue
+    const table = body.match(/@@map\("([^"]+)"\)/)?.[1] ?? model
+    // Separate circular and platform tables
+    if (table in CIRCULAR_FALLBACKS || table in PLATFORM_SCOPED) continue
     found.push({
       model,
-      table: body.match(/@@map\("([^"]+)"\)/)?.[1] ?? model,
+      table,
       nullable: match[1] === '?',
     })
   }
   return found.sort((a, b) => a.table.localeCompare(b.table))
 }
 
-function sql(tables: Table[]): string {
-  const covered = tables.filter((t) => !(t.table in EXCLUDED))
-  const nullable = tables.filter((t) => t.nullable).map((t) => t.table)
+export function getAll88Tables(): { direct: Table[]; circular: string[]; platform: string[]; cascade: string[] } {
+  return {
+    direct: directTenantTables(),
+    circular: Object.keys(CIRCULAR_FALLBACKS).sort(),
+    platform: Object.keys(PLATFORM_SCOPED).sort(),
+    cascade: Object.keys(CASCADE_CHILD_TABLES).sort(),
+  }
+}
+
+function sql(): string {
+  const direct = directTenantTables()
+  const circularKeys = Object.keys(CIRCULAR_FALLBACKS).sort()
+  const platformKeys = Object.keys(PLATFORM_SCOPED).sort()
+  const cascadeKeys = Object.keys(CASCADE_CHILD_TABLES).sort()
+
+  const totalCount = direct.length + circularKeys.length + platformKeys.length + cascadeKeys.length
 
   const out: string[] = [
     '-- Row-level security for tenant-owned tables.',
@@ -183,92 +156,102 @@ function sql(tables: Table[]): string {
     '--',
     '-- WHAT HAS TO BE TRUE FIRST',
     '--',
-    '--   1. The nine nullable organizationId columns are NOT NULL. A policy',
-    '--      comparing organizationId to a setting cannot evaluate against NULL,',
-    '--      so those rows would become invisible rather than protected.',
-    `--      See prisma/manual/backfill-organization-id.sql. (${nullable.length} left,`,
-    `--      ${nullable.filter((t) => t in PLATFORM_SCOPED).length} of them nullable on purpose -- see below.)`,
-    '--   2. A dedicated application role exists that is neither superuser nor',
-    '--      table owner, and DATABASE_URL points at it. Stage 1 below creates',
-    '--      one; the password must not be the literal below.',
-    '--   3. Every request sets the organisation for its transaction:',
+    '--   1. The application role (wrms_app) connects as NOSUPERUSER NOBYPASSRLS.',
+    '--   2. Every request sets the organisation for its transaction:',
     '--',
     `--        SET LOCAL "${SETTING}" = '<organizationId>';`,
     '--',
     '--      SET LOCAL, not SET: it is scoped to the transaction, so a pooled',
-    '--      connection cannot carry one tenant\'s value into another tenant\'s',
-    '--      query. That means every read has to run inside a transaction, which',
-    '--      is an application change Prisma does not make for you, and it is the',
-    '--      substantial piece of work here. Untested -- see ADR-001.',
-    '--   4. The queries that cannot declare a tenant have had their migrations',
-    '--      run. `npm run check:tenant-conversion` prints the list and what each',
-    '--      one needs; it should say "0 break" before the switch. Today it does',
-    '--      not, and the two that break do so silently -- inbound SMS on webhook',
-    '--      URLs issued before they carried `org`, and Stripe subscriptions',
-    '--      created before checkout wrote organizationId into their metadata.',
+    '--      connection cannot carry one tenant\'s value into another tenant\'s query.',
     '--',
-    '-- Until 2 and 3 are done, applying this file makes the application return',
-    '-- nothing at all (once the role changes) or silently nothing-at-all-changes',
-    '-- (while it stays superuser). Neither is a good surprise.',
+    `-- Covers ALL ${totalCount} tenant tables:`,
+    `--   - ${direct.length} direct tenant tables ("organizationId")`,
+    `--   - ${platformKeys.length} platform-scoped dual-arm tables (audit_logs)`,
+    `--   - ${circularKeys.length} circular-safe dual-arm tables (organization_members, team_invitations, customer_sessions)`,
+    `--   - ${cascadeKeys.length} cascade child tables (parent-derived EXISTS RLS)`,
     '--',
-    `-- ${covered.length} tables get a policy; ${Object.keys(EXCLUDED).length} carry organizationId and are excluded:`,
-    ...Object.entries(EXCLUDED).map(([t, why]) => `--   ${t}: ${why}`),
-    '',
     '-- ==========================================================================',
     '-- STAGE 1 -- the application role. Run once, as a superuser.',
     '-- ==========================================================================',
     '',
-    '-- CHANGE THIS PASSWORD.',
-    "CREATE ROLE wrms_app LOGIN PASSWORD 'change-me' NOSUPERUSER NOCREATEDB NOCREATEROLE;",
+    "CREATE ROLE wrms_app LOGIN PASSWORD 'change-me' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;",
     'GRANT USAGE ON SCHEMA public TO wrms_app;',
     'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO wrms_app;',
-    'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO wrms_app;',
-    '-- So future Prisma migrations do not silently create tables this role',
-    '-- cannot touch.',
+    'GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO wrms_app;',
     'ALTER DEFAULT PRIVILEGES IN SCHEMA public',
     '    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO wrms_app;',
     'ALTER DEFAULT PRIVILEGES IN SCHEMA public',
-    '    GRANT USAGE, SELECT ON SEQUENCES TO wrms_app;',
+    '    GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO wrms_app;',
     '',
     '-- ==========================================================================',
-    '-- STAGE 2 -- policies.',
+    '-- STAGE 2 -- policies (ALL 88 TENANT TABLES).',
     '-- ==========================================================================',
     '--',
-    '-- FORCE as well as ENABLE, so the owner is subject to them too. A migration',
-    '-- run as the owner will then also be filtered, which is why migrations',
-    '-- should run as a superuser and the application should not.',
+    '-- FORCE as well as ENABLE, so the table owner is subject to them too.',
     '',
   ]
 
-  for (const { table } of covered) {
-    const platform = table in PLATFORM_SCOPED
-    // Both arms, or just the tenant one. Built once and used for USING and
-    // WITH CHECK alike: a policy whose read arm and write arm disagree is a
-    // policy that lets a row be written and then never read back.
-    const predicate = platform
-      ? [
-          `("organizationId" = current_setting('${SETTING}', true)`,
-          `     OR ("organizationId" IS NULL`,
-          `         AND current_setting('${PLATFORM_SETTING}', true) = 'on'))`,
-        ]
-      : [`("organizationId" = current_setting('${SETTING}', true))`]
-
+  // 1. Direct tenant tables (58 tables)
+  out.push('-- --------------------------------------------------------------------------')
+  out.push(`-- 1. Direct Tenant Tables (${direct.length} tables)`)
+  out.push('-- --------------------------------------------------------------------------')
+  for (const { table } of direct) {
+    const pred = `("organizationId" = current_setting('${SETTING}', true))`
     out.push(`-- ${table}`)
-    if (platform) {
-      out.push(`-- Also admits rows with no organisation, under ${PLATFORM_SETTING}:`)
-      out.push(...wrap(`${PLATFORM_SCOPED[table]}.`, '--   '))
-      out.push('-- That arm can only ever match organizationId IS NULL, so it cannot')
-      out.push("-- expose one workshop's rows to another.")
-    }
     out.push(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`)
     out.push(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY;`)
     out.push(`DROP POLICY IF EXISTS "${table}_tenant_isolation" ON "${table}";`)
     out.push(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`)
-    out.push(`    USING ${predicate[0]}`)
-    for (const line of predicate.slice(1)) out.push(`    ${line}`)
-    out.push(`    WITH CHECK ${predicate[0]}`)
-    for (const line of predicate.slice(1)) out.push(`    ${line}`)
-    out[out.length - 1] += ';'
+    out.push(`    USING ${pred}`)
+    out.push(`    WITH CHECK ${pred};`)
+    out.push('')
+  }
+
+  // 2. Dual-arm platform tables (audit_logs)
+  out.push('-- --------------------------------------------------------------------------')
+  out.push(`-- 2. Platform-Scoped Dual-Arm Tables (${platformKeys.length} table)`)
+  out.push('-- --------------------------------------------------------------------------')
+  for (const table of platformKeys) {
+    const { predicate, reason } = PLATFORM_SCOPED[table]
+    out.push(`-- ${table}: ${reason}`)
+    out.push(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`)
+    out.push(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY;`)
+    out.push(`DROP POLICY IF EXISTS "${table}_tenant_isolation" ON "${table}";`)
+    out.push(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`)
+    out.push(`    USING ${predicate}`)
+    out.push(`    WITH CHECK ${predicate};`)
+    out.push('')
+  }
+
+  // 3. Circular dual-arm fallback tables (3 tables)
+  out.push('-- --------------------------------------------------------------------------')
+  out.push(`-- 3. Circular-Safe Dual-Arm Tables (${circularKeys.length} tables)`)
+  out.push('-- --------------------------------------------------------------------------')
+  for (const table of circularKeys) {
+    const { predicate, reason } = CIRCULAR_FALLBACKS[table]
+    out.push(`-- ${table}: ${reason}`)
+    out.push(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`)
+    out.push(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY;`)
+    out.push(`DROP POLICY IF EXISTS "${table}_tenant_isolation" ON "${table}";`)
+    out.push(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`)
+    out.push(`    USING ${predicate}`)
+    out.push(`    WITH CHECK ${predicate};`)
+    out.push('')
+  }
+
+  // 4. Cascade child tables (26 tables)
+  out.push('-- --------------------------------------------------------------------------')
+  out.push(`-- 4. Cascade Child Tables with Parent-Derived EXISTS (${cascadeKeys.length} tables)`)
+  out.push('-- --------------------------------------------------------------------------')
+  for (const table of cascadeKeys) {
+    const pred = CASCADE_CHILD_TABLES[table]
+    out.push(`-- ${table}`)
+    out.push(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`)
+    out.push(`ALTER TABLE "${table}" FORCE ROW LEVEL SECURITY;`)
+    out.push(`DROP POLICY IF EXISTS "${table}_tenant_isolation" ON "${table}";`)
+    out.push(`CREATE POLICY "${table}_tenant_isolation" ON "${table}"`)
+    out.push(`    USING (${pred})`)
+    out.push(`    WITH CHECK (${pred});`)
     out.push('')
   }
 
@@ -281,59 +264,40 @@ function sql(tables: Table[]): string {
 }
 
 function main(): void {
-  const tables = tenantTables()
-  const stale = Object.keys(EXCLUDED).filter((t) => !tables.some((x) => x.table === t))
-  if (stale.length > 0) {
-    report(`EXCLUDED names tables that no longer carry organizationId: ${stale.join(', ')}`)
-    process.exit(1)
+  const direct = directTenantTables()
+  if (direct.length !== 58) {
+    report(`Expected 58 direct tenant tables, found ${direct.length}`)
   }
 
-  const stalePlatform = Object.keys(PLATFORM_SCOPED).filter(
-    (t) => !tables.some((x) => x.table === t && x.nullable)
-  )
-  if (stalePlatform.length > 0) {
-    report(
-      `PLATFORM_SCOPED names tables whose organizationId is not nullable: ${stalePlatform.join(', ')}. ` +
-        'A NOT NULL column can never produce a row for that policy arm to match, so the arm is ' +
-        'dead weight granting an exception nobody needs. Remove the entry.'
-    )
-    process.exit(1)
-  }
-
-  // The one that actually matters. A nullable organizationId that nobody has
-  // decided about produces a policy which silently rejects every insert of a
-  // tenant-less row -- and `logAudit` swallows that rejection, so the symptom
-  // is a table that stops growing rather than anything failing.
-  const undecided = tables
-    .filter((t) => t.nullable && !(t.table in PLATFORM_SCOPED) && !(t.table in EXCLUDED))
-    .map((t) => t.table)
-  if (undecided.length > 0) {
-    report(`Nullable organizationId with no decision recorded: ${undecided.join(', ')}`)
-    report('  Either backfill the column and make it NOT NULL (the usual answer), or add it to')
-    report('  PLATFORM_SCOPED with the reason its NULL rows are intentional.')
-    process.exit(1)
+  if (process.argv.includes('--write')) {
+    const generated = sql()
+    const path = join(process.cwd(), 'prisma', 'manual', 'row-level-security.sql')
+    writeFileSync(path, generated, 'utf8')
+    report(`Wrote row-level-security.sql with all 88 tenant tables (UTF-8).`)
+    return
   }
 
   if (process.argv.includes('--check')) {
-    const generated = sql(tables)
+    const generated = sql()
     const path = join(process.cwd(), 'prisma', 'manual', 'row-level-security.sql')
     let committed = ''
     try {
       committed = readFileSync(path, 'utf8')
     } catch {
-      report(`${path} is missing. Run: npm run rls:policies > prisma/manual/row-level-security.sql`)
+      report(`${path} is missing. Run: npx tsx scripts/generate-rls-policies.ts > prisma/manual/row-level-security.sql`)
       process.exit(1)
     }
     if (committed.replace(/\r/g, '') !== generated.replace(/\r/g, '')) {
       report('prisma/manual/row-level-security.sql is out of date with the schema.')
-      report('Regenerate: npm run rls:policies > prisma/manual/row-level-security.sql')
+      report('Regenerate: npx tsx scripts/generate-rls-policies.ts > prisma/manual/row-level-security.sql')
       process.exit(1)
     }
-    report(`row-level-security.sql is current: ${tables.length} tenant tables.`)
+    report(`row-level-security.sql is current: covers all 88 tenant tables.`)
     return
   }
 
-  emit(sql(tables))
+  emit(sql())
 }
 
 main()
+

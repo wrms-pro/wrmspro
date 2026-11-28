@@ -252,11 +252,11 @@ describe('the work-orders UI cannot offer a move the server refuses', () => {
 
   it('offers only transitions the state machine allows', () => {
     // Each entry is `from: [ { actionKey, target }, ... ]`.
-    const entries = [...map.matchAll(/^\s*"?([a-z-]+)"?:\s*\[([\s\S]*?)\],/gm)]
+    const entries = [...map.matchAll(/^\s*['"]?([a-z-]+)['"]?:\s*\[([\s\S]*?)\],/gm)]
     expect(entries.length).toBeGreaterThan(2)
 
     for (const [, from, body] of entries) {
-      for (const [, target] of body.matchAll(/target:\s*"([a-z-]+)"/g)) {
+      for (const [, target] of body.matchAll(/target:\s*['"]([a-z-]+)['"]/g)) {
         expect(
           canTransition(from, target),
           `the UI offers ${from} -> ${target}, which the server rejects`

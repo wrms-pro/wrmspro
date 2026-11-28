@@ -161,11 +161,22 @@ export async function scheduleJob(input: unknown) {
         if (data.type === 'serviceRecord') {
           const owned = await tx.serviceRecord.findFirst({
             where: { id: data.id, organizationId },
-            select: { id: true, technicianId: true, title: true, invoiceNumber: true, vehicleId: true },
+            select: {
+              id: true,
+              technicianId: true,
+              title: true,
+              invoiceNumber: true,
+              vehicleId: true,
+            },
           })
           if (!owned) throw new Error('Service record not found')
           if (data.technicianId !== undefined && data.technicianId !== owned.technicianId) {
-            await alertJobActivity(organizationId, 'technicianChanged', owned, technicianName ?? undefined)
+            await alertJobActivity(
+              organizationId,
+              'technicianChanged',
+              owned,
+              technicianName ?? undefined
+            )
           }
 
           const sr = await tx.serviceRecord.update({

@@ -48,7 +48,10 @@ function publicRoutes(): { name: string; source: string }[] {
       const full = join(dir, entry)
       if (statSync(full).isDirectory()) walk(full)
       else if (entry === 'route.ts') {
-        const name = full.slice(APP.length + 1).split('\\').join('/')
+        const name = full
+          .slice(APP.length + 1)
+          .split('\\')
+          .join('/')
         if (name.startsWith('api/public/') || name.startsWith('(public)/')) {
           found.push({ name, source: withoutComments(readFileSync(full, 'utf8')) })
         }

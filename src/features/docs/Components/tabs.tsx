@@ -1,5 +1,5 @@
-import { Tabs as BaseTabs, TabsContent, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs';
-import type { ReactNode } from 'react';
+import { Tabs as BaseTabs, TabsContent, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs'
+import type { ReactNode } from 'react'
 
 /**
  * Tabs for MDX: `<Tabs items={['A b c', …]}>` with `<Tab value="A b c">`.
@@ -13,7 +13,7 @@ function slug(value: string): string {
   return value
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/^-|-$/g, '')
 }
 
 export function Tabs({ items, children }: { items: string[]; children: ReactNode }) {
@@ -28,9 +28,9 @@ export function Tabs({ items, children }: { items: string[]; children: ReactNode
       </TabsList>
       {children}
     </BaseTabs>
-  );
+  )
 }
 
 export function Tab({ value, children }: { value: string; children: ReactNode }) {
-  return <TabsContent value={slug(value)}>{children}</TabsContent>;
+  return <TabsContent value={slug(value)}>{children}</TabsContent>
 }

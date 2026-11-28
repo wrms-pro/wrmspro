@@ -19,10 +19,7 @@ const strictPrefixes: { prefix: string; limit: number; windowMs: number }[] = [
   { prefix: '/api/public/auth/reset-password', limit: 5, windowMs: 60_000 },
 ]
 
-const authAuditPrefixes = [
-  '/api/public/auth/sign-in',
-  '/api/public/auth/two-factor/verify',
-]
+const authAuditPrefixes = ['/api/public/auth/sign-in', '/api/public/auth/two-factor/verify']
 
 // better-auth's own endpoints bypass server actions, so demoGuard() never sees
 // them. Without this, a demo visitor can change the shared demo user's
@@ -52,8 +49,11 @@ async function POST(request: Request) {
 
   if (isDemoMode && demoBlockedPrefixes.some((p) => pathname.startsWith(p))) {
     return NextResponse.json(
-      { error: 'This action is disabled on the demo. Install WRMS Pro on your own server to use it.' },
-      { status: 403 },
+      {
+        error:
+          'This action is disabled on the demo. Install WRMS Pro on your own server to use it.',
+      },
+      { status: 403 }
     )
   }
 
@@ -62,11 +62,11 @@ async function POST(request: Request) {
   if (limited) return limited
 
   // Enforce password complexity
-  const isPasswordUpdatePath = 
-    pathname.startsWith('/api/public/auth/sign-up/email') || 
-    pathname.startsWith('/api/public/auth/change-password') || 
-    pathname.startsWith('/api/public/auth/reset-password');
-    
+  const isPasswordUpdatePath =
+    pathname.startsWith('/api/public/auth/sign-up/email') ||
+    pathname.startsWith('/api/public/auth/change-password') ||
+    pathname.startsWith('/api/public/auth/reset-password')
+
   if (isPasswordUpdatePath) {
     try {
       const cloned = request.clone()
@@ -81,7 +81,10 @@ async function POST(request: Request) {
           !/[^A-Za-z0-9]/.test(pass)
         ) {
           return NextResponse.json(
-            { message: 'Password must be at least 8 characters and include uppercase, lowercase, numbers, and special characters.' },
+            {
+              message:
+                'Password must be at least 8 characters and include uppercase, lowercase, numbers, and special characters.',
+            },
             { status: 400 }
           )
         }
@@ -109,9 +112,7 @@ async function POST(request: Request) {
           const rawEmail = body?.email
           // Sanitize: must be a string, cap length to prevent log pollution
           const email =
-            typeof rawEmail === 'string' && rawEmail.length <= 255
-              ? rawEmail
-              : 'unknown'
+            typeof rawEmail === 'string' && rawEmail.length <= 255 ? rawEmail : 'unknown'
           // Try to find user to attach userId
           const user =
             email !== 'unknown'

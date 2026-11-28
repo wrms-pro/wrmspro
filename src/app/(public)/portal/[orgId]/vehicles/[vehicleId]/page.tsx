@@ -31,13 +31,16 @@ export default async function PortalVehicleDetailPage({
     getPortalVehicleDetail(vehicleId),
     withTenant(orgId, (tx) =>
       tx.appSetting.findMany({
-        where: { organizationId: orgId, key: { in: ['workshop.serviceType', 'workshop.unitSystem'] } },
+        where: {
+          organizationId: orgId,
+          key: { in: ['workshop.serviceType', 'workshop.unitSystem'] },
+        },
         select: { key: true, value: true },
       })
     ),
   ])
   const setting = (key: string) => workshopSettings.find((s) => s.key === key)?.value
-  const serviceType = (setting('workshop.serviceType') || 'automotive') as 'automotive' | 'marine'
+  // Automotive workshop
   // The workshop's own unit, as everywhere else in the app. This said "mi"
   // whatever the workshop had chosen, so customers of a metric workshop saw
   // their odometer in miles.
@@ -63,21 +66,11 @@ export default async function PortalVehicleDetailPage({
               {v.year} {v.make} {v.model}
             </h1>
             <div className="mt-1 flex flex-wrap gap-3 text-sm text-muted-foreground">
-              {v.licensePlate && (
-                <span>
-                  {serviceType === 'marine'
-                    ? `Reg: ${v.licensePlate}`
-                    : t('plate', { plate: v.licensePlate })}
-                </span>
-              )}
-              {v.vin && (
-                <span>{serviceType === 'marine' ? `HIN: ${v.vin}` : t('vin', { vin: v.vin })}</span>
-              )}
+              {v.licensePlate && <span>{t('plate', { plate: v.licensePlate })}</span>}
+              {v.vin && <span>{t('vin', { vin: v.vin })}</span>}
               {v.mileage > 0 && (
                 <span>
-                  {serviceType === 'marine'
-                    ? `${v.mileage.toLocaleString()} hrs`
-                    : `${v.mileage.toLocaleString()} ${distanceUnit}`}
+                  {v.mileage.toLocaleString()} {distanceUnit}
                 </span>
               )}
               {v.color && <span>{v.color}</span>}
@@ -107,9 +100,12 @@ export default async function PortalVehicleDetailPage({
                   {t('noServiceRecords')}
                 </p>
               ) : (
-              <div className="divide-y">
-                {v.serviceRecords.map((sr) => (
-                    <div key={sr.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="divide-y">
+                  {v.serviceRecords.map((sr) => (
+                    <div
+                      key={sr.id}
+                      className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                    >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">
                           {sr.invoiceNumber ? `#${sr.invoiceNumber} - ` : ''}
@@ -126,7 +122,7 @@ export default async function PortalVehicleDetailPage({
                             sr.warrantyExpiresAt,
                             sr.warrantyMileage,
                             sr.mileage,
-                            v.mileage,
+                            v.mileage
                           )
                           return ws !== 'none' ? (
                             <Badge
@@ -156,8 +152,8 @@ export default async function PortalVehicleDetailPage({
                         </a>
                       </div>
                     </div>
-                ))}
-              </div>
+                  ))}
+                </div>
               )}
             </AppCard>
           </TabsContent>
@@ -170,20 +166,25 @@ export default async function PortalVehicleDetailPage({
               contentClassName="p-0"
             >
               {v.inspections.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">{t('noInspections')}</p>
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  {t('noInspections')}
+                </p>
               ) : (
-              <div className="divide-y">
-                {v.inspections.map((insp) => {
-                  const conditions = insp.items.reduce(
-                    (acc, item) => {
-                      acc[item.condition] = (acc[item.condition] || 0) + 1
-                      return acc
-                    },
-                    {} as Record<string, number>
-                  )
+                <div className="divide-y">
+                  {v.inspections.map((insp) => {
+                    const conditions = insp.items.reduce(
+                      (acc, item) => {
+                        acc[item.condition] = (acc[item.condition] || 0) + 1
+                        return acc
+                      },
+                      {} as Record<string, number>
+                    )
 
-                  return (
-                    <div key={insp.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    return (
+                      <div
+                        key={insp.id}
+                        className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+                      >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{insp.template.name}</p>
                           <p className="text-xs text-muted-foreground">
@@ -221,9 +222,9 @@ export default async function PortalVehicleDetailPage({
                           )}
                         </div>
                       </div>
-                  )
-                })}
-              </div>
+                    )
+                  })}
+                </div>
               )}
             </AppCard>
           </TabsContent>

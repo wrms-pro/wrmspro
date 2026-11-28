@@ -1,19 +1,19 @@
-"use server";
+'use server'
 
-import { withTenant } from "@/lib/tenant-db";
-import { withAuth } from "@/lib/with-auth";
-import { PermissionAction, PermissionSubject } from "@/lib/permissions";
-import { Prisma } from "@prisma/client";
-import { effectiveDateSql } from "@/lib/date-sort";
-import { NOT_VOIDED_SQL } from "@/features/invoices/Lib/invoiceStatus";
+import { withTenant } from '@/lib/tenant-db'
+import { withAuth } from '@/lib/with-auth'
+import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { Prisma } from '@prisma/client'
+import { effectiveDateSql } from '@/lib/date-sort'
+import { NOT_VOIDED_SQL } from '@/features/invoices/Lib/invoiceStatus'
 
 interface BillingSummary {
-  totalRevenue: number;
-  totalPaid: number;
-  outstanding: number;
-  paidCount: number;
-  unpaidCount: number;
-  partialCount: number;
+  totalRevenue: number
+  totalPaid: number
+  outstanding: number
+  paidCount: number
+  unpaidCount: number
+  partialCount: number
 }
 
 async function getBillingSummary(organizationId: string): Promise<BillingSummary> {
@@ -23,14 +23,14 @@ async function getBillingSummary(organizationId: string): Promise<BillingSummary
   // against. This summary would have read zero of everything, which the
   // page renders as a workshop that has never invoiced anyone.
   const rows = await withTenant(organizationId, async (tx) => {
-      return tx.$queryRaw<
+    return tx.$queryRaw<
       {
-        total_revenue: number;
-        total_paid: number;
-        outstanding: number;
-        paid_count: bigint;
-        unpaid_count: bigint;
-        partial_count: bigint;
+        total_revenue: number
+        total_paid: number
+        outstanding: number
+        paid_count: bigint
+        unpaid_count: bigint
+        partial_count: bigint
       }[]
     >(Prisma.sql`
       SELECT
@@ -65,9 +65,9 @@ async function getBillingSummary(organizationId: string): Promise<BillingSummary
     `)
   })
 
-  const row = rows[0];
-  const totalRevenue = Number(row?.total_revenue ?? 0);
-  const totalPaid = Number(row?.total_paid ?? 0);
+  const row = rows[0]
+  const totalRevenue = Number(row?.total_revenue ?? 0)
+  const totalPaid = Number(row?.total_paid ?? 0)
 
   return {
     totalRevenue,
@@ -76,56 +76,57 @@ async function getBillingSummary(organizationId: string): Promise<BillingSummary
     paidCount: Number(row?.paid_count ?? 0),
     unpaidCount: Number(row?.unpaid_count ?? 0),
     partialCount: Number(row?.partial_count ?? 0),
-  };
+  }
 }
 
 export async function getBillingHistory(params: {
-  page?: number;
-  pageSize?: number;
-  search?: string;
-  status?: string;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
+  page?: number
+  pageSize?: number
+  search?: string
+  status?: string
+  sortBy?: string
+  sortOrder?: 'asc' | 'desc'
 }) {
-  return withAuth(async ({ organizationId }) => {
-    const page = params.page || 1;
-    const pageSize = params.pageSize || 20;
-    const skip = (page - 1) * pageSize;
+  return withAuth(
+    async ({ organizationId }) => {
+      const page = params.page || 1
+      const pageSize = params.pageSize || 20
+      const skip = (page - 1) * pageSize
 
-    const summary = await getBillingSummary(organizationId);
+      const summary = await getBillingSummary(organizationId)
 
-    // Raw SQL for every path: payment status and effective total are computed
-    // values, and the displayed date is COALESCE(invoiceDate, startDateTime,
-    // serviceDate) — only SQL can filter and sort by them exactly.
-    {
-      const searchCondition = params.search
-        ? Prisma.sql`AND (
+      // Raw SQL for every path: payment status and effective total are computed
+      // values, and the displayed date is COALESCE(invoiceDate, startDateTime,
+      // serviceDate) — only SQL can filter and sort by them exactly.
+      {
+        const searchCondition = params.search
+          ? Prisma.sql`AND (
             sr.title ILIKE ${`%${params.search}%`}
             OR sr."invoiceNumber" ILIKE ${`%${params.search}%`}
             OR v.make ILIKE ${`%${params.search}%`}
             OR v.model ILIKE ${`%${params.search}%`}
           )`
-        : Prisma.empty;
+          : Prisma.empty
 
-      let statusCondition: Prisma.Sql;
-      // A voided invoice is neither paid, partly paid nor owed -- the summary
-      // above already leaves it out, and the filters now agree with it, so
-      // "Unpaid (5)" lists five rows rather than five plus the voided ones.
-      if (params.status === "paid") {
-        statusCondition = Prisma.sql`AND voided_at IS NULL AND (manually_paid = true OR (paid_amount >= effective_total AND effective_total > 0))`;
-      } else if (params.status === "partial") {
-        statusCondition = Prisma.sql`AND voided_at IS NULL AND manually_paid = false AND paid_amount > 0 AND paid_amount < effective_total`;
-      } else if (params.status === "unpaid") {
-        statusCondition = Prisma.sql`AND voided_at IS NULL AND manually_paid = false AND paid_amount = 0 AND effective_total > 0`;
-      } else {
-        statusCondition = Prisma.empty;
-      }
+        let statusCondition: Prisma.Sql
+        // A voided invoice is neither paid, partly paid nor owed -- the summary
+        // above already leaves it out, and the filters now agree with it, so
+        // "Unpaid (5)" lists five rows rather than five plus the voided ones.
+        if (params.status === 'paid') {
+          statusCondition = Prisma.sql`AND voided_at IS NULL AND (manually_paid = true OR (paid_amount >= effective_total AND effective_total > 0))`
+        } else if (params.status === 'partial') {
+          statusCondition = Prisma.sql`AND voided_at IS NULL AND manually_paid = false AND paid_amount > 0 AND paid_amount < effective_total`
+        } else if (params.status === 'unpaid') {
+          statusCondition = Prisma.sql`AND voided_at IS NULL AND manually_paid = false AND paid_amount = 0 AND effective_total > 0`
+        } else {
+          statusCondition = Prisma.empty
+        }
 
-      // One transaction for both, and not only to declare the tenant: a
-      // total taken a moment apart from the rows it counts can disagree
-      // with them, which is how a paginator lands on an empty last page.
-      const { total, rows } = await withTenant(organizationId, async (tx) => {
-        const countRows = await tx.$queryRaw<{ cnt: bigint }[]>(Prisma.sql`
+        // One transaction for both, and not only to declare the tenant: a
+        // total taken a moment apart from the rows it counts can disagree
+        // with them, which is how a paginator lands on an empty last page.
+        const { total, rows } = await withTenant(organizationId, async (tx) => {
+          const countRows = await tx.$queryRaw<{ cnt: bigint }[]>(Prisma.sql`
           SELECT COUNT(*) AS cnt FROM (
             SELECT
               sr.id,
@@ -142,32 +143,32 @@ export async function getBillingHistory(params: {
             ${searchCondition}
           ) sub
           WHERE 1=1 ${statusCondition}
-        `);
+        `)
 
-        const total = Number(countRows[0]?.cnt ?? 0);
+          const total = Number(countRows[0]?.cnt ?? 0)
 
-        const rows = await tx.$queryRaw<
-          {
-            id: string;
-            title: string | null;
-            invoiceNumber: string | null;
-            serviceDate: Date;
-            startDateTime: Date | null;
-            invoiceDate: Date | null;
-            effective_total: number;
-            paid_amount: number;
-            manually_paid: boolean;
-            vehicle_id: string | null;
-            vehicle_make: string | null;
-            vehicle_model: string | null;
-            vehicle_year: number | null;
-            vehicle_license_plate: string | null;
-            customer_id: string | null;
-            customer_name: string | null;
-            invoice_id: string | null;
-            voided_at: Date | null;
-          }[]
-        >(Prisma.sql`
+          const rows = await tx.$queryRaw<
+            {
+              id: string
+              title: string | null
+              invoiceNumber: string | null
+              serviceDate: Date
+              startDateTime: Date | null
+              invoiceDate: Date | null
+              effective_total: number
+              paid_amount: number
+              manually_paid: boolean
+              vehicle_id: string | null
+              vehicle_make: string | null
+              vehicle_model: string | null
+              vehicle_year: number | null
+              vehicle_license_plate: string | null
+              customer_id: string | null
+              customer_name: string | null
+              invoice_id: string | null
+              voided_at: Date | null
+            }[]
+          >(Prisma.sql`
           SELECT
             sub.id,
             sub.title,
@@ -223,62 +224,75 @@ export async function getBillingHistory(params: {
           ) sub
           WHERE 1=1 ${statusCondition}
           ORDER BY ${(() => {
-            const dir = params.sortOrder === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+            const dir = params.sortOrder === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`
             switch (params.sortBy) {
-              case "invoiceNumber": return Prisma.sql`sub."invoiceNumber" ${dir} NULLS LAST`;
-              case "title": return Prisma.sql`sub.title ${dir}`;
-              case "vehicle": return Prisma.sql`sub.vehicle_make ${dir}, sub.vehicle_model ${dir}, sub.vehicle_year ${dir}`;
-              case "customer": return Prisma.sql`sub.customer_name ${dir} NULLS LAST`;
-              case "total": return Prisma.sql`sub.effective_total ${dir}`;
-              case "date": return Prisma.sql`${effectiveDateSql("sub")} ${dir}`;
-              default: return Prisma.sql`${effectiveDateSql("sub")} DESC`;
+              case 'invoiceNumber':
+                return Prisma.sql`sub."invoiceNumber" ${dir} NULLS LAST`
+              case 'title':
+                return Prisma.sql`sub.title ${dir}`
+              case 'vehicle':
+                return Prisma.sql`sub.vehicle_make ${dir}, sub.vehicle_model ${dir}, sub.vehicle_year ${dir}`
+              case 'customer':
+                return Prisma.sql`sub.customer_name ${dir} NULLS LAST`
+              case 'total':
+                return Prisma.sql`sub.effective_total ${dir}`
+              case 'date':
+                return Prisma.sql`${effectiveDateSql('sub')} ${dir}`
+              default:
+                return Prisma.sql`${effectiveDateSql('sub')} DESC`
             }
           })()}
           LIMIT ${pageSize} OFFSET ${skip}
-        `);
+        `)
 
-        return { total, rows }
-      })
+          return { total, rows }
+        })
 
-      return {
-        records: rows.map((r) => {
-          const effectiveTotal = Number(r.effective_total);
-          const paidAmount = Number(r.paid_amount);
-          const manuallyPaid = r.manually_paid;
-          const paymentStatus = manuallyPaid || (paidAmount >= effectiveTotal && effectiveTotal > 0)
-            ? "paid"
-            : paidAmount > 0
-              ? "partial"
-              : "unpaid";
-          return {
-          id: r.id,
-          title: r.title || "",
-          invoiceNumber: r.invoiceNumber,
-          startDateTime: r.startDateTime,
-          serviceDate: r.invoiceDate ?? r.startDateTime ?? r.serviceDate,
-          totalAmount: effectiveTotal,
-          totalPaid: paidAmount,
-          status: paymentStatus,
-          vehicle: r.vehicle_id
-            ? {
-                id: r.vehicle_id,
-                make: r.vehicle_make || "",
-                model: r.vehicle_model || "",
-                year: r.vehicle_year || 0,
-                licensePlate: r.vehicle_license_plate,
-              }
-            : null,
-          customer: r.customer_id ? { id: r.customer_id, name: r.customer_name || "" } : null,
-          invoiceId: r.invoice_id,
-          voidedAt: r.voided_at,
-        };
-        }),
-        total,
-        page,
-        pageSize,
-        totalPages: Math.ceil(total / pageSize),
-        summary,
-      };
+        return {
+          records: rows.map((r) => {
+            const effectiveTotal = Number(r.effective_total)
+            const paidAmount = Number(r.paid_amount)
+            const manuallyPaid = r.manually_paid
+            const paymentStatus =
+              manuallyPaid || (paidAmount >= effectiveTotal && effectiveTotal > 0)
+                ? 'paid'
+                : paidAmount > 0
+                  ? 'partial'
+                  : 'unpaid'
+            return {
+              id: r.id,
+              title: r.title || '',
+              invoiceNumber: r.invoiceNumber,
+              startDateTime: r.startDateTime,
+              serviceDate: r.invoiceDate ?? r.startDateTime ?? r.serviceDate,
+              totalAmount: effectiveTotal,
+              totalPaid: paidAmount,
+              status: paymentStatus,
+              vehicle: r.vehicle_id
+                ? {
+                    id: r.vehicle_id,
+                    make: r.vehicle_make || '',
+                    model: r.vehicle_model || '',
+                    year: r.vehicle_year || 0,
+                    licensePlate: r.vehicle_license_plate,
+                  }
+                : null,
+              customer: r.customer_id ? { id: r.customer_id, name: r.customer_name || '' } : null,
+              invoiceId: r.invoice_id,
+              voidedAt: r.voided_at,
+            }
+          }),
+          total,
+          page,
+          pageSize,
+          totalPages: Math.ceil(total / pageSize),
+          summary,
+        }
+      }
+    },
+    {
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BILLING }],
+      skipSubscriptionCheck: true,
     }
-  }, { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BILLING }] });
+  )
 }

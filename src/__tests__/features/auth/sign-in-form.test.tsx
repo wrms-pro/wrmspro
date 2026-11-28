@@ -151,7 +151,9 @@ describe('SignInForm — email and password', () => {
   })
 
   it('shows the error a wrong password produces', async () => {
-    mockSignInEmail.mockResolvedValue({ error: { status: 401, message: 'Invalid email or password' } })
+    mockSignInEmail.mockResolvedValue({
+      error: { status: 401, message: 'Invalid email or password' },
+    })
     render(<SignInForm registrationDisabled={false} />)
 
     await signInWithPassword()
@@ -206,9 +208,7 @@ describe('SignInForm — Google', () => {
   it('explains a Google sign-up refused because registration is closed', () => {
     // Better Auth returns to errorCallbackURL with ?error=<code>. Before the
     // form read it, this case ended on Better Auth's own bare error page.
-    mockGet.mockImplementation((key: string) =>
-      key === 'error' ? 'unable_to_create_user' : null
-    )
+    mockGet.mockImplementation((key: string) => (key === 'error' ? 'unable_to_create_user' : null))
     render(<SignInForm registrationDisabled={true} />)
 
     expect(screen.getByText(/by invitation only/i)).toBeInTheDocument()

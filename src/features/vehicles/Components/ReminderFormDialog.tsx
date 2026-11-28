@@ -165,7 +165,11 @@ export function ReminderFormDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEdit ? tv('editTitle') : tv('addTitle')}</DialogTitle>
-          <DocsLink href="/docs/customer-experience/automated-reminders" variant="hint" className="self-start" />
+          <DocsLink
+            href="/docs/customer-experience/automated-reminders"
+            variant="hint"
+            className="self-start"
+          />
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Target: workshop (nothing), customer, or vehicle */}
@@ -191,7 +195,8 @@ export function ReminderFormDialog({
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  role="combobox" aria-label={t('selectVehicle')}
+                  role="combobox"
+                  aria-label={t('selectVehicle')}
                   aria-expanded={vehicleOpen}
                   className="w-full justify-between font-normal"
                 >

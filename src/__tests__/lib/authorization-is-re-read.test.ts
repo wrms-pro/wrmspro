@@ -46,9 +46,7 @@ import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 
 const SESSION = { user: { id: 'user-1', email: 'mechanic@example.com' } }
 const NEEDS_INVENTORY_EDIT = {
-  requiredPermissions: [
-    { action: PermissionAction.UPDATE, subject: PermissionSubject.INVENTORY },
-  ],
+  requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.INVENTORY }],
 }
 
 /** A member of org-1 whose custom role grants exactly these. */

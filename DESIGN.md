@@ -35,6 +35,18 @@ Always use the semantic token, never a raw colour.
 attention/due, destructive = overdue/failed/void, muted = draft/inactive. The
 status word is always shown; colour only reinforces it.
 
+### Curated Semantic Badge Tokens (WCAG 2.2 AA)
+All badges, workflow statuses, and chip indicators must use the curated semantic badge tokens rather than arbitrary raw colors:
+- `badge-neutral`: Draft, triage, unassigned, generic neutral indicators (`border-border bg-muted/60 text-foreground`)
+- `badge-brand`: High-emphasis operational milestone, brand highlight (`border-brand/30 bg-brand/10 text-brand-text`)
+- `badge-info`: Informational, active diagnostic, scheduling in flight (`border-info/30 bg-info/10 text-info`)
+- `badge-warning`: Attention required, customer approval pending, parts hold (`border-warning/30 bg-warning/10 text-warning`)
+- `badge-success`: Completed, paid, verified, statutory road test passed (`border-success/30 bg-success/10 text-success`)
+- `badge-destructive`: Cancelled, failed inspection, voided invoice (`border-destructive/30 bg-destructive/10 text-destructive-text`)
+
+**WCAG 1.4.1 Invariant**: Status text is **ALWAYS** rendered directly beside the indicator dot. Color is never used as the sole conveyor of information.
+**WCAG 2.2 AA Contrast Invariant**: Every badge token maintains $\ge 4.5:1$ contrast against its tinted surface in both light and dark themes.
+
 ## Typography
 
 - Sans: **Plus Jakarta Sans** (`--font-sans`). Mono: **JetBrains Mono** (numbers in tables, plates, VINs, codes).

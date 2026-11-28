@@ -201,10 +201,7 @@ describe('backup manifest', () => {
     // because nothing breaks.
     const used = usedUploadFolders()
     const stale = UPLOAD_CATEGORIES.filter((category) => !used.has(category))
-    expect(
-      stale,
-      `The manifest carries folders nothing writes to: ${stale.join(', ')}`
-    ).toEqual([])
+    expect(stale, `The manifest carries folders nothing writes to: ${stale.join(', ')}`).toEqual([])
   })
 })
 

@@ -1,0 +1,2369 @@
+{
+  "metadata": {
+    "generatedAt": "2026-11-25T04:58:40.572Z",
+    "database": "wrms_disposable_full",
+    "totalTables": 101,
+    "directTenantTables": 58,
+    "dualArmAndCredentialTables": 4,
+    "cascadeChildTables": 26,
+    "totalTenantIsolatedTables": 88,
+    "totalExemptTables": 13,
+    "exemptBreakdown": {
+      "authPlatformTables": 6,
+      "platformReferenceTables": 4,
+      "systemTables": 2,
+      "prismaTables": 1
+    }
+  },
+  "tables": {
+    "_prisma_migrations": {
+      "classification": "prisma",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 8,
+      "columns": [
+        "id",
+        "checksum",
+        "finished_at",
+        "migration_name",
+        "logs",
+        "rolled_back_at",
+        "started_at",
+        "applied_steps_count"
+      ]
+    },
+    "accounts": {
+      "classification": "auth-platform",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 13,
+      "columns": [
+        "id",
+        "accountId",
+        "providerId",
+        "userId",
+        "accessToken",
+        "refreshToken",
+        "idToken",
+        "accessTokenExpiresAt",
+        "refreshTokenExpiresAt",
+        "scope",
+        "password",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ai_chat_messages": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "ai_chat_messages_tenant_isolation"
+      ],
+      "columnCount": 5,
+      "columns": [
+        "id",
+        "role",
+        "content",
+        "createdAt",
+        "chatId"
+      ]
+    },
+    "ai_chats": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "ai_chats_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "title",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "organizationId"
+      ]
+    },
+    "ai_generated_messages": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "ai_generated_messages_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "vehicleId",
+        "type",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "app_settings": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "app_settings_tenant_isolation"
+      ],
+      "columnCount": 5,
+      "columns": [
+        "id",
+        "key",
+        "value",
+        "userId",
+        "organizationId"
+      ]
+    },
+    "audit_logs": {
+      "classification": "dual-arm",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "audit_logs_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "timestamp",
+        "action",
+        "entity",
+        "entityId",
+        "message",
+        "metadata",
+        "ip",
+        "userAgent",
+        "userId",
+        "organizationId"
+      ]
+    },
+    "backup_destinations": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "backup_destinations_tenant_isolation"
+      ],
+      "columnCount": 13,
+      "columns": [
+        "id",
+        "organizationId",
+        "name",
+        "provider",
+        "bucket",
+        "region",
+        "endpoint",
+        "encryptedCredentials",
+        "isActive",
+        "schedule",
+        "retentionDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "backup_runs": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "backup_runs_tenant_isolation"
+      ],
+      "columnCount": 9,
+      "columns": [
+        "id",
+        "organizationId",
+        "destinationId",
+        "status",
+        "byteSize",
+        "checksum",
+        "durationMs",
+        "error",
+        "createdAt"
+      ]
+    },
+    "condition_mark_types": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "condition_mark_types_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "organizationId",
+        "key",
+        "name",
+        "shape",
+        "color",
+        "sortOrder",
+        "hidden",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "condition_marks": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "condition_marks_tenant_isolation"
+      ],
+      "columnCount": 22,
+      "columns": [
+        "id",
+        "organizationId",
+        "vehicleId",
+        "inspectionId",
+        "inspectionItemId",
+        "serviceRecordId",
+        "bodyType",
+        "view",
+        "panel",
+        "x",
+        "y",
+        "kind",
+        "severity",
+        "note",
+        "imageUrls",
+        "recordedAt",
+        "recordedById",
+        "resolvedAt",
+        "resolvedById",
+        "carriedToId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "custom_field_definitions": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "custom_field_definitions_tenant_isolation"
+      ],
+      "columnCount": 13,
+      "columns": [
+        "id",
+        "name",
+        "label",
+        "fieldType",
+        "options",
+        "required",
+        "entityType",
+        "sortOrder",
+        "isActive",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "organizationId"
+      ]
+    },
+    "custom_field_values": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "custom_field_values_tenant_isolation"
+      ],
+      "columnCount": 5,
+      "columns": [
+        "id",
+        "value",
+        "entityId",
+        "entityType",
+        "fieldId"
+      ]
+    },
+    "customer_magic_links": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "customer_magic_links_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "token",
+        "email",
+        "organizationId",
+        "expiresAt",
+        "usedAt",
+        "createdAt"
+      ]
+    },
+    "customer_sessions": {
+      "classification": "credential-scoped",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "customer_sessions_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "token",
+        "expiresAt",
+        "createdAt",
+        "customerId",
+        "organizationId"
+      ]
+    },
+    "customer_sms_codes": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "customer_sms_codes_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "code",
+        "phone",
+        "organizationId",
+        "expiresAt",
+        "usedAt",
+        "createdAt"
+      ]
+    },
+    "customers": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "customers_tenant_isolation"
+      ],
+      "columnCount": 16,
+      "columns": [
+        "id",
+        "name",
+        "email",
+        "phone",
+        "address",
+        "company",
+        "notes",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "organizationId",
+        "telegramChatId",
+        "taxExempt",
+        "taxId",
+        "customerNumber",
+        "priceListId"
+      ]
+    },
+    "dashboard_widgets": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "dashboard_widgets_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "name",
+        "config",
+        "userId",
+        "organizationId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "document_design_snapshots": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "document_design_snapshots_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "organizationId",
+        "designId",
+        "documentId",
+        "documentType",
+        "config",
+        "createdAt"
+      ]
+    },
+    "document_designs": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "document_designs_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "organizationId",
+        "name",
+        "documentType",
+        "sections",
+        "showWarranty",
+        "showConditionMap",
+        "customCss",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "equipment": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "equipment_tenant_isolation"
+      ],
+      "columnCount": 12,
+      "columns": [
+        "id",
+        "organizationId",
+        "name",
+        "serialNumber",
+        "modelNumber",
+        "manufacturer",
+        "status",
+        "serviceDueAt",
+        "lastServicedAt",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "fuel_logs": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "fuel_logs_tenant_isolation"
+      ],
+      "columnCount": 12,
+      "columns": [
+        "id",
+        "date",
+        "mileage",
+        "gallons",
+        "pricePerGallon",
+        "totalCost",
+        "isFillUp",
+        "station",
+        "notes",
+        "createdAt",
+        "updatedAt",
+        "vehicleId"
+      ]
+    },
+    "import_batches": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "import_batches_tenant_isolation"
+      ],
+      "columnCount": 14,
+      "columns": [
+        "id",
+        "organizationId",
+        "entityType",
+        "filename",
+        "status",
+        "totalRows",
+        "importedRows",
+        "failedRows",
+        "columnMapping",
+        "dryRun",
+        "metadata",
+        "createdById",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "import_row_errors": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "import_row_errors_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "organizationId",
+        "batchId",
+        "rowNumber",
+        "rowData",
+        "error",
+        "createdAt"
+      ]
+    },
+    "inspection_items": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inspection_items_tenant_isolation"
+      ],
+      "columnCount": 22,
+      "columns": [
+        "id",
+        "name",
+        "section",
+        "sortOrder",
+        "condition",
+        "notes",
+        "imageUrls",
+        "inspectionId",
+        "description",
+        "code",
+        "sectionCode",
+        "inputType",
+        "unit",
+        "minValue",
+        "maxValue",
+        "choices",
+        "required",
+        "photoRequired",
+        "defaultSeverity",
+        "measuredValue",
+        "textValue",
+        "defectSuggestions"
+      ]
+    },
+    "inspection_quote_requests": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inspection_quote_requests_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "status",
+        "message",
+        "selectedItemIds",
+        "createdAt",
+        "inspectionId",
+        "organizationId"
+      ]
+    },
+    "inspection_reminder_campaigns": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inspection_reminder_campaigns_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "organizationId",
+        "name",
+        "intervalMonths",
+        "advanceDays",
+        "channels",
+        "template",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "inspection_reminder_sends": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inspection_reminder_sends_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "organizationId",
+        "campaignId",
+        "vehicleId",
+        "customerId",
+        "channel",
+        "recipient",
+        "status",
+        "token",
+        "sentAt"
+      ]
+    },
+    "inspection_template_items": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inspection_template_items_tenant_isolation"
+      ],
+      "columnCount": 15,
+      "columns": [
+        "id",
+        "name",
+        "sortOrder",
+        "sectionId",
+        "description",
+        "code",
+        "inputType",
+        "unit",
+        "minValue",
+        "maxValue",
+        "choices",
+        "required",
+        "photoRequired",
+        "defaultSeverity",
+        "defectSuggestions"
+      ]
+    },
+    "inspection_template_sections": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inspection_template_sections_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "name",
+        "sortOrder",
+        "templateId",
+        "description",
+        "code"
+      ]
+    },
+    "inspection_templates": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inspection_templates_tenant_isolation"
+      ],
+      "columnCount": 13,
+      "columns": [
+        "id",
+        "name",
+        "description",
+        "isDefault",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "country",
+        "standard",
+        "severityScale",
+        "packageId",
+        "packageVersion",
+        "packageSource"
+      ]
+    },
+    "inspections": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inspections_tenant_isolation"
+      ],
+      "columnCount": 23,
+      "columns": [
+        "id",
+        "status",
+        "mileage",
+        "notes",
+        "publicToken",
+        "completedAt",
+        "createdAt",
+        "updatedAt",
+        "vehicleId",
+        "templateId",
+        "technicianId",
+        "organizationId",
+        "endDateTime",
+        "sortOrder",
+        "startDateTime",
+        "vehicleCategory",
+        "nextTestDue",
+        "certificateNumber",
+        "inspectorName",
+        "testLocation",
+        "severityScale",
+        "country",
+        "workBayId"
+      ]
+    },
+    "inventory_parts": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "inventory_parts_tenant_isolation"
+      ],
+      "columnCount": 20,
+      "columns": [
+        "id",
+        "partNumber",
+        "name",
+        "description",
+        "category",
+        "quantity",
+        "minQuantity",
+        "unitCost",
+        "sellPrice",
+        "imageUrl",
+        "location",
+        "isArchived",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "organizationId",
+        "barcode",
+        "lowStockAlertedAt",
+        "unit",
+        "supplierId"
+      ]
+    },
+    "invoices": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "invoices_tenant_isolation"
+      ],
+      "columnCount": 30,
+      "columns": [
+        "id",
+        "invoiceNumber",
+        "status",
+        "subtotal",
+        "taxRate",
+        "taxAmount",
+        "taxInclusive",
+        "totalAmount",
+        "invoiceDate",
+        "invoiceDueDate",
+        "discountType",
+        "discountValue",
+        "discountAmount",
+        "manuallyPaid",
+        "publicToken",
+        "viewCount",
+        "lastViewedAt",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "serviceRecordId",
+        "customerId",
+        "voidedAt",
+        "voidReason",
+        "voidedBy",
+        "warrantyStatus",
+        "warrantyMonths",
+        "warrantyMileage",
+        "warrantyExpiresAt",
+        "warrantyNotes"
+      ]
+    },
+    "job_leases": {
+      "classification": "system",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 5,
+      "columns": [
+        "name",
+        "holder",
+        "expiresAt",
+        "startedAt",
+        "updatedAt"
+      ]
+    },
+    "labor_preset_items": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "labor_preset_items_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "description",
+        "hours",
+        "rate",
+        "sortOrder",
+        "presetId",
+        "pricingType"
+      ]
+    },
+    "labor_preset_parts": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "labor_preset_parts_tenant_isolation"
+      ],
+      "columnCount": 9,
+      "columns": [
+        "id",
+        "name",
+        "partNumber",
+        "quantity",
+        "unitPrice",
+        "inventoryPartId",
+        "sortOrder",
+        "presetId",
+        "unit"
+      ]
+    },
+    "labor_presets": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "labor_presets_tenant_isolation"
+      ],
+      "columnCount": 8,
+      "columns": [
+        "id",
+        "name",
+        "description",
+        "isArchived",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "organizationId"
+      ]
+    },
+    "member_signatures": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "member_signatures_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "organizationId",
+        "memberId",
+        "signatureData",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "notes": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "notes_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "title",
+        "content",
+        "isPinned",
+        "createdAt",
+        "updatedAt",
+        "vehicleId"
+      ]
+    },
+    "notifications": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "notifications_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "type",
+        "title",
+        "message",
+        "entityType",
+        "entityId",
+        "entityUrl",
+        "read",
+        "organizationId",
+        "createdAt"
+      ]
+    },
+    "organization_members": {
+      "classification": "credential-scoped",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "organization_members_tenant_isolation"
+      ],
+      "columnCount": 5,
+      "columns": [
+        "id",
+        "role",
+        "userId",
+        "organizationId",
+        "roleId"
+      ]
+    },
+    "organizations": {
+      "classification": "platform-root",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 5,
+      "columns": [
+        "id",
+        "name",
+        "portalSlug",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "passkeys": {
+      "classification": "auth-platform",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "name",
+        "publicKey",
+        "userId",
+        "credentialID",
+        "counter",
+        "deviceType",
+        "backedUp",
+        "transports",
+        "aaguid",
+        "createdAt"
+      ]
+    },
+    "payments": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "payments_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "amount",
+        "date",
+        "method",
+        "note",
+        "provider",
+        "externalId",
+        "createdAt",
+        "updatedAt",
+        "serviceRecordId",
+        "invoiceId"
+      ]
+    },
+    "permissions": {
+      "classification": "platform-root",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 4,
+      "columns": [
+        "id",
+        "action",
+        "subject",
+        "roleId"
+      ]
+    },
+    "price_list_items": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "price_list_items_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "unitPrice",
+        "priceListId",
+        "inventoryPartId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "price_lists": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "price_lists_tenant_isolation"
+      ],
+      "columnCount": 8,
+      "columns": [
+        "id",
+        "name",
+        "partsDiscountPercent",
+        "laborRate",
+        "notes",
+        "createdAt",
+        "updatedAt",
+        "organizationId"
+      ]
+    },
+    "purchase_order_lines": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "purchase_order_lines_tenant_isolation"
+      ],
+      "columnCount": 8,
+      "columns": [
+        "id",
+        "description",
+        "quantity",
+        "unitCost",
+        "lineTotal",
+        "receivedQty",
+        "purchaseOrderId",
+        "inventoryPartId"
+      ]
+    },
+    "purchase_orders": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "purchase_orders_tenant_isolation"
+      ],
+      "columnCount": 14,
+      "columns": [
+        "id",
+        "poNumber",
+        "status",
+        "notes",
+        "subtotal",
+        "taxAmount",
+        "totalAmount",
+        "orderedAt",
+        "expectedAt",
+        "receivedAt",
+        "createdAt",
+        "updatedAt",
+        "supplierId",
+        "organizationId"
+      ]
+    },
+    "quote_attachments": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "quote_attachments_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "fileName",
+        "fileUrl",
+        "fileType",
+        "fileSize",
+        "category",
+        "description",
+        "includeInInvoice",
+        "createdAt",
+        "quoteId"
+      ]
+    },
+    "quote_labor": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "quote_labor_tenant_isolation"
+      ],
+      "columnCount": 8,
+      "columns": [
+        "id",
+        "description",
+        "hours",
+        "rate",
+        "total",
+        "excluded",
+        "quoteId",
+        "pricingType"
+      ]
+    },
+    "quote_parts": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "quote_parts_tenant_isolation"
+      ],
+      "columnCount": 12,
+      "columns": [
+        "id",
+        "partNumber",
+        "name",
+        "quantity",
+        "unitPrice",
+        "total",
+        "excluded",
+        "quoteId",
+        "inventoryPartId",
+        "unitCost",
+        "markupPercent",
+        "unit"
+      ]
+    },
+    "quotes": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "quotes_tenant_isolation"
+      ],
+      "columnCount": 33,
+      "columns": [
+        "id",
+        "quoteNumber",
+        "title",
+        "description",
+        "status",
+        "validUntil",
+        "subtotal",
+        "taxRate",
+        "taxAmount",
+        "discountType",
+        "discountValue",
+        "discountAmount",
+        "totalAmount",
+        "notes",
+        "publicToken",
+        "sharedAt",
+        "viewCount",
+        "lastViewedAt",
+        "customerMessage",
+        "convertedToId",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "organizationId",
+        "customerId",
+        "vehicleId",
+        "inspectionId",
+        "taxInclusive",
+        "tireSetId",
+        "warrantyStatus",
+        "warrantyMonths",
+        "warrantyMileage",
+        "warrantyNotes"
+      ]
+    },
+    "rate_limit_counters": {
+      "classification": "system",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 3,
+      "columns": [
+        "bucket",
+        "count",
+        "expiresAt"
+      ]
+    },
+    "realtime_activities": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "realtime_activities_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "organizationId",
+        "channel",
+        "event",
+        "payload",
+        "createdAt"
+      ]
+    },
+    "recurring_invoices": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "recurring_invoices_tenant_isolation"
+      ],
+      "columnCount": 17,
+      "columns": [
+        "id",
+        "title",
+        "description",
+        "frequency",
+        "nextRunDate",
+        "endDate",
+        "isActive",
+        "lastRunAt",
+        "runCount",
+        "type",
+        "cost",
+        "taxRate",
+        "invoiceNotes",
+        "vehicleId",
+        "createdAt",
+        "updatedAt",
+        "taxInclusive"
+      ]
+    },
+    "recurring_labor": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "recurring_labor_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "description",
+        "hours",
+        "rate",
+        "recurringInvoiceId",
+        "pricingType"
+      ]
+    },
+    "recurring_parts": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "recurring_parts_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "name",
+        "partNumber",
+        "quantity",
+        "unitPrice",
+        "recurringInvoiceId"
+      ]
+    },
+    "reminders": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "reminders_tenant_isolation"
+      ],
+      "columnCount": 18,
+      "columns": [
+        "id",
+        "title",
+        "description",
+        "dueDate",
+        "dueMileage",
+        "isCompleted",
+        "createdAt",
+        "updatedAt",
+        "vehicleId",
+        "notifyInApp",
+        "notifyEmail",
+        "notifiedAt",
+        "organizationId",
+        "customerId",
+        "customerNotifiedAt",
+        "bookingToken",
+        "bookingTokenExpiresAt",
+        "bookedServiceRecordId"
+      ]
+    },
+    "report_schedules": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "report_schedules_tenant_isolation"
+      ],
+      "columnCount": 15,
+      "columns": [
+        "id",
+        "name",
+        "frequency",
+        "dateRange",
+        "sections",
+        "recipients",
+        "nextRunDate",
+        "endDate",
+        "isActive",
+        "lastRunAt",
+        "runCount",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "createdById"
+      ]
+    },
+    "roles": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "roles_tenant_isolation"
+      ],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "name",
+        "isAdmin",
+        "createdAt",
+        "updatedAt",
+        "organizationId"
+      ]
+    },
+    "scheduled_messages": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "scheduled_messages_tenant_isolation"
+      ],
+      "columnCount": 19,
+      "columns": [
+        "id",
+        "channel",
+        "subject",
+        "body",
+        "recipient",
+        "status",
+        "sendAt",
+        "frequency",
+        "endDate",
+        "lastRunAt",
+        "sentAt",
+        "runCount",
+        "errorMessage",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "customerId",
+        "vehicleId",
+        "createdById"
+      ]
+    },
+    "service_attachments": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "service_attachments_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "fileName",
+        "fileUrl",
+        "fileType",
+        "fileSize",
+        "category",
+        "description",
+        "includeInInvoice",
+        "createdAt",
+        "serviceRecordId"
+      ]
+    },
+    "service_labor": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "service_labor_tenant_isolation"
+      ],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "description",
+        "hours",
+        "rate",
+        "total",
+        "serviceRecordId",
+        "pricingType"
+      ]
+    },
+    "service_parts": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "service_parts_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "partNumber",
+        "name",
+        "quantity",
+        "unitPrice",
+        "total",
+        "serviceRecordId",
+        "inventoryPartId",
+        "unitCost",
+        "markupPercent",
+        "unit"
+      ]
+    },
+    "service_records": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "service_records_tenant_isolation"
+      ],
+      "columnCount": 50,
+      "columns": [
+        "id",
+        "title",
+        "description",
+        "type",
+        "status",
+        "cost",
+        "mileage",
+        "serviceDate",
+        "shopName",
+        "techName",
+        "parts",
+        "laborHours",
+        "diagnosticNotes",
+        "invoiceNotes",
+        "subtotal",
+        "taxRate",
+        "taxAmount",
+        "totalAmount",
+        "invoiceNumber",
+        "discountType",
+        "discountValue",
+        "discountAmount",
+        "manuallyPaid",
+        "publicToken",
+        "sharedAt",
+        "viewCount",
+        "lastViewedAt",
+        "createdAt",
+        "updatedAt",
+        "vehicleId",
+        "endDateTime",
+        "sortOrder",
+        "startDateTime",
+        "technicianId",
+        "invoiceDate",
+        "invoiceDueDate",
+        "taxInclusive",
+        "warrantyExpiresAt",
+        "warrantyMileage",
+        "warrantyMonths",
+        "warrantyNotes",
+        "organizationId",
+        "customerId",
+        "inspectionId",
+        "tireSetId",
+        "workBayId",
+        "warrantyStatus",
+        "customStatusId",
+        "customStatusSince",
+        "conditionMapOnInvoice"
+      ]
+    },
+    "service_requests": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "service_requests_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "description",
+        "preferredDate",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt",
+        "customerId",
+        "vehicleId",
+        "organizationId"
+      ]
+    },
+    "sessions": {
+      "classification": "auth-platform",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 8,
+      "columns": [
+        "id",
+        "expiresAt",
+        "token",
+        "createdAt",
+        "updatedAt",
+        "ipAddress",
+        "userAgent",
+        "userId"
+      ]
+    },
+    "sms_messages": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "sms_messages_tenant_isolation"
+      ],
+      "columnCount": 14,
+      "columns": [
+        "id",
+        "direction",
+        "fromNumber",
+        "toNumber",
+        "body",
+        "status",
+        "providerMsgId",
+        "errorMessage",
+        "relatedEntityType",
+        "relatedEntityId",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "customerId"
+      ]
+    },
+    "status_reports": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "status_reports_tenant_isolation"
+      ],
+      "columnCount": 18,
+      "columns": [
+        "id",
+        "title",
+        "message",
+        "videoUrl",
+        "videoFileName",
+        "publicToken",
+        "status",
+        "sentVia",
+        "sentAt",
+        "viewedAt",
+        "customerFeedback",
+        "feedbackAt",
+        "expiresAt",
+        "createdAt",
+        "updatedAt",
+        "serviceRecordId",
+        "organizationId",
+        "technicianId"
+      ]
+    },
+    "stock_movements": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "stock_movements_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "delta",
+        "quantityAfter",
+        "reason",
+        "note",
+        "inventoryPartId",
+        "serviceRecordId",
+        "serviceRecordLabel",
+        "userId",
+        "organizationId",
+        "createdAt"
+      ]
+    },
+    "stored_images": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "stored_images_tenant_isolation"
+      ],
+      "columnCount": 8,
+      "columns": [
+        "id",
+        "url",
+        "fileName",
+        "description",
+        "sortOrder",
+        "createdAt",
+        "inventoryPartId",
+        "tireMeasurementId"
+      ]
+    },
+    "subscription_plans": {
+      "classification": "platform-root",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "name",
+        "stripePriceId",
+        "price",
+        "interval",
+        "maxMembers",
+        "features",
+        "isActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "subscriptions": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "subscriptions_tenant_isolation"
+      ],
+      "columnCount": 12,
+      "columns": [
+        "id",
+        "status",
+        "stripeSubscriptionId",
+        "stripeCustomerId",
+        "currentPeriodStart",
+        "currentPeriodEnd",
+        "cancelAtPeriodEnd",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "planId",
+        "extraUsers"
+      ]
+    },
+    "suppliers": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "suppliers_tenant_isolation"
+      ],
+      "columnCount": 12,
+      "columns": [
+        "id",
+        "name",
+        "contactName",
+        "phone",
+        "email",
+        "website",
+        "address",
+        "notes",
+        "isArchived",
+        "organizationId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "system_settings": {
+      "classification": "platform-root",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 3,
+      "columns": [
+        "id",
+        "key",
+        "value"
+      ]
+    },
+    "team_invitations": {
+      "classification": "credential-scoped",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "team_invitations_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "email",
+        "role",
+        "token",
+        "status",
+        "expiresAt",
+        "createdAt",
+        "organizationId",
+        "invitedById",
+        "roleId"
+      ]
+    },
+    "technician_absences": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "technician_absences_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "startDate",
+        "endDate",
+        "startTime",
+        "endTime",
+        "reason",
+        "note",
+        "technicianId",
+        "organizationId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "technician_login_codes": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "technician_login_codes_tenant_isolation"
+      ],
+      "columnCount": 8,
+      "columns": [
+        "id",
+        "organizationId",
+        "technicianId",
+        "hashedPin",
+        "kioskToken",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "technicians": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "technicians_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "name",
+        "color",
+        "isActive",
+        "sortOrder",
+        "organizationId",
+        "createdAt",
+        "updatedAt",
+        "dailyCapacity",
+        "userId"
+      ]
+    },
+    "telegram_messages": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "telegram_messages_tenant_isolation"
+      ],
+      "columnCount": 13,
+      "columns": [
+        "id",
+        "direction",
+        "chatId",
+        "body",
+        "status",
+        "telegramMessageId",
+        "errorMessage",
+        "relatedEntityType",
+        "relatedEntityId",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "customerId"
+      ]
+    },
+    "time_entries": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "time_entries_tenant_isolation"
+      ],
+      "columnCount": 16,
+      "columns": [
+        "id",
+        "startedAt",
+        "endedAt",
+        "endReason",
+        "billableMinutes",
+        "note",
+        "serviceRecordId",
+        "technicianId",
+        "technicianName",
+        "organizationId",
+        "createdAt",
+        "updatedAt",
+        "source",
+        "adjustedById",
+        "adjustedByName",
+        "adjustedAt"
+      ]
+    },
+    "tire_locations": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "tire_locations_tenant_isolation"
+      ],
+      "columnCount": 13,
+      "columns": [
+        "id",
+        "code",
+        "zone",
+        "rack",
+        "shelf",
+        "position",
+        "capacity",
+        "notes",
+        "isArchived",
+        "warehouseId",
+        "organizationId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "tire_measurements": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "tire_measurements_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "position",
+        "treadDepthMm",
+        "pressureBar",
+        "condition",
+        "damage",
+        "notes",
+        "tireSetId",
+        "movementId",
+        "measuredById",
+        "measuredAt"
+      ]
+    },
+    "tire_movements": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "tire_movements_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "type",
+        "fromCode",
+        "toCode",
+        "fromLocationId",
+        "toLocationId",
+        "note",
+        "tireSetId",
+        "organizationId",
+        "performedById",
+        "createdAt"
+      ]
+    },
+    "tire_set_attachments": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "tire_set_attachments_tenant_isolation"
+      ],
+      "columnCount": 12,
+      "columns": [
+        "id",
+        "fileName",
+        "fileUrl",
+        "fileType",
+        "fileSize",
+        "description",
+        "includeInInvoice",
+        "sortOrder",
+        "tireSetId",
+        "organizationId",
+        "uploadedById",
+        "createdAt"
+      ]
+    },
+    "tire_sets": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "tire_sets_tenant_isolation"
+      ],
+      "columnCount": 24,
+      "columns": [
+        "id",
+        "reference",
+        "season",
+        "studded",
+        "brand",
+        "model",
+        "size",
+        "dotCode",
+        "loadSpeedIndex",
+        "withRims",
+        "rimType",
+        "hasTpms",
+        "quantity",
+        "status",
+        "notes",
+        "locationId",
+        "vehicleId",
+        "customerId",
+        "organizationId",
+        "userId",
+        "checkedInAt",
+        "checkedOutAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "tire_treatments": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "tire_treatments_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "type",
+        "status",
+        "notes",
+        "tireSetId",
+        "completedAt",
+        "completedById",
+        "organizationId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "tire_warehouses": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "tire_warehouses_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "name",
+        "address",
+        "notes",
+        "isDefault",
+        "isArchived",
+        "organizationId",
+        "userId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "two_factor": {
+      "classification": "auth-platform",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 7,
+      "columns": [
+        "id",
+        "secret",
+        "backupCodes",
+        "userId",
+        "verified",
+        "failedVerificationCount",
+        "lockedUntil"
+      ]
+    },
+    "users": {
+      "classification": "auth-platform",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 14,
+      "columns": [
+        "id",
+        "name",
+        "email",
+        "emailVerified",
+        "image",
+        "isSuperAdmin",
+        "createdAt",
+        "updatedAt",
+        "twoFactorEnabled",
+        "termsAcceptedAt",
+        "lastLogin",
+        "lastSeen",
+        "lastSeenVersion",
+        "dashboardLayout"
+      ]
+    },
+    "vehicle_findings": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "vehicle_findings_tenant_isolation"
+      ],
+      "columnCount": 16,
+      "columns": [
+        "id",
+        "description",
+        "severity",
+        "status",
+        "notes",
+        "imageUrls",
+        "createdAt",
+        "updatedAt",
+        "vehicleId",
+        "serviceRecordId",
+        "resolvedServiceRecordId",
+        "faultCode",
+        "faultStatus",
+        "faultModule",
+        "faultMeaning",
+        "faultMeaningSource"
+      ]
+    },
+    "vehicles": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "vehicles_tenant_isolation"
+      ],
+      "columnCount": 27,
+      "columns": [
+        "id",
+        "make",
+        "model",
+        "year",
+        "vin",
+        "licensePlate",
+        "color",
+        "mileage",
+        "fuelType",
+        "transmission",
+        "engineSize",
+        "purchaseDate",
+        "purchasePrice",
+        "imageUrl",
+        "isArchived",
+        "archiveReason",
+        "maintenanceDismissed",
+        "maintenanceDismissedAt",
+        "createdAt",
+        "updatedAt",
+        "userId",
+        "organizationId",
+        "customerId",
+        "engineCode",
+        "readingJobId",
+        "readingBeforeJob",
+        "bodyType"
+      ]
+    },
+    "verifications": {
+      "classification": "auth-platform",
+      "hasOrganizationId": false,
+      "rlsEnabled": false,
+      "forceRls": false,
+      "policies": [],
+      "columnCount": 6,
+      "columns": [
+        "id",
+        "identifier",
+        "value",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "webhook_deliveries": {
+      "classification": "cascade",
+      "hasOrganizationId": false,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "webhook_deliveries_tenant_isolation"
+      ],
+      "columnCount": 15,
+      "columns": [
+        "id",
+        "event",
+        "payload",
+        "status",
+        "statusCode",
+        "responseBody",
+        "errorMessage",
+        "attempt",
+        "maxAttempts",
+        "nextRetryAt",
+        "deliveredAt",
+        "durationMs",
+        "createdAt",
+        "updatedAt",
+        "webhookId"
+      ]
+    },
+    "webhooks": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "webhooks_tenant_isolation"
+      ],
+      "columnCount": 15,
+      "columns": [
+        "id",
+        "name",
+        "url",
+        "secret",
+        "events",
+        "isActive",
+        "description",
+        "lastTriggeredAt",
+        "lastSuccessAt",
+        "lastFailureAt",
+        "failureCount",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "createdById"
+      ]
+    },
+    "whatsapp_messages": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "whatsapp_messages_tenant_isolation"
+      ],
+      "columnCount": 19,
+      "columns": [
+        "id",
+        "direction",
+        "provider",
+        "fromNumber",
+        "toNumber",
+        "body",
+        "mediaUrl",
+        "mediaType",
+        "mediaFilename",
+        "templateName",
+        "status",
+        "providerMessageId",
+        "errorMessage",
+        "relatedEntityType",
+        "relatedEntityId",
+        "createdAt",
+        "updatedAt",
+        "organizationId",
+        "customerId"
+      ]
+    },
+    "work_bays": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "work_bays_tenant_isolation"
+      ],
+      "columnCount": 9,
+      "columns": [
+        "id",
+        "name",
+        "color",
+        "isActive",
+        "sortOrder",
+        "dailyCapacity",
+        "organizationId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "work_order_statuses": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "work_order_statuses_tenant_isolation"
+      ],
+      "columnCount": 11,
+      "columns": [
+        "id",
+        "name",
+        "stage",
+        "color",
+        "sortOrder",
+        "notifyCustomer",
+        "messageTemplate",
+        "archivedAt",
+        "createdAt",
+        "updatedAt",
+        "organizationId"
+      ]
+    },
+    "workshop_closures": {
+      "classification": "tenant",
+      "hasOrganizationId": true,
+      "rlsEnabled": true,
+      "forceRls": true,
+      "policies": [
+        "workshop_closures_tenant_isolation"
+      ],
+      "columnCount": 10,
+      "columns": [
+        "id",
+        "name",
+        "startDate",
+        "endDate",
+        "startTime",
+        "endTime",
+        "repeatsYearly",
+        "organizationId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  }
+}

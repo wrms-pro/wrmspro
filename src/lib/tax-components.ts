@@ -44,7 +44,8 @@ export function validateTaxComponents(components: TaxComponent[]): string | null
     if (name.length > NAME_MAX) return `Keep tax names under ${NAME_MAX} characters.`
     if (names.has(name.toLowerCase())) return `"${name}" is listed twice.`
     names.add(name.toLowerCase())
-    if (!Number.isFinite(c.rate) || c.rate < 0 || c.rate > 100) return `${name}: the rate must be between 0 and 100.`
+    if (!Number.isFinite(c.rate) || c.rate < 0 || c.rate > 100)
+      return `${name}: the rate must be between 0 and 100.`
     if ((c.registrationNumber ?? '').length > REGISTRATION_MAX) {
       return `${name}: keep the registration number under ${REGISTRATION_MAX} characters.`
     }

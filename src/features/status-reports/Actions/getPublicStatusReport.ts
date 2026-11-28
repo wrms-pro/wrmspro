@@ -1,6 +1,6 @@
-"use server";
+'use server'
 
-import { withTenant } from "@/lib/tenant-db";
+import { withTenant } from '@/lib/tenant-db'
 
 /**
  * Nothing in the tree calls this today: the share page under
@@ -12,39 +12,40 @@ import { withTenant } from "@/lib/tenant-db";
 export async function getPublicStatusReport(organizationId: string, token: string) {
   const report = await withTenant(organizationId, (tx) =>
     tx.statusReport.findFirst({
-    where: { publicToken: token, organizationId },
-    include: {
-      serviceRecord: {
-        select: {
-          title: true,
-          description: true,
-          status: true,
-          vehicle: {
-            select: {
-              make: true,
-              model: true,
-              year: true,
-              licensePlate: true,
-              customer: {
-                select: { name: true },
+      where: { publicToken: token, organizationId },
+      include: {
+        serviceRecord: {
+          select: {
+            title: true,
+            description: true,
+            status: true,
+            vehicle: {
+              select: {
+                make: true,
+                model: true,
+                year: true,
+                licensePlate: true,
+                customer: {
+                  select: { name: true },
+                },
               },
             },
           },
         },
+        technician: {
+          select: { name: true },
+        },
+        organization: {
+          select: { name: true },
+        },
       },
-      technician: {
-        select: { name: true },
-      },
-      organization: {
-        select: { name: true },
-      },
-    },
-  }));
+    })
+  )
 
-  if (!report) throw new Error("Status report not found");
+  if (!report) throw new Error('Status report not found')
 
   if (report.expiresAt && report.expiresAt < new Date()) {
-    throw new Error("This status report has expired");
+    throw new Error('This status report has expired')
   }
 
   // Update viewedAt on first view
@@ -53,8 +54,8 @@ export async function getPublicStatusReport(organizationId: string, token: strin
       tx.statusReport.update({
         where: { id: report.id },
         data: { viewedAt: new Date() },
-      }),
-    );
+      })
+    )
   }
 
   return {
@@ -83,5 +84,5 @@ export async function getPublicStatusReport(organizationId: string, token: strin
       : null,
     technician: report.technician ? { name: report.technician.name } : null,
     organization: { name: report.organization.name },
-  };
+  }
 }

@@ -9,7 +9,11 @@ import { escapeHtml } from '@/lib/escape-html'
 import { logger } from '@/lib/logger'
 import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { type Busy, parseReminderBookingSettings, type ReminderBookingSettings } from './reminderBooking'
+import {
+  type Busy,
+  parseReminderBookingSettings,
+  type ReminderBookingSettings,
+} from './reminderBooking'
 
 const log = logger.child({ component: 'reminder-booking' })
 type Tx = Prisma.TransactionClient
@@ -39,12 +43,17 @@ export async function loadReminderBookingSettings(tx: Tx, organizationId: string
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value]))
   const settings = parseReminderBookingSettings(map)
   // No fallback number set: the workshop's own phone is the obvious one.
-  if (!settings.fallbackPhone) settings.fallbackPhone = map[SETTING_KEYS.WORKSHOP_PHONE]?.trim() ?? ''
+  if (!settings.fallbackPhone)
+    settings.fallbackPhone = map[SETTING_KEYS.WORKSHOP_PHONE]?.trim() ?? ''
   return settings
 }
 
 /** Active technicians who take these bookings, in board order. */
-export async function eligibleTechnicians(tx: Tx, organizationId: string, settings: ReminderBookingSettings) {
+export async function eligibleTechnicians(
+  tx: Tx,
+  organizationId: string,
+  settings: ReminderBookingSettings
+) {
   const technicians = await tx.technician.findMany({
     where: { organizationId, isActive: true },
     orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
@@ -56,7 +65,13 @@ export async function eligibleTechnicians(tx: Tx, organizationId: string, settin
 }
 
 /** Scheduled jobs that occupy those technicians inside the window. */
-export async function busyTimes(tx: Tx, organizationId: string, technicianIds: string[], from: Date, to: Date): Promise<Busy[]> {
+export async function busyTimes(
+  tx: Tx,
+  organizationId: string,
+  technicianIds: string[],
+  from: Date,
+  to: Date
+): Promise<Busy[]> {
   if (technicianIds.length === 0) return []
   const jobs = await tx.serviceRecord.findMany({
     where: {
@@ -77,7 +92,12 @@ export async function busyTimes(tx: Tx, organizationId: string, technicianIds: s
 }
 
 /** A reminder whose link is still live and unused, with what the page shows. */
-export async function findBookableReminder(tx: Tx, organizationId: string, token: string, now: Date) {
+export async function findBookableReminder(
+  tx: Tx,
+  organizationId: string,
+  token: string,
+  now: Date
+) {
   if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return null
   return tx.reminder.findFirst({
     where: {
@@ -114,7 +134,10 @@ export async function findBookableReminder(tx: Tx, organizationId: string, token
  * lead time, and the customer has not been told about this due date yet. A
  * failed send leaves it untouched, so the next run tries again.
  */
-export async function emailCustomerReminders(organizationId: string, now = new Date()): Promise<number> {
+export async function emailCustomerReminders(
+  organizationId: string,
+  now = new Date()
+): Promise<number> {
   const { settings, reminders } = await withTenant(organizationId, async (tx) => {
     const settings = await loadReminderBookingSettings(tx, organizationId)
     if (!settings.enabled) return { settings, reminders: [] }
@@ -133,7 +156,13 @@ export async function emailCustomerReminders(organizationId: string, now = new D
         title: true,
         dueDate: true,
         vehicle: {
-          select: { make: true, model: true, year: true, licensePlate: true, customer: { select: { name: true, email: true } } },
+          select: {
+            make: true,
+            model: true,
+            year: true,
+            licensePlate: true,
+            customer: { select: { name: true, email: true } },
+          },
         },
       },
       take: 200,
@@ -191,11 +220,18 @@ export async function emailCustomerReminders(organizationId: string, now = new D
           `<p>Hi ${escapeHtml(reminder.vehicle.customer?.name ?? '')},</p>
            <p>Your ${escapeHtml(vehicle)} is due for <strong>${escapeHtml(reminder.title)}</strong>${due ? ` on ${due}` : ''}.</p>
            ${body}`,
-          { headerText: 'Time for your inspection', previewText: `${reminder.title} due for your ${vehicle}` }
+          {
+            headerText: 'Time for your inspection',
+            previewText: `${reminder.title} due for your ${vehicle}`,
+          }
         ),
       })
     } catch (error) {
-      log.error('Customer reminder email failed; will retry next run', { organizationId, reminderId: reminder.id, err: error })
+      log.error('Customer reminder email failed; will retry next run', {
+        organizationId,
+        reminderId: reminder.id,
+        err: error,
+      })
       continue
     }
 

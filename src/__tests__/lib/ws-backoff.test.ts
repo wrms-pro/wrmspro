@@ -5,7 +5,9 @@ const noJitter = () => 0.5 // multiplier 1.0
 
 describe('wsReconnectDelay', () => {
   it('backs off exponentially from 3 s', () => {
-    expect([1, 2, 3, 4].map((n) => wsReconnectDelay(n, true, noJitter))).toEqual([3000, 6000, 12000, 24000])
+    expect([1, 2, 3, 4].map((n) => wsReconnectDelay(n, true, noJitter))).toEqual([
+      3000, 6000, 12000, 24000,
+    ])
   })
 
   it('never waits more than a minute', () => {

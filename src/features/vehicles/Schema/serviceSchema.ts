@@ -62,8 +62,10 @@ export const createServiceSchema = z.object({
   invoiceNumber: z.string().optional(),
   invoiceDate: z.string().optional(),
   invoiceDueDate: z.string().optional(),
+  warrantyStatus: z.enum(['included', 'not_included', 'none']).nullish(),
   warrantyMonths: z.coerce.number().int().min(0).optional(),
   warrantyMileage: z.coerce.number().int().min(0).optional(),
+  warrantyExpiresAt: z.union([z.string(), z.date()]).nullish(),
   warrantyNotes: z.string().optional(),
 })
 

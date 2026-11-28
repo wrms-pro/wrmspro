@@ -16,6 +16,7 @@
     "prepare": "next-ws patch --yes",
     "test": "vitest run",
     "test:coverage": "vitest --coverage",
+    "test:e2e": "playwright test",
     "seed:demo": "npx tsx --conditions=react-server prisma/seed_dummy_data.ts",
     "reconcile:money": "npx tsx --conditions=react-server scripts/reconcile-money.ts",
     "check:tenancy": "node scripts/check-tenant-scoping.ts",
@@ -24,6 +25,7 @@
     "check:network-in-tx": "node scripts/check-network-in-tx.ts",
     "check:tenant-escape": "node scripts/check-tenant-escape.ts",
     "check:tenant-conversion": "node scripts/check-tenant-conversion.ts",
+    "check:full-isolation": "npx tsx scripts/check-full-isolation.ts",
     "grant:superadmin": "npx tsx --conditions=react-server scripts/grant-super-admin.ts",
     "money:migration": "node scripts/generate-money-migration.ts",
     "rls:policies": "node scripts/generate-rls-policies.ts",
@@ -108,6 +110,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.15",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",

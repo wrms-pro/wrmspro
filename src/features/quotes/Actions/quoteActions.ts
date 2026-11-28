@@ -14,6 +14,8 @@ import { copyFile, mkdir } from 'fs/promises'
 import path from 'path'
 import { logger } from '@/lib/logger'
 import { issueInvoiceNumber, issueQuoteNumber } from '@/lib/document-numbers'
+import { requireActiveSubscription } from '@/lib/features'
+import { normalizeWarranty, computeWarrantyExpiration } from '@/lib/warranty'
 
 const log = logger.child({ component: 'quotes' })
 
@@ -194,8 +196,9 @@ export async function getQuote(quoteId: string) {
 
 export async function createQuote(input: unknown) {
   return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async ({ userId, organizationId }) => {
+      await requireActiveSubscription(organizationId, 'create quotes')
+      return withTenant(organizationId, async (tx) => {
         const data = createQuoteSchema.parse(input)
 
         // Generate quote number
@@ -243,6 +246,13 @@ export async function createQuote(input: unknown) {
 
         const { partItems, laborItems, ...quoteData } = data
 
+        const normQuoteWarranty = normalizeWarranty({
+          warrantyStatus: quoteData.warrantyStatus,
+          warrantyMonths: quoteData.warrantyMonths,
+          warrantyMileage: quoteData.warrantyMileage,
+          warrantyNotes: quoteData.warrantyNotes,
+        })
+
         const quote = await withTenant(organizationId, async (tx) => {
           const created = await tx.quote.create({
             data: {
@@ -256,6 +266,10 @@ export async function createQuote(input: unknown) {
                 toSafeDate(quoteData.validUntil) ??
                 defaultValidUntil(settingsMap['workshop.quoteValidDays']),
               discountType: quoteData.discountType === 'none' ? null : quoteData.discountType,
+              warrantyStatus: normQuoteWarranty.warrantyStatus,
+              warrantyMonths: normQuoteWarranty.warrantyMonths,
+              warrantyMileage: normQuoteWarranty.warrantyMileage,
+              warrantyNotes: normQuoteWarranty.warrantyNotes,
             },
           })
 
@@ -279,8 +293,10 @@ export async function createQuote(input: unknown) {
 
         revalidatePath('/quotes')
         return quote
-      }),
+      })
+    },
     {
+      requireSubscription: true,
       requiredPermissions: [{ action: PermissionAction.CREATE, subject: PermissionSubject.QUOTES }],
       audit: ({ result }) => ({
         action: 'quote.create',
@@ -305,6 +321,33 @@ export async function updateQuote(input: unknown) {
 
         const { id, partItems, laborItems, ...quoteData } = data
 
+        const hasWarrantyUpdate =
+          quoteData.warrantyStatus !== undefined ||
+          quoteData.warrantyMonths !== undefined ||
+          quoteData.warrantyMileage !== undefined ||
+          quoteData.warrantyNotes !== undefined
+
+        const normQuoteWarranty = hasWarrantyUpdate
+          ? normalizeWarranty({
+              warrantyStatus:
+                quoteData.warrantyStatus !== undefined
+                  ? quoteData.warrantyStatus
+                  : existing.warrantyStatus,
+              warrantyMonths:
+                quoteData.warrantyMonths !== undefined
+                  ? quoteData.warrantyMonths
+                  : existing.warrantyMonths,
+              warrantyMileage:
+                quoteData.warrantyMileage !== undefined
+                  ? quoteData.warrantyMileage
+                  : existing.warrantyMileage,
+              warrantyNotes:
+                quoteData.warrantyNotes !== undefined
+                  ? quoteData.warrantyNotes
+                  : existing.warrantyNotes,
+            })
+          : undefined
+
         const quote = await withTenant(organizationId, async (tx) => {
           const updated = await tx.quote.update({
             where: { id },
@@ -312,6 +355,10 @@ export async function updateQuote(input: unknown) {
               ...quoteData,
               validUntil: toSafeDate(quoteData.validUntil),
               discountType: quoteData.discountType === 'none' ? null : quoteData.discountType,
+              warrantyStatus: normQuoteWarranty ? normQuoteWarranty.warrantyStatus : undefined,
+              warrantyMonths: normQuoteWarranty ? normQuoteWarranty.warrantyMonths : undefined,
+              warrantyMileage: normQuoteWarranty ? normQuoteWarranty.warrantyMileage : undefined,
+              warrantyNotes: normQuoteWarranty ? normQuoteWarranty.warrantyNotes : undefined,
             },
           })
 
@@ -470,6 +517,14 @@ export async function convertQuoteToServiceRecord(quoteId: string, vehicleId: st
               discountAmount: quote.discountAmount,
               serviceDate: new Date(),
               startDateTime: new Date(),
+              warrantyStatus: quote.warrantyStatus,
+              warrantyMonths: quote.warrantyMonths,
+              warrantyMileage: quote.warrantyMileage,
+              warrantyNotes: quote.warrantyNotes,
+              warrantyExpiresAt:
+                quote.warrantyStatus === 'included' && quote.warrantyMonths
+                  ? computeWarrantyExpiration(new Date(), quote.warrantyMonths)
+                  : null,
             },
           })
 

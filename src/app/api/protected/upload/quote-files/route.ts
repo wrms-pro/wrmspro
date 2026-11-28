@@ -9,13 +9,26 @@ import { receiveUpload } from '@/lib/uploads'
 // page on our origin.
 const POLICY = {
   allow: [
-    'png', 'jpg', 'webp', 'avif', 'gif',
-    'pdf', 'csv', 'txt',
+    'png',
+    'jpg',
+    'webp',
+    'avif',
+    'gif',
+    'pdf',
+    'csv',
+    'txt',
     // A quote is attached to real paperwork: a supplier's Word quotation, a
     // parts spreadsheet. Images were accepted and documents were not, which
     // made the attach button look broken for exactly the files it exists for.
-    'docx', 'xlsx', 'pptx', 'doc', 'xls', 'ppt',
-    'mp4', 'webm', 'mov',
+    'docx',
+    'xlsx',
+    'pptx',
+    'doc',
+    'xls',
+    'ppt',
+    'mp4',
+    'webm',
+    'mov',
   ],
   maxBytes: 10 * 1024 * 1024,
 }

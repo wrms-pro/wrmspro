@@ -105,29 +105,53 @@ describe('presets', () => {
   })
 
   it('this week and last week start on the work board’s day', () => {
-    expect(resolvePreset('this-week', NOW, AKL, 1)).toEqual({ from: '2026-09-21', to: '2026-09-27' })
-    expect(resolvePreset('last-week', NOW, AKL, 1)).toEqual({ from: '2026-09-14', to: '2026-09-20' })
-    expect(resolvePreset('this-week', NOW, AKL, 0)).toEqual({ from: '2026-09-20', to: '2026-09-26' })
+    expect(resolvePreset('this-week', NOW, AKL, 1)).toEqual({
+      from: '2026-09-21',
+      to: '2026-09-27',
+    })
+    expect(resolvePreset('last-week', NOW, AKL, 1)).toEqual({
+      from: '2026-09-14',
+      to: '2026-09-20',
+    })
+    expect(resolvePreset('this-week', NOW, AKL, 0)).toEqual({
+      from: '2026-09-20',
+      to: '2026-09-26',
+    })
     // A Saturday start, seen on a Friday: the week began six days ago.
-    expect(resolvePreset('this-week', NOW, AKL, 6)).toEqual({ from: '2026-09-19', to: '2026-09-25' })
+    expect(resolvePreset('this-week', NOW, AKL, 6)).toEqual({
+      from: '2026-09-19',
+      to: '2026-09-25',
+    })
   })
 
   it('a week that starts today begins today', () => {
     const monday = new Date('2026-09-21T00:30:00Z') // 12:30 Monday in Auckland
-    expect(resolvePreset('this-week', monday, AKL, 1)).toEqual({ from: '2026-09-21', to: '2026-09-27' })
+    expect(resolvePreset('this-week', monday, AKL, 1)).toEqual({
+      from: '2026-09-21',
+      to: '2026-09-27',
+    })
   })
 
   it('this month and last month cover whole months, across the year end', () => {
     expect(resolvePreset('this-month', NOW, AKL)).toEqual({ from: '2026-09-01', to: '2026-09-30' })
     expect(resolvePreset('last-month', NOW, AKL)).toEqual({ from: '2026-08-01', to: '2026-08-31' })
     const january = new Date('2026-01-10T00:00:00Z')
-    expect(resolvePreset('last-month', january, 'UTC')).toEqual({ from: '2025-12-01', to: '2025-12-31' })
+    expect(resolvePreset('last-month', january, 'UTC')).toEqual({
+      from: '2025-12-01',
+      to: '2025-12-31',
+    })
     const march = new Date('2028-03-05T00:00:00Z')
-    expect(resolvePreset('last-month', march, 'UTC')).toEqual({ from: '2028-02-01', to: '2028-02-29' })
+    expect(resolvePreset('last-month', march, 'UTC')).toEqual({
+      from: '2028-02-01',
+      to: '2028-02-29',
+    })
   })
 
   it('an invalid week start falls back to Monday', () => {
-    expect(resolvePreset('this-week', NOW, AKL, 9)).toEqual({ from: '2026-09-21', to: '2026-09-27' })
+    expect(resolvePreset('this-week', NOW, AKL, 9)).toEqual({
+      from: '2026-09-21',
+      to: '2026-09-27',
+    })
   })
 })
 
@@ -196,7 +220,11 @@ describe('splitting a stretch by day', () => {
   })
 
   it('spans several days for a clock left running', () => {
-    const parts = splitMinutesByDay(new Date('2026-09-21T12:00:00Z'), new Date('2026-09-23T12:00:00Z'), 'UTC')
+    const parts = splitMinutesByDay(
+      new Date('2026-09-21T12:00:00Z'),
+      new Date('2026-09-23T12:00:00Z'),
+      'UTC'
+    )
     expect(parts).toEqual([
       { day: '2026-09-21', minutes: 720 },
       { day: '2026-09-22', minutes: 1440 },
@@ -211,11 +239,35 @@ describe('summariseTimesheet', () => {
   // UTC throughout, so the days are the dates written.
   const entries = [
     // A: 8h Monday, 4h Tuesday.
-    { id: 'a1', technicianId: 'A', technicianName: 'Aroha', startedAt: at('2026-09-21T08:00:00Z'), endedAt: at('2026-09-21T16:00:00Z') },
-    { id: 'a2', technicianId: 'A', technicianName: 'Aroha', startedAt: at('2026-09-22T08:00:00Z'), endedAt: at('2026-09-22T12:00:00Z') },
+    {
+      id: 'a1',
+      technicianId: 'A',
+      technicianName: 'Aroha',
+      startedAt: at('2026-09-21T08:00:00Z'),
+      endedAt: at('2026-09-21T16:00:00Z'),
+    },
+    {
+      id: 'a2',
+      technicianId: 'A',
+      technicianName: 'Aroha',
+      startedAt: at('2026-09-22T08:00:00Z'),
+      endedAt: at('2026-09-22T12:00:00Z'),
+    },
     // B: 2h Monday, and a clock running since 10:00 Tuesday.
-    { id: 'b1', technicianId: 'B', technicianName: 'Ben', startedAt: at('2026-09-21T09:00:00Z'), endedAt: at('2026-09-21T11:00:00Z') },
-    { id: 'b2', technicianId: 'B', technicianName: 'Ben', startedAt: at('2026-09-22T10:00:00Z'), endedAt: null },
+    {
+      id: 'b1',
+      technicianId: 'B',
+      technicianName: 'Ben',
+      startedAt: at('2026-09-21T09:00:00Z'),
+      endedAt: at('2026-09-21T11:00:00Z'),
+    },
+    {
+      id: 'b2',
+      technicianId: 'B',
+      technicianName: 'Ben',
+      startedAt: at('2026-09-22T10:00:00Z'),
+      endedAt: null,
+    },
   ]
   const now = at('2026-09-22T12:00:00Z')
 
@@ -245,7 +297,15 @@ describe('summariseTimesheet', () => {
   it('counts only the minutes inside the range for a stretch that began before it', () => {
     // 22:00 Sunday to 02:00 Monday: only Monday's two hours belong to this week.
     const summary = summariseTimesheet(
-      [{ id: 'x', technicianId: 'A', technicianName: 'Aroha', startedAt: at('2026-09-20T22:00:00Z'), endedAt: at('2026-09-21T02:00:00Z') }],
+      [
+        {
+          id: 'x',
+          technicianId: 'A',
+          technicianName: 'Aroha',
+          startedAt: at('2026-09-20T22:00:00Z'),
+          endedAt: at('2026-09-21T02:00:00Z'),
+        },
+      ],
       week,
       'UTC',
       now
@@ -262,7 +322,15 @@ describe('summariseTimesheet', () => {
 
   it('keeps entries whose technician row is gone, keyed by name', () => {
     const summary = summariseTimesheet(
-      [{ id: 'g', technicianId: null, technicianName: 'Former Fred', startedAt: at('2026-09-21T08:00:00Z'), endedAt: at('2026-09-21T09:00:00Z') }],
+      [
+        {
+          id: 'g',
+          technicianId: null,
+          technicianName: 'Former Fred',
+          startedAt: at('2026-09-21T08:00:00Z'),
+          endedAt: at('2026-09-21T09:00:00Z'),
+        },
+      ],
       week,
       'UTC',
       now

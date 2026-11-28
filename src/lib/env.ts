@@ -19,4 +19,4 @@
  */
 import 'server-only'
 
-export const generatedEnv: Record<string, string> = {};
+export const generatedEnv: Record<string, string> = {}

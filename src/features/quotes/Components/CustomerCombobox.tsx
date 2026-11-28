@@ -122,7 +122,12 @@ export function CustomerCombobox({
     // the popover its own lock with its own content whitelisted.
     <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
-        <Button variant="outline" role="combobox" aria-label={placeholder} className="w-full justify-between font-normal">
+        <Button
+          variant="outline"
+          role="combobox"
+          aria-label={placeholder}
+          className="w-full justify-between font-normal"
+        >
           <span className="truncate">
             {selected
               ? `${selected.name}${selected.company ? ` (${selected.company})` : ''}`

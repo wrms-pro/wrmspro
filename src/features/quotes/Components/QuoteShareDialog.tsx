@@ -141,7 +141,12 @@ export function QuoteShareDialog({
           {publicUrl ? (
             <>
               <div className="flex items-center gap-2">
-                <Input value={publicUrl} readOnly aria-label={t('shareDialog.title')} className="text-xs font-mono" />
+                <Input
+                  value={publicUrl}
+                  readOnly
+                  aria-label={t('shareDialog.title')}
+                  className="text-xs font-mono"
+                />
                 <Button
                   variant="outline"
                   size="icon"

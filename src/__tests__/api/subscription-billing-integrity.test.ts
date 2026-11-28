@@ -84,13 +84,21 @@ const checkoutRequest = (plan: string, extra: Record<string, unknown> = {}) =>
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(getStripeConfig).mockResolvedValue(CONFIG as never)
   vi.mocked(getStripeClient).mockResolvedValue(stripe as never)
-  vi.mocked(auth.api.getSession).mockResolvedValue({ user: { id: 'user-1', email: 'owner@example.com' } } as never)
-  vi.mocked(getCachedMembership).mockResolvedValue({ organizationId: 'org-1', role: 'owner' } as never)
+  vi.mocked(auth.api.getSession).mockResolvedValue({
+    user: { id: 'user-1', email: 'owner@example.com' },
+  } as never)
+  vi.mocked(getCachedMembership).mockResolvedValue({
+    organizationId: 'org-1',
+    role: 'owner',
+  } as never)
   stripe.checkout.sessions.create.mockResolvedValue({ url: 'https://checkout.stripe.test/new' })
-  stripe.billingPortal.sessions.create.mockResolvedValue({ url: 'https://billing.stripe.test/confirm' })
+  stripe.billingPortal.sessions.create.mockResolvedValue({
+    url: 'https://billing.stripe.test/confirm',
+  })
 })
 
 describe('checkout', () => {
@@ -104,7 +112,12 @@ describe('checkout', () => {
       id: 'sub_1',
       status: 'active',
       customer: 'cus_1',
-      items: { data: [{ id: 'si_extra', price: { id: 'price_extra' } }, { id: 'si_base', price: { id: 'price_team' } }] },
+      items: {
+        data: [
+          { id: 'si_extra', price: { id: 'price_extra' } },
+          { id: 'si_base', price: { id: 'price_team' } },
+        ],
+      },
     })
 
     const res = await checkout(checkoutRequest('large'))
@@ -115,7 +128,10 @@ describe('checkout', () => {
       customer: 'cus_1',
       flow_data: {
         type: 'subscription_update_confirm',
-        subscription_update_confirm: { subscription: 'sub_1', items: [{ id: 'si_base', price: 'price_large', quantity: 1 }] },
+        subscription_update_confirm: {
+          subscription: 'sub_1',
+          items: [{ id: 'si_base', price: 'price_large', quantity: 1 }],
+        },
       },
     })
   })
@@ -132,7 +148,9 @@ describe('checkout', () => {
       customer: 'cus_1',
       items: { data: [{ id: 'si_base', price: { id: 'price_small' } }] },
     })
-    stripe.billingPortal.sessions.create.mockRejectedValue(new Error('subscription_update is disabled'))
+    stripe.billingPortal.sessions.create.mockRejectedValue(
+      new Error('subscription_update is disabled')
+    )
 
     const res = await checkout(checkoutRequest('team'))
     expect(res.status).toBe(409)
@@ -199,7 +217,13 @@ describe('subscription webhook: customer.subscription.updated', () => {
           metadata: { organizationId: 'org-1' },
           items: {
             data: [
-              { id: 'si_base', price: { id: 'price_large' }, quantity: 1, current_period_start: 1_700_000_000, current_period_end: 1_702_592_000 },
+              {
+                id: 'si_base',
+                price: { id: 'price_large' },
+                quantity: 1,
+                current_period_start: 1_700_000_000,
+                current_period_end: 1_702_592_000,
+              },
               { id: 'si_extra', price: { id: 'price_extra' }, quantity: 3 },
             ],
           },
@@ -242,7 +266,14 @@ describe('subscription-plans', () => {
 
   it('reads the plan from the base item wherever it is listed', () => {
     const summary = summariseStripeSubscription(
-      { items: { data: [{ price: { id: 'price_extra' }, quantity: 2 }, { price: { id: 'price_small' }, quantity: 1 }] } } as never,
+      {
+        items: {
+          data: [
+            { price: { id: 'price_extra' }, quantity: 2 },
+            { price: { id: 'price_small' }, quantity: 1 },
+          ],
+        },
+      } as never,
       CONFIG
     )
     expect(summary).toMatchObject({ plan: 'small', extraUsers: 2 })
@@ -296,7 +327,10 @@ describe('annual billing', () => {
     })
 
     await checkout(checkoutRequest('small', { interval: 'year' }))
-    expect(stripe.billingPortal.sessions.create.mock.calls[0][0].flow_data.subscription_update_confirm.items).toEqual([
+    expect(
+      stripe.billingPortal.sessions.create.mock.calls[0][0].flow_data.subscription_update_confirm
+        .items
+    ).toEqual([
       { id: 'si_base', price: 'price_small_y', quantity: 1 },
       { id: 'si_seats', price: 'price_extra_y', quantity: 3 },
     ])
@@ -304,7 +338,10 @@ describe('annual billing', () => {
 
   it('records a yearly subscription as a yearly plan that still grants the plan', async () => {
     vi.mocked(getStripeConfig).mockResolvedValue(ANNUAL_CONFIG as never)
-    expect(planAndIntervalForPriceId('price_large_y', ANNUAL_CONFIG as never)).toEqual({ plan: 'large', interval: 'year' })
+    expect(planAndIntervalForPriceId('price_large_y', ANNUAL_CONFIG as never)).toEqual({
+      plan: 'large',
+      interval: 'year',
+    })
     stripe.webhooks.constructEvent.mockReturnValue({
       type: 'customer.subscription.updated',
       data: {
@@ -332,6 +369,8 @@ describe('annual billing', () => {
       where: { stripePriceId: 'price_large_y' },
       create: { name: 'Large', interval: 'year' },
     })
-    expect(vi.mocked(db.appSetting.upsert).mock.calls[0][0]).toMatchObject({ update: { value: 'large' } })
+    expect(vi.mocked(db.appSetting.upsert).mock.calls[0][0]).toMatchObject({
+      update: { value: 'large' },
+    })
   })
 })

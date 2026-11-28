@@ -9,16 +9,16 @@ export async function deleteVehicle(vehicleId: string) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      const result = await tx.vehicle.deleteMany({
-        where: { id: vehicleId, organizationId },
-      })
-      if (result.count === 0) throw new Error('Vehicle not found')
+        const result = await tx.vehicle.deleteMany({
+          where: { id: vehicleId, organizationId },
+        })
+        if (result.count === 0) throw new Error('Vehicle not found')
 
-      revalidatePath('/')
-      revalidatePath('/vehicles')
+        revalidatePath('/')
+        revalidatePath('/vehicles')
 
-      return { success: true as const, vehicleId }
-    }),
+        return { success: true as const, vehicleId }
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.DELETE, subject: PermissionSubject.VEHICLES },

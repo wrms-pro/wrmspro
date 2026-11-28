@@ -420,11 +420,7 @@ export function InventoryPartForm({
         if (!adjusted.success) {
           // The field edit is already saved; only the stock change failed, and
           // saying so beats a generic error on a dialog that did half its job.
-          modal.open(
-            'error',
-            t('errors.error'),
-            adjusted.error || t('errors.saveFailed')
-          )
+          modal.open('error', t('errors.error'), adjusted.error || t('errors.saveFailed'))
           setLoading(false)
           return
         }
@@ -656,7 +652,8 @@ export function InventoryPartForm({
                       <Button
                         type="button"
                         variant="outline"
-                        role="combobox" aria-label={t('form.category')}
+                        role="combobox"
+                        aria-label={t('form.category')}
                         aria-expanded={categoryOpen}
                         className="w-full justify-between font-normal h-9"
                       >

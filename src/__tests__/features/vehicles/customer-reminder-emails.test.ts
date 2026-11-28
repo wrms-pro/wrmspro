@@ -31,19 +31,29 @@ const REMINDER = {
   id: 'rem-1',
   title: 'Annual safety inspection',
   dueDate: new Date('2026-10-06T00:00:00Z'),
-  vehicle: { make: 'Toyota', model: 'HiLux', year: 2019, licensePlate: 'ABC123', customer: { name: 'Sam', email: 'sam@example.com' } },
+  vehicle: {
+    make: 'Toyota',
+    model: 'HiLux',
+    year: 2019,
+    licensePlate: 'ABC123',
+    customer: { name: 'Sam', email: 'sam@example.com' },
+  },
 }
 
 function settings(extra: Record<string, string> = {}) {
   vi.mocked(db.appSetting.findMany).mockResolvedValue(
-    Object.entries({ 'inspectionReminders.enabled': 'true', ...extra }).map(([key, value]) => ({ key, value })) as never
+    Object.entries({ 'inspectionReminders.enabled': 'true', ...extra }).map(([key, value]) => ({
+      key,
+      value,
+    })) as never
   )
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+  vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+    fn(db)) as never)
   vi.mocked(db.reminder.findMany).mockResolvedValue([REMINDER] as never)
   vi.mocked(db.reminder.updateMany).mockResolvedValue({ count: 1 } as never)
   vi.mocked(sendOrgMail).mockResolvedValue(undefined as never)
@@ -60,7 +70,9 @@ describe('emailCustomerReminders', () => {
   it('stores the link, then emails it, then marks the customer told', async () => {
     settings()
     const order: string[] = []
-    vi.mocked(db.reminder.updateMany).mockImplementation((async (args: { data: Record<string, unknown> }) => {
+    vi.mocked(db.reminder.updateMany).mockImplementation((async (args: {
+      data: Record<string, unknown>
+    }) => {
       order.push('bookingToken' in args.data ? 'store-link' : 'mark-told')
       return { count: 1 }
     }) as never)
@@ -71,27 +83,38 @@ describe('emailCustomerReminders', () => {
     expect(await emailCustomerReminders('org-a', NOW)).toBe(1)
     expect(order).toEqual(['store-link', 'send', 'mark-told'])
 
-    const mail = vi.mocked(sendOrgMail).mock.calls[0][1] as { to: string; subject: string; html: string }
+    const mail = vi.mocked(sendOrgMail).mock.calls[0][1] as {
+      to: string
+      subject: string
+      html: string
+    }
     expect(mail.to).toBe('sam@example.com')
     expect(mail.subject).toBe('Annual safety inspection due for your 2019 Toyota HiLux (ABC123)')
-    const token = (vi.mocked(db.reminder.updateMany).mock.calls[0][0] as { data: { bookingToken: string } }).data.bookingToken
+    const token = (
+      vi.mocked(db.reminder.updateMany).mock.calls[0][0] as { data: { bookingToken: string } }
+    ).data.bookingToken
     expect(mail.html).toContain(`/book/reminder/org-a/${token}`)
     // Only this workshop's reminders were read.
-    expect(vi.mocked(db.reminder.findMany).mock.calls[0][0]).toMatchObject({ where: { organizationId: 'org-a', customerNotifiedAt: null } })
+    expect(vi.mocked(db.reminder.findMany).mock.calls[0][0]).toMatchObject({
+      where: { organizationId: 'org-a', customerNotifiedAt: null },
+    })
   })
 
   it('leaves a reminder untold when the send fails, so it is retried', async () => {
     settings()
     vi.mocked(sendOrgMail).mockRejectedValue(new Error('smtp down'))
     expect(await emailCustomerReminders('org-a', NOW)).toBe(0)
-    const marks = vi.mocked(db.reminder.updateMany).mock.calls.filter(
-      (c) => 'customerNotifiedAt' in (c[0] as { data: object }).data
-    )
+    const marks = vi
+      .mocked(db.reminder.updateMany)
+      .mock.calls.filter((c) => 'customerNotifiedAt' in (c[0] as { data: object }).data)
     expect(marks).toEqual([])
   })
 
   it('asks the customer to call when direct booking is off, with no link', async () => {
-    settings({ 'inspectionReminders.directBooking': 'false', 'inspectionReminders.fallbackPhone': '02 9000 1234' })
+    settings({
+      'inspectionReminders.directBooking': 'false',
+      'inspectionReminders.fallbackPhone': '02 9000 1234',
+    })
     await emailCustomerReminders('org-a', NOW)
     const mail = vi.mocked(sendOrgMail).mock.calls[0][1] as { html: string }
     expect(mail.html).toContain('02 9000 1234')

@@ -16,7 +16,8 @@ import {
 
 /** Local dates, because the callers store and compare local dates. */
 const on = (iso: string) => new Date(`${iso}T09:00:00`)
-const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const day = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 describe('nextRunAfter', () => {
   describe('the month a monthly schedule used to skip', () => {
@@ -102,12 +103,18 @@ describe('nextRunAfter', () => {
 })
 
 describe('repeats', () => {
-  it.each(['daily', 'weekly', 'biweekly', 'monthly', 'bimonthly', 'quarterly', 'semiannually', 'yearly'])(
-    '%s does',
-    (frequency) => {
-      expect(repeats(frequency)).toBe(true)
-    }
-  )
+  it.each([
+    'daily',
+    'weekly',
+    'biweekly',
+    'monthly',
+    'bimonthly',
+    'quarterly',
+    'semiannually',
+    'yearly',
+  ])('%s does', (frequency) => {
+    expect(repeats(frequency)).toBe(true)
+  })
 
   it.each(['once', '', 'fortnightly'])('%s does not', (frequency) => {
     expect(repeats(frequency)).toBe(false)
@@ -195,7 +202,9 @@ describe('nextRunSkippingMissed', () => {
 
     const next = nextRunSkippingMissed(from, 'monthly', now)
 
-    expect(next.getTime(), 'a skipped schedule must not still be due').toBeGreaterThan(now.getTime())
+    expect(next.getTime(), 'a skipped schedule must not still be due').toBeGreaterThan(
+      now.getTime()
+    )
     expect(next).toEqual(at(2026, 9, 1))
   })
 
@@ -246,7 +255,16 @@ describe('nextRunSkippingMissed', () => {
     const now = at(2026, 8, 30)
     const from = at(2011, 2, 28)
 
-    for (const frequency of ['daily', 'weekly', 'biweekly', 'monthly', 'bimonthly', 'quarterly', 'semiannually', 'yearly']) {
+    for (const frequency of [
+      'daily',
+      'weekly',
+      'biweekly',
+      'monthly',
+      'bimonthly',
+      'quarterly',
+      'semiannually',
+      'yearly',
+    ]) {
       expect(
         nextRunSkippingMissed(from, frequency, now).getTime(),
         `${frequency} left the schedule in the past`

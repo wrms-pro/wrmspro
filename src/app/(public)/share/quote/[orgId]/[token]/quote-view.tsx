@@ -184,7 +184,6 @@ export function QuoteView({
   documentAttachments = [],
   layoutConfig,
   customFields = [],
-  serviceType = 'automotive',
   taxLabel,
 }: {
   quote: QuoteRecord
@@ -205,7 +204,7 @@ export function QuoteView({
   documentAttachments?: QuoteAttachmentView[]
   layoutConfig?: InvoiceLayoutConfig
   customFields?: CustomField[]
-  serviceType?: 'automotive' | 'marine'
+
   taxLabel?: string
 }) {
   const t = useTranslations('share.quote')
@@ -752,17 +751,13 @@ export function QuoteView({
                         case 'vin':
                           return quote.vehicle!.vin ? (
                             <p key={fid} className="text-sm text-gray-500">
-                              {serviceType === 'marine'
-                                ? `HIN: ${quote.vehicle!.vin}`
-                                : t('vin', { vin: quote.vehicle!.vin })}
+                              {t('vin', { vin: quote.vehicle!.vin })}
                             </p>
                           ) : null
                         case 'license_plate':
                           return quote.vehicle!.licensePlate ? (
                             <p key={fid} className="text-sm text-gray-500">
-                              {serviceType === 'marine'
-                                ? `Reg: ${quote.vehicle!.licensePlate}`
-                                : t('plate', { plate: quote.vehicle!.licensePlate })}
+                              {t('plate', { plate: quote.vehicle!.licensePlate })}
                             </p>
                           ) : null
                         default:
@@ -1259,9 +1254,7 @@ export function QuoteView({
           <div className="mt-8 rounded-lg border border-success bg-success p-4 dark:border-success dark:bg-success/20">
             <div className="flex items-center gap-2">
               <Check className="h-5 w-5 text-success dark:text-success" />
-              <p className="font-medium text-success dark:text-success">
-                {t('quoteAccepted')}
-              </p>
+              <p className="font-medium text-success dark:text-success">{t('quoteAccepted')}</p>
             </div>
             <p className="mt-1 text-sm text-success dark:text-success">
               {t('quoteAcceptedMessage')}
@@ -1273,9 +1266,7 @@ export function QuoteView({
           <div className="mt-8 rounded-lg border border-warning bg-warning p-4 dark:border-warning dark:bg-warning/20">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-5 w-5 text-warning dark:text-warning" />
-              <p className="font-medium text-warning dark:text-warning">
-                {t('changesRequested')}
-              </p>
+              <p className="font-medium text-warning dark:text-warning">{t('changesRequested')}</p>
             </div>
             <p className="mt-1 text-sm text-warning dark:text-warning">
               {t('changesRequestedMessage')}
@@ -1287,10 +1278,14 @@ export function QuoteView({
         {showWrmsProBranding && (
           <div className="mt-3 flex items-center justify-end gap-1.5">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
-            <Image src="/wrms_app_logo.png" alt="WRMS Pro" width={14} height={14} className="h-3.5 w-3.5" />
-            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-              WRMS Pro
-            </span>
+            <Image
+              src="/wrms_app_logo.png"
+              alt="WRMS Pro"
+              width={14}
+              height={14}
+              className="h-3.5 w-3.5"
+            />
+            <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">WRMS Pro</span>
           </div>
         )}
       </div>
@@ -1310,7 +1305,13 @@ export function QuoteView({
         {showWrmsProBranding ? (
           <>
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
-            <Image src="/wrms_app_logo.png" alt="WRMS Pro" width={16} height={16} className="h-4 w-4" />
+            <Image
+              src="/wrms_app_logo.png"
+              alt="WRMS Pro"
+              width={16}
+              height={16}
+              className="h-4 w-4"
+            />
             <a
               href="https://wrms.com"
               target="_blank"

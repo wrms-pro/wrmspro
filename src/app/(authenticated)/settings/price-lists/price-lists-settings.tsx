@@ -199,9 +199,7 @@ export function PriceListsSettings({
                   <TableRow key={row.id}>
                     <TableCell className="font-medium">
                       {row.name}
-                      {row.notes && (
-                        <p className="text-xs text-muted-foreground">{row.notes}</p>
-                      )}
+                      {row.notes && <p className="text-xs text-muted-foreground">{row.notes}</p>}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {Number(row.partsDiscountPercent) > 0
@@ -277,9 +275,7 @@ export function PriceListsSettings({
                     max="100"
                     step="0.1"
                     value={draft.partsDiscountPercent}
-                    onChange={(e) =>
-                      setDraft({ ...draft, partsDiscountPercent: e.target.value })
-                    }
+                    onChange={(e) => setDraft({ ...draft, partsDiscountPercent: e.target.value })}
                   />
                 </div>
                 <div className="grid gap-2">

@@ -8,12 +8,21 @@
     "notifications",
     "email-templates",
     "integrations",
+    "xero-integration",
+    "paypal-integration",
     "security",
     "audit-logs",
     "data-management",
+    "data-import",
+    "backup-destinations",
+    "share-links",
+    "shortcuts",
     "subscription",
     "custom-fields",
     "ai-assistant",
-    "install-app"
+    "install-app",
+    "opening-hours",
+    "warranty",
+    "work-order-statuses"
   ]
 }

@@ -9,13 +9,19 @@ import { COMPANY } from '@/lib/company'
 export function Feedback({ pageUrl }: { pageUrl: string }) {
   const subject = encodeURIComponent(`Docs question: ${pageUrl}`)
   return (
-    <section aria-labelledby="feedback-heading" className="mt-10 rounded-lg border border-fd-border bg-fd-card p-4">
+    <section
+      aria-labelledby="feedback-heading"
+      className="mt-10 rounded-lg border border-fd-border bg-fd-card p-4"
+    >
       <h2 id="feedback-heading" className="text-sm font-semibold">
         Still need help?
       </h2>
       <p className="mt-2 text-sm text-fd-muted-foreground">
         Email{' '}
-        <a className="font-medium text-wrms-brand-text underline" href={`mailto:${COMPANY.email}?subject=${subject}`}>
+        <a
+          className="font-medium text-wrms-brand-text underline"
+          href={`mailto:${COMPANY.email}?subject=${subject}`}
+        >
           {COMPANY.email}
         </a>{' '}
         or use the{' '}

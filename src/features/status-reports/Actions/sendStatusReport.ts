@@ -23,36 +23,37 @@ export async function sendStatusReport(input: unknown) {
       // three providers.
       const report = await withTenant(organizationId, (tx) =>
         tx.statusReport.findFirst({
-        where: { id: data.statusReportId, organizationId },
-        include: {
-          serviceRecord: {
-            include: {
-              customer: {
-                select: {
-                  id: true,
-                  name: true,
-                  email: true,
-                  phone: true,
-                  telegramChatId: true,
+          where: { id: data.statusReportId, organizationId },
+          include: {
+            serviceRecord: {
+              include: {
+                customer: {
+                  select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    phone: true,
+                    telegramChatId: true,
+                  },
                 },
-              },
-              vehicle: {
-                include: {
-                  customer: {
-                    select: {
-                      id: true,
-                      name: true,
-                      email: true,
-                      phone: true,
-                      telegramChatId: true,
+                vehicle: {
+                  include: {
+                    customer: {
+                      select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                        phone: true,
+                        telegramChatId: true,
+                      },
                     },
                   },
                 },
               },
             },
           },
-        },
-      }))
+        })
+      )
 
       if (!report) throw new Error('Status report not found')
 

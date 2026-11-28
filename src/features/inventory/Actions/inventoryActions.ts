@@ -16,6 +16,7 @@ import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { recordAbsoluteStockChange } from '../Lib/reconcileStock'
 import { moneyFromColumn } from '@/lib/money-prisma'
 import { deleteStoredFile } from '@/lib/storage'
+import { requireActiveSubscription } from '@/lib/features'
 
 export async function getInventoryPartsPaginated(params: {
   page?: number
@@ -71,8 +72,10 @@ export async function getInventoryPartsPaginated(params: {
         const lowStockDefault =
           Number.isFinite(parsedDefault) && parsedDefault > 0 ? parsedDefault : 0
 
-        const lowRows = await withTenant(organizationId, (tx) =>
-          tx.$queryRaw<{ id: string }[]>`
+        const lowRows = await withTenant(
+          organizationId,
+          (tx) =>
+            tx.$queryRaw<{ id: string }[]>`
         SELECT "id"
         FROM "inventory_parts"
         WHERE "organizationId" = ${organizationId}
@@ -101,9 +104,10 @@ export async function getInventoryPartsPaginated(params: {
 
       // Page and count together: read apart, the total can describe a
       // different set of rows from the one on screen.
-      const orderBy = sortColumn === 'supplier' 
-        ? { supplier: { name: dir as 'asc' | 'desc' } }
-        : { [sortColumn]: dir as 'asc' | 'desc' }
+      const orderBy =
+        sortColumn === 'supplier'
+          ? { supplier: { name: dir as 'asc' | 'desc' } }
+          : { [sortColumn]: dir as 'asc' | 'desc' }
 
       const [parts, total] = await withTenant(organizationId, async (tx) => [
         await tx.inventoryPart.findMany({
@@ -111,9 +115,9 @@ export async function getInventoryPartsPaginated(params: {
           orderBy,
           skip,
           take: pageSize,
-          include: { 
+          include: {
             gallery: { orderBy: { sortOrder: 'asc' } },
-            supplier: { select: { id: true, name: true } }
+            supplier: { select: { id: true, name: true } },
           },
         }),
         await tx.inventoryPart.count({ where }),
@@ -174,6 +178,7 @@ async function assertSupplierInOrg(
 export async function createInventoryPart(input: unknown) {
   return withAuth(
     async ({ userId, organizationId }) => {
+      await requireActiveSubscription(organizationId, 'create inventory parts')
       const data = createInventoryPartSchema.parse(input)
       await assertSupplierInOrg(data.supplierId, organizationId)
       const { gallery, ...rest } = data
@@ -181,19 +186,19 @@ export async function createInventoryPart(input: unknown) {
       const part = await withTenant(organizationId, async (tx) => {
         const created = await withBarcodeConflictMessage(organizationId, barcode, () =>
           tx.inventoryPart.create({
-          data: {
-            ...rest,
-            partNumber: rest.partNumber || undefined,
-            unit: rest.unit?.trim() || undefined,
-            barcode: barcode ?? undefined,
-            description: rest.description || undefined,
-            category: rest.category || undefined,
-            supplierId: rest.supplierId ?? undefined,
-            imageUrl: gallery?.[0]?.url || undefined,
-            location: rest.location || undefined,
-            userId,
-            organizationId,
-          },
+            data: {
+              ...rest,
+              partNumber: rest.partNumber || undefined,
+              unit: rest.unit?.trim() || undefined,
+              barcode: barcode ?? undefined,
+              description: rest.description || undefined,
+              category: rest.category || undefined,
+              supplierId: rest.supplierId ?? undefined,
+              imageUrl: gallery?.[0]?.url || undefined,
+              location: rest.location || undefined,
+              userId,
+              organizationId,
+            },
           })
         )
 
@@ -217,6 +222,7 @@ export async function createInventoryPart(input: unknown) {
       return part
     },
     {
+      requireSubscription: true,
       requiredPermissions: [
         { action: PermissionAction.CREATE, subject: PermissionSubject.INVENTORY },
       ],
@@ -301,19 +307,19 @@ export async function updateInventoryPart(input: unknown) {
       const result = await withBarcodeConflictMessage(organizationId, nextBarcode ?? null, () =>
         withTenant(organizationId, (tx) =>
           tx.inventoryPart.updateMany({
-          where: { id, organizationId },
-          data: {
-            ...updateData,
-            partNumber:
-              updateData.partNumber !== undefined ? updateData.partNumber || null : undefined,
-            unit: updateData.unit !== undefined ? updateData.unit.trim() || null : undefined,
-            barcode: nextBarcode,
-            description:
-              updateData.description !== undefined ? updateData.description || null : undefined,
-            category: updateData.category !== undefined ? updateData.category || null : undefined,
-            supplierId:
-              updateData.supplierId !== undefined ? updateData.supplierId || null : undefined,
-            location: updateData.location !== undefined ? updateData.location || null : undefined,
+            where: { id, organizationId },
+            data: {
+              ...updateData,
+              partNumber:
+                updateData.partNumber !== undefined ? updateData.partNumber || null : undefined,
+              unit: updateData.unit !== undefined ? updateData.unit.trim() || null : undefined,
+              barcode: nextBarcode,
+              description:
+                updateData.description !== undefined ? updateData.description || null : undefined,
+              category: updateData.category !== undefined ? updateData.category || null : undefined,
+              supplierId:
+                updateData.supplierId !== undefined ? updateData.supplierId || null : undefined,
+              location: updateData.location !== undefined ? updateData.location || null : undefined,
             },
           })
         )
@@ -552,24 +558,24 @@ export async function getInventoryPartsList() {
       // when depleted (which then correctly drives stock negative / backorder).
       return withTenant(organizationId, (tx) =>
         tx.inventoryPart.findMany({
-        where: { organizationId, isArchived: false },
-        select: {
-          id: true,
-          partNumber: true,
-          barcode: true,
-          name: true,
-          description: true,
-          unit: true,
-          unitCost: true,
-          sellPrice: true,
-          quantity: true,
-          category: true,
-          gallery: {
-            select: { id: true, url: true, sortOrder: true },
-            orderBy: { sortOrder: 'asc' },
+          where: { organizationId, isArchived: false },
+          select: {
+            id: true,
+            partNumber: true,
+            barcode: true,
+            name: true,
+            description: true,
+            unit: true,
+            unitCost: true,
+            sellPrice: true,
+            quantity: true,
+            category: true,
+            gallery: {
+              select: { id: true, url: true, sortOrder: true },
+              orderBy: { sortOrder: 'asc' },
+            },
           },
-        },
-        orderBy: { name: 'asc' },
+          orderBy: { name: 'asc' },
         })
       )
     },
@@ -592,8 +598,10 @@ export async function applyMarkupToAll(input: unknown) {
       const { multiplier, overrideExisting } = applyMarkupSchema.parse(input)
 
       // Use raw SQL to avoid Prisma's @updatedAt auto-update which changes sort order
-      const result = await withTenant(organizationId, (tx) =>
-        tx.$executeRaw`
+      const result = await withTenant(
+        organizationId,
+        (tx) =>
+          tx.$executeRaw`
       UPDATE "inventory_parts"
       SET "sellPrice" = ROUND(("unitCost" * ${multiplier})::numeric, 2)
       WHERE "organizationId" = ${organizationId}

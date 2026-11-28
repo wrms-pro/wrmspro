@@ -51,7 +51,6 @@
     "date": "Fecha",
     "type": "Tipo",
     "mileage": "Millaje",
-    "mileageMarine": "Horas de Motor",
     "status": "Estado",
     "technician": "Técnico",
     "invoiceNumber": "Número de Factura",

@@ -214,7 +214,9 @@ export const QuoteRightColumn = memo(function QuoteRightColumn({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <Label htmlFor="quoterightcolumn-select-1" className="text-xs">{t('details.status')}</Label>
+            <Label htmlFor="quoterightcolumn-select-1" className="text-xs">
+              {t('details.status')}
+            </Label>
             <Select
               value={state.status}
               onValueChange={(v) => {

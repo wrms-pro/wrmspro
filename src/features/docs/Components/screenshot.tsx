@@ -1,19 +1,19 @@
-import Image from 'next/image';
+import Image from 'next/image'
 
 type ScreenshotProps = {
   /** Plain-language name of the screen, e.g. "Work order detail page". */
-  screen: string;
+  screen: string
   /** Path under /public once a real capture exists. Omit to render the placeholder. */
-  src?: string;
+  src?: string
   /** Alt text describing what the capture shows. Required when src is set. */
-  alt?: string;
-  width?: number;
-  height?: number;
+  alt?: string
+  width?: number
+  height?: number
   /** What the reader should notice. Shown as the caption. */
-  caption?: string;
+  caption?: string
   /** Planned device for the capture. */
-  device?: 'desktop' | 'mobile';
-};
+  device?: 'desktop' | 'mobile'
+}
 
 /**
  * A WRMS Pro screenshot, or a clearly marked placeholder when the capture has
@@ -42,17 +42,19 @@ export function Screenshot({
           className="rounded-lg border border-fd-border"
         />
         {caption ? (
-          <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">{caption}</figcaption>
+          <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">
+            {caption}
+          </figcaption>
         ) : null}
       </figure>
-    );
+    )
   }
 
   // Readers never see a "screenshot required" box: the page reads fine without
   // the picture, and every missing capture is tracked in
   // docs/WRMS_SCREENSHOT_PLAN.md. Locally the placeholder still shows, so the
   // gaps are easy to spot while writing.
-  if (process.env.NODE_ENV === 'production') return null;
+  if (process.env.NODE_ENV === 'production') return null
 
   return (
     <figure className="not-prose my-6">
@@ -68,15 +70,17 @@ export function Screenshot({
         </span>
         <span className="text-sm font-medium text-fd-foreground">{screen}</span>
         <span className="text-xs text-fd-muted-foreground">
-          {device === 'mobile' ? 'Mobile capture' : 'Desktop capture'} · to be taken from the WRMS Pro
-          application
+          {device === 'mobile' ? 'Mobile capture' : 'Desktop capture'} · to be taken from the WRMS
+          Pro application
         </span>
       </div>
       {caption ? (
-        <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">{caption}</figcaption>
+        <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">
+          {caption}
+        </figcaption>
       ) : null}
     </figure>
-  );
+  )
 }
 
 /** A short screen recording. Placeholder until the client supplies one. */
@@ -84,10 +88,17 @@ export function Video({ title, src }: { title: string; src?: string }) {
   if (src) {
     return (
       <figure className="not-prose my-6">
-        <video controls preload="metadata" className="w-full rounded-lg border border-fd-border" src={src} />
-        <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">{title}</figcaption>
+        <video
+          controls
+          preload="metadata"
+          className="w-full rounded-lg border border-fd-border"
+          src={src}
+        />
+        <figcaption className="mt-2 text-center text-xs text-fd-muted-foreground">
+          {title}
+        </figcaption>
       </figure>
-    );
+    )
   }
   return (
     <div
@@ -100,5 +111,5 @@ export function Video({ title, src }: { title: string; src?: string }) {
       </span>
       {title}
     </div>
-  );
+  )
 }

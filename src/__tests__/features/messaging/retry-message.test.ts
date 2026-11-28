@@ -160,7 +160,10 @@ describe('retryFailedMessage', () => {
     expect(result.success).toBe(true)
     expect(smsMessage.findFirst).not.toHaveBeenCalled()
     // The chat id is the recipient for this channel, not a phone number.
-    expect(sendOnChannel).toHaveBeenCalledWith('telegram', expect.objectContaining({ to: 'chat-9' }))
+    expect(sendOnChannel).toHaveBeenCalledWith(
+      'telegram',
+      expect.objectContaining({ to: 'chat-9' })
+    )
   })
 
   it('records the retry in the audit log', async () => {

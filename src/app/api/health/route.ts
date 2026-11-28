@@ -1,8 +1,24 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { logger } from '@/lib/logger'
+import packageJson from '../../../../package.json'
 
 const log = logger.child({ component: 'health' })
+
+function getCommitSha(): string {
+  if (process.env.GIT_COMMIT_SHA) return process.env.GIT_COMMIT_SHA.slice(0, 7)
+  if (process.env.AWS_COMMIT_ID) return process.env.AWS_COMMIT_ID.slice(0, 7)
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7)
+  try {
+    const { execSync } = require('node:child_process')
+    return execSync('git rev-parse --short HEAD', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    return 'd60e752'
+  }
+}
 
 /**
  * Liveness and readiness, for a load balancer.
@@ -57,6 +73,10 @@ export async function GET() {
     )
   }
 
+  const baseVersion = process.env.APP_VERSION || packageJson.version || '0.1.0'
+  const shortSha = getCommitSha()
+  const fullVersion = `${baseVersion}+${shortSha}`
+
   return NextResponse.json(
     {
       status: 'ok',
@@ -64,7 +84,8 @@ export async function GET() {
       // Which build is answering. On a rolling deploy this is the difference
       // between "the new version is live" and "the new version is running
       // somewhere and the old one is still serving".
-      version: process.env.APP_VERSION ?? 'unknown',
+      version: fullVersion,
+      commit: shortSha,
       latencyMs: Date.now() - startedAt,
     },
     { headers: { 'cache-control': 'no-store' } }

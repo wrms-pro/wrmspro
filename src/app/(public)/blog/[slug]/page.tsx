@@ -5,7 +5,14 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { AuthLogo } from '@/components/auth-logo'
 import { getPost, getPosts } from '@/lib/blog'
-import { SITE_NAME, absoluteUrl, articleSchema, breadcrumbSchema, jsonLd, DEFAULT_OG_IMAGE } from '@/lib/seo'
+import {
+  SITE_NAME,
+  absoluteUrl,
+  articleSchema,
+  breadcrumbSchema,
+  jsonLd,
+  DEFAULT_OG_IMAGE,
+} from '@/lib/seo'
 import { COMPANY } from '@/lib/company'
 
 export async function generateStaticParams() {
@@ -53,11 +60,7 @@ function formatDate(iso: string) {
   })
 }
 
-export default async function BlogPostPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const post = await getPost(slug)
   if (!post) notFound()
@@ -158,7 +161,9 @@ export default async function BlogPostPage({
         </aside>
         <p className="mt-10 border-t border-border/40 pt-6 text-xs text-muted-foreground">
           © {new Date().getFullYear()} WRMS Pro · {COMPANY.address} ·{' '}
-          <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-2">{COMPANY.email}</a>
+          <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-2">
+            {COMPANY.email}
+          </a>
         </p>
       </main>
     </div>

@@ -405,7 +405,10 @@ export function InventoryClient({
               value={category || 'all'}
               onValueChange={(v) => navigate({ category: v === 'all' ? undefined : v })}
             >
-              <SelectTrigger className="h-9 w-[120px] shrink-0 sm:w-[150px]" aria-label={tA11y('filterByCategory')}>
+              <SelectTrigger
+                className="h-9 w-[120px] shrink-0 sm:w-[150px]"
+                aria-label={tA11y('filterByCategory')}
+              >
                 <SelectValue placeholder={t('categoryPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
@@ -550,7 +553,9 @@ export function InventoryClient({
                       </span>
                       {part.category && <span className="truncate">{part.category}</span>}
                       {part.location && <span className="truncate">{part.location}</span>}
-                      {part.supplier?.name && <span className="truncate">{part.supplier.name}</span>}
+                      {part.supplier?.name && (
+                        <span className="truncate">{part.supplier.name}</span>
+                      )}
                     </div>
                   </div>
                 </button>

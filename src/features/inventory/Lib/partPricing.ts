@@ -130,10 +130,7 @@ export function priceFromCostAndMarkup(cost: unknown, markupPercent: unknown): n
  * markup; see the note at the top of this file.
  */
 export function priceFromCostAndMultiplier(cost: unknown, multiplier: unknown): number {
-  return Money.fromNumber(parseNumber(cost))
-    .multiply(parseNumber(multiplier))
-    .round(2)
-    .toNumber()
+  return Money.fromNumber(parseNumber(cost)).multiply(parseNumber(multiplier)).round(2).toNumber()
 }
 
 /**
@@ -168,7 +165,7 @@ export function lineTotal(quantity: unknown, unitPrice: unknown): number {
  */
 export function readPartsPricingSettings(
   settings: Record<string, string | undefined>,
-  keys: { defaultMarkupPercent: string; markupAppliesToInventory: string },
+  keys: { defaultMarkupPercent: string; markupAppliesToInventory: string }
 ): Required<Omit<PricingSettings, 'priceList'>> {
   // `priceList` is deliberately not in the return type: it comes from the
   // customer, not from the workshop's settings, and the two are merged by the
@@ -181,11 +178,7 @@ export function readPartsPricingSettings(
 
 export function resolvePartPrice(
   part: PricedPart,
-  {
-    defaultMarkupPercent = 0,
-    markupAppliesToInventory = false,
-    priceList,
-  }: PricingSettings = {},
+  { defaultMarkupPercent = 0, markupAppliesToInventory = false, priceList }: PricingSettings = {}
 ): ResolvedPrice {
   const cost = parseNumber(part.unitCost)
   const sell = parseNumber(part.sellPrice)

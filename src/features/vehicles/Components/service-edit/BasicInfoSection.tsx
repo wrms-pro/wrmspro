@@ -101,7 +101,7 @@ export function BasicInfoSection({
       {selectedVehicleId && (
         <div className="space-y-1">
           <Label htmlFor="mileage" className="text-xs">
-            {serviceType === 'marine' ? t('mileageMarine') : t('mileage')}
+            {t('mileage')}
           </Label>
           <Input
             id="mileage"

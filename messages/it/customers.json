@@ -45,7 +45,6 @@
       "plate": "Targa",
       "vehicle": "Veicolo",
       "mileage": "Chilometraggio",
-      "mileageMarine": "Ore Motore",
       "services": "Servizi"
     },
     "noVehicles": "Nessun veicolo assegnato a questo cliente"

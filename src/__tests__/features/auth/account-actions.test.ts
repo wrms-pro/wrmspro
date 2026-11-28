@@ -146,9 +146,10 @@ describe('requestEmailChange', () => {
   it('escapes the name in the confirmation email', async () => {
     setupAuth()
     mockFindFirst.mockResolvedValue(null)
-    mockFindUnique
-      .mockResolvedValueOnce({ isSuperAdmin: false } as any)
-      .mockResolvedValueOnce({ name: '<img src=x onerror=alert(1)>', email: 'user@example.com' } as any)
+    mockFindUnique.mockResolvedValueOnce({ isSuperAdmin: false } as any).mockResolvedValueOnce({
+      name: '<img src=x onerror=alert(1)>',
+      email: 'user@example.com',
+    } as any)
     mockUpsert.mockResolvedValue({} as any)
 
     await requestEmailChange({ email: 'new@example.com' })
@@ -172,7 +173,10 @@ describe('requestEmailChange', () => {
 
     it('refuses without the current password', async () => {
       const result = await requestEmailChange({ email: 'new@example.com' })
-      expect(result).toMatchObject({ success: false, error: expect.stringMatching(/current password/i) })
+      expect(result).toMatchObject({
+        success: false,
+        error: expect.stringMatching(/current password/i),
+      })
       expect(mockUpsert).not.toHaveBeenCalled()
     })
 
@@ -185,7 +189,10 @@ describe('requestEmailChange', () => {
 
     it('proceeds with the right one', async () => {
       mockVerifyPassword.mockResolvedValue({ status: true })
-      const result = await requestEmailChange({ email: 'new@example.com', currentPassword: 'right' })
+      const result = await requestEmailChange({
+        email: 'new@example.com',
+        currentPassword: 'right',
+      })
       expect(result).toEqual({ success: true, data: { sent: true } })
       expect(mockVerifyPassword).toHaveBeenCalledWith(
         expect.objectContaining({ body: { password: 'right' } })

@@ -60,7 +60,9 @@
     "tireStorage": "Depo düzeni",
     "tireSetDetails": "Lastik takımı",
     "tireForecast": "Gelecek sezon",
-    "whatsapp": "WhatsApp"
+    "whatsapp": "WhatsApp",
+    "faultCodes": "Araçlar",
+    "equipment": "Equipment"
   },
   "search": "Ara...",
   "shortcut": "Ctrl+K",
@@ -89,7 +91,6 @@
     "telegram": "Telegram",
     "workshop": "Atölye",
     "vehicles": "Araçlar",
-    "vessels": "Tekneler",
     "reminders": "Hatırlatmalar",
     "workOrders": "İş Emirleri",
     "inspections": "Muayeneler",
@@ -120,6 +121,8 @@
     "tireHotel": "Lastik oteli",
     "whatsapp": "WhatsApp",
     "suppliers": "Tedarikçiler",
-    "purchaseOrders": "Satın alma siparişleri"
+    "purchaseOrders": "Satın alma siparişleri",
+    "faultCodes": "Araçlar",
+    "equipment": "Equipment"
   }
 }

@@ -97,7 +97,8 @@ export function freeSlots(args: {
   now: Date
 }): Slot[] {
   const { settings, technicianIds, busy, now } = args
-  if (technicianIds.length === 0 || settings.days.length === 0 || settings.open >= settings.close) return []
+  if (technicianIds.length === 0 || settings.days.length === 0 || settings.open >= settings.close)
+    return []
   const tz = settings.timeZone
   const earliest = now.getTime() + settings.noticeHours * 3_600_000
   const durationMs = settings.durationMinutes * 60_000
@@ -111,7 +112,11 @@ export function freeSlots(args: {
     if (!settings.days.includes(weekdayOf(day))) continue
     const dayOpen = zonedInstant(day, settings.open, tz).getTime()
     const dayClose = zonedInstant(day, settings.close, tz).getTime()
-    for (let start = dayOpen; start + durationMs <= dayClose && slots.length < MAX_SLOTS; start += STEP_MINUTES * 60_000) {
+    for (
+      let start = dayOpen;
+      start + durationMs <= dayClose && slots.length < MAX_SLOTS;
+      start += STEP_MINUTES * 60_000
+    ) {
       if (start < earliest) continue
       const end = start + durationMs
       const technicianId = technicianIds.find((id) =>

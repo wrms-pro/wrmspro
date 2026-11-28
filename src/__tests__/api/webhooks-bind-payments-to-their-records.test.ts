@@ -66,12 +66,20 @@ beforeEach(() => {
 describe('PayPal webhook', () => {
   const event = (customId: string) => ({
     event_type: 'PAYMENT.CAPTURE.COMPLETED',
-    resource: { id: 'cap-1', custom_id: customId, supplementary_data: { related_ids: { order_id: 'order-1' } } },
+    resource: {
+      id: 'cap-1',
+      custom_id: customId,
+      supplementary_data: { related_ids: { order_id: 'order-1' } },
+    },
   })
 
   it('refuses a body that names a record the order was not created for', async () => {
     // PayPal's copy of the order says it was for OWN; the body claims VICTIM.
-    verifyPayment.mockResolvedValue({ paid: true, amount: Money.fromString('1.00'), reference: `${OWN}:${ORG}` })
+    verifyPayment.mockResolvedValue({
+      paid: true,
+      amount: Money.fromString('1.00'),
+      reference: `${OWN}:${ORG}`,
+    })
 
     const res = await paypal(post('http://x/api/webhooks/paypal', event(`${VICTIM}:${ORG}`)))
 
@@ -89,14 +97,20 @@ describe('PayPal webhook', () => {
   })
 
   it('credits the record when the order agrees', async () => {
-    verifyPayment.mockResolvedValue({ paid: true, amount: Money.fromString('1.00'), reference: `${OWN}:${ORG}` })
+    verifyPayment.mockResolvedValue({
+      paid: true,
+      amount: Money.fromString('1.00'),
+      reference: `${OWN}:${ORG}`,
+    })
     serviceRecordFindFirst.mockResolvedValue({ id: OWN })
 
     const res = await paypal(post('http://x/api/webhooks/paypal', event(`${OWN}:${ORG}`)))
 
     expect(res.status).toBe(200)
     expect(paymentCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ serviceRecordId: OWN, externalId: 'order-1' }) })
+      expect.objectContaining({
+        data: expect.objectContaining({ serviceRecordId: OWN, externalId: 'order-1' }),
+      })
     )
   })
 })
@@ -116,7 +130,11 @@ describe('Vipps webhook', () => {
   })
 
   it('refuses when Vipps answers about a different reference', async () => {
-    verifyPayment.mockResolvedValue({ paid: true, amount: Money.fromString('1.00'), reference: 'inv-other-1' })
+    verifyPayment.mockResolvedValue({
+      paid: true,
+      amount: Money.fromString('1.00'),
+      reference: 'inv-other-1',
+    })
 
     const res = await vipps(
       post('http://x/api/webhooks/vipps', {
@@ -135,12 +153,17 @@ describe('Vipps webhook', () => {
     serviceRecordFindFirst.mockResolvedValue({ id: OWN })
 
     const res = await vipps(
-      post('http://x/api/webhooks/vipps', { reference, metadata: { orgId: ORG, serviceRecordId: OWN } })
+      post('http://x/api/webhooks/vipps', {
+        reference,
+        metadata: { orgId: ORG, serviceRecordId: OWN },
+      })
     )
 
     expect(res.status).toBe(200)
     expect(paymentCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ serviceRecordId: OWN, externalId: reference }) })
+      expect.objectContaining({
+        data: expect.objectContaining({ serviceRecordId: OWN, externalId: reference }),
+      })
     )
   })
 })

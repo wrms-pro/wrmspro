@@ -42,9 +42,7 @@ export function WhatsappMessageBubble({
   const isOutbound = message.direction === 'outbound'
   const failed = message.status === 'failed'
 
-  const time = mounted
-    ? formatTime(message.createdAt, timeFormat)
-    : ''
+  const time = mounted ? formatTime(message.createdAt, timeFormat) : ''
 
   const mediaSrc = isOutbound ? message.mediaUrl : `/api/protected/whatsapp/media/${message.id}`
 

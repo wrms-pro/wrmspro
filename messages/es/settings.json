@@ -150,6 +150,34 @@
       "priceLists": {
         "title": "Listas de precios",
         "description": "Precios de flota y profesionales"
+      },
+      "workOrderStatuses": {
+        "title": "Estados de orden de trabajo",
+        "description": "Fases y nombres de estado personalizados"
+      },
+      "openingHours": {
+        "title": "Horario de apertura y ausencias",
+        "description": "Horario semanal, cierres y festivos"
+      },
+      "warranty": {
+        "title": "Garantía",
+        "description": "Términos de garantía y límites"
+      },
+      "conditionMarks": {
+        "title": "Tipos de marca",
+        "description": "Renombre o recoloree los tipos incorporados, oculte los que nunca usa y añada los suyos. Cada tipo tiene una forma además de un color, para que se distinga también en una impresión en blanco y negro."
+      },
+      "shortcuts": {
+        "title": "Atajos",
+        "description": "Atajos de teclado"
+      },
+      "shareLinks": {
+        "title": "Enlaces para compartir",
+        "description": "Enlaces públicos y caducidad"
+      },
+      "dataImport": {
+        "title": "Importar hoja de cálculo",
+        "description": "Importar clientes, vehículos y piezas"
       }
     },
     "pro": "PRO"
@@ -194,9 +222,7 @@
     "serviceType": "Tipo de Servicio",
     "serviceTypeDescription": "Seleccione el tipo de servicio que ofrece su taller. Esto cambia las etiquetas de los campos en toda la aplicación.",
     "automotive": "Automotriz",
-    "automotiveDescription": "Coches, camiones y otros vehículos de carretera",
-    "marineService": "Marine",
-    "marineServiceDescription": "Barcos, yates y embarcaciones"
+    "automotiveDescription": "Coches, camiones y otros vehículos de carretera"
   },
   "account": {
     "profileTitle": "Perfil",
@@ -1613,5 +1639,136 @@
     "title": "Listas de precios",
     "unknownPart": "Pieza desconocida",
     "updated": "Lista de precios actualizada"
+  },
+  "workOrderStatuses": {
+    "title": "Estados de la orden de trabajo",
+    "description": "Sus propios nombres para los pasos de un trabajo. Cada uno pertenece a una de las tres etapas y aparece en el menú de esa etapa en cada orden de trabajo.",
+    "cardTitle": "Etapas y estados",
+    "suggestionsLabel": "Añadir rápido",
+    "suggestions": {
+      "readyForPickup": {
+        "name": "Listo para recoger",
+        "message": "Hola {customer_name}, su {vehicle} está listo para recoger. {company_name}"
+      },
+      "waitingForCustomer": {
+        "name": "Esperando al cliente"
+      },
+      "waitingForApproval": {
+        "name": "Esperando aprobación",
+        "message": "Hola {customer_name}, necesitamos su aprobación antes de continuar con su {vehicle}. Póngase en contacto con nosotros. {company_name}"
+      }
+    },
+    "stageHints": {
+      "pending": "Antes de empezar el trabajo. El trabajo cuenta como abierto.",
+      "in-progress": "Mientras se trabaja en el vehículo. El trabajo cuenta como abierto.",
+      "completed": "El trabajo está hecho. El cliente puede ver y pagar la factura, y el trabajo sale de la lista del técnico."
+    },
+    "add": "Añadir estado",
+    "builtIn": "Integrado",
+    "asksToNotify": "Ofrece avisar",
+    "notifyHint": "Cuando un trabajo llega a este estado, se ofrece enviar un mensaje al cliente. No se envía nada hasta que usted lo confirme.",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "empty": "Aún no hay estados propios aquí.",
+    "removeTitle": "¿Quitar {name}?",
+    "removeBody": "Desaparece de los menús. Los trabajos que lo tienen lo siguen mostrando.",
+    "addTitle": "Nuevo estado",
+    "editTitle": "Editar estado",
+    "dialogBody": "Un estado es un nombre con un color. La etapa a la que pertenece decide cómo se trata el trabajo.",
+    "name": "Nombre",
+    "namePlaceholder": "Listo para recoger",
+    "stage": "Etapa",
+    "color": "Color",
+    "notify": "Ofrecer avisar al cliente",
+    "message": "Mensaje",
+    "tokens": "Insertar:",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saved": "Estado guardado",
+    "failed": "No se pudo guardar el estado",
+    "messageEmptyHint": "Si se deja vacío, se envía el texto de arriba.",
+    "useSuggested": "Editar este texto"
+  },
+  "warranty": {
+    "title": "Garantía",
+    "description": "Defina lo que sus presupuestos y facturas dicen sobre la garantía. Cada documento nuevo parte de aquí, y aún puede cambiarlo en cada uno.",
+    "designHint": "Se imprime en la sección Garantía del diseño de sus facturas y presupuestos. Si ocultó esa sección en Plantillas, vuelva a activarla. El diseño Compacto no la incluye.",
+    "defaultStatus": "Los presupuestos y órdenes de trabajo nuevos dicen",
+    "status": {
+      "none": "Nada",
+      "included": "Garantía incluida",
+      "not_included": "Sin garantía"
+    },
+    "statusHint": {
+      "none": "La garantía no se menciona hasta que alguien la rellene en el documento.",
+      "included": "Los documentos nuevos empiezan con el plazo y los términos de abajo.",
+      "not_included": "Los documentos nuevos indican al cliente que no se incluye garantía del taller."
+    },
+    "includedTitle": "Cuando se incluye garantía",
+    "includedHint": "El plazo y los términos que recibe un documento cuando ofrece garantía.",
+    "months": "Duración (meses)",
+    "mileage": "Límite de distancia ({unit})",
+    "mileageHint": "Déjelo vacío si no hay límite de distancia.",
+    "terms": "Términos de garantía",
+    "termsPlaceholder": "p. ej. 12 meses en piezas y mano de obra. Las piezas de desgaste no están cubiertas.",
+    "termsHint": "Se imprime bajo la garantía en presupuestos y facturas.",
+    "notIncludedTitle": "Cuando no se incluye garantía",
+    "notIncludedHint": "Lo que lee el cliente cuando un documento dice que no se incluye garantía.",
+    "notIncludedText": "Declaración",
+    "notIncludedPlaceholder": "p. ej. El taller no ofrece garantía sobre piezas aportadas por el cliente. Sus derechos legales no se ven afectados.",
+    "legalHint": "Esto se refiere a la garantía propia de su taller. En muchos países, entre ellos la UE y el Reino Unido, los clientes tienen además derechos legales de garantía que no se pueden excluir. Si lo deja vacío, el documento dice que los derechos legales no se ven afectados.",
+    "applyTitle": "Usar estos valores en",
+    "applyToQuotes": "Presupuestos nuevos",
+    "applyToQuotesHint": "El cliente ve la garantía antes de aceptar.",
+    "applyToWorkOrders": "Órdenes de trabajo nuevas",
+    "applyToWorkOrdersHint": "Se imprime en la factura. Una orden de trabajo creada desde un presupuesto conserva lo que decía el presupuesto.",
+    "save": "Guardar configuración de garantía",
+    "saved": "Configuración de garantía guardada",
+    "saveFailed": "No se pudo guardar la configuración de garantía"
+  },
+  "markTypes": {
+    "title": "Tipos de marca",
+    "description": "Renombre o recoloree los tipos incorporados, oculte los que nunca usa y añada los suyos. Cada tipo tiene una forma además de un color, para que se distinga también en una impresión en blanco y negro.",
+    "cardTitle": "Tipos",
+    "add": "Añadir tipo",
+    "addTitle": "Nuevo tipo de marca",
+    "editTitle": "Editar tipo de marca",
+    "dialogBody": "Un nombre con sus propias palabras, una forma y un color. Relleno significa una marca grave.",
+    "previewHint": "Leve y grave",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej. Roce de bordillo",
+    "shape": "Forma",
+    "color": "Color",
+    "customColor": "Color hex",
+    "colorInvalid": "Escriba el color como seis dígitos hex, como #2563eb",
+    "hidden": "Oculto en el selector",
+    "hiddenHint": "Las marcas de este tipo se siguen mostrando e imprimiendo.",
+    "hiddenBadge": "Oculto",
+    "builtin": "Incorporado",
+    "show": "Mostrar en el selector",
+    "hide": "Ocultar del selector",
+    "edit": "Editar",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "restore": "Restaurar",
+    "restoreTitle": "¿Restaurar «{name}»?",
+    "restoreBody": "El tipo vuelve al nombre, la forma y el color con los que viene la aplicación.",
+    "remove": "Eliminar",
+    "removeTitle": "¿Eliminar «{name}»?",
+    "removeBody": "Solo se puede eliminar un tipo que ninguna marca use. Ocúltelo si existen marcas de este tipo.",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "saved": "Guardado",
+    "failed": "No se pudo guardar",
+    "shapes": {
+      "circle": "Círculo",
+      "diamond": "Rombo",
+      "triangle": "Triángulo",
+      "square": "Cuadrado",
+      "cross": "Cruz",
+      "hex": "Hexágono"
+    }
   }
 }

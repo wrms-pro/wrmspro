@@ -369,10 +369,7 @@ export function SearchCommand() {
             matched" are different answers, and only one of them means the
             operator should try a different word. */}
         {searchError && !loading && (
-          <div
-            role="alert"
-            className="flex items-start gap-2 px-4 py-3 text-sm text-warning"
-          >
+          <div role="alert" className="flex items-start gap-2 px-4 py-3 text-sm text-warning">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{t('searchFailed')}</span>
           </div>

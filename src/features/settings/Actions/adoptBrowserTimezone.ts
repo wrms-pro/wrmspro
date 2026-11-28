@@ -40,26 +40,29 @@ const input = z.object({
  * an admin has meanwhile made in settings.
  */
 export async function adoptBrowserTimezone(raw: unknown) {
-  return withAuth(async ({ userId, organizationId }) => {
-    const { timezone } = input.parse(raw)
+  return withAuth(
+    async ({ userId, organizationId }) => {
+      const { timezone } = input.parse(raw)
 
-    const adopted = await withTenant(organizationId, async (tx) => {
-      const existing = await tx.appSetting.findUnique({
-        where: { organizationId_key: { organizationId, key: SETTING_KEYS.TIMEZONE } },
-        select: { value: true },
+      const adopted = await withTenant(organizationId, async (tx) => {
+        const existing = await tx.appSetting.findUnique({
+          where: { organizationId_key: { organizationId, key: SETTING_KEYS.TIMEZONE } },
+          select: { value: true },
+        })
+        if (existing?.value) return false
+
+        // createMany + skipDuplicates: the unique (organizationId, key) index
+        // makes the second of two racing writers a no-op rather than an error.
+        await tx.appSetting.createMany({
+          data: [{ organizationId, userId, key: SETTING_KEYS.TIMEZONE, value: timezone }],
+          skipDuplicates: true,
+        })
+        return true
       })
-      if (existing?.value) return false
 
-      // createMany + skipDuplicates: the unique (organizationId, key) index
-      // makes the second of two racing writers a no-op rather than an error.
-      await tx.appSetting.createMany({
-        data: [{ organizationId, userId, key: SETTING_KEYS.TIMEZONE, value: timezone }],
-        skipDuplicates: true,
-      })
-      return true
-    })
-
-    if (adopted) revalidatePath('/', 'layout')
-    return { adopted }
-  })
+      if (adopted) revalidatePath('/', 'layout')
+      return { adopted }
+    },
+    { skipSubscriptionCheck: true }
+  )
 }

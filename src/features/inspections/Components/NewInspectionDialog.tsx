@@ -57,7 +57,7 @@ export function NewInspectionDialog({
   templates: TemplateOption[]
   preselectedVehicleId?: string
 }) {
-  const t = useTranslations("inspections.new");
+  const t = useTranslations('inspections.new')
   const router = useRouter()
   const serviceType = useServiceType()
   const [isPending, startTransition] = useTransition()
@@ -78,24 +78,26 @@ export function NewInspectionDialog({
       setVehiclesError(false)
       // A failed load used to leave an empty picker and a disabled button
       // with nothing to say why (tester report issue 12).
-      getVehicles().then((result) => {
-        if (!result.success) setVehiclesError(true)
-        if (result.success && result.data) {
-          setVehicles(
-            result.data.map((v) => ({
-              id: v.id,
-              make: v.make,
-              model: v.model,
-              year: v.year,
-              licensePlate: v.licensePlate,
-            }))
-          )
-        }
-        setLoadingVehicles(false)
-      }).catch(() => {
-        setVehiclesError(true)
-        setLoadingVehicles(false)
-      })
+      getVehicles()
+        .then((result) => {
+          if (!result.success) setVehiclesError(true)
+          if (result.success && result.data) {
+            setVehicles(
+              result.data.map((v) => ({
+                id: v.id,
+                make: v.make,
+                model: v.model,
+                year: v.year,
+                licensePlate: v.licensePlate,
+              }))
+            )
+          }
+          setLoadingVehicles(false)
+        })
+        .catch(() => {
+          setVehiclesError(true)
+          setLoadingVehicles(false)
+        })
     }
   }, [open, vehicles.length])
 
@@ -137,23 +139,24 @@ export function NewInspectionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogTitle>{t('title')}</DialogTitle>
           <DocsLink href="/docs/workshop/inspections" variant="hint" className="self-start" />
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label>{t("vehicle")}</Label>
+            <Label>{t('vehicle')}</Label>
             {loadingVehicles ? (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
-                {t("loadingVehicles")}
+                {t('loadingVehicles')}
               </div>
             ) : (
               <Popover open={vehiclePopoverOpen} onOpenChange={setVehiclePopoverOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox" aria-label={t("vehicle")}
+                    role="combobox"
+                    aria-label={t('vehicle')}
                     aria-expanded={vehiclePopoverOpen}
                     className="w-full justify-between font-normal"
                   >
@@ -170,9 +173,9 @@ export function NewInspectionDialog({
                 </PopoverTrigger>
                 <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
                   <Command>
-                    <CommandInput placeholder={t("searchVehicles")} />
+                    <CommandInput placeholder={t('searchVehicles')} />
                     <CommandList>
-                      <CommandEmpty>{t("noVehicles")}</CommandEmpty>
+                      <CommandEmpty>{t('noVehicles')}</CommandEmpty>
                       <CommandGroup>
                         {vehicles.map((v) => {
                           const label = `${v.year} ${v.make} ${v.model}${v.licensePlate ? ` (${v.licensePlate})` : ''}`
@@ -203,26 +206,26 @@ export function NewInspectionDialog({
             )}
             {vehiclesError && (
               <p role="alert" className="text-xs text-destructive-text">
-                {t("loadVehiclesFailed")}
+                {t('loadVehiclesFailed')}
               </p>
             )}
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="newinspectiondialog-select-1">{t("template")}</Label>
+              <Label htmlFor="newinspectiondialog-select-1">{t('template')}</Label>
               <Link
                 href="/settings/templates?tab=inspections"
                 className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                 onClick={() => onOpenChange(false)}
               >
                 <Settings className="h-3 w-3" />
-                {t("manageTemplates")}
+                {t('manageTemplates')}
               </Link>
             </div>
             <Select value={templateId} onValueChange={setTemplateId} required>
               <SelectTrigger id="newinspectiondialog-select-1">
-                <SelectValue placeholder={t("selectTemplate")} />
+                <SelectValue placeholder={t('selectTemplate')} />
               </SelectTrigger>
               <SelectContent>
                 {templates.map((t) => (
@@ -235,25 +238,25 @@ export function NewInspectionDialog({
             </Select>
             {templates.length === 0 && (
               <p role="status" className="text-xs text-muted-foreground">
-                {t("noTemplates")}
+                {t('noTemplates')}
               </p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label>{serviceType === 'marine' ? 'Engine Hours' : 'Mileage'} (optional)</Label>
+            <Label>{'Mileage'} (optional)</Label>
             <Input
               type="number"
               value={mileage}
               onChange={(e) => setMileage(e.target.value)}
-              placeholder={serviceType === 'marine' ? 'Current engine hours' : 'Current mileage'}
+              placeholder="Current mileage"
               min={0}
             />
           </div>
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {t("cancel")}
+              {t('cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting || isPending || !vehicleId || !templateId}>
               {(isSubmitting || isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

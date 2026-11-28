@@ -41,11 +41,14 @@ function request(category: string, headers: Record<string, string> = {}) {
   // A real Request, because the route reads `Range` off it now. `{}` worked
   // while the request was unused, and the day it stopped being unused every
   // test here failed on `headers.get` rather than on anything it asserts.
-  return GET(new Request(`https://shop.test/api/protected/files/${ORG}/${category}/a1b2c3.png`, {
-    headers,
-  }) as never, {
-    params: Promise.resolve({ path: [ORG, category, 'a1b2c3.png'] }),
-  })
+  return GET(
+    new Request(`https://shop.test/api/protected/files/${ORG}/${category}/a1b2c3.png`, {
+      headers,
+    }) as never,
+    {
+      params: Promise.resolve({ path: [ORG, category, 'a1b2c3.png'] }),
+    }
+  )
 }
 
 function signedInAs(options: { isSuperAdmin?: boolean } = {}) {

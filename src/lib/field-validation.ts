@@ -69,10 +69,7 @@ export function optionalEmailField(message = 'Enter a valid email address') {
   return z
     .string()
     .trim()
-    .refine(
-      (v) => v === '' || EMAIL_SHAPE.test(v.toLowerCase()),
-      message
-    )
+    .refine((v) => v === '' || EMAIL_SHAPE.test(v.toLowerCase()), message)
     .optional()
     .or(z.literal(''))
 }
@@ -98,9 +95,7 @@ export function optionalPhoneField(
     .or(z.literal(''))
 }
 
-export function optionalCustomerNumberField(
-  message = 'Customer number must contain digits only'
-) {
+export function optionalCustomerNumberField(message = 'Customer number must contain digits only') {
   return z
     .string()
     .trim()

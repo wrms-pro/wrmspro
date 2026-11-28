@@ -1,8 +1,8 @@
-import { revalidateInventory } from "./revalidateInventory";
-import { processOrgLowStock } from "@/lib/cron/low-stock-alerts";
-import { logger } from "@/lib/logger";
+import { revalidateInventory } from './revalidateInventory'
+import { processOrgLowStock } from '@/lib/cron/low-stock-alerts'
+import { logger } from '@/lib/logger'
 
-const log = logger.child({ component: "inventory" });
+const log = logger.child({ component: 'inventory' })
 
 /**
  * Call after anything changes stock: a job consuming parts, a quote being
@@ -23,11 +23,11 @@ const log = logger.child({ component: "inventory" });
  * logged and swallowed — the hourly sweep remains the backstop.
  */
 export async function onInventoryChanged(organizationId: string) {
-  revalidateInventory();
+  revalidateInventory()
 
   try {
-    await processOrgLowStock(organizationId);
+    await processOrgLowStock(organizationId)
   } catch (error) {
-    log.error("Immediate low-stock check failed", { err: error });
+    log.error('Immediate low-stock check failed', { err: error })
   }
 }

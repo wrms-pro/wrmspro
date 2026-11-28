@@ -51,6 +51,7 @@ export async function cancelSubscription() {
       return setCancelAtPeriodEnd(organizationId, true)
     },
     {
+      skipSubscriptionCheck: true,
       audit: () => ({
         action: 'subscription.cancel',
         entity: 'Subscription',
@@ -69,6 +70,7 @@ export async function resumeSubscription() {
       return setCancelAtPeriodEnd(organizationId, false)
     },
     {
+      skipSubscriptionCheck: true,
       audit: () => ({
         action: 'subscription.resume',
         entity: 'Subscription',

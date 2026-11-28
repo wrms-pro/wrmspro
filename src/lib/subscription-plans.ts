@@ -21,7 +21,11 @@ export function isBillingInterval(value: unknown): value is BillingInterval {
   return value === 'month' || value === 'year'
 }
 
-export function priceIdForPlan(plan: PricedPlan, config: StripeConfig, interval: BillingInterval = 'month'): string {
+export function priceIdForPlan(
+  plan: PricedPlan,
+  config: StripeConfig,
+  interval: BillingInterval = 'month'
+): string {
   if (interval === 'year') {
     switch (plan) {
       case 'starter':
@@ -80,7 +84,11 @@ export function planAndIntervalForPriceId(
 }
 
 /** The plan record for a priced plan, named so planForSubscription recognises it. */
-export async function planRecordFor(plan: PricedPlan, config: StripeConfig, interval: BillingInterval = 'month') {
+export async function planRecordFor(
+  plan: PricedPlan,
+  config: StripeConfig,
+  interval: BillingInterval = 'month'
+) {
   const pricing = PLAN_PRICING[plan]
   const stripePriceId = priceIdForPlan(plan, config, interval) || null
   const data = {
@@ -131,7 +139,9 @@ export function summariseStripeSubscription(
     plan: match?.plan ?? null,
     interval: match?.interval ?? 'month',
     extraUsers: seatPrices.length > 0 ? (extra?.quantity ?? 0) : null,
-    currentPeriodStart: base?.current_period_start ? new Date(base.current_period_start * 1000) : null,
+    currentPeriodStart: base?.current_period_start
+      ? new Date(base.current_period_start * 1000)
+      : null,
     currentPeriodEnd: base?.current_period_end ? new Date(base.current_period_end * 1000) : null,
   }
 }
@@ -142,4 +152,10 @@ export function summariseStripeSubscription(
  * checkout creates a second subscription, the app forgets the first, and
  * Stripe keeps charging for both.
  */
-export const LIVE_STRIPE_STATUSES: readonly string[] = ['active', 'trialing', 'past_due', 'unpaid', 'incomplete']
+export const LIVE_STRIPE_STATUSES: readonly string[] = [
+  'active',
+  'trialing',
+  'past_due',
+  'unpaid',
+  'incomplete',
+]

@@ -35,24 +35,25 @@ Each card shows what the app does and its status:
 
 | Category | Apps | Set up in | Guide |
 |---|---|---|---|
-| Email sending | Your own SMTP server, Resend, Postmark, Mailgun, SendGrid or Amazon SES. Without one, emails go out from the shared WRMS Pro sender. | **Settings → Providers** | [Customer notifications](/docs/customer-experience/customer-notifications) |
+| Email sending | Your own SMTP server, Resend, Postmark, Mailgun, SendGrid or Amazon SES. | **Settings → Providers** | [Customer notifications](/docs/customer-experience/customer-notifications) |
 | SMS | Twilio, Vonage, Telnyx | **Settings → Providers** | [SMS](/docs/customer-experience/sms) |
 | WhatsApp | Twilio or Meta WhatsApp Cloud API | **Settings → Providers** | [WhatsApp](/docs/customer-experience/whatsapp) |
 | Telegram | Your own Telegram bot | **Settings → Providers** | [Telegram](/docs/customer-experience/telegram) |
-| Online payments | Stripe, PayPal (and Vipps MobilePay in Norway) | **Settings → Payment** | [Payments](/docs/billing/payments) |
-| AI | OpenAI or Anthropic, with your own account | The **OpenAI** or **Anthropic** card in **Apps & API** | [AI assistant](/docs/administration/ai-assistant) |
+| Online payments | Stripe, PayPal AUD | **Settings → Payment** or **Apps & API** | [PayPal integration](/docs/administration/paypal-integration) |
+| Accounting | Xero Australia, QuickBooks Online, Zoho Books | **Apps & API → Accounting** | [Xero integration](/docs/administration/xero-integration) |
+| AI & Voice | OpenAI, Anthropic, Whisper Speech-to-Text, Custom OpenAI-Compatible | **Apps & API → AI** | [AI assistant](/docs/administration/ai-assistant) |
+| Cloud Storage | Amazon S3 / Cloudflare R2 Remote Encrypted Backups | **Settings → Data** or **Apps & API** | [Backup destinations](/docs/administration/backup-destinations) |
+| Calendar & Video | Google Calendar, Microsoft 365, Zoom Meetings | **Apps & API** | [Apps & API](/docs/administration/integrations) |
+| Vehicle registry | RegCheck (AU/NZ), NHTSA vPIC, RDW, Vegvesen, Openapi Automotive | **Apps & API → Registry** | [Apps & API](/docs/administration/integrations) |
 
 Usage charges for SMS, WhatsApp, payments and AI are billed to your own account with each provider, at the provider's rates.
 
-## Coming soon
+## Future Connectors & Proclamations
 
-Listed in **Apps & API** as **Coming soon**, and not available yet:
+Listed as future enterprise expansion roadmap items (subject to owner approval):
 
-- **Vehicle registry look-ups** that fill in a vehicle from its plate: RegCheck (Australia and New Zealand), Statens vegvesen (Norway), Openapi Automotive (Europe).
-- **Google Calendar** and **Zoom**.
-- **Accounting**: QuickBooks Online.
-
-Xero, MYOB and parts ordering (for example Burson EzyParts) are not available either. Until an accounting connection exists, use the [Reports](/docs/workshop/reports) CSV exports for your bookkeeper, and record parts orders on a [purchase order](/docs/inventory/purchase-orders).
+- **Australian Parts Catalogues**: Burson EzyParts and Repco Navigator Pro integrations for live trade pricing and direct purchase order dispatch.
+- **MYOB Connector**: Australian desktop AccountRight and Business API connector (formally proposed in `APPROVALS_REQUIRED.md`).
 
 ## Webhooks and the API
 

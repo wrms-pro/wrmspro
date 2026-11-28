@@ -281,7 +281,11 @@ export function validateUpload(
   const ooxml = resolveOoxml(bytes)
   if (ooxml) {
     if (!policy.allow.includes(ooxml.ext)) {
-      return { ok: false, error: `${ooxml.ext.toUpperCase()} files are not allowed here`, status: 400 }
+      return {
+        ok: false,
+        error: `${ooxml.ext.toUpperCase()} files are not allowed here`,
+        status: 400,
+      }
     }
     return { ok: true, extension: ooxml.ext, mime: ooxml.mime }
   }
@@ -391,6 +395,9 @@ export async function receiveUpload(
   request: Request,
   options: UploadPolicy & { organizationId: string; category: string }
 ): Promise<ReceivedUpload> {
+  const { requireActiveSubscription } = await import('@/lib/features')
+  await requireActiveSubscription(options.organizationId, 'upload files')
+
   const formData = await request.formData()
   const file = formData.get('file') as File | null
   if (!file) return { ok: false, error: 'No file provided', status: 400 }

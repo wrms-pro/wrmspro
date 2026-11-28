@@ -96,7 +96,10 @@ export function AppCard({
           <div className="absolute inset-0 bg-linear-to-r from-brand/70 via-brand/15 to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100" />
         </div>
       </div>
-      <div data-slot="app-card-content" className={cn('min-h-0 flex-1 p-5 pt-4 text-sm', contentClassName)}>
+      <div
+        data-slot="app-card-content"
+        className={cn('min-h-0 flex-1 p-5 pt-4 text-sm', contentClassName)}
+      >
         {children}
       </div>
       {footer && (

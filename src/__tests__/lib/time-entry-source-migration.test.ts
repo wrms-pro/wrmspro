@@ -34,6 +34,8 @@ describe('time entry source and adjuster migration', () => {
 
   it('keeps the record of a correction when its author is deleted', () => {
     expect(migration).toMatch(/"adjustedById"\) REFERENCES "users"\("id"\) ON DELETE SET NULL/)
-    expect(schema).toMatch(/adjustedBy\s+User\?\s+@relation\("TimeEntryAdjustedBy"[^)]*onDelete: SetNull\)/)
+    expect(schema).toMatch(
+      /adjustedBy\s+User\?\s+@relation\("TimeEntryAdjustedBy"[^)]*onDelete: SetNull\)/
+    )
   })
 })

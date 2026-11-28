@@ -4,6 +4,7 @@ import { AppCard } from '@/components/app-card'
 import { useRef, useState } from 'react'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -22,6 +23,7 @@ import {
   ArrowRight,
   Download,
   FileArchive,
+  FileSpreadsheet,
   Loader2,
   ShieldCheck,
   Trash2,
@@ -414,8 +416,7 @@ export function DataSettings({
           const ageHours = (now.getTime() - new Date(lastBackupAt).getTime()) / 3_600_000
           // Hourly schedule: green while fresh, amber once a couple of runs were
           // missed, red when a whole day has passed.
-          const dot =
-            ageHours < 3 ? 'bg-success' : ageHours < 26 ? 'bg-warning' : 'bg-destructive'
+          const dot = ageHours < 3 ? 'bg-success' : ageHours < 26 ? 'bg-warning' : 'bg-destructive'
           return (
             <AppCard
               icon={ShieldCheck}
@@ -548,6 +549,18 @@ export function DataSettings({
         <AppCard icon={ArrowRight} title={t('data.importFromOther')} contentClassName="space-y-4">
           <p className="text-sm text-muted-foreground">{t('data.importFromOtherDescription')}</p>
           <div className="flex flex-wrap gap-4">
+            {/* CSV Spreadsheet Import Wizard */}
+            <Link
+              href="/settings/data/import"
+              className="group flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-all hover:border-brand/50 hover:shadow-md"
+            >
+              <FileSpreadsheet className="h-6 w-6 text-brand-text" />
+              <div className="text-left">
+                <p className="text-sm font-medium">CSV Spreadsheet Import</p>
+                <p className="text-xs text-muted-foreground">Customers, vehicles, and inventory</p>
+              </div>
+            </Link>
+
             {/* LubeLog */}
             <button
               type="button"

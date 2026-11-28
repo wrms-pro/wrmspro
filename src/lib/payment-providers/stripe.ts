@@ -1,17 +1,12 @@
-import Stripe from "stripe";
-import type {
-  PaymentProvider,
-  CheckoutRequest,
-  CheckoutResult,
-  VerifyResult,
-} from "./types";
-import { Money } from "@/lib/money";
+import Stripe from 'stripe'
+import type { PaymentProvider, CheckoutRequest, CheckoutResult, VerifyResult } from './types'
+import { Money } from '@/lib/money'
 
 export class StripeProvider implements PaymentProvider {
-  private stripe: Stripe;
+  private stripe: Stripe
 
   constructor(secretKey: string) {
-    this.stripe = new Stripe(secretKey);
+    this.stripe = new Stripe(secretKey)
   }
 
   /**
@@ -19,13 +14,13 @@ export class StripeProvider implements PaymentProvider {
    * is waiting on the answer, so it gets one attempt and a short deadline.
    */
   async validateCredentials(): Promise<void> {
-    await this.stripe.balance.retrieve({}, { timeout: 10_000, maxNetworkRetries: 0 });
+    await this.stripe.balance.retrieve({}, { timeout: 10_000, maxNetworkRetries: 0 })
   }
 
   async createCheckout(req: CheckoutRequest): Promise<CheckoutResult> {
     const session = await this.stripe.checkout.sessions.create({
-      mode: "payment",
-      payment_method_types: ["card"],
+      mode: 'payment',
+      payment_method_types: ['card'],
       line_items: [
         {
           price_data: {
@@ -46,29 +41,29 @@ export class StripeProvider implements PaymentProvider {
       },
       success_url: `${req.successUrl}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: req.cancelUrl,
-    });
+    })
 
     if (!session.url) {
-      throw new Error("Failed to create Stripe checkout session");
+      throw new Error('Failed to create Stripe checkout session')
     }
 
     return {
       redirectUrl: session.url,
       externalId: session.id,
-    };
+    }
   }
 
   async verifyPayment(externalId: string): Promise<VerifyResult | null> {
     try {
-      const session = await this.stripe.checkout.sessions.retrieve(externalId);
+      const session = await this.stripe.checkout.sessions.retrieve(externalId)
       return {
-        paid: session.payment_status === "paid",
+        paid: session.payment_status === 'paid',
         // Stripe reports integer minor units. Rescale rather than divide:
         // Stripe's scale is 2, Money's is 4.
         amount: Money.fromScaledInt(BigInt(session.amount_total ?? 0) * 100n),
-      };
+      }
     } catch {
-      return null;
+      return null
     }
   }
 }

@@ -50,9 +50,9 @@ const icons: Record<ModalType, React.ReactNode> = {
  * makes it look like WRMS Pro rather than a library default.
  */
 const chip: Record<ModalType, string> = {
-  error: 'from-destructive/12 to-destructive/4 text-destructive-text ring-destructive/25 dark:text-destructive-text',
-  success:
-    'from-success/12 to-success/4 text-success ring-success/25 dark:text-success',
+  error:
+    'from-destructive/12 to-destructive/4 text-destructive-text ring-destructive/25 dark:text-destructive-text',
+  success: 'from-success/12 to-success/4 text-success ring-success/25 dark:text-success',
   info: 'from-info/12 to-info/4 text-info ring-info/25 dark:text-info',
   warning: 'from-warning/12 to-warning/4 text-warning ring-warning/25 dark:text-warning',
 }
@@ -91,7 +91,9 @@ export function GlassModal() {
             </div>
             <DialogHeader className="min-w-0 flex-1 gap-0.5 self-center pr-6 text-left sm:text-left">
               <DialogTitle className="text-sm font-semibold tracking-tight">{title}</DialogTitle>
-              <DialogDescription className="whitespace-pre-line break-words text-sm leading-relaxed">{message}</DialogDescription>
+              <DialogDescription className="whitespace-pre-line break-words text-sm leading-relaxed">
+                {message}
+              </DialogDescription>
             </DialogHeader>
           </div>
           {/* Signature hairline: status hue under the chip, gone by the far edge. */}

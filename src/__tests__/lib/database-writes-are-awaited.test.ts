@@ -75,10 +75,7 @@ for (const file of sourceFiles(ROOT)) {
     // shape for a gate: noise where it runs, silence where it matters.
     while (
       i >= 0 &&
-      (source[i] === ' ' ||
-        source[i] === '\t' ||
-        source[i] === '\n' ||
-        source[i] === '\r')
+      (source[i] === ' ' || source[i] === '\t' || source[i] === '\n' || source[i] === '\r')
     )
       i--
     const previous = i >= 0 ? source[i] : ';'
@@ -91,7 +88,10 @@ for (const file of sourceFiles(ROOT)) {
     const consumed = /\b(?:await|return|void|yield)\b/.test(line)
 
     if (!continues && !consumed) {
-      const relative = file.slice(process.cwd().length + 1).split('\\').join('/')
+      const relative = file
+        .slice(process.cwd().length + 1)
+        .split('\\')
+        .join('/')
       const lineNumber = source.slice(0, match.index).split('\n').length
       floating.push(`${relative}:${lineNumber}  ${line.trim().slice(0, 80)}`)
     }
@@ -110,7 +110,8 @@ describe('database writes are awaited', () => {
     expect(
       floating,
       'a write with nothing awaiting it can be cut short when the request ends, ' +
-        'and its rejection reaches no catch and no log:\n' + floating.join('\n')
+        'and its rejection reaches no catch and no log:\n' +
+        floating.join('\n')
     ).toEqual([])
   })
 })

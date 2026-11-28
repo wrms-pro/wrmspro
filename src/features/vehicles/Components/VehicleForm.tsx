@@ -90,7 +90,6 @@ export function VehicleForm({
   defaultCustomerId,
 }: VehicleFormProps) {
   const serviceType = useServiceType()
-  const isMarine = serviceType === 'marine'
   const router = useRouter()
   const modal = useGlassModal()
   const t = useTranslations('vehicles.form')
@@ -185,9 +184,9 @@ export function VehicleForm({
   // only empty fields, through the same path as a scanned document.
   const [lookingUp, setLookingUp] = useState<'nhtsa' | 'rdw' | null>(null)
   const lookUp = async (source: 'nhtsa' | 'rdw') => {
-    const field = formRef.current?.elements.namedItem(source === 'nhtsa' ? 'vin' : 'licensePlate') as
-      | HTMLInputElement
-      | null
+    const field = formRef.current?.elements.namedItem(
+      source === 'nhtsa' ? 'vin' : 'licensePlate'
+    ) as HTMLInputElement | null
     setLookingUp(source)
     try {
       const result = await lookupVehicleRegistry({ source, query: field?.value ?? '' })
@@ -401,7 +400,8 @@ export function VehicleForm({
                   <PopoverTrigger asChild>
                     <Button
                       variant="outline"
-                      role="combobox" aria-label={t('customer')}
+                      role="combobox"
+                      aria-label={t('customer')}
                       aria-expanded={customerOpen}
                       className="w-full justify-between font-normal"
                     >
@@ -509,11 +509,11 @@ export function VehicleForm({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="make">{isMarine ? t('makeMarine') : t('make')}</Label>
+                  <Label htmlFor="make">{t('make')}</Label>
                   <Input
                     id="make"
                     name="make"
-                    placeholder={isMarine ? 'Boston Whaler' : 'Toyota'}
+                    placeholder="Toyota"
                     defaultValue={vehicle?.make}
                     required
                   />
@@ -523,7 +523,7 @@ export function VehicleForm({
                   <Input
                     id="model"
                     name="model"
-                    placeholder={isMarine ? 'Montauk 170' : 'Camry'}
+                    placeholder="Camry"
                     defaultValue={vehicle?.model}
                     required
                   />
@@ -547,7 +547,7 @@ export function VehicleForm({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="mileage">{isMarine ? t('mileageMarine') : t('mileage')}</Label>
+                  <Label htmlFor="mileage">{t('mileage')}</Label>
                   <Input
                     id="mileage"
                     name="mileage"
@@ -561,20 +561,18 @@ export function VehicleForm({
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="vin">{isMarine ? t('vinMarine') : t('vin')}</Label>
-                    {!isMarine && (
-                      <Button
-                        type="button"
-                        variant="link"
-                        size="xs"
-                        className="h-auto px-0"
-                        disabled={lookingUp !== null}
-                        onClick={() => lookUp('nhtsa')}
-                      >
-                        {lookingUp === 'nhtsa' && <Loader2 className="animate-spin" aria-hidden />}
-                        Look up VIN
-                      </Button>
-                    )}
+                    <Label htmlFor="vin">{t('vin')}</Label>
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="xs"
+                      className="h-auto px-0"
+                      disabled={lookingUp !== null}
+                      onClick={() => lookUp('nhtsa')}
+                    >
+                      {lookingUp === 'nhtsa' && <Loader2 className="animate-spin" aria-hidden />}
+                      Look up VIN
+                    </Button>
                   </div>
                   <Input
                     id="vin"
@@ -585,23 +583,19 @@ export function VehicleForm({
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="licensePlate">
-                      {isMarine ? t('licensePlateMarine') : t('licensePlate')}
-                    </Label>
-                    {!isMarine && (
-                      <Button
-                        type="button"
-                        variant="link"
-                        size="xs"
-                        className="h-auto px-0"
-                        disabled={lookingUp !== null}
-                        onClick={() => lookUp('rdw')}
-                        title="Dutch plates, from RDW Open Data"
-                      >
-                        {lookingUp === 'rdw' && <Loader2 className="animate-spin" aria-hidden />}
-                        Look up NL plate
-                      </Button>
-                    )}
+                    <Label htmlFor="licensePlate">{t('licensePlate')}</Label>
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="xs"
+                      className="h-auto px-0"
+                      disabled={lookingUp !== null}
+                      onClick={() => lookUp('rdw')}
+                      title="Dutch plates, from RDW Open Data"
+                    >
+                      {lookingUp === 'rdw' && <Loader2 className="animate-spin" aria-hidden />}
+                      Look up NL plate
+                    </Button>
                   </div>
                   <Input
                     id="licensePlate"
@@ -631,13 +625,8 @@ export function VehicleForm({
                     <SelectContent>
                       <SelectItem value="gasoline">{t('gasoline')}</SelectItem>
                       <SelectItem value="diesel">{t('diesel')}</SelectItem>
-                      {!isMarine && (
-                        <>
-                          <SelectItem value="electric">{t('electric')}</SelectItem>
-                          <SelectItem value="hybrid">{t('hybrid')}</SelectItem>
-                        </>
-                      )}
-                      {isMarine && <SelectItem value="two-stroke">{t('twoStroke')}</SelectItem>}
+                      <SelectItem value="electric">{t('electric')}</SelectItem>
+                      <SelectItem value="hybrid">{t('hybrid')}</SelectItem>
                       <SelectItem value="other">{t('other')}</SelectItem>
                     </SelectContent>
                   </Select>
@@ -645,42 +634,26 @@ export function VehicleForm({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="transmission">
-                  {isMarine ? t('transmissionMarine') : t('transmission')}
-                </Label>
-                <Select
-                  name="transmission"
-                  defaultValue={vehicle?.transmission ?? (isMarine ? 'outboard' : 'automatic')}
-                >
+                <Label htmlFor="transmission">{t('transmission')}</Label>
+                <Select name="transmission" defaultValue={vehicle?.transmission ?? 'automatic'}>
                   <SelectTrigger id="transmission">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {isMarine ? (
-                      <>
-                        <SelectItem value="outboard">{t('outboard')}</SelectItem>
-                        <SelectItem value="inboard">{t('inboard')}</SelectItem>
-                      </>
-                    ) : (
-                      <>
-                        <SelectItem value="automatic">{t('automatic')}</SelectItem>
-                        <SelectItem value="manual">{t('manual')}</SelectItem>
-                        <SelectItem value="cvt">{t('cvt')}</SelectItem>
-                      </>
-                    )}
+                    <SelectItem value="automatic">{t('automatic')}</SelectItem>
+                    <SelectItem value="manual">{t('manual')}</SelectItem>
+                    <SelectItem value="cvt">{t('cvt')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="engineSize">
-                    {isMarine ? t('engineSizeMarine') : t('engineSize')}
-                  </Label>
+                  <Label htmlFor="engineSize">{t('engineSize')}</Label>
                   <Input
                     id="engineSize"
                     name="engineSize"
-                    placeholder={isMarine ? 'Mercury F 350 XXL Verado V-10 (350 hp)' : '2.5L'}
+                    placeholder="2.5L"
                     defaultValue={vehicle?.engineSize ?? ''}
                   />
                 </div>

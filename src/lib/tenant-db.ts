@@ -261,17 +261,83 @@ export async function warnIfConnectionBypassesRls(): Promise<void> {
     if (!row) return
 
     if (row.is_superuser && Number(row.policies) > 0) {
-      log.warn(
-        'Row-level security policies exist but this connection bypasses them',
-        {
-          role: 'superuser',
-          policies: Number(row.policies),
-          remedy: 'point DATABASE_URL at a role that is neither superuser nor table owner',
-        }
-      )
+      log.warn('Row-level security policies exist but this connection bypasses them', {
+        role: 'superuser',
+        policies: Number(row.policies),
+        remedy: 'point DATABASE_URL at a role that is neither superuser nor table owner',
+      })
     }
   } catch (error) {
     // Diagnostics must never be the reason a request fails.
     log.debug('Could not determine whether this connection bypasses RLS', { err: error })
   }
+}
+
+/**
+ * Run database work scoped to a specific authenticated user.
+ * Sets `app.current_user_id` so policies on user-scoped tables (like organization_members)
+ * can safely admit rows belonging to this user before an active organization is chosen.
+ */
+export async function withUserContext<T>(
+  userId: string,
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: { timeout?: number; maxWait?: number }
+): Promise<T> {
+  if (!userId) {
+    throw new Error('withUserContext requires a userId')
+  }
+
+  return db.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`
+      return work(tx)
+    },
+    { timeout: options?.timeout ?? 15_000, maxWait: options?.maxWait ?? 5_000 }
+  )
+}
+
+/**
+ * Run database work scoped to a team invitation token.
+ * Sets `app.invitation_token` so team_invitations can admit the exact matching invitation
+ * during acceptance before organization membership exists.
+ */
+export async function withInvitationToken<T>(
+  token: string,
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: { timeout?: number; maxWait?: number }
+): Promise<T> {
+  if (!token) {
+    throw new Error('withInvitationToken requires a token')
+  }
+
+  return db.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.invitation_token', ${token}, true)`
+      return work(tx)
+    },
+    { timeout: options?.timeout ?? 15_000, maxWait: options?.maxWait ?? 5_000 }
+  )
+}
+
+/**
+ * Run database work scoped to a customer portal session token.
+ * Sets `app.customer_session_token` so customer_sessions can admit the exact matching session
+ * during cookie verification before customer organization context is established.
+ */
+export async function withCustomerSessionToken<T>(
+  token: string,
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+  options?: { timeout?: number; maxWait?: number }
+): Promise<T> {
+  if (!token) {
+    throw new Error('withCustomerSessionToken requires a token')
+  }
+
+  return db.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT set_config('app.customer_session_token', ${token}, true)`
+      return work(tx)
+    },
+    { timeout: options?.timeout ?? 15_000, maxWait: options?.maxWait ?? 5_000 }
+  )
 }

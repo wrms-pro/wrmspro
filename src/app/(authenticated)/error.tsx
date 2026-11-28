@@ -1,10 +1,10 @@
-"use client";
+'use client'
 
-import { useEffect } from "react";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { Wrench } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect } from 'react'
+import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Wrench } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 /**
  * A page failing inside the app keeps the app around it.
@@ -20,14 +20,14 @@ export default function Error({
   error,
   reset,
 }: {
-  error: Error & { digest?: string };
-  reset: () => void;
+  error: Error & { digest?: string }
+  reset: () => void
 }) {
-  const t = useTranslations("common");
+  const t = useTranslations('common')
 
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    console.error(error)
+  }, [error])
 
   return (
     <div className="flex flex-1 items-center justify-center p-6">
@@ -35,18 +35,18 @@ export default function Error({
         <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
           <Wrench className="h-7 w-7 text-destructive-text" strokeWidth={1.5} />
         </div>
-        <h1 className="text-lg font-semibold tracking-tight">{t("errorPage.title")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("errorPage.description")}</p>
+        <h1 className="text-lg font-semibold tracking-tight">{t('errorPage.title')}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t('errorPage.description')}</p>
         {error.digest && (
           <p className="mt-3 font-mono text-xs text-muted-foreground">{error.digest}</p>
         )}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Button onClick={reset}>{t("errorPage.tryAgain")}</Button>
+          <Button onClick={reset}>{t('errorPage.tryAgain')}</Button>
           <Button variant="outline" asChild>
-            <Link href="/dashboard">{t("errorPage.backToDashboard")}</Link>
+            <Link href="/dashboard">{t('errorPage.backToDashboard')}</Link>
           </Button>
         </div>
       </div>
     </div>
-  );
+  )
 }

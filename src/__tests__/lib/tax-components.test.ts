@@ -41,7 +41,12 @@ const GST_PST = [
 describe('combined rate', () => {
   it('adds rates exactly, where floating point would not', () => {
     expect(0.1 + 0.2).not.toBe(0.3)
-    expect(combinedRate([{ name: 'A', rate: 0.1 }, { name: 'B', rate: 0.2 }])).toBe(0.3)
+    expect(
+      combinedRate([
+        { name: 'A', rate: 0.1 },
+        { name: 'B', rate: 0.2 },
+      ])
+    ).toBe(0.3)
     expect(combinedRate(GST_PST)).toBe(12)
     expect(combinedRate([])).toBe(0)
   })
@@ -54,11 +59,23 @@ describe('validation', () => {
 
   it('refuses blank names, duplicates, out-of-range and too many', () => {
     expect(validateTaxComponents([{ name: ' ', rate: 5 }])).toMatch(/needs a name/)
-    expect(validateTaxComponents([{ name: 'GST', rate: 5 }, { name: 'gst', rate: 1 }])).toMatch(/listed twice/)
+    expect(
+      validateTaxComponents([
+        { name: 'GST', rate: 5 },
+        { name: 'gst', rate: 1 },
+      ])
+    ).toMatch(/listed twice/)
     expect(validateTaxComponents([{ name: 'GST', rate: -1 }])).toMatch(/between 0 and 100/)
     expect(validateTaxComponents([{ name: 'GST', rate: Number.NaN }])).toMatch(/between 0 and 100/)
-    expect(validateTaxComponents([{ name: 'A', rate: 60 }, { name: 'B', rate: 50 }])).toMatch(/over 100%/)
-    expect(validateTaxComponents(Array.from({ length: 6 }, (_, i) => ({ name: `T${i}`, rate: 1 })))).toMatch(/5 taxes or fewer/)
+    expect(
+      validateTaxComponents([
+        { name: 'A', rate: 60 },
+        { name: 'B', rate: 50 },
+      ])
+    ).toMatch(/over 100%/)
+    expect(
+      validateTaxComponents(Array.from({ length: 6 }, (_, i) => ({ name: `T${i}`, rate: 1 })))
+    ).toMatch(/5 taxes or fewer/)
   })
 })
 
@@ -68,7 +85,14 @@ describe('reading the stored setting', () => {
   })
 
   it('treats anything malformed as no components', () => {
-    for (const raw of [null, '', 'not json', '{"a":1}', '[{"name":"GST"}]', '[{"name":"A","rate":999}]']) {
+    for (const raw of [
+      null,
+      '',
+      'not json',
+      '{"a":1}',
+      '[{"name":"GST"}]',
+      '[{"name":"A","rate":999}]',
+    ]) {
       expect(parseTaxComponents(raw), String(raw)).toEqual([])
     }
   })
@@ -91,7 +115,16 @@ describe('the tax line on a document', () => {
   })
 
   it('names a single component without repeating its rate', () => {
-    expect(taxLineName({ taxComponents: serialiseTaxComponents([{ name: 'GST', rate: 10, registrationNumber: 'ABN 1' }]) }, '10')).toBe('GST (ABN 1)')
+    expect(
+      taxLineName(
+        {
+          taxComponents: serialiseTaxComponents([
+            { name: 'GST', rate: 10, registrationNumber: 'ABN 1' },
+          ]),
+        },
+        '10'
+      )
+    ).toBe('GST (ABN 1)')
   })
 })
 
@@ -99,9 +132,15 @@ describe('saveTaxComponents', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+      fn(db)) as never)
     vi.mocked(getCachedSession).mockResolvedValue({ user: { id: 'u1' } } as never)
-    vi.mocked(getCachedMembership).mockResolvedValue({ organizationId: 'org-a', role: 'owner', roleId: null, customRole: null } as never)
+    vi.mocked(getCachedMembership).mockResolvedValue({
+      organizationId: 'org-a',
+      role: 'owner',
+      roleId: null,
+      customRole: null,
+    } as never)
     vi.mocked(db.user.findUnique).mockResolvedValue({ isSuperAdmin: false } as never)
   })
 
@@ -109,8 +148,15 @@ describe('saveTaxComponents', () => {
     const result = await saveTaxComponents({ components: GST_PST })
     expect(result.data).toEqual({ count: 2, combinedRate: 12 })
     const writes = vi.mocked(db.appSetting.upsert).mock.calls.map((c) => {
-      const arg = c[0] as { where: { organizationId_key: { organizationId: string; key: string } }; update: { value: string } }
-      return [arg.where.organizationId_key.organizationId, arg.where.organizationId_key.key, arg.update.value]
+      const arg = c[0] as {
+        where: { organizationId_key: { organizationId: string; key: string } }
+        update: { value: string }
+      }
+      return [
+        arg.where.organizationId_key.organizationId,
+        arg.where.organizationId_key.key,
+        arg.update.value,
+      ]
     })
     expect(writes).toEqual([
       ['org-a', 'workshop.taxComponents', serialiseTaxComponents(GST_PST)],
@@ -139,7 +185,11 @@ describe('saveTaxComponents', () => {
       ]),
     }
     expect(taxLineName(settings, '10')).toBe('GST (ABN 51 824 753 556)')
-    const vat = { taxComponents: serialiseTaxComponents([{ name: 'VAT', rate: 20, registrationNumber: 'GB123' }]) }
+    const vat = {
+      taxComponents: serialiseTaxComponents([
+        { name: 'VAT', rate: 20, registrationNumber: 'GB123' },
+      ]),
+    }
     expect(taxLineName(vat, '20')).toBe('VAT (Reg GB123)')
   })
 })

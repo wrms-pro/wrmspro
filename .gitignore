@@ -66,3 +66,7 @@ build*.log
 /recent-errors.txt
 /response_body.txt
 /stream_name.txt
+
+# Playwright test artifacts
+playwright-report/
+test-results/

@@ -20,11 +20,7 @@ import {
   XeroProvider,
 } from '@/lib/integrations/accounting'
 import { BursonProvider, InMemoryPartsProvider, type PartsProvider } from '@/lib/integrations/parts'
-import {
-  accountingProvider,
-  integrationHealth,
-  partsProvider,
-} from '@/lib/integrations/registry'
+import { accountingProvider, integrationHealth, partsProvider } from '@/lib/integrations/registry'
 import { IntegrationBlockedError } from '@/lib/integrations/types'
 
 const ACCOUNTING_METHODS = ['pushInvoice', 'pushPayment', 'voidInvoice'] as const
@@ -196,7 +192,11 @@ describe('the parts double', () => {
 
   it('is idempotent on our purchase order id', async () => {
     const provider = new InMemoryPartsProvider()
-    const order = { purchaseOrderId: 'po-1', lines: [{ externalId: 'sup-1', quantity: 2 }], reference: null }
+    const order = {
+      purchaseOrderId: 'po-1',
+      lines: [{ externalId: 'sup-1', quantity: 2 }],
+      reference: null,
+    }
 
     const first = await provider.order(order)
     const second = await provider.order(order)

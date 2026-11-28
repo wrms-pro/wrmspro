@@ -32,7 +32,7 @@ const RAW_SQL = readFileSync(
 const SQL = withoutSqlComments(RAW_SQL)
 
 /** Tables carrying organizationId, by mapped name. */
-function tenantTables(): string[] {
+function directTenantTables(): string[] {
   const found: string[] = []
   for (const [, model, body] of SCHEMA.matchAll(/^model (\w+) \{(.*?)^\}/gms)) {
     if (!/^\s*organizationId\s+String\??/m.test(body)) continue
@@ -43,58 +43,70 @@ function tenantTables(): string[] {
 
 const policed = [...SQL.matchAll(/CREATE POLICY "(\w+)_tenant_isolation"/g)].map((m) => m[1]).sort()
 
-/**
- * The tables deliberately left unpoliced, read from the generator rather than
- * repeated here.
- *
- * A second copy of this list is a second thing to keep in step, and the failure
- * is silent in the worse direction: a table excluded in the generator but not
- * here reads as a missing policy, while one excluded here but not there reads
- * as nothing at all. Reading the generator's own list means the two cannot
- * disagree, and every entry carries the reason it was excluded.
- */
-function excludedTables(): string[] {
-  const generator = readFileSync(join(process.cwd(), 'scripts', 'generate-rls-policies.ts'), 'utf8')
-  const block = generator.match(/const EXCLUDED: Record<string, string> = \{(.*?)\n\}/s)
-  if (!block) throw new Error('EXCLUDED not found in generate-rls-policies.ts')
-  return Array.from(block[1].matchAll(/^ {2}(\w+):/gm), (m) => m[1])
-}
+describe('RLS policy coverage (88/88 tables)', () => {
+  const directTables = directTenantTables()
 
-const EXCLUDED = excludedTables()
-
-describe('RLS policy coverage', () => {
-  const tables = tenantTables()
-
-  it('found the tenant tables', () => {
-    expect(tables.length).toBeGreaterThan(35)
+  it('found all direct tenant tables in prisma schema', () => {
+    // 62 Prisma models carrying organizationId
+    expect(directTables.length).toBe(62)
   })
 
-  it('policies exactly the tenant tables, minus the documented exclusions', () => {
-    expect(policed).toEqual(tables.filter((t) => !EXCLUDED.includes(t)))
+  it('policies all 88 tenant tables without omissions', () => {
+    expect(policed).toHaveLength(88)
+    // Every direct table (including the 3 circular-fallback tables and audit_logs) is policed
+    for (const t of directTables) {
+      expect(policed).toContain(t)
+    }
   })
 
-  it('does not exclude a table that no longer carries organizationId', () => {
-    // A stale exclusion is an unpoliced table nobody is looking at.
-    expect(EXCLUDED.filter((t) => !tables.includes(t))).toEqual([])
+  it('includes policies for all 26 cascade child tables', () => {
+    const cascadeExpected = [
+      'ai_chat_messages',
+      'ai_generated_messages',
+      'custom_field_values',
+      'fuel_logs',
+      'inspection_items',
+      'inspection_template_items',
+      'inspection_template_sections',
+      'labor_preset_items',
+      'labor_preset_parts',
+      'notes',
+      'payments',
+      'price_list_items',
+      'purchase_order_lines',
+      'quote_attachments',
+      'quote_labor',
+      'quote_parts',
+      'recurring_invoices',
+      'recurring_labor',
+      'recurring_parts',
+      'service_attachments',
+      'service_labor',
+      'service_parts',
+      'stored_images',
+      'tire_measurements',
+      'vehicle_findings',
+      'webhook_deliveries',
+    ]
+    expect(cascadeExpected).toHaveLength(26)
+    for (const child of cascadeExpected) {
+      expect(policed).toContain(child)
+    }
   })
 
-  it('explains why organization_members is excluded', () => {
-    // Circular: membership is what establishes which organisation the session
-    // may act for, so a policy keyed on that setting makes it unreadable.
+  it('explains why circular tables require credential fallbacks', () => {
     expect(RAW_SQL).toContain('organization_members')
+    expect(RAW_SQL).toContain('team_invitations')
+    expect(RAW_SQL).toContain('customer_sessions')
     expect(RAW_SQL).toMatch(/circular/)
   })
 
-  it('forces the policies on the table owner too', () => {
-    // ENABLE alone leaves the owner exempt, which is the single easiest way to
-    // ship RLS that does nothing.
-    // Counting statements, not mentions: the header explains both, and a
-    // test that greps the prose is measuring its own explanation. Anchoring
-    // to a line that does not start with a comment marker does that.
+  it('forces the policies on the table owner too (88 enabled, 88 forced)', () => {
     const enabled = SQL.match(/^[^-].*ENABLE ROW LEVEL SECURITY;$/gm) ?? []
     const forced = SQL.match(/^[^-].*FORCE ROW LEVEL SECURITY;$/gm) ?? []
-    expect(enabled).toHaveLength(policed.length)
-    expect(forced).toHaveLength(enabled.length)
+    expect(enabled).toHaveLength(88)
+    expect(forced).toHaveLength(88)
+    expect(policed).toHaveLength(88)
   })
 
   it('warns that the current connection role bypasses it entirely', () => {
@@ -103,13 +115,10 @@ describe('RLS policy coverage', () => {
   })
 
   it('fails closed when no organisation is set', () => {
-    // current_setting(..., true) yields NULL, and `column = NULL` is not true.
     expect(SQL).toMatch(/current_setting\(\s*'app\.current_organization', true\)/)
   })
 
   it('is not in prisma/migrations', () => {
-    // Applying it before the role change and the SET LOCAL plumbing would make
-    // the application return nothing at all.
     expect(() =>
       readFileSync(join(process.cwd(), 'prisma', 'migrations', 'row-level-security.sql'))
     ).toThrow()

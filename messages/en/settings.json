@@ -150,6 +150,34 @@
       "priceLists": {
         "title": "Price lists",
         "description": "Fleet and trade pricing"
+      },
+      "workOrderStatuses": {
+        "title": "Work Order Statuses",
+        "description": "Stages and custom status names"
+      },
+      "openingHours": {
+        "title": "Opening Hours & Leave",
+        "description": "Weekly schedule, closures & public holidays"
+      },
+      "warranty": {
+        "title": "Warranty",
+        "description": "Australian Consumer Law terms & limits"
+      },
+      "conditionMarks": {
+        "title": "Condition Marks",
+        "description": "Vehicle map markers, shapes & damage types"
+      },
+      "shortcuts": {
+        "title": "Shortcuts",
+        "description": "Keyboard shortcuts"
+      },
+      "shareLinks": {
+        "title": "Share Links",
+        "description": "Public customer links & expiry"
+      },
+      "dataImport": {
+        "title": "Spreadsheet Import",
+        "description": "Import customers, vehicles & parts"
       }
     },
     "pro": "PRO"
@@ -194,9 +222,7 @@
     "serviceType": "Service Type",
     "serviceTypeDescription": "Select the type of service your workshop provides. This changes field labels throughout the application.",
     "automotive": "Automotive",
-    "automotiveDescription": "Cars, trucks, and other road vehicles",
-    "marineService": "Marine",
-    "marineServiceDescription": "Boats, yachts, and marine vessels"
+    "automotiveDescription": "Cars, trucks, and other road vehicles"
   },
   "account": {
     "profileTitle": "Profile",
@@ -1613,5 +1639,136 @@
     "title": "Price lists",
     "unknownPart": "Unknown part",
     "updated": "Price list updated"
+  },
+  "workOrderStatuses": {
+    "title": "Work order statuses",
+    "description": "Your own names for the steps a job goes through. Each sits under one of the three stages and shows up in that stage's menu on every work order.",
+    "cardTitle": "Stages and statuses",
+    "suggestionsLabel": "Quick add",
+    "suggestions": {
+      "readyForPickup": {
+        "name": "Ready for pickup",
+        "message": "Hi {customer_name}, your {vehicle} is ready for pickup. {company_name}"
+      },
+      "waitingForCustomer": {
+        "name": "Waiting for customer"
+      },
+      "waitingForApproval": {
+        "name": "Waiting for approval",
+        "message": "Hi {customer_name}, we need your approval before we continue on your {vehicle}. Please get in touch. {company_name}"
+      }
+    },
+    "stageHints": {
+      "pending": "Before work starts. The job counts as open.",
+      "in-progress": "While the vehicle is being worked on. The job counts as open.",
+      "completed": "The work is done. The customer can see and pay the invoice, and the job leaves the technician's list."
+    },
+    "add": "Add status",
+    "builtIn": "Built in",
+    "asksToNotify": "Offers to notify",
+    "notifyHint": "When a job reaches this status, offer to send the customer a message. Nothing is sent until you confirm it.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "edit": "Edit",
+    "remove": "Remove",
+    "empty": "No statuses of your own here yet.",
+    "removeTitle": "Remove {name}?",
+    "removeBody": "It leaves the menus. Jobs that carry it keep showing it.",
+    "addTitle": "New status",
+    "editTitle": "Edit status",
+    "dialogBody": "A status is a name with a colour. The stage it sits under decides how the job is treated.",
+    "name": "Name",
+    "namePlaceholder": "Ready for pickup",
+    "stage": "Stage",
+    "color": "Colour",
+    "notify": "Offer to notify the customer",
+    "message": "Message",
+    "tokens": "Insert:",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Status saved",
+    "failed": "Could not save the status",
+    "messageEmptyHint": "Left empty, the text above is sent.",
+    "useSuggested": "Edit this text"
+  },
+  "warranty": {
+    "title": "Warranty",
+    "description": "Set what your quotes and invoices say about warranty. Every new document starts from this, and you can still change it on each one.",
+    "designHint": "Printed in the Warranty section of your invoice and quote design. If you have hidden that section under Templates, switch it back on. The Compact design leaves it out.",
+    "defaultStatus": "New quotes and work orders say",
+    "status": {
+      "none": "Nothing",
+      "included": "Warranty included",
+      "not_included": "No warranty"
+    },
+    "statusHint": {
+      "none": "Warranty is not mentioned until somebody fills it in on the document.",
+      "included": "New documents start with the period and terms below.",
+      "not_included": "New documents tell the customer that no workshop warranty is included."
+    },
+    "includedTitle": "When a warranty is included",
+    "includedHint": "The period and terms a document gets when it offers a warranty.",
+    "months": "Duration (months)",
+    "mileage": "Distance limit ({unit})",
+    "mileageHint": "Leave empty for no distance limit.",
+    "terms": "Warranty terms",
+    "termsPlaceholder": "e.g. 12 months on parts and labor. Wear parts are not covered.",
+    "termsHint": "Printed under the warranty on quotes and invoices.",
+    "notIncludedTitle": "When no warranty is included",
+    "notIncludedHint": "What the customer reads when a document says no warranty is included.",
+    "notIncludedText": "Statement",
+    "notIncludedPlaceholder": "e.g. No workshop warranty is offered on customer-supplied parts. Your statutory rights are not affected.",
+    "legalHint": "Under the Australian Consumer Law (ACL), our goods and services come with guarantees that cannot be excluded. Your rights under these statutory guarantees apply in addition to any workshop warranty.",
+    "applyTitle": "Use these defaults on",
+    "applyToQuotes": "New quotes",
+    "applyToQuotesHint": "The customer sees the warranty before accepting.",
+    "applyToWorkOrders": "New work orders",
+    "applyToWorkOrdersHint": "Printed on the invoice. A work order made from a quote keeps what the quote said.",
+    "save": "Save warranty settings",
+    "saved": "Warranty settings saved",
+    "saveFailed": "Could not save the warranty settings"
+  },
+  "markTypes": {
+    "title": "Kinds of mark",
+    "description": "Rename or recolour the built-in kinds, hide the ones you never use, and add your own. Each kind has a shape as well as a colour, so it reads on a black-and-white print too.",
+    "cardTitle": "Kinds",
+    "add": "Add kind",
+    "addTitle": "New kind of mark",
+    "editTitle": "Edit kind of mark",
+    "dialogBody": "A name in your own words, a shape and a colour. Filled means a major mark.",
+    "previewHint": "Minor and major",
+    "name": "Name",
+    "namePlaceholder": "e.g. Curb rash",
+    "shape": "Shape",
+    "color": "Colour",
+    "customColor": "Hex colour",
+    "colorInvalid": "Enter a colour as six hex digits, like #2563eb",
+    "hidden": "Hidden from the picker",
+    "hiddenHint": "Marks of this kind still show and print.",
+    "hiddenBadge": "Hidden",
+    "builtin": "Built in",
+    "show": "Show in the picker",
+    "hide": "Hide from the picker",
+    "edit": "Edit",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "restore": "Restore",
+    "restoreTitle": "Restore \"{name}\"?",
+    "restoreBody": "The kind goes back to the name, shape and colour the app ships with.",
+    "remove": "Remove",
+    "removeTitle": "Remove \"{name}\"?",
+    "removeBody": "Only a kind no mark uses can be removed. Hide it if marks of it exist.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved",
+    "failed": "Could not save",
+    "shapes": {
+      "circle": "Circle",
+      "diamond": "Diamond",
+      "triangle": "Triangle",
+      "square": "Square",
+      "cross": "Cross",
+      "hex": "Hexagon"
+    }
   }
 }

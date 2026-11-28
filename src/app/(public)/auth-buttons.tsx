@@ -20,7 +20,11 @@ export function AuthButtons() {
   if (session?.user) {
     return (
       <div className="flex items-center gap-2 sm:gap-3">
-        <Button asChild size="sm" className="hidden sm:inline-flex bg-brand text-brand-foreground hover:bg-brand/90">
+        <Button
+          asChild
+          size="sm"
+          className="hidden sm:inline-flex bg-brand text-brand-foreground hover:bg-brand/90"
+        >
           <Link href="/dashboard">
             Dashboard
             <LayoutDashboard className="ml-1.5 size-4" aria-hidden="true" />
@@ -35,7 +39,11 @@ export function AuthButtons() {
       <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
         <Link href="/auth/sign-in">Sign in</Link>
       </Button>
-      <Button asChild size="sm" className="hidden sm:inline-flex bg-brand text-brand-foreground hover:bg-brand/90">
+      <Button
+        asChild
+        size="sm"
+        className="hidden sm:inline-flex bg-brand text-brand-foreground hover:bg-brand/90"
+      >
         <Link href="/auth/sign-up">
           Get started
           <ArrowRight className="ml-1.5 size-4" aria-hidden="true" />

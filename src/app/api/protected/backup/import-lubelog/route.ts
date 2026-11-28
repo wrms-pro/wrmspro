@@ -216,6 +216,9 @@ export async function POST(request: NextRequest) {
   let tmpDir: string | null = null
 
   try {
+    const { requireActiveSubscription } = await import('@/lib/features')
+    await requireActiveSubscription(organizationId, 'import data')
+
     // Accept the zip as raw binary body
     const arrayBuffer = await request.arrayBuffer()
     const zipBuffer = Buffer.from(arrayBuffer)
@@ -327,101 +330,101 @@ export async function POST(request: NextRequest) {
     await withTenant(
       organizationId,
       async (tx) => {
-      // Create vehicles
-      for (const v of vehicles) {
-        let imageUrl: string | null = null
+        // Create vehicles
+        for (const v of vehicles) {
+          let imageUrl: string | null = null
 
-        if (v.ImageLocation) {
-          const ext = v.ImageLocation.split('.').pop() || 'jpg'
-          const filename = `lubelog-vehicle-${v._id}.${ext}`
-          const result = await copyFile(v.ImageLocation, 'vehicles', filename)
-          if (result) imageUrl = result.fileUrl
+          if (v.ImageLocation) {
+            const ext = v.ImageLocation.split('.').pop() || 'jpg'
+            const filename = `lubelog-vehicle-${v._id}.${ext}`
+            const result = await copyFile(v.ImageLocation, 'vehicles', filename)
+            if (result) imageUrl = result.fileUrl
+          }
+
+          const created = await tx.vehicle.create({
+            data: {
+              make: v.Make,
+              model: v.Model,
+              year: v.Year,
+              licensePlate: v.LicensePlate || null,
+              fuelType: determineFuelType(v),
+              mileage: vehicleMileage.get(v._id) || 0,
+              purchasePrice: parseDecimal(v.PurchasePrice) || null,
+              imageUrl,
+              userId,
+              organizationId,
+            },
+          })
+
+          vehicleIdMap.set(v._id, created.id)
         }
 
-        const created = await tx.vehicle.create({
-          data: {
-            make: v.Make,
-            model: v.Model,
-            year: v.Year,
-            licensePlate: v.LicensePlate || null,
-            fuelType: determineFuelType(v),
-            mileage: vehicleMileage.get(v._id) || 0,
-            purchasePrice: parseDecimal(v.PurchasePrice) || null,
-            imageUrl,
-            userId,
-            organizationId,
-          },
-        })
+        // Create notes (grouped by vehicle)
+        for (const n of notes) {
+          const vehicleId = vehicleIdMap.get(n.VehicleId)
+          if (!vehicleId) continue
 
-        vehicleIdMap.set(v._id, created.id)
-      }
+          await tx.note.create({
+            data: {
+              title: n.Description,
+              content: n.NoteText,
+              isPinned: n.Pinned || false,
+              vehicleId,
+            },
+          })
+        }
 
-      // Create notes (grouped by vehicle)
-      for (const n of notes) {
-        const vehicleId = vehicleIdMap.get(n.VehicleId)
-        if (!vehicleId) continue
+        // Create service records
+        for (const sr of serviceRecords) {
+          const vehicleId = vehicleIdMap.get(sr.VehicleId)
+          if (!vehicleId) continue
 
-        await tx.note.create({
-          data: {
-            title: n.Description,
-            content: n.NoteText,
-            isPinned: n.Pinned || false,
-            vehicleId,
-          },
-        })
-      }
+          const invoiceNumber = `${invoicePrefix}${nextInvoiceNum}`
+          nextInvoiceNum++
 
-      // Create service records
-      for (const sr of serviceRecords) {
-        const vehicleId = vehicleIdMap.get(sr.VehicleId)
-        if (!vehicleId) continue
+          const cost = parseDecimal(sr.Cost)
 
-        const invoiceNumber = `${invoicePrefix}${nextInvoiceNum}`
-        nextInvoiceNum++
+          const created = await tx.serviceRecord.create({
+            data: {
+              organizationId,
+              title: sr.Description,
+              description: sr.Notes || null,
+              type: 'repair',
+              status: 'completed',
+              cost,
+              mileage: sr.Mileage || null,
+              serviceDate: toSafeDate(sr.Date) ?? new Date(),
+              invoiceNumber,
+              subtotal: cost,
+              totalAmount: cost,
+              vehicleId,
+            },
+          })
 
-        const cost = parseDecimal(sr.Cost)
+          // Copy attached files
+          if (sr.Files && sr.Files.length > 0) {
+            for (const file of sr.Files) {
+              if (!file.Location) continue
 
-        const created = await tx.serviceRecord.create({
-          data: {
-            organizationId,
-            title: sr.Description,
-            description: sr.Notes || null,
-            type: 'repair',
-            status: 'completed',
-            cost,
-            mileage: sr.Mileage || null,
-            serviceDate: toSafeDate(sr.Date) ?? new Date(),
-            invoiceNumber,
-            subtotal: cost,
-            totalAmount: cost,
-            vehicleId,
-          },
-        })
+              const safeName = file.Name.replace(/[^a-zA-Z0-9._-]/g, '_')
+              const filename = `lubelog-${sr._id}-${safeName}`
 
-        // Copy attached files
-        if (sr.Files && sr.Files.length > 0) {
-          for (const file of sr.Files) {
-            if (!file.Location) continue
-
-            const safeName = file.Name.replace(/[^a-zA-Z0-9._-]/g, '_')
-            const filename = `lubelog-${sr._id}-${safeName}`
-
-            const result = await copyFile(file.Location, 'services', filename)
-            if (result) {
-              await tx.serviceAttachment.create({
-                data: {
-                  fileName: file.Name,
-                  fileUrl: result.fileUrl,
-                  fileType: getMimeType(file.Name),
-                  fileSize: result.fileSize,
-                  category: file.Name.match(/\.(jpg|jpeg|png|webp)$/i) ? 'image' : 'diagnostic',
-                  serviceRecordId: created.id,
-                },
-              })
+              const result = await copyFile(file.Location, 'services', filename)
+              if (result) {
+                await tx.serviceAttachment.create({
+                  data: {
+                    fileName: file.Name,
+                    fileUrl: result.fileUrl,
+                    fileType: getMimeType(file.Name),
+                    fileSize: result.fileSize,
+                    category: file.Name.match(/\.(jpg|jpeg|png|webp)$/i) ? 'image' : 'diagnostic',
+                    serviceRecordId: created.id,
+                  },
+                })
+              }
             }
           }
         }
-      }
       },
       { timeout: 120_000 }
     )

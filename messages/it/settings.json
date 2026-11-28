@@ -150,6 +150,34 @@
       "priceLists": {
         "title": "Listini",
         "description": "Prezzi flotta e professionali"
+      },
+      "workOrderStatuses": {
+        "title": "Stati ordine di lavoro",
+        "description": "Fasi e stati personalizzati"
+      },
+      "openingHours": {
+        "title": "Orari di apertura e ferie",
+        "description": "Programma settimanale, chiusure e festività"
+      },
+      "warranty": {
+        "title": "Garanzia",
+        "description": "Termini e limiti di garanzia"
+      },
+      "conditionMarks": {
+        "title": "Tipi di segno",
+        "description": "Rinomina o ricolora i tipi integrati, nascondi quelli che non usi mai e aggiungi i tuoi. Ogni tipo ha una forma oltre a un colore, così si distingue anche su una stampa in bianco e nero."
+      },
+      "shortcuts": {
+        "title": "Scorciatoie",
+        "description": "Scorciatoie da tastiera"
+      },
+      "shareLinks": {
+        "title": "Link di condivisione",
+        "description": "Link pubblici clienti e scadenza"
+      },
+      "dataImport": {
+        "title": "Importazione foglio",
+        "description": "Importa clienti, veicoli e ricambi"
       }
     },
     "pro": "PRO"
@@ -194,9 +222,7 @@
     "serviceType": "Tipo di Servizio",
     "serviceTypeDescription": "Seleziona il tipo di servizio offerto dalla tua officina. Questo cambia le etichette dei campi in tutta l'applicazione.",
     "automotive": "Automobilistico",
-    "automotiveDescription": "Auto, camion e altri veicoli stradali",
-    "marineService": "Marine",
-    "marineServiceDescription": "Barche, yacht e imbarcazioni"
+    "automotiveDescription": "Auto, camion e altri veicoli stradali"
   },
   "account": {
     "profileTitle": "Profilo",
@@ -1613,5 +1639,136 @@
     "title": "Listini",
     "unknownPart": "Ricambio sconosciuto",
     "updated": "Listino aggiornato"
+  },
+  "workOrderStatuses": {
+    "title": "Stati degli ordini di lavoro",
+    "description": "I tuoi nomi per i passaggi di un lavoro. Ognuno appartiene a una delle tre fasi e compare nel menu di quella fase su ogni ordine di lavoro.",
+    "cardTitle": "Fasi e stati",
+    "suggestionsLabel": "Aggiunta rapida",
+    "suggestions": {
+      "readyForPickup": {
+        "name": "Pronto per il ritiro",
+        "message": "Ciao {customer_name}, la tua {vehicle} è pronta per il ritiro. {company_name}"
+      },
+      "waitingForCustomer": {
+        "name": "In attesa del cliente"
+      },
+      "waitingForApproval": {
+        "name": "In attesa di approvazione",
+        "message": "Ciao {customer_name}, ci serve la tua approvazione prima di proseguire sulla tua {vehicle}. Contattaci. {company_name}"
+      }
+    },
+    "stageHints": {
+      "pending": "Prima dell’inizio dei lavori. Il lavoro risulta aperto.",
+      "in-progress": "Mentre si lavora sul veicolo. Il lavoro risulta aperto.",
+      "completed": "Il lavoro è finito. Il cliente può vedere e pagare la fattura e il lavoro esce dalla lista del tecnico."
+    },
+    "add": "Aggiungi stato",
+    "builtIn": "Integrato",
+    "asksToNotify": "Propone l’avviso",
+    "notifyHint": "Quando un lavoro raggiunge questo stato, viene proposto di inviare un messaggio al cliente. Nulla viene inviato senza la tua conferma.",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "edit": "Modifica",
+    "remove": "Rimuovi",
+    "empty": "Nessuno stato personale qui per ora.",
+    "removeTitle": "Rimuovere {name}?",
+    "removeBody": "Sparisce dai menu. I lavori che lo hanno continuano a mostrarlo.",
+    "addTitle": "Nuovo stato",
+    "editTitle": "Modifica stato",
+    "dialogBody": "Uno stato è un nome con un colore. La fase a cui appartiene decide come viene trattato il lavoro.",
+    "name": "Nome",
+    "namePlaceholder": "Pronto per il ritiro",
+    "stage": "Fase",
+    "color": "Colore",
+    "notify": "Proponi di avvisare il cliente",
+    "message": "Messaggio",
+    "tokens": "Inserisci:",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saved": "Stato salvato",
+    "failed": "Impossibile salvare lo stato",
+    "messageEmptyHint": "Se lasciato vuoto, viene inviato il testo qui sopra.",
+    "useSuggested": "Modifica questo testo"
+  },
+  "warranty": {
+    "title": "Garanzia",
+    "description": "Stabilisci cosa dicono preventivi e fatture sulla garanzia. Ogni nuovo documento parte da qui, e puoi comunque modificarlo su ciascuno.",
+    "designHint": "Stampato nella sezione Garanzia del design di fatture e preventivi. Se hai nascosto quella sezione in Modelli, riattivala. Il design Compatto non la include.",
+    "defaultStatus": "I nuovi preventivi e ordini di lavoro indicano",
+    "status": {
+      "none": "Niente",
+      "included": "Garanzia inclusa",
+      "not_included": "Nessuna garanzia"
+    },
+    "statusHint": {
+      "none": "La garanzia non viene menzionata finché qualcuno non la compila sul documento.",
+      "included": "I nuovi documenti partono con la durata e i termini qui sotto.",
+      "not_included": "I nuovi documenti informano il cliente che non è inclusa alcuna garanzia dell'officina."
+    },
+    "includedTitle": "Quando la garanzia è inclusa",
+    "includedHint": "La durata e i termini che un documento riceve quando offre una garanzia.",
+    "months": "Durata (mesi)",
+    "mileage": "Limite di distanza ({unit})",
+    "mileageHint": "Lascia vuoto se non c'è limite di distanza.",
+    "terms": "Termini di garanzia",
+    "termsPlaceholder": "es. 12 mesi su ricambi e manodopera. Le parti soggette a usura non sono coperte.",
+    "termsHint": "Stampato sotto la garanzia su preventivi e fatture.",
+    "notIncludedTitle": "Quando la garanzia non è inclusa",
+    "notIncludedHint": "Ciò che il cliente legge quando un documento dice che la garanzia non è inclusa.",
+    "notIncludedText": "Dichiarazione",
+    "notIncludedPlaceholder": "es. L'officina non offre garanzia sui ricambi forniti dal cliente. I suoi diritti di legge restano invariati.",
+    "legalHint": "Si tratta della garanzia propria della tua officina. In molti paesi, tra cui l'UE e il Regno Unito, i clienti hanno anche diritti di garanzia legale che non possono essere esclusi. Lascia vuoto e il documento dirà che i diritti di legge restano invariati.",
+    "applyTitle": "Usa questi valori predefiniti su",
+    "applyToQuotes": "Nuovi preventivi",
+    "applyToQuotesHint": "Il cliente vede la garanzia prima di accettare.",
+    "applyToWorkOrders": "Nuovi ordini di lavoro",
+    "applyToWorkOrdersHint": "Stampato sulla fattura. Un ordine di lavoro creato da un preventivo mantiene ciò che diceva il preventivo.",
+    "save": "Salva impostazioni garanzia",
+    "saved": "Impostazioni garanzia salvate",
+    "saveFailed": "Impossibile salvare le impostazioni della garanzia"
+  },
+  "markTypes": {
+    "title": "Tipi di segno",
+    "description": "Rinomina o ricolora i tipi integrati, nascondi quelli che non usi mai e aggiungi i tuoi. Ogni tipo ha una forma oltre a un colore, così si distingue anche su una stampa in bianco e nero.",
+    "cardTitle": "Tipi",
+    "add": "Aggiungi tipo",
+    "addTitle": "Nuovo tipo di segno",
+    "editTitle": "Modifica tipo di segno",
+    "dialogBody": "Un nome con parole tue, una forma e un colore. Pieno significa un segno grave.",
+    "previewHint": "Lieve e grave",
+    "name": "Nome",
+    "namePlaceholder": "es. Strisciata sul cordolo",
+    "shape": "Forma",
+    "color": "Colore",
+    "customColor": "Colore hex",
+    "colorInvalid": "Inserisci il colore come sei cifre hex, ad esempio #2563eb",
+    "hidden": "Nascosto nel selettore",
+    "hiddenHint": "I segni di questo tipo vengono comunque mostrati e stampati.",
+    "hiddenBadge": "Nascosto",
+    "builtin": "Integrato",
+    "show": "Mostra nel selettore",
+    "hide": "Nascondi dal selettore",
+    "edit": "Modifica",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "restore": "Ripristina",
+    "restoreTitle": "Ripristinare «{name}»?",
+    "restoreBody": "Il tipo torna al nome, alla forma e al colore forniti con l'app.",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovere «{name}»?",
+    "removeBody": "Si può rimuovere solo un tipo che nessun segno usa. Nascondilo se esistono segni di questo tipo.",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "saved": "Salvato",
+    "failed": "Impossibile salvare",
+    "shapes": {
+      "circle": "Cerchio",
+      "diamond": "Rombo",
+      "triangle": "Triangolo",
+      "square": "Quadrato",
+      "cross": "Croce",
+      "hex": "Esagono"
+    }
   }
 }

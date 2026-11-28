@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { source } from '@/features/docs/lib/source';
+import Link from 'next/link'
+import { source } from '@/features/docs/lib/source'
 
 /**
  * "Related documentation" list. Pass page URLs; titles and descriptions are
@@ -9,19 +9,19 @@ export function RelatedArticles({
   pages,
   title = 'Related documentation',
 }: {
-  pages: string[];
-  title?: string;
+  pages: string[]
+  title?: string
 }) {
   const items = pages.map((url) => {
     const page = source.getPage(
       url
         .replace(/^\/docs\/?/, '')
         .split('/')
-        .filter(Boolean),
-    );
-    if (!page) throw new Error(`RelatedArticles: no documentation page at ${url}`);
-    return page;
-  });
+        .filter(Boolean)
+    )
+    if (!page) throw new Error(`RelatedArticles: no documentation page at ${url}`)
+    return page
+  })
   return (
     <nav aria-label={title} className="not-prose my-6">
       <p className="mb-2 text-sm font-semibold">{title}</p>
@@ -34,12 +34,14 @@ export function RelatedArticles({
             >
               <span className="font-medium">{page.data.title}</span>
               {page.data.description ? (
-                <span className="mt-1 block text-xs text-fd-muted-foreground">{page.data.description}</span>
+                <span className="mt-1 block text-xs text-fd-muted-foreground">
+                  {page.data.description}
+                </span>
               ) : null}
             </Link>
           </li>
         ))}
       </ul>
     </nav>
-  );
+  )
 }

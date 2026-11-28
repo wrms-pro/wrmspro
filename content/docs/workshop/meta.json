@@ -14,6 +14,9 @@
     "service-history",
     "labor-presets",
     "reports",
-    "tyre-hotel"
+    "tyre-hotel",
+    "equipment",
+    "fault-codes",
+    "condition-map"
   ]
 }

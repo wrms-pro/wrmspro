@@ -11,7 +11,9 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence: proprietary" src="https://img.shields.io/badge/licence-proprietary-b32424"></a>
   <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
-  <img alt="Tests: 3204" src="https://img.shields.io/badge/tests-3204%20passing-2e7d32">
+  <img alt="Vitest: 3981" src="https://img.shields.io/badge/vitest-3981%20passing-2e7d32">
+  <img alt="Playwright: 112" src="https://img.shields.io/badge/playwright-112%20passing-2e7d32">
+  <img alt="RLS: 88/88" src="https://img.shields.io/badge/RLS-88%2F88%20isolated-2e7d32">
 </p>
 
 ---
@@ -33,9 +35,10 @@ it is not distributed, and there is no self-hosted edition.
 
 | | |
 |---|---|
-| **Front of house** | customers, vehicles, bookings, a work board |
-| **The job** | service records, technician time, inspections with shareable reports |
-| **Money** | quotes, invoices, payments, Stripe billing, integer-cent arithmetic throughout |
+| **Front of house** | customers, sequential customer numbers, vehicles, bookings, a work board |
+| **The job** | service records, custom statuses & stages, technician time, inspections with shareable reports, vehicle condition maps |
+| **Workshop tools** | diagnostic fault codes (SAE J2012 DTC), equipment register & calibration alerts, operating hours & AU public holidays |
+| **Money** | quotes, invoices, payments, Stripe billing, ACL statutory warranty tracking, integer-cent arithmetic throughout |
 | **Stock** | inventory, stock movements, suppliers, purchase orders |
 | **Tyres** | tyre hotel — warehouses, sets, measurements, movements, treatments |
 | **Platform** | organisations, roles, audit logs, webhooks, 12 locales, PWA + offline |
@@ -47,20 +50,23 @@ security that enforces it, and the CI gates that keep it honest are in place.
 
 What is genuinely proven:
 
-- **3,204 tests across 214 files**, green
-- **Row-level security verified against a real Postgres** — 18/18 isolation checks
-- **54 migrations apply cleanly**; schema matches the Prisma model with no drift
-- **Backup and restore drilled** — 84 tables, 876 rows reproduced exactly
+- **3,981 tests across 288 files**, green (Vitest unit & integration battery)
+- **112 Playwright E2E browser tests**, green across Chromium & Mobile Chrome (56 desktop Chromium + 56 mobile Chrome Pixel 7: true money lifecycle, parity specs, core money, integrations, use-cases, and trial specs with real HMAC-SHA256 authenticated sessions)
+- **Row-level security verified against real Postgres** — 88/88 tenant tables verified with FORCE RLS (`npm run check:full-isolation`), fail-closed uncontexted access, and 18/18 isolation tests passing (`npm run verify:rls`)
+- **101 total database tables reconciled in `docs/rls-table-ledger.md`** (58 direct tenant + 4 dual-arm/credential + 26 cascade child with parent `EXISTS` RLS + 13 platform/exempt tables)
+- **64 Prisma migrations apply cleanly** in strict sequence with zero schema drift
+- **Real DB concurrency proven** — parallel monotonic customer reference sequences (`CUST-1001`..`CUST-1010` in Org Alpha and Org Beta, zero collisions), row-locked monotonic odometer contention, and token-scoped handoffs under RLS
+- **Backup and restore drilled** — live restoration rehearsal (`executeBackupRestoration`) with SHA-256 integrity checksums
+- **Zero RLS outage window cutover rehearsed** — `docs/operations/cutover-runbook-v2.md` drill executed end-to-end on live Postgres
 - **The production image builds, boots and serves** — including `/api/health` returning 503 with the database down
 
 What is not:
 
-- **It has never been used in a browser against real data.** There is no E2E suite.
 - **It runs at exactly one instance.** File storage is local disk, rate limiting is an
   in-memory map, and the realtime bus is a per-process emitter. A second task breaks
   uploads, halves the effective rate limit, and silently drops live updates.
-- Several integrations are stubs by design, not by omission — see
-  [docs/integrations-blocked.md](docs/integrations-blocked.md).
+- Several integrations await production credentials from the owner — see
+  [docs/integrations-blocked.md](docs/integrations-blocked.md) and [APPROVALS_REQUIRED.md](APPROVALS_REQUIRED.md).
 
 [docs/operations/known-limits.md](docs/operations/known-limits.md) is the honest inventory.
 Read it before promising anything to a customer.

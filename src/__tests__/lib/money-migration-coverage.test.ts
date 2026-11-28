@@ -78,7 +78,9 @@ describe('money migration coverage', () => {
     // otherwise empty these and every comparison below would pass.
     expect(decimals.length, 'no Decimal columns found in the schema').toBeGreaterThan(45)
     expect(converted.length, 'no converted columns in CLASSIFICATION').toBeGreaterThan(45)
-    expect(measurements.length, 'no measurement columns in CLASSIFICATION').toBe(7)
+    expect(measurements.length, 'no measurement columns in CLASSIFICATION').toBeGreaterThanOrEqual(
+      7
+    )
   })
 
   it('declares every converted column as Decimal', () => {

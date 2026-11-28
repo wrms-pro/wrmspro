@@ -71,7 +71,8 @@ export function baseSecurityHeaders(
  * nothing at all while the redirect is off.
  */
 export function storageOrigins(env: Record<string, string | undefined>): string[] {
-  if (env.STORAGE_SIGNED_REDIRECT !== 'true' || env.STORAGE_DRIVER?.toLowerCase() !== 's3') return []
+  if (env.STORAGE_SIGNED_REDIRECT !== 'true' || env.STORAGE_DRIVER?.toLowerCase() !== 's3')
+    return []
   if (env.S3_ENDPOINT) {
     try {
       return [new URL(env.S3_ENDPOINT).origin]
@@ -105,7 +106,9 @@ export function contentSecurityPolicy(
   const analytics = normalizeOrigin(options.posthogHost) ?? 'https://us.i.posthog.com'
   // posthog-js fetches its session-recorder and surveys code from the assets
   // host that pairs with the ingestion host (us.i -> us-assets.i).
-  const analyticsAssets = analytics.replace('://us.i.', '://us-assets.i.').replace('://eu.i.', '://eu-assets.i.')
+  const analyticsAssets = analytics
+    .replace('://us.i.', '://us-assets.i.')
+    .replace('://eu.i.', '://eu-assets.i.')
 
   // Cloudflare Turnstile: the sign-in, sign-up and public booking forms load
   // its script and it renders inside an iframe from this origin. The
@@ -117,7 +120,8 @@ export function contentSecurityPolicy(
   // It was loaded but never allowed, so the report-only policy logged it on
   // every page view, and enforcing the policy would have silently dropped it.
   const googleTag = 'https://www.googletagmanager.com'
-  const googleAnalytics = 'https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com'
+  const googleAnalytics =
+    'https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com'
 
   return [
     "default-src 'self'",

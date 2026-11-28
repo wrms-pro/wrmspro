@@ -1,99 +1,119 @@
-"use client";
+'use client'
 
-import { useState, useRef, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useState, useRef, useEffect } from 'react'
+import { useTranslations } from 'next-intl'
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle,
-  DialogDescription, DialogFooter,
-} from "@/components/ui/dialog";
-import { DocsLink } from "@/components/docs-link";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog'
+import { DocsLink } from '@/components/docs-link'
 import {
-  Drawer, DrawerContent, DrawerHeader, DrawerTitle,
-  DrawerDescription, DrawerFooter,
-} from "@/components/ui/drawer";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { DateInput } from "@/components/ui/date-input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Camera, Loader2, Upload, Video, Send, X } from "lucide-react";
-import { toast } from "sonner";
-import { uploadServiceFile } from "@/lib/upload-service-file";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { createStatusReport } from "../Actions/createStatusReport";
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerFooter,
+} from '@/components/ui/drawer'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { DateInput } from '@/components/ui/date-input'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { Camera, Loader2, Upload, Video, Send, X } from 'lucide-react'
+import { toast } from 'sonner'
+import { uploadServiceFile } from '@/lib/upload-service-file'
+import { useIsMobile } from '@/hooks/use-mobile'
+import { createStatusReport } from '../Actions/createStatusReport'
 import { toDateInputValue } from '@/lib/format'
 
 interface CreateStatusReportDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  serviceRecordId: string;
-  vehicleName: string;
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  serviceRecordId: string
+  vehicleName: string
   customer: {
-    id: string;
-    name: string;
-    email: string | null;
-    phone: string | null;
-    telegramChatId: string | null;
-  } | null;
-  smsEnabled: boolean;
-  emailEnabled: boolean;
-  telegramEnabled: boolean;
-  onCreated?: (reportId: string) => void;
+    id: string
+    name: string
+    email: string | null
+    phone: string | null
+    telegramChatId: string | null
+  } | null
+  smsEnabled: boolean
+  emailEnabled: boolean
+  telegramEnabled: boolean
+  onCreated?: (reportId: string) => void
 }
 
 export function CreateStatusReportDialog({
-  open, onOpenChange, serviceRecordId, vehicleName, onCreated,
+  open,
+  onOpenChange,
+  serviceRecordId,
+  vehicleName,
+  onCreated,
 }: CreateStatusReportDialogProps) {
-  const t = useTranslations("statusReport.create");
-  const isMobile = useIsMobile();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const captureInputRef = useRef<HTMLInputElement>(null);
-  const [title, setTitle] = useState("");
-  const [message, setMessage] = useState("");
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [videoFileName, setVideoFileName] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [submitting, setSubmitting] = useState(false);
+  const t = useTranslations('statusReport.create')
+  const isMobile = useIsMobile()
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const captureInputRef = useRef<HTMLInputElement>(null)
+  const [title, setTitle] = useState('')
+  const [message, setMessage] = useState('')
+  const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  const [videoFileName, setVideoFileName] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
+  const [submitting, setSubmitting] = useState(false)
   const [expiresAt, setExpiresAt] = useState(
-    toDateInputValue(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)),
-  );
+    toDateInputValue(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000))
+  )
 
   useEffect(() => {
     if (open) {
-      setTitle(""); setMessage(""); setVideoUrl(null); setVideoFileName(null);
-      setUploading(false); setUploadProgress(0); setSubmitting(false);
-      setExpiresAt(toDateInputValue(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)));
+      setTitle('')
+      setMessage('')
+      setVideoUrl(null)
+      setVideoFileName(null)
+      setUploading(false)
+      setUploadProgress(0)
+      setSubmitting(false)
+      setExpiresAt(toDateInputValue(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)))
     }
-  }, [open]);
+  }, [open])
 
   async function handleFileUpload(file: File) {
-    setUploading(true);
-    setUploadProgress(0);
+    setUploading(true)
+    setUploadProgress(0)
     try {
-      const result = await uploadServiceFile(file, setUploadProgress);
-      setVideoUrl(result.url);
-      setVideoFileName(result.fileName);
+      const result = await uploadServiceFile(file, setUploadProgress)
+      setVideoUrl(result.url)
+      setVideoFileName(result.fileName)
     } catch (err) {
       // The server's reason (too large, unsupported format) rather than a bare
       // "failed", so the user knows what to change.
-      toast.error(err instanceof Error ? `${t("uploadFailed")}: ${err.message}` : t("uploadFailed"));
+      toast.error(err instanceof Error ? `${t('uploadFailed')}: ${err.message}` : t('uploadFailed'))
     } finally {
-      setUploading(false);
+      setUploading(false)
     }
   }
 
   function handleDrop(e: React.DragEvent) {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file?.type.startsWith("video/")) handleFileUpload(file);
+    e.preventDefault()
+    const file = e.dataTransfer.files[0]
+    if (file?.type.startsWith('video/')) handleFileUpload(file)
   }
 
   async function handleSubmit(andSend: boolean) {
     // A video is optional: a written update is a status report too. Only an
     // entirely empty report is refused.
-    if (!videoUrl && !title.trim() && !message.trim()) { toast.error(t("noContent")); return; }
-    setSubmitting(true);
+    if (!videoUrl && !title.trim() && !message.trim()) {
+      toast.error(t('noContent'))
+      return
+    }
+    setSubmitting(true)
     try {
       const result = await createStatusReport({
         serviceRecordId,
@@ -102,18 +122,18 @@ export function CreateStatusReportDialog({
         videoUrl: videoUrl || undefined,
         videoFileName: videoFileName || undefined,
         expiresAt,
-      });
+      })
       if (!result.success || !result.data) {
-        toast.error(result.error || t("createReportFailed"));
-        return;
+        toast.error(result.error || t('createReportFailed'))
+        return
       }
-      toast.success(t("created"));
-      onOpenChange(false);
-      if (andSend && onCreated) onCreated(result.data.id);
+      toast.success(t('created'))
+      onOpenChange(false)
+      if (andSend && onCreated) onCreated(result.data.id)
     } catch {
-      toast.error(t("createReportFailed"));
+      toast.error(t('createReportFailed'))
     } finally {
-      setSubmitting(false);
+      setSubmitting(false)
     }
   }
 
@@ -121,16 +141,30 @@ export function CreateStatusReportDialog({
     <div className="space-y-4">
       {videoUrl ? (
         <div className="relative overflow-hidden rounded-lg border">
-          <video src={videoUrl} controls preload="metadata" playsInline className="w-full max-h-56" />
+          <video
+            src={videoUrl}
+            controls
+            preload="metadata"
+            playsInline
+            className="w-full max-h-56"
+          />
           <div className="flex items-center justify-between p-2">
             <div className="flex items-center gap-2 min-w-0">
               <Video className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="truncate text-sm">{videoFileName}</span>
             </div>
-            <Button type="button" variant="ghost" size="icon" className="h-7 w-7 shrink-0"
-              onClick={() => { setVideoUrl(null); setVideoFileName(null); }}
-              aria-label={t("removeVideo")}
-              title={t("removeVideo")}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 shrink-0"
+              onClick={() => {
+                setVideoUrl(null)
+                setVideoFileName(null)
+              }}
+              aria-label={t('removeVideo')}
+              title={t('removeVideo')}
+            >
               <X className="h-4 w-4" />
             </Button>
           </div>
@@ -138,7 +172,9 @@ export function CreateStatusReportDialog({
       ) : uploading ? (
         <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 p-8">
           <Loader2 className="mb-2 h-8 w-8 animate-spin text-muted-foreground/50" />
-          <p className="text-sm font-medium">{t("uploading")} {uploadProgress}%</p>
+          <p className="text-sm font-medium">
+            {t('uploading')} {uploadProgress}%
+          </p>
         </div>
       ) : (
         <div
@@ -148,91 +184,135 @@ export function CreateStatusReportDialog({
         >
           <Video className="mb-3 h-8 w-8 text-muted-foreground/50" />
           <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => captureInputRef.current?.click()}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => captureInputRef.current?.click()}
+            >
               <Camera className="mr-1.5 h-4 w-4" />
-              {t("record")}
+              {t('record')}
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => fileInputRef.current?.click()}
+            >
               <Upload className="mr-1.5 h-4 w-4" />
-              {t("uploadFile")}
+              {t('uploadFile')}
             </Button>
           </div>
-          <input ref={captureInputRef} type="file" accept="video/*" capture="environment" className="hidden"
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) { handleFileUpload(f); e.target.value = ""; } }} />
-          <input ref={fileInputRef} type="file" accept="video/*" className="hidden"
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) { handleFileUpload(f); e.target.value = ""; } }} />
+          <input
+            ref={captureInputRef}
+            type="file"
+            accept="video/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) {
+                handleFileUpload(f)
+                e.target.value = ''
+              }
+            }}
+          />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="video/*"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              if (f) {
+                handleFileUpload(f)
+                e.target.value = ''
+              }
+            }}
+          />
         </div>
       )}
 
       <div className="space-y-1.5">
-        <Label htmlFor="sr-title">{t("titleLabel")}</Label>
-        <Input id="sr-title" value={title} onChange={(e) => setTitle(e.target.value)}
-          placeholder={t("titlePlaceholder")} />
+        <Label htmlFor="sr-title">{t('titleLabel')}</Label>
+        <Input
+          id="sr-title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder={t('titlePlaceholder')}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="sr-message">{t("messageLabel")}</Label>
-        <Textarea id="sr-message" value={message} onChange={(e) => setMessage(e.target.value)}
-          placeholder={t("messagePlaceholder")} rows={3} />
+        <Label htmlFor="sr-message">{t('messageLabel')}</Label>
+        <Textarea
+          id="sr-message"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder={t('messagePlaceholder')}
+          rows={3}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="sr-expires">{t("expiresLabel")}</Label>
+        <Label htmlFor="sr-expires">{t('expiresLabel')}</Label>
         <DateInput id="sr-expires" value={expiresAt} onChange={setExpiresAt} />
       </div>
     </div>
-  );
+  )
 
   const footerButtons = (
     <>
       <Button variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-        {t("cancel")}
+        {t('cancel')}
       </Button>
       <Button onClick={() => handleSubmit(false)} disabled={submitting || uploading}>
         {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {t("create")}
+        {t('create')}
       </Button>
       {onCreated && (
         <Button onClick={() => handleSubmit(true)} disabled={submitting || uploading}>
-          {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-          {t("createAndSend")}
+          {submitting ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Send className="mr-2 h-4 w-4" />
+          )}
+          {t('createAndSend')}
         </Button>
       )}
     </>
-  );
+  )
 
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent>
           <DrawerHeader>
-            <DrawerTitle>{t("title")}</DrawerTitle>
+            <DrawerTitle>{t('title')}</DrawerTitle>
             <DrawerDescription>{vehicleName}</DrawerDescription>
           </DrawerHeader>
-          <div className="overflow-y-auto px-4 pb-2">
-            {formContent}
-          </div>
-          <DrawerFooter className="flex-row gap-2">
-            {footerButtons}
-          </DrawerFooter>
+          <div className="overflow-y-auto px-4 pb-2">{formContent}</div>
+          <DrawerFooter className="flex-row gap-2">{footerButtons}</DrawerFooter>
         </DrawerContent>
       </Drawer>
-    );
+    )
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("title")}</DialogTitle>
-          <DocsLink href="/docs/customer-experience/job-status-updates" variant="hint" className="self-start" />
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DocsLink
+            href="/docs/customer-experience/job-status-updates"
+            variant="hint"
+            className="self-start"
+          />
           <DialogDescription>{vehicleName}</DialogDescription>
         </DialogHeader>
         {formContent}
-        <DialogFooter>
-          {footerButtons}
-        </DialogFooter>
+        <DialogFooter>{footerButtons}</DialogFooter>
       </DialogContent>
     </Dialog>
-  );
+  )
 }

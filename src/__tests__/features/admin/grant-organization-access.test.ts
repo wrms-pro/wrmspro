@@ -40,9 +40,11 @@ const tx = {
     }),
   },
   appSetting: {
-    upsert: vi.fn(async ({ create, update }: { create: { value: string }; update: { value: string } }) => {
-      state.licensePlan = state.licensePlan === null ? create.value : update.value
-    }),
+    upsert: vi.fn(
+      async ({ create, update }: { create: { value: string }; update: { value: string } }) => {
+        state.licensePlan = state.licensePlan === null ? create.value : update.value
+      }
+    ),
   },
 }
 
@@ -59,7 +61,12 @@ vi.mock('@/lib/db', () => ({
       findMany: async ({ where }: { where: { name: { contains: string } } }) =>
         state.plans.filter((p) => p.name.toLowerCase().includes(where.name.contains)),
       create: vi.fn(async ({ data }: { data: { name: string; interval: string } }) => {
-        const plan = { id: `plan_${data.name}`, name: data.name, interval: data.interval, isActive: true }
+        const plan = {
+          id: `plan_${data.name}`,
+          name: data.name,
+          interval: data.interval,
+          isActive: true,
+        }
         state.plans.push(plan)
         return plan
       }),
@@ -88,10 +95,7 @@ function grantedPlan(now = new Date()) {
   const sub = state.subscription
   if (!sub) return 'free'
   const plan = state.plans.find((p) => p.id === sub.planId)
-  return planForSubscription(
-    { ...sub, extraUsers: 0, plan: { name: plan?.name ?? '' } },
-    now
-  )
+  return planForSubscription({ ...sub, extraUsers: 0, plan: { name: plan?.name ?? '' } }, now)
 }
 
 beforeEach(() => {
@@ -107,7 +111,11 @@ beforeEach(() => {
 
 describe('granting access', () => {
   it('gives a workshop with no subscription the chosen plan, for good', async () => {
-    const result = await grantOrganizationAccess({ organizationId: 'org_1', plan: 'large', duration: 'forever' })
+    const result = await grantOrganizationAccess({
+      organizationId: 'org_1',
+      plan: 'large',
+      duration: 'forever',
+    })
     expect(result.success).toBe(true)
     expect(state.subscription?.planId).toBe('plan_large')
     expect(state.subscription?.currentPeriodEnd).toBeNull()
@@ -139,7 +147,11 @@ describe('granting access', () => {
 
   it('creates the plan record when nobody has bought that plan yet', async () => {
     state.plans = state.plans.filter((p) => p.name !== 'Large')
-    const result = await grantOrganizationAccess({ organizationId: 'org_1', plan: 'large', duration: 'forever' })
+    const result = await grantOrganizationAccess({
+      organizationId: 'org_1',
+      plan: 'large',
+      duration: 'forever',
+    })
     expect(result.success).toBe(true)
     expect(grantedPlan()).toBe('large')
   })
@@ -157,7 +169,11 @@ describe('granting access', () => {
   })
 
   it('refuses an unknown workshop', async () => {
-    const result = await grantOrganizationAccess({ organizationId: 'nope', plan: 'large', duration: 'forever' })
+    const result = await grantOrganizationAccess({
+      organizationId: 'nope',
+      plan: 'large',
+      duration: 'forever',
+    })
     expect(result.success).toBe(false)
     expect(!result.success && result.error).toBe('Organization not found')
     expect(state.subscription).toBeNull()

@@ -80,20 +80,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const settingsMap: Record<string, string> = {}
     for (const s of settings) settingsMap[s.key] = s.value
 
-    // Override labels for marine service type
-    const serviceType = settingsMap['workshop.serviceType'] || 'automotive'
-    if (serviceType === 'marine') {
-      if (pdfMessages.inspection.mileageMarine)
-        labels.mileage = pdfMessages.inspection.mileageMarine
-      if (pdfMessages.inspection.vinMarine) labels.vin = pdfMessages.inspection.vinMarine
-      if (pdfMessages.inspection.plateMarine) labels.plate = pdfMessages.inspection.plateMarine
-      if (pdfMessages.inspection.vehicleMarine)
-        labels.vehicle = pdfMessages.inspection.vehicleMarine
-      if (pdfMessages.inspection.titleMarine) labels.title = pdfMessages.inspection.titleMarine
-      if (pdfMessages.inspection.footerTextMarine)
-        labels.footerText = pdfMessages.inspection.footerTextMarine
-    }
-
     const logoDataUri = await loadLogoDataUri(settingsMap['workshop.logo'])
 
     const features = await getFeatures(ctx.organizationId)
@@ -116,7 +102,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     let photos: Awaited<ReturnType<typeof loadInspectionPhotos>>['photos'] = {}
     let photosOmitted = 0
     try {
-      ;({ photos, omitted: photosOmitted } = await loadInspectionPhotos(ctx.organizationId, inspection.items))
+      ;({ photos, omitted: photosOmitted } = await loadInspectionPhotos(
+        ctx.organizationId,
+        inspection.items
+      ))
     } catch (error) {
       ;(await requestLogger({ route: 'inspections/pdf' })).warn(
         'Photo embedding failed; rendering the PDF without photos',

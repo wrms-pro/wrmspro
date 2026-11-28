@@ -1,4 +1,3 @@
-
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { passwordPolicyError } from '@/lib/password-policy'
@@ -139,7 +138,9 @@ export const auth = betterAuth({
       const body = ctx.body as { email?: unknown; callbackURL?: unknown } | undefined
       if (typeof body?.email !== 'string') return
       if (!(await invitationVouchesFor(body.email, body.callbackURL))) return
-      const found = await ctx.context.internalAdapter.findUserByEmail(body.email.trim().toLowerCase())
+      const found = await ctx.context.internalAdapter.findUserByEmail(
+        body.email.trim().toLowerCase()
+      )
       const user = found?.user
       // Only the account this request just created, and only once verified by
       // the hook below -- never an existing account that shares the address.
@@ -151,7 +152,8 @@ export const auth = betterAuth({
   socialProviders: {
     google: {
       clientId: (process.env.GOOGLE_CLIENT_ID || generatedEnv.GOOGLE_CLIENT_ID) as string,
-      clientSecret: (process.env.GOOGLE_CLIENT_SECRET || generatedEnv.GOOGLE_CLIENT_SECRET) as string,
+      clientSecret: (process.env.GOOGLE_CLIENT_SECRET ||
+        generatedEnv.GOOGLE_CLIENT_SECRET) as string,
     },
   },
   emailVerification: {
@@ -186,7 +188,8 @@ export const auth = betterAuth({
       })
       if (existingCooldown && existingCooldown.expiresAt > new Date()) {
         throw new APIError('TOO_MANY_REQUESTS', {
-          message: 'A verification email was sent less than a minute ago. Please wait before requesting another.',
+          message:
+            'A verification email was sent less than a minute ago. Please wait before requesting another.',
         })
       }
 
@@ -231,7 +234,8 @@ export const auth = betterAuth({
           durationMs: Date.now() - startedAt,
         })
         throw new APIError('INTERNAL_SERVER_ERROR', {
-          message: 'We could not send the verification email. Please try again shortly or contact support.',
+          message:
+            'We could not send the verification email. Please try again shortly or contact support.',
         })
       }
       log.info('Verification email sent', { userId: user.id, durationMs: Date.now() - startedAt })

@@ -117,6 +117,50 @@ export function assertTransition(from: unknown, to: unknown): asserts to is Work
 }
 
 /**
+ * Stage-aware transition validation (ADR-039).
+ * Custom statuses inherit their parent stage's transition rules:
+ * - A custom status under `completed` stage cannot be reached from `pending`.
+ * - Reopen paths (completed -> pending, completed -> in-progress, cancelled -> pending) remain valid.
+ */
+export function canStageTransition(
+  from: { status: string; stage?: string | null },
+  to: { status: string; stage?: string | null }
+): boolean {
+  const fromStage =
+    from.stage ??
+    (from.status === 'completed' || from.status === 'cancelled'
+      ? 'completed'
+      : from.status === 'pending'
+        ? 'pending'
+        : 'in-progress')
+  const toStage =
+    to.stage ??
+    (to.status === 'completed' || to.status === 'cancelled'
+      ? 'completed'
+      : to.status === 'pending'
+        ? 'pending'
+        : 'in-progress')
+
+  if (fromStage === 'pending' && toStage === 'completed') {
+    return false
+  }
+  return canTransition(from.status, to.status)
+}
+
+export function assertStageTransition(
+  from: { status: string; stage?: string | null },
+  to: { status: string; stage?: string | null }
+): void {
+  if (!canStageTransition(from, to)) {
+    throw new AppError(
+      'CONFLICT',
+      `A job in stage "${from.stage || from.status}" cannot move to stage "${to.stage || to.status}".`
+    )
+  }
+  assertTransition(from.status, to.status)
+}
+
+/**
  * Is the clock running?
  *
  * The distinction the previous vocabulary could not draw. Labour time accrues

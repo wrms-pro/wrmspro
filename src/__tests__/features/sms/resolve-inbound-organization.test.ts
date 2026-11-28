@@ -22,7 +22,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const warn = vi.fn()
 vi.mock('@/lib/logger', () => ({
   logger: {
-    child: () => ({ info: vi.fn(), warn: (...a: unknown[]) => warn(...a), error: vi.fn(), debug: vi.fn() }),
+    child: () => ({
+      info: vi.fn(),
+      warn: (...a: unknown[]) => warn(...a),
+      error: vi.fn(),
+      debug: vi.fn(),
+    }),
   },
 }))
 

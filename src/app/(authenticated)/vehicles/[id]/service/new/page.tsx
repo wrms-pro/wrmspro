@@ -44,7 +44,9 @@ export default async function NewServicePage({
   // A labour preset chosen on the Labor Presets page ("Use on a vehicle")
   // rides along to the new job, which adds its labour and parts on open.
   const presetQuery =
-    typeof query.preset === 'string' && query.preset ? `?preset=${encodeURIComponent(query.preset)}` : ''
+    typeof query.preset === 'string' && query.preset
+      ? `?preset=${encodeURIComponent(query.preset)}`
+      : ''
 
   if (existingResult.success && existingResult.data?.id) {
     redirect(`/vehicles/${id}/service/${existingResult.data.id}${presetQuery}`)

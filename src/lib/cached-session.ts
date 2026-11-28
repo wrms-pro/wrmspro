@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { cookies, headers } from 'next/headers'
 import { unstable_rethrow } from 'next/navigation'
 import { auth } from './auth'
-import { db } from './db'
+import { withTenant, withUserContext } from './tenant-db'
 import { pickDefaultMembership } from './active-organization'
 import { logger } from './logger'
 
@@ -37,9 +37,9 @@ export const getCachedMembership = cache(async (userId: string) => {
     roleId: true,
   } as const
 
-  const membership = await (async () => {
+  const membership = await withUserContext(userId, async (tx) => {
     if (activeOrgCookie) {
-      const m = await db.organizationMember.findFirst({
+      const m = await tx.organizationMember.findFirst({
         where: { userId, organizationId: activeOrgCookie },
         select,
       })
@@ -54,9 +54,9 @@ export const getCachedMembership = cache(async (userId: string) => {
     //
     // findMany is safe here: memberships are per user and few, and the row is
     // already fetched once per request by React's cache().
-    const memberships = await db.organizationMember.findMany({ where: { userId }, select })
+    const memberships = await tx.organizationMember.findMany({ where: { userId }, select })
     return pickDefaultMembership(memberships)
-  })()
+  })
   if (!membership) return membership
 
   // The custom role and its permissions are read only when there is one.
@@ -66,10 +66,12 @@ export const getCachedMembership = cache(async (userId: string) => {
   // Every page's auth context starts here, so from Lambda to RDS that was two
   // round trips on the critical path of every navigation for nothing.
   const customRole = membership.roleId
-    ? await db.role.findUnique({
-        where: { id: membership.roleId },
-        select: { isAdmin: true, permissions: { select: { action: true, subject: true } } },
-      })
+    ? await withTenant(membership.organizationId, (tx) =>
+        tx.role.findUnique({
+          where: { id: membership.roleId! },
+          select: { isAdmin: true, permissions: { select: { action: true, subject: true } } },
+        })
+      )
     : null
   return { ...membership, customRole }
 })

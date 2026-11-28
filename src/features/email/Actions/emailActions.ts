@@ -217,11 +217,14 @@ export async function sendNotificationEmail(input: {
     // The typed subject and message go through the workshop's "Customer
     // message" template, which escapes them: the message used to be written
     // into the HTML as-is.
-    const wording = renderEmailTemplate(await loadEmailTemplate(organizationId, 'customerMessage'), {
-      subject: input.subject,
-      message: input.body,
-      companyName: fromName,
-    })
+    const wording = renderEmailTemplate(
+      await loadEmailTemplate(organizationId, 'customerMessage'),
+      {
+        subject: input.subject,
+        message: input.body,
+        companyName: fromName,
+      }
+    )
 
     await sendOrgMail(organizationId, {
       from,
@@ -241,7 +244,10 @@ export async function sendNotificationEmail(input: {
 }
 
 /** Title and tax line for the emailed invoice PDF, matching the downloaded one. */
-function emailInvoiceLabels(settings: Record<string, string>, taxRate: unknown): Record<string, string> {
+function emailInvoiceLabels(
+  settings: Record<string, string>,
+  taxRate: unknown
+): Record<string, string> {
   const labels: Record<string, string> = {}
   if (Number(taxRate) > 0) labels.title = 'TAX INVOICE'
   const name = taxLineName(

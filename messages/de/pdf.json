@@ -9,7 +9,6 @@
     "vin": "VIN: {vin}",
     "plate": "Kennzeichen: {plate}",
     "mileage": "Kilometerstand: {mileage}",
-    "mileageMarine": "Betriebsstunden: {mileage}",
     "km": "km",
     "mi": "mi",
     "service": "Service",
@@ -109,7 +108,6 @@
     "vin": "VIN: {vin}",
     "plate": "Kennzeichen: {plate}",
     "mileage": "Kilometerstand: {mileage}",
-    "mileageMarine": "Betriebsstunden: {mileage}",
     "customer": "Kunde",
     "inspectionDetails": "Inspektionsdetails",
     "statusCompleted": "Abgeschlossen",
@@ -167,8 +165,7 @@
     "serviceTitle": "Service",
     "type": "Typ",
     "status": "Status",
-    "mileageCol": "Kilometerstand",
-    "mileageColMarine": "Motorstunden"
+    "mileageCol": "Kilometerstand"
   },
   "common": {
     "poweredBy": "Bereitgestellt von"

@@ -168,9 +168,7 @@ function Figure({ label, value, tone }: { label: string; value: number; tone?: '
   return (
     <div className="rounded-lg border p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p
-        className={cn('text-2xl font-semibold tabular-nums', tone === 'amber' && 'text-warning')}
-      >
+      <p className={cn('text-2xl font-semibold tabular-nums', tone === 'amber' && 'text-warning')}>
         {value}
       </p>
     </div>

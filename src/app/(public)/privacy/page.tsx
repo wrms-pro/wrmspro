@@ -1,23 +1,23 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { AuthLogo } from "@/components/auth-logo";
-import { Button } from "@/components/ui/button";
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { AuthLogo } from '@/components/auth-logo'
+import { Button } from '@/components/ui/button'
 import { absoluteUrl, DEFAULT_OG_IMAGE } from '@/lib/seo'
 import { COMPANY } from '@/lib/company'
 
 export const metadata: Metadata = {
   // See terms/page.tsx: the root title template supplies the suffix.
-  title: "Privacy Policy",
+  title: 'Privacy Policy',
   description:
-    "How WRMS Pro collects, stores and protects workshop and customer data, and what rights you have over it.",
-  alternates: { canonical: absoluteUrl("/privacy") },
+    'How WRMS Pro collects, stores and protects workshop and customer data, and what rights you have over it.',
+  alternates: { canonical: absoluteUrl('/privacy') },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    type: "website",
-    url: absoluteUrl("/privacy"),
-    title: "Privacy Policy | WRMS Pro",
+    type: 'website',
+    url: absoluteUrl('/privacy'),
+    title: 'Privacy Policy | WRMS Pro',
   },
-};
+}
 
 export default function PrivacyPolicyPage() {
   return (
@@ -29,18 +29,28 @@ export default function PrivacyPolicyPage() {
             <AuthLogo alt="WRMS Pro" />
           </div>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <Link href="/#features" className="hover:text-foreground transition-colors">Features</Link>
-            <Link href="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
-            <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+            <Link href="/#features" className="hover:text-foreground transition-colors">
+              Features
+            </Link>
+            <Link href="/pricing" className="hover:text-foreground transition-colors">
+              Pricing
+            </Link>
+            <Link href="/contact" className="hover:text-foreground transition-colors">
+              Contact
+            </Link>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/auth/sign-in" className="text-sm font-medium hover:text-brand-text transition-colors">
+            <Link
+              href="/auth/sign-in"
+              className="text-sm font-medium hover:text-brand-text transition-colors"
+            >
               Sign In
             </Link>
-            <Button asChild className="rounded-full shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all">
-              <Link href="/auth/sign-up">
-                Get Started
-              </Link>
+            <Button
+              asChild
+              className="rounded-full shadow-lg shadow-brand/20 hover:shadow-brand/30 transition-all"
+            >
+              <Link href="/auth/sign-up">Get Started</Link>
             </Button>
           </div>
         </div>
@@ -54,59 +64,74 @@ export default function PrivacyPolicyPage() {
               <AuthLogo alt="WRMS Pro" />
             </div>
             <h1 className="text-4xl font-extrabold tracking-tight">Privacy Policy</h1>
-            <p className="mt-4 text-muted-foreground">
-              Last updated: March 2026
-            </p>
+            <p className="mt-4 text-muted-foreground">Last updated: March 2026</p>
           </div>
 
           {/* Content */}
           <div className="prose prose-slate dark:prose-invert max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-a:text-brand-text hover:prose-a:text-brand-text/80 prose-p:leading-relaxed prose-li:leading-relaxed">
             <h2>1. Introduction</h2>
             <p>
-              Welcome to WRMS Pro ("we," "our," or "us"). We respect your privacy and are committed to protecting your personal data. 
-              This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website 
-              or use our workshop management platform (collectively, the "Services").
+              Welcome to WRMS Pro ("we," "our," or "us"). We respect your privacy and are committed
+              to protecting your personal data. This Privacy Policy explains how we collect, use,
+              disclose, and safeguard your information when you visit our website or use our
+              workshop management platform (collectively, the "Services").
             </p>
             <p>
-              Please read this Privacy Policy carefully. If you do not agree with the terms of this privacy policy, 
-              please do not access the site or use our Services.
+              Please read this Privacy Policy carefully. If you do not agree with the terms of this
+              privacy policy, please do not access the site or use our Services.
             </p>
 
             <h2>2. Data We Collect</h2>
             <p>
-              We may collect information about you in a variety of ways. The information we may collect via the Services includes:
+              We may collect information about you in a variety of ways. The information we may
+              collect via the Services includes:
             </p>
             <h3>Personal Data</h3>
             <p>
-              Personally identifiable information, such as your name, shipping address, email address, and telephone number, 
-              and demographic information that you voluntarily give to us when you register with the Services or when you choose to participate 
-              in various activities related to the Services.
+              Personally identifiable information, such as your name, shipping address, email
+              address, and telephone number, and demographic information that you voluntarily give
+              to us when you register with the Services or when you choose to participate in various
+              activities related to the Services.
             </p>
             <h3>Derivative Data</h3>
             <p>
-              Information our servers automatically collect when you access the Services, such as your IP address, your browser type, 
-              your operating system, your access times, and the pages you have viewed directly before and after accessing the Services.
+              Information our servers automatically collect when you access the Services, such as
+              your IP address, your browser type, your operating system, your access times, and the
+              pages you have viewed directly before and after accessing the Services.
             </p>
 
             <h2>3. Use of Your Information</h2>
             <p>
-              Having accurate information about you permits us to provide you with a smooth, efficient, and customized experience. 
-              Specifically, we may use information collected about you via the Services to:
+              Having accurate information about you permits us to provide you with a smooth,
+              efficient, and customized experience. Specifically, we may use information collected
+              about you via the Services to:
             </p>
             <ul>
               <li>Create and manage your account.</li>
-              <li>Process your transactions and send you related information, including confirmations and invoices.</li>
-              <li>Manage your workshop operations, including work orders, inventory, and customer databases as directed by you.</li>
-              <li>Send you administrative information, such as product announcements, security alerts, and support messages.</li>
+              <li>
+                Process your transactions and send you related information, including confirmations
+                and invoices.
+              </li>
+              <li>
+                Manage your workshop operations, including work orders, inventory, and customer
+                databases as directed by you.
+              </li>
+              <li>
+                Send you administrative information, such as product announcements, security alerts,
+                and support messages.
+              </li>
               <li>Respond to customer service requests and provide support.</li>
-              <li>Monitor and analyze usage and trends to improve your experience with the Services.</li>
+              <li>
+                Monitor and analyze usage and trends to improve your experience with the Services.
+              </li>
             </ul>
 
             <h2>4. Security of Your Information</h2>
             <p>
-              We use administrative, technical, and physical security measures to help protect your personal information. 
-              While we have taken reasonable steps to secure the personal information you provide to us, please be aware that 
-              despite our efforts, no security measures are perfect or impenetrable, and no method of data transmission can be 
+              We use administrative, technical, and physical security measures to help protect your
+              personal information. While we have taken reasonable steps to secure the personal
+              information you provide to us, please be aware that despite our efforts, no security
+              measures are perfect or impenetrable, and no method of data transmission can be
               guaranteed against any interception or other type of misuse.
             </p>
 
@@ -115,8 +140,10 @@ export default function PrivacyPolicyPage() {
               If you have questions or comments about this Privacy Policy, please contact us at:
             </p>
             <p>
-              <strong>WRMS Pro Support</strong><br />
-              Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a><br />
+              <strong>WRMS Pro Support</strong>
+              <br />
+              Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+              <br />
               Address: {COMPANY.address}
             </p>
           </div>
@@ -131,10 +158,21 @@ export default function PrivacyPolicyPage() {
               <AuthLogo alt="WRMS Pro" />
             </div>
             <div className="flex gap-6 text-sm text-muted-foreground font-medium">
-              <Link href="/terms" className="hover:text-brand-text transition-colors">Terms</Link>
-              <Link href="/privacy" className="hover:text-foreground font-semibold transition-colors">Privacy</Link>
-              <Link href="/contact" className="hover:text-brand-text transition-colors">Contact</Link>
-              <Link href="/docs" className="hover:text-brand-text transition-colors">Docs</Link>
+              <Link href="/terms" className="hover:text-brand-text transition-colors">
+                Terms
+              </Link>
+              <Link
+                href="/privacy"
+                className="hover:text-foreground font-semibold transition-colors"
+              >
+                Privacy
+              </Link>
+              <Link href="/contact" className="hover:text-brand-text transition-colors">
+                Contact
+              </Link>
+              <Link href="/docs" className="hover:text-brand-text transition-colors">
+                Docs
+              </Link>
             </div>
             <span className="text-center text-sm text-muted-foreground md:text-right">
               © {new Date().getFullYear()} WRMS Pro. All rights reserved.
@@ -145,5 +183,5 @@ export default function PrivacyPolicyPage() {
         </div>
       </footer>
     </div>
-  );
+  )
 }

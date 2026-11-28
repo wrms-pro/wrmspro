@@ -25,7 +25,8 @@ function unnamedTriggers(): string[] {
       const attrs = m[1]
       if (/aria-label|aria-labelledby/.test(attrs)) continue
       const id = attrs.match(/\bid=["{]([^"}]+)/)?.[1]
-      if (id && new RegExp(`htmlFor=["{]${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(s)) continue
+      if (id && new RegExp(`htmlFor=["{]${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(s))
+        continue
       out.push(`${relative(process.cwd(), join(SRC, f))}:${s.slice(0, m.index).split('\n').length}`)
     }
   }

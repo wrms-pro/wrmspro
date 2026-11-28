@@ -76,7 +76,6 @@
     "sections": "Gruppen",
     "graded": "{graded}/{total} bewertet",
     "vehicle": "Fahrzeug",
-    "vessel": "Wasserfahrzeug",
     "customer": "Kunde",
     "plate": "Kennzeichen",
     "registration": "Registrierung",
@@ -255,7 +254,7 @@
     "groupDescription": {
       "regulatory": "Prüflisten für die periodische Fahrzeugprüfung auf Basis der Richtlinie 2014/45/EU.",
       "workshop": "Allgemeine Service- und Verkaufsprüflisten ohne Bezug zu einer Vorschrift.",
-      "specialist": "Prüflisten für Antriebe und Wasserfahrzeuge, die ein eigenes Verfahren brauchen."
+      "specialist": "Prüflisten für Antriebe und Spezialfahrzeuge, die ein eigenes Verfahren brauchen."
     },
     "euScale": "EU-Mängelskala",
     "basicScale": "Bestanden / Achtung / durchgefallen"

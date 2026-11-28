@@ -20,22 +20,23 @@ export default async function LaborPresetsPage({
   }>
 }) {
   const params = await searchParams
-  const [result, settingsResult, inventoryResult, vehiclesResult, customersResult] = await Promise.all([
-    getLaborPresetsPaginated({
-      page: params.page ? parseInt(params.page) : 1,
-      pageSize: params.pageSize ? parseInt(params.pageSize) : 20,
-      search: params.search,
-      sortBy: params.sortBy,
-      sortOrder: params.sortOrder as 'asc' | 'desc' | undefined,
-    }),
-    getSettings([SETTING_KEYS.CURRENCY_CODE, SETTING_KEYS.DEFAULT_LABOR_RATE]),
-    // For the "import from inventory" picker in the preset form. A user
-    // without inventory read permission simply gets no picker.
-    getInventoryPartsList(),
-    // For "Use on a vehicle": pick the vehicle the labour is performed on.
-    getVehicles(),
-    getCustomersList(),
-  ])
+  const [result, settingsResult, inventoryResult, vehiclesResult, customersResult] =
+    await Promise.all([
+      getLaborPresetsPaginated({
+        page: params.page ? parseInt(params.page) : 1,
+        pageSize: params.pageSize ? parseInt(params.pageSize) : 20,
+        search: params.search,
+        sortBy: params.sortBy,
+        sortOrder: params.sortOrder as 'asc' | 'desc' | undefined,
+      }),
+      getSettings([SETTING_KEYS.CURRENCY_CODE, SETTING_KEYS.DEFAULT_LABOR_RATE]),
+      // For the "import from inventory" picker in the preset form. A user
+      // without inventory read permission simply gets no picker.
+      getInventoryPartsList(),
+      // For "Use on a vehicle": pick the vehicle the labour is performed on.
+      getVehicles(),
+      getCustomersList(),
+    ])
 
   if (!result.success || !result.data) {
     return (

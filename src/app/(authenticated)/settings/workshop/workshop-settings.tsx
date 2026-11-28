@@ -168,7 +168,8 @@ export function WorkshopSettings({
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
-                    role="combobox" aria-label={t('workshop.defaultTechnician')}
+                    role="combobox"
+                    aria-label={t('workshop.defaultTechnician')}
                     aria-expanded={techOpen}
                     className="w-full justify-between font-normal"
                   >

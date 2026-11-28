@@ -67,10 +67,7 @@ export default async function DashboardPage() {
   ] = await runScoped(() =>
     Promise.all([
       getDashboardStats(),
-      getSettings([
-        SETTING_KEYS.CURRENCY_CODE,
-        SETTING_KEYS.UNIT_SYSTEM,
-      ]),
+      getSettings([SETTING_KEYS.CURRENCY_CODE, SETTING_KEYS.UNIT_SYSTEM]),
       getUpcomingReminders(),
       getVehiclesDueForService(),
       getDismissedMaintenanceVehicles(),

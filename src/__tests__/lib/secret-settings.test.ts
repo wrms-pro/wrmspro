@@ -25,7 +25,12 @@ vi.mock('@/lib/db', () => ({
 
 import { getCachedMembership, getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
-import { isSecretSetting, maskSecretSettings, SECRET_MASK, withoutUntouchedSecrets } from '@/lib/secret-settings'
+import {
+  isSecretSetting,
+  maskSecretSettings,
+  SECRET_MASK,
+  withoutUntouchedSecrets,
+} from '@/lib/secret-settings'
 import { getSettings, setSettings } from '@/features/settings/Actions/settingsActions'
 import { getEmailSettings, setEmailSettings } from '@/features/email/Actions/emailSettingsActions'
 import { getSmsSettings } from '@/features/sms/Actions/smsSettingsActions'
@@ -79,7 +84,9 @@ describe('which settings are secrets', () => {
   })
 
   it('does not invent a mask for a secret that was never set', () => {
-    expect(maskSecretSettings({ 'payment.stripe.secretKey': '' })['payment.stripe.secretKey']).toBe('')
+    expect(maskSecretSettings({ 'payment.stripe.secretKey': '' })['payment.stripe.secretKey']).toBe(
+      ''
+    )
   })
 
   it('drops a secret sent back untouched, keeps a retyped one and everything else', () => {
@@ -98,7 +105,8 @@ describe('the settings actions', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     vi.mocked(db.$executeRaw).mockResolvedValue(1 as never)
-    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) => fn(db)) as never)
+    vi.mocked(db.$transaction).mockImplementation((async (fn: (c: unknown) => unknown) =>
+      fn(db)) as never)
     vi.mocked(getCachedSession).mockResolvedValue({ user: { id: 'u1' } } as never)
     vi.mocked(getCachedMembership).mockResolvedValue({
       organizationId: 'org-a',
@@ -115,7 +123,18 @@ describe('the settings actions', () => {
   it('never return a stored credential', async () => {
     for (const result of [await getSettings(), await getEmailSettings(), await getSmsSettings()]) {
       const payload = JSON.stringify(result.data)
-      for (const secret of ['sk_live_real', 'whsec_real', 'hunter2', 're_real', 'twilio-token', 'paypal-secret', 'vipps-secret', 'aws-secret', 'sk-ant-real', '123:abc']) {
+      for (const secret of [
+        'sk_live_real',
+        'whsec_real',
+        'hunter2',
+        're_real',
+        'twilio-token',
+        'paypal-secret',
+        'vipps-secret',
+        'aws-secret',
+        'sk-ant-real',
+        '123:abc',
+      ]) {
         expect(payload, secret).not.toContain(secret)
       }
     }
@@ -123,8 +142,16 @@ describe('the settings actions', () => {
 
   it('keep a stored credential when the form is saved without retyping it', async () => {
     await setSettings({ 'payment.stripe.secretKey': SECRET_MASK, 'payment.termsOfSale': 'Net 7' })
-    await setEmailSettings({ 'email.smtp.pass': SECRET_MASK, 'email.smtp.host': 'smtp.example.com' })
-    const written = vi.mocked(db.appSetting.upsert).mock.calls.map((c) => (c[0] as { where: { organizationId_key: { key: string } } }).where.organizationId_key.key)
+    await setEmailSettings({
+      'email.smtp.pass': SECRET_MASK,
+      'email.smtp.host': 'smtp.example.com',
+    })
+    const written = vi
+      .mocked(db.appSetting.upsert)
+      .mock.calls.map(
+        (c) =>
+          (c[0] as { where: { organizationId_key: { key: string } } }).where.organizationId_key.key
+      )
     expect(written).toEqual(['payment.termsOfSale', 'email.smtp.host'])
   })
 })

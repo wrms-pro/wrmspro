@@ -58,7 +58,9 @@ describe('MDX content', () => {
   })
 
   it('catches the case that broke the Email templates article', () => {
-    expect(bareExpressions('for example *Invoice {invoiceNumber} from {companyName}*.')).toHaveLength(2)
+    expect(
+      bareExpressions('for example *Invoice {invoiceNumber} from {companyName}*.')
+    ).toHaveLength(2)
     expect(bareExpressions('for example `Invoice {invoiceNumber}`.')).toEqual([])
     expect(bareExpressions('<Screenshot width={1440} />')).toEqual([])
   })

@@ -45,7 +45,6 @@
       "plate": "Plaque",
       "vehicle": "Véhicule",
       "mileage": "Kilométrage",
-      "mileageMarine": "Heures Moteur",
       "services": "Services"
     },
     "noVehicles": "Aucun véhicule associé à ce client"

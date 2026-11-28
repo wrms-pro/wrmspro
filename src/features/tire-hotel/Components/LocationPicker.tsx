@@ -77,7 +77,8 @@ export function LocationPicker({
         <PopoverTrigger asChild>
           <Button
             variant="outline"
-            role="combobox" aria-label={t('list.location')}
+            role="combobox"
+            aria-label={t('list.location')}
             aria-expanded={open}
             disabled={disabled}
             className="w-full justify-between font-normal"

@@ -221,6 +221,9 @@ export async function POST(request: NextRequest) {
   let tmpDir: string | null = null
 
   try {
+    const { requireActiveSubscription } = await import('@/lib/features')
+    await requireActiveSubscription(organizationId, 'import data')
+
     // Read zip from request body
     const arrayBuffer = await request.arrayBuffer()
     const zipBuffer = Buffer.from(arrayBuffer)

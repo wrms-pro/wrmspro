@@ -17,13 +17,7 @@
  * major one. Only `dangerous` is new. Templates that predate the EU scale keep
  * grading on the `basic` scale and never offer the dangerous step.
  */
-export const CONDITIONS = [
-  'pass',
-  'attention',
-  'fail',
-  'dangerous',
-  'not_inspected',
-] as const
+export const CONDITIONS = ['pass', 'attention', 'fail', 'dangerous', 'not_inspected'] as const
 
 export type Condition = (typeof CONDITIONS)[number]
 
@@ -56,7 +50,9 @@ export function isFailingDefect(condition: string): boolean {
 export function worstCondition(conditions: string[]): Condition {
   let worst: Condition = 'not_inspected'
   for (const c of conditions) {
-    const candidate = (CONDITIONS as readonly string[]).includes(c) ? (c as Condition) : 'not_inspected'
+    const candidate = (CONDITIONS as readonly string[]).includes(c)
+      ? (c as Condition)
+      : 'not_inspected'
     if (SEVERITY_RANK[candidate] > SEVERITY_RANK[worst]) worst = candidate
   }
   return worst
@@ -125,7 +121,8 @@ export const CONDITION_TOKENS: Record<Condition, ConditionToken> = {
     short: 'Major',
     hint: 'May prejudice safety or affect the environment. Vehicle fails; repair and retest.',
     soft: 'bg-destructive/10 text-destructive-text border-destructive/25',
-    solid: 'bg-destructive text-white border-destructive dark:bg-destructive dark:border-destructive',
+    solid:
+      'bg-destructive text-white border-destructive dark:bg-destructive dark:border-destructive',
     fg: 'text-destructive-text dark:text-destructive-text',
     pdf: { bg: '#fee2e2', text: '#7f1d1d' },
     bar: 'bg-destructive',
@@ -137,7 +134,8 @@ export const CONDITION_TOKENS: Record<Condition, ConditionToken> = {
     short: 'Danger',
     hint: 'Direct and immediate risk to road safety. The vehicle must not be driven.',
     soft: 'bg-destructive/10 text-destructive-text border-destructive/25',
-    solid: 'bg-destructive text-white border-destructive dark:bg-destructive dark:border-destructive',
+    solid:
+      'bg-destructive text-white border-destructive dark:bg-destructive dark:border-destructive',
     fg: 'text-destructive-text dark:text-destructive-text',
     pdf: { bg: '#fecaca', text: '#450a0a' },
     bar: 'bg-destructive',
@@ -261,7 +259,8 @@ export const TEST_RESULT_TOKENS: Record<TestResult, TestResultToken> = {
   fail_dangerous: {
     key: 'fail_dangerous',
     label: 'Fail — dangerous defects',
-    detail: 'The vehicle must not be used on the public road until the dangerous deficiencies are repaired.',
+    detail:
+      'The vehicle must not be used on the public road until the dangerous deficiencies are repaired.',
     soft: 'bg-destructive/10 text-destructive-text border-destructive/25',
     fg: 'text-destructive-text dark:text-destructive-text',
     pdf: { bg: '#fecaca', text: '#450a0a' },
@@ -347,14 +346,40 @@ export function deriveTestResult(
 export type InputType = 'condition' | 'measurement' | 'text' | 'choice'
 
 export const INPUT_TYPES: { value: InputType; label: string; hint: string }[] = [
-  { value: 'condition', label: 'Defect grading', hint: 'Technician grades the check against the defect scale.' },
-  { value: 'measurement', label: 'Measurement', hint: 'Records a number in a unit, graded automatically against a range.' },
-  { value: 'text', label: 'Free text', hint: 'Records a written observation, e.g. a tyre brand or a fault code.' },
+  {
+    value: 'condition',
+    label: 'Defect grading',
+    hint: 'Technician grades the check against the defect scale.',
+  },
+  {
+    value: 'measurement',
+    label: 'Measurement',
+    hint: 'Records a number in a unit, graded automatically against a range.',
+  },
+  {
+    value: 'text',
+    label: 'Free text',
+    hint: 'Records a written observation, e.g. a tyre brand or a fault code.',
+  },
   { value: 'choice', label: 'Choice', hint: 'Technician picks one of a fixed list of answers.' },
 ]
 
 /** Units offered in the builder. Free text is still allowed. */
-export const COMMON_UNITS = ['mm', 'cm', 'bar', 'psi', '%', 'V', 'A', 'Nm', '°C', 'kg', 'l', 'dB', 'm⁻¹']
+export const COMMON_UNITS = [
+  'mm',
+  'cm',
+  'bar',
+  'psi',
+  '%',
+  'V',
+  'A',
+  'Nm',
+  '°C',
+  'kg',
+  'l',
+  'dB',
+  'm⁻¹',
+]
 
 /**
  * Grades a measurement against the check's allowed range. Out-of-range readings
@@ -375,7 +400,9 @@ export function gradeMeasurement(
   if (!belowMin && !aboveMax) return 'pass'
 
   const severity = check.defaultSeverity
-  return severity === 'dangerous' || severity === 'fail' || severity === 'attention' ? severity : 'fail'
+  return severity === 'dangerous' || severity === 'fail' || severity === 'attention'
+    ? severity
+    : 'fail'
 }
 
 /** "1.6–8 mm", "min 1.6 mm", "max 4 bar" — the range shown next to the input. */

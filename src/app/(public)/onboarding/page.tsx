@@ -1,13 +1,13 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { safeInternalPath } from "@/lib/safe-redirect";
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { auth } from '@/lib/auth'
+import { db } from '@/lib/db'
+import { safeInternalPath } from '@/lib/safe-redirect'
 import {
   OnboardingEntry,
   type PendingInvitation,
-} from "@/features/onboarding/Components/OnboardingEntry";
-import { SignOutButton } from "@/features/onboarding/Components/SignOutButton";
+} from '@/features/onboarding/Components/OnboardingEntry'
+import { SignOutButton } from '@/features/onboarding/Components/SignOutButton'
 
 /**
  * The invitation this user should be offered, if any.
@@ -20,9 +20,9 @@ import { SignOutButton } from "@/features/onboarding/Components/SignOutButton";
  */
 async function findPendingInvitation(
   token: string | undefined,
-  email: string,
+  email: string
 ): Promise<PendingInvitation | null> {
-  const now = new Date();
+  const now = new Date()
   const select = {
     token: true,
     role: true,
@@ -30,40 +30,40 @@ async function findPendingInvitation(
     status: true,
     expiresAt: true,
     organization: { select: { name: true } },
-  } as const;
+  } as const
 
   const invitation = token
     ? await db.teamInvitation.findUnique({ where: { token }, select })
     : await db.teamInvitation.findFirst({
-        where: { email, status: "pending", expiresAt: { gt: now } },
-        orderBy: { createdAt: "desc" },
+        where: { email, status: 'pending', expiresAt: { gt: now } },
+        orderBy: { createdAt: 'desc' },
         select,
-      });
+      })
 
-  if (!invitation) return null;
+  if (!invitation) return null
   // acceptInvitation enforces every one of these again before it acts; this
   // only decides whether the offer is worth showing.
-  if (invitation.status !== "pending" || invitation.expiresAt <= now) return null;
-  if (invitation.email !== email) return null;
+  if (invitation.status !== 'pending' || invitation.expiresAt <= now) return null
+  if (invitation.email !== email) return null
 
   return {
     token: invitation.token,
     organizationName: invitation.organization.name,
     role: invitation.role,
-  };
+  }
 }
 
 export default async function OnboardingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirect?: string; invite?: string }>;
+  searchParams: Promise<{ redirect?: string; invite?: string }>
 }) {
-  const params = await searchParams;
-  const redirectTo = params.redirect ? safeInternalPath(params.redirect) : undefined;
-  const session = await auth.api.getSession({ headers: new Headers(await headers()) });
+  const params = await searchParams
+  const redirectTo = params.redirect ? safeInternalPath(params.redirect) : undefined
+  const session = await auth.api.getSession({ headers: new Headers(await headers()) })
 
   if (!session?.user?.id) {
-    redirect("/auth/sign-in");
+    redirect('/auth/sign-in')
   }
 
   const [membership, invitation, userFlags] = await Promise.all([
@@ -76,18 +76,18 @@ export default async function OnboardingPage({
       where: { id: session.user.id },
       select: { isSuperAdmin: true },
     }),
-  ]);
+  ])
 
   // Already in a workshop and nothing to accept: onboarding has nothing to
   // offer. This used to land on "/" -- the marketing page -- which is also
   // where the wizard sent every new user after setup.
   if (membership && !invitation) {
-    redirect(redirectTo ?? "/dashboard");
+    redirect(redirectTo ?? '/dashboard')
   }
 
   // Super admins with no workshop belong in the admin panel.
   if (userFlags?.isSuperAdmin && !invitation) {
-    redirect(redirectTo ?? "/admin");
+    redirect(redirectTo ?? '/admin')
   }
 
   return (
@@ -101,8 +101,8 @@ export default async function OnboardingPage({
         invitation={invitation}
         hasMembership={!!membership}
         redirectTo={redirectTo}
-        userName={session.user.name || ""}
+        userName={session.user.name || ''}
       />
     </div>
-  );
+  )
 }

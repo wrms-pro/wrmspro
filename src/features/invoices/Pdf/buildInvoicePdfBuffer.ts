@@ -178,18 +178,6 @@ export async function buildInvoicePdfBuffer(
   const settingsMap: Record<string, string> = {}
   for (const s of settings) settingsMap[s.key] = s.value
 
-  // Override labels for marine service type
-  const serviceType = settingsMap['workshop.serviceType'] || 'automotive'
-  if (serviceType === 'marine') {
-    if (pdfMessages.invoice.mileageMarine) labels.mileage = pdfMessages.invoice.mileageMarine
-    if (pdfMessages.invoice.vinMarine) labels.vin = pdfMessages.invoice.vinMarine
-    if (pdfMessages.invoice.plateMarine) labels.plate = pdfMessages.invoice.plateMarine
-    if (pdfMessages.invoice.vehicleMarine) labels.vehicle = pdfMessages.invoice.vehicleMarine
-    // Override unit labels for engine hours
-    labels.km = 'hrs'
-    labels.mi = 'hrs'
-  }
-
   // Custom tax label override (e.g. "VAT", "MVA", "GST", "MwSt.")
   // The workshop's label, or the named tax components when this document's
   // rate is their combined rate (lib/tax-components).

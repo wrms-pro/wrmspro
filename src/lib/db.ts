@@ -1,50 +1,50 @@
-import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { logger } from "@/lib/logger";
-import { generatedEnv } from "./env";
+import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { logger } from '@/lib/logger'
+import { generatedEnv } from './env'
 
-const log = logger.child({ component: "db" });
+const log = logger.child({ component: 'db' })
 
 // AWS Amplify Next.js SSR Lambda workaround:
 // Ensure process.env is populated immediately upon module import
 if (typeof process !== 'undefined' && process.env) {
   for (const [key, val] of Object.entries(generatedEnv)) {
     if (val && !process.env[key]) {
-      process.env[key] = val;
+      process.env[key] = val
     }
   }
 }
 
 const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
+  prisma: PrismaClient | undefined
+}
 
 function createPrismaClient() {
-  let url = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
+  let url = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || ''
 
   if (!url) {
-    log.error('DATABASE_URL is missing or empty in createPrismaClient');
-    throw new Error('[FATAL] DATABASE_URL is missing or empty!');
+    log.error('DATABASE_URL is missing or empty in createPrismaClient')
+    throw new Error('[FATAL] DATABASE_URL is missing or empty!')
   }
 
   try {
-    const u = new URL(url);
+    const u = new URL(url)
     log.info('initialising prisma with the pg adapter', {
       host: u.hostname,
       port: u.port || '5432',
       database: u.pathname.replace(/^\//, ''),
-    });
+    })
   } catch {
     // An unparseable URL is not worth failing on here -- the connection
     // attempt below will say so far more precisely.
-    log.info('initialising prisma with the pg adapter');
+    log.info('initialising prisma with the pg adapter')
   }
 
   if (url.includes('sslmode=')) {
-    url = url.replace(/([&?]sslmode=[^&]+)/g, '');
+    url = url.replace(/([&?]sslmode=[^&]+)/g, '')
   }
 
-  const isLocal = url.includes('localhost') || url.includes('127.0.0.1');
+  const isLocal = url.includes('localhost') || url.includes('127.0.0.1')
 
   // Hand PrismaPg a PoolConfig, never a `pg.Pool` instance.
   //
@@ -86,25 +86,25 @@ function createPrismaClient() {
     max: 5,
     idleTimeoutMillis: 10_000,
     maxLifetimeSeconds: 300,
-  });
+  })
 
   return new PrismaClient({
     adapter,
-    log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
-  });
+    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+  })
 }
 
 export const db = new Proxy({} as PrismaClient, {
   get(target, prop) {
-    const currentUrl = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || '';
+    const currentUrl = process.env.DATABASE_URL || generatedEnv.DATABASE_URL || ''
     if (!globalForPrisma.prisma || (globalForPrisma as any)._cachedUrl !== currentUrl) {
       if (currentUrl) {
-        globalForPrisma.prisma = createPrismaClient();
-        (globalForPrisma as any)._cachedUrl = currentUrl;
+        globalForPrisma.prisma = createPrismaClient()
+        ;(globalForPrisma as any)._cachedUrl = currentUrl
       } else if (!globalForPrisma.prisma) {
-        globalForPrisma.prisma = createPrismaClient();
+        globalForPrisma.prisma = createPrismaClient()
       }
     }
-    return (globalForPrisma.prisma as any)[prop];
-  }
-});
+    return (globalForPrisma.prisma as any)[prop]
+  },
+})

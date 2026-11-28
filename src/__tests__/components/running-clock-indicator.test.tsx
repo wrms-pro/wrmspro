@@ -74,7 +74,10 @@ describe('RunningClockIndicator', () => {
   it('falls back to the job title when there is no invoice number yet', async () => {
     vi.mocked(getMyOpenTimeEntry).mockResolvedValue({
       success: true,
-      data: { ...RUNNING.data, serviceRecord: { id: 'sr-1', title: 'Brake job', invoiceNumber: null } },
+      data: {
+        ...RUNNING.data,
+        serviceRecord: { id: 'sr-1', title: 'Brake job', invoiceNumber: null },
+      },
     } as never)
 
     render(<RunningClockIndicator />)

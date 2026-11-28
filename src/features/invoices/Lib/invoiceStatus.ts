@@ -72,9 +72,7 @@ export function assertTransition(from: string, to: InvoiceStatus): void {
     throw new AppError(
       'VALIDATION_ERROR',
       `An invoice cannot go from ${from} to ${to}. ` +
-        (legal.length
-          ? `Legal moves from ${from}: ${legal.join(', ')}.`
-          : `${from} is terminal.`)
+        (legal.length ? `Legal moves from ${from}: ${legal.join(', ')}.` : `${from} is terminal.`)
     )
   }
 }

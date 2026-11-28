@@ -155,7 +155,13 @@ export async function assignTechnician(input: unknown) {
         if (data.type === 'serviceRecord') {
           const owned = await tx.serviceRecord.findFirst({
             where: { id: data.id, organizationId },
-            select: { id: true, technicianId: true, title: true, invoiceNumber: true, vehicleId: true },
+            select: {
+              id: true,
+              technicianId: true,
+              title: true,
+              invoiceNumber: true,
+              vehicleId: true,
+            },
           })
           if (!owned) throw new Error('Service record not found')
           // Only a real change of hands alerts, not a reorder within a lane.
@@ -217,7 +223,13 @@ export async function moveJob(input: unknown) {
         if (data.type === 'serviceRecord') {
           const owned = await tx.serviceRecord.findFirst({
             where: { id: data.id, organizationId },
-            select: { id: true, technicianId: true, title: true, invoiceNumber: true, vehicleId: true },
+            select: {
+              id: true,
+              technicianId: true,
+              title: true,
+              invoiceNumber: true,
+              vehicleId: true,
+            },
           })
           if (!owned) throw new Error('Service record not found')
           // Only a real change of hands alerts, not a reorder within a lane.

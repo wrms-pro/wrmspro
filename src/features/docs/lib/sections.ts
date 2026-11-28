@@ -10,11 +10,11 @@ export const SECTIONS = [
   { slug: 'troubleshooting', title: 'Troubleshooting' },
   { slug: 'developer', title: 'Developer' },
   { slug: 'resources', title: 'Resources' },
-] as const;
+] as const
 
-export type Section = (typeof SECTIONS)[number];
+export type Section = (typeof SECTIONS)[number]
 
 export function sectionOf(url: string): Section | undefined {
-  const slug = url.replace(/^\/docs\/?/, '').split('/')[0];
-  return SECTIONS.find((s) => s.slug === slug);
+  const slug = url.replace(/^\/docs\/?/, '').split('/')[0]
+  return SECTIONS.find((s) => s.slug === slug)
 }

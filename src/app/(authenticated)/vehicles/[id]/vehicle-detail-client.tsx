@@ -34,6 +34,9 @@ import {
   VehicleTireSets,
   type VehicleTireSet,
 } from '@/features/tire-hotel/Components/VehicleTireSets'
+import { ConditionMapCard } from '@/features/condition-map/Components/ConditionMapCard'
+import type { ConditionMarkData } from '@/features/condition-map/Lib/marks'
+import type { MarkType } from '@/features/condition-map/Lib/markTypes'
 import { toast } from 'sonner'
 import { deleteNote, toggleNotePin } from '@/features/vehicles/Actions/noteActions'
 import { toggleReminder, deleteReminder } from '@/features/vehicles/Actions/reminderActions'
@@ -188,6 +191,7 @@ interface VehicleDetail {
   purchasePrice: number | null
   imageUrl: string | null
   isArchived: boolean
+  bodyType?: string | null
   archiveReason: string | null
   customerId: string | null
   customer: {
@@ -289,6 +293,8 @@ export function VehicleDetailClient({
   aiEnabled = false,
   paginatedFindings,
   tireSets = [],
+  conditionMarks = [],
+  markTypes = [],
 }: {
   vehicle: VehicleDetail
   /** Loaded on first open of the edit dialog; see the effect below. */
@@ -323,11 +329,12 @@ export function VehicleDetailClient({
   inspectionTemplates?: { id: string; name: string; isDefault: boolean }[]
   quotes?: QuoteRecord[]
   aiEnabled?: boolean
+  conditionMarks?: ConditionMarkData[]
+  markTypes?: MarkType[]
 }) {
   const formatCurrency = useFormatCurrency()
   const serviceType = useServiceType()
-  const isMarine = serviceType === 'marine'
-  const distUnit = isMarine ? 'hrs' : unitSystem === 'metric' ? 'km' : 'mi'
+  const distUnit = unitSystem === 'metric' ? 'km' : 'mi'
   const router = useRouter()
   const searchParams = useSearchParams()
   const { formatDate } = useFormatDate()
@@ -342,7 +349,15 @@ export function VehicleDetailClient({
 
   const tq = useTranslations('vehicles.quotes')
   const tf = useTranslations('vehicles.findings')
-  const validTabs = ['services', 'quotes', 'inspections', 'findings', 'notes', 'reminders'] as const
+  const validTabs = [
+    'services',
+    'quotes',
+    'inspections',
+    'condition-map',
+    'findings',
+    'notes',
+    'reminders',
+  ] as const
   const tabParam = searchParams.get('tab')
   const activeTab = validTabs.includes(tabParam as (typeof validTabs)[number])
     ? (tabParam as string)
@@ -498,7 +513,10 @@ export function VehicleDetailClient({
     if (deletingReminderIds.has(id)) return
     setDeletingReminderIds((prev) => new Set(prev).add(id))
     if (editingReminder?.id === id) setShowReminderForm(false)
-    const result = await deleteReminder(id).catch(() => ({ success: false as const, error: undefined }))
+    const result = await deleteReminder(id).catch(() => ({
+      success: false as const,
+      error: undefined,
+    }))
     if (result.success) {
       toast.success(t('reminderDeleted'))
       router.refresh()
@@ -666,7 +684,7 @@ export function VehicleDetailClient({
             )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t('openMenu')}>
+                <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={t('openMenu')}>
                   <MoreVertical className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -788,11 +806,7 @@ export function VehicleDetailClient({
                     <div className="flex cursor-help items-center gap-1.5">
                       <TrendingUp className="h-3.5 w-3.5" />
                       <span className="text-xs">
-                        {isMarine
-                          ? t('predictedHours')
-                          : unitSystem === 'metric'
-                            ? t('predictedKm')
-                            : t('predictedMileage')}
+                        {unitSystem === 'metric' ? t('predictedKm') : t('predictedMileage')}
                       </span>
                       <span className="font-semibold text-foreground">
                         ~{predictionData.predictedMileage.toLocaleString()}
@@ -1222,7 +1236,7 @@ export function VehicleDetailClient({
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="services" className="gap-1.5">
             <Wrench className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline">{t('tabs.services')}</span>
@@ -1247,6 +1261,15 @@ export function VehicleDetailClient({
             {inspections && inspections.length > 0 && (
               <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1 text-[10px]">
                 {inspections.length}
+              </Badge>
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="condition-map" className="gap-1.5">
+            <Car className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden sm:inline">{t('tabs.conditionMap')}</span>
+            {conditionMarks && conditionMarks.length > 0 && (
+              <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1 text-[10px]">
+                {conditionMarks.length}
               </Badge>
             )}
           </TabsTrigger>
@@ -1526,6 +1549,17 @@ export function VehicleDetailClient({
               </div>
             </>
           )}
+        </TabsContent>
+
+        {/* Condition Map Tab */}
+        <TabsContent value="condition-map" className="space-y-4">
+          <ConditionMapCard
+            vehicle={{ id: vehicle.id, bodyType: vehicle.bodyType ?? null }}
+            scope={{}}
+            types={markTypes || []}
+            initialMarks={conditionMarks || []}
+            readOnly={false}
+          />
         </TabsContent>
 
         {/* Findings Tab */}

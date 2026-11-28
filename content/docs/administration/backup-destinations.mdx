@@ -1,0 +1,19 @@
+---
+title: Encrypted Remote Backups
+description: Configure AES-256-GCM encrypted offsite backups to AWS S3 or Cloudflare R2 with restoration rehearsal.
+---
+
+# Encrypted Remote Backups
+
+WRMS Pro supports automated, scheduled remote backups with military-grade client-side encryption.
+
+## Architecture & Security
+- **Encryption Standard**: All database exports are encrypted with AES-256-GCM before transmission using workshop-isolated master keys.
+- **Integrity**: Every backup archive includes an SHA-256 cryptographic checksum to prevent corruption or tampering.
+- **Destination Support**: Compatible with AWS S3, Cloudflare R2, Wasabi, and standard S3 API object stores.
+
+## Restoration Rehearsal (Dry-Run)
+Workshops can test the integrity of historical backup archives at any time without altering production database records:
+1. Provide the backup JSON or ZIP payload to the restoration rehearsal engine.
+2. The engine decrypts, validates data structures, and reports record counts (customers, vehicles, job history, parts) in dry-run mode.
+3. Confirms that your offsite disaster recovery plan is operational and verified.

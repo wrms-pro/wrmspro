@@ -1,11 +1,10 @@
-import { cache } from "react";
-import { getCachedSession, getCachedMembership } from "./cached-session";
-import { getCachedUserFlags } from "./cached-user";
-import { db } from "./db";
-import { withTenant } from "./tenant-db";
-import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
-import { getFeatures } from "./features";
-import { isTireHotelEnabled } from "@/features/tire-hotel/Lib/tireHotelSettings";
+import { cache } from 'react'
+import { getCachedSession, getCachedMembership } from './cached-session'
+import { getCachedUserFlags } from './cached-user'
+import { withTenant, withUserContext } from './tenant-db'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { getFeatures } from './features'
+import { isTireHotelEnabled } from '@/features/tire-hotel/Lib/tireHotelSettings'
 
 /**
  * Workshop settings the authenticated layout reads on every navigation, read
@@ -15,53 +14,53 @@ import { isTireHotelEnabled } from "@/features/tire-hotel/Lib/tireHotelSettings"
 export const LAYOUT_SETTING_KEYS = [
   SETTING_KEYS.FEATURE_HINTS_SEEN,
   SETTING_KEYS.FEATURE_HINTS_PENDING,
-  "license.expiresAt",
-  "license.valid",
-  "license.expiryDismissed",
-] as const;
+  'license.expiresAt',
+  'license.valid',
+  'license.expiryDismissed',
+] as const
 
 type AuthResult =
-  | { status: "unauthenticated" }
-  | { status: "no-organization" }
+  | { status: 'unauthenticated' }
+  | { status: 'no-organization' }
   | {
-      status: "ok";
-      userId: string;
-      organizationId: string;
-      role: string;
-      isSuperAdmin: boolean;
-      emailVerified: boolean;
-      lastSeenVersion: string | null;
-      companyLogo: string | undefined;
-      dateFormat: string | undefined;
-      timeFormat: string | undefined;
-      timezone: string | undefined;
-      weekStartDay: number;
-      serviceType: string | undefined;
-      currencyCode: string | undefined;
-      currencyFormat: string | undefined;
-      organizations: { id: string; name: string; role: string }[];
+      status: 'ok'
+      userId: string
+      organizationId: string
+      role: string
+      isSuperAdmin: boolean
+      emailVerified: boolean
+      lastSeenVersion: string | null
+      companyLogo: string | undefined
+      dateFormat: string | undefined
+      timeFormat: string | undefined
+      timezone: string | undefined
+      weekStartDay: number
+      serviceType: string | undefined
+      currencyCode: string | undefined
+      currencyFormat: string | undefined
+      organizations: { id: string; name: string; role: string }[]
       /** Raw values of LAYOUT_SETTING_KEYS that are set. */
-      layoutSettings: Map<string, string>;
-    };
+      layoutSettings: Map<string, string>
+    }
 
 // Memoised for the request: the authenticated layout, the settings layout and
 // eleven settings pages each call this, and every one of them used to repeat
 // the three reads below -- six round trips a time.
 export const getLayoutData = cache(async (): Promise<AuthResult> => {
-  const session = await getCachedSession();
-  if (!session?.user?.id) return { status: "unauthenticated" };
+  const session = await getCachedSession()
+  if (!session?.user?.id) return { status: 'unauthenticated' }
 
   const [membership, user] = await Promise.all([
     getCachedMembership(session.user.id),
     getCachedUserFlags(session.user.id),
-  ]);
+  ])
 
   // User record deleted (e.g. admin removed the account) but session cookie still cached
-  if (!user) return { status: "unauthenticated" };
+  if (!user) return { status: 'unauthenticated' }
 
-  const isSuperAdmin = user.isSuperAdmin;
+  const isSuperAdmin = user.isSuperAdmin
 
-  if (!membership && !isSuperAdmin) return { status: "no-organization" };
+  if (!membership && !isSuperAdmin) return { status: 'no-organization' }
 
   // Start the plan and tire-hotel lookups now: they need only the
   // organisation, and the layout awaits both straight after this returns.
@@ -72,16 +71,16 @@ export const getLayoutData = cache(async (): Promise<AuthResult> => {
   if (membership) {
     getFeatures(membership.organizationId).catch(() => {
       /* observed by the layout's own await */
-    });
+    })
     isTireHotelEnabled(membership.organizationId).catch(() => {
       /* observed by the layout's own await */
-    });
+    })
   }
 
   const [orgSettings, memberships] = await Promise.all([
     membership
       ? withTenant(membership.organizationId, (tx) =>
-        tx.appSetting.findMany({
+          tx.appSetting.findMany({
             where: {
               organizationId: membership.organizationId,
               key: {
@@ -100,24 +99,26 @@ export const getLayoutData = cache(async (): Promise<AuthResult> => {
             },
             select: { key: true, value: true },
           })
-      )
+        )
       : null,
-    db.organizationMember.findMany({
-      where: { userId: session.user.id },
-      select: {
-        role: true,
-        organization: { select: { id: true, name: true } },
-      },
-    }),
-  ]);
+    withUserContext(session.user.id, (tx) =>
+      tx.organizationMember.findMany({
+        where: { userId: session.user.id },
+        select: {
+          role: true,
+          organization: { select: { id: true, name: true } },
+        },
+      })
+    ),
+  ])
 
-  const orgMap = new Map(orgSettings?.map((s) => [s.key, s.value]) ?? []);
+  const orgMap = new Map(orgSettings?.map((s) => [s.key, s.value]) ?? [])
 
   return {
-    status: "ok",
+    status: 'ok',
     userId: session.user.id,
-    organizationId: membership?.organizationId ?? "",
-    role: isSuperAdmin ? "super_admin" : (membership?.role ?? "member"),
+    organizationId: membership?.organizationId ?? '',
+    role: isSuperAdmin ? 'super_admin' : (membership?.role ?? 'member'),
     isSuperAdmin,
     emailVerified: user?.emailVerified ?? false,
     lastSeenVersion: user?.lastSeenVersion ?? null,
@@ -125,7 +126,7 @@ export const getLayoutData = cache(async (): Promise<AuthResult> => {
     dateFormat: orgMap.get(SETTING_KEYS.DATE_FORMAT) || undefined,
     timeFormat: orgMap.get(SETTING_KEYS.TIME_FORMAT) || undefined,
     timezone: orgMap.get(SETTING_KEYS.TIMEZONE) || undefined,
-    weekStartDay: parseInt(orgMap.get(SETTING_KEYS.WORKBOARD_WEEK_START_DAY) || "1", 10),
+    weekStartDay: parseInt(orgMap.get(SETTING_KEYS.WORKBOARD_WEEK_START_DAY) || '1', 10),
     serviceType: orgMap.get(SETTING_KEYS.SERVICE_TYPE) || undefined,
     currencyCode: orgMap.get(SETTING_KEYS.CURRENCY_CODE) || undefined,
     currencyFormat: orgMap.get(SETTING_KEYS.CURRENCY_FORMAT) || undefined,
@@ -137,5 +138,5 @@ export const getLayoutData = cache(async (): Promise<AuthResult> => {
     layoutSettings: new Map(
       [...orgMap].filter(([key]) => (LAYOUT_SETTING_KEYS as readonly string[]).includes(key))
     ),
-  };
-});
+  }
+})

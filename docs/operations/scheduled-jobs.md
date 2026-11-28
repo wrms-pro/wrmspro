@@ -20,33 +20,52 @@ damage, but nothing makes a job run *on time*.
 
 On a self-hosted install (one long-running Node process) the timers are fine.
 
-## Moving to EventBridge Scheduler
+## Moving to Amazon EventBridge
 
-1. Set `CRON_SECRET` in the Amplify environment (any long random string).
-2. Create one schedule per job. With the AWS CLI, from the table below:
+To drive scheduled jobs reliably on AWS Amplify (serverless), use **Amazon EventBridge Scheduled Rules with API Destinations**. Conflating `aws scheduler` with API Destination ARNs will fail because Amazon EventBridge Scheduler does not natively accept `arn:aws:events:...:api-destination/...` as a direct target without an Event Bus intermediary.
 
+### Verified Architecture: EventBridge Scheduled Rules + API Destinations
+
+1. **Set `CRON_SECRET` in the Amplify Console** (64-character random string).
+2. **Create IAM Invocation Role** (`wrms-events-api-dest-role`):
+   - Trust policy: Service principal `events.amazonaws.com`.
+   - Permission: `events:InvokeApiDestination` on API Destination ARNs.
+3. **Create EventBridge Connection** (stores credentials securely in AWS Secrets Manager):
    ```bash
-   APP=https://www.wrmspro.com.au
-   ROLE=arn:aws:iam::<account>:role/wrms-scheduler   # needs events:InvokeApiDestination
-
-   # Once: a connection carrying the secret, and an API destination per job.
-   aws scheduler create-schedule \
-     --name wrms-scheduled-messages \
-     --schedule-expression "cron(* * * * ? *)" \
-     --flexible-time-window Mode=OFF \
-     --target "{\"Arn\":\"<api-destination-arn>\",\"RoleArn\":\"$ROLE\",\"Input\":\"{}\"}"
+   aws events create-connection \
+     --name wrms-cron-connection \
+     --authorization-type API_KEY \
+     --auth-parameters '{"ApiKeyAuthParameters":{"ApiKeyName":"Authorization","ApiKeyValue":"Bearer <CRON_SECRET>"}}' \
+     --region ap-southeast-2
    ```
-
-   Simpler, and what this runbook recommends: one EventBridge **API destination**
-   pointing at `$APP/api/v1/cron/*` with a connection whose auth is
-   `Authorization: Bearer <CRON_SECRET>`, and a rule per row below whose target
-   path parameter is the job name. The console does this in a few clicks; the
-   CLI needs `events:CreateConnection`, `events:CreateApiDestination`, then
-   `scheduler:CreateSchedule` per job.
-
-3. Once the schedules are firing (check the `cron job ran` lines in CloudWatch),
-   set `WRMS_CRON_MODE=external` in Amplify and redeploy. This turns the
-   in-process timers off; the HTTP route keeps working regardless.
+4. **Create API Destination per job** (e.g. `check-subscriptions`):
+   ```bash
+   APP=https://app.wrmspro.com.au
+   aws events create-api-destination \
+     --name wrms-cron-check-subscriptions \
+     --connection-arn "<connection-arn>" \
+     --invocation-endpoint "$APP/api/v1/cron/check-subscriptions" \
+     --http-method POST \
+     --invocation-rate-limit-per-second 10 \
+     --region ap-southeast-2
+   ```
+5. **Create the EventBridge Scheduled Rule**:
+   ```bash
+   aws events put-rule \
+     --name wrms-rule-check-subscriptions \
+     --schedule-expression "cron(0 1 * * ? *)" \
+     --state ENABLED \
+     --region ap-southeast-2
+   ```
+6. **Attach the API Destination Target to the Rule**:
+   ```bash
+   ROLE=arn:aws:iam::<account>:role/wrms-events-api-dest-role
+   aws events put-targets \
+     --rule wrms-rule-check-subscriptions \
+     --targets '[{"Id":"1","Arn":"<api-destination-arn>","RoleArn":"'$ROLE'","RetryPolicy":{"MaximumRetryAttempts":2,"MaximumEventAgeInSeconds":300},"DeadLetterConfig":{"Arn":"arn:aws:sqs:ap-southeast-2:<account>:wrms-cron-dlq"}}]' \
+     --region ap-southeast-2
+   ```
+7. Once the rules are firing (verify `cron job ran` lines in CloudWatch Logs), set `WRMS_CRON_MODE=external` in Amplify. This disables in-process timers; the HTTP endpoint handles scheduled execution.
 
 4. Verify one job by hand:
 

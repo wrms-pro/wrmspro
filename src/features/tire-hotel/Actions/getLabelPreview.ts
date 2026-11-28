@@ -32,42 +32,42 @@ export async function getLabelPreview(tireSetId: string) {
   return withAuth(
     async ({ organizationId }) =>
       withTenant(organizationId, async (tx) => {
-      await requireTireHotel(organizationId)
+        await requireTireHotel(organizationId)
 
-      const [set, org] = await Promise.all([
-        tx.tireSet.findFirst({
-          where: { id: tireSetId, organizationId },
-          select: {
-            reference: true,
-            season: true,
-            size: true,
-            brand: true,
-            quantity: true,
-            withRims: true,
-            hasTpms: true,
-            studded: true,
-            customer: { select: { name: true } },
-            vehicle: { select: { licensePlate: true } },
-          },
-        }),
-        db.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
-      ])
-      if (!set) throw new Error('Tire set not found')
+        const [set, org] = await Promise.all([
+          tx.tireSet.findFirst({
+            where: { id: tireSetId, organizationId },
+            select: {
+              reference: true,
+              season: true,
+              size: true,
+              brand: true,
+              quantity: true,
+              withRims: true,
+              hasTpms: true,
+              studded: true,
+              customer: { select: { name: true } },
+              vehicle: { select: { licensePlate: true } },
+            },
+          }),
+          db.organization.findUnique({ where: { id: organizationId }, select: { name: true } }),
+        ])
+        if (!set) throw new Error('Tire set not found')
 
-      return {
-        reference: set.reference,
-        plate: set.vehicle?.licensePlate ?? null,
-        customer: set.customer?.name ?? null,
-        season: set.season,
-        size: set.size,
-        brand: set.brand,
-        quantity: set.quantity,
-        withRims: set.withRims,
-        hasTpms: set.hasTpms,
-        studded: set.studded,
-        shopName: org?.name ?? '',
-      } satisfies LabelPreview
-    }),
+        return {
+          reference: set.reference,
+          plate: set.vehicle?.licensePlate ?? null,
+          customer: set.customer?.name ?? null,
+          season: set.season,
+          size: set.size,
+          brand: set.brand,
+          quantity: set.quantity,
+          withRims: set.withRims,
+          hasTpms: set.hasTpms,
+          studded: set.studded,
+          shopName: org?.name ?? '',
+        } satisfies LabelPreview
+      }),
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.TIRE_HOTEL },

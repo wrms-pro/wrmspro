@@ -150,18 +150,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const settingsMap: Record<string, string> = {}
     for (const s of settings) settingsMap[s.key] = s.value
 
-    // Override labels for marine service type
-    const serviceType = settingsMap['workshop.serviceType'] || 'automotive'
-    if (serviceType === 'marine') {
-      if (pdfMessages.invoice.mileageMarine) labels.mileage = pdfMessages.invoice.mileageMarine
-      if (pdfMessages.invoice.vinMarine) labels.vin = pdfMessages.invoice.vinMarine
-      if (pdfMessages.invoice.plateMarine) labels.plate = pdfMessages.invoice.plateMarine
-      if (pdfMessages.invoice.vehicleMarine) labels.vehicle = pdfMessages.invoice.vehicleMarine
-      // Override unit labels for engine hours
-      labels.km = 'hrs'
-      labels.mi = 'hrs'
-    }
-
     // Custom tax label override (e.g. "VAT", "MVA", "GST", "MwSt.")
     // The workshop's label, or the named tax components when this document's
     // rate is their combined rate (lib/tax-components).
@@ -198,7 +186,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
     for (const att of uniqueAttachments) {
       if (att.fileType.startsWith('image/')) {
-        const buffer = await readStoredFile(att.fileUrl, { organizationId: ctx.organizationId }).catch(() => null)
+        const buffer = await readStoredFile(att.fileUrl, {
+          organizationId: ctx.organizationId,
+        }).catch(() => null)
         if (buffer) {
           imageAttachments.push({
             fileName: att.fileName,
@@ -210,7 +200,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
           otherAttachments.push({ fileName: att.fileName, fileType: att.fileType })
         }
       } else if (att.fileType === 'application/pdf') {
-        const buffer = await readStoredFile(att.fileUrl, { organizationId: ctx.organizationId }).catch(() => null)
+        const buffer = await readStoredFile(att.fileUrl, {
+          organizationId: ctx.organizationId,
+        }).catch(() => null)
         if (buffer) {
           pdfAttachments.push({ fileName: att.fileName, buffer })
         } else {

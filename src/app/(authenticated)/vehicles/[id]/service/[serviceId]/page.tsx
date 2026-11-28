@@ -13,6 +13,10 @@ export default async function ServiceDetailPage({
   const initialPresetId = typeof sp.preset === 'string' ? sp.preset : undefined
 
   return (
-    <ServiceRecordPage serviceId={serviceId} initialTab={initialTab} initialPresetId={initialPresetId} />
+    <ServiceRecordPage
+      serviceId={serviceId}
+      initialTab={initialTab}
+      initialPresetId={initialPresetId}
+    />
   )
 }

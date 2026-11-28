@@ -10,33 +10,33 @@
  * it on from the wrms-pro.com admin dashboard.
  */
 
-import { db } from "@/lib/db";
-import { isCloudMode } from "@/lib/features";
-import { SYSTEM_SETTING_KEYS } from "@/features/admin/Schema/systemSettingsSchema";
-import { COMPANY } from "./company";
+import { db } from '@/lib/db'
+import { isCloudMode } from '@/lib/features'
+import { SYSTEM_SETTING_KEYS } from '@/features/admin/Schema/systemSettingsSchema'
+import { COMPANY } from './company'
 
 /** Used when no recipient is configured, matching the branding site's contact form. */
-export const DEFAULT_SUPPORT_RECIPIENT = COMPANY.email;
+export const DEFAULT_SUPPORT_RECIPIENT = COMPANY.email
 
 export async function isSupportEnabled(): Promise<boolean> {
-  if (!isCloudMode()) return false;
+  if (!isCloudMode()) return false
 
   const setting = await db.systemSetting.findUnique({
     where: { key: SYSTEM_SETTING_KEYS.SUPPORT_ENABLED },
     select: { value: true },
-  });
+  })
 
   // Only the exact string enables it. A stale or malformed value reads as off,
   // so the failure mode is a missing button rather than mail sent to nobody.
-  return setting?.value === "true";
+  return setting?.value === 'true'
 }
 
 export async function getSupportRecipient(): Promise<string> {
   const setting = await db.systemSetting.findUnique({
     where: { key: SYSTEM_SETTING_KEYS.SUPPORT_RECIPIENT_EMAIL },
     select: { value: true },
-  });
+  })
 
-  const configured = setting?.value?.trim();
-  return configured ? configured : DEFAULT_SUPPORT_RECIPIENT;
+  const configured = setting?.value?.trim()
+  return configured ? configured : DEFAULT_SUPPORT_RECIPIENT
 }

@@ -455,7 +455,7 @@ export function VehiclesClient({
                       className="ml-auto flex items-center hover:text-foreground"
                       onClick={() => handleSort('mileage')}
                     >
-                      {serviceType === 'marine' ? t('table.mileageMarine') : t('table.mileage')}
+                      {t('table.mileage')}
                       <SortIcon column="mileage" />
                     </button>
                   </TableHead>

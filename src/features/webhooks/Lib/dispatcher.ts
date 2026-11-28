@@ -1,23 +1,23 @@
-import { db } from "@/lib/db";
-import { withTenant } from "@/lib/tenant-db";
-import { WEBHOOK_EVENTS } from "../Schema/webhookSchema";
-import { deliverOnce } from "./deliver";
-import { logger } from "@/lib/logger";
+import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
+import { WEBHOOK_EVENTS } from '../Schema/webhookSchema'
+import { deliverOnce } from './deliver'
+import { logger } from '@/lib/logger'
 
-const log = logger.child({ component: "webhooks/dispatcher" });
+const log = logger.child({ component: 'webhooks/dispatcher' })
 
-const KNOWN = new Set<string>([...WEBHOOK_EVENTS, "*"]);
+const KNOWN = new Set<string>([...WEBHOOK_EVENTS, '*'])
 
 export type DispatchInput = {
-  event: string;
-  organizationId: string;
-  entity?: string | null;
-  entityId?: string | null;
-  message?: string | null;
+  event: string
+  organizationId: string
+  entity?: string | null
+  entityId?: string | null
+  message?: string | null
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  data?: Record<string, any> | null;
-  userId?: string | null;
-};
+  data?: Record<string, any> | null
+  userId?: string | null
+}
 
 /**
  * Dispatch an event to all webhooks in the org subscribed to it. Creates one
@@ -28,33 +28,33 @@ export type DispatchInput = {
  * `auth.permissionDenied` or future audit-only actions.
  */
 export async function dispatchWebhookEvent(input: DispatchInput): Promise<void> {
-  if (!input.event || !input.organizationId) return;
-  if (!KNOWN.has(input.event)) return;
+  if (!input.event || !input.organizationId) return
+  if (!KNOWN.has(input.event)) return
 
-  let webhooks: { id: string; events: string }[] = [];
+  let webhooks: { id: string; events: string }[] = []
   try {
     webhooks = await withTenant(input.organizationId, (tx) =>
       tx.webhook.findMany({
         where: { organizationId: input.organizationId, isActive: true },
         select: { id: true, events: true },
       })
-    );
+    )
   } catch (err) {
-    log.error("Could not load webhook subscribers", { err });
-    return;
+    log.error('Could not load webhook subscribers', { err })
+    return
   }
-  if (webhooks.length === 0) return;
+  if (webhooks.length === 0) return
 
   const matching = webhooks.filter((w) => {
-    let subscribed: string[] = [];
+    let subscribed: string[] = []
     try {
-      subscribed = JSON.parse(w.events) as string[];
+      subscribed = JSON.parse(w.events) as string[]
     } catch {
-      return false;
+      return false
     }
-    return subscribed.includes("*") || subscribed.includes(input.event);
-  });
-  if (matching.length === 0) return;
+    return subscribed.includes('*') || subscribed.includes(input.event)
+  })
+  if (matching.length === 0) return
 
   const payload = JSON.stringify({
     id: cryptoRandomId(),
@@ -66,7 +66,7 @@ export async function dispatchWebhookEvent(input: DispatchInput): Promise<void> 
     message: input.message ?? null,
     userId: input.userId ?? null,
     data: input.data ?? null,
-  });
+  })
 
   const created = await Promise.all(
     matching.map((w) =>
@@ -76,28 +76,28 @@ export async function dispatchWebhookEvent(input: DispatchInput): Promise<void> 
             webhookId: w.id,
             event: input.event,
             payload,
-            status: "pending",
+            status: 'pending',
           },
           select: { id: true },
         })
         .catch((err) => {
-          log.error("Could not enqueue webhook delivery", { err });
-          return null;
-        }),
-    ),
-  );
+          log.error('Could not enqueue webhook delivery', { err })
+          return null
+        })
+    )
+  )
 
   // Fire-and-forget initial delivery. Failures are picked up by the retry cron.
   for (const row of created) {
-    if (!row) continue;
+    if (!row) continue
     setImmediate(() => {
       deliverOnce(row.id, input.organizationId).catch((err) => {
-        log.error("Webhook delivery failed", { err });
-      });
-    });
+        log.error('Webhook delivery failed', { err })
+      })
+    })
   }
 }
 
 function cryptoRandomId(): string {
-  return `evt_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  return `evt_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
 }

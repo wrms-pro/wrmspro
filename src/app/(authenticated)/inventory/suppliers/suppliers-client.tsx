@@ -271,7 +271,9 @@ export function SuppliersClient({
                             the inventory page with the supplier chosen. */}
                         <DropdownMenuItem
                           onSelect={() =>
-                            router.push(`/inventory?create=true&supplier=${encodeURIComponent(row.id)}`)
+                            router.push(
+                              `/inventory?create=true&supplier=${encodeURIComponent(row.id)}`
+                            )
                           }
                         >
                           <Plus className="mr-2 h-4 w-4" />

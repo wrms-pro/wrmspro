@@ -1,16 +1,16 @@
-"use client";
+'use client'
 
-import { interactiveRow } from '@/lib/interactive-row';
-import { useTableKeyboardNav } from "@/hooks/use-table-keyboard-nav";
-import { useDebouncedSearch } from '@/hooks/use-debounced-search';
+import { interactiveRow } from '@/lib/interactive-row'
+import { useTableKeyboardNav } from '@/hooks/use-table-keyboard-nav'
+import { useDebouncedSearch } from '@/hooks/use-debounced-search'
 
-import { useState, useCallback, useTransition } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
-import { useFormatDate } from "@/lib/use-format-date";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useState, useCallback, useTransition } from 'react'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { toast } from 'sonner'
+import { useFormatDate } from '@/lib/use-format-date'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
@@ -18,20 +18,20 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from '@/components/ui/table'
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@/components/ui/context-menu";
-import { DataTablePagination } from "@/components/data-table-pagination";
-import { TableContextMenuHint } from "@/components/table-context-menu-hint";
-import { TableCellLink } from "@/components/table-cell-link";
-import { statusColors } from "@/lib/table-utils";
-import { updateServiceStatus } from "@/features/vehicles/Actions/serviceActions";
-import { allowedTransitions } from "@/lib/work-order-status";
+} from '@/components/ui/context-menu'
+import { DataTablePagination } from '@/components/data-table-pagination'
+import { TableContextMenuHint } from '@/components/table-context-menu-hint'
+import { TableCellLink } from '@/components/table-cell-link'
+import { statusColors } from '@/lib/table-utils'
+import { updateServiceStatus } from '@/features/vehicles/Actions/serviceActions'
+import { allowedTransitions } from '@/lib/work-order-status'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,7 +39,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu'
 import {
   ArrowDown,
   ArrowUp,
@@ -51,105 +51,108 @@ import {
   Plus,
   Search,
   User,
-} from "lucide-react";
+} from 'lucide-react'
 import { useFormatCurrency } from '@/components/currency-settings-context'
-import { VehiclePickerDialog } from "@/components/vehicle-picker-dialog";
-import { NotifyCustomerDialog } from "@/components/notify-customer-dialog";
-import { useTranslations } from "next-intl";
-import { getSmsTemplates } from "@/features/sms/Actions/smsActions";
-import { SETTING_KEYS } from "@/features/settings/Schema/settingsSchema";
-import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from "@/lib/sms-templates";
+import { VehiclePickerDialog } from '@/components/vehicle-picker-dialog'
+import { NotifyCustomerDialog } from '@/components/notify-customer-dialog'
+import { useTranslations } from 'next-intl'
+import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from '@/lib/sms-templates'
 
 interface WorkOrder {
-  id: string;
-  title: string;
-  type: string;
-  status: string;
-  totalAmount: number;
-  cost: number;
-  serviceDate: Date;
-  startDateTime: Date | null;
-  techName: string | null;
-  invoiceNumber: string | null;
-  customer: { id: string; name: string; email: string | null; phone: string | null } | null;
+  id: string
+  title: string
+  type: string
+  status: string
+  totalAmount: number
+  cost: number
+  serviceDate: Date
+  startDateTime: Date | null
+  techName: string | null
+  invoiceNumber: string | null
+  customer: { id: string; name: string; email: string | null; phone: string | null } | null
   vehicle: {
-    id: string;
-    make: string;
-    model: string;
-    year: number;
-    licensePlate: string | null;
-    customer: { id: string; name: string; email: string | null; phone: string | null } | null;
-  } | null;
+    id: string
+    make: string
+    model: string
+    year: number
+    licensePlate: string | null
+    customer: { id: string; name: string; email: string | null; phone: string | null } | null
+  } | null
 }
 
 interface VehicleOption {
-  id: string;
-  make: string;
-  model: string;
-  year: number;
-  licensePlate: string | null;
-  customer: { id: string; name: string; company: string | null } | null;
+  id: string
+  make: string
+  model: string
+  year: number
+  licensePlate: string | null
+  customer: { id: string; name: string; company: string | null } | null
 }
 
 interface CustomerOption {
-  id: string;
-  name: string;
-  company: string | null;
+  id: string
+  name: string
+  company: string | null
 }
 
 interface PaginatedData {
-  records: WorkOrder[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  statusCounts: Record<string, number>;
+  records: WorkOrder[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+  statusCounts: Record<string, number>
 }
 
-const statusTabKeys = ["all", "active", "pending", "in-progress", "waiting-parts", "completed"] as const;
+const statusTabKeys = [
+  'all',
+  'active',
+  'pending',
+  'in-progress',
+  'waiting-parts',
+  'completed',
+] as const
 
 const statusTabI18nMap: Record<string, string> = {
-  "all": "all",
-  "active": "active",
-  "pending": "pending",
-  "in-progress": "inProgress",
-  "waiting-parts": "waitingParts",
-  "completed": "completed",
-};
+  all: 'all',
+  active: 'active',
+  pending: 'pending',
+  'in-progress': 'inProgress',
+  'waiting-parts': 'waitingParts',
+  completed: 'completed',
+}
 
 const statusTemplateKeys: Record<string, string> = {
-  "in-progress": SETTING_KEYS.SMS_TEMPLATE_STATUS_IN_PROGRESS,
-  "waiting-parts": SETTING_KEYS.SMS_TEMPLATE_STATUS_WAITING_PARTS,
-  "completed": SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
-};
+  'in-progress': SETTING_KEYS.SMS_TEMPLATE_STATUS_IN_PROGRESS,
+  'waiting-parts': SETTING_KEYS.SMS_TEMPLATE_STATUS_WAITING_PARTS,
+  completed: SETTING_KEYS.SMS_TEMPLATE_STATUS_COMPLETED,
+}
 
 const statusTransitions: Record<string, { actionKey: string; target: string }[]> = {
-  pending: [
-    { actionKey: "startWork", target: "in-progress" },
+  pending: [{ actionKey: 'startWork', target: 'in-progress' }],
+  'in-progress': [
+    { actionKey: 'waitingParts', target: 'waiting-parts' },
+    { actionKey: 'complete', target: 'completed' },
   ],
-  "in-progress": [
-    { actionKey: "waitingParts", target: "waiting-parts" },
-    { actionKey: "complete", target: "completed" },
+  'waiting-parts': [
+    { actionKey: 'resumeWork', target: 'in-progress' },
+    { actionKey: 'complete', target: 'completed' },
   ],
-  "waiting-parts": [
-    { actionKey: "resumeWork", target: "in-progress" },
-    { actionKey: "complete", target: "completed" },
-  ],
-  completed: [
-    { actionKey: "reopen", target: "pending" },
-  ],
-};
+  completed: [{ actionKey: 'reopen', target: 'pending' }],
+}
 
 /** Translation key under workOrders.list.statusNames for a stored status. */
 const STATUS_NAME_KEYS: Record<string, string> = {
-  pending: "pending",
-  "in-progress": "inProgress",
-  paused: "paused",
-  "waiting-parts": "waitingParts",
-  "waiting-approval": "waitingApproval",
-  completed: "completed",
-  cancelled: "cancelled",
-};
+  pending: 'pending',
+  'in-progress': 'inProgress',
+  paused: 'paused',
+  'waiting-parts': 'waitingParts',
+  'waiting-approval': 'waitingApproval',
+  completed: 'completed',
+  cancelled: 'cancelled',
+}
 
 /**
  * The status badge, as a menu of the moves the job can make from here.
@@ -165,13 +168,13 @@ function StatusMenu({
   heading,
   disabled,
 }: {
-  status: string;
-  statusName: (status: string) => string;
-  onChange: (status: string) => void;
-  heading: string;
-  disabled?: boolean;
+  status: string
+  statusName: (status: string) => string
+  onChange: (status: string) => void
+  heading: string
+  disabled?: boolean
 }) {
-  const targets = allowedTransitions(status).filter((s) => s !== status);
+  const targets = allowedTransitions(status).filter((s) => s !== status)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -183,7 +186,7 @@ function StatusMenu({
           aria-label={`${heading}: ${statusName(status)}`}
           // Wraps inside its cell rather than running into the next column
           // ("Waiting for Parts" is wider than the column on a laptop).
-          className={`inline-flex max-w-full items-center gap-1 whitespace-normal rounded-md border px-2 py-0.5 text-left text-xs font-medium hover:bg-muted disabled:opacity-50 ${statusColors[status] || ""}`}
+          className={`inline-flex max-w-full items-center gap-1 whitespace-normal rounded-md border px-2 py-0.5 text-left text-xs font-medium hover:bg-muted disabled:opacity-50 ${statusColors[status] || ''}`}
         >
           {disabled ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
           {statusName(status)}
@@ -200,14 +203,14 @@ function StatusMenu({
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
+  )
 }
 
 export function WorkOrdersClient({
   data,
   vehicles = [],
   customers = [],
-  currencyCode = "AUD",
+  currencyCode = 'AUD',
   search,
   statusFilter,
   sortBy,
@@ -215,66 +218,73 @@ export function WorkOrdersClient({
   smsEnabled = false,
   emailEnabled = false,
 }: {
-  data: PaginatedData;
-  vehicles?: VehicleOption[];
-  customers?: CustomerOption[];
-  currencyCode?: string;
-  search: string;
-  statusFilter: string;
-  sortBy: string;
-  sortOrder: "asc" | "desc";
-  smsEnabled?: boolean;
-  emailEnabled?: boolean;
+  data: PaginatedData
+  vehicles?: VehicleOption[]
+  customers?: CustomerOption[]
+  currencyCode?: string
+  search: string
+  statusFilter: string
+  sortBy: string
+  sortOrder: 'asc' | 'desc'
+  smsEnabled?: boolean
+  emailEnabled?: boolean
 }) {
-  const formatCurrency = useFormatCurrency();
-  const router = useRouter();
-  const { formatDate } = useFormatDate();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-  const tableNav = useTableKeyboardNav();
-  const t = useTranslations("workOrders.list");
-  const [navigatingId, setNavigatingId] = useState<string | null>(null);
-  const [showPicker, setShowPicker] = useState(false);
-  const [showNotifyDialog, setShowNotifyDialog] = useState(false);
-  const [notifyCustomer, setNotifyCustomer] = useState<{ id: string; name: string; email: string | null; phone: string | null } | null>(null);
-  const [notifyMessage, setNotifyMessage] = useState("");
-  const [notifyStatus, setNotifyStatus] = useState("");
+  const formatCurrency = useFormatCurrency()
+  const router = useRouter()
+  const { formatDate } = useFormatDate()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const [isPending, startTransition] = useTransition()
+  const tableNav = useTableKeyboardNav()
+  const t = useTranslations('workOrders.list')
+  const [navigatingId, setNavigatingId] = useState<string | null>(null)
+  const [showPicker, setShowPicker] = useState(false)
+  const [showNotifyDialog, setShowNotifyDialog] = useState(false)
+  const [notifyCustomer, setNotifyCustomer] = useState<{
+    id: string
+    name: string
+    email: string | null
+    phone: string | null
+  } | null>(null)
+  const [notifyMessage, setNotifyMessage] = useState('')
+  const [notifyStatus, setNotifyStatus] = useState('')
 
   const navigate = useCallback(
     (params: Record<string, string | number | undefined>) => {
-      const newParams = new URLSearchParams(searchParams.toString());
+      const newParams = new URLSearchParams(searchParams.toString())
       for (const [key, value] of Object.entries(params)) {
-        if (value === undefined || value === "") {
-          newParams.delete(key);
+        if (value === undefined || value === '') {
+          newParams.delete(key)
         } else {
-          newParams.set(key, String(value));
+          newParams.set(key, String(value))
         }
       }
-      if (!("page" in params)) {
-        newParams.delete("page");
+      if (!('page' in params)) {
+        newParams.delete('page')
       }
       startTransition(() => {
-        router.push(`${pathname}?${newParams.toString()}`);
-      });
+        router.push(`${pathname}?${newParams.toString()}`)
+      })
     },
     [router, pathname, searchParams]
-  );
+  )
 
   const handleSort = useCallback(
     (column: string) => {
-      const newOrder = sortBy === column && sortOrder === "asc" ? "desc" : "asc";
-      navigate({ sortBy: column, sortOrder: newOrder });
+      const newOrder = sortBy === column && sortOrder === 'asc' ? 'desc' : 'asc'
+      navigate({ sortBy: column, sortOrder: newOrder })
     },
     [navigate, sortBy, sortOrder]
-  );
+  )
 
   const SortIcon = ({ column }: { column: string }) => {
-    if (sortBy !== column) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-50" />;
-    return sortOrder === "asc"
-      ? <ArrowUp className="ml-1 h-3 w-3" />
-      : <ArrowDown className="ml-1 h-3 w-3" />;
-  };
+    if (sortBy !== column) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-50" />
+    return sortOrder === 'asc' ? (
+      <ArrowUp className="ml-1 h-3 w-3" />
+    ) : (
+      <ArrowDown className="ml-1 h-3 w-3" />
+    )
+  }
 
   // Live search: filters as you type, no Enter required. Submitting the
   // form (Enter) commits immediately, bypassing the debounce.
@@ -282,57 +292,57 @@ export function WorkOrdersClient({
     value: searchInput,
     setValue: setSearchInput,
     commitNow: handleSearch,
-  } = useDebouncedSearch(search, (term) => navigate({ search: term }));
+  } = useDebouncedSearch(search, (term) => navigate({ search: term }))
 
-  const [changingStatusId, setChangingStatusId] = useState<string | null>(null);
+  const [changingStatusId, setChangingStatusId] = useState<string | null>(null)
   const statusName = (status: string) =>
-    STATUS_NAME_KEYS[status] ? t(`statusNames.${STATUS_NAME_KEYS[status]}`) : status;
+    STATUS_NAME_KEYS[status] ? t(`statusNames.${STATUS_NAME_KEYS[status]}`) : status
 
   const handleStatusChange = async (workOrder: WorkOrder, newStatus: string) => {
-    setChangingStatusId(workOrder.id);
+    setChangingStatusId(workOrder.id)
     // The result used to be ignored, so a refused move still said "updated".
-    const result = await updateServiceStatus(workOrder.id, newStatus).catch(() => null);
-    setChangingStatusId(null);
+    const result = await updateServiceStatus(workOrder.id, newStatus).catch(() => null)
+    setChangingStatusId(null)
     if (!result?.success) {
-      toast.error(result?.error || t("statusUpdateFailed"));
-      return;
+      toast.error(result?.error || t('statusUpdateFailed'))
+      return
     }
-    toast.success(t("statusUpdated"));
-    router.refresh();
+    toast.success(t('statusUpdated'))
+    router.refresh()
 
-    const templateKey = statusTemplateKeys[newStatus];
-    const notifyTarget = workOrder.customer ?? workOrder.vehicle?.customer;
+    const templateKey = statusTemplateKeys[newStatus]
+    const notifyTarget = workOrder.customer ?? workOrder.vehicle?.customer
     if (notifyTarget && templateKey) {
-      const tplResult = await getSmsTemplates();
-      const tplData = tplResult.success && tplResult.data ? tplResult.data : null;
-      const tpl = tplData?.templates[templateKey] || SMS_TEMPLATE_DEFAULTS[templateKey] || "";
-      const vehicle = workOrder.vehicle ? `${workOrder.vehicle.year} ${workOrder.vehicle.make} ${workOrder.vehicle.model}` : workOrder.title;
+      const tplResult = await getSmsTemplates()
+      const tplData = tplResult.success && tplResult.data ? tplResult.data : null
+      const tpl = tplData?.templates[templateKey] || SMS_TEMPLATE_DEFAULTS[templateKey] || ''
+      const vehicle = workOrder.vehicle
+        ? `${workOrder.vehicle.year} ${workOrder.vehicle.make} ${workOrder.vehicle.model}`
+        : workOrder.title
       const message = interpolateSmsTemplate(tpl, {
         customer_name: notifyTarget.name,
         vehicle,
-        company_name: tplData?.companyName || "",
-        current_user: tplData?.currentUser || "",
-      });
-      setNotifyCustomer(notifyTarget);
-      setNotifyMessage(message);
-      setNotifyStatus(newStatus);
-      setShowNotifyDialog(true);
+        company_name: tplData?.companyName || '',
+        current_user: tplData?.currentUser || '',
+      })
+      setNotifyCustomer(notifyTarget)
+      setNotifyMessage(message)
+      setNotifyStatus(newStatus)
+      setShowNotifyDialog(true)
     }
-  };
+  }
 
   return (
     <div className="space-y-4">
       {/* Status tabs: one scrollable row on phones, wrapped above sm. */}
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         {statusTabKeys.map((key) => {
-          const isActive = statusFilter === key;
-          const count = key === "all" || key === "active"
-            ? undefined
-            : data.statusCounts[key] || 0;
+          const isActive = statusFilter === key
+          const count = key === 'all' || key === 'active' ? undefined : data.statusCounts[key] || 0
           return (
             <Button
               key={key}
-              variant={isActive ? "default" : "outline"}
+              variant={isActive ? 'default' : 'outline'}
               size="sm"
               className="h-9 shrink-0 sm:h-8"
               onClick={() => navigate({ status: key || undefined })}
@@ -344,7 +354,7 @@ export function WorkOrdersClient({
                 </Badge>
               )}
             </Button>
-          );
+          )
         })}
       </div>
 
@@ -354,7 +364,7 @@ export function WorkOrdersClient({
           <form onSubmit={handleSearch} className="relative flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder={t("searchPlaceholder")}
+              placeholder={t('searchPlaceholder')}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="h-9 pl-9"
@@ -366,12 +376,12 @@ export function WorkOrdersClient({
         <Button
           size="sm"
           onClick={() => setShowPicker(true)}
-          aria-label={t("newWorkOrder")}
-          title={t("newWorkOrder")}
+          aria-label={t('newWorkOrder')}
+          title={t('newWorkOrder')}
           className="h-9 w-9 shrink-0 p-0 sm:w-auto sm:px-3 md:h-8"
         >
           <Plus className="h-4 w-4 sm:mr-1 sm:h-3.5 sm:w-3.5" />
-          <span className="hidden sm:inline">{t("newWorkOrder")}</span>
+          <span className="hidden sm:inline">{t('newWorkOrder')}</span>
         </Button>
       </div>
 
@@ -379,13 +389,15 @@ export function WorkOrdersClient({
       <div className="space-y-2 md:hidden">
         {data.records.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            {t("empty")}
+            {t('empty')}
           </div>
         ) : (
           data.records.map((r) => {
-            const displayTotal = r.totalAmount > 0 ? r.totalAmount : r.cost;
-            const recordHref = r.vehicle ? `/vehicles/${r.vehicle.id}/service/${r.id}` : `/sales/${r.id}`;
-            const rowCustomer = r.customer ?? r.vehicle?.customer;
+            const displayTotal = r.totalAmount > 0 ? r.totalAmount : r.cost
+            const recordHref = r.vehicle
+              ? `/vehicles/${r.vehicle.id}/service/${r.id}`
+              : `/sales/${r.id}`
+            const rowCustomer = r.customer ?? r.vehicle?.customer
             return (
               // A div with button semantics, not a <button>: it now holds the
               // status menu's own button, and buttons cannot nest.
@@ -394,18 +406,18 @@ export function WorkOrdersClient({
                 role="button"
                 tabIndex={0}
                 onClick={() => {
-                  setNavigatingId(r.id);
-                  router.push(recordHref);
+                  setNavigatingId(r.id)
+                  router.push(recordHref)
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setNavigatingId(r.id);
-                    router.push(recordHref);
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setNavigatingId(r.id)
+                    router.push(recordHref)
                   }
                 }}
                 className={`w-full cursor-pointer rounded-lg border bg-card p-3 text-left transition-opacity active:bg-muted/50 ${
-                  navigatingId === r.id ? "opacity-50" : ""
+                  navigatingId === r.id ? 'opacity-50' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -421,7 +433,7 @@ export function WorkOrdersClient({
                   <p className="mt-1 truncate text-xs text-muted-foreground">
                     {r.vehicle.licensePlate && (
                       <span className="font-mono font-medium text-foreground">
-                        {r.vehicle.licensePlate}{" "}
+                        {r.vehicle.licensePlate}{' '}
                       </span>
                     )}
                     {r.vehicle.year} {r.vehicle.make} {r.vehicle.model}
@@ -434,7 +446,7 @@ export function WorkOrdersClient({
                   <StatusMenu
                     status={r.status}
                     statusName={statusName}
-                    heading={t("changeStatus")}
+                    heading={t('changeStatus')}
                     disabled={changingStatusId === r.id}
                     onChange={(target) => handleStatusChange(r, target)}
                   />
@@ -445,7 +457,7 @@ export function WorkOrdersClient({
                   {r.techName && <span className="truncate">{r.techName}</span>}
                 </div>
               </div>
-            );
+            )
           })
         )}
       </div>
@@ -460,43 +472,83 @@ export function WorkOrdersClient({
           <TableHeader>
             <TableRow>
               <TableHead className="hidden sm:table-cell w-[100px]">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("invoiceNumber")}>
-                  {t("table.invoice")}<SortIcon column="invoiceNumber" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('invoiceNumber')}
+                >
+                  {t('table.invoice')}
+                  <SortIcon column="invoiceNumber" />
                 </button>
               </TableHead>
               <TableHead className="w-[18%]">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("vehicle")}>
-                  {t("table.vehicle")}<SortIcon column="vehicle" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('vehicle')}
+                >
+                  {t('table.vehicle')}
+                  <SortIcon column="vehicle" />
                 </button>
               </TableHead>
               <TableHead className="hidden w-[14%] md:table-cell">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("customer")}>
-                  {t("table.customer")}<SortIcon column="customer" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('customer')}
+                >
+                  {t('table.customer')}
+                  <SortIcon column="customer" />
                 </button>
               </TableHead>
               <TableHead>
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("title")}>
-                  {t("table.title")}<SortIcon column="title" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('title')}
+                >
+                  {t('table.title')}
+                  <SortIcon column="title" />
                 </button>
               </TableHead>
               <TableHead className="w-[150px]">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("status")}>
-                  {t("table.status")}<SortIcon column="status" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('status')}
+                >
+                  {t('table.status')}
+                  <SortIcon column="status" />
                 </button>
               </TableHead>
               <TableHead className="hidden w-[12%] lg:table-cell">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("techName")}>
-                  {t("table.tech")}<SortIcon column="techName" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('techName')}
+                >
+                  {t('table.tech')}
+                  <SortIcon column="techName" />
                 </button>
               </TableHead>
               <TableHead className="w-[90px]">
-                <button type="button" className="flex items-center hover:text-foreground" onClick={() => handleSort("serviceDate")}>
-                  {t("table.date")}<SortIcon column="serviceDate" />
+                <button
+                  type="button"
+                  className="flex items-center hover:text-foreground"
+                  onClick={() => handleSort('serviceDate')}
+                >
+                  {t('table.date')}
+                  <SortIcon column="serviceDate" />
                 </button>
               </TableHead>
               <TableHead className="w-[90px] text-right">
-                <button type="button" className="flex items-center justify-end hover:text-foreground ml-auto" onClick={() => handleSort("totalAmount")}>
-                  {t("table.total")}<SortIcon column="totalAmount" />
+                <button
+                  type="button"
+                  className="flex items-center justify-end hover:text-foreground ml-auto"
+                  onClick={() => handleSort('totalAmount')}
+                >
+                  {t('table.total')}
+                  <SortIcon column="totalAmount" />
                 </button>
               </TableHead>
             </TableRow>
@@ -505,122 +557,128 @@ export function WorkOrdersClient({
             {data.records.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
-                  {t("empty")}
+                  {t('empty')}
                 </TableCell>
               </TableRow>
             ) : (
               data.records.map((r) => {
-                const displayTotal = r.totalAmount > 0 ? r.totalAmount : r.cost;
-                const transitions = statusTransitions[r.status] || [];
-                const recordHref = r.vehicle ? `/vehicles/${r.vehicle.id}/service/${r.id}` : `/sales/${r.id}`;
-                const rowCustomer = r.customer ?? r.vehicle?.customer;
+                const displayTotal = r.totalAmount > 0 ? r.totalAmount : r.cost
+                const transitions = statusTransitions[r.status] || []
+                const recordHref = r.vehicle
+                  ? `/vehicles/${r.vehicle.id}/service/${r.id}`
+                  : `/sales/${r.id}`
+                const rowCustomer = r.customer ?? r.vehicle?.customer
                 return (
                   <ContextMenu key={r.id} modal={false}>
-                  <ContextMenuTrigger asChild>
-                  <TableRow
-                    className={`cursor-pointer transition-opacity ${navigatingId === r.id ? "opacity-50" : ""}`}
-                    {...interactiveRow(() => {
-                      setNavigatingId(r.id);
-                      router.push(recordHref);
-                    })}
-                  >
-                    <TableCell className="hidden sm:table-cell font-mono text-xs text-muted-foreground">
-                      {r.invoiceNumber || "-"}
-                    </TableCell>
-                    <TableCell>
-                      {r.vehicle ? (
-                        <TableCellLink href={`/vehicles/${r.vehicle.id}`} block>
-                          {r.vehicle.licensePlate && (
-                            <span className="font-mono text-sm font-medium">{r.vehicle.licensePlate}</span>
+                    <ContextMenuTrigger asChild>
+                      <TableRow
+                        className={`cursor-pointer transition-opacity ${navigatingId === r.id ? 'opacity-50' : ''}`}
+                        {...interactiveRow(() => {
+                          setNavigatingId(r.id)
+                          router.push(recordHref)
+                        })}
+                      >
+                        <TableCell className="hidden sm:table-cell font-mono text-xs text-muted-foreground">
+                          {r.invoiceNumber || '-'}
+                        </TableCell>
+                        <TableCell>
+                          {r.vehicle ? (
+                            <TableCellLink href={`/vehicles/${r.vehicle.id}`} block>
+                              {r.vehicle.licensePlate && (
+                                <span className="font-mono text-sm font-medium">
+                                  {r.vehicle.licensePlate}
+                                </span>
+                              )}
+                              <p className="truncate text-xs text-muted-foreground">
+                                {r.vehicle.year} {r.vehicle.make} {r.vehicle.model}
+                              </p>
+                            </TableCellLink>
+                          ) : (
+                            <div className="min-w-0">
+                              <p className="truncate text-xs text-muted-foreground">-</p>
+                            </div>
                           )}
-                          <p className="truncate text-xs text-muted-foreground">
-                            {r.vehicle.year} {r.vehicle.make} {r.vehicle.model}
-                          </p>
-                        </TableCellLink>
-                      ) : (
-                        <div className="min-w-0">
-                          <p className="truncate text-xs text-muted-foreground">-</p>
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden truncate md:table-cell text-muted-foreground">
-                      {rowCustomer ? (
-                        <TableCellLink href={`/customers/${rowCustomer.id}`}>
-                          {rowCustomer.name}
-                        </TableCellLink>
-                      ) : (
-                        "-"
-                      )}
-                    </TableCell>
-                    <TableCell className="truncate">
-                      <span className="font-medium">{r.title}</span>
-                    </TableCell>
-                    <TableCell
-                      onClick={(e) => e.stopPropagation()}
-                      onKeyDown={(e) => e.stopPropagation()}
-                    >
-                      <StatusMenu
-                        status={r.status}
-                        statusName={statusName}
-                        heading={t("changeStatus")}
-                        disabled={changingStatusId === r.id}
-                        onChange={(target) => handleStatusChange(r, target)}
-                      />
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
-                      {r.techName || "-"}
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {formatDate(new Date(r.startDateTime ?? r.serviceDate))}
-                    </TableCell>
-                    <TableCell className="text-right font-semibold">
-                      <span className="inline-flex items-center gap-2">
-                        {navigatingId === r.id && (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
-                        )}
-                        {formatCurrency(displayTotal, currencyCode)}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                  </ContextMenuTrigger>
-                  <ContextMenuContent className="min-w-52">
-                    <ContextMenuItem
-                      onClick={() => {
-                        setNavigatingId(r.id);
-                        router.push(recordHref);
-                      }}
-                    >
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      {t("contextMenu.open")}
-                    </ContextMenuItem>
-                    {r.vehicle && (
-                      <ContextMenuItem onClick={() => router.push(`/vehicles/${r.vehicle?.id}`)}>
-                        <Car className="mr-2 h-4 w-4" />
-                        {t("contextMenu.openVehicle")}
+                        </TableCell>
+                        <TableCell className="hidden truncate md:table-cell text-muted-foreground">
+                          {rowCustomer ? (
+                            <TableCellLink href={`/customers/${rowCustomer.id}`}>
+                              {rowCustomer.name}
+                            </TableCellLink>
+                          ) : (
+                            '-'
+                          )}
+                        </TableCell>
+                        <TableCell className="truncate">
+                          <span className="font-medium">{r.title}</span>
+                        </TableCell>
+                        <TableCell
+                          onClick={(e) => e.stopPropagation()}
+                          onKeyDown={(e) => e.stopPropagation()}
+                        >
+                          <StatusMenu
+                            status={r.status}
+                            statusName={statusName}
+                            heading={t('changeStatus')}
+                            disabled={changingStatusId === r.id}
+                            onChange={(target) => handleStatusChange(r, target)}
+                          />
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell text-sm text-muted-foreground">
+                          {r.techName || '-'}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">
+                          {formatDate(new Date(r.startDateTime ?? r.serviceDate))}
+                        </TableCell>
+                        <TableCell className="text-right font-semibold">
+                          <span className="inline-flex items-center gap-2">
+                            {navigatingId === r.id && (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+                            )}
+                            {formatCurrency(displayTotal, currencyCode)}
+                          </span>
+                        </TableCell>
+                      </TableRow>
+                    </ContextMenuTrigger>
+                    <ContextMenuContent className="min-w-52">
+                      <ContextMenuItem
+                        onClick={() => {
+                          setNavigatingId(r.id)
+                          router.push(recordHref)
+                        }}
+                      >
+                        <ExternalLink className="mr-2 h-4 w-4" />
+                        {t('contextMenu.open')}
                       </ContextMenuItem>
-                    )}
-                    {rowCustomer && (
-                      <ContextMenuItem onClick={() => router.push(`/customers/${rowCustomer.id}`)}>
-                        <User className="mr-2 h-4 w-4" />
-                        {t("contextMenu.openCustomer")}
-                      </ContextMenuItem>
-                    )}
-                    {transitions.length > 0 && (
-                      <>
-                        <ContextMenuSeparator />
-                        {transitions.map((tr) => (
-                          <ContextMenuItem
-                            key={tr.target}
-                            onClick={() => handleStatusChange(r, tr.target)}
-                          >
-                            {t(`statusActions.${tr.actionKey}`)}
-                          </ContextMenuItem>
-                        ))}
-                      </>
-                    )}
-                  </ContextMenuContent>
+                      {r.vehicle && (
+                        <ContextMenuItem onClick={() => router.push(`/vehicles/${r.vehicle?.id}`)}>
+                          <Car className="mr-2 h-4 w-4" />
+                          {t('contextMenu.openVehicle')}
+                        </ContextMenuItem>
+                      )}
+                      {rowCustomer && (
+                        <ContextMenuItem
+                          onClick={() => router.push(`/customers/${rowCustomer.id}`)}
+                        >
+                          <User className="mr-2 h-4 w-4" />
+                          {t('contextMenu.openCustomer')}
+                        </ContextMenuItem>
+                      )}
+                      {transitions.length > 0 && (
+                        <>
+                          <ContextMenuSeparator />
+                          {transitions.map((tr) => (
+                            <ContextMenuItem
+                              key={tr.target}
+                              onClick={() => handleStatusChange(r, tr.target)}
+                            >
+                              {t(`statusActions.${tr.actionKey}`)}
+                            </ContextMenuItem>
+                          ))}
+                        </>
+                      )}
+                    </ContextMenuContent>
                   </ContextMenu>
-                );
+                )
               })
             )}
           </TableBody>
@@ -640,7 +698,7 @@ export function WorkOrdersClient({
         onOpenChange={setShowPicker}
         vehicles={vehicles}
         customers={customers}
-        title={t("selectVehicle")}
+        title={t('selectVehicle')}
       />
 
       {notifyCustomer && (
@@ -649,12 +707,12 @@ export function WorkOrdersClient({
           onOpenChange={setShowNotifyDialog}
           customer={notifyCustomer}
           defaultMessage={notifyMessage}
-          emailSubject={t("emailSubject", { status: notifyStatus })}
+          emailSubject={t('emailSubject', { status: notifyStatus })}
           smsEnabled={smsEnabled}
           emailEnabled={emailEnabled}
           relatedEntityType="work-order"
         />
       )}
     </div>
-  );
+  )
 }

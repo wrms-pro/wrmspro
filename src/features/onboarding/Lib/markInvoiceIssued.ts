@@ -1,12 +1,8 @@
-import { withTenant } from "@/lib/tenant-db";
-import {
-  INVOICE_ISSUED_KEY,
-  SAMPLE_DATA_IDS_KEY,
-  parseSampleDataIds,
-} from "./onboardingKeys";
-import { logger } from "@/lib/logger";
+import { withTenant } from '@/lib/tenant-db'
+import { INVOICE_ISSUED_KEY, SAMPLE_DATA_IDS_KEY, parseSampleDataIds } from './onboardingKeys'
+import { logger } from '@/lib/logger'
 
-const log = logger.child({ component: "onboarding" });
+const log = logger.child({ component: 'onboarding' })
 
 /**
  * Records that the organization has produced a real invoice PDF.
@@ -30,12 +26,12 @@ export async function markInvoiceIssued(
           key: { in: [INVOICE_ISSUED_KEY, SAMPLE_DATA_IDS_KEY] },
         },
         select: { key: true, value: true },
-      });
-      const byKey = new Map(rows.map((r) => [r.key, r.value]));
-      if (byKey.get(INVOICE_ISSUED_KEY) === "true") return;
+      })
+      const byKey = new Map(rows.map((r) => [r.key, r.value]))
+      if (byKey.get(INVOICE_ISSUED_KEY) === 'true') return
 
-      const sampleIds = parseSampleDataIds(byKey.get(SAMPLE_DATA_IDS_KEY));
-      if (sampleIds.serviceRecords.includes(serviceRecordId)) return;
+      const sampleIds = parseSampleDataIds(byKey.get(SAMPLE_DATA_IDS_KEY))
+      if (sampleIds.serviceRecords.includes(serviceRecordId)) return
 
       await tx.appSetting.upsert({
         where: {
@@ -44,13 +40,13 @@ export async function markInvoiceIssued(
         create: {
           organizationId,
           key: INVOICE_ISSUED_KEY,
-          value: "true",
+          value: 'true',
           userId,
         },
-        update: { value: "true" },
-      });
-    });
+        update: { value: 'true' },
+      })
+    })
   } catch (error) {
-    log.error("Could not mark invoice issued", { err: error });
+    log.error('Could not mark invoice issued', { err: error })
   }
 }

@@ -60,7 +60,9 @@
     "tireStorage": "Saugyklos išdėstymas",
     "tireSetDetails": "Padangų komplektas",
     "tireForecast": "Kitas sezonas",
-    "whatsapp": "„WhatsApp“"
+    "whatsapp": "„WhatsApp“",
+    "faultCodes": "Transporto priemonės",
+    "equipment": "Equipment"
   },
   "search": "Ieškoti...",
   "shortcut": "Ctrl+K",
@@ -89,7 +91,6 @@
     "telegram": "Telegram",
     "workshop": "Dirbtuvės",
     "vehicles": "Transporto priemonės",
-    "vessels": "Laivai",
     "reminders": "Priminimai",
     "workOrders": "Darbo užsakymai",
     "inspections": "Apžiūros",
@@ -120,6 +121,8 @@
     "tireHotel": "Padangų viešbutis",
     "whatsapp": "„WhatsApp“",
     "suppliers": "Tiekėjai",
-    "purchaseOrders": "Pirkimo užsakymai"
+    "purchaseOrders": "Pirkimo užsakymai",
+    "faultCodes": "Transporto priemonės",
+    "equipment": "Equipment"
   }
 }

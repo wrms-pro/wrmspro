@@ -58,6 +58,8 @@ const NO_CHECK_NEEDED: Record<string, string> = {
   'notifications/Actions/notificationActions.ts::deleteNotification':
     "The caller's own notifications.",
   'users/Actions/versionActions.ts::markVersionSeen': "The caller's own last-seen version marker.",
+  'signatures/Actions/signatureActions.ts::deleteMemberSignature':
+    "The caller's own digital touch signature, scoped by userId.",
   'settings/Actions/deleteAccount.ts::deleteAccount':
     "Deletes the caller's own account. Requiring a permission would let an " +
     'organisation trap someone in it.',

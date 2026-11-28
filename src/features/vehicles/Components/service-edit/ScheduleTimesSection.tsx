@@ -248,7 +248,8 @@ export function ScheduleTimesSection({
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              role="combobox" aria-label={t('selectTechnician')}
+              role="combobox"
+              aria-label={t('selectTechnician')}
               aria-expanded={techOpen}
               className="w-full justify-between font-normal"
             >
@@ -383,7 +384,9 @@ export function ScheduleTimesSection({
 
       {workBays.length > 0 && (
         <div className="space-y-1">
-          <Label htmlFor="scheduletimessection-select-1" className="text-xs">{t('workBay')}</Label>
+          <Label htmlFor="scheduletimessection-select-1" className="text-xs">
+            {t('workBay')}
+          </Label>
           <Select value={selectedBayId} onValueChange={handleBaySelect}>
             <SelectTrigger id="scheduletimessection-select-1" className="w-full">
               <SelectValue placeholder={t('selectWorkBay')} />

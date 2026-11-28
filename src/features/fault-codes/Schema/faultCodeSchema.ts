@@ -22,7 +22,18 @@ export const attachFaultCodeSchema = z.object({
   faultModule: z.string().trim().max(50).optional().nullable(),
   faultMeaning: z.string().trim().max(500).optional().nullable(),
   faultMeaningSource: z.string().trim().max(50).default('generic'),
-  severity: z.enum(['minor', 'needs_work', 'immediate_attention', 'urgent']).default('needs_work'),
+  severity: z
+    .enum([
+      'minor',
+      'needs_work',
+      'immediate_attention',
+      'urgent',
+      'low',
+      'medium',
+      'high',
+      'critical',
+    ])
+    .default('needs_work'),
   description: z.string().trim().min(1, 'Description is required').max(1000),
   notes: z.string().trim().max(2000).optional().nullable(),
 })

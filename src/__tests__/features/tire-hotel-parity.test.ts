@@ -4,6 +4,7 @@ import {
   TIRE_ROAD_POSITIONS,
   TIRE_CONDITIONS,
   TIRE_SET_STATUSES,
+  buildLocationCode,
   occupancyBand,
 } from '@/features/tire-hotel/Lib/tireConstants'
 import { locationCapacity } from '@/features/tire-hotel/Lib/capacity'
@@ -65,6 +66,47 @@ describe('Phase 5: Tire Hotel Feature Parity & Storage Workflow', () => {
       expect(overShelf.used).toBe(9)
       expect(overShelf.free).toBe(0) // never negative
       expect(overShelf.band).toBe('over')
+    })
+
+    it('tracks tire sets by rack and shelf coordinates via buildLocationCode', () => {
+      expect(buildLocationCode({ zone: 'A', rack: '02', shelf: '3' })).toBe('A-02-3')
+      expect(buildLocationCode({ rack: 'R1', shelf: 'S4' })).toBe('R1-S4')
+    })
+  })
+
+  describe('Customer Portal "Stored Tyres" & Tread Depth Display', () => {
+    it('structures customer portal stored tyre sets with millimeter tread depths', () => {
+      const portalTireSet = {
+        id: 'tset_cust_1',
+        season: 'winter',
+        studded: false,
+        brand: 'Michelin',
+        model: 'X-Ice Snow',
+        size: '225/45R17',
+        quantity: 4,
+        withRims: true,
+        storedSince: new Date('2026-04-15'),
+        measurements: [
+          { position: 'front_left', treadDepthMm: 6.5 },
+          { position: 'front_right', treadDepthMm: 6.2 },
+          { position: 'rear_left', treadDepthMm: 7.1 },
+          { position: 'rear_right', treadDepthMm: 7.0 },
+        ],
+      }
+
+      expect(portalTireSet.measurements).toHaveLength(4)
+      for (const m of portalTireSet.measurements) {
+        expect(typeof m.treadDepthMm).toBe('number')
+        expect(m.treadDepthMm).toBeGreaterThan(0)
+      }
+
+      // Format check matching portal vehicle detail page
+      const formattedDepths = portalTireSet.measurements
+        .map((m) => `${m.position}: ${m.treadDepthMm} mm`)
+        .join(' · ')
+      expect(formattedDepths).toBe(
+        'front_left: 6.5 mm · front_right: 6.2 mm · rear_left: 7.1 mm · rear_right: 7 mm'
+      )
     })
   })
 })

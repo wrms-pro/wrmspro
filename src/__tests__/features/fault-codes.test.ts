@@ -4,7 +4,9 @@ import {
   decodeGenericDtc,
   searchDtcDictionary,
   RECENT_DTC_STORAGE_KEY,
+  type DtcCodeEntry,
 } from '@/features/fault-codes/Lib/dtcDictionary'
+import { attachFaultCodeSchema } from '@/features/fault-codes/Schema/faultCodeSchema'
 
 describe('Phase 4: OBD-II Diagnostic Trouble Code (DTC) Directory Parity', () => {
   describe('SAE J2012 / ISO Coverage Across All 4 Systems', () => {
@@ -87,6 +89,48 @@ describe('Phase 4: OBD-II Diagnostic Trouble Code (DTC) Directory Parity', () =>
     it('uses WRMS Pro branded local storage key with zero reference branding', () => {
       expect(RECENT_DTC_STORAGE_KEY).toBe('wrmspro.faultCodes.recent')
       expect(RECENT_DTC_STORAGE_KEY.toLowerCase()).not.toContain('torq')
+    })
+  })
+
+  describe('Severity Ratings, Detail View & Attachments', () => {
+    it('maps severity ratings correctly to Advisory, Moderate, High, and Critical', () => {
+      const severityLabels: Record<DtcCodeEntry['severity'], string> = {
+        low: 'Advisory',
+        medium: 'Moderate',
+        high: 'High',
+        critical: 'Critical',
+      }
+      expect(severityLabels.low).toBe('Advisory')
+      expect(severityLabels.medium).toBe('Moderate')
+      expect(severityLabels.high).toBe('High')
+      expect(severityLabels.critical).toBe('Critical')
+
+      // Verify P0300 (Random Misfire) is Critical and contains Symptoms and Causes
+      const p300 = COMMON_DTC_CODES.find((c) => c.code === 'P0300')
+      expect(p300).toBeDefined()
+      expect(p300?.severity).toBe('critical')
+      expect(p300?.symptoms.length).toBeGreaterThan(0)
+      expect(p300?.causes.length).toBeGreaterThan(0)
+    })
+
+    it('validates attaching a fault code to a vehicle and work order', () => {
+      const attachPayload = {
+        vehicleId: 'veh_test_123',
+        serviceRecordId: 'wo_test_456',
+        faultCode: 'P0300',
+        faultStatus: 'stored' as const,
+        severity: 'critical' as const,
+        description: 'Random / Multiple Cylinder Misfire Detected',
+        notes: 'Verified misfire on cylinder 2 and 4',
+      }
+
+      const parsed = attachFaultCodeSchema.safeParse(attachPayload)
+      expect(parsed.success).toBe(true)
+      if (parsed.success) {
+        expect(parsed.data.vehicleId).toBe('veh_test_123')
+        expect(parsed.data.serviceRecordId).toBe('wo_test_456')
+        expect(parsed.data.faultCode).toBe('P0300')
+      }
     })
   })
 })

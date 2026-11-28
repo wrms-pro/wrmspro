@@ -59,6 +59,14 @@ export async function attachFaultCode(rawInput: unknown) {
           }
         }
 
+        const mapSeverity = (s: string) => {
+          if (s === 'critical') return 'urgent'
+          if (s === 'high') return 'immediate_attention'
+          if (s === 'medium') return 'needs_work'
+          if (s === 'low') return 'minor'
+          return s
+        }
+
         const finding = await tx.vehicleFinding.create({
           data: {
             vehicleId: validated.vehicleId,
@@ -68,7 +76,7 @@ export async function attachFaultCode(rawInput: unknown) {
             faultModule: validated.faultModule || null,
             faultMeaning: validated.faultMeaning || null,
             faultMeaningSource: validated.faultMeaningSource || 'generic',
-            severity: validated.severity,
+            severity: mapSeverity(validated.severity),
             description: validated.description,
             notes: validated.notes || null,
             status: 'open',

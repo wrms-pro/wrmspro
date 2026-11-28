@@ -77,7 +77,14 @@ export function FaultCodeLookup({
         faultStatus,
         faultModule: selectedCode.system,
         faultMeaning: selectedCode.title,
-        severity: selectedCode.severity,
+        severity:
+          selectedCode.severity === 'critical'
+            ? 'urgent'
+            : selectedCode.severity === 'high'
+              ? 'immediate_attention'
+              : selectedCode.severity === 'medium'
+                ? 'needs_work'
+                : 'minor',
         description: selectedCode.description,
         notes: notes.trim() || null,
       })

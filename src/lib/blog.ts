@@ -72,38 +72,40 @@ function toFilePost(fileName: string, raw: string): BlogPost {
 export async function getPosts(): Promise<BlogPost[]> {
   const postsMap = new Map<string, BlogPost>()
 
-  // 1. Fetch from Database
-  try {
-    const dbPosts = await db.blogPost.findMany({
-      where: {
-        status: 'published',
-        publishedAt: { lte: new Date() },
-      },
-      orderBy: { publishedAt: 'desc' },
-      include: {
-        category: { select: { name: true } },
-        tags: { include: { tag: { select: { name: true } } } },
-      },
-    })
-
-    for (const p of dbPosts) {
-      postsMap.set(p.slug, {
-        slug: p.slug,
-        title: p.title,
-        description: p.description || '',
-        publishedAt: p.publishedAt ? p.publishedAt.toISOString() : p.createdAt.toISOString(),
-        updatedAt: p.updatedAt ? p.updatedAt.toISOString() : undefined,
-        author: p.author || 'WRMS Pro',
-        tags: p.tags.map((t) => t.tag.name),
-        draft: false,
-        readingMinutes: p.readingMinutes || readingMinutes(p.content),
-        content: p.content,
-        category: p.category?.name,
-        coverImage: p.coverImage || undefined,
+  // 1. Fetch from Database (skipped during build phase when DB is unavailable)
+  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+    try {
+      const dbPosts = await db.blogPost.findMany({
+        where: {
+          status: 'published',
+          publishedAt: { lte: new Date() },
+        },
+        orderBy: { publishedAt: 'desc' },
+        include: {
+          category: { select: { name: true } },
+          tags: { include: { tag: { select: { name: true } } } },
+        },
       })
+
+      for (const p of dbPosts) {
+        postsMap.set(p.slug, {
+          slug: p.slug,
+          title: p.title,
+          description: p.description || '',
+          publishedAt: p.publishedAt ? p.publishedAt.toISOString() : p.createdAt.toISOString(),
+          updatedAt: p.updatedAt ? p.updatedAt.toISOString() : undefined,
+          author: p.author || 'WRMS Pro',
+          tags: p.tags.map((t) => t.tag.name),
+          draft: false,
+          readingMinutes: p.readingMinutes || readingMinutes(p.content),
+          content: p.content,
+          category: p.category?.name,
+          coverImage: p.coverImage || undefined,
+        })
+      }
+    } catch {
+      // Database might be warming up or offline; continue to file fallback
     }
-  } catch {
-    // Database might be warming up or offline; continue to file fallback
   }
 
   // 2. Fetch from Disk Files
@@ -128,39 +130,41 @@ export async function getPosts(): Promise<BlogPost[]> {
 }
 
 export async function getPost(slug: string): Promise<BlogPost | null> {
-  // 1. Check Database
-  try {
-    const dbPost = await db.blogPost.findFirst({
-      where: {
-        slug,
-        status: 'published',
-      },
-      include: {
-        category: { select: { name: true } },
-        tags: { include: { tag: { select: { name: true } } } },
-      },
-    })
+  // 1. Check Database (skipped during build phase when DB is unavailable)
+  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+    try {
+      const dbPost = await db.blogPost.findFirst({
+        where: {
+          slug,
+          status: 'published',
+        },
+        include: {
+          category: { select: { name: true } },
+          tags: { include: { tag: { select: { name: true } } } },
+        },
+      })
 
-    if (dbPost) {
-      return {
-        slug: dbPost.slug,
-        title: dbPost.title,
-        description: dbPost.description || '',
-        publishedAt: dbPost.publishedAt
-          ? dbPost.publishedAt.toISOString()
-          : dbPost.createdAt.toISOString(),
-        updatedAt: dbPost.updatedAt ? dbPost.updatedAt.toISOString() : undefined,
-        author: dbPost.author || 'WRMS Pro',
-        tags: dbPost.tags.map((t) => t.tag.name),
-        draft: false,
-        readingMinutes: dbPost.readingMinutes || readingMinutes(dbPost.content),
-        content: dbPost.content,
-        category: dbPost.category?.name,
-        coverImage: dbPost.coverImage || undefined,
+      if (dbPost) {
+        return {
+          slug: dbPost.slug,
+          title: dbPost.title,
+          description: dbPost.description || '',
+          publishedAt: dbPost.publishedAt
+            ? dbPost.publishedAt.toISOString()
+            : dbPost.createdAt.toISOString(),
+          updatedAt: dbPost.updatedAt ? dbPost.updatedAt.toISOString() : undefined,
+          author: dbPost.author || 'WRMS Pro',
+          tags: dbPost.tags.map((t) => t.tag.name),
+          draft: false,
+          readingMinutes: dbPost.readingMinutes || readingMinutes(dbPost.content),
+          content: dbPost.content,
+          category: dbPost.category?.name,
+          coverImage: dbPost.coverImage || undefined,
+        }
       }
+    } catch {
+      // DB fallback
     }
-  } catch {
-    // DB fallback
   }
 
   // 2. Check File

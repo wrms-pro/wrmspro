@@ -3,6 +3,9 @@ import { SITE_URL, absoluteUrl } from '@/lib/seo'
 import { getPosts } from '@/lib/blog'
 import { source as docsSource } from '@/features/docs/lib/source'
 
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
+
 /**
  * Only pages a stranger can open and that are worth a search result.
  *

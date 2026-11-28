@@ -35,9 +35,10 @@ async function handleCronPublish(request: Request) {
       timestamp: new Date().toISOString(),
       ...result,
     })
-  } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : 'Unknown error during scheduled blog publishing'
-    return NextResponse.json({ success: false, error: message }, { status: 500 })
+  } catch (_error: unknown) {
+    return NextResponse.json(
+      { success: false, error: 'Internal server error during scheduled blog publishing' },
+      { status: 500 }
+    )
   }
 }

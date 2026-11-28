@@ -305,18 +305,27 @@ export async function saveBlogPost(input: SaveBlogPostInput) {
         }
 
         // Audit logging
-        await logAudit(
-          { userId: userId || '', organizationId },
-          {
-            action: input.id ? 'blog_update' : 'blog_create',
-            entity: 'BlogPost',
-            entityId: postId,
-            details: {
-              key: input.id ? 'blog_update' : 'blog_create',
-              params: { title: input.title },
-            },
-          }
-        )
+        if (input.id) {
+          await logAudit(
+            { userId: userId || '', organizationId },
+            {
+              action: 'blog_update',
+              entity: 'BlogPost',
+              entityId: postId,
+              details: { key: 'blog_update', params: { title: input.title } },
+            }
+          )
+        } else {
+          await logAudit(
+            { userId: userId || '', organizationId },
+            {
+              action: 'blog_create',
+              entity: 'BlogPost',
+              entityId: postId,
+              details: { key: 'blog_create', params: { title: input.title } },
+            }
+          )
+        }
 
         revalidatePath('/blog')
         revalidatePath(`/blog/${slug}`)

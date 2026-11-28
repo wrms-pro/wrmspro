@@ -553,12 +553,17 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
 
             {status === 'scheduled' && (
               <div className="space-y-2 rounded-xl border border-blue-500/30 bg-blue-50/50 p-3 dark:bg-blue-950/20">
-                <Label className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300">
+                <Label
+                  htmlFor="post-scheduled-time"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300"
+                >
                   <Clock className="size-3.5" />
                   Auto-publish Time (AEST/Local)
                 </Label>
                 <Input
+                  id="post-scheduled-time"
                   type="datetime-local"
+                  aria-label="Auto-publish Time"
                   value={scheduledFor}
                   onChange={(e) => setScheduledFor(e.target.value)}
                   className="bg-background text-xs"

@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth'
 import { DEMO_USER_EMAIL, DEMO_USER_PASSWORD } from '@/lib/demo'
 import { ensureDemoUser } from '@/lib/ensure-demo-user'
 import { logger } from '@/lib/logger'
+import { rateLimit } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,6 +17,11 @@ export async function POST(request: Request) {
 
 async function handleDemoBypass(request: Request) {
   try {
+    // Rate limit demo bypass requests to prevent denial of service (30 requests/minute per IP)
+    const limited = await rateLimit(request, { limit: 30, windowMs: 60_000 })
+    if (limited) return limited
+
+    // Ensure demo user, credentials, organization, and membership exist
     await ensureDemoUser()
 
     const authRes = await auth.api.signInEmail({
@@ -27,7 +33,11 @@ async function handleDemoBypass(request: Request) {
       headers: request.headers,
     })
 
-    const redirectUrl = new URL('/dashboard', request.url)
+    // Resolve destination URL from search params
+    const url = new URL(request.url)
+    const redirectParam = url.searchParams.get('redirect') || url.searchParams.get('returnTo') || '/dashboard'
+    const targetPath = redirectParam.startsWith('/') && !redirectParam.startsWith('//') ? redirectParam : '/dashboard'
+    const redirectUrl = new URL(targetPath, request.url)
     const response = NextResponse.redirect(redirectUrl, 302)
 
     // Forward Set-Cookie headers from Better Auth
@@ -42,6 +52,13 @@ async function handleDemoBypass(request: Request) {
         response.headers.set('set-cookie', singleCookie)
       }
     }
+
+    // Set demo indicator cookie for client components
+    response.cookies.set('wrms_demo_active', 'true', {
+      path: '/',
+      maxAge: 60 * 60 * 24,
+      sameSite: 'lax',
+    })
 
     return response
   } catch (err) {

@@ -1,34 +1,57 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import { docsUrl } from '@/lib/external-links'
+import { useState, useEffect } from 'react'
+import { X } from 'lucide-react'
 import { BANNER_PRIORITY, useBannerSlot } from './banner-slot'
 
 /**
- * Permanent context for the public demo.
- *
- * Takes `isDemo` as a prop rather than reading it: DEMO_MODE has no
- * NEXT_PUBLIC prefix, so it is server-only, and this became a client component
- * in order to queue behind a platform notice rather than stack under one.
+ * Slim, dismissible demo notice for the live demo environment.
  */
-export function DemoBanner({ isDemo }: { isDemo: boolean }) {
-  const t = useTranslations('common.shared')
-  const mine = useBannerSlot('demo', BANNER_PRIORITY.demo, isDemo)
+export function DemoBanner({ isDemo: isDemoProp }: { isDemo: boolean }) {
+  const [dismissed, setDismissed] = useState(false)
+  const [isDemoActive, setIsDemoActive] = useState(isDemoProp)
 
-  if (!isDemo || !mine) return null
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const isDismissed = sessionStorage.getItem('wrmspro_demo_banner_dismissed')
+      if (isDismissed === 'true') {
+        setDismissed(true)
+      }
+      if (!isDemoProp && document.cookie.includes('wrms_demo_active=true')) {
+        setIsDemoActive(true)
+      }
+    }
+  }, [isDemoProp])
+
+  const effectiveDemo = isDemoProp || isDemoActive
+  const mine = useBannerSlot('demo', BANNER_PRIORITY.demo, effectiveDemo)
+
+  const handleDismiss = () => {
+    setDismissed(true)
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('wrmspro_demo_banner_dismissed', 'true')
+    }
+  }
+
+  if (!effectiveDemo || !mine || dismissed) return null
 
   return (
-    <div className="bg-warning text-center text-xs font-medium text-warning-foreground py-1.5 px-4">
-      Demo instance — data resets every few hours. Outgoing email, SMS, Telegram and team invites
-      are disabled.{' '}
-      {docsUrl('/docs/administration/install-app') && (
-        <a
-          href={docsUrl('/docs/administration/install-app') ?? undefined}
-          className="underline underline-offset-2 hover:opacity-80"
-        >
-          {t('installOwn')} →
-        </a>
-      )}
-    </div>
+    <aside
+      aria-label="Demo environment notice"
+      className="relative flex items-center justify-center bg-amber-500/15 border-b border-amber-500/30 text-amber-950 dark:text-amber-200 text-xs font-medium py-1 px-8 text-center transition-all z-30"
+    >
+      <span>
+        Demo mode — data resets periodically. Outgoing email, SMS and external integrations are
+        disabled.
+      </span>
+      <button
+        type="button"
+        onClick={handleDismiss}
+        className="absolute right-2 p-1 text-amber-950/60 hover:text-amber-950 dark:text-amber-200/60 dark:hover:text-amber-200 transition-colors cursor-pointer"
+        aria-label="Dismiss demo banner"
+      >
+        <X className="size-3.5" />
+      </button>
+    </aside>
   )
 }

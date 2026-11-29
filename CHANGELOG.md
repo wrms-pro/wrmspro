@@ -2,6 +2,19 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.7.1] - 2026-11-29 (Demo Workshop Rename to "Demo WRMS Pro Workshop")
+
+### Changed
+- **Demo Workshop Name Update**:
+  - Identified previous demo workshop name: `"WRMS Pro Auto Care"` associated with demo account `demo@wrms-pro.com` and demo organization `cmmh0vczm0000oiyan37vuyqf`.
+  - Updated demo workshop name to `"Demo WRMS Pro Workshop"` across the entire application:
+    - Updated `DEMO_ORG_NAME` in [`src/lib/ensure-demo-user.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/lib/ensure-demo-user.ts) so application boot and `/api/demo/login` automatically syncs the database record.
+    - Updated `DEMO_ORG_NAME`, `workshop.name`, portal description, and notification templates in [`scripts/seed-demo.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/scripts/seed-demo.ts).
+    - Updated `DEMO_ORG_NAME` in [`prisma/seed_dummy_data.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/prisma/seed_dummy_data.ts).
+    - Added targeted fail-closed database update scripts: [`scripts/rename-demo-workshop.sql`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/scripts/rename-demo-workshop.sql) and [`scripts/rename-demo-workshop.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/scripts/rename-demo-workshop.ts).
+    - Updated test specifications in [`src/__tests__/features/demo/demo-seeding-and-safety.test.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/__tests__/features/demo/demo-seeding-and-safety.test.ts) and [`src/__tests__/features/dashboard-resilience.test.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/__tests__/features/dashboard-resilience.test.ts).
+  - Preserved 100% of existing demo and production data, workshop IDs (`cmmh0vczm0000oiyan37vuyqf`), user IDs (`IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU`), credentials, vehicles, work orders, customers, and other workshops' data.
+
 ## [v2.7.0] - 2026-11-29 (Production-Grade Read-Only Live Demo & Amplify Build Fix)
 
 ### Added & Hardened

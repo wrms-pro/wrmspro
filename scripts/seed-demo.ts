@@ -8,7 +8,7 @@ export const DEMO_USER_ID = 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU'
 export const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
 export const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || 'demo@wrmspro.com'
 export const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD || 'demo'
-export const DEMO_ORG_NAME = 'WRMS Pro Auto Care'
+export const DEMO_ORG_NAME = 'Demo WRMS Pro Workshop'
 export const DEMO_PORTAL_SLUG = 'wrms-pro'
 
 function hashPassword(password: string): string {
@@ -249,7 +249,7 @@ export async function seedDemoAccount() {
     'workshop.openingHours': openingHoursValue,
     'workshop.defaultLaborRate': '140',
     'portal.enabled': 'true',
-    'portal.description': 'Welcome to WRMS Pro Auto Care Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
+    'portal.description': 'Welcome to Demo WRMS Pro Workshop Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
     'tireHotel.enabled': 'true',
     'tireHotel.defaultCapacity': '200',
     'tireHotel.capacityWarnPercent': '85',
@@ -1270,7 +1270,7 @@ export async function seedDemoAccount() {
         direction: 'outbound',
         fromNumber: '+61 2 9555 0123',
         toNumber: customers[0].phone!,
-        body: 'Hi Liam, your Holden Commodore VF SS is ready for collection at WRMS Pro Auto Care! Total invoice AU$638.00 paid. Thanks for your business.',
+        body: 'Hi Liam, your Holden Commodore VF SS is ready for collection at Demo WRMS Pro Workshop! Total invoice AU$638.00 paid. Thanks for your business.',
         status: 'delivered',
         createdAt: new Date(now.getTime() - 2 * 60 * 60 * 1000),
       },

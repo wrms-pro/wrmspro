@@ -5,7 +5,7 @@ import { logger } from './logger'
 
 export const DEMO_USER_ID = 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU'
 export const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
-export const DEMO_ORG_NAME = 'WRMS Pro Auto Care'
+export const DEMO_ORG_NAME = 'Demo WRMS Pro Workshop'
 export const DEMO_PORTAL_SLUG = 'wrms-pro'
 
 /**

@@ -39,7 +39,6 @@ import { Button } from '@/components/ui/button'
 import {
   BarChart3,
   Bell,
-  BookOpen,
   Building2,
   CalendarDays,
   Car,
@@ -185,14 +184,14 @@ export function AppSidebar({
     // up on its own is easy to miss.
     ...(tireHotelEnabled
       ? [
-          {
-            titleKey: 'sidebar.tireHotel' as const,
-            url: '/tire-hotel',
-            icon: Disc3,
-            subject: 'tire_hotel',
-            hint: 'tire-hotel.v1',
-          },
-        ]
+        {
+          titleKey: 'sidebar.tireHotel' as const,
+          url: '/tire-hotel',
+          icon: Disc3,
+          subject: 'tire_hotel',
+          hint: 'tire-hotel.v1',
+        },
+      ]
       : []),
   ].filter((item) => canAccess(item.subject))
 
@@ -238,28 +237,19 @@ export function AppSidebar({
     },
     ...(features?.reports !== false && canAccess('reports')
       ? [
-          {
-            titleKey: 'sidebar.reports' as const,
-            url: '/reports',
-            icon: BarChart3,
-            subject: 'reports',
-          },
-        ]
+        {
+          titleKey: 'sidebar.reports' as const,
+          url: '/reports',
+          icon: BarChart3,
+          subject: 'reports',
+        },
+      ]
       : []),
     {
       titleKey: 'sidebar.auditLog' as const,
       url: '/audit-log',
       icon: History,
       subject: 'settings',
-    },
-  ].filter((item) => canAccess(item.subject))
-
-  const blogItems = [
-    {
-      titleKey: 'sidebar.blog' as const,
-      url: '/blog-admin',
-      icon: BookOpen,
-      subject: 'blog',
     },
   ].filter((item) => canAccess(item.subject))
 
@@ -334,11 +324,11 @@ export function AppSidebar({
 
   const initials = session?.user?.name
     ? session.user.name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2)
     : '?'
 
   const handleSignOut = async () => {
@@ -470,14 +460,6 @@ export function AppSidebar({
           <SidebarGroup>
             <SidebarGroupLabel>{t('sidebar.business')}</SidebarGroupLabel>
             <SidebarMenu className="gap-2">{renderNavGroup(businessItems)}</SidebarMenu>
-          </SidebarGroup>
-        )}
-
-        {/* Marketing / Blog */}
-        {blogItems.length > 0 && activeOrgId && (
-          <SidebarGroup>
-            <SidebarGroupLabel>{t('sidebar.marketing')}</SidebarGroupLabel>
-            <SidebarMenu className="gap-2">{renderNavGroup(blogItems)}</SidebarMenu>
           </SidebarGroup>
         )}
 

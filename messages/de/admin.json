@@ -1,7 +1,7 @@
 {
   "nav": {
     "overview": {
-      "title": "Übersicht",
+      "title": "Ãœbersicht",
       "description": "Plattformstatistiken & Zustand"
     },
     "users": {
@@ -15,11 +15,15 @@
     "settings": {
       "title": "Einstellungen",
       "description": "Plattformkonfiguration"
+    },
+    "blog": {
+      "title": "Blog",
+      "description": "Manage marketing articles & tutorials"
     }
   },
   "layout": {
     "title": "Admin-Panel",
-    "description": "Plattformverwaltung für Super-Administratoren"
+    "description": "Plattformverwaltung fÃ¼r Super-Administratoren"
   },
   "overview": {
     "totalUsers": "Benutzer gesamt",
@@ -40,41 +44,41 @@
     "superAdmin": "Super-Admin",
     "user": "Benutzer",
     "online": "Online",
-    "promoteTitle": "Benutzer befördern",
+    "promoteTitle": "Benutzer befÃ¶rdern",
     "demoteTitle": "Benutzer herabstufen",
-    "promoteConfirm": "Sind Sie sicher, dass Sie \"{name}\" zum Super-Admin befördern möchten?",
-    "demoteConfirm": "Sind Sie sicher, dass Sie \"{name}\" als Super-Admin herabstufen möchten?",
-    "promote": "Befördern",
+    "promoteConfirm": "Sind Sie sicher, dass Sie \"{name}\" zum Super-Admin befÃ¶rdern mÃ¶chten?",
+    "demoteConfirm": "Sind Sie sicher, dass Sie \"{name}\" als Super-Admin herabstufen mÃ¶chten?",
+    "promote": "BefÃ¶rdern",
     "demote": "Herabstufen",
-    "promotedSuccess": "Benutzer erfolgreich befördert",
+    "promotedSuccess": "Benutzer erfolgreich befÃ¶rdert",
     "demotedSuccess": "Benutzer erfolgreich herabgestuft",
     "failedUpdate": "Benutzer konnte nicht aktualisiert werden",
-    "deleteTitle": "Benutzer löschen",
-    "deleteConfirm": "Sind Sie sicher, dass Sie \"{name}\" ({email}) dauerhaft löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
-    "delete": "Löschen",
-    "deletedSuccess": "Benutzer erfolgreich gelöscht",
-    "failedDelete": "Benutzer konnte nicht gelöscht werden",
-    "promoteToSuperAdmin": "Zum Super-Admin befördern",
+    "deleteTitle": "Benutzer lÃ¶schen",
+    "deleteConfirm": "Sind Sie sicher, dass Sie \"{name}\" ({email}) dauerhaft lÃ¶schen mÃ¶chten? Diese Aktion kann nicht rÃ¼ckgÃ¤ngig gemacht werden.",
+    "delete": "LÃ¶schen",
+    "deletedSuccess": "Benutzer erfolgreich gelÃ¶scht",
+    "failedDelete": "Benutzer konnte nicht gelÃ¶scht werden",
+    "promoteToSuperAdmin": "Zum Super-Admin befÃ¶rdern",
     "demoteFromSuperAdmin": "Vom Super-Admin herabstufen",
-    "deleteUser": "Benutzer löschen",
+    "deleteUser": "Benutzer lÃ¶schen",
     "emailVerified": "E-Mail verifiziert"
   },
   "organizations": {
     "searchPlaceholder": "Nach Organisationsname suchen...",
     "name": "Name",
-    "owner": "Eigentümer",
+    "owner": "EigentÃ¼mer",
     "members": "Mitglieder",
     "subscription": "Abonnement",
     "created": "Erstellt",
     "noResults": "Keine Organisationen entsprechen Ihrer Suche.",
     "noOrganizations": "Keine Organisationen gefunden.",
     "none": "Keine",
-    "deleteTitle": "Organisation löschen",
-    "deleteConfirm": "Sind Sie sicher, dass Sie \"{name}\" und alle zugehörigen Daten dauerhaft löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
-    "delete": "Löschen",
-    "deletedSuccess": "Organisation erfolgreich gelöscht",
-    "failedDelete": "Organisation konnte nicht gelöscht werden",
-    "deleteOrganization": "Organisation löschen"
+    "deleteTitle": "Organisation lÃ¶schen",
+    "deleteConfirm": "Sind Sie sicher, dass Sie \"{name}\" und alle zugehÃ¶rigen Daten dauerhaft lÃ¶schen mÃ¶chten? Diese Aktion kann nicht rÃ¼ckgÃ¤ngig gemacht werden.",
+    "delete": "LÃ¶schen",
+    "deletedSuccess": "Organisation erfolgreich gelÃ¶scht",
+    "failedDelete": "Organisation konnte nicht gelÃ¶scht werden",
+    "deleteOrganization": "Organisation lÃ¶schen"
   },
   "adminSettings": {
     "platformTitle": "Plattform-Einstellungen",
@@ -82,9 +86,9 @@
     "disableRegistration": "Registrierung deaktivieren",
     "disableRegistrationHint": "Neue Benutzerregistrierungen auf der Plattform blockieren",
     "requireEmailVerification": "E-Mail-Verifizierung erforderlich",
-    "requireEmailVerificationHint": "Neue Benutzer müssen ihre E-Mail-Adresse bestätigen, bevor sie auf die Plattform zugreifen können",
+    "requireEmailVerificationHint": "Neue Benutzer mÃ¼ssen ihre E-Mail-Adresse bestÃ¤tigen, bevor sie auf die Plattform zugreifen kÃ¶nnen",
     "emailTitle": "E-Mail-Einstellungen",
-    "emailDescription": "Plattform-E-Mail-Anbieter — Wird für systemweite E-Mails wie Passwortzurücksetzungen und Teameinladungen verwendet. Dies ist auch der Standard-E-Mail-Anbieter für alle Organisationen. Organisationen können optional ihren eigenen E-Mail-Anbieter unter Einstellungen > E-Mail konfigurieren.",
+    "emailDescription": "Plattform-E-Mail-Anbieter â€” Wird fÃ¼r systemweite E-Mails wie PasswortzurÃ¼cksetzungen und Teameinladungen verwendet. Dies ist auch der Standard-E-Mail-Anbieter fÃ¼r alle Organisationen. Organisationen kÃ¶nnen optional ihren eigenen E-Mail-Anbieter unter Einstellungen > E-Mail konfigurieren.",
     "smtpHost": "SMTP-Host",
     "smtpPort": "SMTP-Port",
     "username": "Benutzername",
@@ -92,18 +96,18 @@
     "fromEmail": "Absender-E-Mail",
     "fromName": "Absendername",
     "tlsConnection": "TLS-Verbindung (Port 465)",
-    "tlsConnectionHint": "Aktivieren für implizites TLS. Deaktivieren für STARTTLS (Port 587/25).",
-    "verifyTls": "TLS-Zertifikate überprüfen",
-    "verifyTlsHint": "Deaktivieren, um selbstsignierte Zertifikate zuzulassen (nicht empfohlen für Produktion)",
+    "tlsConnectionHint": "Aktivieren fÃ¼r implizites TLS. Deaktivieren fÃ¼r STARTTLS (Port 587/25).",
+    "verifyTls": "TLS-Zertifikate Ã¼berprÃ¼fen",
+    "verifyTlsHint": "Deaktivieren, um selbstsignierte Zertifikate zuzulassen (nicht empfohlen fÃ¼r Produktion)",
     "requireTlsUpgrade": "TLS-Upgrade erforderlich",
     "requireTlsUpgradeHint": "TLS-Upgrade bei STARTTLS-Verbindungen erzwingen",
-    "apiKey": "API-Schlüssel",
+    "apiKey": "API-SchlÃ¼ssel",
     "serverToken": "Server-Token",
     "domain": "Domain",
     "region": "Region",
     "awsRegion": "AWS-Region",
-    "accessKeyId": "Zugriffsschlüssel-ID",
-    "secretAccessKey": "Geheimer Zugriffsschlüssel",
+    "accessKeyId": "ZugriffsschlÃ¼ssel-ID",
+    "secretAccessKey": "Geheimer ZugriffsschlÃ¼ssel",
     "awsRegionHint": "Die AWS-Region, in der SES konfiguriert ist (z.B. us-east-1, eu-west-1)",
     "sendTestEmail": "Test-E-Mail senden",
     "testEmailHint": "Einstellungen zuerst speichern, dann eine Test-E-Mail an Ihr Konto senden",
@@ -112,30 +116,30 @@
     "failedSave": "Einstellungen konnten nicht gespeichert werden",
     "testSentTo": "Test-E-Mail gesendet an {email}",
     "testFailed": "E-Mail-Test fehlgeschlagen",
-    "resendApiKeyHint": "Holen Sie Ihren API-Schlüssel von resend.com",
+    "resendApiKeyHint": "Holen Sie Ihren API-SchlÃ¼ssel von resend.com",
     "postmarkApiKeyHint": "Holen Sie Ihren Server-Token von postmarkapp.com",
-    "mailgunApiKeyHint": "Holen Sie Ihren API-Schlüssel von app.mailgun.com",
-    "sendgridApiKeyHint": "Holen Sie Ihren API-Schlüssel von app.sendgrid.com"
+    "mailgunApiKeyHint": "Holen Sie Ihren API-SchlÃ¼ssel von app.mailgun.com",
+    "sendgridApiKeyHint": "Holen Sie Ihren API-SchlÃ¼ssel von app.sendgrid.com"
   },
   "common": {
     "openMenu": "Open menu"
   },
   "userDetails": {
-    "back": "Zurück zu Benutzern",
+    "back": "ZurÃ¼ck zu Benutzern",
     "never": "Nie",
     "lastLogin": "Letzte Anmeldung",
     "organizations": "Organisationen",
     "noOrganizations": "Kein Mitglied einer Organisation",
     "role": "Rolle",
-    "notVerified": "E-Mail nicht bestätigt",
-    "markVerified": "E-Mail als bestätigt markieren",
-    "markedVerified": "E-Mail als bestätigt markiert. Der Nutzer kann sich jetzt anmelden.",
-    "markVerifiedFailed": "E-Mail konnte nicht als bestätigt markiert werden"
+    "notVerified": "E-Mail nicht bestÃ¤tigt",
+    "markVerified": "E-Mail als bestÃ¤tigt markieren",
+    "markedVerified": "E-Mail als bestÃ¤tigt markiert. Der Nutzer kann sich jetzt anmelden.",
+    "markVerifiedFailed": "E-Mail konnte nicht als bestÃ¤tigt markiert werden"
   },
   "orgDetails": {
-    "back": "Zurück",
+    "back": "ZurÃ¼ck",
     "vehicles": "Fahrzeuge",
-    "workOrders": "Arbeitsaufträge",
+    "workOrders": "ArbeitsauftrÃ¤ge",
     "customers": "Kunden",
     "quotes": "Angebote",
     "inspections": "Inspektionen",
@@ -145,11 +149,11 @@
     "noOwner": "Kein Inhaber",
     "subscription": "Abonnement",
     "noSubscription": "Kein aktives Abonnement",
-    "renews": "Verlängert sich",
+    "renews": "VerlÃ¤ngert sich",
     "cancelsAt": "Endet am"
   },
   "grantAccess": {
-    "title": "Zugang gewähren",
+    "title": "Zugang gewÃ¤hren",
     "description": "Diesem Betrieb direkt einen Tarif geben, ohne Stripe.",
     "plan": "Tarif",
     "duration": "Dauer",
@@ -166,13 +170,13 @@
       "6m": "6 Monate",
       "1y": "1 Jahr"
     },
-    "grant": "Zugang gewähren",
+    "grant": "Zugang gewÃ¤hren",
     "revoke": "Zugang entziehen",
-    "revokeConfirm": "Gewährten Zugang entziehen? Der Betrieb fällt auf den kostenlosen Tarif zurück.",
-    "granted": "Zugang gewährt",
-    "grantFailed": "Zugang konnte nicht gewährt werden",
+    "revokeConfirm": "GewÃ¤hrten Zugang entziehen? Der Betrieb fÃ¤llt auf den kostenlosen Tarif zurÃ¼ck.",
+    "granted": "Zugang gewÃ¤hrt",
+    "grantFailed": "Zugang konnte nicht gewÃ¤hrt werden",
     "revoked": "Zugang entzogen",
     "revokeFailed": "Zugang konnte nicht entzogen werden",
-    "stripeNote": "Dieser Betrieb zahlt über Stripe. Die Freigabe gilt sofort, aber die nächste Stripe-Verlängerung kann den bezahlten Tarif wiederherstellen."
+    "stripeNote": "Dieser Betrieb zahlt Ã¼ber Stripe. Die Freigabe gilt sofort, aber die nÃ¤chste Stripe-VerlÃ¤ngerung kann den bezahlten Tarif wiederherstellen."
   }
 }

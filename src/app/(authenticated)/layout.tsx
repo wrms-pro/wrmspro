@@ -140,8 +140,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Enforce Blogger role isolation: a staff member assigned dedicated Blogger role
   // is strictly isolated to the Blog module and blocked from all core workshop routes.
   if (isBloggerRole(membership)) {
-    if (!pathname.startsWith('/blog-admin') && !pathname.startsWith('/api/blog')) {
-      redirect('/blog-admin')
+    if (!pathname.startsWith('/admin/blog') && !pathname.startsWith('/api/blog')) {
+      redirect('/admin/blog')
     }
   }
 
@@ -158,9 +158,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const visibleSubjects: string[] = isOwnerOrAdmin
     ? allSubjects
     : allSubjects.filter(
-        (subject) =>
-          resolveAuthorization(membership, [{ action: PermissionAction.READ, subject }]).allowed
-      )
+      (subject) =>
+        resolveAuthorization(membership, [{ action: PermissionAction.READ, subject }]).allowed
+    )
 
   return (
     <NextIntlClientProvider messages={messages}>
@@ -227,10 +227,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
                             inset it sits on; pages that pin their own height use
                             the same figure (see settings/layout.tsx). */}
                       <div className="flex min-h-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
-                        {isSubscriptionExpired &&
-                          !pathname.startsWith('/settings/subscription') && (
-                            <SubscriptionExpiredBanner />
-                          )}
+                        {isSubscriptionExpired && !pathname.startsWith('/settings/subscription') && (
+                          <SubscriptionExpiredBanner />
+                        )}
                         {children}
                       </div>
                     </SidebarInset>

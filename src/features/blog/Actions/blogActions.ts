@@ -53,6 +53,12 @@ function generateSlug(text: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+function assertAdminBlogAccess(ctx: { isSuperAdmin: boolean; isAdmin: boolean; role: string }) {
+  if (!ctx.isSuperAdmin && !ctx.isAdmin && ctx.role !== 'owner' && ctx.role !== 'admin') {
+    throw new Error('Unauthorized: only administrators can manage blog articles')
+  }
+}
+
 /**
  * List all blog posts for the current organization with optional status and search filtering.
  */
@@ -63,8 +69,10 @@ export async function listAdminBlogPosts(options?: {
   offset?: number
 }) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const where: Record<string, unknown> = { organizationId }
 
         if (options?.status && options.status !== 'all') {
@@ -137,7 +145,8 @@ export async function listAdminBlogPosts(options?: {
           total,
           counts: statusCounts,
         }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BLOG }],
     }
@@ -149,8 +158,10 @@ export async function listAdminBlogPosts(options?: {
  */
 export async function getAdminBlogPost(id: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const post = await tx.blogPost.findFirst({
           where: { id, organizationId },
           include: {
@@ -170,7 +181,8 @@ export async function getAdminBlogPost(id: string) {
           ...post,
           tags: post.tags.map((t) => t.tag),
         }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BLOG }],
     }
@@ -182,8 +194,10 @@ export async function getAdminBlogPost(id: string) {
  */
 export async function saveBlogPost(input: SaveBlogPostInput) {
   return withAuth(
-    async ({ organizationId, userId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId, userId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const cleanContent = sanitizeHtml(input.content)
         const readingMinutes = calculateReadingMinutes(cleanContent)
         const baseSlug = generateSlug(input.slug?.trim() || input.title)
@@ -330,9 +344,11 @@ export async function saveBlogPost(input: SaveBlogPostInput) {
         revalidatePath('/blog')
         revalidatePath(`/blog/${slug}`)
         revalidatePath('/(public)/blog')
+        revalidatePath('/admin/blog')
 
         return { success: true, id: postId, slug }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.BLOG }],
     }
@@ -344,8 +360,10 @@ export async function saveBlogPost(input: SaveBlogPostInput) {
  */
 export async function deleteBlogPost(id: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const post = await tx.blogPost.findFirst({
           where: { id, organizationId },
         })
@@ -370,8 +388,10 @@ export async function deleteBlogPost(id: string) {
 
         revalidatePath('/blog')
         revalidatePath(`/blog/${post.slug}`)
+        revalidatePath('/admin/blog')
         return { success: true }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.DELETE, subject: PermissionSubject.BLOG }],
     }
@@ -383,8 +403,10 @@ export async function deleteBlogPost(id: string) {
  */
 export async function publishBlogPost(id: string, publish: boolean) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const post = await tx.blogPost.findFirst({
           where: { id, organizationId },
         })
@@ -414,8 +436,10 @@ export async function publishBlogPost(id: string, publish: boolean) {
 
         revalidatePath('/blog')
         revalidatePath(`/blog/${updated.slug}`)
+        revalidatePath('/admin/blog')
         return { success: true, status: updated.status }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.APPROVE, subject: PermissionSubject.BLOG }],
     }
@@ -563,15 +587,18 @@ export async function generateDraftTopicHook(promptOrTopic?: string) {
  */
 export async function getBlogCategories() {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         return tx.blogCategory.findMany({
           where: { organizationId },
           take: 100,
           orderBy: { name: 'asc' },
           include: { _count: { select: { posts: true } } },
         })
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BLOG }],
     }
@@ -648,4 +675,58 @@ export async function seedDefaultBlogPosts(organizationId: string) {
       readingMinutes: 3,
     },
   })
+}
+
+/**
+ * Day-one automation: automatically creates and publishes a starter blog post
+ * upon workshop creation during onboarding.
+ */
+export async function autoPublishDayOneBlogPost(
+  organizationId: string,
+  workshopName?: string
+): Promise<{ success: boolean; id?: string }> {
+  try {
+    const { db } = await import('@/lib/db')
+    const count = await db.blogPost.count({ where: { organizationId } })
+    if (count > 0) return { success: true }
+
+    const now = new Date()
+    const name = workshopName?.trim() || 'Our Workshop'
+    const slug = generateSlug(`welcome-to-${name}-automotive-care-guide`)
+
+    const post = await db.blogPost.create({
+      data: {
+        organizationId,
+        title: `Welcome to ${name} — Modern Digital Automotive Service`,
+        slug,
+        description: `Discover how ${name} provides high-quality vehicle servicing, digital inspections, transparent repair authorizations, and ACL statutory warranty protection.`,
+        content: `<h2>Welcome to ${name}</h2>
+<p>At <strong>${name}</strong>, we are dedicated to providing clear, reliable, and professional automotive servicing and mechanical repairs across Australia.</p>
+
+<h3>1. Digital Vehicle Inspections (DVI)</h3>
+<p>Every vehicle entering our workshop receives a comprehensive digital inspection. Technicians record millimeter brake pad measurements, tire tread depths, and attach high-resolution photos of any issues found so you see exactly what we see.</p>
+
+<h3>2. Fast & Transparent Authorizations</h3>
+<p>No unexpected costs or confusing phone tag. We send interactive quotes directly to your phone with transparent pricing and full GST itemization for easy one-click job approval.</p>
+
+<h3>3. Australian Consumer Law (ACL) Statutory Warranty Protection</h3>
+<p>All parts and qualified labor are protected under Australian Consumer Law statutory guarantees. Complete service records and warranty terms are preserved on every tax invoice.</p>
+
+<p>Thank you for trusting <strong>${name}</strong> with your vehicle. Book your service or contact our team anytime for advice.</p>`,
+        author: `${name} Team`,
+        status: 'published',
+        publishedAt: now,
+        readingMinutes: 3,
+      },
+    })
+
+    revalidatePath('/blog')
+    revalidatePath(`/blog/${slug}`)
+    revalidatePath('/admin/blog')
+
+    return { success: true, id: post.id }
+  } catch {
+    // Non-blocking: failure in starter article does not prevent workshop creation
+    return { success: false }
+  }
 }

@@ -15,6 +15,10 @@
     "settings": {
       "title": "Instellingen",
       "description": "Platformconfiguratie"
+    },
+    "blog": {
+      "title": "Blog",
+      "description": "Manage marketing articles & tutorials"
     }
   },
   "layout": {
@@ -82,9 +86,9 @@
     "disableRegistration": "Registratie uitschakelen",
     "disableRegistrationHint": "Nieuwe gebruikersregistraties op het platform blokkeren",
     "requireEmailVerification": "E-mailverificatie vereisen",
-    "requireEmailVerificationHint": "Nieuwe gebruikers moeten hun e-mailadres verifiëren voordat ze toegang krijgen tot het platform",
+    "requireEmailVerificationHint": "Nieuwe gebruikers moeten hun e-mailadres verifiÃ«ren voordat ze toegang krijgen tot het platform",
     "emailTitle": "E-mailinstellingen",
-    "emailDescription": "Platform e-mailprovider — Wordt gebruikt voor e-mails op systeemniveau, zoals wachtwoordresets en teamuitnodigingen. Dit is ook de standaard e-mailprovider voor alle organisaties. Organisaties kunnen optioneel hun eigen e-mailprovider configureren in Instellingen > E-mail.",
+    "emailDescription": "Platform e-mailprovider â€” Wordt gebruikt voor e-mails op systeemniveau, zoals wachtwoordresets en teamuitnodigingen. Dit is ook de standaard e-mailprovider voor alle organisaties. Organisaties kunnen optioneel hun eigen e-mailprovider configureren in Instellingen > E-mail.",
     "smtpHost": "SMTP Host",
     "smtpPort": "SMTP Poort",
     "username": "Gebruikersnaam",
@@ -93,7 +97,7 @@
     "fromName": "Afzender naam",
     "tlsConnection": "TLS-verbinding (Poort 465)",
     "tlsConnectionHint": "Inschakelen voor impliciete TLS. Uitschakelen voor STARTTLS (poort 587/25).",
-    "verifyTls": "TLS-certificaten verifiëren",
+    "verifyTls": "TLS-certificaten verifiÃ«ren",
     "verifyTlsHint": "Uitschakelen om zelfondertekende certificaten toe te staan (niet aanbevolen voor productie)",
     "requireTlsUpgrade": "TLS-upgrade vereisen",
     "requireTlsUpgradeHint": "TLS-upgrade forceren bij STARTTLS-verbindingen",

@@ -13,6 +13,7 @@ import {
 } from '../Lib/onboardingDefaults'
 import { seedSampleData } from '../Lib/sampleData'
 import { CHECKLIST_DISMISSED_KEY, SAMPLE_DATA_IDS_KEY } from '../Lib/onboardingKeys'
+import { autoPublishDayOneBlogPost } from '@/features/blog/Actions/blogActions'
 import type { ActionResult } from '@/lib/with-auth'
 import { logger } from '@/lib/logger'
 import { setActiveOrgCookie } from '@/lib/active-org-cookie'
@@ -159,6 +160,9 @@ export async function provisionOnboarding(
           },
         })
       )
+
+      // Day-one automation: publish starter article for the new workshop
+      await autoPublishDayOneBlogPost(org.id, workshopName)
     } catch (setupError) {
       log.error('First-run setup failed', { err: setupError })
     }

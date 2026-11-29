@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
-import { Building2, Settings, ShieldCheck, Users } from 'lucide-react'
+import { BookOpen, Building2, Settings, ShieldCheck, Users } from 'lucide-react'
 
 const adminNav = [
   {
@@ -24,6 +24,12 @@ const adminNav = [
     descriptionKey: 'nav.organizations.description',
     href: '/admin/organizations',
     icon: Building2,
+  },
+  {
+    titleKey: 'nav.blog.title',
+    descriptionKey: 'nav.blog.description',
+    href: '/admin/blog',
+    icon: BookOpen,
   },
   {
     titleKey: 'nav.settings.title',

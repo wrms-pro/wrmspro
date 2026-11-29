@@ -151,7 +151,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   goTo('tireHotel', 'Tire Hotel', '/tire-hotel', null),
   goTo('laborPresets', 'Labor Presets', '/labor-presets', null),
   goTo('auditLog', 'Audit Log', '/audit-log', null),
-  goTo('blog', 'Blog Manager', '/blog-admin', null),
+  goTo('blog', 'Blog Manager', '/admin/blog', null),
 
   // Calendar
   calendarView('day', 'd', 'Day view'),

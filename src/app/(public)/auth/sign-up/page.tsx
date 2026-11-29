@@ -24,8 +24,10 @@ export default async function SignUpPage({
   // it -- an existing account invited to a second workshop, say -- and that
   // happens on the onboarding page, which reads the token. Without this they
   // were bounced to the dashboard and the invitation stayed pending.
+  // Note: demo visitors exploring the app (demo@wrms-pro.com) must be allowed
+  // to reach the sign-up page so they can create their real workshop account.
   const session = await auth.api.getSession({ headers: new Headers(await headers()) })
-  if (session?.user?.id) {
+  if (session?.user?.id && session.user.email !== 'demo@wrms-pro.com') {
     redirect(
       inviteToken
         ? `/onboarding?invite=${encodeURIComponent(inviteToken)}`

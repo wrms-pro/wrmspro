@@ -46,6 +46,8 @@ const log = logger.child({ component: 'tenant-db' })
 /** The Postgres setting the policies read. Must match the policy file. */
 export const TENANT_SETTING = 'app.current_organization'
 
+const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
+
 /**
  * The transaction currently declared for a tenant, if any.
  *
@@ -107,7 +109,7 @@ const current = new AsyncLocalStorage<{
 export async function withTenant<T>(
   organizationId: string,
   work: (tx: Prisma.TransactionClient) => Promise<T>,
-  options?: { timeout?: number; maxWait?: number }
+  options?: { timeout?: number; maxWait?: number; allowDemoWrite?: boolean }
 ): Promise<T> {
   if (!organizationId) {
     throw new Error('withTenant requires an organizationId; an empty tenant sees no rows')
@@ -132,6 +134,9 @@ export async function withTenant<T>(
       // Parameterised on purpose -- see the note above. `true` is the is_local
       // flag: this is SET LOCAL, gone when the transaction ends.
       await tx.$executeRaw`SELECT set_config(${TENANT_SETTING}, ${organizationId}, true)`
+      if (organizationId === DEMO_ORG_ID && !options?.allowDemoWrite) {
+        await tx.$executeRaw`SELECT set_config('transaction_read_only', 'on', true)`
+      }
       const store = { organizationId, tx, open: true }
       try {
         return await current.run(store, () => work(tx))

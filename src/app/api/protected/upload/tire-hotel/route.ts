@@ -4,6 +4,7 @@ import { checkUploadSize, validateUpload } from '@/lib/uploads'
 import { getStorage, storageUrl } from '@/lib/storage'
 import crypto from 'crypto'
 import { apiError } from '@/lib/api-error'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { requireActiveSubscription } from '@/lib/features'
 
 /**
@@ -25,6 +26,9 @@ export async function POST(request: NextRequest) {
     if (!ctx) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const demoBlocked = await assertDemoReadOnlyAllowed(ctx.organizationId)
+    if (demoBlocked) return demoBlocked
 
     await requireActiveSubscription(ctx.organizationId, 'upload files')
 

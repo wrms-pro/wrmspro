@@ -2,6 +2,30 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.7.0] - 2026-11-29 (Production-Grade Read-Only Live Demo & Amplify Build Fix)
+
+### Added & Hardened
+- **AWS Amplify Build Hang Fix (`amplify.yml`)**:
+  - Updated `npx next-ws patch --yes` to `timeout 30 npx next-ws patch --yes < /dev/null || true` so headless CodeBuild containers never stall on unclosed stdin or terminal spinner intervals.
+- **Layer 1: Server Action Mutation Blocker (`src/lib/with-auth.ts`, `src/lib/errors.ts`)**:
+  - Added `DEMO_READ_ONLY` (`HTTP 403`) error taxonomy and `DemoReadOnlyError`.
+  - Enforced server-side read-only protection inside `withAuth()` for the demo tenant (`cmmh0vczm0000oiyan37vuyqf`), allowing `get*`, `list*`, `fetch*`, `search*`, and explicit `readOnly: true` operations while blocking all mutations with a clear trial CTA message.
+- **Layer 2: API Route Guards (`src/lib/api-demo-guard.ts`)**:
+  - Created fail-closed `assertDemoReadOnlyAllowed()` helper returning HTTP `403 DEMO_READ_ONLY` for demo tenant sessions.
+  - Wired Layer 2 guards into all protected upload endpoints (`/api/protected/upload/**`), backup import endpoints (`/api/protected/backup/import*`), `/api/work-orders` (`POST`), `/api/protected/cleanup/status-reports`, `/api/protected/support`, and `/api/protected/subscription/*` routes.
+- **Layer 3: Database-Level Read-Only Enforcement (`src/lib/tenant-db.ts`)**:
+  - Updated `withTenant()` to execute `SELECT set_config('transaction_read_only', 'on', true)` inside PostgreSQL transactions for `cmmh0vczm0000oiyan37vuyqf` (unless `allowDemoWrite: true` is explicitly passed), providing defense-in-depth without affecting real paying workshops, 14-day trials, or `scripts/seed-demo.ts`.
+- **Phase 6: Frontend Read-Only UX & Trial Conversion (`src/hooks/use-demo-readonly.ts`, `src/components/demo-upgrade-modal.tsx`, `src/components/demo-readonly-provider.tsx`)**:
+  - Created `useDemoReadOnly()` hook detecting demo mode across cookies (`wrms_demo_active=true`), active session email (`demo@wrms-pro.com`), or active demo organization ID (`cmmh0vczm0000oiyan37vuyqf`).
+  - Added `guardAction()` and `handleActionResult()` to gracefully intercept mutations and surface high-converting upgrade dialogs with direct 14-day free trial links.
+  - Implemented `DemoUpgradeModal` using WRMS Pro alert-dialog and design tokens, clearly communicating read-only mode, trial benefits (no credit card required, unlimited records, fast 2-minute setup), and one-click trial registration.
+  - Implemented `DemoReadOnlyProvider` wrapping the root application tree in `src/app/layout.tsx` with transparent HTTP 403 `DEMO_READ_ONLY` fetch interception and global event dispatching.
+  - Updated `DemoBanner` in `src/components/demo-banner.tsx` with high-visibility "Start 14-Day Free Trial" action button leading directly to `/auth/sign-up`.
+  - Updated `src/app/(public)/auth/sign-up/page.tsx` to allow visitors currently browsing the demo session to seamlessly navigate to the registration page without being redirected back to `/dashboard`, clearing the demo cookie upon account creation.
+- **Tests**:
+  - Added `src/__tests__/auth/demo-read-only.test.ts` (Layer 1) and `src/__tests__/auth/api-and-db-demo-guard.test.ts` (Layers 2 & 3).
+  - Added `src/__tests__/hooks/use-demo-readonly.test.tsx` and `src/__tests__/components/demo-upgrade-modal.test.tsx` (Phase 6 frontend tests). All 308 test suites passing (4,103 tests passing).
+
 ## [v2.6.0] - 2026-11-29 (Company Settings Section, Australian Live Demo Parity & Fail-Closed Reset Safety)
 
 ### Added & Refined

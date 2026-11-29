@@ -6,6 +6,7 @@ import { randomUUID } from 'crypto'
 import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { apiError } from '@/lib/api-error'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { deleteStoredFile } from '@/lib/storage'
 
 export async function POST(request: Request) {
@@ -15,6 +16,9 @@ export async function POST(request: Request) {
     if (!ctx) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const demoBlocked = await assertDemoReadOnlyAllowed(ctx.organizationId)
+    if (demoBlocked) return demoBlocked
 
     const formData = await request.formData()
     const file = formData.get('file') as File | null

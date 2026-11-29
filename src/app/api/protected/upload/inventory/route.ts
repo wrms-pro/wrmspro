@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/lib/api-error'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { receiveUpload } from '@/lib/uploads'
 
@@ -11,6 +12,9 @@ export async function POST(request: NextRequest) {
     if (!ctx) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const demoBlocked = await assertDemoReadOnlyAllowed(ctx.organizationId)
+    if (demoBlocked) return demoBlocked
 
     const stored = await receiveUpload(request, {
       ...POLICY,

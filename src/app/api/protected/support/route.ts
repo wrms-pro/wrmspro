@@ -8,6 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { getAuthContext } from '@/lib/get-auth-context'
 import { db } from '@/lib/db'
 import { getFromAddress, sendMail } from '@/lib/email'
@@ -26,6 +27,9 @@ export async function POST(request: NextRequest) {
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  const demoBlocked = await assertDemoReadOnlyAllowed(ctx.organizationId)
+  if (demoBlocked) return demoBlocked
 
   // Re-checked here on purpose. The widget is hidden when the feature is off,
   // but hiding a button is not access control — the endpoint has to refuse on

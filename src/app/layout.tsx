@@ -17,6 +17,7 @@ import { PostHogProvider } from '@/components/posthog-provider'
 import { isCloudMode } from '@/lib/features'
 import { isDemoMode } from '@/lib/demo'
 import { DemoBanner } from '@/components/demo-banner'
+import { DemoReadOnlyProvider } from '@/components/demo-readonly-provider'
 import { BannerSlotProvider } from '@/components/banner-slot'
 import { ConnectionStatus } from '@/components/connection-status'
 import { NavigationProgress } from '@/components/navigation-progress'
@@ -181,26 +182,28 @@ export default async function RootLayout({
             <ThemeProvider defaultTheme="light">
               <QueryProvider>
                 <TooltipProvider>
-                  {/* One strip at a time. These used to render independently
-                      in three layouts, so a notice and a new-version note
-                      pushed the app down by two bars at once. */}
-                  <ConnectionStatus />
-                  <Suspense fallback={null}>
-                    <NavigationProgress />
-                  </Suspense>
-                  <BannerSlotProvider>
-                    <DemoBanner isDemo={isDemoMode} />
-                    {children}
-                  </BannerSlotProvider>
-                  <GlassModal />
-                  {/* Centred at the bottom, and lifted clear of the mobile
-                      bottom nav so a toast never lands on the tab bar. */}
-                  <Toaster
-                    richColors
-                    position="bottom-center"
-                    mobileOffset={{ bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }}
-                  />
-                  <PWAServiceWorker />
+                  <DemoReadOnlyProvider>
+                    {/* One strip at a time. These used to render independently
+                        in three layouts, so a notice and a new-version note
+                        pushed the app down by two bars at once. */}
+                    <ConnectionStatus />
+                    <Suspense fallback={null}>
+                      <NavigationProgress />
+                    </Suspense>
+                    <BannerSlotProvider>
+                      <DemoBanner isDemo={isDemoMode} />
+                      {children}
+                    </BannerSlotProvider>
+                    <GlassModal />
+                    {/* Centred at the bottom, and lifted clear of the mobile
+                        bottom nav so a toast never lands on the tab bar. */}
+                    <Toaster
+                      richColors
+                      position="bottom-center"
+                      mobileOffset={{ bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }}
+                    />
+                    <PWAServiceWorker />
+                  </DemoReadOnlyProvider>
                 </TooltipProvider>
               </QueryProvider>
             </ThemeProvider>

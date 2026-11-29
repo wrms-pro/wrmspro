@@ -6,6 +6,7 @@ import { canManageBilling } from '@/lib/permissions'
 import { withTenant } from '@/lib/tenant-db'
 import { getStripeClient } from '@/lib/stripe-config'
 import { isDemoMode } from '@/lib/demo'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { apiError } from '@/lib/api-error'
 import { showableStripeError } from '@/lib/stripe-errors'
 
@@ -30,6 +31,9 @@ export async function POST() {
     if (!membership?.organizationId) {
       return NextResponse.json({ error: 'No organization found' }, { status: 400 })
     }
+
+    const demoBlocked = await assertDemoReadOnlyAllowed(membership.organizationId)
+    if (demoBlocked) return demoBlocked
 
     // Billing is an owner's decision, not any member's. See canManageBilling.
     if (!canManageBilling(membership)) {

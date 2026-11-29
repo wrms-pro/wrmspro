@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { withTenant } from '@/lib/tenant-db'
 import { isDemoMode } from '@/lib/demo'
 import { resolveInvoicePrefix, toSafeDate } from '@/lib/invoice-utils'
@@ -211,6 +212,9 @@ export async function POST(request: NextRequest) {
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  const demoBlocked = await assertDemoReadOnlyAllowed(ctx.organizationId)
+  if (demoBlocked) return demoBlocked
 
   const { organizationId, userId } = ctx
   let tmpDir: string | null = null

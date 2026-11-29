@@ -42,7 +42,7 @@ it is not distributed, and there is no self-hosted edition.
 | **Stock** | inventory, stock movements, suppliers, purchase orders |
 | **Tyres** | tyre hotel — warehouses, sets, measurements, movements, treatments |
 | **Blog & content** | blog module with TipTap rich-text editor, HTML sanitizer, Draft/Scheduled/Published statuses, public `/blog` & `/blog/[slug]`, RSS feed, and scheduled auto-publish cron; strict Blogger role isolation (HTTP 403 on all non-blog API routes) |
-| **Platform** | organisations, roles (Owner, Super Admin, Admin, scoped Blogger role), instant live demo bypass, audit logs, webhooks, 12 locales, PWA + offline |
+| **Platform** | Company settings (tenant logo upload with SVG sanitization, slogan, custom/locale ABN org number labels, flow-through PDF headers), fully populated Australian live demo with fail-closed reset safety, organisations, roles (Owner, Super Admin, Admin, scoped Blogger role), instant live demo bypass, audit logs, webhooks, 12 locales, PWA + offline |
 
 ## Status
 

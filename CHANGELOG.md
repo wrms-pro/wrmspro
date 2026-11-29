@@ -2,6 +2,65 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.6.0] - 2026-11-29 (Company Settings Section, Australian Live Demo Parity & Fail-Closed Reset Safety)
+
+### Added & Refined
+- **Phase A: Company Settings Section (Reference Spec Parity)**:
+  - **Company Logo Card**:
+    - Current logo preview thumbnail on the left, placeholder icon when not set.
+    - Upload / Replace / Remove actions with secondary button styling.
+    - Exact helper copy: `"JPG, PNG, WebP, SVG — max 2MB"`.
+    - Client-side MIME and size validation (max 2MB limit).
+    - Server-side validation via `checkUploadSize` and magic-byte content sniffing.
+    - Strict server-side SVG security sanitization: detects and rejects `<script>`, `javascript:`, inline event handlers (`onload=`), `<foreignObject>`, `<iframe>`, `<embed>`, `<object>`, and dangerous external `<use xlink:href>` references to prevent stored XSS.
+    - Server-side role authorization: strictly enforces Owner/Admin authorization (403 Forbidden for ordinary members).
+    - Scoped storage under tenant-isolated `/api/protected/files/[orgId]/logos/` with safe Content-Security-Policy headers.
+  - **Company Details Card**:
+    - Two-column responsive grid styled with WRMS Pro cards and input design tokens.
+    - Form fields sequence: Company/Shop Name, Organization Number, Label for Organization Number (with exact helper copy `"Printed next to the number on invoices and quotes. Leave empty for the default in your language, such as ABN, VAT no. or CVR."`), Phone, Email, Slogan (with helper `"One line under your name on invoices and quotes."`), and multiline Address textarea.
+    - Added `workshop.slogan` and `workshop.orgNumberLabel` to `SETTING_KEYS` and `workshopSettingsSchema` with character bounds and email format checks.
+    - Dirty-state handling with save shortcut button, loading states, and localized toast notifications.
+  - **Document Branding Flow-Through**:
+    - Extended `Header.tsx` (compact, modern, and standard header layouts) and `QuotePDF.tsx` to incorporate `slogan` directly beneath company name.
+    - Rendered organization number with custom `orgNumberLabel` or defaulted per locale to `ABN` for Australian workshops.
+    - Connected branding to PDF generation endpoints in `buildInvoicePdfBuffer.ts`, `/api/protected/quotes/[id]/pdf/route.ts`, and public quote share route.
+  - **Internationalization Parity**:
+    - Mirrored all 7 new company settings keys across all 12 supported locales (`de`, `en`, `es`, `fr`, `it`, `lt`, `nb`, `nl`, `pl`, `pt-BR`, `ru`, `tr`).
+    - Verified 100% parity with 466 passing tests in `src/__tests__/i18n/translation-parity.test.ts`.
+
+- **Phase B: Fully Populated Australian Live Demo**:
+  - **Original Fictional Australian Identity**:
+    - Workshop Name: "Harbourview Auto Care", Sydney NSW.
+    - ABN: Valid format fictional Australian business number `51 824 753 556`.
+    - Phone: `+61 2 9555 0123` | Email: `service@harbourview.example`.
+    - Address: "Unit 3, 18 Harbourview Crescent\nRozelle NSW 2039\nAustralia".
+    - Slogan: "Independent service and repair, every make".
+    - Custom Demo Logo: Generated original 128x128 navy/amber logo asset stored in tenant storage and served via `/images/harbourview-logo.png`.
+    - Drawn Signature: Generated valid base64 cursive touch signature saved to `memberSignature` and workshop settings.
+  - **Full Workshop Sections Population**:
+    - **Work Orders Across All 4 Stages**: `completed` (major 60,000 km logbook service), `in_progress` (front brake pad & slotted rotor replacement), `waiting_parts` (Toyota Hilux 2" lift kit awaiting greasable shackles from courier), `pending` (OBD-II misfire scan and 30k scheduled service).
+    - **Invoices Across All Statuses**: `paid` (INV-AU-1001, $638.00 paid via credit card), `sent` / unpaid (INV-AU-1002, $539.00 due), and `overdue` (INV-AU-1000, $880.00 overdue by 14 days).
+    - **Quotes Across All 4 Statuses**: `draft` (QTE-AU-2001, lift kit & all-terrain tyres, $3,190.00), `sent` (QTE-AU-2002, Brembo big brake kit, $2,420.00), `approved` (QTE-AU-2003, timing belt & water pump replacement, $1,375.00), `declined` (QTE-AU-2004, cat-back stainless exhaust, $1,850.00).
+    - **Australian Automotive Suppliers**: Repco Commercial Auto Parts (Alexandria), Burson Auto Parts Mascot, BAPCOR Distribution NSW.
+    - **Stocked Inventory Parts**: 10 automotive parts with SKUs, barcodes, unit costs, sell prices, stock quantities, min quantities, and verified product images.
+    - **Technicians with Avatars**: Dave Miller (Senior Master Tech), Chris Evans (Brakes & Underbody), Sarah Jenkins (Diagnostics & Auto Electrician).
+    - **Digital Inspections**: 75-point inspection template and completed inspection report with photo attachments.
+    - **Tyre Hotel Storage**: Rozelle storage warehouse, 2 aisle/rack locations, and 2 stored seasonal tyre sets.
+    - **Published Educational Blog**: 2 technical articles on Sydney driving preventative maintenance and modern synthetic engine oils.
+
+- **Phase C: Fail-Closed Demo Reset Safety**:
+  - Implemented `verifyDemoTenantOrThrow()` in `src/lib/cron/demo-reset.ts` and `scripts/seed-demo.ts`.
+  - Enforced strict database verification checking both `DEMO_ORG_ID === 'cmmh0vczm0000oiyan37vuyqf'` and `portalSlug === 'autohauz'`.
+  - Guarantees fail-closed abort if targeted against any real customer tenant, completely preserving production data.
+
+- **Phase D: Full QA Audit & Verification**:
+  - Zero "TorqVoice" / "Talkwise" branding sweep confirmed across entire repository.
+  - TypeScript compiler: 0 errors (`npx tsc --noEmit`).
+  - Biome linter & formatter: 0 errors (`npx biome check`).
+  - Prisma schema validation: valid (`npx prisma validate`).
+  - Vitest test battery: all test suites passing (`company-settings-api.test.ts`, `demo-seeding-and-safety.test.ts`, `translation-parity.test.ts`, and core suites).
+  - Next.js production build: 253/253 routes compiled cleanly (`npm run build`).
+
 ## [v2.5.0] - 2026-11-28 (Enterprise SEO, Australian Ranking Optimizations & Role Invite Flow)
 
 ### Added & Refined

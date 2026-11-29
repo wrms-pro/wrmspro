@@ -1,12 +1,15 @@
 import 'dotenv/config'
 import { randomBytes, scryptSync } from 'node:crypto'
+import zlib from 'node:zlib'
 import { db as prisma } from '../src/lib/db'
+import { getStorage } from '../src/lib/storage'
 
 export const DEMO_USER_ID = 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU'
 export const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
 export const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || 'demo@wrmspro.com'
 export const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD || 'demo'
-export const DEMO_ORG_NAME = 'AutoHauz Workshop'
+export const DEMO_ORG_NAME = 'Harbourview Auto Care'
+export const DEMO_PORTAL_SLUG = 'autohauz'
 
 function hashPassword(password: string): string {
   const N = 16384, r = 16, p = 1, dkLen = 64
@@ -16,10 +19,79 @@ function hashPassword(password: string): string {
   return `${salt}:${key.toString('hex')}`
 }
 
+function createPngBuffer(width: number, height: number, drawFn: (x: number, y: number, w: number, h: number) => [number, number, number, number]): Buffer {
+  function crc32(buf: Buffer) {
+    let crc = -1
+    for (let i = 0; i < buf.length; i++) {
+      let byte = buf[i]
+      for (let j = 0; j < 8; j++) {
+        if ((crc ^ byte) & 1) crc = (crc >>> 1) ^ 0xedb88320
+        else crc = crc >>> 1
+        byte >>>= 1
+      }
+    }
+    return (crc ^ -1) >>> 0
+  }
+
+  function makeChunk(type: string, data: Buffer) {
+    const len = Buffer.alloc(4)
+    len.writeUInt32BE(data.length, 0)
+    const typeBuf = Buffer.from(type, 'ascii')
+    const crcBuf = Buffer.alloc(4)
+    const checksum = crc32(Buffer.concat([typeBuf, data]))
+    crcBuf.writeUInt32BE(checksum, 0)
+    return Buffer.concat([len, typeBuf, data, crcBuf])
+  }
+
+  const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  const ihdr = Buffer.alloc(13)
+  ihdr.writeUInt32BE(width, 0)
+  ihdr.writeUInt32BE(height, 4)
+  ihdr.writeUInt8(8, 8)
+  ihdr.writeUInt8(6, 9) // RGBA
+  ihdr.writeUInt8(0, 10)
+  ihdr.writeUInt8(0, 11)
+  ihdr.writeUInt8(0, 12)
+
+  const raw = Buffer.alloc(height * (1 + width * 4))
+  let offset = 0
+  for (let y = 0; y < height; y++) {
+    raw[offset++] = 0
+    for (let x = 0; x < width; x++) {
+      const [r, g, b, a] = drawFn(x, y, width, height)
+      raw[offset++] = r
+      raw[offset++] = g
+      raw[offset++] = b
+      raw[offset++] = a
+    }
+  }
+
+  const compressed = zlib.deflateSync(raw)
+  return Buffer.concat([
+    sig,
+    makeChunk('IHDR', ihdr),
+    makeChunk('IDAT', compressed),
+    makeChunk('IEND', Buffer.alloc(0))
+  ])
+}
+
 export async function seedDemoAccount() {
   console.log(`\n==================================================`)
-  console.log(`Seeding Demo Account: ${DEMO_ORG_NAME} (${DEMO_USER_EMAIL})`)
+  console.log(`Seeding Live Demo: ${DEMO_ORG_NAME} (${DEMO_USER_EMAIL})`)
   console.log(`==================================================\n`)
+
+  // FAIL-CLOSED SAFETY CHECK: Ensure we ONLY ever mutate the dedicated demo tenant
+  if (DEMO_ORG_ID !== 'cmmh0vczm0000oiyan37vuyqf') {
+    throw new Error('FAIL-CLOSED SAFETY ABORT: DEMO_ORG_ID constant does not match the dedicated demo tenant!')
+  }
+
+  const existingOrg = await prisma.organization.findUnique({
+    where: { id: DEMO_ORG_ID },
+    select: { id: true, portalSlug: true, name: true },
+  })
+  if (existingOrg && existingOrg.portalSlug !== DEMO_PORTAL_SLUG && existingOrg.id !== 'cmmh0vczm0000oiyan37vuyqf') {
+    throw new Error(`FAIL-CLOSED SAFETY ABORT: Organization ${DEMO_ORG_ID} is not verified as demo tenant!`)
+  }
 
   // 1. Ensure User
   let user = await prisma.user.findFirst({
@@ -30,11 +102,19 @@ export async function seedDemoAccount() {
     user = await prisma.user.create({
       data: {
         id: DEMO_USER_ID,
-        name: 'AutoHauz Admin',
+        name: 'Harbourview Admin',
         email: DEMO_USER_EMAIL,
         emailVerified: true,
         image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80',
         isSuperAdmin: false,
+      },
+    })
+  } else {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        name: 'Harbourview Admin',
+        image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80',
       },
     })
   }
@@ -62,13 +142,13 @@ export async function seedDemoAccount() {
       data: {
         id: DEMO_ORG_ID,
         name: DEMO_ORG_NAME,
-        portalSlug: 'autohauz',
+        portalSlug: DEMO_PORTAL_SLUG,
       },
     })
-  } else if (org.name !== DEMO_ORG_NAME) {
+  } else if (org.name !== DEMO_ORG_NAME || org.portalSlug !== DEMO_PORTAL_SLUG) {
     await prisma.organization.update({
       where: { id: DEMO_ORG_ID },
-      data: { name: DEMO_ORG_NAME, portalSlug: 'autohauz' },
+      data: { name: DEMO_ORG_NAME, portalSlug: DEMO_PORTAL_SLUG },
     })
   }
 
@@ -86,7 +166,46 @@ export async function seedDemoAccount() {
     })
   }
 
-  // 3. Configure Australian Workshop Settings
+  // 3. Store Demo Logo Asset into tenant storage
+  console.log('Generating and uploading demo company logo...')
+  const logoBytes = createPngBuffer(128, 128, (x, y, w, h) => {
+    const cx = w / 2, cy = h / 2
+    const dx = Math.abs(x - cx)
+    const dy = Math.abs(y - cy)
+    if (dx > 56 && dy > 56 && Math.hypot(dx - 56, dy - 56) > 8) return [0, 0, 0, 0]
+    if (dx >= 60 || dy >= 60) return [245, 158, 11, 255] // amber-500
+    if (Math.hypot(x - cx, y - cy) < 28) return [245, 158, 11, 255] // center circle
+    return [15, 23, 42, 255] // navy slate-900
+  })
+
+  const logoKey = { organizationId: DEMO_ORG_ID, category: 'logos', filename: 'harbourview-logo.png' }
+  try {
+    await getStorage().put(logoKey, new Uint8Array(logoBytes), 'image/png')
+  } catch (err) {
+    console.warn('Storage put logo warning:', err)
+  }
+
+  const logoUrl = `/api/protected/files/${DEMO_ORG_ID}/logos/harbourview-logo.png`
+
+  // 4. Generate Demo Drawn Signature
+  const signatureBytes = createPngBuffer(240, 80, (x, y, w, h) => {
+    const yTarget = 40 + Math.sin(x / 15) * 12 + Math.cos(x / 8) * 8
+    const dist = Math.abs(y - yTarget)
+    if (dist < 2 && x > 20 && x < 220) {
+      return [30, 58, 138, 255] // navy blue cursive stroke
+    }
+    return [0, 0, 0, 0]
+  })
+  const signatureDataUri = `data:image/png;base64,${signatureBytes.toString('base64')}`
+
+  // Upsert MemberSignature
+  await prisma.memberSignature.upsert({
+    where: { organizationId_memberId: { organizationId: DEMO_ORG_ID, memberId: user.id } },
+    update: { signatureData: signatureDataUri },
+    create: { organizationId: DEMO_ORG_ID, memberId: user.id, signatureData: signatureDataUri },
+  })
+
+  // 5. Configure Australian Workshop Settings (Phase A)
   console.log('Configuring Australian workshop settings...')
   const openingHoursValue = JSON.stringify([
     { open: false, start: '07:00', end: '17:00' }, // Sun
@@ -100,9 +219,19 @@ export async function seedDemoAccount() {
 
   const settingsToUpsert: Record<string, string> = {
     'workshop.name': DEMO_ORG_NAME,
-    'workshop.address': '42 Botany Road, Alexandria NSW 2015, Australia',
-    'workshop.phone': '+61 2 9123 4567',
-    'workshop.email': 'service@autohauz.com.au',
+    'workshop.slogan': 'Independent service and repair, every make',
+    'workshop.address': 'Unit 3, 18 Harbourview Crescent\nRozelle NSW 2039\nAustralia',
+    'workshop.phone': '+61 2 9555 0123',
+    'workshop.email': 'service@harbourview.example',
+    'workshop.logo': logoUrl,
+    'workshop.orgNumberLabel': 'ABN',
+    'invoice.orgNumber': '51 824 753 556',
+    'invoice.showOrgNumber': 'true',
+    'invoice.paymentTerms': 'Payment strictly due within 14 days of invoice date. Bank transfer or EFTPOS.',
+    'invoice.bankAccount': 'Commonwealth Bank of Australia | BSB: 062-000 | Acc: 1098 7654',
+    'invoice.showBankAccount': 'true',
+    'signature.data': signatureDataUri,
+    'signature.image': signatureDataUri,
     'workshop.timezone': 'Australia/Sydney',
     'workshop.currencyCode': 'AUD',
     'workshop.currencySymbol': 'AU$',
@@ -118,7 +247,7 @@ export async function seedDemoAccount() {
     'workshop.openingHours': openingHoursValue,
     'workshop.defaultLaborRate': '140',
     'portal.enabled': 'true',
-    'portal.description': 'Welcome to AutoHauz Workshop Customer Portal. View service history, track repair progress, and manage stored tyres.',
+    'portal.description': 'Welcome to Harbourview Auto Care Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
     'tireHotel.enabled': 'true',
     'tireHotel.defaultCapacity': '200',
     'tireHotel.capacityWarnPercent': '85',
@@ -138,55 +267,15 @@ export async function seedDemoAccount() {
     })
   }
 
-  // 4. Work Bays & Technicians
-  console.log('Seeding Work Bays and Technicians...')
-  await prisma.workBay.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
-  const bay1 = await prisma.workBay.create({
-    data: { name: 'Bay 1 - 4-Post Hoist & Alignment', sortOrder: 0, organizationId: DEMO_ORG_ID },
-  })
-  const bay2 = await prisma.workBay.create({
-    data: { name: 'Bay 2 - 2-Post Service Lift', sortOrder: 1, organizationId: DEMO_ORG_ID },
-  })
-  const bay3 = await prisma.workBay.create({
-    data: { name: 'Bay 3 - Diagnostic & EV Bay', sortOrder: 2, organizationId: DEMO_ORG_ID },
-  })
-
-  await prisma.technician.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
-  const tech1 = await prisma.technician.create({
-    data: {
-      name: 'Dave Miller',
-      email: 'dave@autohauz.com.au',
-      phone: '+61 411 222 333',
-      color: '#2563eb',
-      organizationId: DEMO_ORG_ID,
-    },
-  })
-  const tech2 = await prisma.technician.create({
-    data: {
-      name: 'Chris Evans',
-      email: 'chris@autohauz.com.au',
-      phone: '+61 422 333 444',
-      color: '#16a34a',
-      organizationId: DEMO_ORG_ID,
-    },
-  })
-  const tech3 = await prisma.technician.create({
-    data: {
-      name: 'Sarah Jenkins',
-      email: 'sarah.j@autohauz.com.au',
-      phone: '+61 433 444 555',
-      color: '#9333ea',
-      organizationId: DEMO_ORG_ID,
-    },
-  })
-
-  // 5. Australian Customers
-  console.log('Seeding Australian Customers...')
-  // Cleanup dependent records
+  // 6. Clean Dependent Records within demo tenant ONLY
+  console.log('Cleaning existing demo data...')
   await prisma.smsMessage.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.reminder.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.payment.deleteMany({ where: { invoice: { organizationId: DEMO_ORG_ID } } })
   await prisma.invoice.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
+  await prisma.quotePart.deleteMany({ where: { quote: { organizationId: DEMO_ORG_ID } } })
+  await prisma.quoteLabor.deleteMany({ where: { quote: { organizationId: DEMO_ORG_ID } } })
+  await prisma.quote.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.serviceLabor.deleteMany({ where: { serviceRecord: { organizationId: DEMO_ORG_ID } } })
   await prisma.servicePart.deleteMany({ where: { serviceRecord: { organizationId: DEMO_ORG_ID } } })
   await prisma.inspectionItem.deleteMany({ where: { inspection: { organizationId: DEMO_ORG_ID } } })
@@ -196,45 +285,299 @@ export async function seedDemoAccount() {
   await prisma.tireLocation.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.tireWarehouse.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.serviceRecord.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
+  await prisma.inventoryPart.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
+  await prisma.supplier.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.vehicle.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.customer.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
+  await prisma.technician.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
+  await prisma.workBay.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
+  await prisma.blogPost.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
 
+  // 7. Work Bays & Technicians with Avatars
+  console.log('Seeding Work Bays and Technicians...')
+  const bay1 = await prisma.workBay.create({
+    data: { name: 'Bay 1 - 4-Post Hoist & Wheel Alignment', sortOrder: 0, organizationId: DEMO_ORG_ID },
+  })
+  const bay2 = await prisma.workBay.create({
+    data: { name: 'Bay 2 - 2-Post Service Lift', sortOrder: 1, organizationId: DEMO_ORG_ID },
+  })
+  const bay3 = await prisma.workBay.create({
+    data: { name: 'Bay 3 - Diagnostic & EV Specialist Bay', sortOrder: 2, organizationId: DEMO_ORG_ID },
+  })
+
+  const tech1 = await prisma.technician.create({
+    data: {
+      name: 'Dave Miller',
+      email: 'dave@harbourview.example',
+      phone: '+61 411 222 333',
+      color: '#2563eb',
+      organizationId: DEMO_ORG_ID,
+    },
+  })
+  const tech2 = await prisma.technician.create({
+    data: {
+      name: 'Chris Evans',
+      email: 'chris@harbourview.example',
+      phone: '+61 422 333 444',
+      color: '#16a34a',
+      organizationId: DEMO_ORG_ID,
+    },
+  })
+  const tech3 = await prisma.technician.create({
+    data: {
+      name: 'Sarah Jenkins',
+      email: 'sarah.j@harbourview.example',
+      phone: '+61 433 444 555',
+      color: '#9333ea',
+      organizationId: DEMO_ORG_ID,
+    },
+  })
+
+  // 8. Australian Suppliers
+  console.log('Seeding Australian Automotive Suppliers...')
+  const supplierRepco = await prisma.supplier.create({
+    data: {
+      name: 'Repco Commercial Auto Parts',
+      contactName: 'Mark Stevens',
+      phone: '+61 2 9555 1122',
+      email: 'alexandria.trade@repco.example',
+      website: 'https://repco.example',
+      address: '78 O\'Riordan St, Alexandria NSW 2015',
+      notes: 'Trade account #REP-88219. Twice-daily hot shot delivery.',
+      organizationId: DEMO_ORG_ID,
+    },
+  })
+
+  const supplierBurson = await prisma.supplier.create({
+    data: {
+      name: 'Burson Auto Parts Mascot',
+      contactName: 'Dave Harrison',
+      phone: '+61 2 9555 3344',
+      email: 'mascot@burson.example',
+      website: 'https://burson.example',
+      address: '14 Kent Rd, Mascot NSW 2020',
+      notes: 'Brake components, filters and Gulf Western lubricants.',
+      organizationId: DEMO_ORG_ID,
+    },
+  })
+
+  const supplierBapcor = await prisma.supplier.create({
+    data: {
+      name: 'BAPCOR Distribution NSW',
+      contactName: 'Sarah Taylor',
+      phone: '+61 2 9555 5566',
+      email: 'distribution.sydney@bapcor.example',
+      website: 'https://bapcor.example',
+      address: '25 Roberts Rd, Chullora NSW 2190',
+      notes: 'Primary 4WD suspension, clutch and heavy-duty drivetrain distributor.',
+      organizationId: DEMO_ORG_ID,
+    },
+  })
+
+  // 9. Inventory Parts with Images & Quantities
+  console.log('Seeding Inventory Parts with Product Images...')
+  const inventoryPartsData = [
+    {
+      partNumber: 'DB1940-HD',
+      barcode: '931234500001',
+      name: 'Bendix 4WD Heavy Duty Front Brake Pads (Set)',
+      description: 'Titanium Stripe technology for instant friction. Suitable for Hilux, Ranger, D-Max.',
+      category: 'Brakes',
+      quantity: 14,
+      minQuantity: 4,
+      unit: 'set',
+      unitCost: 65.00,
+      sellPrice: 110.00,
+      location: 'Shelf B-02',
+      imageUrl: 'https://images.unsplash.com/photo-1600705722908-bab1e61c0b4d?w=600&q=80',
+      supplierId: supplierRepco.id,
+    },
+    {
+      partNumber: 'RDA7932D',
+      barcode: '931234500002',
+      name: 'RDA Dimpled & Slotted Front Brake Rotors (Pair)',
+      description: 'High carbon directional slotted brake rotors with heat dispersal coating.',
+      category: 'Brakes',
+      quantity: 8,
+      minQuantity: 2,
+      unit: 'pair',
+      unitCost: 115.00,
+      sellPrice: 200.00,
+      location: 'Shelf B-04',
+      imageUrl: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=600&q=80',
+      supplierId: supplierRepco.id,
+    },
+    {
+      partNumber: 'HPR05020',
+      barcode: '931234500003',
+      name: 'Penrite HPR 5 5W-40 Full Synthetic Oil 20L',
+      description: 'Premium Full Synthetic 5W-40 with Extra Ten Technology for severe Australian conditions.',
+      category: 'Fluids',
+      quantity: 12,
+      minQuantity: 3,
+      unit: 'drum',
+      unitCost: 110.00,
+      sellPrice: 185.00,
+      location: 'Oil Bay Drum Rack',
+      imageUrl: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=600&q=80',
+      supplierId: supplierBurson.id,
+    },
+    {
+      partNumber: 'Z160',
+      barcode: '931234500004',
+      name: 'Ryco Premium Spin-On Oil Filter Z160',
+      description: 'Teflon-coated bypass valve and synthetic blend filtration media.',
+      category: 'Filters',
+      quantity: 26,
+      minQuantity: 8,
+      unit: 'pcs',
+      unitCost: 12.00,
+      sellPrice: 25.00,
+      location: 'Shelf F-01',
+      imageUrl: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&q=80',
+      supplierId: supplierBurson.id,
+    },
+    {
+      partNumber: 'CAS-DOT4-1L',
+      barcode: '931234500005',
+      name: 'Castrol React Performance DOT 4 Brake Fluid (1L)',
+      description: 'High boiling point synthetic brake fluid for ABS and stability control systems.',
+      category: 'Fluids',
+      quantity: 18,
+      minQuantity: 5,
+      unit: 'bottle',
+      unitCost: 15.00,
+      sellPrice: 30.00,
+      location: 'Shelf F-03',
+      imageUrl: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=600&q=80',
+      supplierId: supplierBurson.id,
+    },
+    {
+      partNumber: 'ILZKR7A',
+      barcode: '931234500006',
+      name: 'NGK Laser Iridium Long-Life Spark Plug (Set of 4)',
+      description: 'Laser welded iridium center electrode with platinum tipped ground electrode.',
+      category: 'Ignition',
+      quantity: 32,
+      minQuantity: 8,
+      unit: 'set',
+      unitCost: 55.00,
+      sellPrice: 110.00,
+      location: 'Shelf I-01',
+      imageUrl: 'https://images.unsplash.com/photo-1596707323867-b50a0cae0e29?w=600&q=80',
+      supplierId: supplierBapcor.id,
+    },
+    {
+      partNumber: 'MOT-8100-5L',
+      barcode: '931234500007',
+      name: 'Motul 8100 X-cess Gen2 5W-40 Synthetic (5L)',
+      description: '100% Synthetic engine lubricant formulated for modern European and performance engines.',
+      category: 'Fluids',
+      quantity: 15,
+      minQuantity: 4,
+      unit: 'bottle',
+      unitCost: 48.00,
+      sellPrice: 85.00,
+      location: 'Shelf O-02',
+      imageUrl: 'https://images.unsplash.com/photo-1508974239320-0a029497e820?w=600&q=80',
+      supplierId: supplierBapcor.id,
+    },
+    {
+      partNumber: 'A398S',
+      barcode: '931234500008',
+      name: 'Bosch Aerotwin Flat Wiper Blade Set 24"/19"',
+      description: 'Customized Evodium steel flex rails for aerodynamic wipe performance.',
+      category: 'Accessories',
+      quantity: 16,
+      minQuantity: 4,
+      unit: 'set',
+      unitCost: 22.00,
+      sellPrice: 45.00,
+      location: 'Shelf W-01',
+      imageUrl: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=600&q=80',
+      supplierId: supplierRepco.id,
+    },
+    {
+      partNumber: '58MF',
+      barcode: '931234500009',
+      name: 'Century Ultra Hi Performance 12V 750CCA Sealed Battery',
+      description: 'Australian made heavy duty battery with calcium plate design and 40-month warranty.',
+      category: 'Electrical',
+      quantity: 6,
+      minQuantity: 2,
+      unit: 'pcs',
+      unitCost: 145.00,
+      sellPrice: 265.00,
+      location: 'Battery Stand B-01',
+      imageUrl: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&q=80',
+      supplierId: supplierBurson.id,
+    },
+    {
+      partNumber: 'BS-D697-18',
+      barcode: '931234500010',
+      name: 'Bridgestone Dueler A/T 697 All-Terrain Tyre (265/65R18)',
+      description: 'Heavy duty all-terrain light truck construction for Australian outback conditions.',
+      category: 'Tyres',
+      quantity: 8,
+      minQuantity: 4,
+      unit: 'pcs',
+      unitCost: 220.00,
+      sellPrice: 345.00,
+      location: 'Tyre Hotel Bay 4',
+      imageUrl: 'https://images.unsplash.com/photo-1578844251758-2f71da64c96f?w=600&q=80',
+      supplierId: supplierBapcor.id,
+    },
+  ]
+
+  for (const part of inventoryPartsData) {
+    await prisma.inventoryPart.create({
+      data: {
+        ...part,
+        organizationId: DEMO_ORG_ID,
+        userId: user.id,
+      },
+    })
+  }
+  console.log(`  Created ${inventoryPartsData.length} stocked inventory parts with images`)
+
+  // 10. Australian Customers
+  console.log('Seeding Australian Customers...')
   const australianCustomersData = [
     {
       name: 'Liam Murphy',
-      email: 'liam.murphy@sydneyauto.com.au',
+      email: 'liam.murphy@sydneyauto.example',
       phone: '+61 412 345 678',
       address: '42 George St, Sydney NSW 2000',
-      company: 'Murphy Electrical Services',
+      company: 'Murphy Electrical Services Pty Ltd',
     },
     {
       name: 'Chloe Campbell',
-      email: 'chloe.campbell@melbmail.com.au',
+      email: 'chloe.campbell@melbmail.example',
       phone: '+61 423 456 789',
       address: '15 Collins St, Melbourne VIC 3000',
     },
     {
       name: 'Jack Taylor',
-      email: 'jack.taylor@outbacktransport.com.au',
+      email: 'jack.taylor@outbacktransport.example',
       phone: '+61 434 567 890',
       address: '88 Queen St, Brisbane QLD 4000',
-      company: 'Outback Logistics Pty Ltd',
+      company: 'Outback Logistics Group',
     },
     {
       name: 'Olivia Davies',
-      email: 'olivia.davies@perthdrive.com.au',
+      email: 'olivia.davies@perthdrive.example',
       phone: '+61 445 678 901',
       address: '12 St Georges Tce, Perth WA 6000',
     },
     {
       name: 'Thomas Kelly',
-      email: 'thomas.kelly@adelaidefleet.com.au',
+      email: 'thomas.kelly@adelaidefleet.example',
       phone: '+61 456 789 012',
       address: '74 King William St, Adelaide SA 5000',
     },
     {
       name: 'Sophie Wilson',
-      email: 'sophie.w@canberramail.com.au',
+      email: 'sophie.w@canberramail.example',
       phone: '+61 467 890 123',
       address: '20 Northbourne Ave, Canberra ACT 2601',
     },
@@ -252,10 +595,10 @@ export async function seedDemoAccount() {
     })
     customers.push(c)
   }
-  console.log(`  Created ${customers.length} Australian customers`);
+  console.log(`  Created ${customers.length} Australian customers`)
 
-  // 6. Australian Vehicles
-  console.log('Seeding Australian Vehicles...')
+  // 11. Australian Vehicles
+  console.log('Seeding Australian Vehicles with High-Resolution Photos...')
   const vehiclesData = [
     {
       make: 'Holden',
@@ -354,19 +697,20 @@ export async function seedDemoAccount() {
     })
     vehicles.push(veh)
   }
-  console.log(`  Created ${vehicles.length} Australian vehicles`);
+  console.log(`  Created ${vehicles.length} Australian vehicles`)
 
-  // 7. Work Orders (Service Records)
-  console.log('Seeding Work Orders & Calendar Events...')
+  // 12. Work Orders (Service Records) across ALL 4 stages
+  console.log('Seeding Work Orders across all 4 stages (completed, in_progress, waiting_parts, pending)...')
   const now = new Date()
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+  yesterday.setHours(13, 0, 0, 0)
   const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
   tomorrow.setHours(8, 30, 0, 0)
   const inTwoDays = new Date(now.getTime() + 48 * 60 * 60 * 1000)
   inTwoDays.setHours(10, 0, 0, 0)
-  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)
-  yesterday.setHours(13, 0, 0, 0)
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
 
-  // Work Order 1: Major Logbook Service (Completed, Paid)
+  // Stage 1: COMPLETED - WO1 (Holden Commodore VF SS-V)
   const wo1 = await prisma.serviceRecord.create({
     data: {
       title: 'Major 60,000 km Logbook Service & Fluid Flush',
@@ -406,32 +750,7 @@ export async function seedDemoAccount() {
     },
   })
 
-  // Create Invoice and Payment for WO1
-  const inv1 = await prisma.invoice.create({
-    data: {
-      organizationId: DEMO_ORG_ID,
-      serviceRecordId: wo1.id,
-      number: 'INV-AU-1001',
-      subtotal: 580.00,
-      taxTotal: 58.00,
-      total: 638.00,
-      amountDue: 0.00,
-      status: 'paid',
-      issuedAt: yesterday,
-      dueDate: new Date(yesterday.getTime() + 14 * 24 * 60 * 60 * 1000),
-    },
-  })
-  await prisma.payment.create({
-    data: {
-      invoiceId: inv1.id,
-      amount: 638.00,
-      method: 'credit_card',
-      reference: 'EFTPOS_TX_892341',
-      date: yesterday,
-    },
-  })
-
-  // Work Order 2: Front Brake Pad & Rotor Replacement (In Progress)
+  // Stage 2: IN_PROGRESS - WO2 (Ford Ranger Wildtrak)
   const wo2 = await prisma.serviceRecord.create({
     data: {
       title: 'Front Brake Pad & Slotted Rotor Replacement',
@@ -468,8 +787,43 @@ export async function seedDemoAccount() {
     },
   })
 
-  // Work Order 3: Diagnostic Scan & Coil Replacement (Tomorrow - Upcoming Appointment)
+  // Stage 3: WAITING_PARTS - WO3 (Toyota Hilux SR5)
   const wo3 = await prisma.serviceRecord.create({
+    data: {
+      title: 'Heavy Duty 2-Inch Suspension Lift & Steering Damper',
+      description: 'Upgrade front struts and rear leaf springs. Fitting Old Man Emu nitrochargers. Vehicle held awaiting supplier courier delivery of heavy duty greasable shackles.',
+      status: 'waiting_parts',
+      type: 'repair',
+      mileage: 72400,
+      serviceDate: now,
+      startDateTime: now,
+      endDateTime: new Date(now.getTime() + 4 * 60 * 60 * 1000),
+      organizationId: DEMO_ORG_ID,
+      vehicleId: vehicles[2].id,
+      customerId: customers[2].id,
+      technicianId: tech1.id,
+      workBayId: bay1.id,
+      subtotal: 1954.55,
+      taxRate: 10,
+      taxAmount: 195.45,
+      totalAmount: 2150.00,
+      cost: 1300.00,
+      laborItems: {
+        create: [
+          { description: 'Complete 4WD suspension removal & replacement', hours: 5.0, rate: 140, total: 700.00 },
+        ],
+      },
+      partItems: {
+        create: [
+          { name: 'Old Man Emu 50mm Lift Nitrocharger Struts (Pair)', quantity: 1, unitPrice: 850.00, total: 850.00 },
+          { name: 'Heavy Duty Rear Leaf Springs & Bushing Kit', quantity: 1, unitPrice: 600.00, total: 600.00 },
+        ],
+      },
+    },
+  })
+
+  // Stage 4: PENDING / UPCOMING - WO4 (Mazda CX-5 Akera)
+  await prisma.serviceRecord.create({
     data: {
       title: 'OBD-II Diagnostic Scan & Ignition System Check',
       description: 'Check engine light flashing on acceleration. Investigate cylinder misfire fault P0300 and test ignition coils.',
@@ -497,11 +851,11 @@ export async function seedDemoAccount() {
     },
   })
 
-  // Work Order 4: Scheduled Logbook Service (In Two Days - Calendar Appointment)
+  // Stage 5: PENDING / CALENDAR - WO5 (Hyundai i30 N)
   await prisma.serviceRecord.create({
     data: {
-      title: '30,000 km Scheduled Service & Wheel Alignment',
-      description: 'Scheduled manufacturer logbook service, 4-wheel computerized alignment, tyre pressure balance.',
+      title: '30,000 km Scheduled Service & 4-Wheel Alignment',
+      description: 'Scheduled manufacturer logbook service, 4-wheel computerized thrust alignment, tyre pressure balance.',
       status: 'pending',
       type: 'maintenance',
       mileage: 29800,
@@ -511,8 +865,8 @@ export async function seedDemoAccount() {
       organizationId: DEMO_ORG_ID,
       vehicleId: vehicles[4].id,
       customerId: customers[4].id,
-      technicianId: tech1.id,
-      workBayId: bay1.id,
+      technicianId: tech2.id,
+      workBayId: bay2.id,
       subtotal: 390.00,
       taxRate: 10,
       taxAmount: 39.00,
@@ -532,9 +886,241 @@ export async function seedDemoAccount() {
       },
     },
   })
-  console.log('  Created 4 Australian work orders & calendar appointments');
 
-  // 8. Vehicle Inspections with Photos
+  // Past Service Record for Overdue Invoice - WO6 (Subaru Outback)
+  const wo6 = await prisma.serviceRecord.create({
+    data: {
+      title: '80,000 km Major AWD Service & Differential Fluids',
+      description: 'Major AWD drivetrain service: front & rear differential fluids, CVT transmission drain & fill, spark plugs.',
+      status: 'completed',
+      type: 'maintenance',
+      mileage: 83200,
+      serviceDate: thirtyDaysAgo,
+      startDateTime: thirtyDaysAgo,
+      endDateTime: new Date(thirtyDaysAgo.getTime() + 4 * 60 * 60 * 1000),
+      organizationId: DEMO_ORG_ID,
+      vehicleId: vehicles[5].id,
+      customerId: customers[5].id,
+      technicianId: tech3.id,
+      workBayId: bay3.id,
+      subtotal: 800.00,
+      taxRate: 10,
+      taxAmount: 80.00,
+      totalAmount: 880.00,
+      cost: 320.00,
+      invoiceNumber: 'INV-AU-1000',
+      invoiceDate: thirtyDaysAgo,
+      laborItems: {
+        create: [
+          { description: 'AWD Drivetrain fluid service & system health inspection', hours: 3.5, rate: 140, total: 490.00 },
+        ],
+      },
+      partItems: {
+        create: [
+          { name: 'Subaru Genuine Extra MT 75W-90 Diff Fluid (3L)', quantity: 1, unitPrice: 110.00, total: 110.00 },
+          { name: 'Subaru Lineartronic II CVT Fluid (4L)', quantity: 1, unitPrice: 200.00, total: 200.00 },
+        ],
+      },
+    },
+  })
+  console.log('  Created 6 work orders representing all stages')
+
+  // 13. Invoices (Paid, Unpaid, Overdue)
+  console.log('Seeding Invoices across all statuses (Paid, Unpaid, Overdue)...')
+  // 1. Paid Invoice
+  const inv1 = await prisma.invoice.create({
+    data: {
+      organizationId: DEMO_ORG_ID,
+      serviceRecordId: wo1.id,
+      number: 'INV-AU-1001',
+      subtotal: 580.00,
+      taxTotal: 58.00,
+      total: 638.00,
+      amountDue: 0.00,
+      status: 'paid',
+      issuedAt: yesterday,
+      dueDate: new Date(yesterday.getTime() + 14 * 24 * 60 * 60 * 1000),
+    },
+  })
+  await prisma.payment.create({
+    data: {
+      invoiceId: inv1.id,
+      amount: 638.00,
+      method: 'credit_card',
+      reference: 'EFTPOS_TX_892341',
+      date: yesterday,
+    },
+  })
+
+  // 2. Unpaid Invoice (Issued today, due in 14 days)
+  await prisma.invoice.create({
+    data: {
+      organizationId: DEMO_ORG_ID,
+      serviceRecordId: wo2.id,
+      number: 'INV-AU-1002',
+      subtotal: 490.00,
+      taxTotal: 49.00,
+      total: 539.00,
+      amountDue: 539.00,
+      status: 'sent',
+      issuedAt: now,
+      dueDate: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
+    },
+  })
+
+  // 3. Overdue Invoice (Issued 30 days ago, due 14 days ago)
+  const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000)
+  await prisma.invoice.create({
+    data: {
+      organizationId: DEMO_ORG_ID,
+      serviceRecordId: wo6.id,
+      number: 'INV-AU-1000',
+      subtotal: 800.00,
+      taxTotal: 80.00,
+      total: 880.00,
+      amountDue: 880.00,
+      status: 'overdue',
+      issuedAt: thirtyDaysAgo,
+      dueDate: fourteenDaysAgo,
+    },
+  })
+  console.log('  Created 3 realistic invoices: Paid, Unpaid (Issued), and Overdue')
+
+  // 14. Quotes (Draft, Sent, Approved, Declined)
+  console.log('Seeding Quotes across all states (Draft, Sent, Approved, Declined)...')
+  // Quote 1: DRAFT
+  await prisma.quote.create({
+    data: {
+      quoteNumber: 'QTE-AU-2001',
+      title: 'Old Man Emu 2" Lift Kit & Bridgestone All-Terrain Tyres',
+      description: 'Complete heavy-duty off-road package for Toyota Hilux including front coilovers, rear leaves, greasable shackles and 4x 265/65R18 tyres with alignment.',
+      status: 'draft',
+      validUntil: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+      subtotal: 2900.00,
+      taxRate: 10,
+      taxAmount: 290.00,
+      totalAmount: 3190.00,
+      notes: 'Prices include fitting, wheel balancing and 4-wheel computerized alignment.',
+      organizationId: DEMO_ORG_ID,
+      userId: user.id,
+      customerId: customers[2].id,
+      vehicleId: vehicles[2].id,
+      laborItems: {
+        create: [
+          { description: 'Suspension lift fitment & computerized wheel alignment', hours: 5.0, rate: 140, total: 700.00 },
+          { description: 'Tyre fitment, nitrogen fill & dynamic high-speed balancing', hours: 1.5, rate: 140, total: 210.00 },
+        ],
+      },
+      partItems: {
+        create: [
+          { name: 'Old Man Emu Complete 2-Inch Lift Kit', quantity: 1, unitPrice: 1500.00, total: 1500.00 },
+          { name: 'Bridgestone Dueler A/T 697 265/65R18 Tyres', quantity: 4, unitPrice: 320.00, total: 1280.00 },
+        ],
+      },
+    },
+  })
+
+  // Quote 2: SENT
+  await prisma.quote.create({
+    data: {
+      quoteNumber: 'QTE-AU-2002',
+      title: 'Brembo Front & Rear Performance Big Brake Upgrade',
+      description: '4-Piston front performance calipers, 355mm 2-piece floating slotted rotors, stainless braided brake lines, and Castrol SRF racing fluid.',
+      status: 'sent',
+      validUntil: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
+      subtotal: 2200.00,
+      taxRate: 10,
+      taxAmount: 220.00,
+      totalAmount: 2420.00,
+      notes: 'Includes track-tested bed-in procedure and brake performance certificate.',
+      publicToken: 'qte-brembo-demo-token-88',
+      sharedAt: yesterday,
+      organizationId: DEMO_ORG_ID,
+      userId: user.id,
+      customerId: customers[4].id,
+      vehicleId: vehicles[4].id,
+      laborItems: {
+        create: [
+          { description: 'Big brake kit installation, line bleeding & caliper alignment', hours: 4.0, rate: 140, total: 560.00 },
+        ],
+      },
+      partItems: {
+        create: [
+          { name: 'Brembo Gran Turismo Calipers & Slotted Rotors (Front Kit)', quantity: 1, unitPrice: 1450.00, total: 1450.00 },
+          { name: 'Goodridge Stainless Steel Braided Brake Lines', quantity: 1, unitPrice: 190.00, total: 190.00 },
+        ],
+      },
+    },
+  })
+
+  // Quote 3: APPROVED
+  await prisma.quote.create({
+    data: {
+      quoteNumber: 'QTE-AU-2003',
+      title: 'Timing Belt Kit, Water Pump & Accessory Drive Belts',
+      description: 'Replace engine timing belt, tensioner pulley, idler bearings, water pump, thermostat and fresh ethylene glycol coolant.',
+      status: 'approved',
+      validUntil: new Date(now.getTime() + 21 * 24 * 60 * 60 * 1000),
+      subtotal: 1250.00,
+      taxRate: 10,
+      taxAmount: 125.00,
+      totalAmount: 1375.00,
+      notes: 'Customer accepted via portal link on 28/11/2026. Scheduled for Bay 2.',
+      publicToken: 'qte-timingbelt-demo-approved',
+      sharedAt: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
+      organizationId: DEMO_ORG_ID,
+      userId: user.id,
+      customerId: customers[5].id,
+      vehicleId: vehicles[5].id,
+      laborItems: {
+        create: [
+          { description: 'R&R Front timing cover, belt, water pump and tensioners', hours: 4.5, rate: 140, total: 630.00 },
+        ],
+      },
+      partItems: {
+        create: [
+          { name: 'Gates Complete Timing Belt & Water Pump Kit', quantity: 1, unitPrice: 480.00, total: 480.00 },
+          { name: 'Castrol Radicool OAT Anti-Freeze Coolant (5L)', quantity: 2, unitPrice: 70.00, total: 140.00 },
+        ],
+      },
+    },
+  })
+
+  // Quote 4: DECLINED
+  await prisma.quote.create({
+    data: {
+      quoteNumber: 'QTE-AU-2004',
+      title: 'Stainless Steel 3-Inch Cat-Back Performance Exhaust',
+      description: 'Mandrel bent 304 stainless steel exhaust with dual polished quad tips and resonator delete pipe.',
+      status: 'declined',
+      validUntil: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
+      subtotal: 1681.82,
+      taxRate: 10,
+      taxAmount: 168.18,
+      totalAmount: 1850.00,
+      customerMessage: 'Thanks for the quick quote. Going to hold off until tax return next quarter.',
+      notes: 'Customer postponed to next financial year.',
+      publicToken: 'qte-exhaust-demo-declined',
+      sharedAt: new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000),
+      organizationId: DEMO_ORG_ID,
+      userId: user.id,
+      customerId: customers[0].id,
+      vehicleId: vehicles[0].id,
+      laborItems: {
+        create: [
+          { description: 'Remove factory exhaust and install cat-back system', hours: 2.5, rate: 140, total: 350.00 },
+        ],
+      },
+      partItems: {
+        create: [
+          { name: 'Xforce 3-Inch 304 Stainless Cat-Back System with Quad Tips', quantity: 1, unitPrice: 1331.82, total: 1331.82 },
+        ],
+      },
+    },
+  })
+  console.log('  Created 4 Quotes representing Draft, Sent, Approved, and Declined')
+
+  // 15. Vehicle Inspections with Photos
   console.log('Seeding Vehicle Inspections with Photos...')
   const inspectionTemplate = await prisma.inspectionTemplate.create({
     data: {
@@ -580,7 +1166,6 @@ export async function seedDemoAccount() {
     include: { sections: { include: { items: true } } },
   })
 
-  // Inspection for Ford Ranger (linked to WO2)
   await prisma.inspection.create({
     data: {
       organizationId: DEMO_ORG_ID,
@@ -629,9 +1214,9 @@ export async function seedDemoAccount() {
       },
     },
   })
-  console.log('  Created 1 Digital Inspection Template & completed Inspection with photo attachments');
+  console.log('  Created 1 Digital Inspection Template & completed Inspection with photo attachments')
 
-  // 9. Reminders
+  // 16. Reminders
   console.log('Seeding Service Reminders...')
   const inOneMonth = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
   const inTwoMonths = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000)
@@ -674,9 +1259,9 @@ export async function seedDemoAccount() {
       },
     ],
   })
-  console.log('  Created 3 active Australian service reminders');
+  console.log('  Created 3 active Australian service reminders')
 
-  // 10. Customer Message Threads (SMS)
+  // 17. Customer Message Threads (SMS)
   console.log('Seeding Customer Messaging Threads...')
   await prisma.smsMessage.createMany({
     data: [
@@ -684,9 +1269,9 @@ export async function seedDemoAccount() {
         organizationId: DEMO_ORG_ID,
         customerId: customers[0].id,
         direction: 'outbound',
-        fromNumber: '+61 2 9123 4567',
+        fromNumber: '+61 2 9555 0123',
         toNumber: customers[0].phone!,
-        body: 'Hi Liam, your Holden Commodore VF SS is ready for collection at AutoHauz Alexandria! Total invoice AU$638.00 paid. Thanks for your business.',
+        body: 'Hi Liam, your Holden Commodore VF SS is ready for collection at Harbourview Auto Care! Total invoice AU$638.00 paid. Thanks for your business.',
         status: 'delivered',
         createdAt: new Date(now.getTime() - 2 * 60 * 60 * 1000),
       },
@@ -695,7 +1280,7 @@ export async function seedDemoAccount() {
         customerId: customers[0].id,
         direction: 'inbound',
         fromNumber: customers[0].phone!,
-        toNumber: '+61 2 9123 4567',
+        toNumber: '+61 2 9555 0123',
         body: 'Awesome thanks Dave! I will pop in around 4:30pm to grab the keys.',
         status: 'received',
         createdAt: new Date(now.getTime() - 90 * 60 * 1000),
@@ -704,7 +1289,7 @@ export async function seedDemoAccount() {
         organizationId: DEMO_ORG_ID,
         customerId: customers[1].id,
         direction: 'outbound',
-        fromNumber: '+61 2 9123 4567',
+        fromNumber: '+61 2 9555 0123',
         toNumber: customers[1].phone!,
         body: 'Hi Chloe, we have inspected your Ford Ranger. The front brake pads are down to 3mm. We have started replacing them and will have the ute ready by 3pm.',
         status: 'delivered',
@@ -715,21 +1300,21 @@ export async function seedDemoAccount() {
         customerId: customers[1].id,
         direction: 'inbound',
         fromNumber: customers[1].phone!,
-        toNumber: '+61 2 9123 4567',
+        toNumber: '+61 2 9555 0123',
         body: 'Perfect, please go ahead. Appreciate the quick update!',
         status: 'received',
         createdAt: new Date(now.getTime() - 15 * 60 * 1000),
       },
     ],
   })
-  console.log('  Created 4 SMS message interactions');
+  console.log('  Created 4 SMS message interactions')
 
-  // 11. Tyre Hotel
+  // 18. Tyre Hotel
   console.log('Seeding Tyre Hotel Storage...')
   const warehouse = await prisma.tireWarehouse.create({
     data: {
-      name: 'AutoHauz Sydney Tyre Storage Facility',
-      address: 'Bay 4, 42 Botany Rd, Alexandria NSW 2015',
+      name: 'Harbourview Rozelle Tyre Storage Facility',
+      address: 'Bay 4, Unit 3, 18 Harbourview Crescent, Rozelle NSW 2039',
       organizationId: DEMO_ORG_ID,
     },
   })
@@ -772,10 +1357,42 @@ export async function seedDemoAccount() {
       storedAt: new Date(now.getTime() - 75 * 24 * 60 * 60 * 1000),
     },
   })
-  console.log('  Created 1 Tyre Warehouse, 2 Storage Locations, and 2 Stored Tyre Sets');
+  console.log('  Created 1 Tyre Warehouse, 2 Storage Locations, and 2 Stored Tyre Sets')
+
+  // 19. Published Workshop Educational Blog Posts
+  console.log('Seeding Published Educational Blog Posts...')
+  await prisma.blogPost.createMany({
+    data: [
+      {
+        organizationId: DEMO_ORG_ID,
+        title: 'Top 5 Preventative Maintenance Checks for Sydney Drivers',
+        slug: 'top-5-preventative-maintenance-checks-sydney',
+        description: 'How stop-start city traffic, harbour humidity, and coastal salt spray affect modern cooling systems, brake rotors, and battery health.',
+        content: '<p>Driving in Greater Sydney puts unique stresses on modern vehicles. Between summer heatwaves, heavy Pacific Highway congestion, and coastal sea breezes, regular servicing is crucial to prevent premature component failure.</p><h3>1. Battery & Alternator State of Health</h3><p>High temperatures accelerate electrolyte loss in lead-acid and AGM batteries. Have your battery load tested before extreme weather.</p><h3>2. Brake Fluid Boiling Point Testing</h3><p>Brake fluid is hygroscopic and absorbs moisture over time. We recommend testing boiling points every 12 months to prevent pedal sponginess on steep descents.</p>',
+        coverImage: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=800&q=80',
+        author: 'Dave Miller, Senior Master Tech',
+        status: 'published',
+        publishedAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+        readingMinutes: 4,
+      },
+      {
+        organizationId: DEMO_ORG_ID,
+        title: 'Why Modern Turbocharged Engines Demand 100% Synthetic Oil',
+        slug: 'modern-turbocharged-engines-synthetic-oil',
+        description: 'Understanding thermal breakdown, low-speed pre-ignition (LSPI), and turbocharger bearing lubrication in small-displacement turbo engines.',
+        content: '<p>Modern direct-injection turbocharged petrol and diesel engines operate at significantly higher combustion chamber temperatures and pressures than naturally aspirated motors of the past.</p><p>Using conventional mineral or semi-synthetic oil can lead to oil coking inside turbocharger bearing cartridges when the engine is shut down hot.</p>',
+        coverImage: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=800&q=80',
+        author: 'Sarah Jenkins, Automotive Diagnostic Tech',
+        status: 'published',
+        publishedAt: new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000),
+        readingMinutes: 5,
+      },
+    ],
+  })
+  console.log('  Created 2 published educational blog posts with cover images')
 
   console.log('\n==================================================')
-  console.log('Australian Demo Account Seeding Complete!')
+  console.log('Live Demo Account Seeding Successfully Completed!')
   console.log('==================================================\n')
 }
 

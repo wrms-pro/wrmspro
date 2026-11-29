@@ -173,7 +173,7 @@ export async function getTireSetsPaginated(params: {
           }
         })()
 
-        const [records, total, statusGroups, needsPrepCount] = await Promise.all([
+        const [records, total, statusGroups, prepNeededCount] = await Promise.all([
           tx.tireSet.findMany({
             where,
             orderBy,
@@ -214,7 +214,7 @@ export async function getTireSetsPaginated(params: {
 
         const statusCounts: Record<string, number> = {}
         for (const group of statusGroups) statusCounts[group.status] = group._count._all
-        statusCounts.needs_prep = needsPrepCount
+        statusCounts.needs_prep = prepNeededCount
 
         return {
           records,

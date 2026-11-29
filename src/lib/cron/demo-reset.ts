@@ -18,11 +18,41 @@ const log = logger.child({ job: 'demo-reset' })
  */
 
 const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
-const SEED_SCRIPT = 'prisma/seed_dummy_data.ts'
+const DEMO_PORTAL_SLUG = 'wrms-pro'
+const SEED_SCRIPT = 'scripts/seed-demo.ts'
 
 let seedInFlight = false
 
-function runSeed(): Promise<void> {
+/**
+ * Fail-closed database identity check: the reset must strictly abort
+ * if the target is not the isolated demo tenant.
+ */
+async function verifyDemoTenantOrThrow(): Promise<void> {
+  if (DEMO_ORG_ID !== 'cmmh0vczm0000oiyan37vuyqf') {
+    throw new Error(
+      'FAIL-CLOSED SAFETY ABORT: DEMO_ORG_ID constant does not match the dedicated demo tenant!'
+    )
+  }
+  const org = await withTenant(DEMO_ORG_ID, (tx) =>
+    tx.organization.findUnique({
+      where: { id: DEMO_ORG_ID },
+      select: { id: true, portalSlug: true, name: true },
+    })
+  )
+  if (!org || org.id !== DEMO_ORG_ID || org.portalSlug !== DEMO_PORTAL_SLUG) {
+    log.error('FAIL-CLOSED SAFETY ABORT: Target is NOT the isolated demo tenant!', { org })
+    throw new Error('FAIL-CLOSED SAFETY ABORT: Target is NOT the isolated demo tenant!')
+  }
+}
+
+async function runSeed(): Promise<void> {
+  try {
+    await verifyDemoTenantOrThrow()
+  } catch (err) {
+    log.error('Demo tenant verification failed before seed execution', { err })
+    return
+  }
+
   return new Promise((resolve) => {
     if (seedInFlight) {
       log.warn('Seed already running, skipping this tick')

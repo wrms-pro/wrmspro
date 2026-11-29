@@ -223,7 +223,14 @@
     "serviceType": "Paslaugos tipas",
     "serviceTypeDescription": "Pasirinkite paslaugos tipą, kurį teikia jūsų dirbtuvės. Tai pakeičia laukų pavadinimus visoje programoje.",
     "automotive": "Automobiliai",
-    "automotiveDescription": "Automobiliai, sunkvežimiai ir kitos kelių transporto priemonės"
+    "automotiveDescription": "Automobiliai, sunkvežimiai ir kitos kelių transporto priemonės",
+    "replace": "Replace",
+    "orgNumberLabel": "Organizacijos numerio pavadinimas",
+    "orgNumberLabelPlaceholder": "Įmonės kodas",
+    "orgNumberLabelHint": "Spausdinamas šalia numerio sąskaitose ir pasiūlymuose. Palikite tuščią, kad būtų naudojamas numatytasis pavadinimas jūsų kalba, arba įrašykite, kaip jis vadinamas jūsų šalyje, pvz., PVM kodas, ABN arba CVR.",
+    "slogan": "Šūkis",
+    "sloganPlaceholder": "Visų markių aptarnavimas ir remontas",
+    "sloganHint": "Viena eilutė po pavadinimu sąskaitose ir pasiūlymuose."
   },
   "account": {
     "profileTitle": "Profilis",

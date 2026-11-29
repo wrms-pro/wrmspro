@@ -223,7 +223,14 @@
     "serviceType": "Tipo de Servicio",
     "serviceTypeDescription": "Seleccione el tipo de servicio que ofrece su taller. Esto cambia las etiquetas de los campos en toda la aplicación.",
     "automotive": "Automotriz",
-    "automotiveDescription": "Coches, camiones y otros vehículos de carretera"
+    "automotiveDescription": "Coches, camiones y otros vehículos de carretera",
+    "replace": "Replace",
+    "orgNumberLabel": "Etiqueta del número de organización",
+    "orgNumberLabelPlaceholder": "Núm. de org.",
+    "orgNumberLabelHint": "Se imprime junto al número en facturas y presupuestos. Déjalo vacío para usar el texto por defecto en tu idioma, o escribe cómo se llama en tu país, por ejemplo NIF, CIF o RUT.",
+    "slogan": "Eslogan",
+    "sloganPlaceholder": "Servicio y reparación para todas las marcas",
+    "sloganHint": "Una línea bajo tu nombre en facturas y presupuestos."
   },
   "account": {
     "profileTitle": "Perfil",

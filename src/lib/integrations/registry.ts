@@ -4,7 +4,7 @@ import {
   MyobProvider,
   XeroProvider,
 } from './accounting'
-import { BursonProvider, InMemoryPartsProvider, type PartsProvider } from './parts'
+import { InMemoryPartsProvider, type PartsProvider, TradePartsCatalogProvider } from './parts'
 import type { AccountingProviderId, PartsProviderId, ProviderHealth } from './types'
 
 /**
@@ -33,8 +33,8 @@ export function accountingProvider(id: AccountingProviderId): AccountingProvider
 
 export function partsProvider(id: PartsProviderId): PartsProvider {
   switch (id) {
-    case 'burson':
-      return new BursonProvider()
+    case 'trade-parts':
+      return new TradePartsCatalogProvider()
     case 'in-memory':
       return new InMemoryPartsProvider()
   }
@@ -53,7 +53,7 @@ export async function integrationHealth(): Promise<
   const providers = [
     { kind: 'accounting' as const, provider: new XeroProvider() },
     { kind: 'accounting' as const, provider: new MyobProvider() },
-    { kind: 'parts' as const, provider: new BursonProvider() },
+    { kind: 'parts' as const, provider: new TradePartsCatalogProvider() },
   ]
 
   return Promise.all(

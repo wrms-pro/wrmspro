@@ -142,7 +142,7 @@ Permissions use the application's own vocabulary: built-in membership tiers **Ow
 | Suppliers | Name, contact, phone, email, website, address, notes; archive; add part from supplier | VERIFIED | Yes | `/inventory/suppliers` | supplier actions | `Supplier` | Suppliers → CRUD | Parts, POs | Cannot delete while linked | `inventory/suppliers` |
 | Purchase orders | Draft → Sent → Partial → Received, or Cancelled; lines at cost; receive goods increments stock for linked parts | VERIFIED | Yes | `/inventory/purchase-orders` | `purchaseOrderActions.ts` | `PurchaseOrder*` | Purchasing → CRUD/Approve/Manage | Suppliers, stock | **Mark as sent** records status only; no evidence WRMS emails the PO to the supplier (SOT-013) | `inventory/purchase-orders` |
 | Price lists | Per-customer terms: parts discount %, labour rate override, fixed part prices | VERIFIED | Yes | Settings → Price lists; customer record | `features/settings` | `PriceList*` | Settings → Edit | Customers | — | `billing/price-lists` |
-| Parts ordering from suppliers (Burson EzyParts) | Online parts catalogue/ordering | NOT IMPLEMENTED | No | — | `lib/integrations/parts.ts` throws `IntegrationBlockedError` | — | — | — | Blocked on supplier API access | `administration/integrations` (listed as not available) |
+| Parts ordering from suppliers (Trade Parts Catalogues) | Online parts catalogue/ordering | NOT IMPLEMENTED | No | — | `lib/integrations/parts.ts` throws `IntegrationBlockedError` | — | — | — | Blocked on supplier API access | `administration/integrations` (listed as not available) |
 
 ## 5. Quotes, invoices and payments
 

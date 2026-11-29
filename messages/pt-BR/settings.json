@@ -223,7 +223,14 @@
     "serviceType": "Tipo de Serviço",
     "serviceTypeDescription": "Selecione o tipo de serviço que sua oficina oferece. Isso altera os rótulos dos campos em todo o aplicativo.",
     "automotive": "Automotivo",
-    "automotiveDescription": "Carros, caminhões e outros veículos rodoviários"
+    "automotiveDescription": "Carros, caminhões e outros veículos rodoviários",
+    "replace": "Replace",
+    "orgNumberLabel": "Rótulo do número da organização",
+    "orgNumberLabelPlaceholder": "Nº da org.",
+    "orgNumberLabelHint": "Impresso ao lado do número em faturas e orçamentos. Deixe vazio para usar o padrão no seu idioma, ou escreva como ele se chama no seu país, por exemplo CNPJ, NIF ou RUT.",
+    "slogan": "Slogan",
+    "sloganPlaceholder": "Serviço e reparo para todas as marcas",
+    "sloganHint": "Uma linha abaixo do nome em faturas e orçamentos."
   },
   "account": {
     "profileTitle": "Perfil",

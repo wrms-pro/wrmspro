@@ -2,6 +2,7 @@
 
 import { getCachedSession } from '@/lib/cached-session'
 import { db } from '@/lib/db'
+import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { z } from 'zod'
 
@@ -89,28 +90,31 @@ export async function assignRoleByEmail(input: {
         }
       }
 
-      let bloggerRole = await db.role.findFirst({
-        where: { organizationId: orgId, name: 'Blogger' },
-      })
-
-      if (!bloggerRole) {
-        bloggerRole = await db.role.create({
-          data: {
-            organizationId: orgId,
-            name: 'Blogger',
-            isAdmin: false,
-            permissions: {
-              create: [
-                { action: PermissionAction.READ, subject: PermissionSubject.BLOG },
-                { action: PermissionAction.CREATE, subject: PermissionSubject.BLOG },
-                { action: PermissionAction.UPDATE, subject: PermissionSubject.BLOG },
-                { action: PermissionAction.DELETE, subject: PermissionSubject.BLOG },
-                { action: PermissionAction.APPROVE, subject: PermissionSubject.BLOG },
-              ],
-            },
-          },
+      const bloggerRole = await withTenant(orgId, async (tx) => {
+        let role = await tx.role.findFirst({
+          where: { organizationId: orgId, name: 'Blogger' },
         })
-      }
+
+        if (!role) {
+          role = await tx.role.create({
+            data: {
+              organizationId: orgId,
+              name: 'Blogger',
+              isAdmin: false,
+              permissions: {
+                create: [
+                  { action: PermissionAction.READ, subject: PermissionSubject.BLOG },
+                  { action: PermissionAction.CREATE, subject: PermissionSubject.BLOG },
+                  { action: PermissionAction.UPDATE, subject: PermissionSubject.BLOG },
+                  { action: PermissionAction.DELETE, subject: PermissionSubject.BLOG },
+                  { action: PermissionAction.APPROVE, subject: PermissionSubject.BLOG },
+                ],
+              },
+            },
+          })
+        }
+        return role
+      })
 
       await db.organizationMember.upsert({
         where: {

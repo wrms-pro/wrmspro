@@ -223,7 +223,14 @@
     "serviceType": "Hizmet Türü",
     "serviceTypeDescription": "Atölyenizin sunduğu hizmet türünü seçin. Bu, uygulama genelinde alan etiketlerini değiştirir.",
     "automotive": "Otomotiv",
-    "automotiveDescription": "Arabalar, kamyonlar ve diğer kara taşıtları"
+    "automotiveDescription": "Arabalar, kamyonlar ve diğer kara taşıtları",
+    "replace": "Replace",
+    "orgNumberLabel": "Organizasyon numarası etiketi",
+    "orgNumberLabelPlaceholder": "Org. No.",
+    "orgNumberLabelHint": "Faturalarda ve tekliflerde numaranın yanına yazdırılır. Dilinizdeki varsayılan için boş bırakın veya bulunduğunuz yerde ne dendiğini yazın, örneğin Vergi No., MERSİS No. veya VKN.",
+    "slogan": "Slogan",
+    "sloganPlaceholder": "Tüm markalara servis ve onarım",
+    "sloganHint": "Faturalarda ve tekliflerde adınızın altındaki tek satır."
   },
   "account": {
     "profileTitle": "Profil",

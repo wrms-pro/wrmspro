@@ -22,6 +22,7 @@
 export interface InvoiceDocumentSettings {
   bankAccount: string
   orgNumber: string
+  orgNumberLabel: string
   paymentTerms: string
   footerNote: string
   showBankAccount: boolean
@@ -38,6 +39,8 @@ export function readInvoiceSettings(settingsMap: Record<string, string>): Invoic
   return {
     bankAccount: settingsMap['invoice.bankAccount'] || '',
     orgNumber: settingsMap['invoice.orgNumber'] || '',
+    orgNumberLabel:
+      settingsMap['workshop.orgNumberLabel'] || settingsMap['invoice.orgNumberLabel'] || '',
     paymentTerms: settingsMap['invoice.paymentTerms'] || '',
     footerNote: settingsMap['invoice.footerNote'] || '',
     // Absent means shown. See the note above: these keys are never seeded.

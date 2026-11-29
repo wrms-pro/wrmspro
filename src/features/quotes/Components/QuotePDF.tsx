@@ -88,6 +88,9 @@ interface WorkshopInfo {
   address: string
   phone: string
   email: string
+  slogan?: string
+  orgNumber?: string
+  orgNumberLabel?: string
 }
 
 interface ImageAttachmentPDF {
@@ -198,12 +201,19 @@ export function QuotePDF({
         ) : null
       case 'company_name':
         return showCompanyName ? (
-          <Text
-            key="company_name"
-            style={{ fontSize: 16, fontFamily: fontBold, color: primaryColor }}
-          >
-            {shopName}
-          </Text>
+          <View key="company_name_block">
+            <Text
+              key="company_name"
+              style={{ fontSize: 16, fontFamily: fontBold, color: primaryColor }}
+            >
+              {shopName}
+            </Text>
+            {workshop?.slogan && (
+              <Text style={{ fontSize: 8, fontStyle: 'italic', color: gray, marginTop: 1 }}>
+                {workshop.slogan}
+              </Text>
+            )}
+          </View>
         ) : null
       case 'company_address':
         return workshop?.address ? (
@@ -226,7 +236,11 @@ export function QuotePDF({
           </Text>
         ) : null
       case 'company_org_number':
-        return null // org number not shown in quote header
+        return workshop?.orgNumber ? (
+          <Text key="company_org_number" style={{ fontSize: 8, color: gray }}>
+            {(workshop.orgNumberLabel?.trim() || 'ABN') + `: ${workshop.orgNumber}`}
+          </Text>
+        ) : null
       default:
         return null
     }
@@ -296,9 +310,23 @@ export function QuotePDF({
         ) : null
       case 'company_name':
         return showCompanyName ? (
-          <Text key="company_name" style={{ fontSize: 22, fontFamily: fontBold, color: 'white' }}>
-            {shopName}
-          </Text>
+          <View key="company_name_block" style={{ alignItems: 'center' }}>
+            <Text key="company_name" style={{ fontSize: 22, fontFamily: fontBold, color: 'white' }}>
+              {shopName}
+            </Text>
+            {workshop?.slogan && (
+              <Text
+                style={{
+                  fontSize: 9,
+                  fontStyle: 'italic',
+                  color: 'rgba(255,255,255,0.85)',
+                  marginTop: 2,
+                }}
+              >
+                {workshop.slogan}
+              </Text>
+            )}
+          </View>
         ) : null
       case 'company_address':
         return workshop?.address ? (
@@ -330,7 +358,11 @@ export function QuotePDF({
           </Text>
         ) : null
       case 'company_org_number':
-        return null // org number not shown in quote header
+        return workshop?.orgNumber ? (
+          <Text key="company_org_number" style={{ fontSize: 8, color: gray }}>
+            {(workshop.orgNumberLabel?.trim() || 'ABN') + `: ${workshop.orgNumber}`}
+          </Text>
+        ) : null
       default:
         return null
     }
@@ -410,9 +442,24 @@ export function QuotePDF({
         ) : null
       case 'company_name':
         return showCompanyName ? (
-          <Text key="company_name" style={styles.brandName}>
-            {shopName}
-          </Text>
+          <View key="company_name_block">
+            <Text key="company_name" style={styles.brandName}>
+              {shopName}
+            </Text>
+            {workshop?.slogan && (
+              <Text
+                style={{
+                  fontSize: 9,
+                  fontStyle: 'italic',
+                  color: gray,
+                  marginTop: 1,
+                  marginBottom: 2,
+                }}
+              >
+                {workshop.slogan}
+              </Text>
+            )}
+          </View>
         ) : null
       case 'company_address':
         return workshop?.address ? (
@@ -435,7 +482,11 @@ export function QuotePDF({
           </Text>
         ) : null
       case 'company_org_number':
-        return null // org number not shown in quote header
+        return workshop?.orgNumber ? (
+          <Text key="company_org_number" style={{ fontSize: 8, color: gray }}>
+            {(workshop.orgNumberLabel?.trim() || 'ABN') + `: ${workshop.orgNumber}`}
+          </Text>
+        ) : null
       default:
         return null
     }

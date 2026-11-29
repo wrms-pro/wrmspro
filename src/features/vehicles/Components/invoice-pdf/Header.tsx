@@ -90,12 +90,19 @@ export function Header({
           ) : null
         case 'company_name':
           return showCompanyName ? (
-            <Text
-              key="company_name"
-              style={{ fontSize: 16, fontFamily: fontBold, color: primaryColor }}
-            >
-              {shopDisplayName}
-            </Text>
+            <View key="company_name_block">
+              <Text
+                key="company_name"
+                style={{ fontSize: 16, fontFamily: fontBold, color: primaryColor }}
+              >
+                {shopDisplayName}
+              </Text>
+              {workshop?.slogan && (
+                <Text style={{ fontSize: 8, fontStyle: 'italic', color: gray, marginTop: 1 }}>
+                  {workshop.slogan}
+                </Text>
+              )}
+            </View>
           ) : null
         case 'company_address':
           return workshop?.address ? (
@@ -120,9 +127,11 @@ export function Header({
         case 'company_org_number':
           return invoiceSettings?.showOrgNumber && invoiceSettings?.orgNumber ? (
             <Text key="company_org_number" style={{ fontSize: 8, color: gray }}>
-              {labels.org
-                ? fillTemplate(labels.org, { org: invoiceSettings.orgNumber })
-                : `Org: ${invoiceSettings.orgNumber}`}
+              {invoiceSettings.orgNumberLabel?.trim()
+                ? `${invoiceSettings.orgNumberLabel}: ${invoiceSettings.orgNumber}`
+                : labels.org
+                  ? fillTemplate(labels.org, { org: invoiceSettings.orgNumber })
+                  : `ABN: ${invoiceSettings.orgNumber}`}
             </Text>
           ) : null
         default:
@@ -192,9 +201,26 @@ export function Header({
           ) : null
         case 'company_name':
           return showCompanyName ? (
-            <Text key="company_name" style={{ fontSize: 22, fontFamily: fontBold, color: 'white' }}>
-              {shopDisplayName}
-            </Text>
+            <View key="company_name_block" style={{ alignItems: 'center' }}>
+              <Text
+                key="company_name"
+                style={{ fontSize: 22, fontFamily: fontBold, color: 'white' }}
+              >
+                {shopDisplayName}
+              </Text>
+              {workshop?.slogan && (
+                <Text
+                  style={{
+                    fontSize: 9,
+                    fontStyle: 'italic',
+                    color: 'rgba(255,255,255,0.85)',
+                    marginTop: 2,
+                  }}
+                >
+                  {workshop.slogan}
+                </Text>
+              )}
+            </View>
           ) : null
         case 'company_address':
           return workshop?.address ? (
@@ -231,9 +257,11 @@ export function Header({
               key="company_org_number"
               style={{ fontSize: 8, color: 'rgba(255,255,255,0.7)', marginTop: 2 }}
             >
-              {labels.org
-                ? fillTemplate(labels.org, { org: invoiceSettings.orgNumber })
-                : `Org: ${invoiceSettings.orgNumber}`}
+              {invoiceSettings.orgNumberLabel?.trim()
+                ? `${invoiceSettings.orgNumberLabel}: ${invoiceSettings.orgNumber}`
+                : labels.org
+                  ? fillTemplate(labels.org, { org: invoiceSettings.orgNumber })
+                  : `ABN: ${invoiceSettings.orgNumber}`}
             </Text>
           ) : null
         default:
@@ -313,9 +341,24 @@ export function Header({
         ) : null
       case 'company_name':
         return showCompanyName ? (
-          <Text key="company_name" style={styles.brandName}>
-            {shopDisplayName}
-          </Text>
+          <View key="company_name_block">
+            <Text key="company_name" style={styles.brandName}>
+              {shopDisplayName}
+            </Text>
+            {workshop?.slogan && (
+              <Text
+                style={{
+                  fontSize: 9,
+                  fontStyle: 'italic',
+                  color: gray,
+                  marginTop: 1,
+                  marginBottom: 2,
+                }}
+              >
+                {workshop.slogan}
+              </Text>
+            )}
+          </View>
         ) : null
       case 'company_address':
         return workshop?.address ? (
@@ -344,9 +387,11 @@ export function Header({
       case 'company_org_number':
         return invoiceSettings?.showOrgNumber && invoiceSettings?.orgNumber ? (
           <Text key="company_org_number" style={styles.brandContact}>
-            {labels.org
-              ? fillTemplate(labels.org, { org: invoiceSettings.orgNumber })
-              : `Org: ${invoiceSettings.orgNumber}`}
+            {invoiceSettings.orgNumberLabel?.trim()
+              ? `${invoiceSettings.orgNumberLabel}: ${invoiceSettings.orgNumber}`
+              : labels.org
+                ? fillTemplate(labels.org, { org: invoiceSettings.orgNumber })
+                : `ABN: ${invoiceSettings.orgNumber}`}
           </Text>
         ) : null
       default:

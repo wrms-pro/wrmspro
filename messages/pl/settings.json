@@ -223,7 +223,14 @@
     "serviceType": "Typ Usługi",
     "serviceTypeDescription": "Wybierz typ usługi oferowanej przez Twój warsztat. Zmienia to etykiety pól w całej aplikacji.",
     "automotive": "Motoryzacja",
-    "automotiveDescription": "Samochody, ciężarówki i inne pojazdy drogowe"
+    "automotiveDescription": "Samochody, ciężarówki i inne pojazdy drogowe",
+    "replace": "Replace",
+    "orgNumberLabel": "Nazwa numeru organizacji",
+    "orgNumberLabelPlaceholder": "Nr org.",
+    "orgNumberLabelHint": "Drukowana obok numeru na fakturach i ofertach. Zostaw puste, aby użyć domyślnej nazwy w Twoim języku, lub wpisz, jak nazywa się w Twoim kraju, np. NIP, REGON lub KRS.",
+    "slogan": "Slogan",
+    "sloganPlaceholder": "Serwis i naprawa wszystkich marek",
+    "sloganHint": "Jedna linia pod nazwą na fakturach i ofertach."
   },
   "account": {
     "profileTitle": "Profil",

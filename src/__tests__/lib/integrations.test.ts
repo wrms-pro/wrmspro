@@ -19,7 +19,11 @@ import {
   MyobProvider,
   XeroProvider,
 } from '@/lib/integrations/accounting'
-import { BursonProvider, InMemoryPartsProvider, type PartsProvider } from '@/lib/integrations/parts'
+import {
+  InMemoryPartsProvider,
+  type PartsProvider,
+  TradePartsCatalogProvider,
+} from '@/lib/integrations/parts'
 import { accountingProvider, integrationHealth, partsProvider } from '@/lib/integrations/registry'
 import { IntegrationBlockedError } from '@/lib/integrations/types'
 
@@ -40,12 +44,12 @@ describe('providers that are blocked', () => {
     }
   })
 
-  it('Burson refuses every parts method', async () => {
-    const provider = new BursonProvider()
+  it('Trade Parts Catalog refuses every parts method', async () => {
+    const provider = new TradePartsCatalogProvider()
     for (const method of PARTS_METHODS) {
       await expect(
         (provider[method] as () => Promise<unknown>).call(provider),
-        `burson.${method} did not refuse`
+        `trade-parts.${method} did not refuse`
       ).rejects.toThrow(IntegrationBlockedError)
     }
   })
@@ -82,7 +86,7 @@ describe('providers that are blocked', () => {
   it('reports health rather than throwing it', async () => {
     // A settings screen asking "is this usable" must not have to catch.
     const health = await integrationHealth()
-    expect(health.map((h) => h.id).sort()).toEqual(['burson', 'myob', 'xero'])
+    expect(health.map((h) => h.id).sort()).toEqual(['myob', 'trade-parts', 'xero'])
     for (const entry of health) {
       expect(entry.health.status).toBe('blocked')
     }
@@ -103,7 +107,7 @@ describe('the registry', () => {
     // Nothing falls back to a double: a misconfiguration must not silently
     // start writing invoices into a Map.
     expect(accountingProvider('xero')).toBeInstanceOf(XeroProvider)
-    expect(partsProvider('burson')).toBeInstanceOf(BursonProvider)
+    expect(partsProvider('trade-parts')).toBeInstanceOf(TradePartsCatalogProvider)
   })
 })
 

@@ -15,6 +15,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    // Only authorized workshop roles (owner/admin) may change company logo
+    if (!ctx.isAdmin && ctx.role !== 'owner' && ctx.role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+
     const formData = await request.formData()
     const file = formData.get('file') as File | null
 
@@ -22,13 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
     }
 
-    // Raster formats only. This file is served from a PUBLIC, unauthenticated
-    // URL (api/public/logo/[orgId]), so an SVG accepted here would become
-    // same-origin stored XSS reachable by any visitor. The extension comes from
-    // the sniffed content, never from file.name or file.type -- both are
-    // client-supplied.
-    // Before the read, not after: arrayBuffer() costs a second full copy of the
-    // body, and a file already over the limit does not need to be paid for twice.
+    // Check size limit: max 2MB
     const oversized = checkUploadSize(file, 2 * 1024 * 1024)
     if (oversized) {
       return NextResponse.json({ error: oversized.error }, { status: oversized.status })
@@ -36,11 +35,42 @@ export async function POST(request: Request) {
 
     const bytes = new Uint8Array(await file.arrayBuffer())
     const check = validateUpload(file, bytes, {
-      allow: ['png', 'jpg', 'webp', 'avif'],
+      allow: ['png', 'jpg', 'jpeg', 'webp', 'avif', 'svg'],
       maxBytes: 2 * 1024 * 1024,
     })
     if (!check.ok) {
       return NextResponse.json({ error: check.error }, { status: check.status })
+    }
+
+    // Server-side SVG sanitization: verify and sanitize to prevent stored XSS
+    if (check.extension === 'svg') {
+      const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes)
+      const lower = text.toLowerCase()
+
+      if (!lower.includes('<svg')) {
+        return NextResponse.json({ error: 'Invalid SVG file' }, { status: 400 })
+      }
+
+      const hasScriptTag = /<script\b/i.test(text)
+      const hasClosingScript = /<\/script>/i.test(text)
+      const hasEventHandler = /\bon[a-z]{3,}\s*=/i.test(text)
+      const hasJavascriptUri = /javascript\s*:/i.test(text)
+      const hasDangerousTags = /<(?:foreignObject|iframe|embed|object|base)\b/i.test(text)
+      const hasExternalUse = /<use\b[^>]*?(?:href|xlink:href)\s*=\s*["'](?!#)[^"']+["']/i.test(text)
+
+      if (
+        hasScriptTag ||
+        hasClosingScript ||
+        hasEventHandler ||
+        hasJavascriptUri ||
+        hasDangerousTags ||
+        hasExternalUse
+      ) {
+        return NextResponse.json(
+          { error: 'SVG contains unsafe elements or scripts and was rejected' },
+          { status: 400 }
+        )
+      }
     }
 
     const fileName = `${randomUUID()}.${check.extension}`

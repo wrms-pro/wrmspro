@@ -82,17 +82,17 @@ export interface PartsProvider {
 }
 
 /**
- * Burson EzyParts. Not implemented.
+ * Trade Parts Catalog. Not implemented.
  *
  * This is the one the roadmap flags hardest: unlike Xero and MYOB, it is not
  * established that a public API exists at all. That question has to be
  * answered before the work can even be estimated.
  */
-export class BursonProvider implements PartsProvider {
-  readonly id = 'burson'
+export class TradePartsCatalogProvider implements PartsProvider {
+  readonly id = 'trade-parts'
 
   private static readonly BLOCKED = {
-    provider: 'Burson EzyParts',
+    provider: 'Trade Parts Catalog',
     missing: [
       'confirmation that a public or partner API exists — this is not established, and everything else depends on it',
       'commercial terms: API access for trade accounts is usually negotiated, not self-serve',
@@ -103,15 +103,15 @@ export class BursonProvider implements PartsProvider {
   } as const
 
   async health(): Promise<ProviderHealth> {
-    return { status: 'blocked', ...BursonProvider.BLOCKED }
+    return { status: 'blocked', ...TradePartsCatalogProvider.BLOCKED }
   }
 
   async search(): Promise<CatalogPart[]> {
-    throw new IntegrationBlockedError(BursonProvider.BLOCKED)
+    throw new IntegrationBlockedError(TradePartsCatalogProvider.BLOCKED)
   }
 
   async order(): Promise<PartsOrderResult> {
-    throw new IntegrationBlockedError(BursonProvider.BLOCKED)
+    throw new IntegrationBlockedError(TradePartsCatalogProvider.BLOCKED)
   }
 }
 

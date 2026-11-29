@@ -87,11 +87,13 @@ export interface WorkshopInfo {
   address: string
   phone: string
   email: string
+  slogan?: string
 }
 
 export interface InvoiceSettingsProps {
   bankAccount?: string
   orgNumber?: string
+  orgNumberLabel?: string
   paymentTerms?: string
   footerNote?: string
   showBankAccount?: boolean

@@ -223,7 +223,14 @@
     "serviceType": "Servicetype",
     "serviceTypeDescription": "Selecteer het type service dat uw werkplaats biedt. Dit verandert de veldlabels in de hele applicatie.",
     "automotive": "Auto",
-    "automotiveDescription": "Auto's, vrachtwagens en andere wegvoertuigen"
+    "automotiveDescription": "Auto's, vrachtwagens en andere wegvoertuigen",
+    "replace": "Replace",
+    "orgNumberLabel": "Naam van het organisatienummer",
+    "orgNumberLabelPlaceholder": "Org.nr.",
+    "orgNumberLabelHint": "Wordt naast het nummer afgedrukt op facturen en offertes. Laat leeg voor de standaard in uw taal, of vul in hoe het bij u heet, bijvoorbeeld KvK-nummer, btw-nummer of ondernemingsnummer.",
+    "slogan": "Slogan",
+    "sloganPlaceholder": "Onderhoud en reparatie voor alle merken",
+    "sloganHint": "Eén regel onder uw naam op facturen en offertes."
   },
   "account": {
     "profileTitle": "Profiel",

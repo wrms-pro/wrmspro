@@ -223,7 +223,14 @@
     "serviceType": "Service Type",
     "serviceTypeDescription": "Select the type of service your workshop provides. This changes field labels throughout the application.",
     "automotive": "Automotive",
-    "automotiveDescription": "Cars, trucks, and other road vehicles"
+    "automotiveDescription": "Cars, trucks, and other road vehicles",
+    "replace": "Replace",
+    "orgNumberLabel": "Label for Organization number",
+    "orgNumberLabelPlaceholder": "Org. Number",
+    "orgNumberLabelHint": "Printed next to the number on invoices and quotes. Leave empty for the default in your language, such as ABN, VAT no. or CVR.",
+    "slogan": "Slogan",
+    "sloganPlaceholder": "Independent service and repair, every make",
+    "sloganHint": "One line under your name on invoices and quotes."
   },
   "account": {
     "profileTitle": "Profile",

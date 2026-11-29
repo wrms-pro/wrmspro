@@ -25,7 +25,7 @@ const USER_ID = "IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU";
 const ORG_ID = "cmmh0vczm0000oiyan37vuyqf";
 const DEMO_EMAIL = process.env.DEMO_USER_EMAIL || "demo@wrmspro.com";
 const DEMO_PASSWORD = process.env.DEMO_USER_PASSWORD || "demo";
-const DEMO_ORG_NAME = process.env.DEMO_ORG_NAME || "Demo WRMS Pro Workshop";
+const DEMO_ORG_NAME = process.env.DEMO_ORG_NAME || "Demo WRMS Workshop";
 const DATA_ROOT = process.env.DATA_ROOT || path.join(process.cwd(), "data");
 const UPLOAD_DIR = path.join(DATA_ROOT, "uploads", ORG_ID, "vehicles");
 // Image assets bundled with the repo — preferred over live URL downloads so

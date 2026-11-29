@@ -2,12 +2,12 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
-## [v2.7.1] - 2026-11-29 (Demo Workshop Rename to "Demo WRMS Pro Workshop")
+## [v2.7.1] - 2026-11-29 (Demo Workshop Rename to "Demo WRMS Workshop")
 
 ### Changed
 - **Demo Workshop Name Update**:
-  - Identified previous demo workshop name: `"WRMS Pro Auto Care"` associated with demo account `demo@wrms-pro.com` and demo organization `cmmh0vczm0000oiyan37vuyqf`.
-  - Updated demo workshop name to `"Demo WRMS Pro Workshop"` across the entire application:
+  - Confirmed official live demo workshop name: `"Demo WRMS Workshop"` associated with demo account `demo@wrms-pro.com` and demo organization `cmmh0vczm0000oiyan37vuyqf`.
+  - Updated demo workshop name to `"Demo WRMS Workshop"` across the entire application:
     - Updated `DEMO_ORG_NAME` in [`src/lib/ensure-demo-user.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/lib/ensure-demo-user.ts) so application boot and `/api/demo/login` automatically syncs the database record.
     - Updated `DEMO_ORG_NAME`, `workshop.name`, portal description, and notification templates in [`scripts/seed-demo.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/scripts/seed-demo.ts).
     - Updated `DEMO_ORG_NAME` in [`prisma/seed_dummy_data.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/prisma/seed_dummy_data.ts).
@@ -80,7 +80,7 @@ All notable changes to the WRMS Pro repository and application are documented in
 
 - **Phase B: Fully Populated Australian Live Demo**:
   - **Original Fictional Australian Identity**:
-    - Workshop Name: "WRMS Pro Auto Care", Sydney NSW.
+    - Workshop Name: "Demo WRMS Workshop", Sydney NSW.
     - ABN: Valid format fictional Australian business number `51 824 753 556`.
     - Phone: `+61 2 9555 0123` | Email: `service@wrmsproauto.example`.
     - Address: "Unit 3, 18 WRMS Way\nPyrmont NSW 2000\nAustralia".
@@ -116,7 +116,7 @@ All notable changes to the WRMS Pro repository and application are documented in
     - Direct `/api/demo/login` route establishing rate-limited (30 req/min), isolated server-side Better Auth session.
     - Deep linking support via `/demo/[...path]` catching links (e.g. `/demo/invoices`, `/demo/quotes`, `/demo/work-orders`) and forwarding to `/api/demo/login?redirect=/<subpath>`.
     - Automatically sets `wrms_demo_active=true` session indicator cookie alongside Better Auth tokens.
-    - Client lands directly on `/dashboard` (or requested deep link) logged in as `WRMS Pro Demo Team — WRMS Pro Auto Care` with zero registration, email, or password prompts.
+    - Client lands directly on `/dashboard` (or requested deep link) logged in as `WRMS Pro Demo Team — Demo WRMS Workshop` with zero registration, email, or password prompts.
   - **Slim Dismissible Demo Banner**:
     - Non-intrusive slim top notice (`py-1 px-8`) displaying: `"Demo mode — data resets periodically. Outgoing email, SMS and external integrations are disabled."`
     - Preserves dismissal state across page reloads in `sessionStorage` (`wrmspro_demo_banner_dismissed`).
@@ -172,7 +172,7 @@ All notable changes to the WRMS Pro repository and application are documented in
 
 - **Phase 2: Australian Demo Account Data Seeding**:
   - Built comprehensive seed script `scripts/seed-demo.ts` accessible via `npm run seed:demo`.
-  - Populated WRMS Pro Auto Care demo tenant with 8 Australian vehicles (Holden Commodore VF II SS-V Redline, Ford Ranger Wildtrak, Toyota Hilux SR5, Mazda CX-5 Akera, Hyundai i30 N Premium, Subaru Outback, etc.) with verified vehicle images.
+  - Populated Demo WRMS Workshop demo tenant with 8 Australian vehicles (Holden Commodore VF II SS-V Redline, Ford Ranger Wildtrak, Toyota Hilux SR5, Mazda CX-5 Akera, Hyundai i30 N Premium, Subaru Outback, etc.) with verified vehicle images.
   - Seeded 6 realistic Australian customers with NSW/VIC/QLD addresses and phone numbers.
   - Seeded 4 active and completed work orders with parts and labor items.
   - Seeded 75-point digital vehicle inspection report with photo attachments.

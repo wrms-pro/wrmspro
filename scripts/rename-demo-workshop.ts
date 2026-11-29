@@ -55,13 +55,13 @@ export async function renameDemoWorkshop() {
     where: { organizationId_key: { organizationId: DEMO_ORG_ID, key: 'portal.description' } },
     update: {
       value:
-        'Welcome to Demo WRMS Pro Workshop Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
+        'Welcome to Demo WRMS Workshop Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
     },
     create: {
       organizationId: DEMO_ORG_ID,
       key: 'portal.description',
       value:
-        'Welcome to Demo WRMS Pro Workshop Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
+        'Welcome to Demo WRMS Workshop Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
       userId: 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU',
     },
   })

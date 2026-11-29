@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- WRMS PRO: Targeted Fail-Closed Demo Workshop Rename
--- Updates demo workshop name from "WRMS Pro Auto Care" to "Demo WRMS Pro Workshop"
+-- Updates demo workshop name to "Demo WRMS Workshop"
 -- STRICTLY PRESERVES all IDs, user accounts, customer data, and relationships.
 -- ==============================================================================
 
@@ -22,21 +22,21 @@ END $$;
 
 -- 1. Update the Organization name for the demo tenant only
 UPDATE "Organization"
-SET "name" = 'Demo WRMS Pro Workshop',
+SET "name" = 'Demo WRMS Workshop',
     "updatedAt" = NOW()
 WHERE "id" = 'cmmh0vczm0000oiyan37vuyqf'
   AND "portalSlug" = 'wrms-pro';
 
 -- 2. Update the workshop.name setting for the demo tenant only
 UPDATE "AppSetting"
-SET "value" = 'Demo WRMS Pro Workshop',
+SET "value" = 'Demo WRMS Workshop',
     "updatedAt" = NOW()
 WHERE "organizationId" = 'cmmh0vczm0000oiyan37vuyqf'
   AND "key" = 'workshop.name';
 
 -- 3. Update the portal.description setting if it contains the old name
 UPDATE "AppSetting"
-SET "value" = 'Welcome to Demo WRMS Pro Workshop Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
+SET "value" = 'Welcome to Demo WRMS Workshop Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
     "updatedAt" = NOW()
 WHERE "organizationId" = 'cmmh0vczm0000oiyan37vuyqf'
   AND "key" = 'portal.description';

@@ -1,6 +1,6 @@
 # Phase 6 integrations: what is blocked, and on what
 
-Xero, MYOB and Burson EzyParts are the roadmap's Phase 6. None of the three can
+Xero, MYOB and Trade Parts Catalogues are the roadmap's Phase 6. None of the three can
 be written yet, and this records exactly why, so the question "can we start
 Phase 6" has an answer that does not require reading source.
 
@@ -51,9 +51,9 @@ negotiations.
 - Company file credentials, which MYOB requires *in addition to* OAuth — an
   unusual second factor that affects how connections are stored and refreshed.
 
-## Burson EzyParts
+## Trade Parts Catalogues
 
-**Blocked on Burson,** and the first item is not a formality.
+**Blocked on Trade Parts Supplier API availability,** and the first item is not a formality.
 
 - **Confirmation that a public or partner API exists at all.** This is not
   established. Everything below assumes an answer nobody here has. Until it is

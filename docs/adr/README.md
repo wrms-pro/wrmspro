@@ -25,7 +25,7 @@ and argued but *not built*. Nothing here describes work that does not exist.
 Reserved by the Phase 0 plan, for work not yet started. Left as gaps rather than renumbered, so a
 reference to "ADR-008" means the same thing in six months.
 
-- **004** Integration architecture — Xero, MYOB, Burson. Blocked: none exists in the codebase, and
+- **004** Integration architecture — Xero, MYOB, Trade Parts Catalogues. Blocked: none exists in the codebase, and
   API access is unconfirmed.
 - **007** Inventory accounting — `StockMovement` is already well designed and was left alone; an
   ADR is worth writing when purchasing and goods receipt are built on top of it.

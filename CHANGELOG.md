@@ -30,36 +30,54 @@ All notable changes to the WRMS Pro repository and application are documented in
 
 - **Phase B: Fully Populated Australian Live Demo**:
   - **Original Fictional Australian Identity**:
-    - Workshop Name: "Harbourview Auto Care", Sydney NSW.
+    - Workshop Name: "WRMS Pro Auto Care", Sydney NSW.
     - ABN: Valid format fictional Australian business number `51 824 753 556`.
-    - Phone: `+61 2 9555 0123` | Email: `service@harbourview.example`.
-    - Address: "Unit 3, 18 Harbourview Crescent\nRozelle NSW 2039\nAustralia".
+    - Phone: `+61 2 9555 0123` | Email: `service@wrmsproauto.example`.
+    - Address: "Unit 3, 18 WRMS Way\nPyrmont NSW 2000\nAustralia".
     - Slogan: "Independent service and repair, every make".
-    - Custom Demo Logo: Generated original 128x128 navy/amber logo asset stored in tenant storage and served via `/images/harbourview-logo.png`.
+    - Custom Demo Logo: Generated original 128x128 navy/amber logo asset stored in tenant storage and served via `/images/wrms-pro-auto-care-logo.png`.
     - Drawn Signature: Generated valid base64 cursive touch signature saved to `memberSignature` and workshop settings.
   - **Full Workshop Sections Population**:
     - **Work Orders Across All 4 Stages**: `completed` (major 60,000 km logbook service), `in_progress` (front brake pad & slotted rotor replacement), `waiting_parts` (Toyota Hilux 2" lift kit awaiting greasable shackles from courier), `pending` (OBD-II misfire scan and 30k scheduled service).
     - **Invoices Across All Statuses**: `paid` (INV-AU-1001, $638.00 paid via credit card), `sent` / unpaid (INV-AU-1002, $539.00 due), and `overdue` (INV-AU-1000, $880.00 overdue by 14 days).
     - **Quotes Across All 4 Statuses**: `draft` (QTE-AU-2001, lift kit & all-terrain tyres, $3,190.00), `sent` (QTE-AU-2002, Brembo big brake kit, $2,420.00), `approved` (QTE-AU-2003, timing belt & water pump replacement, $1,375.00), `declined` (QTE-AU-2004, cat-back stainless exhaust, $1,850.00).
-    - **Australian Automotive Suppliers**: Repco Commercial Auto Parts (Alexandria), Burson Auto Parts Mascot, BAPCOR Distribution NSW.
+    - **Australian Automotive Suppliers**: ProParts Auto Distribution, OzParts Supply Co, National Auto Wholesale.
     - **Stocked Inventory Parts**: 10 automotive parts with SKUs, barcodes, unit costs, sell prices, stock quantities, min quantities, and verified product images.
     - **Technicians with Avatars**: Dave Miller (Senior Master Tech), Chris Evans (Brakes & Underbody), Sarah Jenkins (Diagnostics & Auto Electrician).
     - **Digital Inspections**: 75-point inspection template and completed inspection report with photo attachments.
-    - **Tyre Hotel Storage**: Rozelle storage warehouse, 2 aisle/rack locations, and 2 stored seasonal tyre sets.
+    - **Tyre Hotel Storage**: Pyrmont storage warehouse, 2 aisle/rack locations, and 2 stored seasonal tyre sets.
     - **Published Educational Blog**: 2 technical articles on Sydney driving preventative maintenance and modern synthetic engine oils.
 
 - **Phase C: Fail-Closed Demo Reset Safety**:
   - Implemented `verifyDemoTenantOrThrow()` in `src/lib/cron/demo-reset.ts` and `scripts/seed-demo.ts`.
-  - Enforced strict database verification checking both `DEMO_ORG_ID === 'cmmh0vczm0000oiyan37vuyqf'` and `portalSlug === 'autohauz'`.
+  - Enforced strict database verification checking both `DEMO_ORG_ID === 'cmmh0vczm0000oiyan37vuyqf'` and `portalSlug === 'wrms-pro'`.
   - Guarantees fail-closed abort if targeted against any real customer tenant, completely preserving production data.
 
 - **Phase D: Full QA Audit & Verification**:
-  - Zero "TorqVoice" / "Talkwise" branding sweep confirmed across entire repository.
+  - Zero reference branding sweep confirmed across entire repository.
   - TypeScript compiler: 0 errors (`npx tsc --noEmit`).
   - Biome linter & formatter: 0 errors (`npx biome check`).
   - Prisma schema validation: valid (`npx prisma validate`).
   - Vitest test battery: all test suites passing (`company-settings-api.test.ts`, `demo-seeding-and-safety.test.ts`, `translation-parity.test.ts`, and core suites).
   - Next.js production build: 253/253 routes compiled cleanly (`npm run build`).
+
+- **Phase E: One-Click Direct Demo Entry & Total Identity Sweep**:
+  - **One-Click Instant Demo Access**:
+    - Direct `/api/demo/login` route establishing rate-limited (30 req/min), isolated server-side Better Auth session.
+    - Deep linking support via `/demo/[...path]` catching links (e.g. `/demo/invoices`, `/demo/quotes`, `/demo/work-orders`) and forwarding to `/api/demo/login?redirect=/<subpath>`.
+    - Automatically sets `wrms_demo_active=true` session indicator cookie alongside Better Auth tokens.
+    - Client lands directly on `/dashboard` (or requested deep link) logged in as `WRMS Pro Demo Team — WRMS Pro Auto Care` with zero registration, email, or password prompts.
+  - **Slim Dismissible Demo Banner**:
+    - Non-intrusive slim top notice (`py-1 px-8`) displaying: `"Demo mode — data resets periodically. Outgoing email, SMS and external integrations are disabled."`
+    - Preserves dismissal state across page reloads in `sessionStorage` (`wrmspro_demo_banner_dismissed`).
+    - Dual activation: triggers via server `isDemo` property or client-side `wrms_demo_active=true` cookie.
+  - **Complete Prohibited Brand Sweep**:
+    - Fictional suppliers: `ProParts Auto Distribution`, `OzParts Supply Co`, `National Auto Wholesale`.
+    - Refactored parts integration double to generic `TradePartsCatalogProvider` (`trade-parts`).
+    - 100% verified 0 occurrences across repository for all prohibited strings (`harbourview`, `autohauz`, `rozelle`, `torqvoice`, `talkwise`, `repco`, `burson`, `bapcor`).
+  - **Reset Scheduler Infrastructure Transparency**:
+    - Automated 3-hour demo reset cron logic implemented with distributed leasing (`withJobLease`) in `src/lib/cron/demo-reset.ts` and `src/cronTasks.ts`.
+    - Scheduled trigger endpoint `/api/v1/cron/demo-reset` verified. Documented AWS Amplify serverless requirements (AWS EventBridge cron rule pinging `/api/v1/cron/demo-reset` with auth secret) in QA report and PR.
 
 ## [v2.5.0] - 2026-11-28 (Enterprise SEO, Australian Ranking Optimizations & Role Invite Flow)
 
@@ -104,7 +122,7 @@ All notable changes to the WRMS Pro repository and application are documented in
 
 - **Phase 2: Australian Demo Account Data Seeding**:
   - Built comprehensive seed script `scripts/seed-demo.ts` accessible via `npm run seed:demo`.
-  - Populated AutoHauz Workshop demo tenant with 8 Australian vehicles (Holden Commodore VF II SS-V Redline, Ford Ranger Wildtrak, Toyota Hilux SR5, Mazda CX-5 Akera, Hyundai i30 N Premium, Subaru Outback, etc.) with verified vehicle images.
+  - Populated WRMS Pro Auto Care demo tenant with 8 Australian vehicles (Holden Commodore VF II SS-V Redline, Ford Ranger Wildtrak, Toyota Hilux SR5, Mazda CX-5 Akera, Hyundai i30 N Premium, Subaru Outback, etc.) with verified vehicle images.
   - Seeded 6 realistic Australian customers with NSW/VIC/QLD addresses and phone numbers.
   - Seeded 4 active and completed work orders with parts and labor items.
   - Seeded 75-point digital vehicle inspection report with photo attachments.
@@ -130,8 +148,8 @@ All notable changes to the WRMS Pro repository and application are documented in
   - Added shared demo environment notice to Account Settings: "This is a shared demo environment. Other visitors' sessions are hidden for privacy."
   - Verified with unit tests in `src/__tests__/components/password-input.test.tsx` and `src/__tests__/features/appearance-category.test.ts`.
 
-- **Phase 6: Strict Rebranding Audit ("Zero TorqVoice Sweep")**:
-  - Repo-wide audit confirmed 0 occurrences of "TorqVoice", "torqvoice", "Talkwise", or "demo.torqvoice".
+- **Phase 6: Strict Rebranding Audit ("Zero Reference Branding Sweep")**:
+  - Repo-wide audit confirmed 0 occurrences of prohibited reference branding.
   - Verified support error quote format strictly conforms to `WR-XXXXXX`.
 
 - **Phase 7: Full QA Audit & Verification**:

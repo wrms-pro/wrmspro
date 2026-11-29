@@ -53,6 +53,12 @@ function generateSlug(text: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+function assertAdminBlogAccess(ctx: { isSuperAdmin: boolean; isAdmin: boolean; role: string }) {
+  if (!ctx.isSuperAdmin && !ctx.isAdmin && ctx.role !== 'owner' && ctx.role !== 'admin') {
+    throw new Error('Unauthorized: only administrators can manage blog articles')
+  }
+}
+
 /**
  * List all blog posts for the current organization with optional status and search filtering.
  */
@@ -63,8 +69,10 @@ export async function listAdminBlogPosts(options?: {
   offset?: number
 }) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const where: Record<string, unknown> = { organizationId }
 
         if (options?.status && options.status !== 'all') {
@@ -137,7 +145,8 @@ export async function listAdminBlogPosts(options?: {
           total,
           counts: statusCounts,
         }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BLOG }],
     }
@@ -149,8 +158,10 @@ export async function listAdminBlogPosts(options?: {
  */
 export async function getAdminBlogPost(id: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const post = await tx.blogPost.findFirst({
           where: { id, organizationId },
           include: {
@@ -170,7 +181,8 @@ export async function getAdminBlogPost(id: string) {
           ...post,
           tags: post.tags.map((t) => t.tag),
         }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BLOG }],
     }
@@ -182,8 +194,10 @@ export async function getAdminBlogPost(id: string) {
  */
 export async function saveBlogPost(input: SaveBlogPostInput) {
   return withAuth(
-    async ({ organizationId, userId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId, userId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const cleanContent = sanitizeHtml(input.content)
         const readingMinutes = calculateReadingMinutes(cleanContent)
         const baseSlug = generateSlug(input.slug?.trim() || input.title)
@@ -330,9 +344,11 @@ export async function saveBlogPost(input: SaveBlogPostInput) {
         revalidatePath('/blog')
         revalidatePath(`/blog/${slug}`)
         revalidatePath('/(public)/blog')
+        revalidatePath('/admin/blog')
 
         return { success: true, id: postId, slug }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.BLOG }],
     }
@@ -344,8 +360,10 @@ export async function saveBlogPost(input: SaveBlogPostInput) {
  */
 export async function deleteBlogPost(id: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const post = await tx.blogPost.findFirst({
           where: { id, organizationId },
         })
@@ -370,8 +388,10 @@ export async function deleteBlogPost(id: string) {
 
         revalidatePath('/blog')
         revalidatePath(`/blog/${post.slug}`)
+        revalidatePath('/admin/blog')
         return { success: true }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.DELETE, subject: PermissionSubject.BLOG }],
     }
@@ -383,8 +403,10 @@ export async function deleteBlogPost(id: string) {
  */
 export async function publishBlogPost(id: string, publish: boolean) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         const post = await tx.blogPost.findFirst({
           where: { id, organizationId },
         })
@@ -414,8 +436,10 @@ export async function publishBlogPost(id: string, publish: boolean) {
 
         revalidatePath('/blog')
         revalidatePath(`/blog/${updated.slug}`)
+        revalidatePath('/admin/blog')
         return { success: true, status: updated.status }
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.APPROVE, subject: PermissionSubject.BLOG }],
     }
@@ -563,15 +587,18 @@ export async function generateDraftTopicHook(promptOrTopic?: string) {
  */
 export async function getBlogCategories() {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async (ctx) => {
+      assertAdminBlogAccess(ctx)
+      const { organizationId } = ctx
+      return withTenant(organizationId, async (tx) => {
         return tx.blogCategory.findMany({
           where: { organizationId },
           take: 100,
           orderBy: { name: 'asc' },
           include: { _count: { select: { posts: true } } },
         })
-      }),
+      })
+    },
     {
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.BLOG }],
     }
@@ -648,4 +675,79 @@ export async function seedDefaultBlogPosts(organizationId: string) {
       readingMinutes: 3,
     },
   })
+}
+
+/**
+ * Day-one automation: automatically creates and publishes a high-quality,
+ * SEO-optimized starter article with featured image upon workshop creation.
+ */
+export async function autoPublishDayOneBlogPost(
+  organizationId: string,
+  workshopName?: string
+): Promise<{ success: boolean; id?: string }> {
+  try {
+    const { db } = await import('@/lib/db')
+    const count = await db.blogPost.count({ where: { organizationId } })
+    if (count > 0) return { success: true }
+
+    const now = new Date()
+    const baseSlug = 'grow-your-auto-repair-business-with-modern-workshop-software'
+    const existing = await db.blogPost.findFirst({
+      where: { organizationId, slug: baseSlug },
+    })
+    const slug = existing ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug
+
+    const post = await db.blogPost.create({
+      data: {
+        organizationId,
+        title: '5 Ways Workshop Management Software Grows Your Business',
+        slug,
+        description:
+          'Discover how modern workshop management software streamlines auto repair shop management, digital vehicle inspections, and invoicing to drive business growth.',
+        coverImage: '/images/blog/day-one-automation.png',
+        content: `<h1>5 Ways Workshop Management Software Grows Your Business</h1>
+<p>Running an automotive workshop is more demanding than ever. Between juggling paper job cards, fielding technician questions, chasing unpaid invoices, and dealing with lost inventory, workshop owners frequently find themselves trapped working <em>in</em> the business rather than working <em>on</em> it.</p>
+<p>Adopting dedicated <strong>workshop management software</strong> is the single most effective operational upgrade you can make to eliminate administrative bottlenecks, build customer trust, and accelerate your <strong>automotive business growth</strong>. Here are five proven ways modern digital systems take your workshop to the next level.</p>
+
+<h2>1. Go Digital with Vehicle Inspections</h2>
+<p>Paper clipboards and illegible handwriting slow down technicians and leave customers feeling skeptical. With modern <strong>digital vehicle inspections</strong> (DVI), technicians document millimeter brake pad measurements, tyre tread depths, and attach high-definition photos or videos directly from mobile tablets in the service bay.</p>
+<p>When vehicle owners visually see their worn brake rotors or leaking valve cover gaskets alongside transparent urgency indicators, authorization rates soar. Clear digital reports eliminate suspicion, protect consumer trust, and significantly lift average repair order (ARO) values.</p>
+
+<h2>2. Streamline Invoicing and Get Paid Faster</h2>
+<p>Delayed or inaccurate billing strangles workshop cash flow. Relying on disconnected spreadsheets or generic desktop software frequently leads to missed billable hours, uncharged shop consumables, and prolonged payment disputes.</p>
+<p>Integrated <strong>workshop invoicing software</strong> instantly converts completed jobs and labor presets into Australian GST-compliant tax invoices in one click. Automated online payment links and instant reconciliation mean your workshop gets paid upon vehicle handover rather than waiting 30 or 60 days.</p>
+
+<h2>3. Improve Customer Retention with Automated Reminders</h2>
+<p>Long-term profitability in <strong>auto repair shop management</strong> is driven by repeat maintenance visits. Yet when service reminders are managed manually on whiteboards or calendars, hundreds of vehicle owners slip through the cracks each year.</p>
+<p>Cloud workshop platforms automate personalised SMS and email reminders for upcoming logbook services, safety inspections, registration renewals, and deferred maintenance. Automated follow-ups ensure your bays remain fully booked weeks in advance with zero manual phone tag.</p>
+
+<h2>4. Track Inventory and Stop Parts Leakage</h2>
+<p>Unaccounted oil, forgotten filters, and unallocated parts quietly erode profitability. Without real-time tracking, workshops purchase duplicates of stock already sitting on shelves or face delays when parts aren't available for booked jobs.</p>
+<p>Real-time parts inventory tracking ties every component directly to a specific vehicle work order. Automated reordering thresholds and purchase order tracking ensure fast turnaround times while protecting your gross margins.</p>
+
+<h2>5. Scale Your Automotive Business with Real-Time Analytics</h2>
+<p>You cannot improve what you do not measure. Comprehensive workshop analytics provide real-time visibility into technician efficiency, bay utilization, labor recovery rates, and gross profit margins across every service category.</p>
+<p>With actionable data at your fingertips, you can identify your most profitable services, reward high-performing technicians, and make informed strategic investments to expand your workshop operations.</p>
+
+<hr />
+
+<h2>Accelerate Your Workshop Growth with WRMS Pro</h2>
+<p>Transitioning from scattered manual processes to a unified, modern platform transforms daily workshop chaos into smooth, predictable profitability. Built specifically for automotive repairers, WRMS Pro unites job management, digital vehicle inspections, parts inventory, and GST invoicing into one intuitive platform.</p>
+<p>Ready to unlock sustainable automotive business growth? <a href="/auth/sign-up">Start your 14-day free trial of WRMS Pro</a> today or explore our flexible <a href="/pricing">plans and pricing</a> to see how we help modern workshops thrive.</p>`,
+        author: workshopName?.trim() ? `${workshopName.trim()} Team` : 'WRMS Pro Editorial Team',
+        status: 'published',
+        publishedAt: now,
+        readingMinutes: 4,
+      },
+    })
+
+    revalidatePath('/blog')
+    revalidatePath(`/blog/${slug}`)
+    revalidatePath('/admin/blog')
+
+    return { success: true, id: post.id }
+  } catch {
+    // Non-blocking: failure in starter article does not prevent workshop creation
+    return { success: false }
+  }
 }

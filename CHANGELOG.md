@@ -2,6 +2,43 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.8.0] - 2026-11-29 (Revert Public Demo to Previous Onboarding Flow, Blog to Admin Only & Account Settings Parity)
+
+### Changed & Restored
+- **Revert Public Demo Entry Points & Restore Previous Navigation**:
+  - Removed the public "See Live Demo" outline button from public navigation headers ([`src/app/(public)/auth-buttons.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/app/(public)/auth-buttons.tsx)), restoring clean "Sign in" and "Get started" CTAs.
+  - Restored hero secondary CTA in [`src/app/(public)/page.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/app/(public)/page.tsx) to `{ href: '/pricing', label: 'See pricing' }` when `NEXT_PUBLIC_DEMO_URL` is unset, and removed public demo link from mobile navigation drawer.
+  - Removed `<DemoBanner isDemo={isDemoMode} />` from the public root layout ([`src/app/layout.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/app/layout.tsx)).
+  - Hardened [`src/hooks/use-demo-readonly.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/hooks/use-demo-readonly.ts) so authenticated users in regular (non-demo) organizations are never flagged as demo users even if stale cookies linger.
+
+- **Onboarding Flow Verification (Isolated Demo Data vs Clean State)**:
+  - Preserved and verified the 5-step onboarding wizard in [`src/features/onboarding/Components/OnboardingWizard.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/features/onboarding/Components/OnboardingWizard.tsx): Welcome → Workshop Name → Data Choice (Sample Data vs Clean State) → Plan Selection → Provisioning.
+  - Confirmed `seedSampleData()` in [`src/features/onboarding/Actions/provisionOnboarding.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/features/onboarding/Actions/provisionOnboarding.ts) generates isolated workshop records (vehicles, customers, service records, suppliers, inventory, labor presets) strictly scoped to the newly provisioned `organizationId`.
+  - Verified that users selecting "Clean state" get a pristine workshop without sample records.
+
+- **Account Settings Parity (Active Sessions Management)**:
+  - Added active session tracking, inspection, and revocation across all account types (paying, trial, admin) in [`src/app/(authenticated)/settings/account/account-settings.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/app/(authenticated)/settings/account/account-settings.tsx).
+  - Created [`src/features/settings/Lib/userAgent.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/features/settings/Lib/userAgent.ts) providing user-agent parsing into OS, browser, device type, and icon.
+  - Implemented `listUserSessions()`, `revokeUserSession(sessionId)`, and `revokeOtherUserSessions()` in [`src/features/settings/Actions/accountActions.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/features/settings/Actions/accountActions.ts), securely querying `db.session` strictly scoped to the authenticated caller (`userId`).
+  - Added Active Sessions AppCard in account settings displaying device icons, browser/OS information, IP address, formatted last active timestamps, "Current device" badge, per-session revocation, and "Revoke all other sessions" button.
+  - Documented session revocation in [`src/__tests__/lib/unpermissioned-actions.test.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/__tests__/lib/unpermissioned-actions.test.ts).
+
+- **Relocate Blog Management Exclusively to Admin Panel & Day-One Automation**:
+  - Removed `blogItems` navigation from standard workshop sidebar ([`src/components/app-sidebar.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/components/app-sidebar.tsx)).
+  - Added Blog management link and description to the central Admin navigation ([`src/app/(authenticated)/admin/admin-nav.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/app/(authenticated)/admin/admin-nav.tsx)), synced across all 12 localization files (`messages/*/admin.json`) with clean UTF-8.
+  - Implemented Admin Blog pages under [`src/app/(authenticated)/admin/blog/page.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/app/(authenticated)/admin/blog/page.tsx) and [`src/app/(authenticated)/admin/blog/edit/[id]/page.tsx`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/app/(authenticated)/admin/blog/edit/[id]/page.tsx).
+  - Replaced legacy `/blog-admin` paths with server-side 308 redirects to `/admin/blog`.
+  - Updated blog editor cancel/save links, blogger redirect logic in `layout.tsx`, and command palette shortcuts (`registry.ts`) to `/admin/blog`.
+  - Enforced server-side admin authorization (`assertAdminBlogAccess()`) on all blog mutation actions in [`src/features/blog/Actions/blogActions.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/features/blog/Actions/blogActions.ts).
+  - Implemented Day-One automated welcome blog post publication (`autoPublishDayOneBlogPost`) invoked during workshop provisioning in [`src/features/onboarding/Actions/provisionOnboarding.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/features/onboarding/Actions/provisionOnboarding.ts).
+
+- **Tests & Verification**:
+  - Added unit test suites [`src/__tests__/features/settings/account-sessions.test.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/__tests__/features/settings/account-sessions.test.ts) (7 passed) and [`src/__tests__/features/admin/blog-admin-parity.test.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/__tests__/features/admin/blog-admin-parity.test.ts) (7 passed).
+  - Validated Prisma schema (`npx prisma validate` - Passed).
+  - Validated TypeScript (`npx tsc --noEmit` - 0 errors).
+  - Validated Biome check (`npx biome check .` - 1,575 files checked, 0 errors).
+  - Completed full Next.js production build (`npm run build` - 254 static & dynamic routes generated with exit code 0).
+
 ## [v2.7.1] - 2026-11-29 (Demo Workshop Rename to "Demo WRMS Workshop")
 
 ### Changed

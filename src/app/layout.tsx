@@ -16,7 +16,6 @@ import { PWAServiceWorker } from '@/components/pwa-service-worker'
 import { PostHogProvider } from '@/components/posthog-provider'
 import { isCloudMode } from '@/lib/features'
 import { isDemoMode } from '@/lib/demo'
-import { DemoBanner } from '@/components/demo-banner'
 import { DemoReadOnlyProvider } from '@/components/demo-readonly-provider'
 import { BannerSlotProvider } from '@/components/banner-slot'
 import { ConnectionStatus } from '@/components/connection-status'
@@ -190,10 +189,7 @@ export default async function RootLayout({
                     <Suspense fallback={null}>
                       <NavigationProgress />
                     </Suspense>
-                    <BannerSlotProvider>
-                      <DemoBanner isDemo={isDemoMode} />
-                      {children}
-                    </BannerSlotProvider>
+                    <BannerSlotProvider>{children}</BannerSlotProvider>
                     <GlassModal />
                     {/* Centred at the bottom, and lifted clear of the mobile
                         bottom nav so a toast never lands on the tab bar. */}

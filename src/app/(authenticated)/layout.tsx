@@ -140,8 +140,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Enforce Blogger role isolation: a staff member assigned dedicated Blogger role
   // is strictly isolated to the Blog module and blocked from all core workshop routes.
   if (isBloggerRole(membership)) {
-    if (!pathname.startsWith('/blog-admin') && !pathname.startsWith('/api/blog')) {
-      redirect('/blog-admin')
+    if (!pathname.startsWith('/admin/blog') && !pathname.startsWith('/api/blog')) {
+      redirect('/admin/blog')
     }
   }
 

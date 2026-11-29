@@ -1,8 +1,7 @@
 'use server'
 
 import { db } from '@/lib/db'
-import { withAuth } from '@/lib/with-auth'
-import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { withAuth, type ActionResult } from '@/lib/with-auth'
 import { z } from 'zod'
 import crypto from 'crypto'
 import { demoGuard } from '@/lib/demo'
@@ -127,10 +126,105 @@ export async function requestEmailChange(data: { email: string; currentPassword?
       return { sent: true }
     },
     {
-      requiredPermissions: [
-        { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
-      ],
       skipSubscriptionCheck: true,
     }
+  )
+}
+
+import { parseUserAgent, type UserSessionInfo } from '../Lib/userAgent'
+export type { UserSessionInfo }
+
+/**
+ * List all active sessions for the currently signed-in user.
+ * Users only see their own sessions.
+ */
+export async function listUserSessions(): Promise<ActionResult<UserSessionInfo[]>> {
+  return withAuth(
+    async ({ userId }) => {
+      const currentHeaders = await headers()
+      const session = await auth.api.getSession({ headers: new Headers(currentHeaders) })
+      const currentToken = session?.session?.token
+
+      const activeSessions = await db.session.findMany({
+        where: {
+          userId,
+          expiresAt: { gt: new Date() },
+        },
+        orderBy: { updatedAt: 'desc' },
+      })
+
+      const formatted: UserSessionInfo[] = activeSessions.map((s) => {
+        const { browser, os, deviceType } = parseUserAgent(s.userAgent)
+        return {
+          id: s.id,
+          ipAddress: s.ipAddress,
+          userAgent: s.userAgent,
+          createdAt: s.createdAt,
+          updatedAt: s.updatedAt,
+          expiresAt: s.expiresAt,
+          isCurrent: s.token === currentToken,
+          browser,
+          os,
+          deviceType,
+        }
+      })
+
+      return formatted
+    },
+    { skipSubscriptionCheck: true, readOnly: true }
+  )
+}
+
+/**
+ * Revoke a specific session for the currently signed-in user.
+ * Enforces server-side authorization: user can only revoke their own session.
+ */
+export async function revokeUserSession(
+  sessionId: string
+): Promise<ActionResult<{ success: boolean }>> {
+  return withAuth(
+    async ({ userId }) => {
+      demoGuard()
+
+      const targetSession = await db.session.findFirst({
+        where: { id: sessionId, userId },
+      })
+
+      if (!targetSession) {
+        throw new Error('Session not found or not authorized to revoke')
+      }
+
+      await db.session.delete({
+        where: { id: sessionId },
+      })
+
+      return { success: true }
+    },
+    { skipSubscriptionCheck: true }
+  )
+}
+
+/**
+ * Revoke all other sessions for the currently signed-in user, leaving only the current session.
+ */
+export async function revokeOtherUserSessions(): Promise<ActionResult<{ count: number }>> {
+  return withAuth(
+    async ({ userId }) => {
+      demoGuard()
+
+      const currentHeaders = await headers()
+      const session = await auth.api.getSession({ headers: new Headers(currentHeaders) })
+      const currentToken = session?.session?.token
+
+      const result = await db.session.deleteMany({
+        where: {
+          userId,
+          ...(currentToken ? { NOT: { token: currentToken } } : {}),
+        },
+      })
+
+      return { count: result.count }
+    },
+    { skipSubscriptionCheck: true }
   )
 }

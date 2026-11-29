@@ -15,6 +15,10 @@
     "settings": {
       "title": "Impostazioni",
       "description": "Configurazione della piattaforma"
+    },
+    "blog": {
+      "title": "Blog",
+      "description": "Manage marketing articles & tutorials"
     }
   },
   "layout": {
@@ -50,7 +54,7 @@
     "demotedSuccess": "Utente retrocesso con successo",
     "failedUpdate": "Aggiornamento utente non riuscito",
     "deleteTitle": "Elimina utente",
-    "deleteConfirm": "Sei sicuro di voler eliminare permanentemente \"{name}\" ({email})? Questa azione non può essere annullata.",
+    "deleteConfirm": "Sei sicuro di voler eliminare permanentemente \"{name}\" ({email})? Questa azione non puÃ² essere annullata.",
     "delete": "Elimina",
     "deletedSuccess": "Utente eliminato con successo",
     "failedDelete": "Eliminazione utente non riuscita",
@@ -70,7 +74,7 @@
     "noOrganizations": "Nessuna organizzazione trovata.",
     "none": "Nessuno",
     "deleteTitle": "Elimina organizzazione",
-    "deleteConfirm": "Sei sicuro di voler eliminare permanentemente \"{name}\" e tutti i suoi dati? Questa azione non può essere annullata.",
+    "deleteConfirm": "Sei sicuro di voler eliminare permanentemente \"{name}\" e tutti i suoi dati? Questa azione non puÃ² essere annullata.",
     "delete": "Elimina",
     "deletedSuccess": "Organizzazione eliminata con successo",
     "failedDelete": "Eliminazione organizzazione non riuscita",
@@ -84,7 +88,7 @@
     "requireEmailVerification": "Richiedi verifica email",
     "requireEmailVerificationHint": "I nuovi utenti devono verificare il proprio indirizzo email prima di accedere alla piattaforma",
     "emailTitle": "Impostazioni email",
-    "emailDescription": "Provider email della piattaforma — Utilizzato per le email a livello di sistema come il ripristino della password e gli inviti al team. Questo è anche il provider email predefinito per tutte le organizzazioni. Le organizzazioni possono configurare opzionalmente il proprio provider email in Impostazioni > Email.",
+    "emailDescription": "Provider email della piattaforma â€” Utilizzato per le email a livello di sistema come il ripristino della password e gli inviti al team. Questo Ã¨ anche il provider email predefinito per tutte le organizzazioni. Le organizzazioni possono configurare opzionalmente il proprio provider email in Impostazioni > Email.",
     "smtpHost": "Host SMTP",
     "smtpPort": "Porta SMTP",
     "username": "Nome utente",
@@ -104,7 +108,7 @@
     "awsRegion": "Regione AWS",
     "accessKeyId": "ID chiave di accesso",
     "secretAccessKey": "Chiave di accesso segreta",
-    "awsRegionHint": "La regione AWS in cui è configurato SES (es. us-east-1, eu-west-1)",
+    "awsRegionHint": "La regione AWS in cui Ã¨ configurato SES (es. us-east-1, eu-west-1)",
     "sendTestEmail": "Invia email di prova",
     "testEmailHint": "Salva prima le impostazioni, poi invia un'email di prova al tuo account",
     "saveSettings": "Salva impostazioni",
@@ -125,11 +129,11 @@
     "never": "Mai",
     "lastLogin": "Ultimo accesso",
     "organizations": "Organizzazioni",
-    "noOrganizations": "Non è membro di alcuna organizzazione",
+    "noOrganizations": "Non Ã¨ membro di alcuna organizzazione",
     "role": "Ruolo",
     "notVerified": "Email non verificata",
     "markVerified": "Segna l'email come verificata",
-    "markedVerified": "Email segnata come verificata. L'utente può ora accedere.",
+    "markedVerified": "Email segnata come verificata. L'utente puÃ² ora accedere.",
     "markVerifiedFailed": "Impossibile segnare l'email come verificata"
   },
   "orgDetails": {
@@ -173,6 +177,6 @@
     "grantFailed": "Impossibile concedere l'accesso",
     "revoked": "Accesso rimosso",
     "revokeFailed": "Impossibile rimuovere l'accesso",
-    "stripeNote": "Questa officina paga tramite Stripe. La concessione vale subito, ma il prossimo rinnovo Stripe può ripristinare il piano a pagamento."
+    "stripeNote": "Questa officina paga tramite Stripe. La concessione vale subito, ma il prossimo rinnovo Stripe puÃ² ripristinare il piano a pagamento."
   }
 }

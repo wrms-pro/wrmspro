@@ -3,12 +3,13 @@ import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { redirect } from 'next/navigation'
 import { AccountSettings } from './account-settings'
+import { parseUserAgent, type UserSessionInfo } from '@/features/settings/Lib/userAgent'
 
 export default async function AccountSettingsPage() {
   const session = await auth.api.getSession({ headers: new Headers(await headers()) })
   if (!session) redirect('/auth/sign-in')
 
-  const [user, verificationSetting, credential] = await Promise.all([
+  const [user, verificationSetting, credential, sessions] = await Promise.all([
     db.user.findUnique({
       where: { id: session.user.id },
       select: { twoFactorEnabled: true, emailVerified: true },
@@ -24,7 +25,31 @@ export default async function AccountSettingsPage() {
       where: { userId: session.user.id, providerId: 'credential' },
       select: { id: true },
     }),
+    db.session.findMany({
+      where: {
+        userId: session.user.id,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { updatedAt: 'desc' },
+    }),
   ])
+
+  const currentToken = session.session?.token
+  const initialSessions: UserSessionInfo[] = sessions.map((s) => {
+    const { browser, os, deviceType } = parseUserAgent(s.userAgent)
+    return {
+      id: s.id,
+      ipAddress: s.ipAddress,
+      userAgent: s.userAgent,
+      createdAt: s.createdAt,
+      updatedAt: s.updatedAt,
+      expiresAt: s.expiresAt,
+      isCurrent: s.token === currentToken,
+      browser,
+      os,
+      deviceType,
+    }
+  })
 
   return (
     <AccountSettings
@@ -32,6 +57,7 @@ export default async function AccountSettingsPage() {
       emailVerified={user?.emailVerified ?? false}
       emailVerificationRequired={true}
       hasPassword={!!credential}
+      initialSessions={initialSessions}
     />
   )
 }

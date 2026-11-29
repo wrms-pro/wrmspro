@@ -60,6 +60,10 @@ const NO_CHECK_NEEDED: Record<string, string> = {
   'users/Actions/versionActions.ts::markVersionSeen': "The caller's own last-seen version marker.",
   'signatures/Actions/signatureActions.ts::deleteMemberSignature':
     "The caller's own digital touch signature, scoped by userId.",
+  'settings/Actions/accountActions.ts::revokeUserSession':
+    "The caller's own signed-in device sessions, strictly scoped by userId.",
+  'settings/Actions/accountActions.ts::revokeOtherUserSessions':
+    "The caller's own signed-in device sessions, strictly scoped by userId.",
   'settings/Actions/deleteAccount.ts::deleteAccount':
     "Deletes the caller's own account. Requiring a permission would let an " +
     'organisation trap someone in it.',

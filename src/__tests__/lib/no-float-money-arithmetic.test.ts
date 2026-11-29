@@ -80,10 +80,6 @@ const ALLOWED: Record<string, string> = {
   'const notInspected = counts.total - counts.inspected': 'counts of inspection items',
   'if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100))':
     'upload progress in bytes',
-
-  // Demo fixture, generated once and never invoiced.
-  'const oilSubtotal = oilParts.reduce((sum, p) => sum + p.total, 0) + oilLaborTotal':
-    'sample seed data',
 }
 
 function sourceFiles(dir: string, out: string[] = []): string[] {

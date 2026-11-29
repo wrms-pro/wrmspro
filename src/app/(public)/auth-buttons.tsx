@@ -36,14 +36,6 @@ export function AuthButtons() {
 
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      <Button
-        asChild
-        variant="outline"
-        size="sm"
-        className="hidden sm:inline-flex border-brand/40 bg-brand/5 text-foreground hover:bg-brand/10 font-medium"
-      >
-        <Link href="/api/demo/login">See Live Demo</Link>
-      </Button>
       <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
         <Link href="/auth/sign-in">Sign in</Link>
       </Button>

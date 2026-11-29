@@ -28,6 +28,10 @@ export interface SampleDataIds {
   serviceRecords: string[]
   quotes: string[]
   inspections: string[]
+  invoices?: string[]
+  suppliers?: string[]
+  inventoryParts?: string[]
+  technicians?: string[]
 }
 
 export const EMPTY_SAMPLE_IDS: SampleDataIds = {
@@ -36,6 +40,10 @@ export const EMPTY_SAMPLE_IDS: SampleDataIds = {
   serviceRecords: [],
   quotes: [],
   inspections: [],
+  invoices: [],
+  suppliers: [],
+  inventoryParts: [],
+  technicians: [],
 }
 
 export function parseSampleDataIds(value: string | null | undefined): SampleDataIds {
@@ -50,6 +58,10 @@ export function parseSampleDataIds(value: string | null | undefined): SampleData
       serviceRecords: list(parsed.serviceRecords),
       quotes: list(parsed.quotes),
       inspections: list(parsed.inspections),
+      invoices: list(parsed.invoices),
+      suppliers: list(parsed.suppliers),
+      inventoryParts: list(parsed.inventoryParts),
+      technicians: list(parsed.technicians),
     }
   } catch {
     return { ...EMPTY_SAMPLE_IDS }
@@ -62,6 +74,10 @@ export function hasAnySampleIds(ids: SampleDataIds): boolean {
     ids.vehicles.length > 0 ||
     ids.serviceRecords.length > 0 ||
     ids.quotes.length > 0 ||
-    ids.inspections.length > 0
+    ids.inspections.length > 0 ||
+    (ids.invoices?.length ?? 0) > 0 ||
+    (ids.suppliers?.length ?? 0) > 0 ||
+    (ids.inventoryParts?.length ?? 0) > 0 ||
+    (ids.technicians?.length ?? 0) > 0
   )
 }

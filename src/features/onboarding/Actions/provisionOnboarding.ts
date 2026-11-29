@@ -74,16 +74,19 @@ export async function provisionOnboarding(
       team: { price: PLAN_PRICING.team.monthly, maxMembers: PLAN_PRICING.team.users },
       large: { price: PLAN_PRICING.large.monthly, maxMembers: PLAN_PRICING.large.users },
     }
-    const planMeta = planMetaMap[plan] ?? { price: 0, maxMembers: 1 }
+    // When the user selects "Demo" (loadSampleData = true), unlock ALL features
+    // by granting the top-tier 'large' plan trial, removing all paywalls and restrictions.
+    const effectivePlan = loadSampleData ? 'large' : plan
+    const planMeta = planMetaMap[effectivePlan] ?? { price: 0, maxMembers: 15 }
 
     // Set a dummy price ID for the plan
-    const dummyPriceId = `price_dummy_${plan}`
+    const dummyPriceId = `price_dummy_${effectivePlan}`
 
     // Upsert plan if needed
     const subscriptionPlan = await db.subscriptionPlan.upsert({
       where: { stripePriceId: dummyPriceId },
       create: {
-        name: plan,
+        name: effectivePlan,
         stripePriceId: dummyPriceId,
         price: planMeta.price,
         interval: 'month',
@@ -123,10 +126,10 @@ export async function provisionOnboarding(
         create: {
           organizationId: org.id,
           key: 'license.plan',
-          value: plan,
+          value: effectivePlan,
           userId: session.user.id,
         },
-        update: { value: plan },
+        update: { value: effectivePlan },
       })
     )
 

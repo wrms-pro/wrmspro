@@ -30,6 +30,10 @@ vi.mock('@/lib/db', () => ({
     serviceRecord: { count: vi.fn(), deleteMany: vi.fn() },
     quote: { deleteMany: vi.fn() },
     inspection: { deleteMany: vi.fn() },
+    invoice: { deleteMany: vi.fn() },
+    inventoryPart: { deleteMany: vi.fn() },
+    supplier: { deleteMany: vi.fn() },
+    technician: { deleteMany: vi.fn() },
     // The audit entry this action writes. Supplied even though nothing here
     // asserts on it: `logAudit` swallows its own failures, so leaving it out
     // means the test exercises the error path and passes anyway.
@@ -60,6 +64,10 @@ const SAMPLE_IDS = {
   serviceRecords: ['s1', 's2', 's3'],
   quotes: ['q1'],
   inspections: ['i1'],
+  invoices: ['inv1'],
+  inventoryParts: ['p1'],
+  suppliers: ['sup1'],
+  technicians: ['tech1'],
 }
 
 function setupAuth() {
@@ -118,6 +126,9 @@ describe('removeSampleData', () => {
     expect(result.success).toBe(true)
     expect(result.data).toEqual({ removed: true })
 
+    expect(db.invoice.deleteMany).toHaveBeenCalledWith({
+      where: { organizationId: ORG, id: { in: SAMPLE_IDS.invoices } },
+    })
     expect(db.serviceRecord.deleteMany).toHaveBeenCalledWith({
       where: { organizationId: ORG, id: { in: SAMPLE_IDS.serviceRecords } },
     })
@@ -132,6 +143,15 @@ describe('removeSampleData', () => {
     })
     expect(db.customer.deleteMany).toHaveBeenCalledWith({
       where: { organizationId: ORG, id: { in: SAMPLE_IDS.customers } },
+    })
+    expect(db.inventoryPart.deleteMany).toHaveBeenCalledWith({
+      where: { organizationId: ORG, id: { in: SAMPLE_IDS.inventoryParts } },
+    })
+    expect(db.supplier.deleteMany).toHaveBeenCalledWith({
+      where: { organizationId: ORG, id: { in: SAMPLE_IDS.suppliers } },
+    })
+    expect(db.technician.deleteMany).toHaveBeenCalledWith({
+      where: { organizationId: ORG, id: { in: SAMPLE_IDS.technicians } },
     })
     expect(db.appSetting.delete).toHaveBeenCalledWith({
       where: { id: 'setting-1' },

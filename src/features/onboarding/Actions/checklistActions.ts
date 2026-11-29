@@ -139,6 +139,11 @@ export async function removeSampleData() {
         // transaction one -- there is no nesting, and `tx.$transaction` does not
         // exist. The enclosing withTenant already provides the atomicity the
         // batch was there for.
+        if (ids.invoices?.length) {
+          await tx.invoice.deleteMany({
+            where: { organizationId, id: { in: ids.invoices } },
+          })
+        }
         await tx.serviceRecord.deleteMany({
           where: { organizationId, id: { in: ids.serviceRecords } },
         })
@@ -154,6 +159,21 @@ export async function removeSampleData() {
         await tx.customer.deleteMany({
           where: { organizationId, id: { in: ids.customers } },
         })
+        if (ids.inventoryParts?.length) {
+          await tx.inventoryPart.deleteMany({
+            where: { organizationId, id: { in: ids.inventoryParts } },
+          })
+        }
+        if (ids.suppliers?.length) {
+          await tx.supplier.deleteMany({
+            where: { organizationId, id: { in: ids.suppliers } },
+          })
+        }
+        if (ids.technicians?.length) {
+          await tx.technician.deleteMany({
+            where: { organizationId, id: { in: ids.technicians } },
+          })
+        }
         await tx.appSetting.delete({ where: { id: row.id } })
 
         revalidatePath('/')

@@ -32,34 +32,70 @@ export function CompanySettings({
   const [workshopAddress, setWorkshopAddress] = useState(
     settings[SETTING_KEYS.WORKSHOP_ADDRESS] || ''
   )
+  const [workshopSlogan, setWorkshopSlogan] = useState(settings[SETTING_KEYS.WORKSHOP_SLOGAN] || '')
   const [workshopPhone, setWorkshopPhone] = useState(settings[SETTING_KEYS.WORKSHOP_PHONE] || '')
   const [workshopEmail, setWorkshopEmail] = useState(settings[SETTING_KEYS.WORKSHOP_EMAIL] || '')
   const [orgNumber, setOrgNumber] = useState(settings[SETTING_KEYS.INVOICE_ORG_NUMBER] || '')
+  const [orgNumberLabel, setOrgNumberLabel] = useState(
+    settings[SETTING_KEYS.ORG_NUMBER_LABEL] || ''
+  )
   const [logoUrl, setLogoUrl] = useState(settings[SETTING_KEYS.COMPANY_LOGO] || '')
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [showCreateOrg, setShowCreateOrg] = useState(false)
   const [newOrgName, setNewOrgName] = useState('')
   const [creatingOrg, setCreatingOrg] = useState(false)
   const logoInputRef = useRef<HTMLInputElement>(null)
+
   const handleSave = async () => {
+    // Validate email format if provided
+    if (workshopEmail.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(workshopEmail.trim())) {
+        toast.error('Please enter a valid email address')
+        return
+      }
+    }
+
     setSaving(true)
     const [renameResult, settingsResult] = await Promise.all([
       renameOrganization({ name: workshopName }),
       setSettings({
         [SETTING_KEYS.WORKSHOP_ADDRESS]: workshopAddress,
+        [SETTING_KEYS.WORKSHOP_SLOGAN]: workshopSlogan,
         [SETTING_KEYS.WORKSHOP_PHONE]: workshopPhone,
-        [SETTING_KEYS.WORKSHOP_EMAIL]: workshopEmail,
+        [SETTING_KEYS.WORKSHOP_EMAIL]: workshopEmail.trim(),
         [SETTING_KEYS.INVOICE_ORG_NUMBER]: orgNumber,
+        [SETTING_KEYS.ORG_NUMBER_LABEL]: orgNumberLabel.trim(),
       }),
     ])
     setSaving(false)
+
     if (!renameResult.success || !settingsResult.success) {
       toast.error(renameResult.error || settingsResult.error || t('company.failedSave'))
       return
     }
+
+    router.refresh()
     toast.success(t('company.settingsSaved'))
   }
+
   const handleLogoUpload = async (file: File) => {
+    // Client-side MIME and extension check
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']
+    const ext = file.name.split('.').pop()?.toLowerCase() || ''
+    const allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'svg']
+
+    if (!allowedTypes.includes(file.type) && !allowedExts.includes(ext)) {
+      toast.error('JPG, PNG, WebP, SVG — max 2MB')
+      return
+    }
+
+    // Client-side size check (max 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('File must be under 2MB')
+      return
+    }
+
     setUploadingLogo(true)
     const toastId = toast.loading(t('company.uploadingLogo'))
     try {
@@ -67,7 +103,7 @@ export function CompanySettings({
       formData.append('file', file)
       const res = await fetch('/api/protected/upload/logo', { method: 'POST', body: formData })
       if (!res.ok) {
-        const err = await res.json()
+        const err = await res.json().catch(() => ({}))
         toast.error(err.error || t('company.failedUploadLogo'), { id: toastId })
         setUploadingLogo(false)
         return
@@ -75,12 +111,14 @@ export function CompanySettings({
       const data = await res.json()
       await setSetting(SETTING_KEYS.COMPANY_LOGO, data.url)
       setLogoUrl(data.url)
+      router.refresh()
       toast.success(t('company.logoUpdated'), { id: toastId })
     } catch {
       toast.error(t('company.failedUploadLogo'), { id: toastId })
     }
     setUploadingLogo(false)
   }
+
   const handleCreateOrg = async () => {
     if (!newOrgName.trim()) return
     setCreatingOrg(true)
@@ -89,22 +127,28 @@ export function CompanySettings({
     if (result.success) {
       setShowCreateOrg(false)
       setNewOrgName('')
+      router.refresh()
       toast.success(t('company.companyCreated'))
     } else if (result.error) {
       toast.error(result.error)
     }
   }
+
   const handleRemoveLogo = async () => {
     await setSetting(SETTING_KEYS.COMPANY_LOGO, '')
     setLogoUrl('')
+    router.refresh()
+    toast.success('Logo removed')
   }
+
   return (
     <div className="space-y-4">
       <ReadOnlyBanner />
       <ReadOnlyWrapper>
-        <AppCard icon={ImageIcon} title={t('company.logoTitle')}>
+        {/* A.1 Card: Company Logo */}
+        <AppCard id="company-logo" icon={ImageIcon} title={t('company.logoTitle')}>
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/50">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted/50 p-1">
               {logoUrl ? (
                 <Image
                   src={logoUrl}
@@ -112,13 +156,13 @@ export function CompanySettings({
                   width={64}
                   height={64}
                   unoptimized
-                  className="object-contain"
+                  className="max-h-full max-w-full object-contain"
                 />
               ) : (
-                <ImageIcon className="h-6 w-6 text-muted-foreground/50" />
+                <ImageIcon className="h-7 w-7 text-muted-foreground/40" />
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -131,14 +175,14 @@ export function CompanySettings({
                 ) : (
                   <Upload className="mr-1.5 h-3.5 w-3.5" />
                 )}
-                {t('company.upload')}
+                {logoUrl ? t('company.replace') || 'Replace' : t('company.upload')}
               </Button>
               {logoUrl && (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="text-destructive-text hover:text-destructive-text"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
                   onClick={handleRemoveLogo}
                 >
                   <Trash2 className="mr-1.5 h-3.5 w-3.5" />
@@ -160,10 +204,18 @@ export function CompanySettings({
             />
           </div>
         </AppCard>
-        <AppCard icon={Building2} title={t('company.detailsTitle')} contentClassName="space-y-4">
+
+        {/* A.2 Card: Company Details */}
+        <AppCard
+          id="company-details"
+          icon={Building2}
+          title={t('company.detailsTitle')}
+          contentClassName="space-y-4"
+        >
           <div className="grid gap-3 sm:grid-cols-2">
+            {/* 1. Company / Shop Name */}
             <div className="space-y-1">
-              <Label htmlFor="workshopName" className="text-xs">
+              <Label htmlFor="workshopName" className="text-xs font-medium">
                 {t('company.shopName')}
               </Label>
               <Input
@@ -173,8 +225,10 @@ export function CompanySettings({
                 onChange={(e) => setWorkshopName(e.target.value)}
               />
             </div>
+
+            {/* 2. Organization Number */}
             <div className="space-y-1">
-              <Label htmlFor="orgNumber" className="text-xs">
+              <Label htmlFor="orgNumber" className="text-xs font-medium">
                 {t('company.orgNumber')}
               </Label>
               <Input
@@ -184,19 +238,39 @@ export function CompanySettings({
                 onChange={(e) => setOrgNumber(e.target.value)}
               />
             </div>
+
+            {/* 3. Label for Organization Number */}
             <div className="space-y-1">
-              <Label htmlFor="workshopPhone" className="text-xs">
+              <Label htmlFor="orgNumberLabel" className="text-xs font-medium">
+                {t('company.orgNumberLabel')}
+              </Label>
+              <Input
+                id="orgNumberLabel"
+                placeholder={t('company.orgNumberLabelPlaceholder')}
+                value={orgNumberLabel}
+                maxLength={40}
+                onChange={(e) => setOrgNumberLabel(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">{t('company.orgNumberLabelHint')}</p>
+            </div>
+
+            {/* 4. Phone */}
+            <div className="space-y-1">
+              <Label htmlFor="workshopPhone" className="text-xs font-medium">
                 {t('company.phone')}
               </Label>
               <Input
                 id="workshopPhone"
+                type="tel"
                 placeholder={t('company.phonePlaceholder')}
                 value={workshopPhone}
                 onChange={(e) => setWorkshopPhone(e.target.value)}
               />
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="workshopEmail" className="text-xs">
+
+            {/* 5. Email */}
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="workshopEmail" className="text-xs font-medium">
                 {t('company.email')}
               </Label>
               <Input
@@ -207,23 +281,42 @@ export function CompanySettings({
                 onChange={(e) => setWorkshopEmail(e.target.value)}
               />
             </div>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="workshopAddress" className="text-xs">
-              {t('company.address')}
-            </Label>
-            <Textarea
-              id="workshopAddress"
-              placeholder={t('company.addressPlaceholder')}
-              rows={2}
-              value={workshopAddress}
-              onChange={(e) => setWorkshopAddress(e.target.value)}
-            />
+
+            {/* 6. Slogan */}
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="workshopSlogan" className="text-xs font-medium">
+                {t('company.slogan')}
+              </Label>
+              <Input
+                id="workshopSlogan"
+                placeholder={t('company.sloganPlaceholder')}
+                maxLength={160}
+                value={workshopSlogan}
+                onChange={(e) => setWorkshopSlogan(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">{t('company.sloganHint')}</p>
+            </div>
+
+            {/* 7. Address */}
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="workshopAddress" className="text-xs font-medium">
+                {t('company.address')}
+              </Label>
+              <Textarea
+                id="workshopAddress"
+                placeholder={t('company.addressPlaceholder')}
+                rows={3}
+                value={workshopAddress}
+                onChange={(e) => setWorkshopAddress(e.target.value)}
+              />
+            </div>
           </div>
         </AppCard>
+
+        {/* Save actions */}
         <SaveButton>
           <div className="flex items-center justify-between">
-            <Button size="sm" onClick={handleSave} disabled={saving}>
+            <Button data-save-shortcut size="sm" onClick={handleSave} disabled={saving}>
               {saving ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
               ) : (
@@ -231,15 +324,21 @@ export function CompanySettings({
               )}
               {t('company.saveCompany')}
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setShowCreateOrg(true)}>
+            <Button
+              id="company-add-company"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowCreateOrg(true)}
+            >
               <Plus className="mr-1.5 h-3.5 w-3.5" />
               {t('company.addNewCompany')}
             </Button>
           </div>
         </SaveButton>
       </ReadOnlyWrapper>
+
       <Dialog open={showCreateOrg} onOpenChange={setShowCreateOrg}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>{t('company.addNewCompany')}</DialogTitle>
           </DialogHeader>

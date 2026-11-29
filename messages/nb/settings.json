@@ -223,7 +223,14 @@
     "serviceType": "Tjenestetype",
     "serviceTypeDescription": "Velg typen tjeneste verkstedet ditt tilbyr. Dette endrer feltetiketter i hele applikasjonen.",
     "automotive": "Bil",
-    "automotiveDescription": "Biler, lastebiler og andre kjøretøy"
+    "automotiveDescription": "Biler, lastebiler og andre kjøretøy",
+    "replace": "Replace",
+    "orgNumberLabel": "Betegnelse på organisasjonsnummer",
+    "orgNumberLabelPlaceholder": "Org.nummer",
+    "orgNumberLabelHint": "Skrives ut ved siden av nummeret på fakturaer og tilbud. La stå tomt for standarden på ditt språk, eller skriv hva det heter der du er, for eksempel ABN, VAT no. eller CVR.",
+    "slogan": "Slagord",
+    "sloganPlaceholder": "Service og reparasjon for alle merker",
+    "sloganHint": "Én linje under navnet på fakturaer og tilbud."
   },
   "account": {
     "profileTitle": "Profil",

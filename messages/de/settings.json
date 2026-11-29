@@ -223,7 +223,14 @@
     "serviceType": "Dienstleistungstyp",
     "serviceTypeDescription": "Wählen Sie die Art der Dienstleistung, die Ihre Werkstatt anbietet. Dies ändert die Feldbezeichnungen in der gesamten Anwendung.",
     "automotive": "Automobil",
-    "automotiveDescription": "Autos, LKWs und andere Straßenfahrzeuge"
+    "automotiveDescription": "Autos, LKWs und andere Straßenfahrzeuge",
+    "replace": "Replace",
+    "orgNumberLabel": "Bezeichnung der Organisationsnummer",
+    "orgNumberLabelPlaceholder": "Org.-Nr.",
+    "orgNumberLabelHint": "Wird auf Rechnungen und Angeboten neben der Nummer gedruckt. Leer lassen für die Standardbezeichnung in Ihrer Sprache, oder eintragen, wie sie bei Ihnen heißt, z. B. USt-IdNr., HRB oder UID.",
+    "slogan": "Slogan",
+    "sloganPlaceholder": "Ihre Meisterwerkstatt für alle Marken",
+    "sloganHint": "Eine Zeile unter Ihrem Namen auf Rechnungen und Angeboten."
   },
   "account": {
     "profileTitle": "Profil",

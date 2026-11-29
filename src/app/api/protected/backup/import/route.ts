@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'node:crypto'
 import { getAuthContext } from '@/lib/get-auth-context'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { db } from '@/lib/db'
 import { isDemoMode } from '@/lib/demo'
 import { clearPlanFor, UPLOAD_CATEGORIES } from '@/lib/backup/manifest'
@@ -315,6 +316,9 @@ export async function POST(request: NextRequest) {
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  const demoBlocked = await assertDemoReadOnlyAllowed(ctx.organizationId)
+  if (demoBlocked) return demoBlocked
 
   try {
     const { requireActiveSubscription } = await import('@/lib/features')

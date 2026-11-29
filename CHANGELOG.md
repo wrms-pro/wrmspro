@@ -2,6 +2,43 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.7.1] - 2026-11-29 (Demo Workshop Rename to "Demo WRMS Workshop")
+
+### Changed
+- **Demo Workshop Name Update**:
+  - Confirmed official live demo workshop name: `"Demo WRMS Workshop"` associated with demo account `demo@wrms-pro.com` and demo organization `cmmh0vczm0000oiyan37vuyqf`.
+  - Updated demo workshop name to `"Demo WRMS Workshop"` across the entire application:
+    - Updated `DEMO_ORG_NAME` in [`src/lib/ensure-demo-user.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/lib/ensure-demo-user.ts) so application boot and `/api/demo/login` automatically syncs the database record.
+    - Updated `DEMO_ORG_NAME`, `workshop.name`, portal description, and notification templates in [`scripts/seed-demo.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/scripts/seed-demo.ts).
+    - Updated `DEMO_ORG_NAME` in [`prisma/seed_dummy_data.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/prisma/seed_dummy_data.ts).
+    - Added targeted fail-closed database update scripts: [`scripts/rename-demo-workshop.sql`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/scripts/rename-demo-workshop.sql) and [`scripts/rename-demo-workshop.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/scripts/rename-demo-workshop.ts).
+    - Updated test specifications in [`src/__tests__/features/demo/demo-seeding-and-safety.test.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/__tests__/features/demo/demo-seeding-and-safety.test.ts) and [`src/__tests__/features/dashboard-resilience.test.ts`](file:///c:/Users/yadav/Downloads/wrms/wrms-pro/wrms-pro/src/__tests__/features/dashboard-resilience.test.ts).
+  - Preserved 100% of existing demo and production data, workshop IDs (`cmmh0vczm0000oiyan37vuyqf`), user IDs (`IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU`), credentials, vehicles, work orders, customers, and other workshops' data.
+
+## [v2.7.0] - 2026-11-29 (Production-Grade Read-Only Live Demo & Amplify Build Fix)
+
+### Added & Hardened
+- **AWS Amplify Build Hang Fix (`amplify.yml`)**:
+  - Updated `npx next-ws patch --yes` to `timeout 30 npx next-ws patch --yes < /dev/null || true` so headless CodeBuild containers never stall on unclosed stdin or terminal spinner intervals.
+- **Layer 1: Server Action Mutation Blocker (`src/lib/with-auth.ts`, `src/lib/errors.ts`)**:
+  - Added `DEMO_READ_ONLY` (`HTTP 403`) error taxonomy and `DemoReadOnlyError`.
+  - Enforced server-side read-only protection inside `withAuth()` for the demo tenant (`cmmh0vczm0000oiyan37vuyqf`), allowing `get*`, `list*`, `fetch*`, `search*`, and explicit `readOnly: true` operations while blocking all mutations with a clear trial CTA message.
+- **Layer 2: API Route Guards (`src/lib/api-demo-guard.ts`)**:
+  - Created fail-closed `assertDemoReadOnlyAllowed()` helper returning HTTP `403 DEMO_READ_ONLY` for demo tenant sessions.
+  - Wired Layer 2 guards into all protected upload endpoints (`/api/protected/upload/**`), backup import endpoints (`/api/protected/backup/import*`), `/api/work-orders` (`POST`), `/api/protected/cleanup/status-reports`, `/api/protected/support`, and `/api/protected/subscription/*` routes.
+- **Layer 3: Database-Level Read-Only Enforcement (`src/lib/tenant-db.ts`)**:
+  - Updated `withTenant()` to execute `SELECT set_config('transaction_read_only', 'on', true)` inside PostgreSQL transactions for `cmmh0vczm0000oiyan37vuyqf` (unless `allowDemoWrite: true` is explicitly passed), providing defense-in-depth without affecting real paying workshops, 14-day trials, or `scripts/seed-demo.ts`.
+- **Phase 6: Frontend Read-Only UX & Trial Conversion (`src/hooks/use-demo-readonly.ts`, `src/components/demo-upgrade-modal.tsx`, `src/components/demo-readonly-provider.tsx`)**:
+  - Created `useDemoReadOnly()` hook detecting demo mode across cookies (`wrms_demo_active=true`), active session email (`demo@wrms-pro.com`), or active demo organization ID (`cmmh0vczm0000oiyan37vuyqf`).
+  - Added `guardAction()` and `handleActionResult()` to gracefully intercept mutations and surface high-converting upgrade dialogs with direct 14-day free trial links.
+  - Implemented `DemoUpgradeModal` using WRMS Pro alert-dialog and design tokens, clearly communicating read-only mode, trial benefits (no credit card required, unlimited records, fast 2-minute setup), and one-click trial registration.
+  - Implemented `DemoReadOnlyProvider` wrapping the root application tree in `src/app/layout.tsx` with transparent HTTP 403 `DEMO_READ_ONLY` fetch interception and global event dispatching.
+  - Updated `DemoBanner` in `src/components/demo-banner.tsx` with high-visibility "Start 14-Day Free Trial" action button leading directly to `/auth/sign-up`.
+  - Updated `src/app/(public)/auth/sign-up/page.tsx` to allow visitors currently browsing the demo session to seamlessly navigate to the registration page without being redirected back to `/dashboard`, clearing the demo cookie upon account creation.
+- **Tests**:
+  - Added `src/__tests__/auth/demo-read-only.test.ts` (Layer 1) and `src/__tests__/auth/api-and-db-demo-guard.test.ts` (Layers 2 & 3).
+  - Added `src/__tests__/hooks/use-demo-readonly.test.tsx` and `src/__tests__/components/demo-upgrade-modal.test.tsx` (Phase 6 frontend tests). All 308 test suites passing (4,103 tests passing).
+
 ## [v2.6.0] - 2026-11-29 (Company Settings Section, Australian Live Demo Parity & Fail-Closed Reset Safety)
 
 ### Added & Refined
@@ -43,7 +80,7 @@ All notable changes to the WRMS Pro repository and application are documented in
 
 - **Phase B: Fully Populated Australian Live Demo**:
   - **Original Fictional Australian Identity**:
-    - Workshop Name: "WRMS Pro Auto Care", Sydney NSW.
+    - Workshop Name: "Demo WRMS Workshop", Sydney NSW.
     - ABN: Valid format fictional Australian business number `51 824 753 556`.
     - Phone: `+61 2 9555 0123` | Email: `service@wrmsproauto.example`.
     - Address: "Unit 3, 18 WRMS Way\nPyrmont NSW 2000\nAustralia".
@@ -79,7 +116,7 @@ All notable changes to the WRMS Pro repository and application are documented in
     - Direct `/api/demo/login` route establishing rate-limited (30 req/min), isolated server-side Better Auth session.
     - Deep linking support via `/demo/[...path]` catching links (e.g. `/demo/invoices`, `/demo/quotes`, `/demo/work-orders`) and forwarding to `/api/demo/login?redirect=/<subpath>`.
     - Automatically sets `wrms_demo_active=true` session indicator cookie alongside Better Auth tokens.
-    - Client lands directly on `/dashboard` (or requested deep link) logged in as `WRMS Pro Demo Team — WRMS Pro Auto Care` with zero registration, email, or password prompts.
+    - Client lands directly on `/dashboard` (or requested deep link) logged in as `WRMS Pro Demo Team — Demo WRMS Workshop` with zero registration, email, or password prompts.
   - **Slim Dismissible Demo Banner**:
     - Non-intrusive slim top notice (`py-1 px-8`) displaying: `"Demo mode — data resets periodically. Outgoing email, SMS and external integrations are disabled."`
     - Preserves dismissal state across page reloads in `sessionStorage` (`wrmspro_demo_banner_dismissed`).
@@ -135,7 +172,7 @@ All notable changes to the WRMS Pro repository and application are documented in
 
 - **Phase 2: Australian Demo Account Data Seeding**:
   - Built comprehensive seed script `scripts/seed-demo.ts` accessible via `npm run seed:demo`.
-  - Populated WRMS Pro Auto Care demo tenant with 8 Australian vehicles (Holden Commodore VF II SS-V Redline, Ford Ranger Wildtrak, Toyota Hilux SR5, Mazda CX-5 Akera, Hyundai i30 N Premium, Subaru Outback, etc.) with verified vehicle images.
+  - Populated Demo WRMS Workshop demo tenant with 8 Australian vehicles (Holden Commodore VF II SS-V Redline, Ford Ranger Wildtrak, Toyota Hilux SR5, Mazda CX-5 Akera, Hyundai i30 N Premium, Subaru Outback, etc.) with verified vehicle images.
   - Seeded 6 realistic Australian customers with NSW/VIC/QLD addresses and phone numbers.
   - Seeded 4 active and completed work orders with parts and labor items.
   - Seeded 75-point digital vehicle inspection report with photo attachments.

@@ -175,7 +175,7 @@ describe('Dashboard Resilience and Tenant Rendering', () => {
     expect(React.isValidElement(element)).toBe(true)
   })
 
-  it('renders successfully for the existing WRMS Pro Auto Care workshop tenant', async () => {
+  it('renders successfully for the existing Demo WRMS Workshop tenant', async () => {
     mockAuthContext.mockResolvedValue({
       userId: 'usr_wrmspro_admin',
       organizationId: 'org_wrmspro',

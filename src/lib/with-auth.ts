@@ -42,8 +42,37 @@ type WithAuthOptions<T = unknown> = {
    */
   requireSubscription?: boolean
   skipSubscriptionCheck?: boolean
+  /** Explicitly mark an action as read-only to permit execution on the live demo. */
+  readOnly?: boolean
+  /** Explicit action name for demo read-only evaluation. */
+  actionName?: string
   // Optional audit config. If provided, runs after successful action.
   audit?: AuditEvent | AuditBuilder<T>
+}
+
+/** Resolves the calling action's function name from the stack if not explicitly provided. */
+function getCallerActionName(stack?: string): string {
+  try {
+    const s = stack || new Error().stack
+    if (!s) return ''
+    const lines = s.split('\n')
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim()
+      const match = line.match(/^at\s+(?:async\s+)?([^\s(]+)/)
+      if (match && match[1]) {
+        const name = match[1].split('.').pop()
+        if (
+          name &&
+          !['withAuth', 'getCallerActionName', 'Promise', 'eval', 'anonymous'].includes(name)
+        ) {
+          return name
+        }
+      }
+    }
+    return ''
+  } catch {
+    return ''
+  }
 }
 
 /** Shared with withSuperAdmin, which logs the same way. */
@@ -65,6 +94,7 @@ export async function withAuth<T>(
   action: (ctx: AuthContext) => Promise<T>,
   options: WithAuthOptions<T> = {}
 ): Promise<ActionResult<T>> {
+  const callerStack = new Error().stack
   try {
     const session = await getCachedSession()
 
@@ -94,6 +124,27 @@ export async function withAuth<T>(
       role: isSuperAdmin ? 'super_admin' : (membership?.role ?? 'member'),
       isSuperAdmin,
       isAdmin: isSuperAdmin || isOwnerOrAdmin || roleIsAdmin,
+    }
+
+    if (membership?.organizationId === 'cmmh0vczm0000oiyan37vuyqf') {
+      const actionName = options.actionName || action.name || getCallerActionName(callerStack)
+      const lower = actionName.toLowerCase()
+      // Allow read operations (get*, list*, fetch*, search*) or explicit readOnly option
+      const isReadOperation =
+        options.readOnly === true ||
+        lower.startsWith('get') ||
+        lower.startsWith('list') ||
+        lower.startsWith('fetch') ||
+        lower.startsWith('search')
+
+      if (!isReadOperation) {
+        return {
+          success: false,
+          error:
+            'The live demo is read-only. Start your 14-day free trial on wrmspro.com.au to create and edit data.',
+          code: 'DEMO_READ_ONLY',
+        }
+      }
     }
 
     // The decision itself lives in resolveAuthorization, where it can be read

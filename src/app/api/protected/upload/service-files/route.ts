@@ -10,6 +10,7 @@ import { execFile } from 'child_process'
 import { promisify } from 'util'
 import { logger } from '@/lib/logger'
 import { apiError } from '@/lib/api-error'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { requireActiveSubscription } from '@/lib/features'
 
 const execFileAsync = promisify(execFile)
@@ -62,6 +63,9 @@ export async function POST(request: NextRequest) {
     if (!ctx) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const demoBlocked = await assertDemoReadOnlyAllowed(ctx.organizationId)
+    if (demoBlocked) return demoBlocked
 
     await requireActiveSubscription(ctx.organizationId, 'upload files')
 

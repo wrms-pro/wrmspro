@@ -6,6 +6,7 @@ import { getStorage, storageUrl } from '@/lib/storage'
 import { checkUploadSize, sniffFileType } from '@/lib/uploads'
 import { logger } from '@/lib/logger'
 import { apiError } from '@/lib/api-error'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { requireActiveSubscription } from '@/lib/features'
 
 const log = logger.child({ component: 'upload-direct' })
@@ -77,6 +78,9 @@ export async function POST(request: NextRequest) {
   try {
     const ctx = await getAuthContext()
     if (!ctx) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+    const demoBlocked = await assertDemoReadOnlyAllowed(ctx.organizationId)
+    if (demoBlocked) return demoBlocked
 
     await requireActiveSubscription(ctx.organizationId, 'upload files')
 

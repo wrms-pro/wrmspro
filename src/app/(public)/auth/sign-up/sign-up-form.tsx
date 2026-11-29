@@ -131,6 +131,10 @@ export function SignUpForm({
           },
         }
       )
+      if (!result.error && typeof document !== 'undefined') {
+        document.cookie = 'wrms_demo_active=; Path=/; Max-Age=0; SameSite=lax'
+      }
+
       if (result.error) {
         const message = result.error.message || t('errors.couldNotCreate')
         const lower = message.toLowerCase()

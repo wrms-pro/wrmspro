@@ -33,6 +33,7 @@
 export type ErrorCode =
   | 'VALIDATION_ERROR'
   | 'AUTHORIZATION_ERROR'
+  | 'DEMO_READ_ONLY'
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'RATE_LIMITED'
@@ -43,6 +44,7 @@ export type ErrorCode =
 export const ERROR_STATUS: Record<ErrorCode, number> = {
   VALIDATION_ERROR: 400,
   AUTHORIZATION_ERROR: 403,
+  DEMO_READ_ONLY: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,
   RATE_LIMITED: 429,
@@ -85,6 +87,16 @@ export class AuthorizationError extends AppError {
   constructor(message = 'Insufficient permissions', options?: { cause?: unknown }) {
     super('AUTHORIZATION_ERROR', message, options)
     this.name = 'AuthorizationError'
+  }
+}
+
+export class DemoReadOnlyError extends AppError {
+  constructor(
+    message = 'The live demo is read-only. Start your 14-day free trial on wrmspro.com.au to create and edit data.',
+    options?: { cause?: unknown }
+  ) {
+    super('DEMO_READ_ONLY', message, options)
+    this.name = 'DemoReadOnlyError'
   }
 }
 

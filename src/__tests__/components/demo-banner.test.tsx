@@ -21,6 +21,9 @@ describe('DemoBanner component', () => {
       )
     ).toBeDefined()
     expect(screen.getByRole('button', { name: /Dismiss demo banner/i })).toBeDefined()
+    const trialLink = screen.getByRole('link', { name: /Start 14-Day Free Trial/i })
+    expect(trialLink).toBeDefined()
+    expect(trialLink.getAttribute('href')).toBe('/auth/sign-up')
   })
 
   it('does not render when isDemo is false', () => {

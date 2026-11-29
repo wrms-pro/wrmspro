@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
 import { isDemoMode } from '@/lib/demo'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 import { apiError } from '@/lib/api-error'
 import { showableStripeError } from '@/lib/stripe-errors'
 import { TRIAL_DAYS } from '@/lib/features'
@@ -34,6 +35,9 @@ export async function POST(request: Request) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+
+    const demoBlocked = await assertDemoReadOnlyAllowed()
+    if (demoBlocked) return demoBlocked
 
     const body = await request.json()
     const plan = body.plan as string

@@ -138,6 +138,7 @@ describe('ERROR_STATUS', () => {
   it('maps every category to a status', () => {
     expect(ERROR_STATUS.VALIDATION_ERROR).toBe(400)
     expect(ERROR_STATUS.AUTHORIZATION_ERROR).toBe(403)
+    expect(ERROR_STATUS.DEMO_READ_ONLY).toBe(403)
     expect(ERROR_STATUS.NOT_FOUND).toBe(404)
     expect(ERROR_STATUS.CONFLICT).toBe(409)
     expect(ERROR_STATUS.RATE_LIMITED).toBe(429)

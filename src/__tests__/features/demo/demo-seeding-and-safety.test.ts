@@ -35,9 +35,9 @@ describe('Demo Seeding and Fail-Closed Safety Verification', () => {
     expect(verifySafety(validDemoOrg, 'cmmh0vczm0000oiyan37vuyqf')).toBe(true)
   })
 
-  it('contains Australian identity specifications for WRMS Pro Auto Care', async () => {
+  it('contains Australian identity specifications for Demo WRMS Workshop', async () => {
     const { DEMO_ORG_NAME } = await import('@/../scripts/seed-demo')
-    expect(DEMO_ORG_NAME).toBe('WRMS Pro Auto Care')
+    expect(DEMO_ORG_NAME).toBe('Demo WRMS Workshop')
   })
 
   it('generates valid PNG bytes for the demo logo asset with correct dimensions', async () => {

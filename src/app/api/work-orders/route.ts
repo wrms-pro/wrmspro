@@ -8,6 +8,7 @@ import {
 } from '@/lib/permissions'
 import { withTenant } from '@/lib/tenant-db'
 import { apiError } from '@/lib/api-error'
+import { assertDemoReadOnlyAllowed } from '@/lib/api-demo-guard'
 
 export const dynamic = 'force-dynamic'
 
@@ -94,6 +95,9 @@ export async function POST() {
   if (!membership?.organizationId) {
     return NextResponse.json({ error: 'Unauthorized: No organization found' }, { status: 401 })
   }
+
+  const demoBlocked = await assertDemoReadOnlyAllowed(membership.organizationId)
+  if (demoBlocked) return demoBlocked
 
   if (isBloggerRole(membership)) {
     return NextResponse.json(

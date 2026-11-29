@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { X } from 'lucide-react'
+import Link from 'next/link'
+import { X, ArrowRight } from 'lucide-react'
 import { BANNER_PRIORITY, useBannerSlot } from './banner-slot'
 
 /**
@@ -40,10 +41,19 @@ export function DemoBanner({ isDemo: isDemoProp }: { isDemo: boolean }) {
       aria-label="Demo environment notice"
       className="relative flex items-center justify-center bg-amber-500/15 border-b border-amber-500/30 text-amber-950 dark:text-amber-200 text-xs font-medium py-1 px-8 text-center transition-all z-30"
     >
-      <span>
-        Demo mode — data resets periodically. Outgoing email, SMS and external integrations are
-        disabled.
-      </span>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <span>
+          Demo mode — data resets periodically. Outgoing email, SMS and external integrations are
+          disabled.
+        </span>
+        <Link
+          href="/auth/sign-up"
+          className="inline-flex items-center gap-1 rounded bg-amber-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-amber-700 transition-colors shadow-xs"
+        >
+          Start 14-Day Free Trial
+          <ArrowRight className="size-3" />
+        </Link>
+      </div>
       <button
         type="button"
         onClick={handleDismiss}

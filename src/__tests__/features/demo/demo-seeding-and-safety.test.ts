@@ -4,7 +4,7 @@ describe('Demo Seeding and Fail-Closed Safety Verification', () => {
   it('strictly aborts if DEMO_ORG_ID is not the dedicated demo organization ID', async () => {
     const { DEMO_ORG_ID, DEMO_PORTAL_SLUG } = await import('@/../scripts/seed-demo')
     expect(DEMO_ORG_ID).toBe('cmmh0vczm0000oiyan37vuyqf')
-    expect(DEMO_PORTAL_SLUG).toBe('autohauz')
+    expect(DEMO_PORTAL_SLUG).toBe('wrms-pro')
   })
 
   it('fails closed if an organization exists with a different slug or unexpected ID', async () => {
@@ -15,7 +15,7 @@ describe('Demo Seeding and Fail-Closed Safety Verification', () => {
           'FAIL-CLOSED SAFETY ABORT: DEMO_ORG_ID constant does not match the dedicated demo tenant!'
         )
       }
-      if (org && (org.portalSlug !== 'autohauz' || org.id !== 'cmmh0vczm0000oiyan37vuyqf')) {
+      if (org && (org.portalSlug !== 'wrms-pro' || org.id !== 'cmmh0vczm0000oiyan37vuyqf')) {
         throw new Error(`FAIL-CLOSED SAFETY ABORT: Target is NOT the isolated demo tenant!`)
       }
       return true
@@ -31,19 +31,19 @@ describe('Demo Seeding and Fail-Closed Safety Verification', () => {
     expect(() => verifySafety(null, 'wrong-org-id')).toThrow(/DEMO_ORG_ID constant does not match/)
 
     // Valid demo org passes
-    const validDemoOrg = { id: 'cmmh0vczm0000oiyan37vuyqf', portalSlug: 'autohauz' }
+    const validDemoOrg = { id: 'cmmh0vczm0000oiyan37vuyqf', portalSlug: 'wrms-pro' }
     expect(verifySafety(validDemoOrg, 'cmmh0vczm0000oiyan37vuyqf')).toBe(true)
   })
 
-  it('contains Australian identity specifications for Harbourview Auto Care', async () => {
+  it('contains Australian identity specifications for WRMS Pro Auto Care', async () => {
     const { DEMO_ORG_NAME } = await import('@/../scripts/seed-demo')
-    expect(DEMO_ORG_NAME).toBe('Harbourview Auto Care')
+    expect(DEMO_ORG_NAME).toBe('WRMS Pro Auto Care')
   })
 
   it('generates valid PNG bytes for the demo logo asset with correct dimensions', async () => {
     const fs = await import('node:fs')
     const path = await import('node:path')
-    const logoPath = path.join(process.cwd(), 'public/images/harbourview-logo.png')
+    const logoPath = path.join(process.cwd(), 'public/images/wrms-pro-auto-care-logo.png')
     expect(fs.existsSync(logoPath)).toBe(true)
 
     const buf = fs.readFileSync(logoPath)

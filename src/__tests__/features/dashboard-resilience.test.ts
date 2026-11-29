@@ -47,7 +47,7 @@ vi.mock('@/lib/db', () => ({
       update: vi.fn().mockResolvedValue({}),
     },
     organizationMember: {
-      findMany: vi.fn().mockResolvedValue([{ organizationId: 'org-autohauz' }]),
+      findMany: vi.fn().mockResolvedValue([{ organizationId: 'org-wrmspro' }]),
     },
     dashboardWidget: {
       findMany: vi.fn().mockResolvedValue([]),
@@ -175,10 +175,10 @@ describe('Dashboard Resilience and Tenant Rendering', () => {
     expect(React.isValidElement(element)).toBe(true)
   })
 
-  it('renders successfully for the existing AutoHauz workshop tenant', async () => {
+  it('renders successfully for the existing WRMS Pro Auto Care workshop tenant', async () => {
     mockAuthContext.mockResolvedValue({
-      userId: 'usr_autohauz_admin',
-      organizationId: 'org_autohauz',
+      userId: 'usr_wrmspro_admin',
+      organizationId: 'org_wrmspro',
       role: 'owner',
       isSuperAdmin: false,
       isAdmin: true,
@@ -218,8 +218,8 @@ describe('Dashboard Resilience and Tenant Rendering', () => {
 
   it('never replaces the whole page when getDashboardStats returns an error (resilient fallback)', async () => {
     mockAuthContext.mockResolvedValue({
-      userId: 'usr_autohauz_admin',
-      organizationId: 'org_autohauz',
+      userId: 'usr_wrmspro_admin',
+      organizationId: 'org_wrmspro',
       role: 'owner',
       isSuperAdmin: false,
       isAdmin: true,

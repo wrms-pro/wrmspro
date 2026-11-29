@@ -218,11 +218,11 @@ describe('Company Details Settings Validation & Schema', () => {
     )
 
     const parsed = workshopSettingsSchema.safeParse({
-      [SETTING_KEYS.WORKSHOP_ADDRESS]: 'Unit 3, 18 Harbourview Crescent\nRozelle NSW 2039',
+      [SETTING_KEYS.WORKSHOP_ADDRESS]: 'Unit 3, 18 WRMS Way\nPyrmont NSW 2000',
       [SETTING_KEYS.WORKSHOP_SLOGAN]: 'Independent service and repair, every make',
       [SETTING_KEYS.ORG_NUMBER_LABEL]: 'ABN',
       [SETTING_KEYS.WORKSHOP_PHONE]: '+61 2 9555 0123',
-      [SETTING_KEYS.WORKSHOP_EMAIL]: 'service@harbourview.example',
+      [SETTING_KEYS.WORKSHOP_EMAIL]: 'service@wrmsproauto.example',
     })
 
     expect(parsed.success).toBe(true)

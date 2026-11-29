@@ -705,6 +705,7 @@ export async function seedDemoAccount() {
   const inTwoDays = new Date(now.getTime() + 48 * 60 * 60 * 1000)
   inTwoDays.setHours(10, 0, 0, 0)
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+  const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000)
 
   // Stage 1: COMPLETED - WO1 (Holden Commodore VF SS-V)
   const wo1 = await prisma.serviceRecord.create({
@@ -732,7 +733,6 @@ export async function seedDemoAccount() {
       laborItems: {
         create: [
           { description: 'Logbook service inspection and fluid exchange', hours: 2.5, rate: 140, total: 350.00 },
-          { description: 'Comprehensive electronic scan & system reset', hours: 0.5, rate: 140, total: 70.00 },
         ],
       },
       partItems: {
@@ -740,7 +740,6 @@ export async function seedDemoAccount() {
           { name: 'ProLube 5W-40 Full Synthetic Oil (7.5L)', quantity: 1, unitPrice: 85.00, total: 85.00 },
           { name: 'MaxFilter Spin-On Oil Filter Z160', quantity: 1, unitPrice: 25.00, total: 25.00 },
           { name: 'Laser Iridium Spark Plugs (Set of 8)', quantity: 1, unitPrice: 120.00, total: 120.00 },
-          { name: 'SynthBrake DOT 4 Brake Fluid (1L)', quantity: 1, unitPrice: 30.00, total: 30.00 },
         ],
       },
     },
@@ -777,7 +776,7 @@ export async function seedDemoAccount() {
       partItems: {
         create: [
           { name: 'ProBrake 4WD Heavy Duty Front Brake Pads (Set)', quantity: 1, unitPrice: 110.00, total: 110.00 },
-          { name: 'Apex Dimpled & Slotted Front Brake Rotors (Pair)', quantity: 1, unitPrice: 200.00, total: 200.00 },
+          { name: 'Apex Dimpled & Slotted Front Brake Rotors (Pair)', quantity: 1, unitPrice: 100.00, total: 100.00 },
         ],
       },
     },
@@ -799,10 +798,10 @@ export async function seedDemoAccount() {
       customerId: customers[2].id,
       technicianId: tech1.id,
       workBayId: bay1.id,
-      subtotal: 1954.55,
+      subtotal: 2150.00,
       taxRate: 10,
-      taxAmount: 195.45,
-      totalAmount: 2150.00,
+      taxAmount: 215.00,
+      totalAmount: 2365.00,
       cost: 1300.00,
       laborItems: {
         create: [
@@ -863,10 +862,10 @@ export async function seedDemoAccount() {
       customerId: customers[4].id,
       technicianId: tech2.id,
       workBayId: bay2.id,
-      subtotal: 390.00,
+      subtotal: 490.00,
       taxRate: 10,
-      taxAmount: 39.00,
-      totalAmount: 429.00,
+      taxAmount: 49.00,
+      totalAmount: 539.00,
       cost: 110.00,
       laborItems: {
         create: [
@@ -906,6 +905,7 @@ export async function seedDemoAccount() {
       cost: 320.00,
       invoiceNumber: 'INV-AU-1000',
       invoiceDate: thirtyDaysAgo,
+      invoiceDueDate: fourteenDaysAgo,
       laborItems: {
         create: [
           { description: 'AWD Drivetrain fluid service & system health inspection', hours: 3.5, rate: 140, total: 490.00 },
@@ -928,22 +928,24 @@ export async function seedDemoAccount() {
     data: {
       organizationId: DEMO_ORG_ID,
       serviceRecordId: wo1.id,
-      number: 'INV-AU-1001',
+      customerId: customers[0].id,
+      invoiceNumber: 'INV-AU-1001',
       subtotal: 580.00,
-      taxTotal: 58.00,
-      total: 638.00,
-      amountDue: 0.00,
+      taxRate: 10,
+      taxAmount: 58.00,
+      totalAmount: 638.00,
       status: 'paid',
-      issuedAt: yesterday,
-      dueDate: new Date(yesterday.getTime() + 14 * 24 * 60 * 60 * 1000),
+      invoiceDate: yesterday,
+      invoiceDueDate: new Date(yesterday.getTime() + 14 * 24 * 60 * 60 * 1000),
     },
   })
   await prisma.payment.create({
     data: {
       invoiceId: inv1.id,
+      serviceRecordId: wo1.id,
       amount: 638.00,
       method: 'credit_card',
-      reference: 'EFTPOS_TX_892341',
+      note: 'EFTPOS_TX_892341',
       date: yesterday,
     },
   })
@@ -953,31 +955,32 @@ export async function seedDemoAccount() {
     data: {
       organizationId: DEMO_ORG_ID,
       serviceRecordId: wo2.id,
-      number: 'INV-AU-1002',
+      customerId: customers[1].id,
+      invoiceNumber: 'INV-AU-1002',
       subtotal: 490.00,
-      taxTotal: 49.00,
-      total: 539.00,
-      amountDue: 539.00,
-      status: 'sent',
-      issuedAt: now,
-      dueDate: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
+      taxRate: 10,
+      taxAmount: 49.00,
+      totalAmount: 539.00,
+      status: 'issued',
+      invoiceDate: now,
+      invoiceDueDate: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
     },
   })
 
   // 3. Overdue Invoice (Issued 30 days ago, due 14 days ago)
-  const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000)
   await prisma.invoice.create({
     data: {
       organizationId: DEMO_ORG_ID,
       serviceRecordId: wo6.id,
-      number: 'INV-AU-1000',
+      customerId: customers[5].id,
+      invoiceNumber: 'INV-AU-1000',
       subtotal: 800.00,
-      taxTotal: 80.00,
-      total: 880.00,
-      amountDue: 880.00,
-      status: 'overdue',
-      issuedAt: thirtyDaysAgo,
-      dueDate: fourteenDaysAgo,
+      taxRate: 10,
+      taxAmount: 80.00,
+      totalAmount: 880.00,
+      status: 'issued',
+      invoiceDate: thirtyDaysAgo,
+      invoiceDueDate: fourteenDaysAgo,
     },
   })
   console.log('  Created 3 realistic invoices: Paid, Unpaid (Issued), and Overdue')
@@ -1009,8 +1012,8 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Apex Complete 2-Inch Suspension Lift Kit', quantity: 1, unitPrice: 1500.00, total: 1500.00 },
-          { name: 'TerraGrip All-Terrain 265/65R18 Tyres', quantity: 4, unitPrice: 320.00, total: 1280.00 },
+          { name: 'Apex Complete 2-Inch Suspension Lift Kit', quantity: 1, unitPrice: 1100.00, total: 1100.00 },
+          { name: 'TerraGrip All-Terrain 265/65R18 Tyres', quantity: 4, unitPrice: 222.50, total: 890.00 },
         ],
       },
     },
@@ -1090,10 +1093,10 @@ export async function seedDemoAccount() {
       description: 'Mandrel bent 304 stainless steel exhaust with dual polished quad tips and resonator delete pipe.',
       status: 'declined',
       validUntil: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
-      subtotal: 1681.82,
+      subtotal: 1700.00,
       taxRate: 10,
-      taxAmount: 168.18,
-      totalAmount: 1850.00,
+      taxAmount: 170.00,
+      totalAmount: 1870.00,
       customerMessage: 'Thanks for the quick quote. Going to hold off until tax return next quarter.',
       notes: 'Customer postponed to next financial year.',
       publicToken: 'qte-exhaust-demo-declined',
@@ -1109,7 +1112,7 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Apex 3-Inch 304 Stainless Cat-Back System with Quad Tips', quantity: 1, unitPrice: 1331.82, total: 1331.82 },
+          { name: 'Apex 3-Inch 304 Stainless Cat-Back System with Quad Tips', quantity: 1, unitPrice: 1350.00, total: 1350.00 },
         ],
       },
     },

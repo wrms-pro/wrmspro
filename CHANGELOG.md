@@ -5,6 +5,18 @@ All notable changes to the WRMS Pro repository and application are documented in
 ## [v2.6.0] - 2026-11-29 (Company Settings Section, Australian Live Demo Parity & Fail-Closed Reset Safety)
 
 ### Added & Refined
+- **PR #16 CI & Reconciliation Fixes**:
+  - **Lint & Build CI Job**:
+    - Fixed Biome check formatting in all tracked repository files (`npx biome check --write .`).
+    - Cleaned unused `NEXT_PUBLIC_DEMO_URL` from `.env.example` to maintain strict parity for `npm run check:env`.
+    - Wrapped uncontexted queries in `assignRoleByEmail.ts` and `getAdminStats.ts` in `withTenant(orgId, ...)` to satisfy `check:tenant-conversion`.
+    - Fixed Better Auth session cookie preservation in `/api/demo/login` route by using `response.headers.append('set-cookie', ...)`.
+  - **Migrations & Reconciliation CI Job**:
+    - Removed non-existent `email` and `phone` arguments from `prisma.technician.create` calls in `scripts/seed-demo.ts`.
+    - Aligned `prisma.invoice.create` in `scripts/seed-demo.ts` with Prisma schema (`invoiceNumber`, `subtotal`, `taxRate`, `taxAmount`, `totalAmount`, `status`, `invoiceDate`, `invoiceDueDate`, `serviceRecordId`, `customerId`).
+    - Aligned `prisma.payment.create` in `scripts/seed-demo.ts` with schema requirements (`serviceRecordId`, `note`).
+    - Reconciled all seeded `ServiceRecord` and `Quote` line items with stored financial fields under 10% GST, guaranteeing zero financial drift during `npm run reconcile:money`.
+
 - **Phase A: Company Settings Section (Reference Spec Parity)**:
   - **Company Logo Card**:
     - Current logo preview thumbnail on the left, placeholder icon when not set.

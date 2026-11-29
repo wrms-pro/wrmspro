@@ -163,11 +163,14 @@ describe('Blog Management in Admin Panel & Server Authorization', () => {
   })
 
   describe('Day-One Automation', () => {
-    it('automatically publishes starter article if organization has 0 posts', async () => {
+    it('automatically publishes SEO-optimized starter article with featured image if organization has 0 posts', async () => {
       mockDb.blogPost.count.mockResolvedValue(0)
+      mockDb.blogPost.findFirst.mockResolvedValue(null)
       mockDb.blogPost.create.mockResolvedValue({
         id: 'starter-post-1',
-        title: 'Welcome to Sydney Auto Care — Modern Digital Automotive Service',
+        title: '5 Ways Workshop Management Software Grows Your Business',
+        slug: 'grow-your-auto-repair-business-with-modern-workshop-software',
+        coverImage: '/images/blog/day-one-automation.png',
       } as any)
 
       const res = await autoPublishDayOneBlogPost('org-new', 'Sydney Auto Care')
@@ -177,8 +180,14 @@ describe('Blog Management in Admin Panel & Server Authorization', () => {
         expect.objectContaining({
           data: expect.objectContaining({
             organizationId: 'org-new',
+            title: '5 Ways Workshop Management Software Grows Your Business',
+            slug: 'grow-your-auto-repair-business-with-modern-workshop-software',
+            coverImage: '/images/blog/day-one-automation.png',
             status: 'published',
+            readingMinutes: 4,
             author: 'Sydney Auto Care Team',
+            description: expect.stringContaining('workshop management software'),
+            content: expect.stringContaining('digital vehicle inspections'),
           }),
         })
       )

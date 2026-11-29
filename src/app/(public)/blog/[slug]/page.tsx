@@ -31,12 +31,21 @@ export async function generateMetadata({
   if (!post) return { title: 'Article not found' }
 
   const url = absoluteUrl(`/blog/${post.slug}`)
+  const ogImage = post.coverImage
+    ? {
+        url: absoluteUrl(post.coverImage),
+        width: 1200,
+        height: 630,
+        alt: post.title,
+      }
+    : DEFAULT_OG_IMAGE
+
   return {
     title: post.title,
     description: post.description,
     alternates: { canonical: url },
     openGraph: {
-      images: [DEFAULT_OG_IMAGE],
+      images: [ogImage],
       type: 'article',
       title: post.title,
       description: post.description,
@@ -49,6 +58,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title: post.title,
       description: post.description,
+      images: [typeof ogImage === 'string' ? ogImage : ogImage.url],
     },
   }
 }

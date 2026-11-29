@@ -8,7 +8,19 @@ vi.mock('@/lib/cached-session', () => ({
 vi.mock('@/lib/db', () => ({
   db: {
     user: {
-      findUnique: vi.fn().mockResolvedValue({ isSuperAdmin: false, emailVerified: true }),
+      findUnique: vi.fn().mockResolvedValue({
+        isSuperAdmin: false,
+        emailVerified: true,
+        name: 'Workshop Owner',
+        email: 'owner@autocare.com.au',
+      }),
+      findFirst: vi.fn(),
+    },
+    account: {
+      findFirst: vi.fn(),
+    },
+    verification: {
+      upsert: vi.fn(),
     },
     session: {
       findMany: vi.fn(),
@@ -23,8 +35,14 @@ vi.mock('@/lib/auth', () => ({
   auth: {
     api: {
       getSession: vi.fn(),
+      verifyPassword: vi.fn(),
     },
   },
+}))
+
+vi.mock('@/lib/email', () => ({
+  sendMail: vi.fn().mockResolvedValue({ messageId: 'msg-1' }),
+  getFromAddress: vi.fn().mockResolvedValue('noreply@wrmspro.com.au'),
 }))
 
 vi.mock('next/headers', () => ({
@@ -36,6 +54,7 @@ import {
   listUserSessions,
   revokeUserSession,
   revokeOtherUserSessions,
+  requestEmailChange,
 } from '@/features/settings/Actions/accountActions'
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
 import { db } from '@/lib/db'
@@ -167,6 +186,53 @@ describe('Account Settings — Active Sessions Parity', () => {
           NOT: { token: 'token-curr' },
         },
       })
+    })
+  })
+
+  describe('Clean State Parity & Profile / Email Verification', () => {
+    it('allows a clean state user to request an email change without admin permission checks', async () => {
+      // Simulate standard member in clean state workshop (no special customRole permissions)
+      mockGetCachedMembership.mockResolvedValue({
+        organizationId: 'org-clean-state',
+        role: 'member',
+        customRole: null,
+      } as any)
+      mockDb.account.findFirst.mockResolvedValue({ id: 'cred-1' } as any)
+      mockAuth.api.verifyPassword.mockResolvedValue({} as any)
+      mockDb.user.findFirst.mockResolvedValue(null)
+      mockDb.user.findUnique.mockResolvedValue({
+        id: 'user-123',
+        name: 'Clean State Mechanic',
+        email: 'mechanic@newcleanworkshop.com.au',
+      } as any)
+      mockDb.verification.upsert.mockResolvedValue({} as any)
+
+      const res = await requestEmailChange({
+        email: 'newemail@newcleanworkshop.com.au',
+        currentPassword: 'CurrentPassword123!',
+      })
+
+      expect(res.success).toBe(true)
+      expect(res.data).toEqual({ sent: true })
+      expect(mockDb.verification.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { identifier: 'email-change:user-123' },
+        })
+      )
+    })
+
+    it('rejects email change when current password is wrong', async () => {
+      mockDb.account.findFirst.mockResolvedValue({ id: 'cred-1' } as any)
+      mockAuth.api.verifyPassword.mockRejectedValue(new Error('Invalid password'))
+
+      const res = await requestEmailChange({
+        email: 'different@workshop.com.au',
+        currentPassword: 'WrongPassword!',
+      })
+
+      expect(res.success).toBe(false)
+      expect(res.error).toMatch(/current password is incorrect/i)
+      expect(mockDb.verification.upsert).not.toHaveBeenCalled()
     })
   })
 })

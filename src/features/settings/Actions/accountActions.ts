@@ -2,7 +2,6 @@
 
 import { db } from '@/lib/db'
 import { withAuth, type ActionResult } from '@/lib/with-auth'
-import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { z } from 'zod'
 import crypto from 'crypto'
 import { demoGuard } from '@/lib/demo'
@@ -127,9 +126,6 @@ export async function requestEmailChange(data: { email: string; currentPassword?
       return { sent: true }
     },
     {
-      requiredPermissions: [
-        { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
-      ],
       skipSubscriptionCheck: true,
     }
   )

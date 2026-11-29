@@ -98,14 +98,14 @@ export function AccountSettings({
   const [revokingOthers, setRevokingOthers] = useState(false)
 
   useEffect(() => {
-    if (!initialSessions && !session?.user?.email?.toLowerCase().includes('demo')) {
+    if (!initialSessions) {
       listUserSessions().then((res) => {
         if (res.success && res.data) {
           setSessions(res.data)
         }
       })
     }
-  }, [initialSessions, session?.user?.email])
+  }, [initialSessions])
 
   const handleRevokeSession = async (sessionId: string) => {
     setRevokingId(sessionId)
@@ -815,96 +815,90 @@ export function AccountSettings({
 
       {/* Active Sessions / Signed-in Devices */}
       <AppCard icon={Laptop} title="Active Sessions" contentClassName="space-y-4">
-        {session?.user?.email?.toLowerCase().includes('demo') ? (
-          <p className="text-sm text-muted-foreground">
-            This is a shared demo environment. Other visitors&apos; sessions are hidden for privacy.
-          </p>
-        ) : (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <p className="text-sm text-muted-foreground">
-                Devices and browsers that have active sessions on your WRMS Pro account.
-              </p>
-              {sessions.filter((s) => !s.isCurrent).length > 0 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={revokingOthers}
-                  onClick={handleRevokeOtherSessions}
-                  className="text-xs shrink-0 text-destructive hover:text-destructive"
-                >
-                  {revokingOthers ? (
-                    <Loader2 className="mr-1.5 size-3.5 animate-spin" />
-                  ) : (
-                    <LogOut className="mr-1.5 size-3.5" />
-                  )}
-                  Revoke all other sessions
-                </Button>
-              )}
-            </div>
-
-            <div className="divide-y divide-border/40 rounded-xl border border-border/40 bg-card/40 overflow-hidden">
-              {sessions.length === 0 ? (
-                <div className="p-4 text-center text-sm text-muted-foreground">
-                  No active sessions found.
-                </div>
-              ) : (
-                sessions.map((s) => {
-                  const DeviceIcon =
-                    s.deviceType === 'mobile'
-                      ? Smartphone
-                      : s.deviceType === 'tablet'
-                        ? Tablet
-                        : Laptop
-                  return (
-                    <div
-                      key={s.id}
-                      className="flex items-center justify-between p-4 gap-4 transition-colors hover:bg-muted/30"
-                    >
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="mt-0.5 rounded-lg bg-muted p-2 text-muted-foreground">
-                          <DeviceIcon className="size-4" />
-                        </div>
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-semibold text-foreground">
-                              {s.browser} on {s.os}
-                            </span>
-                            {s.isCurrent && (
-                              <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                                Current device
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {s.ipAddress ? `IP: ${s.ipAddress}` : 'Unknown IP'} · Created:{' '}
-                            {new Date(s.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-
-                      {!s.isCurrent && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={revokingId === s.id}
-                          onClick={() => handleRevokeSession(s.id)}
-                          className="text-xs text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
-                        >
-                          {revokingId === s.id ? (
-                            <Loader2 className="size-3.5 animate-spin" />
-                          ) : (
-                            'Revoke'
-                          )}
-                        </Button>
-                      )}
-                    </div>
-                  )
-                })
-              )}
-            </div>
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <p className="text-sm text-muted-foreground">
+              Devices and browsers that have active sessions on your WRMS Pro account.
+            </p>
+            {sessions.filter((s) => !s.isCurrent).length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={revokingOthers}
+                onClick={handleRevokeOtherSessions}
+                className="text-xs shrink-0 text-destructive hover:text-destructive"
+              >
+                {revokingOthers ? (
+                  <Loader2 className="mr-1.5 size-3.5 animate-spin" />
+                ) : (
+                  <LogOut className="mr-1.5 size-3.5" />
+                )}
+                Revoke all other sessions
+              </Button>
+            )}
           </div>
-        )}
+
+          <div className="divide-y divide-border/40 rounded-xl border border-border/40 bg-card/40 overflow-hidden">
+            {sessions.length === 0 ? (
+              <div className="p-4 text-center text-sm text-muted-foreground">
+                No active sessions found.
+              </div>
+            ) : (
+              sessions.map((s) => {
+                const DeviceIcon =
+                  s.deviceType === 'mobile'
+                    ? Smartphone
+                    : s.deviceType === 'tablet'
+                      ? Tablet
+                      : Laptop
+                return (
+                  <div
+                    key={s.id}
+                    className="flex items-center justify-between p-4 gap-4 transition-colors hover:bg-muted/30"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="mt-0.5 rounded-lg bg-muted p-2 text-muted-foreground">
+                        <DeviceIcon className="size-4" />
+                      </div>
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-foreground">
+                            {s.browser} on {s.os}
+                          </span>
+                          {s.isCurrent && (
+                            <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                              Current device
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {s.ipAddress ? `IP: ${s.ipAddress}` : 'Unknown IP'} · Created:{' '}
+                          {new Date(s.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+
+                    {!s.isCurrent && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={revokingId === s.id}
+                        onClick={() => handleRevokeSession(s.id)}
+                        className="text-xs text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
+                      >
+                        {revokingId === s.id ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          'Revoke'
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                )
+              })
+            )}
+          </div>
+        </div>
       </AppCard>
 
       {/* Account deletion moved to Settings -> Data, where all destructive

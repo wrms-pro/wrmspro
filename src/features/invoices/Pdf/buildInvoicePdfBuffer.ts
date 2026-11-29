@@ -274,6 +274,7 @@ export async function buildInvoicePdfBuffer(
       address: settingsMap['workshop.address'] || '',
       phone: settingsMap['workshop.phone'] || '',
       email: settingsMap['workshop.email'] || '',
+      slogan: settingsMap['workshop.slogan'] || '',
     },
     invoiceSettings,
     paymentSummary,

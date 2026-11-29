@@ -8,8 +8,8 @@ export const DEMO_USER_ID = 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU'
 export const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
 export const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || 'demo@wrmspro.com'
 export const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD || 'demo'
-export const DEMO_ORG_NAME = 'Harbourview Auto Care'
-export const DEMO_PORTAL_SLUG = 'autohauz'
+export const DEMO_ORG_NAME = 'WRMS Pro Auto Care'
+export const DEMO_PORTAL_SLUG = 'wrms-pro'
 
 function hashPassword(password: string): string {
   const N = 16384, r = 16, p = 1, dkLen = 64
@@ -102,7 +102,7 @@ export async function seedDemoAccount() {
     user = await prisma.user.create({
       data: {
         id: DEMO_USER_ID,
-        name: 'Harbourview Admin',
+        name: 'WRMS Pro Demo Team',
         email: DEMO_USER_EMAIL,
         emailVerified: true,
         image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80',
@@ -113,7 +113,7 @@ export async function seedDemoAccount() {
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        name: 'Harbourview Admin',
+        name: 'WRMS Pro Demo Team',
         image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80',
       },
     })
@@ -173,19 +173,21 @@ export async function seedDemoAccount() {
     const dx = Math.abs(x - cx)
     const dy = Math.abs(y - cy)
     if (dx > 56 && dy > 56 && Math.hypot(dx - 56, dy - 56) > 8) return [0, 0, 0, 0]
-    if (dx >= 60 || dy >= 60) return [245, 158, 11, 255] // amber-500
-    if (Math.hypot(x - cx, y - cy) < 28) return [245, 158, 11, 255] // center circle
+    if (dx >= 59 || dy >= 59) return [245, 158, 11, 255] // amber-500
+    const distCenter = Math.hypot(x - cx, y - cy)
+    if (distCenter < 30 && distCenter > 24) return [245, 158, 11, 255]
+    if (distCenter <= 24 && Math.abs(y - cy) < 14 && Math.abs(x - cx) < 16) return [245, 158, 11, 255]
     return [15, 23, 42, 255] // navy slate-900
   })
 
-  const logoKey = { organizationId: DEMO_ORG_ID, category: 'logos', filename: 'harbourview-logo.png' }
+  const logoKey = { organizationId: DEMO_ORG_ID, category: 'logos', filename: 'wrms-pro-auto-care-logo.png' }
   try {
     await getStorage().put(logoKey, new Uint8Array(logoBytes), 'image/png')
   } catch (err) {
     console.warn('Storage put logo warning:', err)
   }
 
-  const logoUrl = `/api/protected/files/${DEMO_ORG_ID}/logos/harbourview-logo.png`
+  const logoUrl = `/api/protected/files/${DEMO_ORG_ID}/logos/wrms-pro-auto-care-logo.png`
 
   // 4. Generate Demo Drawn Signature
   const signatureBytes = createPngBuffer(240, 80, (x, y, w, h) => {
@@ -205,7 +207,7 @@ export async function seedDemoAccount() {
     create: { organizationId: DEMO_ORG_ID, memberId: user.id, signatureData: signatureDataUri },
   })
 
-  // 5. Configure Australian Workshop Settings (Phase A)
+  // 5. Configure Australian Workshop Settings
   console.log('Configuring Australian workshop settings...')
   const openingHoursValue = JSON.stringify([
     { open: false, start: '07:00', end: '17:00' }, // Sun
@@ -220,9 +222,9 @@ export async function seedDemoAccount() {
   const settingsToUpsert: Record<string, string> = {
     'workshop.name': DEMO_ORG_NAME,
     'workshop.slogan': 'Independent service and repair, every make',
-    'workshop.address': 'Unit 3, 18 Harbourview Crescent\nRozelle NSW 2039\nAustralia',
+    'workshop.address': 'Unit 3, 18 WRMS Way\nPyrmont NSW 2000\nAustralia',
     'workshop.phone': '+61 2 9555 0123',
-    'workshop.email': 'service@harbourview.example',
+    'workshop.email': 'service@wrmsproauto.example',
     'workshop.logo': logoUrl,
     'workshop.orgNumberLabel': 'ABN',
     'invoice.orgNumber': '51 824 753 556',
@@ -247,7 +249,7 @@ export async function seedDemoAccount() {
     'workshop.openingHours': openingHoursValue,
     'workshop.defaultLaborRate': '140',
     'portal.enabled': 'true',
-    'portal.description': 'Welcome to Harbourview Auto Care Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
+    'portal.description': 'Welcome to WRMS Pro Auto Care Customer Portal. View service history, track repair progress, approve quotes, and manage stored tyres.',
     'tireHotel.enabled': 'true',
     'tireHotel.defaultCapacity': '200',
     'tireHotel.capacityWarnPercent': '85',
@@ -308,7 +310,7 @@ export async function seedDemoAccount() {
   const tech1 = await prisma.technician.create({
     data: {
       name: 'Dave Miller',
-      email: 'dave@harbourview.example',
+      email: 'dave@wrmsproauto.example',
       phone: '+61 411 222 333',
       color: '#2563eb',
       organizationId: DEMO_ORG_ID,
@@ -317,7 +319,7 @@ export async function seedDemoAccount() {
   const tech2 = await prisma.technician.create({
     data: {
       name: 'Chris Evans',
-      email: 'chris@harbourview.example',
+      email: 'chris@wrmsproauto.example',
       phone: '+61 422 333 444',
       color: '#16a34a',
       organizationId: DEMO_ORG_ID,
@@ -326,48 +328,48 @@ export async function seedDemoAccount() {
   const tech3 = await prisma.technician.create({
     data: {
       name: 'Sarah Jenkins',
-      email: 'sarah.j@harbourview.example',
+      email: 'sarah.j@wrmsproauto.example',
       phone: '+61 433 444 555',
       color: '#9333ea',
       organizationId: DEMO_ORG_ID,
     },
   })
 
-  // 8. Australian Suppliers
-  console.log('Seeding Australian Automotive Suppliers...')
-  const supplierRepco = await prisma.supplier.create({
+  // 8. Fictional Generic Australian Automotive Suppliers (No third-party brands)
+  console.log('Seeding Fictional Australian Automotive Suppliers...')
+  const supplierProParts = await prisma.supplier.create({
     data: {
-      name: 'Repco Commercial Auto Parts',
+      name: 'ProParts Auto Distribution',
       contactName: 'Mark Stevens',
       phone: '+61 2 9555 1122',
-      email: 'alexandria.trade@repco.example',
-      website: 'https://repco.example',
+      email: 'alexandria.trade@proparts.example',
+      website: 'https://proparts.example',
       address: '78 O\'Riordan St, Alexandria NSW 2015',
-      notes: 'Trade account #REP-88219. Twice-daily hot shot delivery.',
+      notes: 'Trade account #PPA-88219. Twice-daily hot shot delivery.',
       organizationId: DEMO_ORG_ID,
     },
   })
 
-  const supplierBurson = await prisma.supplier.create({
+  const supplierOzParts = await prisma.supplier.create({
     data: {
-      name: 'Burson Auto Parts Mascot',
+      name: 'OzParts Supply Co',
       contactName: 'Dave Harrison',
       phone: '+61 2 9555 3344',
-      email: 'mascot@burson.example',
-      website: 'https://burson.example',
+      email: 'mascot@ozparts.example',
+      website: 'https://ozparts.example',
       address: '14 Kent Rd, Mascot NSW 2020',
-      notes: 'Brake components, filters and Gulf Western lubricants.',
+      notes: 'Brake components, filters and synthetic lubricants distributor.',
       organizationId: DEMO_ORG_ID,
     },
   })
 
-  const supplierBapcor = await prisma.supplier.create({
+  const supplierNationalAuto = await prisma.supplier.create({
     data: {
-      name: 'BAPCOR Distribution NSW',
+      name: 'National Auto Wholesale',
       contactName: 'Sarah Taylor',
       phone: '+61 2 9555 5566',
-      email: 'distribution.sydney@bapcor.example',
-      website: 'https://bapcor.example',
+      email: 'distribution.sydney@nationalauto.example',
+      website: 'https://nationalauto.example',
       address: '25 Roberts Rd, Chullora NSW 2190',
       notes: 'Primary 4WD suspension, clutch and heavy-duty drivetrain distributor.',
       organizationId: DEMO_ORG_ID,
@@ -380,8 +382,8 @@ export async function seedDemoAccount() {
     {
       partNumber: 'DB1940-HD',
       barcode: '931234500001',
-      name: 'Bendix 4WD Heavy Duty Front Brake Pads (Set)',
-      description: 'Titanium Stripe technology for instant friction. Suitable for Hilux, Ranger, D-Max.',
+      name: 'ProBrake 4WD Heavy Duty Front Brake Pads (Set)',
+      description: 'Titanium friction coating for instant grip. Suitable for Hilux, Ranger, D-Max.',
       category: 'Brakes',
       quantity: 14,
       minQuantity: 4,
@@ -390,12 +392,12 @@ export async function seedDemoAccount() {
       sellPrice: 110.00,
       location: 'Shelf B-02',
       imageUrl: 'https://images.unsplash.com/photo-1600705722908-bab1e61c0b4d?w=600&q=80',
-      supplierId: supplierRepco.id,
+      supplierId: supplierProParts.id,
     },
     {
       partNumber: 'RDA7932D',
       barcode: '931234500002',
-      name: 'RDA Dimpled & Slotted Front Brake Rotors (Pair)',
+      name: 'Apex Dimpled & Slotted Front Brake Rotors (Pair)',
       description: 'High carbon directional slotted brake rotors with heat dispersal coating.',
       category: 'Brakes',
       quantity: 8,
@@ -405,13 +407,13 @@ export async function seedDemoAccount() {
       sellPrice: 200.00,
       location: 'Shelf B-04',
       imageUrl: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=600&q=80',
-      supplierId: supplierRepco.id,
+      supplierId: supplierProParts.id,
     },
     {
       partNumber: 'HPR05020',
       barcode: '931234500003',
-      name: 'Penrite HPR 5 5W-40 Full Synthetic Oil 20L',
-      description: 'Premium Full Synthetic 5W-40 with Extra Ten Technology for severe Australian conditions.',
+      name: 'ProLube 5W-40 Full Synthetic Motor Oil (20L Drum)',
+      description: 'Premium Full Synthetic 5W-40 formulated for severe Australian conditions.',
       category: 'Fluids',
       quantity: 12,
       minQuantity: 3,
@@ -420,12 +422,12 @@ export async function seedDemoAccount() {
       sellPrice: 185.00,
       location: 'Oil Bay Drum Rack',
       imageUrl: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=600&q=80',
-      supplierId: supplierBurson.id,
+      supplierId: supplierOzParts.id,
     },
     {
       partNumber: 'Z160',
       barcode: '931234500004',
-      name: 'Ryco Premium Spin-On Oil Filter Z160',
+      name: 'MaxFilter Spin-On Oil Filter Z160',
       description: 'Teflon-coated bypass valve and synthetic blend filtration media.',
       category: 'Filters',
       quantity: 26,
@@ -435,13 +437,13 @@ export async function seedDemoAccount() {
       sellPrice: 25.00,
       location: 'Shelf F-01',
       imageUrl: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&q=80',
-      supplierId: supplierBurson.id,
+      supplierId: supplierOzParts.id,
     },
     {
       partNumber: 'CAS-DOT4-1L',
       barcode: '931234500005',
-      name: 'Castrol React Performance DOT 4 Brake Fluid (1L)',
-      description: 'High boiling point synthetic brake fluid for ABS and stability control systems.',
+      name: 'SynthBrake Performance DOT 4 Brake Fluid (1L)',
+      description: 'High boiling point synthetic brake fluid for ABS and electronic stability control.',
       category: 'Fluids',
       quantity: 18,
       minQuantity: 5,
@@ -450,12 +452,12 @@ export async function seedDemoAccount() {
       sellPrice: 30.00,
       location: 'Shelf F-03',
       imageUrl: 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=600&q=80',
-      supplierId: supplierBurson.id,
+      supplierId: supplierOzParts.id,
     },
     {
       partNumber: 'ILZKR7A',
       barcode: '931234500006',
-      name: 'NGK Laser Iridium Long-Life Spark Plug (Set of 4)',
+      name: 'Laser Iridium High-Performance Spark Plug (Set of 4)',
       description: 'Laser welded iridium center electrode with platinum tipped ground electrode.',
       category: 'Ignition',
       quantity: 32,
@@ -465,13 +467,13 @@ export async function seedDemoAccount() {
       sellPrice: 110.00,
       location: 'Shelf I-01',
       imageUrl: 'https://images.unsplash.com/photo-1596707323867-b50a0cae0e29?w=600&q=80',
-      supplierId: supplierBapcor.id,
+      supplierId: supplierNationalAuto.id,
     },
     {
       partNumber: 'MOT-8100-5L',
       barcode: '931234500007',
-      name: 'Motul 8100 X-cess Gen2 5W-40 Synthetic (5L)',
-      description: '100% Synthetic engine lubricant formulated for modern European and performance engines.',
+      name: 'ProSynth Euro 5W-40 Synthetic Engine Oil (5L)',
+      description: '100% Synthetic engine lubricant formulated for modern European and turbo engines.',
       category: 'Fluids',
       quantity: 15,
       minQuantity: 4,
@@ -480,13 +482,13 @@ export async function seedDemoAccount() {
       sellPrice: 85.00,
       location: 'Shelf O-02',
       imageUrl: 'https://images.unsplash.com/photo-1508974239320-0a029497e820?w=600&q=80',
-      supplierId: supplierBapcor.id,
+      supplierId: supplierNationalAuto.id,
     },
     {
       partNumber: 'A398S',
       barcode: '931234500008',
-      name: 'Bosch Aerotwin Flat Wiper Blade Set 24"/19"',
-      description: 'Customized Evodium steel flex rails for aerodynamic wipe performance.',
+      name: 'AeroFlex Flat Wiper Blade Set 24"/19"',
+      description: 'Aerodynamic beam blade with UV-treated natural rubber wiping edge.',
       category: 'Accessories',
       quantity: 16,
       minQuantity: 4,
@@ -495,13 +497,13 @@ export async function seedDemoAccount() {
       sellPrice: 45.00,
       location: 'Shelf W-01',
       imageUrl: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=600&q=80',
-      supplierId: supplierRepco.id,
+      supplierId: supplierProParts.id,
     },
     {
       partNumber: '58MF',
       barcode: '931234500009',
-      name: 'Century Ultra Hi Performance 12V 750CCA Sealed Battery',
-      description: 'Australian made heavy duty battery with calcium plate design and 40-month warranty.',
+      name: 'VoltMaster Ultra 12V 750CCA Heavy Duty Battery',
+      description: 'Australian standard heavy duty sealed battery with 40-month trade warranty.',
       category: 'Electrical',
       quantity: 6,
       minQuantity: 2,
@@ -510,13 +512,13 @@ export async function seedDemoAccount() {
       sellPrice: 265.00,
       location: 'Battery Stand B-01',
       imageUrl: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=600&q=80',
-      supplierId: supplierBurson.id,
+      supplierId: supplierOzParts.id,
     },
     {
       partNumber: 'BS-D697-18',
       barcode: '931234500010',
-      name: 'Bridgestone Dueler A/T 697 All-Terrain Tyre (265/65R18)',
-      description: 'Heavy duty all-terrain light truck construction for Australian outback conditions.',
+      name: 'TerraGrip All-Terrain 4WD Tyre (265/65R18)',
+      description: 'Heavy duty all-terrain light truck construction for Australian touring conditions.',
       category: 'Tyres',
       quantity: 8,
       minQuantity: 4,
@@ -525,7 +527,7 @@ export async function seedDemoAccount() {
       sellPrice: 345.00,
       location: 'Tyre Hotel Bay 4',
       imageUrl: 'https://images.unsplash.com/photo-1578844251758-2f71da64c96f?w=600&q=80',
-      supplierId: supplierBapcor.id,
+      supplierId: supplierNationalAuto.id,
     },
   ]
 
@@ -597,7 +599,7 @@ export async function seedDemoAccount() {
   }
   console.log(`  Created ${customers.length} Australian customers`)
 
-  // 11. Australian Vehicles
+  // 11. Australian Vehicles (including Workshop's Demo Fleet)
   console.log('Seeding Australian Vehicles with High-Resolution Photos...')
   const vehiclesData = [
     {
@@ -741,10 +743,10 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Penrite HPR 5 5W-40 Full Synthetic Oil (7.5L)', quantity: 1, unitPrice: 85.00, total: 85.00 },
-          { name: 'Ryco Premium Oil Filter Z160', quantity: 1, unitPrice: 25.00, total: 25.00 },
-          { name: 'NGK Iridium Spark Plugs (Set of 8)', quantity: 1, unitPrice: 120.00, total: 120.00 },
-          { name: 'Castrol DOT 4 Brake Fluid (1L)', quantity: 1, unitPrice: 30.00, total: 30.00 },
+          { name: 'ProLube 5W-40 Full Synthetic Oil (7.5L)', quantity: 1, unitPrice: 85.00, total: 85.00 },
+          { name: 'MaxFilter Spin-On Oil Filter Z160', quantity: 1, unitPrice: 25.00, total: 25.00 },
+          { name: 'Laser Iridium Spark Plugs (Set of 8)', quantity: 1, unitPrice: 120.00, total: 120.00 },
+          { name: 'SynthBrake DOT 4 Brake Fluid (1L)', quantity: 1, unitPrice: 30.00, total: 30.00 },
         ],
       },
     },
@@ -780,8 +782,8 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Bendix Heavy Duty 4WD Front Brake Pads (Set)', quantity: 1, unitPrice: 110.00, total: 110.00 },
-          { name: 'RDA Dimpled & Slotted Front Brake Rotors (Pair)', quantity: 1, unitPrice: 200.00, total: 200.00 },
+          { name: 'ProBrake 4WD Heavy Duty Front Brake Pads (Set)', quantity: 1, unitPrice: 110.00, total: 110.00 },
+          { name: 'Apex Dimpled & Slotted Front Brake Rotors (Pair)', quantity: 1, unitPrice: 200.00, total: 200.00 },
         ],
       },
     },
@@ -791,7 +793,7 @@ export async function seedDemoAccount() {
   const wo3 = await prisma.serviceRecord.create({
     data: {
       title: 'Heavy Duty 2-Inch Suspension Lift & Steering Damper',
-      description: 'Upgrade front struts and rear leaf springs. Fitting Old Man Emu nitrochargers. Vehicle held awaiting supplier courier delivery of heavy duty greasable shackles.',
+      description: 'Upgrade front struts and rear leaf springs. Fitting off-road heavy-duty dampers. Vehicle held awaiting courier delivery of heavy-duty greasable shackles.',
       status: 'waiting_parts',
       type: 'repair',
       mileage: 72400,
@@ -815,7 +817,7 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Old Man Emu 50mm Lift Nitrocharger Struts (Pair)', quantity: 1, unitPrice: 850.00, total: 850.00 },
+          { name: 'Apex 50mm Lift Heavy Duty Struts (Pair)', quantity: 1, unitPrice: 850.00, total: 850.00 },
           { name: 'Heavy Duty Rear Leaf Springs & Bushing Kit', quantity: 1, unitPrice: 600.00, total: 600.00 },
         ],
       },
@@ -880,7 +882,7 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Motul 8100 X-cess Gen2 5W-40 Synthetic Oil (5L)', quantity: 1, unitPrice: 75.00, total: 75.00 },
+          { name: 'ProSynth Euro 5W-40 Synthetic Engine Oil (5L)', quantity: 1, unitPrice: 75.00, total: 75.00 },
           { name: 'Genuine OEM Oil Filter & Crush Washer', quantity: 1, unitPrice: 25.00, total: 25.00 },
         ],
       },
@@ -917,8 +919,8 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Subaru Genuine Extra MT 75W-90 Diff Fluid (3L)', quantity: 1, unitPrice: 110.00, total: 110.00 },
-          { name: 'Subaru Lineartronic II CVT Fluid (4L)', quantity: 1, unitPrice: 200.00, total: 200.00 },
+          { name: 'High-Performance 75W-90 Synthetic Diff Fluid (3L)', quantity: 1, unitPrice: 110.00, total: 110.00 },
+          { name: 'Premium Synthetic CVT Fluid (4L)', quantity: 1, unitPrice: 200.00, total: 200.00 },
         ],
       },
     },
@@ -992,8 +994,8 @@ export async function seedDemoAccount() {
   await prisma.quote.create({
     data: {
       quoteNumber: 'QTE-AU-2001',
-      title: 'Old Man Emu 2" Lift Kit & Bridgestone All-Terrain Tyres',
-      description: 'Complete heavy-duty off-road package for Toyota Hilux including front coilovers, rear leaves, greasable shackles and 4x 265/65R18 tyres with alignment.',
+      title: 'Apex 2" Heavy Duty Lift Kit & All-Terrain Tyres Package',
+      description: 'Complete heavy-duty off-road suspension package for Toyota Hilux including front coilovers, rear leaves, greasable shackles and 4x 265/65R18 all-terrain tyres with alignment.',
       status: 'draft',
       validUntil: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
       subtotal: 2900.00,
@@ -1013,8 +1015,8 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Old Man Emu Complete 2-Inch Lift Kit', quantity: 1, unitPrice: 1500.00, total: 1500.00 },
-          { name: 'Bridgestone Dueler A/T 697 265/65R18 Tyres', quantity: 4, unitPrice: 320.00, total: 1280.00 },
+          { name: 'Apex Complete 2-Inch Suspension Lift Kit', quantity: 1, unitPrice: 1500.00, total: 1500.00 },
+          { name: 'TerraGrip All-Terrain 265/65R18 Tyres', quantity: 4, unitPrice: 320.00, total: 1280.00 },
         ],
       },
     },
@@ -1024,8 +1026,8 @@ export async function seedDemoAccount() {
   await prisma.quote.create({
     data: {
       quoteNumber: 'QTE-AU-2002',
-      title: 'Brembo Front & Rear Performance Big Brake Upgrade',
-      description: '4-Piston front performance calipers, 355mm 2-piece floating slotted rotors, stainless braided brake lines, and Castrol SRF racing fluid.',
+      title: 'Apex Performance Front & Rear Big Brake Upgrade',
+      description: '4-Piston front performance calipers, 355mm 2-piece floating slotted rotors, stainless braided brake lines, and racing brake fluid.',
       status: 'sent',
       validUntil: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
       subtotal: 2200.00,
@@ -1033,7 +1035,7 @@ export async function seedDemoAccount() {
       taxAmount: 220.00,
       totalAmount: 2420.00,
       notes: 'Includes track-tested bed-in procedure and brake performance certificate.',
-      publicToken: 'qte-brembo-demo-token-88',
+      publicToken: 'qte-performance-brake-token-88',
       sharedAt: yesterday,
       organizationId: DEMO_ORG_ID,
       userId: user.id,
@@ -1046,8 +1048,8 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Brembo Gran Turismo Calipers & Slotted Rotors (Front Kit)', quantity: 1, unitPrice: 1450.00, total: 1450.00 },
-          { name: 'Goodridge Stainless Steel Braided Brake Lines', quantity: 1, unitPrice: 190.00, total: 190.00 },
+          { name: 'Apex Gran Turismo Calipers & Slotted Rotors (Front Kit)', quantity: 1, unitPrice: 1450.00, total: 1450.00 },
+          { name: 'Stainless Steel Braided Performance Brake Lines', quantity: 1, unitPrice: 190.00, total: 190.00 },
         ],
       },
     },
@@ -1079,8 +1081,8 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Gates Complete Timing Belt & Water Pump Kit', quantity: 1, unitPrice: 480.00, total: 480.00 },
-          { name: 'Castrol Radicool OAT Anti-Freeze Coolant (5L)', quantity: 2, unitPrice: 70.00, total: 140.00 },
+          { name: 'Complete Heavy Duty Timing Belt & Water Pump Kit', quantity: 1, unitPrice: 480.00, total: 480.00 },
+          { name: 'Premium OAT Long-Life Anti-Freeze Coolant (5L)', quantity: 2, unitPrice: 70.00, total: 140.00 },
         ],
       },
     },
@@ -1113,7 +1115,7 @@ export async function seedDemoAccount() {
       },
       partItems: {
         create: [
-          { name: 'Xforce 3-Inch 304 Stainless Cat-Back System with Quad Tips', quantity: 1, unitPrice: 1331.82, total: 1331.82 },
+          { name: 'Apex 3-Inch 304 Stainless Cat-Back System with Quad Tips', quantity: 1, unitPrice: 1331.82, total: 1331.82 },
         ],
       },
     },
@@ -1199,7 +1201,7 @@ export async function seedDemoAccount() {
             name: 'Tyre Tread Depth (All 4)',
             section: 'Tyres & Wheels',
             condition: 'passed',
-            notes: 'All 4 Bridgestone tyres measured at 6.5mm evenly across tread.',
+            notes: 'All 4 tyres measured at 6.5mm evenly across tread.',
             imageUrls: ['https://images.unsplash.com/photo-1578844251758-2f71da64c96f?w=800&q=80'],
             sortOrder: 2,
           },
@@ -1271,7 +1273,7 @@ export async function seedDemoAccount() {
         direction: 'outbound',
         fromNumber: '+61 2 9555 0123',
         toNumber: customers[0].phone!,
-        body: 'Hi Liam, your Holden Commodore VF SS is ready for collection at Harbourview Auto Care! Total invoice AU$638.00 paid. Thanks for your business.',
+        body: 'Hi Liam, your Holden Commodore VF SS is ready for collection at WRMS Pro Auto Care! Total invoice AU$638.00 paid. Thanks for your business.',
         status: 'delivered',
         createdAt: new Date(now.getTime() - 2 * 60 * 60 * 1000),
       },
@@ -1313,8 +1315,8 @@ export async function seedDemoAccount() {
   console.log('Seeding Tyre Hotel Storage...')
   const warehouse = await prisma.tireWarehouse.create({
     data: {
-      name: 'Harbourview Rozelle Tyre Storage Facility',
-      address: 'Bay 4, Unit 3, 18 Harbourview Crescent, Rozelle NSW 2039',
+      name: 'WRMS Pro Store — Pyrmont',
+      address: 'Bay 4, Unit 3, 18 WRMS Way, Pyrmont NSW 2000',
       organizationId: DEMO_ORG_ID,
     },
   })
@@ -1370,7 +1372,7 @@ export async function seedDemoAccount() {
         description: 'How stop-start city traffic, harbour humidity, and coastal salt spray affect modern cooling systems, brake rotors, and battery health.',
         content: '<p>Driving in Greater Sydney puts unique stresses on modern vehicles. Between summer heatwaves, heavy Pacific Highway congestion, and coastal sea breezes, regular servicing is crucial to prevent premature component failure.</p><h3>1. Battery & Alternator State of Health</h3><p>High temperatures accelerate electrolyte loss in lead-acid and AGM batteries. Have your battery load tested before extreme weather.</p><h3>2. Brake Fluid Boiling Point Testing</h3><p>Brake fluid is hygroscopic and absorbs moisture over time. We recommend testing boiling points every 12 months to prevent pedal sponginess on steep descents.</p>',
         coverImage: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=800&q=80',
-        author: 'Dave Miller, Senior Master Tech',
+        author: 'WRMS Pro Team',
         status: 'published',
         publishedAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
         readingMinutes: 4,
@@ -1382,7 +1384,7 @@ export async function seedDemoAccount() {
         description: 'Understanding thermal breakdown, low-speed pre-ignition (LSPI), and turbocharger bearing lubrication in small-displacement turbo engines.',
         content: '<p>Modern direct-injection turbocharged petrol and diesel engines operate at significantly higher combustion chamber temperatures and pressures than naturally aspirated motors of the past.</p><p>Using conventional mineral or semi-synthetic oil can lead to oil coking inside turbocharger bearing cartridges when the engine is shut down hot.</p>',
         coverImage: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=800&q=80',
-        author: 'Sarah Jenkins, Automotive Diagnostic Tech',
+        author: 'WRMS Pro Team',
         status: 'published',
         publishedAt: new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000),
         readingMinutes: 5,

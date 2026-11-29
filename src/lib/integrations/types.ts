@@ -6,7 +6,7 @@ import { AppError } from '@/lib/errors'
  *
  * ## Why there are interfaces here and no real providers
  *
- * The roadmap's Phase 6 is Xero, MYOB and Burson EzyParts. None of the three
+ * The roadmap's Phase 6 is Xero, MYOB and Trade Parts Catalogues. None of the three
  * can be implemented from here: there is no API access, no credentials, and no
  * confirmation that public APIs and commercial terms exist at all. Writing
  * something that *looks* like a Xero client against a guessed API would be
@@ -28,7 +28,7 @@ import { AppError } from '@/lib/errors'
 
 /** Providers this application knows the name of. */
 export const ACCOUNTING_PROVIDERS = ['xero', 'myob', 'in-memory'] as const
-export const PARTS_PROVIDERS = ['burson', 'in-memory'] as const
+export const PARTS_PROVIDERS = ['trade-parts', 'in-memory'] as const
 
 export type AccountingProviderId = (typeof ACCOUNTING_PROVIDERS)[number]
 export type PartsProviderId = (typeof PARTS_PROVIDERS)[number]

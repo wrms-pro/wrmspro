@@ -5,7 +5,8 @@ import { logger } from './logger'
 
 export const DEMO_USER_ID = 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU'
 export const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
-export const DEMO_ORG_NAME = 'AutoHauz Workshop'
+export const DEMO_ORG_NAME = 'WRMS Pro Auto Care'
+export const DEMO_PORTAL_SLUG = 'wrms-pro'
 
 /**
  * Generates a password hash byte-compatible with better-auth scrypt parameters.
@@ -36,12 +37,17 @@ export async function ensureDemoUser(): Promise<{ userId: string; organizationId
       user = await db.user.create({
         data: {
           id: DEMO_USER_ID,
-          name: 'AutoHauz Admin',
+          name: 'WRMS Pro Demo Team',
           email: DEMO_USER_EMAIL,
           emailVerified: true,
           image: null,
           isSuperAdmin: false,
         },
+      })
+    } else if (user.name !== 'WRMS Pro Demo Team') {
+      await db.user.update({
+        where: { id: user.id },
+        data: { name: 'WRMS Pro Demo Team' },
       })
     }
 
@@ -69,7 +75,7 @@ export async function ensureDemoUser(): Promise<{ userId: string; organizationId
     // Ensure demo organization exists
     let org = await db.organization.findFirst({
       where: {
-        OR: [{ id: DEMO_ORG_ID }, { portalSlug: 'autohauz' }],
+        OR: [{ id: DEMO_ORG_ID }, { portalSlug: DEMO_PORTAL_SLUG }],
       },
     })
 
@@ -78,8 +84,13 @@ export async function ensureDemoUser(): Promise<{ userId: string; organizationId
         data: {
           id: DEMO_ORG_ID,
           name: DEMO_ORG_NAME,
-          portalSlug: 'autohauz',
+          portalSlug: DEMO_PORTAL_SLUG,
         },
+      })
+    } else if (org.name !== DEMO_ORG_NAME || org.portalSlug !== DEMO_PORTAL_SLUG) {
+      await db.organization.update({
+        where: { id: org.id },
+        data: { name: DEMO_ORG_NAME, portalSlug: DEMO_PORTAL_SLUG },
       })
     }
 
@@ -104,8 +115,8 @@ export async function ensureDemoUser(): Promise<{ userId: string; organizationId
     }
 
     return { userId: user.id, organizationId: org.id }
-  } catch (error) {
-    logger.error('Failed to ensure demo user', { error })
-    return { userId: DEMO_USER_ID, organizationId: DEMO_ORG_ID }
+  } catch (err) {
+    logger.error('Failed to ensure demo user or organization', { error: err })
+    throw err
   }
 }

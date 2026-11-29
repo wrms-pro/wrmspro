@@ -18,7 +18,7 @@ const log = logger.child({ job: 'demo-reset' })
  */
 
 const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
-const DEMO_PORTAL_SLUG = 'autohauz'
+const DEMO_PORTAL_SLUG = 'wrms-pro'
 const SEED_SCRIPT = 'scripts/seed-demo.ts'
 
 let seedInFlight = false

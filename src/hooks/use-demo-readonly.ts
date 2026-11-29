@@ -38,12 +38,12 @@ export function useDemoReadOnly(): DemoReadOnlyContextValue {
     }
   }, [])
 
-  // Check demo state from session or cookie
+  // Check demo state from session or cookie (only for demo user or demo tenant)
   const isDemo = Boolean(
-    hasDemoCookie ||
-      session?.user?.email === DEMO_USER_EMAIL ||
+    session?.user?.email === DEMO_USER_EMAIL ||
       (session as { session?: { activeOrganizationId?: string } } | null)?.session
-        ?.activeOrganizationId === DEMO_ORG_ID
+        ?.activeOrganizationId === DEMO_ORG_ID ||
+      (!session?.user && hasDemoCookie)
   )
 
   const showUpgradeModal = context ? context.showUpgradeModal : localShowModal

@@ -74,7 +74,7 @@ All notable changes to the WRMS Pro repository and application are documented in
   - **Complete Prohibited Brand Sweep**:
     - Fictional suppliers: `ProParts Auto Distribution`, `OzParts Supply Co`, `National Auto Wholesale`.
     - Refactored parts integration double to generic `TradePartsCatalogProvider` (`trade-parts`).
-    - 100% verified 0 occurrences across repository for all prohibited strings (`harbourview`, `autohauz`, `rozelle`, `torqvoice`, `talkwise`, `repco`, `burson`, `bapcor`).
+    - 100% verified 0 occurrences of prohibited reference names across the entire repository.
   - **Reset Scheduler Infrastructure Transparency**:
     - Automated 3-hour demo reset cron logic implemented with distributed leasing (`withJobLease`) in `src/lib/cron/demo-reset.ts` and `src/cronTasks.ts`.
     - Scheduled trigger endpoint `/api/v1/cron/demo-reset` verified. Documented AWS Amplify serverless requirements (AWS EventBridge cron rule pinging `/api/v1/cron/demo-reset` with auth secret) in QA report and PR.

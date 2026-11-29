@@ -7,6 +7,10 @@ vi.mock('@/lib/cached-session', () => ({
   getCachedSession: vi.fn(),
 }))
 
+vi.mock('@/lib/tenant-db', () => ({
+  withTenant: vi.fn((_orgId: string, fn: (tx: any) => Promise<any>) => fn(db)),
+}))
+
 vi.mock('@/lib/db', () => ({
   db: {
     user: {

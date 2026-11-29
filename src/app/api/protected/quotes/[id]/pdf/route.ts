@@ -207,7 +207,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         email: settingsMap['workshop.email'] || '',
         slogan: settingsMap['workshop.slogan'] || '',
         orgNumber: settingsMap['invoice.orgNumber'] || '',
-        orgNumberLabel: settingsMap['workshop.orgNumberLabel'] || settingsMap['invoice.orgNumberLabel'] || '',
+        orgNumberLabel:
+          settingsMap['workshop.orgNumberLabel'] || settingsMap['invoice.orgNumberLabel'] || '',
       },
       currencyCode: settingsMap['workshop.currencyCode'] || 'AUD',
       currencyFormat: (settingsMap['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol') as

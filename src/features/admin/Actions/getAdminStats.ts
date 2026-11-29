@@ -35,17 +35,21 @@ export async function getAdminStats() {
   // Workshop-level metrics for Workshop Admins
   if (!user?.isSuperAdmin && member?.organizationId) {
     const orgId = member.organizationId
-    const [org, memberCount, vehicleCount, recentRecords, orgMembers] = await Promise.all([
+    const [org, memberCount, [vehicleCount, recentRecords], orgMembers] = await Promise.all([
       db.organization.findUnique({
         where: { id: orgId },
         select: { id: true, name: true, createdAt: true },
       }),
       db.organizationMember.count({ where: { organizationId: orgId } }),
-      db.vehicle.count({ where: { organizationId: orgId } }),
-      db.serviceRecord.findMany({
-        where: { organizationId: orgId },
-        select: { totalAmount: true, status: true, createdAt: true },
-      }),
+      withTenant(orgId, (tx) =>
+        Promise.all([
+          tx.vehicle.count({ where: { organizationId: orgId } }),
+          tx.serviceRecord.findMany({
+            where: { organizationId: orgId },
+            select: { totalAmount: true, status: true, createdAt: true },
+          }),
+        ])
+      ),
       db.organizationMember.findMany({
         where: { organizationId: orgId },
         include: { user: { select: { id: true, name: true, email: true, createdAt: true } } },

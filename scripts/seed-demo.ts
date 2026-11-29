@@ -310,8 +310,6 @@ export async function seedDemoAccount() {
   const tech1 = await prisma.technician.create({
     data: {
       name: 'Dave Miller',
-      email: 'dave@wrmsproauto.example',
-      phone: '+61 411 222 333',
       color: '#2563eb',
       organizationId: DEMO_ORG_ID,
     },
@@ -319,8 +317,6 @@ export async function seedDemoAccount() {
   const tech2 = await prisma.technician.create({
     data: {
       name: 'Chris Evans',
-      email: 'chris@wrmsproauto.example',
-      phone: '+61 422 333 444',
       color: '#16a34a',
       organizationId: DEMO_ORG_ID,
     },
@@ -328,8 +324,6 @@ export async function seedDemoAccount() {
   const tech3 = await prisma.technician.create({
     data: {
       name: 'Sarah Jenkins',
-      email: 'sarah.j@wrmsproauto.example',
-      phone: '+61 433 444 555',
       color: '#9333ea',
       organizationId: DEMO_ORG_ID,
     },

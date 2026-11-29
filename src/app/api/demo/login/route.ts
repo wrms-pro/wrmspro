@@ -35,8 +35,12 @@ async function handleDemoBypass(request: Request) {
 
     // Resolve destination URL from search params
     const url = new URL(request.url)
-    const redirectParam = url.searchParams.get('redirect') || url.searchParams.get('returnTo') || '/dashboard'
-    const targetPath = redirectParam.startsWith('/') && !redirectParam.startsWith('//') ? redirectParam : '/dashboard'
+    const redirectParam =
+      url.searchParams.get('redirect') || url.searchParams.get('returnTo') || '/dashboard'
+    const targetPath =
+      redirectParam.startsWith('/') && !redirectParam.startsWith('//')
+        ? redirectParam
+        : '/dashboard'
     const redirectUrl = new URL(targetPath, request.url)
     const response = NextResponse.redirect(redirectUrl, 302)
 
@@ -49,16 +53,15 @@ async function handleDemoBypass(request: Request) {
     } else {
       const singleCookie = authRes.headers.get('set-cookie')
       if (singleCookie) {
-        response.headers.set('set-cookie', singleCookie)
+        response.headers.append('set-cookie', singleCookie)
       }
     }
 
-    // Set demo indicator cookie for client components
-    response.cookies.set('wrms_demo_active', 'true', {
-      path: '/',
-      maxAge: 60 * 60 * 24,
-      sameSite: 'lax',
-    })
+    // Set demo indicator cookie for client components (append so Better Auth session cookies are not overwritten)
+    response.headers.append(
+      'set-cookie',
+      'wrms_demo_active=true; Path=/; Max-Age=86400; SameSite=lax'
+    )
 
     return response
   } catch (err) {

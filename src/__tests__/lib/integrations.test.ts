@@ -19,7 +19,11 @@ import {
   MyobProvider,
   XeroProvider,
 } from '@/lib/integrations/accounting'
-import { InMemoryPartsProvider, type PartsProvider, TradePartsCatalogProvider } from '@/lib/integrations/parts'
+import {
+  InMemoryPartsProvider,
+  type PartsProvider,
+  TradePartsCatalogProvider,
+} from '@/lib/integrations/parts'
 import { accountingProvider, integrationHealth, partsProvider } from '@/lib/integrations/registry'
 import { IntegrationBlockedError } from '@/lib/integrations/types'
 

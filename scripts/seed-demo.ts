@@ -273,7 +273,7 @@ export async function seedDemoAccount() {
   console.log('Cleaning existing demo data...')
   await prisma.smsMessage.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.reminder.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
-  await prisma.payment.deleteMany({ where: { invoice: { organizationId: DEMO_ORG_ID } } })
+  await prisma.payment.deleteMany({ where: { serviceRecord: { organizationId: DEMO_ORG_ID } } })
   await prisma.invoice.deleteMany({ where: { organizationId: DEMO_ORG_ID } })
   await prisma.quotePart.deleteMany({ where: { quote: { organizationId: DEMO_ORG_ID } } })
   await prisma.quoteLabor.deleteMany({ where: { quote: { organizationId: DEMO_ORG_ID } } })
@@ -1315,45 +1315,71 @@ export async function seedDemoAccount() {
       name: 'WRMS Pro Store — Pyrmont',
       address: 'Bay 4, Unit 3, 18 WRMS Way, Pyrmont NSW 2000',
       organizationId: DEMO_ORG_ID,
+      userId: user.id,
+      isDefault: true,
     },
   })
   const loc1 = await prisma.tireLocation.create({
-    data: { warehouseId: warehouse.id, aisle: 'A', rack: '1', shelf: 'Tier 1', organizationId: DEMO_ORG_ID },
+    data: {
+      code: 'A-01-1',
+      zone: 'Zone A',
+      rack: '1',
+      shelf: 'Tier 1',
+      warehouseId: warehouse.id,
+      organizationId: DEMO_ORG_ID,
+      capacity: 8,
+    },
   })
   const loc2 = await prisma.tireLocation.create({
-    data: { warehouseId: warehouse.id, aisle: 'A', rack: '2', shelf: 'Tier 2', organizationId: DEMO_ORG_ID },
+    data: {
+      code: 'A-02-2',
+      zone: 'Zone A',
+      rack: '2',
+      shelf: 'Tier 2',
+      warehouseId: warehouse.id,
+      organizationId: DEMO_ORG_ID,
+      capacity: 8,
+    },
   })
 
   await prisma.tireSet.create({
     data: {
       organizationId: DEMO_ORG_ID,
+      userId: user.id,
       customerId: customers[0].id,
       vehicleId: vehicles[0].id,
       locationId: loc1.id,
+      reference: 'TS-AU-001',
       season: 'summer',
       brand: 'Michelin',
       model: 'Pilot Sport 4S',
       size: '245/40R19',
-      treadDepth: '7.2mm',
-      condition: 'good',
+      quantity: 4,
+      withRims: true,
+      hasTpms: true,
       status: 'stored',
-      storedAt: new Date(now.getTime() - 45 * 24 * 60 * 60 * 1000),
+      notes: 'Condition: Excellent (7.2mm tread depth evenly across all tyres). Stored on factory 19" forged alloys.',
+      checkedInAt: new Date(now.getTime() - 45 * 24 * 60 * 60 * 1000),
     },
   })
   await prisma.tireSet.create({
     data: {
       organizationId: DEMO_ORG_ID,
+      userId: user.id,
       customerId: customers[1].id,
       vehicleId: vehicles[1].id,
       locationId: loc2.id,
-      season: 'winter',
+      reference: 'TS-AU-002',
+      season: 'all_season',
       brand: 'BFGoodrich',
       model: 'All-Terrain T/A KO2',
       size: '265/65R18',
-      treadDepth: '8.5mm',
-      condition: 'good',
+      quantity: 4,
+      withRims: true,
+      hasTpms: true,
       status: 'stored',
-      storedAt: new Date(now.getTime() - 75 * 24 * 60 * 60 * 1000),
+      notes: 'Condition: Good (8.5mm tread depth). Stored on heavy duty off-road steel wheels.',
+      checkedInAt: new Date(now.getTime() - 75 * 24 * 60 * 60 * 1000),
     },
   })
   console.log('  Created 1 Tyre Warehouse, 2 Storage Locations, and 2 Stored Tyre Sets')

@@ -15,6 +15,7 @@ All notable changes to the WRMS Pro repository and application are documented in
     - Removed non-existent `email` and `phone` arguments from `prisma.technician.create` calls in `scripts/seed-demo.ts`.
     - Aligned `prisma.invoice.create` in `scripts/seed-demo.ts` with Prisma schema (`invoiceNumber`, `subtotal`, `taxRate`, `taxAmount`, `totalAmount`, `status`, `invoiceDate`, `invoiceDueDate`, `serviceRecordId`, `customerId`).
     - Aligned `prisma.payment.create` in `scripts/seed-demo.ts` with schema requirements (`serviceRecordId`, `note`).
+    - Aligned `prisma.tireWarehouse.create`, `prisma.tireLocation.create`, and `prisma.tireSet.create` in `scripts/seed-demo.ts` with schema models (`userId`, `code`, `zone`, `reference`, `checkedInAt`).
     - Reconciled all seeded `ServiceRecord` and `Quote` line items with stored financial fields under 10% GST, guaranteeing zero financial drift during `npm run reconcile:money`.
 
 - **Phase A: Company Settings Section (Reference Spec Parity)**:

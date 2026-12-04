@@ -62,22 +62,6 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
   const [activeTab, setActiveTab] = React.useState<string>('all')
   const [search, setSearch] = React.useState<string>('')
   const [isProcessingCron, setIsProcessingCron] = React.useState(false)
-  const [llmApiKey, setLlmApiKey] = React.useState('')
-  const [showKey, setShowKey] = React.useState(false)
-
-  React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('wrmspro-llm-api-key') || ''
-      setLlmApiKey(stored)
-    }
-  }, [])
-
-  const handleSaveLlmKey = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('wrmspro-llm-api-key', llmApiKey.trim())
-      toast.success('LLM API key saved for blog automation')
-    }
-  }
 
   const filteredPosts = initialPosts.filter((p) => {
     if (activeTab === 'published' && p.status !== 'published') return false
@@ -559,61 +543,17 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
       <AppCard
         id="blog-automation"
         icon={Sparkles}
-        title="Blog Automation & AI Drafts"
-        description="Configure external AI models for auto-generating workshop guides and marketing articles."
+        title="AI Blog Automation"
+        description="Configure your OpenAI-compatible API key (encrypted at rest per workshop) and daily auto-publish toggle in Settings."
       >
-        <div className="space-y-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-1.5">
-              <label htmlFor="llm-api-key" className="text-sm font-medium">
-                LLM API Key
-              </label>
-              <div className="relative">
-                <Input
-                  id="llm-api-key"
-                  type={showKey ? 'text' : 'password'}
-                  placeholder="sk-..."
-                  value={llmApiKey}
-                  onChange={(e) => setLlmApiKey(e.target.value)}
-                  className="font-mono pr-20"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowKey(!showKey)}
-                  className="absolute right-1 top-1 h-7 text-xs text-muted-foreground"
-                >
-                  {showKey ? 'Hide' : 'Show'}
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Your key is stored in your local browser vault (key: wrmspro-llm-api-key) and used
-                to generate outlines in the editor.
-              </p>
-            </div>
-            <Button
-              type="button"
-              onClick={handleSaveLlmKey}
-              className="bg-brand text-brand-foreground hover:bg-brand/90"
-            >
-              Save Key
-            </Button>
-          </div>
-
-          <div className="flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <span
-                className={`inline-block size-2 rounded-full ${llmApiKey ? 'bg-emerald-500' : 'bg-amber-500'}`}
-              />
-              <span>
-                {llmApiKey
-                  ? 'Automation Key Configured'
-                  : 'No Key Set — Using Built-In Automotive Templates'}
-              </span>
-            </div>
-            <span>Auto-Draft Version: 2.1 (Australian Mechanics Edition)</span>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-sm text-muted-foreground">
+            Manage API keys, Base URL, Model selection, topic keywords, and one-click AI publishing
+            in Settings → AI Blog Automation.
+          </p>
+          <Button asChild className="bg-brand text-brand-foreground hover:bg-brand/90">
+            <Link href="/settings/blog">Configure AI Blog Automation</Link>
+          </Button>
         </div>
       </AppCard>
     </div>

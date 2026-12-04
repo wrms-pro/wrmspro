@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <rect x="80" y="70" width="275" height="38" rx="19" fill="#f97316" fill-opacity="0.18" stroke="#f97316" stroke-opacity="0.45"/>
+  <text x="217" y="95" text-anchor="middle" fill="#fdba74" font-family="system-ui,sans-serif" font-size="16" font-weight="700">WRMS PRO · DVI &amp; ACL</text>
+  <text x="80" y="210" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Digital Vehicle</text>
+  <text x="80" y="268" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Inspections That Convert</text>
+  <text x="80" y="330" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22">Photo Proof · ACL Warranty Documentation · One-Tap Approvals</text>
+  <g transform="translate(80,400)">
+    <rect width="330" height="120" rx="16" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+    <text x="24" y="54" fill="#6ee7b7" font-family="system-ui,sans-serif" font-size="20" font-weight="700">PASS · 9 mm Pads</text>
+    <text x="24" y="88" fill="#d1fae5" font-family="system-ui,sans-serif" font-size="15">Verified on Hoist</text>
+    <rect x="355" y="0" width="330" height="120" rx="16" fill="#78350f" stroke="#f59e0b" stroke-width="2"/>
+    <text x="379" y="54" fill="#fde68a" font-family="system-ui,sans-serif" font-size="20" font-weight="700">ADVISORY · 4 mm</text>
+    <text x="379" y="88" fill="#fef3c7" font-family="system-ui,sans-serif" font-size="15">Reminder Scheduled</text>
+    <rect x="710" y="0" width="330" height="120" rx="16" fill="#7f1d1d" stroke="#ef4444" stroke-width="2"/>
+    <text x="734" y="54" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="20" font-weight="700">URGENT · Replace</text>
+    <text x="734" y="88" fill="#fee2e2" font-family="system-ui,sans-serif" font-size="15">Quote Approved</text>
+  </g>
+</svg>

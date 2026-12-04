@@ -58,7 +58,10 @@
 ---
 
 ## 3. Production Deployment Checklist
-1. Review pull request from `release/wrmspro-parity-audit` into `main`.
+1. **BLK-03 — Mandatory Live RDS Migration Deploy (`npx prisma migrate deploy`):**
+   - **CRITICAL:** `npx prisma migrate deploy` MUST be executed against the live production AWS RDS instance using the **RDS master / `wrms_migrator` DDL role** BEFORE routing live traffic to any build containing new Prisma schema columns (for example `20261203120000_invoice_locking_shop_fee_snapshots` adding `shopFeeAmount`, `lockedAt`, `sentAt`, `designId` on `service_records`/`quotes`, and `20261203130000_purge_legacy_blog_posts`).
+   - Do NOT rely on `wrms_app` (DML-only) to run migrations. Verify `/api/health` returns `"migrations": "ok"` and server logs show zero `MIGRATIONS_OUT_OF_SYNC` warnings.
+2. Review pull request from `release/wrmspro-parity-audit` into `main`.
 2. Confirm GitHub repository privacy is set to **Private** (Approval Item 1).
 3. Complete the three pre-switch migration blockers:
    - Backfill `organizationId` into active Stripe subscription metadata (BLK-17).

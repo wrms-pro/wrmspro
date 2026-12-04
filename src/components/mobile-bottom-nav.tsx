@@ -56,6 +56,7 @@ import {
 } from '@/features/inventory/Actions/inventoryActions'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
+import { isNavItemActive } from '@/lib/sidebar-active'
 import { toast } from 'sonner'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
 
@@ -126,9 +127,19 @@ export function MobileBottomNav({
   const [addQty, setAddQty] = useState(1)
   const [addingStock, setAddingStock] = useState(false)
 
-  const isMoreActive = allDrawerItems.some(
-    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`)
+  const isMoreActive = allDrawerItems.some((item) =>
+    isNavItemActive(pathname, item.href, [
+      ...primaryItems.map((i) => i.href),
+      ...allDrawerItems.map((i) => i.href),
+    ])
   )
+  const allNavHrefs = [
+    ...primaryItems.map((i) => i.href),
+    ...visibleWorkshopItems.map((i) => i.href),
+    ...businessItems.map((i) => i.href),
+    '/settings',
+    ...(isSuperAdmin ? ['/admin'] : []),
+  ]
 
   const handleBarcodeScan = useCallback(async (barcode: string) => {
     const result = await lookupPartByBarcode(barcode)
@@ -147,7 +158,7 @@ export function MobileBottomNav({
       <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="grid grid-cols-5">
           {primaryItems.map(({ href, icon: Icon, labelKey }) => {
-            const isActive = pathname === href || pathname.startsWith(`${href}/`)
+            const isActive = isNavItemActive(pathname, href, allNavHrefs)
             return (
               <Link
                 key={href}
@@ -205,7 +216,7 @@ export function MobileBottomNav({
               </p>
               <nav className="grid grid-cols-4 gap-2">
                 {visibleWorkshopItems.map(({ href, icon: Icon, labelKey }) => {
-                  const isActive = pathname === href || pathname.startsWith(`${href}/`)
+                  const isActive = isNavItemActive(pathname, href, allNavHrefs)
                   return (
                     <Link
                       key={href}
@@ -233,7 +244,7 @@ export function MobileBottomNav({
               </p>
               <nav className="grid grid-cols-4 gap-2">
                 {businessItems.map(({ href, icon: Icon, labelKey }) => {
-                  const isActive = pathname === href || pathname.startsWith(`${href}/`)
+                  const isActive = isNavItemActive(pathname, href, allNavHrefs)
                   return (
                     <Link
                       key={href}
@@ -263,7 +274,7 @@ export function MobileBottomNav({
                 onClick={() => setDrawerOpen(false)}
                 className={cn(
                   'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
-                  pathname.startsWith('/settings')
+                  isNavItemActive(pathname, '/settings', allNavHrefs)
                     ? 'bg-brand/10 text-brand-text'
                     : 'text-muted-foreground hover:bg-accent'
                 )}
@@ -277,7 +288,7 @@ export function MobileBottomNav({
                   onClick={() => setDrawerOpen(false)}
                   className={cn(
                     'flex flex-col items-center gap-1.5 rounded-lg py-3 text-xs transition-colors',
-                    pathname.startsWith('/admin')
+                    isNavItemActive(pathname, '/admin', allNavHrefs)
                       ? 'bg-brand/10 text-brand-text'
                       : 'text-muted-foreground hover:bg-accent'
                   )}

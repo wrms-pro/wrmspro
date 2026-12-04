@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <circle cx="960" cy="500" r="240" fill="#f97316" opacity="0.1"/>
+  <rect x="80" y="70" width="230" height="38" rx="19" fill="#f97316" fill-opacity="0.18" stroke="#f97316" stroke-opacity="0.45"/>
+  <text x="195" y="95" text-anchor="middle" fill="#fdba74" font-family="system-ui,sans-serif" font-size="16" font-weight="700">WRMS PRO · FLEET OPS</text>
+  <text x="80" y="210" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Fleet Preventative</text>
+  <text x="80" y="268" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Maintenance Scheduling</text>
+  <text x="80" y="330" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22">Rego Tracking · Odometer Reminders · B2B Fleet Retention</text>
+  <g transform="translate(80,395)">
+    <rect width="310" height="140" rx="16" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <text x="26" y="45" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="15" font-weight="700">FLEET COMPLIANCE</text>
+    <text x="26" y="96" fill="#34d399" font-family="system-ui,sans-serif" font-size="42" font-weight="800">98.4%</text>
+    <rect x="335" y="0" width="310" height="140" rx="16" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <text x="361" y="45" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="15" font-weight="700">UNPLANNED TOWS</text>
+    <text x="361" y="96" fill="#fb923c" font-family="system-ui,sans-serif" font-size="42" font-weight="800">-64%</text>
+    <rect x="670" y="0" width="370" height="140" rx="16" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <text x="696" y="45" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="15" font-weight="700">NEXT LOGBOOK TRIGGER</text>
+    <text x="696" y="96" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="28" font-weight="800">120,000 km Alert</text>
+  </g>
+</svg>

@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Importar planilha",
         "description": "Importar clientes, veículos e peças"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

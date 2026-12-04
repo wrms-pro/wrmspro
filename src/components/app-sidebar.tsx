@@ -71,6 +71,7 @@ import {
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { switchOrganization } from '@/features/team/Actions/switchOrganization'
+import { isNavItemActive } from '@/lib/sidebar-active'
 import { setLocale } from '@/i18n/actions'
 import { locales, localeNames } from '@/i18n/config'
 import { createNewOrganization } from '@/features/team/Actions/createNewOrganization'
@@ -253,6 +254,15 @@ export function AppSidebar({
     },
   ].filter((item) => canAccess(item.subject))
 
+  const allSidebarUrls = [
+    ...(canAccess('dashboard') && activeOrgId ? ['/dashboard'] : []),
+    ...clientItems.map((i) => i.url),
+    ...workshopItems.map((i) => i.url),
+    ...businessItems.map((i) => i.url),
+    ...(canAccess('settings') && activeOrgId ? ['/settings'] : []),
+    ...(isSuperAdmin ? ['/admin'] : []),
+  ]
+
   const closeMobileSidebar = () => {
     if (isMobile) setOpenMobile(false)
   }
@@ -267,7 +277,7 @@ export function AppSidebar({
     }[]
   ) =>
     items.map((item) => {
-      const isActive = pathname === item.url || (item.url !== '/' && pathname.startsWith(item.url))
+      const isActive = isNavItemActive(pathname, item.url, allSidebarUrls)
       const row = (highlighted: boolean) => (
         <SidebarMenuItem key={item.titleKey}>
           <SidebarMenuButton
@@ -472,7 +482,10 @@ export function AppSidebar({
           <SidebarGroup>
             <SidebarMenu className="gap-2">
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname.startsWith('/settings')}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isNavItemActive(pathname, '/settings', allSidebarUrls)}
+                >
                   <Link href="/settings" className="font-medium" onClick={closeMobileSidebar}>
                     <Settings className="size-4" />
                     {t('sidebar.settings')}
@@ -488,7 +501,10 @@ export function AppSidebar({
             <SidebarGroupLabel>{t('sidebar.superAdmin')}</SidebarGroupLabel>
             <SidebarMenu className="gap-2">
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive={pathname.startsWith('/admin')}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isNavItemActive(pathname, '/admin', allSidebarUrls)}
+                >
                   <Link href="/admin" className="font-medium" onClick={closeMobileSidebar}>
                     <ShieldCheck className="size-4" />
                     {t('sidebar.adminPanel')}

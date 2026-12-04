@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Tabellen-Import",
         "description": "Kunden, Fahrzeuge & Teile importieren"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

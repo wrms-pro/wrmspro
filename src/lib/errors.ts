@@ -181,6 +181,11 @@ export type NormalizeOptions = {
    * Defaults to true, which is the behaviour every existing caller relies on.
    */
   trustErrorMessages?: boolean
+  /**
+   * Distinguishes read/load queries from write/save mutations so unrecognized
+   * database errors never report "Something went wrong saving that" on a read.
+   */
+  operation?: 'read' | 'write'
 }
 
 /**
@@ -203,9 +208,10 @@ export function normalizeError(error: unknown, options: NormalizeOptions = {}): 
       return { code: known.code, message: known.message, logDetail: error }
     }
     const reference = errorReference()
+    const actionVerb = options.operation === 'read' ? 'loading' : 'saving'
     return {
       code: 'INTERNAL_ERROR',
-      message: `Something went wrong saving that. Quote ${reference} if you contact support.`,
+      message: `Something went wrong ${actionVerb} that. Quote ${reference} if you contact support.`,
       reference,
       logDetail: error,
     }

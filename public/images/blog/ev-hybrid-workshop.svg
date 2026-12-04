@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <circle cx="980" cy="240" r="210" fill="#10b981" opacity="0.1"/>
+  <rect x="80" y="70" width="250" height="38" rx="19" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-opacity="0.45"/>
+  <text x="205" y="95" text-anchor="middle" fill="#6ee7b7" font-family="system-ui,sans-serif" font-size="16" font-weight="700">WRMS PRO · EV &amp; HYBRID</text>
+  <text x="80" y="210" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">EV &amp; Hybrid Workshop</text>
+  <text x="80" y="268" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Bay Readiness Guide</text>
+  <text x="80" y="330" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22">HV Isolation Sign-Off · Regenerative Brakes · Battery Cooling</text>
+  <rect x="80" y="405" width="480" height="125" rx="18" fill="#1e293b" stroke="#10b981" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="115" y="458" fill="#6ee7b7" font-family="system-ui,sans-serif" font-size="22" font-weight="700">HV Safety Checklist Passed</text>
+  <text x="115" y="495" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="17">Technician Digital Signature Attached to Job Card</text>
+</svg>

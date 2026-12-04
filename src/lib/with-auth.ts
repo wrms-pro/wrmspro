@@ -95,6 +95,9 @@ export async function withAuth<T>(
   options: WithAuthOptions<T> = {}
 ): Promise<ActionResult<T>> {
   const callerStack = new Error().stack
+  const resolvedActionName = options.actionName || action.name || getCallerActionName(callerStack)
+  const isReadAction =
+    options.readOnly === true || /^(get|list|fetch|search)/i.test(resolvedActionName)
   try {
     const session = await getCachedSession()
 
@@ -112,7 +115,11 @@ export async function withAuth<T>(
     const isSuperAdmin = user?.isSuperAdmin ?? false
 
     if (!membership?.organizationId) {
-      return { success: false, error: 'No organization found', code: 'AUTHORIZATION_ERROR' }
+      return {
+        success: false,
+        error: 'No organization found',
+        code: 'AUTHORIZATION_ERROR',
+      }
     }
 
     const isOwnerOrAdmin = membership?.role === 'owner' || membership?.role === 'admin'
@@ -164,7 +171,11 @@ export async function withAuth<T>(
           ip: meta.ip,
           userAgent: meta.userAgent,
         })
-        return { success: false, error: 'Insufficient permissions', code: 'AUTHORIZATION_ERROR' }
+        return {
+          success: false,
+          error: 'Insufficient permissions',
+          code: 'AUTHORIZATION_ERROR',
+        }
       }
     }
 
@@ -228,7 +239,9 @@ export async function withAuth<T>(
     // normalizeError decides what may be shown. Author-written messages pass
     // through; anything the infrastructure raised is redacted to a reference,
     // and the real cause is logged under that same reference.
-    const normalized = normalizeError(error)
+    const normalized = normalizeError(error, {
+      operation: isReadAction ? 'read' : 'write',
+    })
     // The reference the user was shown is logged beside the real cause and the
     // request id, so a support report names a line rather than a time window.
     ;(await requestLogger()).error('action failed', {

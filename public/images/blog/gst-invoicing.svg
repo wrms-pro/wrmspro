@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg-gst" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent-gst" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg-gst)"/>
+  <circle cx="1020" cy="120" r="220" fill="#f97316" opacity="0.1"/>
+  <rect x="80" y="70" width="210" height="38" rx="19" fill="#f97316" fill-opacity="0.18" stroke="#f97316" stroke-opacity="0.45"/>
+  <text x="185" y="95" text-anchor="middle" fill="#fdba74" font-family="system-ui,sans-serif" font-size="16" font-weight="700">WRMS PRO · ATO GST</text>
+  <text x="80" y="210" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Australian GST Tax</text>
+  <text x="80" y="268" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Invoices &amp; Audit Locks</text>
+  <text x="80" y="330" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22">ABN Compliance · Itemised Labour · Immutable Paid Snapshots</text>
+  <rect x="80" y="400" width="440" height="150" rx="18" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="115" y="445" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="18" font-weight="700">TAX INVOICE #INV-2048 · LOCKED</text>
+  <rect x="115" y="468" width="240" height="12" rx="6" fill="#334155"/>
+  <rect x="115" y="494" width="180" height="12" rx="6" fill="#334155"/>
+  <rect x="385" y="468" width="105" height="44" rx="10" fill="url(#accent-gst)"/>
+  <text x="437" y="496" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="16" font-weight="700">10% GST</text>
+  <rect x="650" y="150" width="460" height="360" rx="24" fill="#0b1220" stroke="#334155" stroke-width="2"/>
+  <rect x="690" y="200" width="380" height="58" rx="12" fill="#1e293b"/>
+  <text x="715" y="236" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="20" font-weight="700">ABN 12 345 678 901 Verified</text>
+  <rect x="690" y="280" width="380" height="58" rx="12" fill="#1e293b"/>
+  <text x="715" y="316" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="18">Capped Shop Supplies + Parts + Labour</text>
+  <rect x="690" y="360" width="380" height="96" rx="12" fill="#f97316" fill-opacity="0.14" stroke="#f97316" stroke-opacity="0.4"/>
+  <text x="715" y="405" fill="#fdba74" font-family="system-ui,sans-serif" font-size="18" font-weight="700">Paid &amp; Sealed for BAS Audit</text>
+  <text x="715" y="434" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="15">Audit Log Entry Recorded Automatically</text>
+</svg>

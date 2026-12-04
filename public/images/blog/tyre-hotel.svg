@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <circle cx="240" cy="540" r="240" fill="#f97316" opacity="0.09"/>
+  <rect x="80" y="70" width="235" height="38" rx="19" fill="#f97316" fill-opacity="0.18" stroke="#f97316" stroke-opacity="0.45"/>
+  <text x="197" y="95" text-anchor="middle" fill="#fdba74" font-family="system-ui,sans-serif" font-size="16" font-weight="700">WRMS PRO · TYRE HOTEL</text>
+  <text x="80" y="210" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Tyre Hotel Storage</text>
+  <text x="80" y="268" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">&amp; Tread Depth Alerts</text>
+  <text x="80" y="330" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22">Bay Rack Barcodes · 4WD Wheel Sets · Seasonal Billing</text>
+  <g transform="translate(740,150)">
+    <rect width="380" height="340" rx="22" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <circle cx="190" cy="145" r="82" fill="none" stroke="#f97316" stroke-width="26"/>
+    <circle cx="190" cy="145" r="34" fill="#0f172a" stroke="#94a3b8" stroke-width="6"/>
+    <text x="190" y="280" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="22" font-weight="700">RACK B-14 · 6.5 mm</text>
+    <text x="190" y="312" text-anchor="middle" fill="#34d399" font-family="system-ui,sans-serif" font-size="16">Stored &amp; Ready for Changeover</text>
+  </g>
+</svg>

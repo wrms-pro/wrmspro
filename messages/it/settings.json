@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Importazione foglio",
         "description": "Importa clienti, veicoli e ricambi"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

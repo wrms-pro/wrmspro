@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Importar hoja de cálculo",
         "description": "Importar clientes, vehículos y piezas"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

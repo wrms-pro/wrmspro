@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "E-tablo İçe Aktar",
         "description": "Müşterileri, araçları ve parçaları içe aktar"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

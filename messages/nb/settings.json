@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Regnearkimport",
         "description": "Importer kunder, kjøretøy og deler"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

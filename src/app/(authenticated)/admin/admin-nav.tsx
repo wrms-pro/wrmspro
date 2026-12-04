@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
+import { isNavItemActive } from '@/lib/sidebar-active'
 import { BookOpen, Building2, Settings, ShieldCheck, Users } from 'lucide-react'
 
 const adminNav = [
@@ -46,12 +47,12 @@ export function AdminNav({ isSuperAdmin = false }: { isSuperAdmin?: boolean }) {
   const items = isSuperAdmin
     ? adminNav
     : adminNav.filter((item) => item.href === '/admin' || item.href === '/admin/users')
+  const allAdminHrefs = items.map((item) => item.href)
 
   return (
     <nav className="flex flex-col gap-1">
       {items.map((item) => {
-        const isActive =
-          item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href)
+        const isActive = isNavItemActive(pathname, item.href, allAdminHrefs)
         return (
           <Link
             key={item.href}

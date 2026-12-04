@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Импорт из таблицы",
         "description": "Импорт клиентов, автомобилей и запчастей"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

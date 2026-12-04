@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Spreadsheet importeren",
         "description": "Importeer klanten, voertuigen & onderdelen"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

@@ -53,7 +53,7 @@ export default async function BlogIndexPage() {
       />
 
       <header className="border-b border-border">
-        <nav className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
+        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
             aria-label={`${SITE_NAME} home`}
@@ -61,20 +61,30 @@ export default async function BlogIndexPage() {
           >
             <AuthLogo alt={SITE_NAME} />
           </Link>
-          <Link
-            href="/"
-            className="rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
-          >
-            Back to site
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/pricing"
+              className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-block"
+            >
+              Pricing
+            </Link>
+            <Link
+              href="/"
+              className="rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+            >
+              Back to site
+            </Link>
+          </div>
         </nav>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
+      <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 text-xs font-medium text-brand-text">
           WRMS Pro · Australian Workshop Resource Hub
         </div>
-        <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">{TITLE}</h1>
+        <h1 className="max-w-3xl text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">
+          {TITLE}
+        </h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
           {DESCRIPTION}
         </p>
@@ -87,54 +97,67 @@ export default async function BlogIndexPage() {
             </p>
           </div>
         ) : (
-          <ul className="mt-14 space-y-4">
-            {posts.map((post) => (
-              <li key={post.slug}>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="group block rounded-2xl border border-border bg-card p-7 transition-colors hover:border-brand/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                    <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
-                    <span aria-hidden="true">·</span>
-                    <span>{post.readingMinutes} min read</span>
-                  </div>
-                  <h2 className="mt-3 text-balance text-xl font-semibold transition-colors group-hover:text-brand-text sm:text-2xl">
-                    {post.title}
-                  </h2>
-                  <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">
-                    {post.description}
-                  </p>
-                  {post.coverImage && (
-                    <div className="relative mt-4 overflow-hidden rounded-xl border border-border">
+          <ul className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post) => {
+              const coverSrc = post.coverImage || '/images/blog/dvi-inspections.svg'
+              const isUnoptimized =
+                coverSrc.endsWith('.svg') ||
+                (!coverSrc.startsWith('/') && !coverSrc.includes('unsplash.com'))
+              return (
+                <li key={post.slug} className="flex">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="group flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:border-brand/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  >
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-muted/40">
                       <Image
-                        src={post.coverImage}
+                        src={coverSrc}
                         alt={post.title}
-                        width={400}
-                        height={220}
-                        unoptimized={
-                          !post.coverImage.startsWith('/') &&
-                          !post.coverImage.includes('unsplash.com')
-                        }
-                        className="w-full max-h-60 object-cover"
+                        width={600}
+                        height={338}
+                        unoptimized={isUnoptimized}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                       />
                     </div>
-                  )}
-                  {post.tags.length > 0 && (
-                    <ul className="mt-4 flex flex-wrap gap-2">
-                      {post.tags.map((tag) => (
-                        <li
-                          key={tag}
-                          className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
-                        >
-                          {tag}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Link>
-              </li>
-            ))}
+                    <div className="flex flex-1 flex-col p-6">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+                        {post.category && (
+                          <span className="rounded-full border border-brand/25 bg-brand/10 px-2.5 py-0.5 font-medium text-brand-text">
+                            {post.category}
+                          </span>
+                        )}
+                        <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+                        <span aria-hidden="true">·</span>
+                        <span>{post.readingMinutes} min read</span>
+                      </div>
+                      <h2 className="mt-3 text-balance text-lg font-semibold leading-snug transition-colors group-hover:text-brand-text">
+                        {post.title}
+                      </h2>
+                      <p className="mt-2 line-clamp-3 flex-1 text-pretty text-sm leading-relaxed text-muted-foreground">
+                        {post.description}
+                      </p>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4">
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {post.author}
+                        </span>
+                        {post.tags.length > 0 && (
+                          <ul className="flex flex-wrap gap-1.5">
+                            {post.tags.slice(0, 2).map((tag) => (
+                              <li
+                                key={tag}
+                                className="rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                              >
+                                {tag}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         )}
 

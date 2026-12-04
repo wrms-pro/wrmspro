@@ -58,6 +58,7 @@ const SETTINGS_PAGES: Record<string, string> = {
   alerts: 'alerts',
   'report-schedule': 'reportSchedule',
   integrations: 'integrations',
+  blog: 'blog',
   ai: 'integrations',
   webhooks: 'webhooks',
   install: 'install',

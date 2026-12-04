@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <rect x="80" y="70" width="265" height="38" rx="19" fill="#f97316" fill-opacity="0.18" stroke="#f97316" stroke-opacity="0.45"/>
+  <text x="212" y="95" text-anchor="middle" fill="#fdba74" font-family="system-ui,sans-serif" font-size="16" font-weight="700">WRMS PRO · TIMESHEETS</text>
+  <text x="80" y="210" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Capture Every Billable</text>
+  <text x="80" y="268" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Technician Bay Hour</text>
+  <text x="80" y="330" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22">Live Time Clocks · Flat-Rate Presets · Blocked-Bay Tracking</text>
+  <g transform="translate(80,400)">
+    <rect width="1040" height="125" rx="18" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="30" y="38" width="640" height="20" rx="10" fill="#f97316"/>
+    <rect x="680" y="38" width="220" height="20" rx="10" fill="#334155"/>
+    <text x="30" y="95" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="18">Active Repair Hours vs Parts Waiting Time — Instant Bay Recovery Report</text>
+  </g>
+</svg>

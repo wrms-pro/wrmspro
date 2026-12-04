@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { AuthLogo } from '@/components/auth-logo'
-import { getPost } from '@/lib/blog'
+import { getPost, getPosts } from '@/lib/blog'
 import { sanitizeHtml } from '@/features/blog/Lib/sanitizeHtml'
 import {
   SITE_NAME,
@@ -76,6 +76,22 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const post = await getPost(slug)
   if (!post) notFound()
 
+  const allPosts = await getPosts()
+  const postTagSet = new Set(post.tags.map((t) => t.toLowerCase()))
+  const relatedPosts = allPosts
+    .filter((p) => p.slug !== post.slug)
+    .sort((a, b) => {
+      const aScore =
+        a.tags.filter((t) => postTagSet.has(t.toLowerCase())).length +
+        (post.category && a.category === post.category ? 2 : 0)
+      const bScore =
+        b.tags.filter((t) => postTagSet.has(t.toLowerCase())).length +
+        (post.category && b.category === post.category ? 2 : 0)
+      if (bScore !== aScore) return bScore - aScore
+      return b.publishedAt.localeCompare(a.publishedAt)
+    })
+    .slice(0, 3)
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <script
@@ -116,6 +132,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
         <article>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            {post.category && (
+              <span className="rounded-full border border-brand/25 bg-brand/10 px-2.5 py-0.5 text-xs font-medium text-brand-text">
+                {post.category}
+              </span>
+            )}
+            <span>By {post.author}</span>
+            <span aria-hidden="true">·</span>
             <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
             <span aria-hidden="true">·</span>
             <span>{post.readingMinutes} min read</span>
@@ -139,13 +162,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <Image
                 src={post.coverImage}
                 alt={post.title}
-                width={800}
-                height={400}
+                width={1200}
+                height={630}
                 priority
                 unoptimized={
-                  !post.coverImage.startsWith('/') && !post.coverImage.includes('unsplash.com')
+                  post.coverImage.endsWith('.svg') ||
+                  (!post.coverImage.startsWith('/') && !post.coverImage.includes('unsplash.com'))
                 }
-                className="w-full max-h-96 object-cover"
+                className="w-full max-h-[26rem] object-cover"
               />
             </div>
           )}
@@ -161,8 +185,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               [&_a]:text-brand-text [&_a]:underline [&_a]:underline-offset-4
               [&_blockquote]:border-l-2 [&_blockquote]:border-brand [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground
               [&_code]:rounded [&_code]:bg-secondary [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-sm
+              [&_figcaption]:mt-2 [&_figcaption]:text-center [&_figcaption]:text-xs [&_figcaption]:text-muted-foreground
+              [&_figure]:my-8
               [&_h2]:mt-12 [&_h2]:text-balance [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:tracking-tight
               [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold
+              [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-border [&_img]:object-cover
               [&_li]:leading-relaxed
               [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6
               [&_p]:text-pretty
@@ -180,6 +207,54 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             )}
           </div>
         </article>
+
+        {relatedPosts.length > 0 && (
+          <section
+            className="mt-16 border-t border-border pt-12"
+            aria-labelledby="related-posts-heading"
+          >
+            <h2 id="related-posts-heading" className="text-xl font-bold tracking-tight">
+              More WRMS Pro Workshop Guides
+            </h2>
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
+              {relatedPosts.map((related) => {
+                const relCover = related.coverImage || '/images/blog/dvi-inspections.svg'
+                const relUnopt =
+                  relCover.endsWith('.svg') ||
+                  (!relCover.startsWith('/') && !relCover.includes('unsplash.com'))
+                return (
+                  <Link
+                    key={related.slug}
+                    href={`/blog/${related.slug}`}
+                    className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-brand/40"
+                  >
+                    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-muted/40">
+                      <Image
+                        src={relCover}
+                        alt={related.title}
+                        width={400}
+                        height={225}
+                        unoptimized={relUnopt}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col p-4">
+                      <time
+                        dateTime={related.publishedAt}
+                        className="text-xs text-muted-foreground"
+                      >
+                        {formatDate(related.publishedAt)}
+                      </time>
+                      <h3 className="mt-1.5 line-clamp-2 text-sm font-semibold group-hover:text-brand-text">
+                        {related.title}
+                      </h3>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )}
 
         <aside className="mt-16 rounded-2xl border border-border bg-card p-8">
           <h2 className="text-lg font-semibold">Run your workshop on WRMS Pro</h2>

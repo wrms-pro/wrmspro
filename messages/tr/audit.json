@@ -228,7 +228,9 @@
     "invoice_unlock": "Unlocked Locked Invoice",
     "quote_unlock": "Unlocked Locked Quote",
     "settings_lockLegacyInvoices": "Locked Legacy Invoices",
-    "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices"
+    "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices",
+    "blog_ai_publishedNow": "Published AI Blog Article",
+    "settings_blogAutomation_updated": "Updated AI Blog Automation Settings"
   },
   "summary": {
     "customField_create": "\"{name}\" Ã¶zel alanÄ± oluÅŸturuldu",

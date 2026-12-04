@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Import arkusza",
         "description": "Importuj klientów, pojazdy i części"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

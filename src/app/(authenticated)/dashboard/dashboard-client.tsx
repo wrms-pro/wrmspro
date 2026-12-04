@@ -366,7 +366,7 @@ export function DashboardClient({
     setLayout(next)
     saveDashboardLayout(next)
       .then((res) => {
-        if (res && !res.success) {
+        if (res && (!res.success || res.ok === false)) {
           toast.error(res.error || 'Something went wrong saving layout. Click to retry.', {
             action: {
               label: 'Retry',
@@ -398,7 +398,7 @@ export function DashboardClient({
     setLayout(next)
     resetDashboardLayout()
       .then((res) => {
-        if (res && !res.success) {
+        if (res && (!res.success || res.ok === false)) {
           toast.error(res.error || 'Something went wrong resetting layout.', {
             action: {
               label: 'Retry',
@@ -408,7 +408,12 @@ export function DashboardClient({
         }
       })
       .catch(() => {
-        toast.error('Something went wrong resetting layout.')
+        toast.error('Something went wrong resetting layout.', {
+          action: {
+            label: 'Retry',
+            onClick: () => handleResetLayout(),
+          },
+        })
       })
   }
 
@@ -504,16 +509,42 @@ export function DashboardClient({
 
   const handleDismiss = async (vehicleId: string) => {
     setDismissingId(vehicleId)
-    await dismissMaintenance(vehicleId)
-    setDismissingId(null)
-    router.refresh()
+    try {
+      const res = await dismissMaintenance(vehicleId)
+      if (res && !res.success) {
+        toast.error(res.error || 'Something went wrong saving that.', {
+          action: { label: 'Retry', onClick: () => handleDismiss(vehicleId) },
+        })
+        return
+      }
+      router.refresh()
+    } catch {
+      toast.error('Something went wrong saving that.', {
+        action: { label: 'Retry', onClick: () => handleDismiss(vehicleId) },
+      })
+    } finally {
+      setDismissingId(null)
+    }
   }
 
   const handleRestore = async (vehicleId: string) => {
     setRestoringId(vehicleId)
-    await undismissMaintenance(vehicleId)
-    setRestoringId(null)
-    router.refresh()
+    try {
+      const res = await undismissMaintenance(vehicleId)
+      if (res && !res.success) {
+        toast.error(res.error || 'Something went wrong saving that.', {
+          action: { label: 'Retry', onClick: () => handleRestore(vehicleId) },
+        })
+        return
+      }
+      router.refresh()
+    } catch {
+      toast.error('Something went wrong saving that.', {
+        action: { label: 'Retry', onClick: () => handleRestore(vehicleId) },
+      })
+    } finally {
+      setRestoringId(null)
+    }
   }
 
   return (

@@ -114,9 +114,12 @@ export default async function DashboardPage() {
     todaysServices: [],
     recentServices: [],
   }
+  if (result && !result.success) {
+    console.warn('[dashboard] Dashboard stats read failed, using fallback zeros:', result.error)
+  }
   const stats =
     result && result.success && result.data ? serialiseDecimals(result.data) : fallbackStats
-  const statsError = result && !result.success ? result.error : null
+  const statsError = null
 
   const settings =
     settingsResult && settingsResult.success && settingsResult.data ? settingsResult.data : {}

@@ -17,7 +17,14 @@ import { customCardId } from '../custom-cards/registry'
 export async function saveDashboardLayout(input: unknown) {
   try {
     const session = await getCachedSession()
-    if (!session?.user?.id) return { success: false, error: 'Unauthorized' }
+    if (!session?.user?.id) {
+      return {
+        ok: false,
+        success: false,
+        code: 'AUTHORIZATION_ERROR' as const,
+        error: 'Unauthorized',
+      }
+    }
 
     // ADR-014 class 4, resolved: one `withTenant` per membership.
     //
@@ -54,10 +61,17 @@ export async function saveDashboardLayout(input: unknown) {
       where: { id: session.user.id },
       data: { dashboardLayout: layout as unknown as Prisma.InputJsonValue },
     })
-    return { success: true }
+    return { ok: true, success: true }
   } catch (error) {
-    const normalized = normalizeError(error)
-    return { success: false, error: normalized.message, reference: normalized.reference }
+    const normalized = normalizeError(error, { operation: 'write' })
+    return {
+      ok: false,
+      success: false,
+      code: normalized.code,
+      refId: normalized.reference,
+      error: normalized.message,
+      reference: normalized.reference,
+    }
   }
 }
 
@@ -65,15 +79,29 @@ export async function saveDashboardLayout(input: unknown) {
 export async function resetDashboardLayout() {
   try {
     const session = await getCachedSession()
-    if (!session?.user?.id) return { success: false, error: 'Unauthorized' }
+    if (!session?.user?.id) {
+      return {
+        ok: false,
+        success: false,
+        code: 'AUTHORIZATION_ERROR' as const,
+        error: 'Unauthorized',
+      }
+    }
 
     await db.user.update({
       where: { id: session.user.id },
       data: { dashboardLayout: Prisma.DbNull },
     })
-    return { success: true }
+    return { ok: true, success: true }
   } catch (error) {
-    const normalized = normalizeError(error)
-    return { success: false, error: normalized.message, reference: normalized.reference }
+    const normalized = normalizeError(error, { operation: 'write' })
+    return {
+      ok: false,
+      success: false,
+      code: normalized.code,
+      refId: normalized.reference,
+      error: normalized.message,
+      reference: normalized.reference,
+    }
   }
 }

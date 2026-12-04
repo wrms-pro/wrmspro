@@ -179,6 +179,10 @@
       "dataImport": {
         "title": "Importation tableur",
         "description": "Importer clients, véhicules et pièces"
+      },
+      "blog": {
+        "title": "AI Blog Automation",
+        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"

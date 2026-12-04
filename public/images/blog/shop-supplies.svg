@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <rect x="80" y="70" width="265" height="38" rx="19" fill="#f97316" fill-opacity="0.18" stroke="#f97316" stroke-opacity="0.45"/>
+  <text x="212" y="95" text-anchor="middle" fill="#fdba74" font-family="system-ui,sans-serif" font-size="16" font-weight="700">WRMS PRO · SHOP FEES</text>
+  <text x="80" y="210" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Transparent Capped</text>
+  <text x="80" y="268" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Shop Supplies Pricing</text>
+  <text x="80" y="330" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="22">Recover Consumables &amp; EPA Levies Cleanly on Every Job</text>
+  <rect x="80" y="395" width="1040" height="140" rx="18" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="120" y="450" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="24" font-weight="700">Shop Supplies · 2.5% Capped at $60 AUD</text>
+  <text x="120" y="492" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18">Applied consistently across digital quotes, work orders, and GST tax invoices</text>
+</svg>

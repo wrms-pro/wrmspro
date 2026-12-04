@@ -33,6 +33,7 @@ export type SettingsPageKey =
   | 'tireHotel'
   | 'reportSchedule'
   | 'integrations'
+  | 'blog'
   | 'webhooks'
   | 'data'
   | 'install'
@@ -119,6 +120,7 @@ export const SETTINGS_PAGES: SettingsPage[] = [
   },
 
   { key: 'integrations', href: '/settings/integrations', category: 'integrations' },
+  { key: 'blog', href: '/settings/blog', category: 'integrations' },
   { key: 'webhooks', href: '/settings/webhooks', category: 'integrations', gate: 'api' },
 
   { key: 'data', href: '/settings/data', category: 'system' },

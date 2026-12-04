@@ -1,8 +1,20 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
-import { isDemoMode, DEMO_ORG_ID } from '@/lib/demo'
+import { DEMO_ORG_ID, isDemoMode, isDemoOrgOrMode } from '@/lib/demo'
+import { logger } from '@/lib/logger'
+import { decryptSecret } from '@/lib/secret-crypto'
+import {
+  ALL_BLOG_AI_KEYS,
+  BLOG_AI_KEYS,
+  DEFAULT_BLOG_AI_BASE_URL,
+  DEFAULT_BLOG_AI_MODEL,
+} from '../Schema/blogAutomationSchema'
+import { sanitizeHtml } from './sanitizeHtml'
+
+const log = logger.child({ component: 'daily-blog-automation' })
 
 export interface DailyBlogTopic {
   slug: string
@@ -16,17 +28,63 @@ export interface DailyBlogTopic {
 
 const DAILY_WINDOW_MS = 23 * 60 * 60 * 1000
 
+const WRMS_BLOG_IMAGE_ASSETS = [
+  {
+    image: '/images/blog/gst-invoicing.svg',
+    keywords: ['gst', 'ato', 'tax', 'invoice', 'lock', 'abn', 'bas'],
+  },
+  {
+    image: '/images/blog/fleet-maintenance.svg',
+    keywords: ['fleet', 'commercial', 'ute', 'van', 'preventative', 'service'],
+  },
+  {
+    image: '/images/blog/tyre-hotel.svg',
+    keywords: ['tyre', 'tire', 'wheel', 'tread', 'storage', '4wd'],
+  },
+  {
+    image: '/images/blog/shop-supplies.svg',
+    keywords: ['shop supplies', 'consumables', 'fee', 'margin', 'quote', 'pricing'],
+  },
+  {
+    image: '/images/blog/ev-hybrid-workshop.svg',
+    keywords: ['ev', 'hybrid', 'electric', 'battery', 'isolation', 'brake'],
+  },
+  {
+    image: '/images/blog/workshop-security.svg',
+    keywords: ['security', 'passkey', '2fa', 'totp', 'xero', 'session'],
+  },
+  {
+    image: '/images/blog/bay-utilization.svg',
+    keywords: ['timesheet', 'labour', 'labor', 'clock', 'bay', 'utilization'],
+  },
+  {
+    image: '/images/blog/dvi-inspections.svg',
+    keywords: ['dvi', 'inspection', 'acl', 'warranty', 'photo', 'diagnostic'],
+  },
+] as const
+
+export function pickBlogAssetForTopic(text: string): string {
+  const lower = text.toLowerCase()
+  for (const entry of WRMS_BLOG_IMAGE_ASSETS) {
+    if (entry.keywords.some((kw) => lower.includes(kw))) {
+      return entry.image
+    }
+  }
+  return '/images/blog/dvi-inspections.svg'
+}
+
 export const DAILY_WRMS_BLOG_TOPICS: DailyBlogTopic[] = [
   {
     slug: 'australian-gst-tax-invoices-workshop-checklist',
     title: 'Australian GST Tax Invoices: What Every Mechanical Workshop Must Include',
     description:
       'Avoid ATO compliance headaches with clear ABN formatting, itemized GST breakdowns, and immutable invoice snapshots built into WRMS Pro.',
-    coverImage: '/images/blog/day-one-automation.png',
+    coverImage: '/images/blog/gst-invoicing.svg',
     author: 'WRMS Pro Compliance Team',
     readingMinutes: 4,
     content: `<h2>Getting Tax Invoices Right Across Australia</h2>
-<p>Every GST-registered automotive workshop in Australia is required by the Australian Taxation Office (ATO) to issue valid tax invoices for taxable sales exceeding \$82.50 (including GST). Missing an ABN, blurring GST components, or overwriting finalised job numbers can trigger costly BAS reconciliation delays.</p>
+<p>Every GST-registered automotive workshop in Australia is required by the Australian Taxation Office (ATO) to issue valid tax invoices for taxable sales exceeding $82.50 (including GST). Missing an ABN, blurring GST components, or overwriting finalised job numbers can trigger costly BAS reconciliation delays.</p>
+<figure><img src="/images/blog/gst-invoicing.svg" alt="WRMS Pro GST tax invoice audit lock overview" /><figcaption>Itemised parts, labour, capped shop supplies, and immutable paid invoice locks in WRMS Pro.</figcaption></figure>
 <h3>Essential Tax Invoice Fields</h3>
 <ul>
   <li><strong>Clear Document Title:</strong> Invoices that charge GST should clearly state <em>Tax Invoice</em> rather than a plain statement.</li>
@@ -42,11 +100,12 @@ export const DAILY_WRMS_BLOG_TOPICS: DailyBlogTopic[] = [
     title: 'Fleet Preventative Maintenance: Keeping Commercial Vehicles Off the Tow Truck',
     description:
       'How independent workshops win lucrative B2B fleet contracts using digital service histories, odometer triggers, and streamlined GST consolidated billing.',
-    coverImage: '/images/blog/day-one-automation.png',
+    coverImage: '/images/blog/fleet-maintenance.svg',
     author: 'WRMS Pro Editorial Team',
     readingMinutes: 5,
     content: `<h2>Why Fleet Accounts Stabilise Workshop Cash Flow</h2>
 <p>Local trade utes, courier vans, and municipal vehicles run predictable annual kilometres. Structuring preventative maintenance programs around distance and time intervals turns sporadic breakdown repairs into recurring bay bookings.</p>
+<figure><img src="/images/blog/fleet-maintenance.svg" alt="WRMS Pro Australian commercial fleet compliance summary" /><figcaption>Track service intervals across every commercial rego to cut unplanned towing downtime.</figcaption></figure>
 <h3>What Fleet Managers Demand from Independent Repairers</h3>
 <ul>
   <li><strong>Complete Digital Service History:</strong> Instant visibility into past parts fitted, technician observations, and deferred items across every registration plate.</li>
@@ -59,11 +118,12 @@ export const DAILY_WRMS_BLOG_TOPICS: DailyBlogTopic[] = [
     title: 'Turning Workshop Loft Space into Profitable Tyre Storage & Changeover Bookings',
     description:
       'Learn how Australian performance and 4WD workshops track customer tyre sets, tread depths, and seasonal changeovers without spreadsheet chaos.',
-    coverImage: '/images/blog/day-one-automation.png',
+    coverImage: '/images/blog/tyre-hotel.svg',
     author: 'WRMS Pro Editorial Team',
     readingMinutes: 4,
     content: `<h2>Monetising Customer Wheel &amp; Tyre Storage</h2>
 <p>Whether serving track-day enthusiasts with semi-slicks or touring 4WD owners swapping between highway terrain and mud-terrain wheel sets, storage tracking quickly breaks down on clipboards.</p>
+<figure><img src="/images/blog/tyre-hotel.svg" alt="WRMS Pro digital tyre hotel rack and tread tracking" /><figcaption>Barcode rack tracking and millimetre tread alerts turn idle loft space into recurring revenue.</figcaption></figure>
 <h3>Digital Tyre Hotel Workflow</h3>
 <ul>
   <li><strong>Rack &amp; Shelf Mapping:</strong> Assign each wheel set a barcode or shelf ID directly linked to the vehicle profile.</li>
@@ -76,13 +136,14 @@ export const DAILY_WRMS_BLOG_TOPICS: DailyBlogTopic[] = [
     title: 'How to Structure a Transparent Shop Supplies Fee Without Customer Pushback',
     description:
       'Recover brake cleaner, rags, zip-ties, and environmental disposal costs fairly using capped percentage shop fees on work orders and quotes.',
-    coverImage: '/images/blog/day-one-automation.png',
+    coverImage: '/images/blog/shop-supplies.svg',
     author: 'WRMS Pro Editorial Team',
     readingMinutes: 4,
     content: `<h2>Stopping Silent Margin Erosion in Service Bays</h2>
 <p>Every oil change and brake overhaul consumes aerosol degreasers, anti-seize compounds, workshop wipes, and waste disposal levies. Absorbing those consumables erodes net profit by thousands of dollars each year.</p>
+<figure><img src="/images/blog/shop-supplies.svg" alt="WRMS Pro transparent capped shop supplies pricing" /><figcaption>Configurable capped percentage shop fees apply uniformly across quotes and work orders.</figcaption></figure>
 <h3>Best Practice: Percentage Fee with a Clear Cap</h3>
-<p>Applying a modest percentage — such as 2.5% of parts and labour capped at \$60 — keeps smaller logbook services affordable while ensuring major driveline jobs fairly cover workshop consumables and EPA waste disposal.</p>
+<p>Applying a modest percentage — such as 2.5% of parts and labour capped at $60 — keeps smaller logbook services affordable while ensuring major driveline jobs fairly cover workshop consumables and EPA waste disposal.</p>
 <p>In WRMS Pro Invoice Settings, you can name your fee clearly (for example, <em>Shop supplies</em>), choose whether it appears on both quotes and work orders, and set a hard maximum dollar cap.</p>`,
   },
   {
@@ -90,11 +151,12 @@ export const DAILY_WRMS_BLOG_TOPICS: DailyBlogTopic[] = [
     title: 'Preparing Your Independent Workshop for Hybrid & Electric Vehicle Servicing',
     description:
       'Practical steps for bay safety signage, technician isolation checklists, regenerative brake inspections, and high-margin cooling system maintenance.',
-    coverImage: '/images/blog/day-one-automation.png',
+    coverImage: '/images/blog/ev-hybrid-workshop.svg',
     author: 'WRMS Pro Editorial Team',
     readingMinutes: 5,
     content: `<h2>EV &amp; Hybrid Growth on Australian Roads</h2>
 <p>Hybrid sedans, plug-in SUVs, and pure EVs still rely heavily on conventional suspension, steering, HVAC, tyre, and brake systems — plus specialised battery thermal management circuits.</p>
+<figure><img src="/images/blog/ev-hybrid-workshop.svg" alt="WRMS Pro EV and hybrid safety inspection checklist" /><figcaption>Document HV isolation sign-off and regenerative brake inspections directly on work orders.</figcaption></figure>
 <h3>High-Value Inspection Touchpoints</h3>
 <ul>
   <li><strong>Regenerative Brake Corrosion Checks:</strong> Lightly used friction pads often seize in calipers without periodic cleaning and slide-pin lubrication.</li>
@@ -107,11 +169,12 @@ export const DAILY_WRMS_BLOG_TOPICS: DailyBlogTopic[] = [
     title: 'Securing Workshop Billing & Customer Data with Passkeys and 2FA',
     description:
       'Protect ABN details, customer payment links, and accounting sync integrations using TOTP two-factor authentication and hardware passkeys.',
-    coverImage: '/images/blog/day-one-automation.png',
+    coverImage: '/images/blog/workshop-security.svg',
     author: 'WRMS Pro Security Team',
     readingMinutes: 3,
     content: `<h2>Practical Security for Busy Front Counters</h2>
 <p>Workshop reception computers and service advisor tablets handle sensitive customer contact records, payment histories, and accounting credentials every day.</p>
+<figure><img src="/images/blog/workshop-security.svg" alt="WRMS Pro WebAuthn passkeys and authenticator 2FA" /><figcaption>Manage passkeys, authenticator 2FA, and active device sessions in WRMS Pro Account Settings.</figcaption></figure>
 <h3>Three Habits Every Workshop Owner Should Enforce</h3>
 <ul>
   <li><strong>Enable Biometric Passkeys:</strong> Register Face ID, Touch ID, Windows Hello, or hardware security keys in Account Settings so staff never share weak passwords.</li>
@@ -124,11 +187,12 @@ export const DAILY_WRMS_BLOG_TOPICS: DailyBlogTopic[] = [
     title: 'Closing the Gap Between Clocked Bay Time and Billed Labour Hours',
     description:
       'Diagnose parts waiting delays, warranty rework, and forgotten diagnostic minutes using clean technician time tracking and flat-rate presets.',
-    coverImage: '/images/blog/day-one-automation.png',
+    coverImage: '/images/blog/bay-utilization.svg',
     author: 'WRMS Pro Editorial Team',
     readingMinutes: 4,
     content: `<h2>Where Billed Labour Hours Disappear</h2>
 <p>Most mechanical workshops track payroll hours accurately but guess how many minutes went into diagnostic fault-finding, customer road tests, or seized fastener extraction.</p>
+<figure><img src="/images/blog/bay-utilization.svg" alt="WRMS Pro bay utilisation and labour recovery chart" /><figcaption>Separate productive hoist time from parts waiting delays to lift billed labour recovery.</figcaption></figure>
 <h3>Measuring Productive Bay Utilisation</h3>
 <p>Separating active repair time from blocked time (such as waiting on courier parts or customer quote sign-off) highlights operational bottlenecks without unfairly penalising technicians. Combined with pre-built labour presets, service advisors quote complex jobs consistently in seconds.</p>`,
   },
@@ -147,142 +211,167 @@ async function readExistingMarkdownSlugs(): Promise<Set<string>> {
   return slugs
 }
 
-async function resolveBlogTargetOrgId(): Promise<string | null> {
-  if (process.env.BLOG_DEFAULT_ORGANIZATION_ID?.trim()) {
-    const org = await db.organization.findUnique({
-      where: { id: process.env.BLOG_DEFAULT_ORGANIZATION_ID.trim() },
-      select: { id: true },
-    })
-    if (org) return org.id
-  }
-
-  const org = await db.organization.findFirst({
-    where: {
-      NOT: { id: DEMO_ORG_ID },
-    },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true },
-  })
-  if (org) return org.id
-
-  const fallback = await db.organization.findFirst({
-    orderBy: { createdAt: 'asc' },
-    select: { id: true },
-  })
-  return fallback?.id ?? null
+function isAutomationKillSwitchActive(): boolean {
+  return process.env.BLOG_AUTOMATION_DISABLED === 'true'
 }
 
-async function tryGenerateAiArticle(existingSlugs: Set<string>): Promise<DailyBlogTopic | null> {
-  // Never incur external AI costs from demo environments or unless explicitly enabled
-  if (isDemoMode || process.env.WRMS_BLOG_AI_ENABLED !== 'true') {
-    return null
+type OrgBlogAiConfig = {
+  baseUrl: string
+  apiKey: string
+  model: string
+  autoPublish: boolean
+  keywords: string
+}
+
+async function readOrgBlogAiConfig(organizationId: string): Promise<OrgBlogAiConfig> {
+  const rows = await withTenant(organizationId, async (tx) => {
+    if (!tx.appSetting?.findMany) return []
+    return tx.appSetting.findMany({
+      where: { organizationId, key: { in: ALL_BLOG_AI_KEYS } },
+      select: { key: true, value: true },
+    })
+  })
+
+  const map = new Map(rows.map((r) => [r.key, r.value]))
+  const rawApiKey = map.get(BLOG_AI_KEYS.API_KEY) || ''
+  let decryptedKey = ''
+  if (rawApiKey) {
+    try {
+      decryptedKey = decryptSecret(rawApiKey)
+    } catch {
+      decryptedKey = ''
+    }
   }
-  const apiKey = process.env.OPENAI_API_KEY
-  if (!apiKey) return null
 
-  try {
-    const { default: OpenAI } = await import('openai')
-    const client = new OpenAI({ apiKey })
-    const avoid = Array.from(existingSlugs).slice(-15).join(', ')
+  return {
+    baseUrl: (map.get(BLOG_AI_KEYS.BASE_URL) || DEFAULT_BLOG_AI_BASE_URL).replace(/\/+$/, ''),
+    apiKey: decryptedKey,
+    model: map.get(BLOG_AI_KEYS.MODEL) || DEFAULT_BLOG_AI_MODEL,
+    autoPublish: map.get(BLOG_AI_KEYS.AUTO_PUBLISH) === 'true',
+    keywords: map.get(BLOG_AI_KEYS.KEYWORDS) || '',
+  }
+}
 
-    const completion = await client.chat.completions.create({
-      model: process.env.WRMS_BLOG_AI_MODEL || 'gpt-4o-mini',
-      temperature: 0.6,
+async function requestAiArticleFromEndpoint(
+  config: OrgBlogAiConfig,
+  existingSlugs: Set<string>,
+  workshopName?: string
+): Promise<DailyBlogTopic | null> {
+  const avoid = Array.from(existingSlugs).slice(-20).join(', ')
+  const topicDirective = config.keywords.trim()
+    ? `Focus specifically on these workshop keywords/topics where natural: ${config.keywords.trim()}.`
+    : 'Focus on Australian automotive repair workshops, GST/ATO tax invoice compliance, Australian Consumer Law (ACL) statutory warranties, digital vehicle inspections (DVI), fleet maintenance, or parts & tyre inventory profitability.'
+
+  const response = await fetch(`${config.baseUrl}/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${config.apiKey}`,
+    },
+    body: JSON.stringify({
+      model: config.model,
+      temperature: 0.65,
       response_format: { type: 'json_object' },
       messages: [
         {
           role: 'system',
           content:
-            'You are an Australian automotive workshop operations editor for WRMS Pro. Write 100% original, practical, SEO-friendly advice for mechanical workshops, GST/ATO invoicing, ACL compliance, fleet maintenance, and digital inspections. Return strict JSON with keys: slug, title, description, readingMinutes (integer), content (valid HTML using h2, h3, p, ul, li tags only).',
+            'You are a senior automotive workshop operations editor writing for WRMS Pro (https://www.wrmspro.com.au), an Australian workshop management software platform. Produce 100% original, practical, SEO-friendly articles using Australian English spelling (tyres, labour, servicing, GST, ABN, rego). Never mention competitor brands. Return strict JSON with keys: slug (kebab-case ASCII), title (max 65 chars), description (100-155 chars), readingMinutes (integer 3-6), and content (clean HTML using h2, h3, p, ul, ol, li, strong, em tags only).',
         },
         {
           role: 'user',
-          content: `Create one new WRMS Pro blog article for Australian workshop owners. Do not reuse any of these slugs: ${avoid}`,
+          content: `Write one complete WRMS Pro blog article${workshopName ? ` for ${workshopName}` : ''}. ${topicDirective} Never reuse these slugs: ${avoid}`,
         },
       ],
-    })
+    }),
+  })
 
-    const raw = completion.choices[0]?.message?.content
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<DailyBlogTopic>
-    if (!parsed.slug || !parsed.title || !parsed.content || existingSlugs.has(parsed.slug)) {
-      return null
-    }
-    const cleanSlug = parsed.slug
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, '-')
-      .replace(/(^-|-$)/g, '')
-    if (!cleanSlug || existingSlugs.has(cleanSlug)) return null
+  if (!response.ok) {
+    throw new Error(`AI blog endpoint returned HTTP ${response.status}`)
+  }
 
-    return {
-      slug: cleanSlug,
-      title: parsed.title,
-      description: parsed.description || parsed.title,
-      coverImage: '/images/blog/day-one-automation.png',
-      author: 'WRMS Pro Editorial Team',
-      readingMinutes: typeof parsed.readingMinutes === 'number' ? parsed.readingMinutes : 4,
-      content: parsed.content,
-    }
-  } catch {
-    return null
+  const payload = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string | null } }>
+  }
+  const raw = payload.choices?.[0]?.message?.content
+  if (!raw) return null
+
+  const parsed = JSON.parse(raw) as Partial<DailyBlogTopic>
+  if (!parsed.slug || !parsed.title || !parsed.content) return null
+
+  const cleanSlug = parsed.slug
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+  if (!cleanSlug) return null
+
+  const coverImage = pickBlogAssetForTopic(
+    `${parsed.title} ${config.keywords} ${parsed.description ?? ''}`
+  )
+  const sanitizedBody = sanitizeHtml(parsed.content)
+  const contentWithFigure = sanitizedBody.includes('<img')
+    ? sanitizedBody
+    : `${sanitizedBody}\n<figure><img src="${coverImage}" alt="${parsed.title.replace(/"/g, '&quot;')}" /><figcaption>WRMS Pro Workshop Management Guide — Built for Australian Repairers</figcaption></figure>`
+
+  return {
+    slug: cleanSlug,
+    title: parsed.title.trim(),
+    description: (parsed.description || parsed.title).trim(),
+    coverImage,
+    author: 'WRMS Pro Editorial Team',
+    readingMinutes:
+      typeof parsed.readingMinutes === 'number' && parsed.readingMinutes > 0
+        ? Math.round(parsed.readingMinutes)
+        : 4,
+    content: contentWithFigure,
   }
 }
 
-export interface DailyBlogPublishResult {
-  scheduledPublished: number
-  dailyPublished: number
-  publishedSlug: string | null
-  skippedReason?: string
-}
-
-/**
- * Automated daily blog pipeline:
- * 1. Promotes any admin-scheduled posts whose scheduledFor timestamp is due.
- * 2. Publishes at most one new WRMS Pro article per 24 hours from the curated topic library
- *    (or optional AI endpoint when explicitly enabled and non-demo).
- */
-export async function runDailyBlogPipeline(
-  options: { now?: Date; forceDaily?: boolean } = {}
-): Promise<DailyBlogPublishResult> {
+export async function generateAndPublishOrgBlogPost(
+  organizationId: string,
+  options: {
+    now?: Date
+    force?: boolean
+    requireAutoPublishEnabled?: boolean
+    workshopName?: string
+  } = {}
+): Promise<{ published: boolean; slug: string | null; title?: string; skippedReason?: string }> {
   const now = options.now ?? new Date()
 
-  // 1. Promote scheduled due posts per organization inside tenant scope
-  let scheduledPublished = 0
-  const orgs = await db.organization.findMany({
-    select: { id: true },
-    orderBy: { createdAt: 'asc' },
-    take: 500,
-  })
-  for (const org of orgs) {
-    const updated = await withTenant(org.id, (tx) =>
-      tx.blogPost.updateMany({
-        where: {
-          organizationId: org.id,
-          status: 'scheduled',
-          scheduledFor: { lte: now },
-        },
-        data: {
-          status: 'published',
-          publishedAt: now,
-        },
-      })
-    )
-    scheduledPublished += updated.count
-  }
-
-  // 2. Resolve target organization for automated daily WRMS Pro publishing
-  const organizationId = await resolveBlogTargetOrgId()
-  if (!organizationId) {
+  if (isAutomationKillSwitchActive()) {
     return {
-      scheduledPublished,
-      dailyPublished: 0,
-      publishedSlug: null,
-      skippedReason: 'No organization available for blog publishing',
+      published: false,
+      slug: null,
+      skippedReason: 'Global blog automation kill-switch is active',
     }
   }
 
-  // 3. Enforce 24h cadence for automated daily posts unless explicitly forced
-  if (!options.forceDaily) {
+  if (isDemoOrgOrMode(organizationId)) {
+    return {
+      published: false,
+      slug: null,
+      skippedReason: 'Skipped external AI blog generation in demo context',
+    }
+  }
+
+  const config = await readOrgBlogAiConfig(organizationId)
+  if (options.requireAutoPublishEnabled !== false && !config.autoPublish) {
+    return {
+      published: false,
+      slug: null,
+      skippedReason: 'Auto-publish is disabled for this organization',
+    }
+  }
+
+  if (!config.apiKey) {
+    return {
+      published: false,
+      slug: null,
+      skippedReason: 'No valid blog AI API key configured for this organization',
+    }
+  }
+
+  if (!options.force) {
     const windowStart = new Date(now.getTime() - DAILY_WINDOW_MS)
     const recentAutoPost = await withTenant(organizationId, (tx) =>
       tx.blogPost.findFirst({
@@ -300,9 +389,8 @@ export async function runDailyBlogPipeline(
     )
     if (recentAutoPost) {
       return {
-        scheduledPublished,
-        dailyPublished: 0,
-        publishedSlug: null,
+        published: false,
+        slug: null,
         skippedReason: `Recent daily article already published within 24h (${recentAutoPost.slug})`,
       }
     }
@@ -322,52 +410,157 @@ export async function runDailyBlogPipeline(
   const existingSlugs = new Set<string>(mdSlugs)
   for (const row of dbExistingPosts) existingSlugs.add(row.slug)
 
-  let nextTopic =
-    (await tryGenerateAiArticle(existingSlugs)) ??
-    DAILY_WRMS_BLOG_TOPICS.find((t) => !existingSlugs.has(t.slug)) ??
-    null
-
-  if (!nextTopic) {
+  const article = await requestAiArticleFromEndpoint(config, existingSlugs, options.workshopName)
+  if (!article) {
     return {
-      scheduledPublished,
-      dailyPublished: 0,
-      publishedSlug: null,
-      skippedReason: 'All queued daily blog topics are already published',
+      published: false,
+      slug: null,
+      skippedReason: 'AI provider returned an empty or malformed article payload',
     }
   }
 
-  // Ensure slug uniqueness and create inside tenant scope
+  let finalSlug = article.slug
   await withTenant(organizationId, async (tx) => {
-    const slugCollision = await tx.blogPost.findFirst({
-      where: { organizationId, slug: nextTopic!.slug },
+    const collision = await tx.blogPost.findFirst({
+      where: { organizationId, slug: finalSlug },
       select: { id: true },
     })
-    if (slugCollision) {
-      nextTopic = {
-        ...nextTopic!,
-        slug: `${nextTopic!.slug}-${now.toISOString().slice(0, 10)}`,
-      }
+    if (collision) {
+      finalSlug = `${finalSlug}-${now.toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 6)}`
     }
 
     await tx.blogPost.create({
       data: {
         organizationId,
-        title: nextTopic!.title,
-        slug: nextTopic!.slug,
-        description: nextTopic!.description,
-        coverImage: nextTopic!.coverImage,
-        content: nextTopic!.content,
-        author: nextTopic!.author,
+        title: article.title,
+        slug: finalSlug,
+        description: article.description,
+        coverImage: article.coverImage,
+        content: article.content,
+        author: article.author,
         status: 'published',
         publishedAt: now,
-        readingMinutes: nextTopic!.readingMinutes,
+        readingMinutes: article.readingMinutes,
       },
     })
   })
 
+  try {
+    revalidatePath('/blog')
+    revalidatePath(`/blog/${finalSlug}`)
+    revalidatePath('/admin/blog')
+  } catch {
+    // Running outside Next.js request context (e.g. unit test / CLI cron)
+  }
+
+  return { published: true, slug: finalSlug, title: article.title }
+}
+
+export interface DailyBlogPublishResult {
+  scheduledPublished: number
+  dailyPublished: number
+  publishedSlug: string | null
+  skippedReason?: string
+}
+
+/**
+ * Automated daily blog pipeline:
+ * 1. Short-circuits immediately under global kill-switch (`BLOG_AUTOMATION_DISABLED=true`)
+ *    or demo mode (`isDemoMode`) to prevent unwanted external AI calls or costs.
+ * 2. Promotes any admin-scheduled posts whose `scheduledFor` timestamp is due.
+ * 3. For each non-demo organization with `blog.ai.autoPublish === 'true'` and an encrypted
+ *    API key configured in Settings, generates and publishes at most ONE fresh WRMS Pro
+ *    article per 24 hours.
+ */
+export async function runDailyBlogPipeline(
+  options: { now?: Date; forceDaily?: boolean } = {}
+): Promise<DailyBlogPublishResult> {
+  const now = options.now ?? new Date()
+
+  if (isAutomationKillSwitchActive()) {
+    return {
+      scheduledPublished: 0,
+      dailyPublished: 0,
+      publishedSlug: null,
+      skippedReason: 'Global blog automation kill-switch is active',
+    }
+  }
+
+  if (isDemoMode) {
+    return {
+      scheduledPublished: 0,
+      dailyPublished: 0,
+      publishedSlug: null,
+      skippedReason: 'Demo mode active — automated blog publishing and AI calls are disabled',
+    }
+  }
+
+  const orgs = await db.organization.findMany({
+    where: {
+      NOT: { id: DEMO_ORG_ID },
+    },
+    select: { id: true, name: true },
+    orderBy: { createdAt: 'asc' },
+    take: 500,
+  })
+
+  // 1. Promote scheduled due posts per organization inside tenant scope
+  let scheduledPublished = 0
+  for (const org of orgs) {
+    const updated = await withTenant(org.id, (tx) =>
+      tx.blogPost.updateMany({
+        where: {
+          organizationId: org.id,
+          status: 'scheduled',
+          scheduledFor: { lte: now },
+        },
+        data: {
+          status: 'published',
+          publishedAt: now,
+        },
+      })
+    )
+    scheduledPublished += updated.count
+  }
+
+  // 2. For each eligible non-demo org (auto-publish ON + valid API key), generate 1 post/day
+  let dailyPublished = 0
+  let publishedSlug: string | null = null
+  let lastSkippedReason: string | undefined
+
+  for (const org of orgs) {
+    try {
+      const outcome = await generateAndPublishOrgBlogPost(org.id, {
+        now,
+        force: options.forceDaily,
+        requireAutoPublishEnabled: true,
+        workshopName: org.name,
+      })
+      if (outcome.published && outcome.slug) {
+        dailyPublished += 1
+        publishedSlug ??= outcome.slug
+      } else if (outcome.skippedReason) {
+        lastSkippedReason = outcome.skippedReason
+      }
+    } catch (err) {
+      log.warn('Daily AI blog generation failed for organization', {
+        organizationId: org.id,
+        err: err instanceof Error ? err.message : String(err),
+      })
+      lastSkippedReason = 'AI generation error logged; skipped'
+    }
+  }
+
   return {
     scheduledPublished,
-    dailyPublished: 1,
-    publishedSlug: nextTopic.slug,
+    dailyPublished,
+    publishedSlug,
+    ...(dailyPublished === 0
+      ? {
+          skippedReason:
+            lastSkippedReason ||
+            'No organization configured with auto-publish enabled and a valid API key',
+        }
+      : {}),
   }
 }

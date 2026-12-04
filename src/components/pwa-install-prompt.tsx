@@ -198,6 +198,7 @@ export function InstallBanner() {
             </Button>
           )}
           <button
+            type="button"
             onClick={dismiss}
             className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-foreground"
             aria-label={t('dismiss')}

@@ -153,6 +153,7 @@ export function OnboardingWizard({
 
           <div className="grid gap-4 sm:grid-cols-2 mb-8">
             <button
+              type="button"
               onClick={() => handleLaunch(true)}
               className="group text-left p-6 rounded-2xl border-2 border-transparent bg-brand/5 hover:bg-brand/10 hover:border-brand/30 transition-all focus:outline-none focus:ring-2 focus:ring-brand"
             >
@@ -164,6 +165,7 @@ export function OnboardingWizard({
             </button>
 
             <button
+              type="button"
               onClick={() => handleLaunch(false)}
               className="group text-left p-6 rounded-2xl border-2 border-border bg-background/50 hover:border-foreground/30 transition-all focus:outline-none focus:ring-2 focus:ring-foreground"
             >
@@ -201,6 +203,7 @@ export function OnboardingWizard({
               { id: 'large', name: 'Large', price: '$250/mo', users: '15 Users' },
             ].map((plan) => (
               <button
+                type="button"
                 key={plan.id}
                 onClick={() => handleCheckout(plan.id)}
                 disabled={isRedirecting}

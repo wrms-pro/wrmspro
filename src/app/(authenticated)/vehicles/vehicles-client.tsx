@@ -249,6 +249,7 @@ export function VehiclesClient({
         <div className="flex flex-1 items-center gap-2 min-w-0">
           <div className="flex gap-1 rounded-lg border p-1 shrink-0">
             <button
+              type="button"
               onClick={() => router.push('/vehicles')}
               className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                 !isArchived
@@ -259,6 +260,7 @@ export function VehiclesClient({
               {t('active')}
             </button>
             <button
+              type="button"
               onClick={() => router.push('/vehicles?archived=true')}
               className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
                 isArchived

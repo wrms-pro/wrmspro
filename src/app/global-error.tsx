@@ -69,6 +69,7 @@ export default function GlobalError({
             The application encountered a fatal error. Please try refreshing the page.
           </p>
           <button
+            type="button"
             onClick={reset}
             style={{
               padding: '10px 24px',

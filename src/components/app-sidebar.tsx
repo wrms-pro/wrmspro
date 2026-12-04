@@ -357,42 +357,48 @@ export function AppSidebar({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem className="flex items-center gap-1">
+            <Link
+              href="/"
+              aria-label="WRMS Pro home"
+              title="WRMS Pro Home"
+              onClick={closeMobileSidebar}
+              className="flex aspect-square size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:size-8"
+            >
+              {companyLogo ? (
+                <Image
+                  src={companyLogo}
+                  alt={activeOrg?.name ?? 'WRMS Pro'}
+                  width={38}
+                  height={38}
+                  unoptimized
+                  className="h-auto w-auto object-contain"
+                />
+              ) : (
+                <>
+                  <Image
+                    src="/wrms_app_logo.png"
+                    alt="WRMS Pro"
+                    width={460}
+                    height={460}
+                    className="size-8 object-contain dark:hidden"
+                  />
+                  <Image
+                    src="/wrms_app_logo_dark.png"
+                    alt=""
+                    aria-hidden="true"
+                    width={460}
+                    height={460}
+                    className="hidden size-8 object-contain dark:block"
+                  />
+                </>
+              )}
+            </Link>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  className="group-data-[collapsible=icon]:hidden data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 >
-                  <div className="flex aspect-square size-12 items-center justify-center overflow-hidden rounded-lg">
-                    {companyLogo ? (
-                      <Image
-                        src={companyLogo}
-                        alt={activeOrg?.name ?? 'Company'}
-                        width={38}
-                        height={38}
-                        unoptimized
-                        className="h-auto w-auto object-contain"
-                      />
-                    ) : (
-                      <>
-                        <Image
-                          src="/wrms_app_logo.png"
-                          alt={activeOrg?.name ?? 'Company'}
-                          width={460}
-                          height={460}
-                          className="size-9 object-contain dark:hidden"
-                        />
-                        <Image
-                          src="/wrms_app_logo_dark.png"
-                          alt=""
-                          aria-hidden="true"
-                          width={460}
-                          height={460}
-                          className="hidden size-9 object-contain dark:block"
-                        />
-                      </>
-                    )}
-                  </div>
                   <div className="flex flex-col gap-0.5 leading-none">
                     <span className="font-semibold">
                       {activeOrg?.name ?? t('sidebar.noOrganization')}

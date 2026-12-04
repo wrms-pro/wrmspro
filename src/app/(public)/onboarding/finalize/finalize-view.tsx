@@ -52,6 +52,7 @@ export function FinalizeView({ sessionId }: { sessionId: string }) {
         <h2 className="mb-2 text-2xl font-bold">Setup Failed</h2>
         <p className="mb-8 text-muted-foreground">{error}</p>
         <button
+          type="button"
           onClick={() => router.push('/onboarding')}
           className="rounded-full bg-brand px-8 py-3 font-semibold text-white transition-colors hover:bg-brand/90"
         >

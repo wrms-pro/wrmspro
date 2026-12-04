@@ -28,7 +28,7 @@ export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
       title: <Logo />,
-      url: '/docs',
+      url: '/',
     },
     // The app owns light/dark (it sets the `dark` class on <html>); the docs follow it.
     themeSwitch: { enabled: false },

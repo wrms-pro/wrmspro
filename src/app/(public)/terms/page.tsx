@@ -25,7 +25,11 @@ export default function TermsOfServicePage() {
       <div className="rounded-xl border bg-background p-6 shadow-sm sm:p-8">
         {/* Header */}
         <div className="border-b pb-6">
-          <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            aria-label="WRMS Pro home"
+            className="inline-flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          >
             <Image
               src="/wrms_app_logo.png"
               alt="WRMS Pro"
@@ -34,7 +38,7 @@ export default function TermsOfServicePage() {
               className="object-contain"
             />
             <span className="text-lg font-bold tracking-wider uppercase">WRMS Pro</span>
-          </div>
+          </Link>
           <h1 className="mt-4 text-2xl font-bold">Terms of Service</h1>
           <p className="mt-1 text-sm text-muted-foreground">Last updated: March 2026</p>
         </div>

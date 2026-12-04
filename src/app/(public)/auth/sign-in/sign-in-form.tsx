@@ -176,9 +176,13 @@ function SignInFormInner({ registrationDisabled }: { registrationDisabled: boole
       <div className="absolute -inset-2 rounded-3xl bg-gradient-to-br from-brand/20 via-brand/5 to-transparent opacity-50 blur-2xl -z-10" />
       <div className="relative rounded-3xl border border-border/50 bg-card/60 backdrop-blur-2xl p-8 shadow-2xl shadow-brand/10">
         <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex items-center gap-2">
+          <Link
+            href="/"
+            aria-label={tc('brandName')}
+            className="mb-4 inline-flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          >
             <AuthLogo alt={tc('brandName')} />
-          </div>
+          </Link>
           <h1 className="text-3xl font-extrabold tracking-tight">{t('title')}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{t('description')}</p>
         </div>

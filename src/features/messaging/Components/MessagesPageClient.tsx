@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useState, useTransition } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
@@ -123,7 +124,7 @@ export function MessagesPageClient({
             <p className="text-sm font-medium">{t('noChannelsTitle')}</p>
             <p className="mt-1 max-w-sm text-xs text-muted-foreground">{t('noChannelsHint')}</p>
             <Button size="sm" variant="outline" className="mt-4" asChild>
-              <a href="/settings/providers">{t('goToProviders')}</a>
+              <Link href="/settings/providers">{t('goToProviders')}</Link>
             </Button>
           </div>
         ) : (

@@ -35,8 +35,10 @@ export function BoardJobCard({ job, onClick }: { job: WorkBoardJob; onClick?: ()
       {...(onClick ? interactiveRow(onClick) : {})}
     >
       <button
+        type="button"
         {...listeners}
         {...attributes}
+        aria-label="Drag job card"
         className="mt-0.5 shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
         onClick={(e) => e.stopPropagation()}
       >

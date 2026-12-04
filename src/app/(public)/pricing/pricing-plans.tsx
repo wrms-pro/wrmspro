@@ -109,6 +109,7 @@ export function PricingPlans({ annualAvailable }: { annualAvailable: boolean }) 
             Monthly
           </span>
           <button
+            type="button"
             onClick={() => setAnnual(!annual)}
             className="w-16 h-8 rounded-full bg-border flex items-center p-1 cursor-pointer transition-colors"
             aria-label="Toggle annual billing"

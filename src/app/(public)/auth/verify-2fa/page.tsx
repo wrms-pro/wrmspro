@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useState } from 'react'
+import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { safeInternalPath } from '@/lib/safe-redirect'
 import { useTranslations } from 'next-intl'
@@ -54,9 +55,13 @@ function VerifyTwoFactorForm() {
 
       <div className="glass relative z-10 w-full max-w-md rounded-2xl p-8 shadow-2xl">
         <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex items-center gap-2">
+          <Link
+            href="/"
+            aria-label={tc('brandName')}
+            className="mb-4 inline-flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          >
             <AuthLogo alt={tc('brandName')} />
-          </div>
+          </Link>
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10">
             <Shield className="h-6 w-6 text-brand-text" />
           </div>

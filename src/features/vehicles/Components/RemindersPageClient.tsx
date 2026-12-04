@@ -158,6 +158,7 @@ export function RemindersPageClient({ reminders, vehicles, unitSystem }: Reminde
           <div className="flex gap-1 rounded-lg border p-1">
             {(['active', 'completed', 'all'] as const).map((f) => (
               <button
+                type="button"
                 key={f}
                 onClick={() => setFilter(f)}
                 className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
@@ -212,6 +213,7 @@ export function RemindersPageClient({ reminders, vehicles, unitSystem }: Reminde
                     <ContextMenuTrigger asChild>
                       <div className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition-colors">
                         <button
+                          type="button"
                           onClick={() => handleToggle(r.id)}
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                             r.isCompleted

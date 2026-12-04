@@ -43,9 +43,13 @@ export default function ForgotPasswordPage() {
 
       <div className="glass relative z-10 w-full max-w-md rounded-2xl p-8 shadow-2xl">
         <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex items-center gap-2">
+          <Link
+            href="/"
+            aria-label={tc('brandName')}
+            className="mb-4 inline-flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          >
             <AuthLogo alt={tc('brandName')} />
-          </div>
+          </Link>
           <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
         </div>

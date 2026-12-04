@@ -83,4 +83,41 @@ describe('SITE_CONTACT single source of truth & final rebrand sweep', () => {
       expect(content, `${loc}/settings.json`).toContain('X-WRMS-Signature')
     }
   })
+
+  it('routes all public/auth/sidebar/docs WRMS Pro logos to / with zero dead # links and clean .gitignore', () => {
+    const home = readRel('src/app/(public)/page.tsx')
+    expect(home).not.toMatch(/href=["']#["']/)
+
+    const logoToHomeFiles = [
+      'src/app/(public)/contact/page.tsx',
+      'src/app/(public)/privacy/page.tsx',
+      'src/app/(public)/terms/page.tsx',
+      'src/app/(public)/pricing/page.tsx',
+      'src/app/(public)/blog/page.tsx',
+      'src/app/(public)/blog/[slug]/page.tsx',
+      'src/app/(public)/use-cases/page.tsx',
+      'src/components/use-case-view.tsx',
+      'src/app/(public)/auth/sign-in/sign-in-form.tsx',
+      'src/app/(public)/auth/sign-up/sign-up-form.tsx',
+      'src/app/(public)/auth/forgot-password/page.tsx',
+      'src/app/(public)/auth/reset-password/page.tsx',
+      'src/app/(public)/auth/verify-2fa/page.tsx',
+      'src/app/(public)/auth/verify-email/page.tsx',
+      'src/components/app-sidebar.tsx',
+    ]
+    for (const rel of logoToHomeFiles) {
+      expect(readRel(rel), `${rel} should link logo to /`).toMatch(/href=["']\/["']/)
+    }
+
+    const docsLayout = readRel('src/features/docs/lib/layout.shared.tsx')
+    expect(docsLayout).toMatch(/url:\s*'\/'/)
+
+    const gitignore = readRel('.gitignore')
+    expect(gitignore).toContain('.env')
+    expect(gitignore).toContain('.env.local')
+    expect(gitignore).toContain('.env.production')
+
+    const webhookScript = readRel('scripts/test-real-stripe-webhook.ts')
+    expect(webhookScript).not.toContain('bgDdpl5gPoUgjz3VXVFz8hKtDOMm5wEC')
+  })
 })

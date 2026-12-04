@@ -224,11 +224,14 @@ export function SignUpForm({
 
         <div className="relative z-10 p-12 text-center max-w-lg">
           <div className="mb-8 flex justify-center">
-            <span className="inline-flex size-16 items-center justify-center rounded-2xl border border-border bg-background/60">
+            <Link
+              href="/"
+              aria-label={tc('brandName')}
+              className="inline-flex size-16 items-center justify-center rounded-2xl border border-border bg-background/60 hover:bg-background/80 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+            >
               <Image
                 src="/wrms_app_logo.png"
-                alt=""
-                aria-hidden="true"
+                alt={tc('brandName')}
                 width={460}
                 height={460}
                 className="size-9 dark:hidden"
@@ -241,7 +244,7 @@ export function SignUpForm({
                 height={460}
                 className="hidden size-9 dark:block"
               />
-            </span>
+            </Link>
           </div>
           <h2 className="text-4xl font-bold tracking-tight mb-4">{t('panelTitle')}</h2>
           <p className="text-lg text-muted-foreground">{t('panelBody')}</p>

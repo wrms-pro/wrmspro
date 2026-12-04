@@ -1,7 +1,10 @@
 import { Client } from 'pg';
 import crypto from 'node:crypto';
 
-const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || 'whsec_' + 'bgDdpl5gPoUgjz3VXVFz8hKtDOMm5wEC';
+const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
+if (!WEBHOOK_SECRET) {
+  throw new Error('STRIPE_WEBHOOK_SECRET environment variable must be set to run this script.');
+}
 const APP_URL = 'http://localhost:3000';
 
 function generateStripeSignature(payload: string, secret: string): string {

@@ -25,9 +25,13 @@ export default function PrivacyPolicyPage() {
       {/* Navigation */}
       <nav className="fixed top-0 z-50 w-full glass-panel border-b border-border/40 transition-all">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            aria-label="WRMS Pro home"
+            className="flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          >
             <AuthLogo alt="WRMS Pro" />
-          </div>
+          </Link>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
             <Link href="/#features" className="hover:text-foreground transition-colors">
               Features
@@ -159,9 +163,13 @@ export default function PrivacyPolicyPage() {
       <footer className="border-t border-border/40 py-12 bg-background relative z-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-2">
+            <Link
+              href="/"
+              aria-label="WRMS Pro home"
+              className="flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+            >
               <AuthLogo alt="WRMS Pro" />
-            </div>
+            </Link>
             <div className="flex gap-6 text-sm text-muted-foreground font-medium">
               <Link href="/terms" className="hover:text-brand-text transition-colors">
                 Terms

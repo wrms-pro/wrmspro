@@ -16,6 +16,7 @@ import { runAppointmentNotifications } from './appointment-notifications'
 import { runScheduledBackups } from './backup-runs'
 import { runHeartbeat } from './heartbeat'
 import { runSweepOrphanFiles } from './sweep-orphan-files'
+import { runDailyBlogPublish } from './publish-blog'
 
 /**
  * Every scheduled job, by name, with the schedule it expects.
@@ -55,6 +56,7 @@ export const CRON_JOBS = {
   'appointment-notifications': { schedule: '*/30 * * * *', run: runAppointmentNotifications },
   'backup-runs': { schedule: '0 3 * * *', run: runScheduledBackups },
   'sweep-orphan-files': { schedule: '0 4 * * *', run: runSweepOrphanFiles },
+  'publish-blog': { schedule: '0 6 * * *', run: runDailyBlogPublish },
   heartbeat: { schedule: '*/5 * * * *', run: runHeartbeat },
   'cleanup-status-reports': {
     schedule: '0 4 * * *',

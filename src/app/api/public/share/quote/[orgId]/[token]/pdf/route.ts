@@ -147,16 +147,22 @@ export async function GET(
       }
     }
 
-    // Fetch custom field values for the quote
-    const customFieldValues = await withTenant(orgId, (tx) =>
-      tx.customFieldValue.findMany({
+    // Fetch custom field values and workshop member signature for the quote
+    const [customFieldValues, sigRow] = await withTenant(orgId, async (tx) => {
+      const cfs = await tx.customFieldValue.findMany({
         where: { entityId: quote.id, entityType: 'quote' },
         include: {
           field: { select: { label: true, fieldType: true, isActive: true, sortOrder: true } },
         },
         orderBy: { field: { sortOrder: 'asc' } },
       })
-    )
+      const sig = await tx.memberSignature.findFirst({
+        where: { organizationId: orgId },
+        orderBy: { updatedAt: 'desc' },
+        select: { signatureData: true },
+      })
+      return [cfs, sig] as const
+    })
 
     const customFields = customFieldValues
       .filter((v) => v.field.isActive && v.value)
@@ -228,6 +234,7 @@ export async function GET(
       customFields,
       labels,
       layoutConfig,
+      signatureDataUri: sigRow?.signatureData ?? null,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     }) as any
     const quoteBuffer = await renderToBuffer(element)

@@ -4,6 +4,7 @@ import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { getAiConfig, createClient } from '@/lib/ai'
+import { isDemoContext } from '@/lib/api-demo-guard'
 import { getLocale } from 'next-intl/server'
 import { localeNames, type Locale } from '@/i18n/config'
 import { workshopTools, executeTool, DB_SCHEMA } from '../tools/workshop-tools'
@@ -123,8 +124,15 @@ export async function deleteAiChat(chatId: string) {
 
 export async function aiChat(chatId: string | null, messages: ChatMessage[]) {
   return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
+    async ({ userId, organizationId }) => {
+      if (await isDemoContext(organizationId)) {
+        return {
+          content: 'Demo mode: AI chat response simulated without external API call.',
+          chatId: chatId ?? 'demo-mock-chat',
+        }
+      }
+
+      return withTenant(organizationId, async (tx) => {
         const locale = (await getLocale()) as Locale
         const config = await getAiConfig(organizationId)
         const client = createClient(config)
@@ -286,7 +294,8 @@ export async function aiChat(chatId: string | null, messages: ChatMessage[]) {
         }
 
         return { content: assistantContent, chatId }
-      }),
+      })
+    },
     {
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.AI_ASSISTANT },

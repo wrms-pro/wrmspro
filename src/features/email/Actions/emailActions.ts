@@ -23,6 +23,7 @@ import { escapeHtml } from '@/lib/escape-html'
 import { taxLineName } from '@/lib/tax-components'
 import { renderEmailTemplate } from '../Lib/emailTemplates'
 import { loadEmailTemplate } from '../Lib/loadEmailTemplate'
+import { randomBytes } from 'node:crypto'
 
 async function getWorkshopSettings(organizationId: string) {
   const orgPromise = db.organization.findUnique({
@@ -44,6 +45,7 @@ async function getWorkshopSettings(organizationId: string) {
             'workshop.currencyFormat',
             'workshop.emailFromName',
             'workshop.emailEnabled',
+            'email.attachPdf',
             'workshop.unitSystem',
             'workshop.taxLabel',
             'workshop.taxComponents',
@@ -116,21 +118,33 @@ export async function sendQuoteEmail(input: {
         headerStyle: settings['invoice.headerStyle'] || 'standard',
       }
 
-      // Generate PDF
-      const element = React.createElement(QuotePDF, {
-        data: serialiseDecimals(quote),
-        workshop: {
-          name: settings['workshop.name'] || '',
-          address: settings['workshop.address'] || '',
-          phone: settings['workshop.phone'] || '',
-          email: settings['workshop.email'] || '',
-        },
-        currencyCode,
-        currencyFormat,
-        logoDataUri,
-        template,
-      }) as any // eslint-disable-line @typescript-eslint/no-explicit-any
-      const pdfBuffer = await renderToBuffer(element)
+      const attachPdf = settings['email.attachPdf'] !== 'false'
+      let pdfBuffer: Uint8Array | null = null
+      if (attachPdf) {
+        const element = React.createElement(QuotePDF, {
+          data: serialiseDecimals(quote),
+          workshop: {
+            name: settings['workshop.name'] || '',
+            address: settings['workshop.address'] || '',
+            phone: settings['workshop.phone'] || '',
+            email: settings['workshop.email'] || '',
+          },
+          currencyCode,
+          currencyFormat,
+          logoDataUri,
+          template,
+        }) as any // eslint-disable-line @typescript-eslint/no-explicit-any
+        pdfBuffer = await renderToBuffer(element)
+      }
+
+      let publicToken = quote.publicToken
+      if (!publicToken) {
+        publicToken = randomBytes(24).toString('hex')
+        await withTenant(organizationId, (tx) =>
+          tx.quote.update({ where: { id: quoteId }, data: { publicToken } })
+        )
+      }
+      const quotePublicLink = appUrl(`/share/quote/${organizationId}/${publicToken}`)
       const quoteNum = quote.quoteNumber || `QT-${quote.id.slice(-8).toUpperCase()}`
 
       const from = await getOrgFromAddress(organizationId)
@@ -153,34 +167,44 @@ export async function sendQuoteEmail(input: {
           `
             <h2>Quote ${escapeHtml(quoteNum)}</h2>
             ${wording.html}
+            <p style="margin-top: 24px; text-align: center;">${emailButton('View Quote Online', quotePublicLink)}</p>
           `,
           {
             headerText: 'Your Quote is Ready',
             primaryColor: template.primaryColor,
             workshopName: fromName,
             workshopPhone: settings['workshop.phone'],
-            previewText: `Quote ${quoteNum} from ${fromName} is attached.`,
+            previewText: attachPdf
+              ? `Quote ${quoteNum} from ${fromName} is attached.`
+              : `View your quote ${quoteNum} from ${fromName} online.`,
           }
         ),
-        attachments: [
-          {
-            filename: `${quoteNum}.pdf`,
-            content: Buffer.from(pdfBuffer),
-          },
-        ],
+        ...(pdfBuffer
+          ? {
+              attachments: [
+                {
+                  filename: `${quoteNum}.pdf`,
+                  content: Buffer.from(pdfBuffer),
+                },
+              ],
+            }
+          : {}),
       })
 
       // Only once the mail is away. If the send throws, the quote keeps the
       // status it had -- which is what the enclosing transaction used to
       // achieve by rolling the update back.
-      if (quote.status !== 'accepted' && quote.status !== 'converted') {
-        await withTenant(organizationId, (tx) =>
-          tx.quote.update({
-            where: { id: quoteId },
-            data: { status: 'sent' },
-          })
-        )
-      }
+      await withTenant(organizationId, (tx) =>
+        tx.quote.update({
+          where: { id: quoteId },
+          data: {
+            sentAt: quote.sentAt ?? new Date(),
+            ...(quote.status !== 'accepted' && quote.status !== 'converted'
+              ? { status: 'sent' }
+              : {}),
+          },
+        })
+      )
 
       return { sent: true, quoteId, recipientEmail }
     },
@@ -311,37 +335,58 @@ export async function sendInvoiceEmail(input: {
         headerStyle: settings['invoice.headerStyle'] || 'standard',
       }
 
-      // Generate PDF
-      const element = React.createElement(InvoicePDF, {
-        data: serialiseDecimals(record),
-        workshop: {
-          name: settings['workshop.name'] || '',
-          address: settings['workshop.address'] || '',
-          phone: settings['workshop.phone'] || '',
-          email: settings['workshop.email'] || '',
-        },
-        invoiceSettings: {
-          currencyCode,
-          currencyFormat,
-          unitSystem: settings['workshop.unitSystem'] || 'metric',
-        },
-        // The same title and tax line as the downloaded PDF: this copy used to
-        // go out with no labels, so it always said "INVOICE" and a bare "Tax"
-        // even when the download said TAX INVOICE and GST (ABN ...).
-        labels: emailInvoiceLabels(settings, record.taxRate),
-        logoDataUri,
-        template: invoiceTemplate,
-      }) as any // eslint-disable-line @typescript-eslint/no-explicit-any
-      const pdfBuffer = await renderToBuffer(element)
+      const attachPdf = settings['email.attachPdf'] !== 'false'
+      let pdfBuffer: Uint8Array | null = null
+      if (attachPdf) {
+        const element = React.createElement(InvoicePDF, {
+          data: serialiseDecimals(record),
+          workshop: {
+            name: settings['workshop.name'] || '',
+            address: settings['workshop.address'] || '',
+            phone: settings['workshop.phone'] || '',
+            email: settings['workshop.email'] || '',
+          },
+          invoiceSettings: {
+            currencyCode,
+            currencyFormat,
+            unitSystem: settings['workshop.unitSystem'] || 'metric',
+          },
+          // The same title and tax line as the downloaded PDF: this copy used to
+          // go out with no labels, so it always said "INVOICE" and a bare "Tax"
+          // even when the download said TAX INVOICE and GST (ABN ...).
+          labels: emailInvoiceLabels(settings, record.taxRate),
+          logoDataUri,
+          template: invoiceTemplate,
+        }) as any // eslint-disable-line @typescript-eslint/no-explicit-any
+        pdfBuffer = await renderToBuffer(element)
+      }
       const invoiceNum = record.invoiceNumber || `INV-${record.id.slice(-8).toUpperCase()}`
+
+      // Ensure a trackable public token exists when attaching PDF is turned off or sharing online
+      let publicToken = record.publicToken
+      if (!publicToken && !attachPdf) {
+        publicToken = randomBytes(24).toString('hex')
+        await withTenant(organizationId, (tx) =>
+          tx.serviceRecord.update({
+            where: { id: serviceRecordId },
+            data: { publicToken, sharedAt: new Date() },
+          })
+        )
+      }
+      await withTenant(organizationId, (tx) =>
+        tx.serviceRecord.update({
+          where: { id: serviceRecordId },
+          data: { sentAt: record.sentAt ?? new Date() },
+        })
+      )
 
       // Build public invoice link if token exists
       // appUrl rather than the inline expression this replaced, which read
       // `A || B ? https://${B} : localhost` -- so with NEXT_PUBLIC_APP_URL set
       // and no VERCEL_URL (every non-Vercel host) the button linked to
       // https://undefined/share/...
-      const publicLink = record.publicToken
-        ? appUrl(`/share/invoice/${organizationId}/${record.publicToken}`)
+      const publicLink = publicToken
+        ? appUrl(`/share/invoice/${organizationId}/${publicToken}`)
         : null
 
       const from = await getOrgFromAddress(organizationId)
@@ -369,15 +414,21 @@ export async function sendInvoiceEmail(input: {
             primaryColor: invoiceTemplate.primaryColor,
             workshopName: fromName,
             workshopPhone: settings['workshop.phone'],
-            previewText: `Invoice ${invoiceNum} from ${fromName} is attached.`,
+            previewText: pdfBuffer
+              ? `Invoice ${invoiceNum} from ${fromName} is attached.`
+              : `View your invoice ${invoiceNum} from ${fromName} online.`,
           }
         ),
-        attachments: [
-          {
-            filename: `${invoiceNum}.pdf`,
-            content: Buffer.from(pdfBuffer),
-          },
-        ],
+        ...(pdfBuffer
+          ? {
+              attachments: [
+                {
+                  filename: `${invoiceNum}.pdf`,
+                  content: Buffer.from(pdfBuffer),
+                },
+              ],
+            }
+          : {}),
       })
 
       return { sent: true, serviceRecordId, recipientEmail }

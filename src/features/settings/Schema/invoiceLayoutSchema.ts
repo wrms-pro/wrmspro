@@ -65,6 +65,7 @@ export const BUILTIN_SECTIONS = [
   { id: 'notes', name: 'Notes' },
   { id: 'warranty', name: 'Warranty' },
   { id: 'bank_account', name: 'Bank Account' },
+  { id: 'signature', name: 'Signature' },
   { id: 'footer', name: 'Footer' },
   { id: 'telegram_qr', name: 'Telegram QR' },
   { id: 'general', name: 'General' },
@@ -147,6 +148,7 @@ export const FULL_WIDTH_ONLY_SECTIONS = new Set<string>([
   'parts_table',
   'labor_table',
   'totals',
+  'signature',
   'footer',
   'telegram_qr',
 ])

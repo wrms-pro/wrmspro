@@ -5,6 +5,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { notify } from '@/lib/notify'
 import { canAcceptQuote, OPEN_QUOTE_STATUSES } from '../Lib/quoteExpiry'
+import { lockQuoteIfAccepted } from '@/lib/document-lock.server'
 import { z } from 'zod'
 
 const respondToQuoteSchema = z.object({
@@ -62,6 +63,9 @@ export async function respondToQuote(input: unknown) {
         customerMessage: data.message || null,
       },
     })
+    if (data.action === 'accepted') {
+      await lockQuoteIfAccepted(tx, data.quoteId, data.organizationId, null)
+    }
     return { quote }
   })
 

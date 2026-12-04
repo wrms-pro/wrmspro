@@ -5,12 +5,14 @@ import { AppError } from '@/lib/errors'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
+import { isDemoContext } from '@/lib/api-demo-guard'
 import {
   lookupRegistry,
   normaliseAustralianPlate,
   normaliseDutchPlate,
   normaliseNorwegianPlate,
   normaliseVin,
+  type RegistryResult,
   type RegistrySource,
 } from '../Lib/vehicleRegistry'
 
@@ -33,6 +35,20 @@ export async function lookupVehicleRegistry(raw: unknown) {
   return withAuth(
     async ({ organizationId }) => {
       const { source, query, country, state } = inputSchema.parse(raw)
+
+      if (await isDemoContext(organizationId)) {
+        const mockResult: RegistryResult = {
+          make: 'Toyota',
+          model: 'Hilux',
+          year: 2022,
+          licensePlate: query.toUpperCase(),
+          color: 'Silver',
+          fuelType: 'Diesel',
+          engineSize: '2.8L',
+          rawSource: source as RegistrySource,
+        }
+        return mockResult
+      }
 
       if (source === 'nhtsa' && !normaliseVin(query)) {
         throw new AppError('VALIDATION_ERROR', 'Enter the full 17-character VIN first.')

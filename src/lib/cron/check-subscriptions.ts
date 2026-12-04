@@ -7,6 +7,7 @@ import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
 import { logger } from '@/lib/logger'
 import { withJobLease } from './job-lease'
 import { downgradeExpiredSubscription } from '@/lib/features'
+import { isDemoOrganization } from '@/lib/api-demo-guard'
 
 /** Every line this job writes carries `job`, so one job can be isolated in a log search. */
 const log = logger.child({ job: 'check-subscriptions' })
@@ -181,6 +182,9 @@ export async function runCheckSubscriptions(): Promise<void> {
       const now = new Date()
 
       for (const sub of subscriptions) {
+        if (isDemoOrganization(sub.organizationId)) {
+          continue
+        }
         // Local 14-day trial without Stripe subscription
         if (!sub.stripeSubscriptionId) {
           if (sub.status === 'trialing' && sub.currentPeriodEnd && now > sub.currentPeriodEnd) {

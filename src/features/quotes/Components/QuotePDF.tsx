@@ -47,6 +47,8 @@ interface QuoteData {
   discountType: string | null
   discountValue: number
   discountAmount: number
+  shopFeeName?: string | null
+  shopFeeAmount?: number
   totalAmount: number
   notes: string | null
   partItems: {
@@ -121,6 +123,7 @@ export function QuotePDF({
   customFields = [],
   labels = {},
   layoutConfig,
+  signatureDataUri,
 }: {
   data: QuoteData
   workshop?: WorkshopInfo
@@ -138,6 +141,7 @@ export function QuotePDF({
   customFields?: Array<{ fieldId: string; label: string; value: string; fieldType: string }>
   labels?: Record<string, string>
   layoutConfig?: InvoiceLayoutConfig
+  signatureDataUri?: string | null
 }) {
   const primaryColor = template?.primaryColor || '#d97706'
   const fontFamily = template?.fontFamily || 'Helvetica'
@@ -899,9 +903,12 @@ export function QuotePDF({
     const partsTotalStored = Money.sum(
       data.partItems.filter((p) => !p.excluded).map((p) => Money.fromNumber(p.total))
     ).toNumber()
-    const subStoredMoney = Money.fromNumber(laborTotalStored).add(
-      Money.fromNumber(partsTotalStored)
-    )
+    const shopFeeStored = data.shopFeeAmount
+      ? Money.fromNumber(data.shopFeeAmount).round(2)
+      : Money.zero()
+    const subStoredMoney = Money.fromNumber(laborTotalStored)
+      .add(Money.fromNumber(partsTotalStored))
+      .add(shopFeeStored)
     const subStored = subStoredMoney.toNumber()
     const discStoredMoney = calculateDiscountAmountExact({
       subtotal: subStoredMoney,
@@ -941,6 +948,18 @@ export function QuotePDF({
             <Text style={styles.totalLabel}>{labels.parts || 'Parts'}</Text>
             <Text style={styles.totalValue}>
               {formatCurrency(partsTotalDisplay, currencyCode, currencyFormat)}
+            </Text>
+          </View>
+        )}
+        {shopFeeStored.isPositive() && (
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>{data.shopFeeName || 'Shop supplies'}</Text>
+            <Text style={styles.totalValue}>
+              {formatCurrency(
+                netLineTotal(shopFeeStored.toNumber(), data.taxRate, taxInclusive),
+                currencyCode,
+                currencyFormat
+              )}
             </Text>
           </View>
         )}
@@ -1119,6 +1138,25 @@ export function QuotePDF({
         return renderGeneralSection()
       case 'notes':
         return renderNotes()
+      case 'signature':
+        return signatureDataUri ? (
+          <View style={{ marginTop: 14, alignItems: 'flex-end' }}>
+            <View
+              style={{
+                width: 160,
+                borderBottomWidth: 0.75,
+                borderBottomColor: '#d1d5db',
+                paddingBottom: 4,
+                alignItems: 'center',
+              }}
+            >
+              <Image src={signatureDataUri} style={{ maxHeight: 42, objectFit: 'contain' }} />
+            </View>
+            <Text style={{ fontSize: 7.5, color: gray[500], marginTop: 3, fontFamily }}>
+              {labels.authorizedSignature || 'Authorized Signature'}
+            </Text>
+          </View>
+        ) : null
       case 'footer':
         return renderFooter()
       default:

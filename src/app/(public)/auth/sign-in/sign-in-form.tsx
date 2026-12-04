@@ -118,15 +118,16 @@ function SignInFormInner({ registrationDisabled }: { registrationDisabled: boole
     }
   }
 
-  // Auto-redirect to demo bypass when arriving with ?demo=1 (deep-link from marketing site)
+  // Demo auto-login hidden — keep code intact for easy re-enabling
+  const showDemoUi = false
   const autoTriggered = useRef(false)
   useEffect(() => {
-    if (autoTriggered.current) return
+    if (!showDemoUi || autoTriggered.current) return
     if (searchParams.get('demo') === '1') {
       autoTriggered.current = true
       window.location.href = '/api/demo/login'
     }
-  }, [searchParams])
+  }, [searchParams, showDemoUi])
 
   const { data: session, isPending } = useSession()
   useEffect(() => {

@@ -13,8 +13,15 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
 import { setSettings } from '@/features/settings/Actions/settingsActions'
 import { backfillCustomerNumbers } from '@/features/customers/Actions/customerActions'
-import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { FileText, Loader2, Save } from 'lucide-react'
+import {
+  lockLegacySentInvoices,
+  reapplyDesignToLockedInvoices,
+} from '@/features/invoices/Actions/legacyDocumentActions'
+import {
+  DEFAULT_INVOICE_FOOTER_NOTE,
+  SETTING_KEYS,
+} from '@/features/settings/Schema/settingsSchema'
+import { FileText, Loader2, Lock, PaintBucket, Percent, Save } from 'lucide-react'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { cn } from '@/lib/utils'
 import { useConfirm } from '@/components/confirm-dialog'
@@ -47,6 +54,8 @@ interface FieldDef {
 interface InvoiceSettingsProps {
   settings: Record<string, string>
   unnumberedCustomers?: number
+  legacyUnlockedInvoices?: number
+  lockedInvoicesCount?: number
   initialInvoiceLayout?: InvoiceLayoutConfig
   initialQuoteLayout?: InvoiceLayoutConfig
   customFields: FieldDef[]
@@ -57,6 +66,8 @@ interface InvoiceSettingsProps {
 export function InvoiceSettings({
   settings,
   unnumberedCustomers = 0,
+  legacyUnlockedInvoices = 0,
+  lockedInvoicesCount = 0,
   initialInvoiceLayout,
   initialQuoteLayout,
   customFields,
@@ -90,18 +101,48 @@ export function InvoiceSettings({
   const [invoiceStartNumber, setInvoiceStartNumber] = useState(
     settings[SETTING_KEYS.INVOICE_START_NUMBER] || ''
   )
-  const [quotePrefix, setQuotePrefix] = useState(settings[SETTING_KEYS.QUOTE_PREFIX] ?? 'QT-')
+  const [quotePrefix, setQuotePrefix] = useState(settings[SETTING_KEYS.QUOTE_PREFIX] ?? 'Q-{year}-')
+  const [quoteStartNumber, setQuoteStartNumber] = useState(
+    settings[SETTING_KEYS.QUOTE_START_NUMBER] || ''
+  )
   const [quoteValidDays, setQuoteValidDays] = useState(
     settings[SETTING_KEYS.QUOTE_VALID_DAYS] ?? '30'
   )
   const [dueDays, setDueDays] = useState(settings[SETTING_KEYS.INVOICE_DUE_DAYS] || '14')
-  const [footerNote, setFooterNote] = useState(settings[SETTING_KEYS.INVOICE_FOOTER_NOTE] || '')
+  const [footerNote, setFooterNote] = useState(
+    settings[SETTING_KEYS.INVOICE_FOOTER_NOTE] ?? DEFAULT_INVOICE_FOOTER_NOTE
+  )
+  const [attachPdf, setAttachPdf] = useState(settings[SETTING_KEYS.EMAIL_ATTACH_PDF] !== 'false')
+  const [shopFeeEnabled, setShopFeeEnabled] = useState(
+    settings[SETTING_KEYS.SHOP_FEE_ENABLED] === 'true'
+  )
+  const [shopFeeName, setShopFeeName] = useState(
+    settings[SETTING_KEYS.SHOP_FEE_NAME] || 'Shop supplies'
+  )
+  const [shopFeeAppliesToQuotes, setShopFeeAppliesToQuotes] = useState(
+    settings[SETTING_KEYS.SHOP_FEE_APPLIES_TO] !== 'work_orders_only'
+  )
+  const [shopFeePercent, setShopFeePercent] = useState(
+    settings[SETTING_KEYS.SHOP_FEE_PERCENT] ?? '2.5'
+  )
+  const [shopFeeCap, setShopFeeCap] = useState(settings[SETTING_KEYS.SHOP_FEE_CAP] ?? '60')
+  const [invoiceLockEnabled, setInvoiceLockEnabled] = useState(
+    settings[SETTING_KEYS.INVOICE_LOCK_ON_PAID] !== 'false'
+  )
+  const [quoteLockEnabled, setQuoteLockEnabled] = useState(
+    settings[SETTING_KEYS.QUOTE_LOCK_ON_ACCEPTED] !== 'false'
+  )
   const [defaultMarkupPercent, setDefaultMarkupPercent] = useState(
     settings[SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT] || '0'
   )
   const [markupAppliesToInventory, setMarkupAppliesToInventory] = useState(
     settings[SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY] === 'true'
   )
+
+  const [legacyCount, setLegacyCount] = useState(legacyUnlockedInvoices)
+  const [lockedCount, setLockedCount] = useState(lockedInvoicesCount)
+  const [lockingLegacy, setLockingLegacy] = useState(false)
+  const [reapplyingDesign, setReapplyingDesign] = useState(false)
 
   // Sections to hide from layout editor when features are disabled
   const hiddenLayoutSections = useMemo(() => {
@@ -131,19 +172,81 @@ export function InvoiceSettings({
 
   const handleSaveGeneral = async () => {
     setSaving(true)
-    await setSettings({
-      [SETTING_KEYS.INVOICE_PREFIX]: invoicePrefix,
-      [SETTING_KEYS.QUOTE_PREFIX]: quotePrefix,
-      [SETTING_KEYS.QUOTE_VALID_DAYS]: quoteValidDays,
-      [SETTING_KEYS.INVOICE_START_NUMBER]: invoiceStartNumber,
-      [SETTING_KEYS.INVOICE_DUE_DAYS]: dueDays,
-      [SETTING_KEYS.INVOICE_FOOTER_NOTE]: footerNote,
-      [SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT]: defaultMarkupPercent,
-      [SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY]: markupAppliesToInventory ? 'true' : 'false',
+    try {
+      const res = await setSettings({
+        [SETTING_KEYS.INVOICE_PREFIX]: invoicePrefix,
+        [SETTING_KEYS.INVOICE_START_NUMBER]: invoiceStartNumber,
+        [SETTING_KEYS.INVOICE_DUE_DAYS]: dueDays,
+        [SETTING_KEYS.QUOTE_PREFIX]: quotePrefix,
+        [SETTING_KEYS.QUOTE_START_NUMBER]: quoteStartNumber,
+        [SETTING_KEYS.QUOTE_VALID_DAYS]: quoteValidDays,
+        [SETTING_KEYS.INVOICE_FOOTER_NOTE]: footerNote,
+        [SETTING_KEYS.EMAIL_ATTACH_PDF]: attachPdf ? 'true' : 'false',
+        [SETTING_KEYS.SHOP_FEE_ENABLED]: shopFeeEnabled ? 'true' : 'false',
+        [SETTING_KEYS.SHOP_FEE_NAME]: shopFeeName.trim() || 'Shop supplies',
+        [SETTING_KEYS.SHOP_FEE_APPLIES_TO]: shopFeeAppliesToQuotes ? 'both' : 'work_orders_only',
+        [SETTING_KEYS.SHOP_FEE_PERCENT]: shopFeePercent,
+        [SETTING_KEYS.SHOP_FEE_CAP]: shopFeeCap,
+        [SETTING_KEYS.INVOICE_LOCK_ON_PAID]: invoiceLockEnabled ? 'true' : 'false',
+        [SETTING_KEYS.QUOTE_LOCK_ON_ACCEPTED]: quoteLockEnabled ? 'true' : 'false',
+        [SETTING_KEYS.PARTS_DEFAULT_MARKUP_PERCENT]: defaultMarkupPercent,
+        [SETTING_KEYS.PARTS_MARKUP_APPLIES_TO_INVENTORY]: markupAppliesToInventory
+          ? 'true'
+          : 'false',
+      })
+      if (res && !res.success) {
+        toast.error(res.error || 'Failed to save invoice settings')
+        return
+      }
+      router.refresh()
+      toast.success(t('invoice.saved'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleLockLegacyInvoices = async () => {
+    const ok = await confirm({
+      title: 'Lock sent legacy invoices?',
+      description: `This will lock ${legacyCount} sent/paid invoice(s) with the workshop design currently active so future letterhead or template edits never alter them.`,
+      confirmLabel: 'Lock them with the current design',
     })
-    setSaving(false)
-    router.refresh()
-    toast.success(t('invoice.saved'))
+    if (!ok) return
+    setLockingLegacy(true)
+    try {
+      const res = await lockLegacySentInvoices()
+      if (res.success && res.data) {
+        setLegacyCount(res.data.remaining)
+        setLockedCount((prev) => prev + res.data!.locked)
+        toast.success(`Locked ${res.data.locked} legacy invoice(s) with the current design.`)
+        router.refresh()
+      } else {
+        toast.error(res.error || 'Failed to lock legacy invoices')
+      }
+    } finally {
+      setLockingLegacy(false)
+    }
+  }
+
+  const handleReapplyDesign = async () => {
+    const ok = await confirm({
+      title: 'Re-apply current design to locked invoices?',
+      description: `This updates only the visual layout snapshot on ${lockedCount} locked/issued invoice(s). Financial amounts, taxes, dates, and invoice numbers stay unchanged.`,
+      confirmLabel: 'Re-apply the current design',
+    })
+    if (!ok) return
+    setReapplyingDesign(true)
+    try {
+      const res = await reapplyDesignToLockedInvoices()
+      if (res.success && res.data) {
+        toast.success(`Updated visual design on ${res.data.updated} locked invoice(s).`)
+        router.refresh()
+      } else {
+        toast.error(res.error || 'Failed to re-apply design')
+      }
+    } finally {
+      setReapplyingDesign(false)
+    }
   }
 
   const confirm = useConfirm()
@@ -297,15 +400,27 @@ export function InvoiceSettings({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="footerNote">{t('invoice.customFooter')}</Label>
+                <Label htmlFor="footerNote">Footer</Label>
                 <Textarea
                   id="footerNote"
-                  placeholder={t('invoice.footerPlaceholder')}
+                  placeholder={DEFAULT_INVOICE_FOOTER_NOTE}
                   rows={2}
                   value={footerNote}
                   onChange={(e) => setFooterNote(e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">{t('invoice.footerHint')}</p>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="attachPdf">Attach PDF to emails</Label>
+                  <p className="text-xs text-muted-foreground">
+                    {attachPdf
+                      ? 'On: Emails include the rendered invoice or quote PDF attachment.'
+                      : 'Off: Emails send a tracked view link instead, counting every customer view.'}
+                  </p>
+                </div>
+                <Switch id="attachPdf" checked={attachPdf} onCheckedChange={setAttachPdf} />
               </div>
             </div>
 
@@ -313,12 +428,12 @@ export function InvoiceSettings({
 
             <div className="space-y-3">
               <h3 className="text-sm font-semibold">{t('invoice.sectionQuotes')}</h3>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-2">
                   <Label htmlFor="quotePrefix">{t('invoice.quoteNumberFormat')}</Label>
                   <Input
                     id="quotePrefix"
-                    placeholder="QT-"
+                    placeholder="Q-{year}-"
                     value={quotePrefix}
                     onChange={(e) => setQuotePrefix(e.target.value)}
                   />
@@ -328,12 +443,28 @@ export function InvoiceSettings({
                       bold: (chunks) => <span className="font-medium">{chunks}</span>,
                       year: '{year}',
                       preview:
-                        quotePrefix.replace(/\{year\}/g, String(new Date().getFullYear())) + '1001',
+                        quotePrefix.replace(/\{year\}/g, String(new Date().getFullYear())) +
+                        (quoteStartNumber || '1001'),
                     })}
                   </p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="quoteValidDays">{t('invoice.quoteValidDays')}</Label>
+                  <Label htmlFor="quoteStartNumber">Next Quote Number</Label>
+                  <Input
+                    id="quoteStartNumber"
+                    type="number"
+                    min="1"
+                    placeholder="e.g. 1001"
+                    value={quoteStartNumber}
+                    onChange={(e) => setQuoteStartNumber(e.target.value)}
+                    className="w-32"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Next quote will use this number sequence.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="quoteValidDays">Valid for (Days)</Label>
                   <Input
                     id="quoteValidDays"
                     type="number"
@@ -345,6 +476,187 @@ export function InvoiceSettings({
                   />
                   <p className="text-xs text-muted-foreground">{t('invoice.quoteValidDaysHint')}</p>
                 </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Shop Fee */}
+            <div id="invoice-shop-fee" className="space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  <Percent className="h-4 w-4 text-muted-foreground" />
+                  <div>
+                    <h3 className="text-sm font-semibold">Shop Fee</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Automatically add a shop supplies or consumables fee to new documents.
+                    </p>
+                  </div>
+                </div>
+                <Switch
+                  id="shopFeeEnabled"
+                  checked={shopFeeEnabled}
+                  onCheckedChange={setShopFeeEnabled}
+                  aria-label="Enable shop fee"
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="space-y-2">
+                  <Label htmlFor="shopFeeName">Fee Name</Label>
+                  <Input
+                    id="shopFeeName"
+                    placeholder="Shop supplies"
+                    value={shopFeeName}
+                    onChange={(e) => setShopFeeName(e.target.value)}
+                    maxLength={80}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="shopFeePercent">Percentage (%)</Label>
+                  <Input
+                    id="shopFeePercent"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    placeholder="2.5"
+                    value={shopFeePercent}
+                    onChange={(e) => setShopFeePercent(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="shopFeeCap">Maximum Cap (Labor and parts)</Label>
+                  <Input
+                    id="shopFeeCap"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="60"
+                    value={shopFeeCap}
+                    onChange={(e) => setShopFeeCap(e.target.value)}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 self-end">
+                  <Label htmlFor="shopFeeAppliesTo" className="text-xs cursor-pointer">
+                    Work orders and quotes
+                  </Label>
+                  <Switch
+                    id="shopFeeAppliesTo"
+                    checked={shopFeeAppliesToQuotes}
+                    onCheckedChange={setShopFeeAppliesToQuotes}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Locking Finished Documents */}
+            <div id="invoice-lock" className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Lock className="h-4 w-4 text-muted-foreground" />
+                <div>
+                  <h3 className="text-sm font-semibold">Locking Finished Documents</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Protect settled invoices and accepted quotes from accidental post-issue edits.
+                    Owners and admins can unlock a document from its detail page (logged in audit
+                    trail).
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="invoiceLockEnabled">Once the invoice is paid in full</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Locks parts, labor, prices, tax, number, and date, and blocks deletion.
+                      Payments, status changes, and notes remain allowed.
+                    </p>
+                  </div>
+                  <Switch
+                    id="invoiceLockEnabled"
+                    checked={invoiceLockEnabled}
+                    onCheckedChange={setInvoiceLockEnabled}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="quoteLockEnabled">Once the quote is accepted</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Locks the quote immediately when accepted by the customer or converted into a
+                      work order.
+                    </p>
+                  </div>
+                  <Switch
+                    id="quoteLockEnabled"
+                    checked={quoteLockEnabled}
+                    onCheckedChange={setQuoteLockEnabled}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Legacy Document Handling */}
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold">Legacy Document Handling</h3>
+              <div
+                id="invoice-freeze-legacy"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border p-3"
+              >
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium">Invoices sent before locking existed</p>
+                  <p className="text-xs text-muted-foreground">
+                    {legacyCount > 0
+                      ? `${legacyCount} sent/paid invoice(s) are still unlocked and follow live workshop settings.`
+                      : 'All sent and paid invoices are already locked with a snapshot.'}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={lockingLegacy || legacyCount === 0}
+                  onClick={handleLockLegacyInvoices}
+                >
+                  {lockingLegacy ? (
+                    <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Lock className="mr-2 h-3.5 w-3.5" />
+                  )}
+                  Lock them with the current design
+                </Button>
+              </div>
+
+              <div
+                id="invoice-reapply-design"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border p-3"
+              >
+                <div className="space-y-0.5">
+                  <p className="text-sm font-medium">Update design on locked invoices</p>
+                  <p className="text-xs text-muted-foreground">
+                    Applies the active visual layout to {lockedCount} locked/issued invoice(s)
+                    without altering financial totals or line items.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={reapplyingDesign || lockedCount === 0}
+                  onClick={handleReapplyDesign}
+                >
+                  {reapplyingDesign ? (
+                    <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <PaintBucket className="mr-2 h-3.5 w-3.5" />
+                  )}
+                  Re-apply the current design
+                </Button>
               </div>
             </div>
 

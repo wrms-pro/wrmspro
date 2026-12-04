@@ -37,6 +37,8 @@ export interface QuoteRecord {
   viewCount: number
   lastViewedAt: Date | null
   convertedToId: string | null
+  lockedAt?: Date | string | null
+  editUnlockedAt?: Date | string | null
   inspectionId: string | null
   createdAt: Date
   updatedAt: Date

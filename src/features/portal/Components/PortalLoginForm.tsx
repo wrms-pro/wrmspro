@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -127,7 +126,6 @@ function SmsLoginForm({
   defaultCountryCode: string | null
 }) {
   const t = useTranslations('portal.login')
-  const router = useRouter()
   const [step, setStep] = useState<'phone' | 'code'>('phone')
   // When a country code is set, `phone` holds only the local digits.
   // When not set, `phone` holds the full E.164 number the user types.
@@ -175,8 +173,7 @@ function SmsLoginForm({
           error?: string
         }
         if (data.success) {
-          router.push(`/portal/${orgId}/dashboard`)
-          router.refresh()
+          window.location.href = `/portal/${orgId}/dashboard`
           return
         }
         setVerifyError(data.error || t('invalidCode'))

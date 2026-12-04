@@ -5,6 +5,8 @@
  * using OpenAI Whisper or an OpenAI-compatible self-hosted Whisper endpoint.
  */
 
+import { isDemoContext } from '@/lib/api-demo-guard'
+
 export interface WhisperConfig {
   apiKey: string
   endpointUrl?: string // Default 'https://api.openai.com/v1/audio/transcriptions'
@@ -17,6 +19,10 @@ export async function transcribeAudio(
   fileName = 'recording.webm',
   mimeType = 'audio/webm'
 ): Promise<string> {
+  if (await isDemoContext()) {
+    return 'Demo mode: audio transcription simulated.'
+  }
+
   const endpoint = config.endpointUrl || 'https://api.openai.com/v1/audio/transcriptions'
   const model = config.model || 'whisper-1'
 

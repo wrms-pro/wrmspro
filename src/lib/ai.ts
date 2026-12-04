@@ -6,6 +6,7 @@ import { localeNames, type Locale } from '@/i18n/config'
 import OpenAI from 'openai'
 import { describeAiError } from '@/lib/ai-error'
 import { logger } from './logger'
+import { isDemoContext } from './api-demo-guard'
 import type { DecimalLike } from '@/lib/money-prisma'
 
 const log = logger.child({ component: 'ai' })
@@ -72,6 +73,11 @@ async function chatCompletion(
   systemPrompt: string,
   userPrompt: string
 ): Promise<string> {
+  if (await isDemoContext(organizationId)) {
+    log.info('Demo guard: skipped external AI chat completion', { organizationId })
+    return 'Demo mode: AI generation simulated without external API call.'
+  }
+
   const config = await getAiConfig(organizationId)
   const client = createClient(config)
 
@@ -102,6 +108,11 @@ export async function visionCompletion(
   userText: string,
   imageUrls: string | string[]
 ): Promise<string> {
+  if (await isDemoContext(organizationId)) {
+    log.info('Demo guard: skipped external AI vision completion', { organizationId })
+    return '{}'
+  }
+
   const config = await getAiConfig(organizationId)
   const client = createClient(config)
 
@@ -200,6 +211,16 @@ export async function summarizeServiceHistory(
   records: ServiceHistoryRecord[],
   locale: Locale = 'en'
 ): Promise<string> {
+  if (await isDemoContext(organizationId)) {
+    log.info('Demo guard: skipped external AI summarizeServiceHistory', { organizationId })
+    return JSON.stringify({
+      overview: 'Demo mode: service history summary simulated without external API call.',
+      majorWork: [],
+      recurringIssues: [],
+      upcomingMaintenance: [],
+    })
+  }
+
   const systemPrompt = `You are an automotive service advisor. Summarize a vehicle's complete service history as structured JSON.
 
 Return ONLY valid JSON, no markdown, no explanation. Use this exact schema:
@@ -231,6 +252,11 @@ export async function getCommonIssues(
   vehicle: { make: string; model: string; year: number },
   locale: Locale = 'en'
 ): Promise<string> {
+  if (await isDemoContext(organizationId)) {
+    log.info('Demo guard: skipped external AI getCommonIssues', { organizationId })
+    return '[]'
+  }
+
   const systemPrompt = `You are an expert automotive technician. Return a JSON array of exactly 5 critical known issues for the requested vehicle, sorted by severity and cost (highest first). Only serious, well-documented problems. Do not hallucinate part numbers. Only recommend repairs explicitly matching the provided vehicle make and model.
 
 Return ONLY valid JSON, no markdown, no explanation. Use this exact schema:
@@ -244,6 +270,11 @@ severity is 1-5 based on how widely reported the issue is (5 = extremely common/
 }
 
 export async function testAiConnection(organizationId: string): Promise<boolean> {
+  if (await isDemoContext(organizationId)) {
+    log.info('Demo guard: skipped external AI testAiConnection', { organizationId })
+    return true
+  }
+
   const config = await getAiConfig(organizationId)
   const client = createClient(config)
 

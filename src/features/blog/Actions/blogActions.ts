@@ -606,75 +606,11 @@ export async function getBlogCategories() {
 }
 
 /**
- * Seed 2 Australian workshop articles if an organization has no posts.
+ * Legacy seeder intentionally retired — blog content is now managed via the
+ * daily automated publishing pipeline (`src/features/blog/Lib/dailyBlogQueue.ts`).
  */
-export async function seedDefaultBlogPosts(organizationId: string) {
-  const { db } = await import('@/lib/db')
-  const count = await db.blogPost.count({ where: { organizationId } })
-  if (count > 0) return
-
-  const now = new Date()
-
-  // Post 1: 5 Ways Australian Workshops Cut Turnaround Time
-  await db.blogPost.create({
-    data: {
-      organizationId,
-      title: '5 Ways Modern Australian Workshops Cut Job Turnaround Time',
-      slug: '5-ways-australian-workshops-cut-turnaround-time',
-      description:
-        'From digital vehicle inspections to instant parts procurement, discover how leading mechanical workshops increase bay efficiency and customer satisfaction.',
-      content: `<h2>Efficiency in the Modern Australian Workshop</h2>
-<p>In today's fast-paced automotive industry, vehicle downtime is the number one customer frustration. Independent repairers across Australia are adopting streamlined digital workflows to keep bays moving and boost customer trust.</p>
-
-<h3>1. Digital Vehicle Inspections (DVI)</h3>
-<p>Paper inspection sheets lead to lost notes, illegible handwriting, and delays in customer authorization. With tablet-based inspections, technicians capture brake pad measurements in millimeters, record tire tread depths, and attach high-resolution photos of oil leaks or worn suspension bushings in real time.</p>
-
-<h3>2. Instant SMS & Portal Authorizations</h3>
-<p>Phone tag wastes hours of workshop time every day. Sending an interactive quote straight to the customer's smartphone with clear photos and transparent pricing allows one-click job approval in minutes.</p>
-
-<h3>3. Integrated Parts Catalogues & Purchase Orders</h3>
-<p>Waiting on hold with parts suppliers slows down active work orders. Integrating parts inventory directly with automated purchase orders ensures components are on the courier van before the car is even on the hoist.</p>
-
-<h3>4. Transparent Technician Timesheets</h3>
-<p>Tracking actual labor minutes against standard manufacturer guide times gives workshop managers clear visibility into productivity, identifying training opportunities and rewarding top technicians.</p>
-
-<h3>5. Australian Consumer Law (ACL) Compliant Invoicing</h3>
-<p>Clear, immutable invoices with complete GST itemization and statutory warranty terms ensure workshops comply with Australian law while giving vehicle owners confidence in their repairs.</p>`,
-      author: 'WRMS Pro Team',
-      status: 'published',
-      publishedAt: now,
-      readingMinutes: 4,
-    },
-  })
-
-  // Post 2: ACL Warranties
-  await db.blogPost.create({
-    data: {
-      organizationId,
-      title:
-        'Navigating Australian Consumer Law (ACL) Statutory Warranties for Independent Repairers',
-      slug: 'navigating-australian-consumer-law-statutory-warranties',
-      description:
-        'A comprehensive guide for workshop owners on statutory consumer guarantees, warranty snapshot immutability, and dealership myths.',
-      content: `<h2>Understanding Your Statutory Obligations Under Australian Law</h2>
-<p>The Australian Consumer Law (ACL) provides comprehensive statutory protections for consumers purchasing goods and services. For independent automotive workshops, understanding these guarantees is crucial for protecting your business and building long-term customer loyalty.</p>
-
-<h3>Consumer Guarantees on Automotive Repairs</h3>
-<p>Under the ACL, every repair performed by an Australian workshop comes with automatic statutory guarantees:</p>
-<ul>
-  <li><strong>Due Care and Skill:</strong> Services must be provided with an acceptable level of skill or technical knowledge.</li>
-  <li><strong>Fitness for a Particular Purpose:</strong> Services and replacement parts must achieve the result the consumer made known to you.</li>
-  <li><strong>Reasonable Time:</strong> Repairs must be supplied within a reasonable timeframe if no timeframe was pre-arranged.</li>
-</ul>
-
-<h3>The Snapshot Immutability Requirement</h3>
-<p>When an invoice is issued and paid, the statutory warranty terms agreed upon at that exact moment in time must be permanently preserved. Future policy changes or rate adjustments must never alter historical records.</p>`,
-      author: 'WRMS Pro Compliance Team',
-      status: 'published',
-      publishedAt: now,
-      readingMinutes: 3,
-    },
-  })
+export async function seedDefaultBlogPosts(_organizationId: string) {
+  return
 }
 
 /**

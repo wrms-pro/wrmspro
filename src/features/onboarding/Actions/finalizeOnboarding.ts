@@ -58,7 +58,11 @@ export async function finalizeOnboarding(
     }
 
     const workshopName = checkoutSession.metadata.workshopName
-    const loadSampleData = checkoutSession.metadata.loadSampleData === 'true'
+    // Enforce clean state onboarding: never seed demo sample data for new workshops
+    const enforceCleanState = true
+    const loadSampleData = enforceCleanState
+      ? false
+      : checkoutSession.metadata.loadSampleData === 'true'
     const timezone = checkoutSession.metadata.timezone
     const plan = checkoutSession.metadata.plan
 

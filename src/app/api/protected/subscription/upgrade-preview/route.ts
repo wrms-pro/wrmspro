@@ -5,6 +5,7 @@ import { getCachedMembership } from '@/lib/cached-session'
 import { canManageBilling } from '@/lib/permissions'
 import { withTenant } from '@/lib/tenant-db'
 import { getStripeClient, getStripeConfig } from '@/lib/stripe-config'
+import { isDemoContext } from '@/lib/api-demo-guard'
 import { apiError } from '@/lib/api-error'
 import { showableStripeError } from '@/lib/stripe-errors'
 import { planAndIntervalForPriceId, planForPriceId, priceIdForPlan } from '@/lib/subscription-plans'
@@ -25,6 +26,14 @@ export async function POST() {
 
     if (!membership?.organizationId) {
       return NextResponse.json({ error: 'No organization found' }, { status: 400 })
+    }
+
+    if (await isDemoContext(membership.organizationId)) {
+      return NextResponse.json({
+        amountDue: 0,
+        currency: 'aud',
+        prorationDate: Math.floor(Date.now() / 1000),
+      })
     }
 
     // Billing is an owner's decision, not any member's. See canManageBilling.

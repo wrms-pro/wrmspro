@@ -48,9 +48,18 @@ export const SETTING_KEYS = {
   DEFAULT_TECHNICIAN_ID: 'workshop.defaultTechnicianId',
   DEFAULT_LABOR_RATE: 'workshop.defaultLaborRate',
   QUOTE_PREFIX: 'workshop.quotePrefix',
+  QUOTE_START_NUMBER: 'workshop.quoteStartNumber',
   QUOTE_VALID_DAYS: 'workshop.quoteValidDays',
   EMAIL_FROM_NAME: 'email.fromName',
   EMAIL_ENABLED: 'email.enabled',
+  EMAIL_ATTACH_PDF: 'email.attachPdf',
+  SHOP_FEE_ENABLED: 'invoice.shopFeeEnabled',
+  SHOP_FEE_NAME: 'invoice.shopFeeName',
+  SHOP_FEE_APPLIES_TO: 'invoice.shopFeeAppliesTo',
+  SHOP_FEE_PERCENT: 'invoice.shopFeePercent',
+  SHOP_FEE_CAP: 'invoice.shopFeeCap',
+  INVOICE_LOCK_ON_PAID: 'invoice.lockOnPaid',
+  QUOTE_LOCK_ON_ACCEPTED: 'quote.lockOnAccepted',
   INVOICE_TEMPLATE: 'invoice.template',
   INVOICE_PRIMARY_COLOR: 'invoice.primaryColor',
   INVOICE_FONT_FAMILY: 'invoice.fontFamily',
@@ -206,6 +215,9 @@ export const workshopSettingsSchema = z.object({
   [SETTING_KEYS.CURRENCY_SYMBOL]: z.string().optional(),
 })
 
+export const DEFAULT_INVOICE_FOOTER_NOTE =
+  'Thank you for your business. All work carries a 12-month parts and labor warranty.'
+
 export const invoiceSettingsSchema = z.object({
   [SETTING_KEYS.INVOICE_BANK_ACCOUNT]: z.string().optional(),
   [SETTING_KEYS.INVOICE_ORG_NUMBER]: z.string().optional(),
@@ -214,6 +226,14 @@ export const invoiceSettingsSchema = z.object({
   [SETTING_KEYS.INVOICE_SHOW_BANK_ACCOUNT]: z.string().optional(),
   [SETTING_KEYS.INVOICE_SHOW_ORG_NUMBER]: z.string().optional(),
   [SETTING_KEYS.INVOICE_DUE_DAYS]: z.string().optional(),
+  [SETTING_KEYS.EMAIL_ATTACH_PDF]: z.string().optional(),
+  [SETTING_KEYS.SHOP_FEE_ENABLED]: z.string().optional(),
+  [SETTING_KEYS.SHOP_FEE_NAME]: z.string().max(80).optional(),
+  [SETTING_KEYS.SHOP_FEE_APPLIES_TO]: z.string().optional(),
+  [SETTING_KEYS.SHOP_FEE_PERCENT]: z.string().optional(),
+  [SETTING_KEYS.SHOP_FEE_CAP]: z.string().optional(),
+  [SETTING_KEYS.INVOICE_LOCK_ON_PAID]: z.string().optional(),
+  [SETTING_KEYS.QUOTE_LOCK_ON_ACCEPTED]: z.string().optional(),
 })
 
 export type WorkshopSettings = z.infer<typeof workshopSettingsSchema>

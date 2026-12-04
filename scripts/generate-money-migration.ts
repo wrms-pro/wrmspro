@@ -90,6 +90,8 @@ const CLASSIFICATION: Record<string, Kind> = {
   'ServiceRecord.discountValue': 'DUAL',
   'Quote.discountValue': 'DUAL',
   'Invoice.discountValue': 'DUAL',
+  'ServiceRecord.shopFeeAmount': 'CURRENCY',
+  'Quote.shopFeeAmount': 'CURRENCY',
 
   // --- Invoice money columns (already Decimal; listed so the registry stays complete) ---
   'Invoice.subtotal': 'CURRENCY',

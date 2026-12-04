@@ -28,12 +28,15 @@ export interface InvoiceAmountsInput {
   totalAmount: DecimalLike | number
   cost: DecimalLike | number
   manuallyPaid?: boolean | null
+  shopFeeAmount?: DecimalLike | number | null
 }
 
 export interface InvoiceAmounts {
   /** Line-item sums, each rounded for display. */
   partsSubtotal: Money
   laborSubtotal: Money
+  /** Shop fee added onto parts + labor, when configured. */
+  shopFeeAmount: Money
   /** Unrounded sum of every line, the input to discount and tax. */
   subtotal: Money
   /** The same sum at storage precision. */
@@ -99,7 +102,10 @@ export function amountOutstanding(total: Money, paid: Money): Money {
 export function calculateInvoiceAmounts(record: InvoiceAmountsInput): InvoiceAmounts {
   const partsSubtotal = Money.sum(record.partItems.map((p) => moneyFromColumn(p.total)))
   const laborSubtotal = Money.sum(record.laborItems.map((l) => moneyFromColumn(l.total)))
-  const subtotal = partsSubtotal.add(laborSubtotal)
+  const shopFeeAmount = record.shopFeeAmount
+    ? moneyFromColumn(record.shopFeeAmount).round(2)
+    : Money.zero()
+  const subtotal = partsSubtotal.add(laborSubtotal).add(shopFeeAmount)
 
   const discountAmount = calculateDiscountAmountExact({
     subtotal,
@@ -133,6 +139,7 @@ export function calculateInvoiceAmounts(record: InvoiceAmountsInput): InvoiceAmo
   return {
     partsSubtotal: partsSubtotal.round(2),
     laborSubtotal: laborSubtotal.round(2),
+    shopFeeAmount,
     subtotal,
     storedSubtotal: stored.subtotal,
     storedDiscountAmount: stored.discountAmount,

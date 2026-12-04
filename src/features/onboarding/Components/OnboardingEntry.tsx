@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Loader2, Mail, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -39,7 +38,6 @@ export function OnboardingEntry({
   userName: string
 }) {
   const t = useTranslations('onboarding.invite')
-  const router = useRouter()
   const [declined, setDeclined] = useState(false)
   const [joining, setJoining] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -57,8 +55,7 @@ export function OnboardingEntry({
       setJoining(false)
       return
     }
-    router.push(safeInternalPath(redirectTo))
-    router.refresh()
+    window.location.href = safeInternalPath(redirectTo)
   }
 
   return (

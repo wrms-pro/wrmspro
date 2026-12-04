@@ -3,6 +3,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { rm } from 'fs/promises'
 import path from 'path'
 import { getStripeClient } from '@/lib/stripe-config'
+import { isDemoContext } from '@/lib/api-demo-guard'
 import { deleteStoredFile } from '@/lib/storage'
 
 /**
@@ -64,7 +65,7 @@ export async function deleteOrganizationWithData(organizationId: string, userId?
     })
   )
 
-  if (subscription?.stripeSubscriptionId) {
+  if (subscription?.stripeSubscriptionId && !(await isDemoContext(organizationId))) {
     try {
       const stripe = await getStripeClient()
       await stripe.subscriptions.cancel(subscription.stripeSubscriptionId)

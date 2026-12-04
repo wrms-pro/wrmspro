@@ -221,7 +221,14 @@
     "blog_create": "Created Blog Article",
     "blog_update": "Updated Blog Article",
     "blog_publish": "Published Blog Article",
-    "blog_delete": "Deleted Blog Article"
+    "blog_delete": "Deleted Blog Article",
+    "passkey_register": "Registered Passkey",
+    "passkey_rename": "Renamed Passkey",
+    "passkey_delete": "Deleted Passkey",
+    "invoice_unlock": "Unlocked Locked Invoice",
+    "quote_unlock": "Unlocked Locked Quote",
+    "settings_lockLegacyInvoices": "Locked Legacy Invoices",
+    "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices"
   },
   "summary": {
     "customField_create": "\"{name}\" Ã¶zel alanÄ± oluÅŸturuldu",
@@ -369,6 +376,13 @@
     "blog_create": "Created article \"{title}\"",
     "blog_update": "Updated article \"{title}\"",
     "blog_publish": "Changed publication status of \"{title}\" to {status}",
-    "blog_delete": "Deleted article \"{title}\""
+    "blog_delete": "Deleted article \"{title}\"",
+    "passkey_register": "Registered passkey {name}",
+    "passkey_rename": "Renamed passkey to {name}",
+    "passkey_delete": "Deleted passkey",
+    "invoice_unlock": "Unlocked invoice {ref}",
+    "quote_unlock": "Unlocked quote {ref}",
+    "settings_lockLegacyInvoices": "Locked {count} legacy invoice(s) with the current design",
+    "settings_reapplyDesignLockedInvoices": "Re-applied the current design to {count} locked invoice(s)"
   }
 }

@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server'
-import { processScheduledPosts } from '@/features/blog/Actions/blogActions'
+import { revalidatePath } from 'next/cache'
+import { secretsMatch } from '@/lib/constant-time'
+import { runDailyBlogPipeline } from '@/features/blog/Lib/dailyBlogQueue'
 
 export const dynamic = 'force-dynamic'
 
 /**
- * Scheduled cron / worker endpoint to publish due blog posts.
- * Can be invoked by AWS Amplify scheduled job, Vercel cron, or internal poller.
+ * Scheduled 24-hour cron endpoint to publish due scheduled posts and auto-publish
+ * one new WRMS Pro blog article per day.
+ * Secured via CRON_SECRET bearer / x-cron-secret header check.
  */
 export async function GET(request: Request) {
   return handleCronPublish(request)
@@ -17,32 +20,40 @@ export async function POST(request: Request) {
 
 async function handleCronPublish(request: Request) {
   try {
-    const authHeader = request.headers.get('authorization')
-    const xCronSecret = request.headers.get('x-cron-secret')
+    const authHeader = request.headers.get('authorization') || ''
+    const xCronSecret = request.headers.get('x-cron-secret') || ''
     const cronSecret = process.env.CRON_SECRET
 
-    // Check CRON_SECRET if configured in environment
     if (cronSecret) {
+      const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : authHeader
       const authorized =
-        authHeader === `Bearer ${cronSecret}` ||
-        xCronSecret === cronSecret ||
-        authHeader === cronSecret
+        secretsMatch(bearerToken, cronSecret) || secretsMatch(xCronSecret, cronSecret)
 
       if (!authorized) {
-        const host = request.headers.get('host') || ''
-        if (!host.includes('localhost') && !host.includes('127.0.0.1')) {
-          return NextResponse.json({ error: 'Unauthorized: Invalid CRON_SECRET' }, { status: 401 })
-        }
+        return NextResponse.json({ error: 'Unauthorized: Invalid CRON_SECRET' }, { status: 401 })
+      }
+    } else if (process.env.NODE_ENV === 'production') {
+      return NextResponse.json(
+        { error: 'Unauthorized: CRON_SECRET is not configured' },
+        { status: 401 }
+      )
+    }
+
+    const result = await runDailyBlogPipeline()
+    if (result.scheduledPublished > 0 || result.dailyPublished > 0) {
+      revalidatePath('/blog')
+      revalidatePath('/admin/blog')
+      if (result.publishedSlug) {
+        revalidatePath(`/blog/${result.publishedSlug}`)
       }
     }
 
-    const result = await processScheduledPosts()
     return NextResponse.json({
       success: true,
       timestamp: new Date().toISOString(),
       ...result,
     })
-  } catch (_error: unknown) {
+  } catch {
     return NextResponse.json(
       { success: false, error: 'Internal server error during scheduled blog publishing' },
       { status: 500 }

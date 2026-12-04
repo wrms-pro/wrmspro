@@ -23,6 +23,8 @@ import { columnFromMoney, type MoneyColumnInput, moneyFromColumn } from '@/lib/m
 import { alertJobActivity, statusActivity } from '@/features/notifications/Lib/jobActivityAlerts'
 import { requireActiveSubscription } from '@/lib/features'
 import { normalizeWarranty, computeWarrantyExpiration } from '@/lib/warranty'
+import { DocumentLockedError, isDocumentLocked } from '@/lib/document-lock'
+import { lockInvoiceIfPaidInFull } from '@/lib/document-lock.server'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -656,6 +658,43 @@ export async function updateServiceRecord(input: unknown) {
         })
         if (!existing) throw new Error('Service record not found')
 
+        if (isDocumentLocked(existing)) {
+          const sameDate = (a: unknown, b: Date | null) => {
+            if (a === undefined) return true
+            const normalizedInput = a instanceof Date ? a.toISOString() : (a as string | null)
+            const parsed = toSafeDate(normalizedInput)
+            if (parsed === undefined) return true
+            if (parsed === null && b === null) return true
+            if (!parsed || !b) return false
+            return parsed.getTime() === b.getTime()
+          }
+          const financialModified =
+            data.partItems !== undefined ||
+            data.laborItems !== undefined ||
+            (data.cost !== undefined &&
+              !moneyFromColumn(data.cost).equals(moneyFromColumn(existing.cost))) ||
+            (data.taxRate !== undefined &&
+              !moneyFromColumn(data.taxRate).equals(moneyFromColumn(existing.taxRate))) ||
+            (data.taxInclusive !== undefined && data.taxInclusive !== existing.taxInclusive) ||
+            (data.discountType !== undefined && data.discountType !== existing.discountType) ||
+            (data.discountValue !== undefined &&
+              !moneyFromColumn(data.discountValue).equals(
+                moneyFromColumn(existing.discountValue)
+              )) ||
+            (data.invoiceNumber !== undefined &&
+              (data.invoiceNumber || null) !== (existing.invoiceNumber || null)) ||
+            !sameDate(data.invoiceDate, existing.invoiceDate) ||
+            !sameDate(data.invoiceDueDate, existing.invoiceDueDate) ||
+            !sameDate(data.serviceDate, existing.serviceDate)
+
+          if (financialModified) {
+            throw new DocumentLockedError(
+              existing.invoiceNumber ? `Invoice ${existing.invoiceNumber}` : 'Invoice',
+              'This invoice is paid in full and locked. Only notes and status can be updated; unlock it as an owner or admin to edit financial items.'
+            )
+          }
+        }
+
         const {
           id,
           partItems,
@@ -1072,17 +1111,22 @@ export async function updateServiceStatus(
 
 export async function toggleManuallyPaid(recordId: string) {
   return withAuth(
-    async ({ organizationId }) =>
+    async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
         const record = await tx.serviceRecord.findFirst({
           where: { id: recordId, organizationId },
         })
         if (!record) throw new Error('Record not found')
 
+        const nextPaid = !record.manuallyPaid
         await tx.serviceRecord.update({
           where: { id: recordId },
-          data: { manuallyPaid: !record.manuallyPaid },
+          data: { manuallyPaid: nextPaid },
         })
+
+        if (nextPaid) {
+          await lockInvoiceIfPaidInFull(tx, recordId, organizationId, userId)
+        }
 
         revalidatePath('/')
         revalidatePath('/services')
@@ -1239,6 +1283,12 @@ export async function deleteServiceRecord(recordId: string) {
           include: { attachments: true },
         })
         if (!record) throw new Error('Record not found')
+        if (isDocumentLocked(record)) {
+          throw new DocumentLockedError(
+            record.invoiceNumber ? `Invoice ${record.invoiceNumber}` : 'Invoice',
+            'This invoice is paid in full and locked. Unlock it as an owner or admin to delete it.'
+          )
+        }
 
         for (const attachment of record.attachments) {
           try {

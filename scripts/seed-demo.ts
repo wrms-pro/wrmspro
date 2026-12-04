@@ -1384,38 +1384,6 @@ export async function seedDemoAccount() {
   })
   console.log('  Created 1 Tyre Warehouse, 2 Storage Locations, and 2 Stored Tyre Sets')
 
-  // 19. Published Workshop Educational Blog Posts
-  console.log('Seeding Published Educational Blog Posts...')
-  await prisma.blogPost.createMany({
-    data: [
-      {
-        organizationId: DEMO_ORG_ID,
-        title: 'Top 5 Preventative Maintenance Checks for Sydney Drivers',
-        slug: 'top-5-preventative-maintenance-checks-sydney',
-        description: 'How stop-start city traffic, harbour humidity, and coastal salt spray affect modern cooling systems, brake rotors, and battery health.',
-        content: '<p>Driving in Greater Sydney puts unique stresses on modern vehicles. Between summer heatwaves, heavy Pacific Highway congestion, and coastal sea breezes, regular servicing is crucial to prevent premature component failure.</p><h3>1. Battery & Alternator State of Health</h3><p>High temperatures accelerate electrolyte loss in lead-acid and AGM batteries. Have your battery load tested before extreme weather.</p><h3>2. Brake Fluid Boiling Point Testing</h3><p>Brake fluid is hygroscopic and absorbs moisture over time. We recommend testing boiling points every 12 months to prevent pedal sponginess on steep descents.</p>',
-        coverImage: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?w=800&q=80',
-        author: 'WRMS Pro Team',
-        status: 'published',
-        publishedAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
-        readingMinutes: 4,
-      },
-      {
-        organizationId: DEMO_ORG_ID,
-        title: 'Why Modern Turbocharged Engines Demand 100% Synthetic Oil',
-        slug: 'modern-turbocharged-engines-synthetic-oil',
-        description: 'Understanding thermal breakdown, low-speed pre-ignition (LSPI), and turbocharger bearing lubrication in small-displacement turbo engines.',
-        content: '<p>Modern direct-injection turbocharged petrol and diesel engines operate at significantly higher combustion chamber temperatures and pressures than naturally aspirated motors of the past.</p><p>Using conventional mineral or semi-synthetic oil can lead to oil coking inside turbocharger bearing cartridges when the engine is shut down hot.</p>',
-        coverImage: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=800&q=80',
-        author: 'WRMS Pro Team',
-        status: 'published',
-        publishedAt: new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000),
-        readingMinutes: 5,
-      },
-    ],
-  })
-  console.log('  Created 2 published educational blog posts with cover images')
-
   console.log('\n==================================================')
   console.log('Live Demo Account Seeding Successfully Completed!')
   console.log('==================================================\n')

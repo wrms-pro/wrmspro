@@ -4,6 +4,7 @@ import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
 import { getStripeClient } from '@/lib/stripe-config'
 import { demoGuard } from '@/lib/demo'
+import { isDemoContext } from '@/lib/api-demo-guard'
 
 /**
  * Cancel at period end, or take that back. Billing is an owner's or admin's
@@ -16,6 +17,9 @@ import { demoGuard } from '@/lib/demo'
  */
 async function setCancelAtPeriodEnd(organizationId: string, cancel: boolean) {
   demoGuard()
+  if (await isDemoContext(organizationId)) {
+    return { cancelAtPeriodEnd: cancel }
+  }
 
   const subscription = await withTenant(organizationId, (tx) =>
     tx.subscription.findUnique({

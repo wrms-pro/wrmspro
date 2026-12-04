@@ -303,10 +303,12 @@ const FOCUS_LINK =
 export default function LandingPage() {
   // Yearly prices only once they can be bought; see annualBillingAdvertised.
   const showAnnual = annualBillingAdvertised()
+  // Demo CTA hidden — keep code intact for easy re-enabling.
   // "Try live demo" needs a demo site (DEMO_MODE=true, its own database) to
   // point at. Without one the button led to the ordinary sign-in page, so it
   // becomes "See pricing" until NEXT_PUBLIC_DEMO_URL names that site.
-  const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL?.replace(/\/+$/, '')
+  const showDemoUi = false
+  const demoUrl = showDemoUi ? process.env.NEXT_PUBLIC_DEMO_URL?.replace(/\/+$/, '') : undefined
   const secondaryCta = demoUrl
     ? { href: `${demoUrl}/auth/sign-in?demo=1`, label: 'Try live demo' }
     : { href: '/pricing', label: 'See pricing' }
@@ -847,9 +849,11 @@ export default function LandingPage() {
                         <span className="mb-1 rounded-full bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">
                           Awaiting approval
                         </span>
+                        {/* Hidden while demo UI is disabled
                         <span className="text-[10px] text-muted-foreground uppercase tracking-widest">
                           Demo Data
                         </span>
+                        */}
                       </div>
                     </div>
 

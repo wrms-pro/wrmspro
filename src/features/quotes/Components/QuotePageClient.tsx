@@ -12,6 +12,7 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/componen
 import { sendQuoteEmail } from '@/features/email/Actions/emailActions'
 import { SendEmailDialog } from '@/features/email/Components/SendEmailDialog'
 import { revokeQuotePublicLink } from '@/features/quotes/Actions/quoteShareActions'
+import { unlockQuote } from '@/features/invoices/Actions/documentLockActions'
 import { QuoteShareDialog } from '@/features/quotes/Components/QuoteShareDialog'
 import { QuoteImagesManager } from '@/features/quotes/Components/QuoteImagesManager'
 import { QuoteDocumentsManager } from '@/features/quotes/Components/QuoteDocumentsManager'
@@ -22,11 +23,14 @@ import {
   FileText,
   Globe,
   Loader2,
+  Lock,
   Mail,
   Paperclip,
   Save,
   Trash2,
+  Unlock,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { getCurrencySymbol } from '@/lib/format'
 import type { QuoteAttachment, QuoteRecord, TabType } from './quote-page-types'
 import { statusColors } from './quote-page-types'
@@ -167,6 +171,24 @@ export function QuotePageClient({
     router.refresh()
   }, [quote.id, router])
 
+  const [isLockedState, setIsLockedState] = useState(Boolean(quote.lockedAt))
+  const [unlocking, setUnlocking] = useState(false)
+  const handleUnlockQuote = useCallback(async () => {
+    setUnlocking(true)
+    try {
+      const res = await unlockQuote(quote.id)
+      if (res.success) {
+        setIsLockedState(false)
+        toast.success('Quote unlocked for editing')
+        router.refresh()
+      } else {
+        toast.error(res.error || 'Only an owner or admin can unlock this quote')
+      }
+    } finally {
+      setUnlocking(false)
+    }
+  }, [quote.id, router])
+
   const leftColumn = (
     <div className="space-y-3">
       <QuotePartsEditor
@@ -234,6 +256,15 @@ export function QuotePageClient({
                 >
                   {state.status}
                 </Badge>
+                {isLockedState && (
+                  <Badge
+                    variant="outline"
+                    className="shrink-0 gap-1 border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs"
+                  >
+                    <Lock className="h-3 w-3" />
+                    Locked
+                  </Badge>
+                )}
                 <h1 className="truncate text-lg font-semibold leading-tight">{quote.title}</h1>
               </div>
               <p className="truncate text-xs text-muted-foreground">
@@ -316,6 +347,21 @@ export function QuotePageClient({
                 )}
                 {t('page.share')}
               </Button>
+              {isLockedState && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={unlocking}
+                  onClick={handleUnlockQuote}
+                >
+                  {unlocking ? (
+                    <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Unlock className="mr-1 h-3.5 w-3.5" />
+                  )}
+                  Unlock
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"

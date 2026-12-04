@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
 import { columnFromMoney, moneyFromColumn } from '@/lib/money-prisma'
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
+import { calculateShopFee, readShopFeeConfig } from '@/features/invoices/Lib/shopFee'
 
 /**
  * Re-totals a quote from its line items.
@@ -43,14 +44,46 @@ export async function retotalQuote(
   })
   if (!quote) return null
 
-  const [parts, labor] = await Promise.all([
+  const [parts, labor, rawFeeSettingRows] = await Promise.all([
     tx.quotePart.findMany({ where: { quoteId }, select: { total: true, excluded: true } }),
     tx.quoteLabor.findMany({ where: { quoteId }, select: { total: true, excluded: true } }),
+    typeof tx.appSetting?.findMany === 'function'
+      ? tx.appSetting.findMany({
+          where: {
+            organizationId,
+            key: {
+              in: [
+                'invoice.shopFeeEnabled',
+                'invoice.shopFeeName',
+                'invoice.shopFeeAppliesTo',
+                'invoice.shopFeePercent',
+                'invoice.shopFeeCap',
+              ],
+            },
+          },
+          select: { key: true, value: true },
+        })
+      : Promise.resolve([]),
   ])
 
-  const subtotal = Money.sum(
-    [...parts, ...labor].filter((line) => !line.excluded).map((line) => moneyFromColumn(line.total))
+  const feeSettingRows = Array.isArray(rawFeeSettingRows) ? rawFeeSettingRows : []
+  const settingsMap: Record<string, string> = {}
+  for (const row of feeSettingRows) settingsMap[row.key] = row.value
+  const shopFeeConfig = readShopFeeConfig(settingsMap)
+  const partsSubtotal = Money.sum(
+    parts.filter((line) => !line.excluded).map((line) => moneyFromColumn(line.total))
   )
+  const laborSubtotal = Money.sum(
+    labor.filter((line) => !line.excluded).map((line) => moneyFromColumn(line.total))
+  )
+  const shopFee = calculateShopFee({
+    partsSubtotal,
+    laborSubtotal,
+    config: shopFeeConfig,
+    documentType: 'quote',
+  })
+
+  const subtotal = partsSubtotal.add(laborSubtotal).add(shopFee.amount)
   const discountAmount = calculateDiscountAmountExact({
     subtotal,
     discountType: quote.discountType,
@@ -64,13 +97,26 @@ export async function retotalQuote(
     taxInclusive: quote.taxInclusive,
   })
 
+  const updateData: {
+    subtotal: ReturnType<typeof columnFromMoney>
+    discountAmount: ReturnType<typeof columnFromMoney>
+    taxAmount: ReturnType<typeof columnFromMoney>
+    totalAmount: ReturnType<typeof columnFromMoney>
+    shopFeeAmount?: ReturnType<typeof columnFromMoney>
+    shopFeeName?: string | null
+  } = {
+    subtotal: columnFromMoney(stored.subtotal),
+    discountAmount: columnFromMoney(stored.discountAmount),
+    taxAmount: columnFromMoney(stored.taxAmount),
+    totalAmount: columnFromMoney(stored.totalAmount),
+  }
+  if (shopFee.amount.isPositive()) {
+    updateData.shopFeeAmount = columnFromMoney(shopFee.amount)
+    updateData.shopFeeName = shopFee.name
+  }
+
   return tx.quote.update({
     where: { id: quoteId },
-    data: {
-      subtotal: columnFromMoney(stored.subtotal),
-      discountAmount: columnFromMoney(stored.discountAmount),
-      taxAmount: columnFromMoney(stored.taxAmount),
-      totalAmount: columnFromMoney(stored.totalAmount),
-    },
+    data: updateData,
   })
 }

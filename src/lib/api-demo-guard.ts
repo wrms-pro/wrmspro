@@ -1,11 +1,53 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { headers } from 'next/headers'
 import { getCachedSession, getCachedMembership } from '@/lib/cached-session'
+import { isDemoMode } from '@/lib/demo'
 import { logger } from '@/lib/logger'
 
 export const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
+const DEMO_USER_ID = 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU'
+const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || 'demo@wrms-pro.com'
 
 export function isDemoOrganization(orgId: string | null | undefined): boolean {
   return orgId === DEMO_ORG_ID
+}
+
+/**
+ * Returns true if the current operation targets the known demo organization,
+ * runs in DEMO_MODE, or executes inside an active demo user session/cookie.
+ * Safely falls back when called outside a Next.js request context (e.g. cron).
+ */
+export async function isDemoContext(organizationId?: string | null): Promise<boolean> {
+  if (isDemoMode || isDemoOrganization(organizationId)) {
+    return true
+  }
+
+  try {
+    const h = await headers()
+    const cookieHeader = h.get('cookie') || ''
+    if (cookieHeader.includes('wrms_demo_active=true')) {
+      return true
+    }
+  } catch {
+    // No Next.js request headers context (e.g., cron job or unit test)
+  }
+
+  try {
+    const session = await getCachedSession()
+    if (session?.user?.email === DEMO_USER_EMAIL || session?.user?.id === DEMO_USER_ID) {
+      return true
+    }
+    if (session?.user?.id) {
+      const membership = await getCachedMembership(session.user.id)
+      if (isDemoOrganization(membership?.organizationId)) {
+        return true
+      }
+    }
+  } catch {
+    // No session context
+  }
+
+  return false
 }
 
 /**

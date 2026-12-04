@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { safeInternalPath } from '@/lib/safe-redirect'
 import { useTranslations } from 'next-intl'
 import { authClient } from '@/lib/auth-client'
@@ -20,7 +20,6 @@ function VerifyTwoFactorForm() {
   const [trustDevice, setTrustDevice] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const router = useRouter()
   const searchParams = useSearchParams()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,8 +36,7 @@ function VerifyTwoFactorForm() {
       if (result.error) {
         setError(result.error.message || t('errors.invalidCode'))
       } else {
-        router.push(safeInternalPath(searchParams.get('redirect')))
-        router.refresh()
+        window.location.href = safeInternalPath(searchParams.get('redirect'))
       }
     } catch {
       setError(tc('errors.unexpected'))

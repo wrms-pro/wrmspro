@@ -4,6 +4,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { getPaymentProvider, getEnabledProviders } from '@/lib/payment-providers'
 import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
+import { isDemoContext } from '@/lib/api-demo-guard'
 import { calculateInvoiceAmounts } from '@/features/invoices/Lib/invoiceAmounts'
 import { apiError } from '@/lib/api-error'
 import { showableStripeError } from '@/lib/stripe-errors'
@@ -27,6 +28,12 @@ export async function POST(
     // Resolve slug (e.g. "egelandauto") or UUID to the real org ID
     const resolvedOrg = await resolvePortalOrg(orgParam)
     const orgId = resolvedOrg?.id ?? orgParam
+
+    if (await isDemoContext(orgId)) {
+      return NextResponse.json({
+        url: `${process.env.NEXT_PUBLIC_APP_URL || ''}/share/invoice/${orgParam}/${token}?demo_payment=mock`,
+      })
+    }
 
     // Scoped to the organisation the URL names rather than found by token and
     // compared afterwards. This route takes a payment, so the lookup that

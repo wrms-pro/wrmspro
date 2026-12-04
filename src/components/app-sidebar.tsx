@@ -304,8 +304,12 @@ export function AppSidebar({
   const activeOrg = organizations.find((o) => o.id === activeOrgId) || organizations[0]
 
   const handleSwitchOrg = async (orgId: string) => {
-    await switchOrganization(orgId)
-    router.refresh()
+    const result = await switchOrganization(orgId)
+    if (result.success) {
+      window.location.href = '/dashboard'
+    } else if (result.error) {
+      toast.error(result.error)
+    }
   }
 
   const handleCreateOrg = async () => {
@@ -316,7 +320,7 @@ export function AppSidebar({
     if (result.success) {
       setShowCreateOrg(false)
       setNewOrgName('')
-      router.refresh()
+      window.location.href = '/dashboard'
     } else if (result.error) {
       toast.error(result.error)
     }

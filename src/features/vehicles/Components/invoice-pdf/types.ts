@@ -35,6 +35,8 @@ export interface InvoiceData {
   discountType?: string | null
   discountValue?: number
   discountAmount?: number
+  shopFeeName?: string | null
+  shopFeeAmount?: number
   partItems: {
     partNumber: string | null
     name: string

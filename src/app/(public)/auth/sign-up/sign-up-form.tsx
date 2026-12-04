@@ -2,7 +2,6 @@
 
 import { useRef, useState, useEffect } from 'react'
 import { passwordPolicyError } from '@/lib/password-policy'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
@@ -73,15 +72,12 @@ export function SignUpForm({
     setTurnstileToken('')
     turnstileRef.current?.reset()
   }
-  const router = useRouter()
-
   const { data: session, isPending } = useSession()
   useEffect(() => {
     if (session?.user && !isPending) {
-      router.push(safeInternalPath(redirectTo))
-      router.refresh()
+      window.location.href = safeInternalPath(redirectTo)
     }
-  }, [session, isPending, router, redirectTo])
+  }, [session, isPending, redirectTo])
 
   // The shared rule (lib/password-policy), which the server also enforces.
   const validatePassword = (pass: string) => passwordPolicyError(pass) === null
@@ -163,34 +159,29 @@ export function SignUpForm({
         if (inviteToken) {
           const accepted = await acceptInvitation({ token: inviteToken })
           if (accepted.success) {
-            router.push(safeInternalPath(redirectTo))
-            router.refresh()
+            window.location.href = safeInternalPath(redirectTo)
             return
           }
         }
         // Without an invitation, sign-up creates no session; the verification
         // link carries the user to onboarding (verifiedLanding above).
         rememberPendingVerificationEmail(email)
-        router.push('/auth/verify-email')
-        router.refresh()
+        window.location.href = '/auth/verify-email'
       } else if (inviteToken) {
         const acceptResult = await acceptInvitation({ token: inviteToken })
         if (acceptResult.success) {
           // Invited users have a known email — skip verification, go straight to dashboard
-          router.push(safeInternalPath(redirectTo))
-          router.refresh()
+          window.location.href = safeInternalPath(redirectTo)
         } else {
           setError(acceptResult.error || t('errors.invitationFailed'))
-          router.push(
-            redirectTo ? `/onboarding?redirect=${encodeURIComponent(redirectTo)}` : '/onboarding'
-          )
-          router.refresh()
+          window.location.href = redirectTo
+            ? `/onboarding?redirect=${encodeURIComponent(redirectTo)}`
+            : '/onboarding'
         }
       } else {
-        router.push(
-          redirectTo ? `/onboarding?redirect=${encodeURIComponent(redirectTo)}` : '/onboarding'
-        )
-        router.refresh()
+        window.location.href = redirectTo
+          ? `/onboarding?redirect=${encodeURIComponent(redirectTo)}`
+          : '/onboarding'
       }
     } catch {
       setError(tc('errors.unexpected'))

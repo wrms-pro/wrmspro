@@ -1,5 +1,7 @@
 import { withTenant } from './tenant-db'
 import { ORG_TELEGRAM_KEYS } from '@/features/telegram/Schema/telegramSettingsSchema'
+import { isDemoContext } from './api-demo-guard'
+import { logger } from './logger'
 
 const TELEGRAM_API_BASE = 'https://api.telegram.org/bot'
 
@@ -71,6 +73,11 @@ export async function sendTelegramMessage(
   organizationId: string,
   options: SendTelegramMessageOptions
 ): Promise<SendTelegramMessageResult> {
+  if (await isDemoContext(organizationId)) {
+    logger.info('Demo guard: skipped external Telegram send', { organizationId })
+    return { messageId: 0 }
+  }
+
   const botToken = await getOrgTelegramBotToken(organizationId)
   if (!botToken) {
     throw new Error('Telegram bot is not configured. Set up a bot token in Settings.')

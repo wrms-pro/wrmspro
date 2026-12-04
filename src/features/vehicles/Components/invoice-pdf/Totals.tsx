@@ -71,6 +71,18 @@ export function Totals({
           </Text>
         </View>
       )}
+      {data.shopFeeAmount && data.shopFeeAmount > 0 ? (
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>{data.shopFeeName || 'Shop supplies'}</Text>
+          <Text style={styles.totalValue}>
+            {formatCurrency(
+              netLineTotal(data.shopFeeAmount, taxRate, taxInclusive),
+              currencyCode,
+              currencyFormat
+            )}
+          </Text>
+        </View>
+      ) : null}
       {displaySubtotal > 0 && (
         <View style={styles.totalRow}>
           <Text style={styles.totalLabel}>{labels.subtotal || 'Subtotal'}</Text>

@@ -137,7 +137,12 @@ async function numberingSettings(
     where: {
       organizationId,
       key: {
-        in: ['workshop.invoicePrefix', 'workshop.quotePrefix', 'workshop.invoiceStartNumber'],
+        in: [
+          'workshop.invoicePrefix',
+          'workshop.quotePrefix',
+          'workshop.invoiceStartNumber',
+          'workshop.quoteStartNumber',
+        ],
       },
     },
   })
@@ -159,11 +164,7 @@ export async function issueInvoiceNumber(
 }
 
 /**
- * The next quote number.
- *
- * Quotes have no start-number setting of their own, so they begin at 1001 and
- * continue from the highest issued. Both quote creators started from the newest
- * quote instead, with the same consequence as the invoice paths.
+ * The next quote number, prefix and start-number aware.
  */
 export async function issueQuoteNumber(
   organizationId: string,
@@ -172,5 +173,6 @@ export async function issueQuoteNumber(
 ): Promise<string> {
   const settingsMap = settings ?? (await numberingSettings(organizationId, client))
   const prefix = resolveInvoicePrefix(settingsMap['workshop.quotePrefix'] ?? 'QT-')
-  return `${prefix}${nextNumberAfter(await highestQuoteNumber(organizationId, client), 0)}`
+  const startNumber = Number.parseInt(settingsMap['workshop.quoteStartNumber'] || '0', 10)
+  return `${prefix}${nextNumberAfter(await highestQuoteNumber(organizationId, client), startNumber)}`
 }

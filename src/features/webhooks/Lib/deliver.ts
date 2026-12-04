@@ -4,6 +4,7 @@ import { forEachOrganization } from '@/lib/cron/for-each-organization'
 import { withTenant } from '@/lib/tenant-db'
 import { signPayload } from './sign'
 import { checkWebhookUrl } from './ssrf'
+import { isDemoContext } from '@/lib/api-demo-guard'
 
 /**
  * ## Tenancy, and why only half of this file needed converting
@@ -115,6 +116,10 @@ export async function recoverStuckDeliveries(): Promise<number> {
  * belongs to a different one is not claimed and not delivered.
  */
 export async function deliverOnce(deliveryId: string, organizationId: string): Promise<void> {
+  if (await isDemoContext(organizationId)) {
+    return
+  }
+
   // Phase 1: claim and load, one transaction, no network inside it.
   const delivery = await withTenant(organizationId, async (tx) => {
     const claimed = await claimDelivery(tx, deliveryId, organizationId)

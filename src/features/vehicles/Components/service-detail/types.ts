@@ -48,6 +48,8 @@ export interface ServiceDetail {
   discountValue: number
   discountAmount: number
   manuallyPaid: boolean
+  lockedAt?: Date | string | null
+  editUnlockedAt?: Date | string | null
   publicToken: string | null
   sharedAt: Date | null
   viewCount: number

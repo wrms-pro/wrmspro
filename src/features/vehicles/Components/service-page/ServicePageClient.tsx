@@ -30,6 +30,7 @@ import {
 import { CalendarIcon, AlertTriangle, Loader2 } from 'lucide-react'
 import { deleteFinding } from '@/features/vehicles/Actions/findingActions'
 import { updateServiceRecord } from '@/features/vehicles/Actions/serviceActions'
+import { unlockInvoice } from '@/features/invoices/Actions/documentLockActions'
 import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
 import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from '@/lib/sms-templates'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
@@ -309,6 +310,25 @@ export function ServicePageClient({
     if (formState.hasUnsavedChanges) return actions.saveNow()
   })
 
+  const [unlocking, setUnlocking] = useState(false)
+  const [isLockedState, setIsLockedState] = useState(Boolean(record.lockedAt))
+
+  const handleUnlockInvoice = async () => {
+    setUnlocking(true)
+    try {
+      const res = await unlockInvoice(record.id)
+      if (res.success) {
+        setIsLockedState(false)
+        toast.success('Invoice unlocked for editing')
+        router.refresh()
+      } else {
+        toast.error(res.error || 'Only an owner or admin can unlock this invoice')
+      }
+    } finally {
+      setUnlocking(false)
+    }
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <UnifiedServiceHeader
@@ -329,6 +349,9 @@ export function ServicePageClient({
         saving={formState.loading}
         hasUnsavedChanges={formState.hasUnsavedChanges}
         showSaved={formState.showSaved}
+        isLocked={isLockedState}
+        unlocking={unlocking}
+        onUnlock={handleUnlockInvoice}
         onDownloadPDF={async () => {
           if (!(await checkDates())) return
           if (formState.hasUnsavedChanges) await actions.saveNow()

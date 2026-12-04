@@ -12,9 +12,17 @@
 
 export const isDemoMode = process.env.DEMO_MODE === 'true'
 
+/** Known demo tenant and user identifiers (fail-closed cost & mutation protection). */
+export const DEMO_ORG_ID = 'cmmh0vczm0000oiyan37vuyqf'
+export const DEMO_USER_ID = 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU'
+
 /** Credentials the sign-in page auto-fills. The seed script provisions this user. */
 export const DEMO_USER_EMAIL = process.env.DEMO_USER_EMAIL || 'demo@wrms-pro.com'
 export const DEMO_USER_PASSWORD = process.env.DEMO_USER_PASSWORD || 'demo'
+
+export function isDemoOrgOrMode(organizationId?: string | null): boolean {
+  return isDemoMode || organizationId === DEMO_ORG_ID
+}
 
 /**
  * Throws inside a server action when demo mode is active. `withAuth`

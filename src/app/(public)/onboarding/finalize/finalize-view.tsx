@@ -19,8 +19,7 @@ export function FinalizeView({ sessionId }: { sessionId: string }) {
           if (!result.success) {
             setError(result.error || 'Failed to finalize onboarding')
           } else {
-            router.push('/dashboard')
-            router.refresh()
+            window.location.href = '/dashboard'
           }
         }
       } catch (err: any) {

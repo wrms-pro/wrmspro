@@ -16,6 +16,8 @@ import { logger } from '@/lib/logger'
 import { issueInvoiceNumber, issueQuoteNumber } from '@/lib/document-numbers'
 import { requireActiveSubscription } from '@/lib/features'
 import { normalizeWarranty, computeWarrantyExpiration } from '@/lib/warranty'
+import { DocumentLockedError, isDocumentLocked } from '@/lib/document-lock'
+import { lockQuoteIfAccepted } from '@/lib/document-lock.server'
 
 const log = logger.child({ component: 'quotes' })
 
@@ -318,6 +320,12 @@ export async function updateQuote(input: unknown) {
           where: { id: data.id, organizationId },
         })
         if (!existing) throw new Error('Quote not found')
+        if (isDocumentLocked(existing)) {
+          throw new DocumentLockedError(
+            existing.quoteNumber ? `Quote ${existing.quoteNumber}` : 'Quote',
+            'This quote has been accepted and locked. Unlock it as an owner or admin to make financial changes.'
+          )
+        }
 
         const { id, partItems, laborItems, ...quoteData } = data
 
@@ -416,6 +424,10 @@ export async function updateQuoteStatus(quoteId: string, status: string) {
           data: { status },
         })
 
+        if (status === 'accepted') {
+          await lockQuoteIfAccepted(tx, quoteId, organizationId, userId)
+        }
+
         revalidatePath('/quotes')
         revalidatePath(`/quotes/${quoteId}`)
         return { success: true, quoteId, status }
@@ -441,6 +453,12 @@ export async function deleteQuote(quoteId: string) {
           where: { id: quoteId, organizationId },
         })
         if (!quote) throw new Error('Quote not found')
+        if (isDocumentLocked(quote)) {
+          throw new DocumentLockedError(
+            quote.quoteNumber ? `Quote ${quote.quoteNumber}` : 'Quote',
+            'This quote has been accepted and locked. Unlock it as an owner or admin to make financial changes.'
+          )
+        }
 
         await tx.quote.deleteMany({ where: { id: quoteId, organizationId } })
         revalidatePath('/quotes')
@@ -620,6 +638,7 @@ export async function convertQuoteToServiceRecord(quoteId: string, vehicleId: st
             where: { id: quoteId, organizationId },
             data: { status: 'converted', convertedToId: created.id },
           })
+          await lockQuoteIfAccepted(tx, quoteId, organizationId, userId)
 
           return created
         })

@@ -6,7 +6,17 @@ import { Badge } from '@/components/ui/badge'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { IconActionButton } from '@/components/icon-action-button'
 import { cn } from '@/lib/utils'
-import { ArrowLeft, Download, Globe, Mail, MessageSquare, Save, Trash2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  Download,
+  Globe,
+  Lock,
+  Mail,
+  MessageSquare,
+  Save,
+  Trash2,
+  Unlock,
+} from 'lucide-react'
 import { statusColors, paymentStatusColors, paymentStatusLabels } from '../service-detail/types'
 
 export type ServiceTab = 'details' | 'images' | 'video' | 'documents' | 'statusReports'
@@ -37,6 +47,9 @@ interface UnifiedServiceHeaderProps {
   onShowShare: () => void
   onNotifyCustomer?: () => void
   hasCustomer?: boolean
+  isLocked?: boolean
+  unlocking?: boolean
+  onUnlock?: () => void
 }
 
 export function UnifiedServiceHeader({
@@ -58,6 +71,9 @@ export function UnifiedServiceHeader({
   onShowShare,
   onNotifyCustomer,
   hasCustomer = false,
+  isLocked = false,
+  unlocking = false,
+  onUnlock,
 }: UnifiedServiceHeaderProps) {
   const t = useTranslations('service.header')
   const tabs: { label: string; value: ServiceTab }[] = [
@@ -87,6 +103,15 @@ export function UnifiedServiceHeader({
               <Badge variant="outline" className={`shrink-0 text-xs ${statusColors[status] || ''}`}>
                 {status}
               </Badge>
+              {isLocked && (
+                <Badge
+                  variant="outline"
+                  className="shrink-0 gap-1 border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs"
+                >
+                  <Lock className="h-3 w-3" />
+                  Locked
+                </Badge>
+              )}
               <h1 className="truncate text-lg font-semibold leading-tight">{title}</h1>
             </div>
             <p className="truncate text-xs text-muted-foreground">{vehicleName}</p>
@@ -130,6 +155,14 @@ export function UnifiedServiceHeader({
                 label={t('notify')}
                 icon={MessageSquare}
                 onClick={onNotifyCustomer}
+              />
+            )}
+            {isLocked && onUnlock && (
+              <IconActionButton
+                label="Unlock"
+                icon={Unlock}
+                loading={unlocking}
+                onClick={onUnlock}
               />
             )}
             <IconActionButton

@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useGlassModal } from '@/components/glass-modal'
 import { Loader2, ArrowRight, CheckCircle2, Wrench, Sparkles, Building2 } from 'lucide-react'
 import { dispatchSignupConversion } from '@/lib/signup-conversion'
+
+const SHOW_SAMPLE_DATA_STEP = false
 
 type WizardStep = 'welcome' | 'workshopName' | 'sampleData' | 'planSelection' | 'provisioning'
 
@@ -25,7 +26,6 @@ export function OnboardingWizard({
   const [workshopName, setWorkshopName] = useState('')
   const [loadSampleData, setLoadSampleData] = useState<boolean | null>(null)
   const [isRedirecting, setIsRedirecting] = useState(false)
-  const router = useRouter()
   const modal = useGlassModal()
 
   useEffect(() => {
@@ -70,8 +70,7 @@ export function OnboardingWizard({
       // If Google is blocked or unavailable, onComplete fires after the safety
       // timeout and the user still reaches /dashboard.
       dispatchSignupConversion(() => {
-        router.push('/dashboard')
-        router.refresh()
+        window.location.href = '/dashboard'
       })
     } catch (err: any) {
       modal.open('error', 'Setup Failed', err.message || 'An unexpected error occurred')
@@ -129,7 +128,13 @@ export function OnboardingWizard({
                 size="lg"
                 className="h-12 px-8 rounded-full"
                 disabled={!workshopName.trim()}
-                onClick={() => setStep('sampleData')}
+                onClick={() => {
+                  if (SHOW_SAMPLE_DATA_STEP) {
+                    setStep('sampleData')
+                  } else {
+                    handleLaunch(false)
+                  }
+                }}
               >
                 {tw('continue')} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -138,8 +143,8 @@ export function OnboardingWizard({
         </div>
       )}
 
-      {/* Step 3: Sample Data Choice */}
-      {step === 'sampleData' && (
+      {/* Step 3: Sample Data Choice (hidden while clean-state onboarding is enforced) */}
+      {SHOW_SAMPLE_DATA_STEP && step === 'sampleData' && (
         <div className="flex flex-col animate-in fade-in slide-in-from-right-8 duration-500">
           <div className="mb-8 text-center">
             <h2 className="text-2xl font-bold mb-2">{tw('startTitle')}</h2>
@@ -216,7 +221,11 @@ export function OnboardingWizard({
           </div>
 
           <div className="flex justify-center">
-            <Button variant="ghost" disabled={isRedirecting} onClick={() => setStep('sampleData')}>
+            <Button
+              variant="ghost"
+              disabled={isRedirecting}
+              onClick={() => setStep(SHOW_SAMPLE_DATA_STEP ? 'sampleData' : 'workshopName')}
+            >
               {tb('back')}
             </Button>
           </div>

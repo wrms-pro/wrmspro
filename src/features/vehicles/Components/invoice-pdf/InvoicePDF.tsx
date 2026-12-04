@@ -65,6 +65,7 @@ export function InvoicePDF({
   portalUrl,
   telegramQrDataUri,
   telegramLabel,
+  signatureDataUri,
   labels = {},
 }: {
   data: InvoiceData
@@ -80,6 +81,7 @@ export function InvoicePDF({
   portalUrl?: string
   telegramQrDataUri?: string
   telegramLabel?: string
+  signatureDataUri?: string | null
   labels?: Record<string, string>
 }) {
   const primaryColor = template?.primaryColor || '#d97706'
@@ -342,6 +344,25 @@ export function InvoicePDF({
             {telegramLabel || 'Chat with us on Telegram'}
           </Text>
         </View>
+      </View>
+    ) : null,
+
+    signature: signatureDataUri ? (
+      <View style={{ marginTop: 14, alignItems: 'flex-end' }}>
+        <View
+          style={{
+            width: 160,
+            borderBottomWidth: 0.75,
+            borderBottomColor: '#d1d5db',
+            paddingBottom: 4,
+            alignItems: 'center',
+          }}
+        >
+          <Image src={signatureDataUri} style={{ maxHeight: 42, objectFit: 'contain' }} />
+        </View>
+        <Text style={{ fontSize: 7.5, color: gray[500], marginTop: 3, fontFamily }}>
+          {labels.authorizedSignature || 'Authorized Signature'}
+        </Text>
       </View>
     ) : null,
 

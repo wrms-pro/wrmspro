@@ -1,8 +1,9 @@
 import { withTenant } from './tenant-db'
 import { ORG_SMS_KEYS } from '@/features/sms/Schema/smsSettingsSchema'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
-import { normalizePortalPhone } from './portal-phone'
-import { E164_PATTERN } from './portal-phone'
+import { normalizePortalPhone, E164_PATTERN } from './portal-phone'
+import { isDemoContext } from './api-demo-guard'
+import { logger } from './logger'
 
 export type SmsProvider = 'twilio' | 'vonage' | 'telnyx'
 
@@ -255,6 +256,14 @@ export async function sendOrgSms(
   organizationId: string,
   options: SendSmsOptions
 ): Promise<SendSmsResult> {
+  if (await isDemoContext(organizationId)) {
+    logger.info('Demo guard: skipped external SMS send', { organizationId })
+    return {
+      providerMsgId: `demo-mock-sms-${Date.now()}`,
+      to: options.to,
+    }
+  }
+
   const provider = await getOrgSmsProvider(organizationId)
   if (!provider) {
     throw new Error('SMS is not configured. Set up an SMS provider in Settings.')

@@ -237,9 +237,20 @@ model ServiceRecord {
   customStatusSince     DateTime?
   publicToken           String?             @unique
   sharedAt              DateTime?
-  viewCount             Int                 @default(0)
-  lastViewedAt          DateTime?
-  createdAt             DateTime            @default(now())
+  viewCount                Int                     @default(0)
+  lastViewedAt             DateTime?
+  shopFeeName              String?
+  shopFeeAmount            Decimal                 @default(0) @db.Decimal(19, 4)
+  sentAt                   DateTime?
+  designId                 String?
+  issuedAt                 DateTime?
+  issuedDesignSnapshotId   String?
+  issuedData               Json?
+  lockedAt                 DateTime?
+  lockedById               String?
+  editUnlockedAt           DateTime?
+  editUnlockedById         String?
+  createdAt                DateTime                @default(now())
   updatedAt             DateTime            @updatedAt
   /// The stored set this job is about, when it came out of the tire hotel.
   /// Without it a tire-change work order says nothing about which tires, and
@@ -282,8 +293,10 @@ model ServiceRecord {
   statusReports         StatusReport[]
   stockMovements        StockMovement[]
   timeEntries           TimeEntry[]
-  resolvedFindings      VehicleFinding[]    @relation("FindingResolvedIn")
-  discoveredFindings    VehicleFinding[]    @relation("FindingDiscoveredIn")
+  design                DocumentDesign?         @relation(fields: [designId], references: [id], onDelete: SetNull)
+  issuedDesignSnapshot  DocumentDesignSnapshot? @relation(fields: [issuedDesignSnapshotId], references: [id], onDelete: Restrict)
+  resolvedFindings      VehicleFinding[]        @relation("FindingResolvedIn")
+  discoveredFindings    VehicleFinding[]        @relation("FindingDiscoveredIn")
 
   @@index([vehicleId])
   @@index([technicianId])
@@ -709,8 +722,15 @@ model Quote {
   viewCount       Int               @default(0)
   lastViewedAt    DateTime?
   customerMessage String?
-  convertedToId   String?
-  createdAt       DateTime          @default(now())
+  convertedToId    String?
+  shopFeeName      String?
+  shopFeeAmount    Decimal           @default(0) @db.Decimal(19, 4)
+  sentAt           DateTime?
+  lockedAt         DateTime?
+  lockedById       String?
+  editUnlockedAt   DateTime?
+  editUnlockedById String?
+  createdAt        DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
   userId          String
   organizationId  String
@@ -2379,6 +2399,7 @@ model DocumentDesign {
   createdAt        DateTime                 @default(now())
   updatedAt        DateTime                 @updatedAt
   snapshots        DocumentDesignSnapshot[]
+  serviceRecords   ServiceRecord[]
 
   @@index([organizationId])
   @@map("document_designs")
@@ -2395,6 +2416,7 @@ model DocumentDesignSnapshot {
   documentType   String          @default("invoice")
   config         Json            @default("{}")
   createdAt      DateTime        @default(now())
+  serviceRecords ServiceRecord[]
 
   @@index([documentId])
   @@index([organizationId])

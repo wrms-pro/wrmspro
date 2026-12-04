@@ -42,7 +42,9 @@ export async function POST(request: Request) {
     const body = await request.json()
     const plan = body.plan as string
     const workshopName = body.workshopName as string
-    const loadSampleData = Boolean(body.loadSampleData)
+    // Enforce clean state onboarding: never flag sample data for new workshops
+    const enforceCleanState = true
+    const loadSampleData = enforceCleanState ? false : Boolean(body.loadSampleData)
     const timezone = body.timezone as string | undefined
 
     if (!VALID_PLANS.includes(plan as ValidPlan)) {

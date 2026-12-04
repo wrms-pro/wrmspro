@@ -7,6 +7,8 @@ import {
   NotFound,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import { isDemoContext } from '@/lib/api-demo-guard'
+import { logger } from '@/lib/logger'
 import {
   type ByteRange,
   type ObjectMetadata,
@@ -61,6 +63,10 @@ export class S3StorageDriver implements StorageDriver {
   }
 
   async put(key: StorageKey, bytes: Uint8Array, contentType?: string): Promise<void> {
+    if (await isDemoContext(key.organizationId)) {
+      logger.info('Demo guard: skipped S3 putObject', { organizationId: key.organizationId })
+      return
+    }
     const target = this.resolve(key)
     try {
       await this.client.send(
@@ -151,6 +157,10 @@ export class S3StorageDriver implements StorageDriver {
   }
 
   async delete(key: StorageKey): Promise<void> {
+    if (await isDemoContext(key.organizationId)) {
+      logger.info('Demo guard: skipped S3 deleteObject', { organizationId: key.organizationId })
+      return
+    }
     const target = this.resolve(key)
     try {
       await this.client.send(
@@ -170,6 +180,12 @@ export class S3StorageDriver implements StorageDriver {
     contentType: string,
     expiresInSeconds: number
   ): Promise<string> {
+    if (await isDemoContext(key.organizationId)) {
+      logger.info('Demo guard: skipped S3 signedUploadUrl', {
+        organizationId: key.organizationId,
+      })
+      return `/api/protected/files/${key.organizationId}/${key.category}/${key.filename}`
+    }
     try {
       // ContentType is signed in, so the browser must send exactly this type.
       const command = new PutObjectCommand({

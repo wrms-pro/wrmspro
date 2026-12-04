@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet'
@@ -38,14 +38,12 @@ export function PortalHeader({
   customerName: string
 }) {
   const t = useTranslations('portal')
-  const router = useRouter()
   const pathname = usePathname()
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   const handleLogout = async () => {
     await fetch(`/api/public/portal/${orgId}/auth/logout`, { method: 'POST' })
-    router.push(`/portal/${orgId}/auth/login`)
-    router.refresh()
+    window.location.href = `/portal/${orgId}/auth/login`
   }
 
   const isActive = (slug: string) => {

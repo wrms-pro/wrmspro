@@ -1,6 +1,7 @@
 import Stripe from 'stripe'
 import type { PaymentProvider, CheckoutRequest, CheckoutResult, VerifyResult } from './types'
 import { Money } from '@/lib/money'
+import { isDemoContext } from '@/lib/api-demo-guard'
 
 export class StripeProvider implements PaymentProvider {
   private stripe: Stripe
@@ -18,6 +19,13 @@ export class StripeProvider implements PaymentProvider {
   }
 
   async createCheckout(req: CheckoutRequest): Promise<CheckoutResult> {
+    if (await isDemoContext(req.orgId)) {
+      return {
+        redirectUrl: req.successUrl,
+        externalId: `demo-mock-stripe-${Date.now()}`,
+      }
+    }
+
     const session = await this.stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
@@ -54,6 +62,9 @@ export class StripeProvider implements PaymentProvider {
   }
 
   async verifyPayment(externalId: string): Promise<VerifyResult | null> {
+    if (externalId.startsWith('demo-mock-') || (await isDemoContext())) {
+      return null
+    }
     try {
       const session = await this.stripe.checkout.sessions.retrieve(externalId)
       return {

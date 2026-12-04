@@ -7,11 +7,19 @@ import { rateLimit } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
+const DEMO_PUBLIC_LOGIN_ENABLED = false
+
 export async function GET(request: Request) {
+  if (!DEMO_PUBLIC_LOGIN_ENABLED) {
+    return NextResponse.redirect(new URL('/auth/sign-in', request.url), 302)
+  }
   return handleDemoBypass(request)
 }
 
 export async function POST(request: Request) {
+  if (!DEMO_PUBLIC_LOGIN_ENABLED) {
+    return NextResponse.json({ error: 'Demo login is currently disabled' }, { status: 404 })
+  }
   return handleDemoBypass(request)
 }
 

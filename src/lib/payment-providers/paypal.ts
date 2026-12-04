@@ -1,5 +1,6 @@
 import type { PaymentProvider, CheckoutRequest, CheckoutResult, VerifyResult } from './types'
 import { Money } from '@/lib/money'
+import { isDemoContext } from '@/lib/api-demo-guard'
 
 interface PayPalConfig {
   clientId: string
@@ -46,6 +47,13 @@ export class PayPalProvider implements PaymentProvider {
   }
 
   async createCheckout(req: CheckoutRequest): Promise<CheckoutResult> {
+    if (await isDemoContext(req.orgId)) {
+      return {
+        redirectUrl: req.successUrl,
+        externalId: `demo-mock-paypal-${Date.now()}`,
+      }
+    }
+
     const accessToken = await this.getAccessToken()
 
     const res = await fetch(`${this.baseUrl}/v2/checkout/orders`, {

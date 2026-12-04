@@ -14,6 +14,8 @@ import { getWhatsappAdapter } from './registry'
 import { signWhatsappMediaToken } from './media-link'
 import { resolveTemplateVariables } from './templateVariables'
 import { parseTemplateTokens, type TemplateToken } from '@/features/whatsapp/Schema/templateTokens'
+import { isDemoContext } from '@/lib/api-demo-guard'
+import { logger } from '@/lib/logger'
 import type {
   WhatsappAdapter,
   WhatsappContext,
@@ -358,6 +360,15 @@ export async function sendOrgWhatsapp(
   organizationId: string,
   options: SendWhatsappOptions
 ): Promise<SendWhatsappResult> {
+  if (await isDemoContext(organizationId)) {
+    logger.info('Demo guard: skipped external WhatsApp send', { organizationId })
+    return {
+      messageId: `demo-mock-wa-${Date.now()}`,
+      providerMessageId: `demo-mock-wa-provider-${Date.now()}`,
+      usedTemplate: false,
+    }
+  }
+
   const config = await getWhatsappConfig(organizationId)
   if (!config) {
     throw new Error('WhatsApp is not configured. Set it up in Settings → WhatsApp.')

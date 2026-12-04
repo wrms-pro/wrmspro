@@ -130,27 +130,40 @@ export async function buildInvoicePdfBuffer(
     ...pdfMessages.common,
   }
 
-  // Findings and custom fields in one transaction. Sequential rather than
-  // Promise.all: a transaction is one connection running one statement at a
-  // time, so awaiting them together would buy nothing.
-  const [findings, customFieldValues] = await withTenant(orgId, async (tx) => {
-    // Open findings, to show on the invoice.
-    const findings = await tx.vehicleFinding.findMany({
-      where: { serviceRecordId: record.id, status: { not: 'resolved' } },
-      select: { description: true, severity: true, notes: true },
-      orderBy: { createdAt: 'desc' },
-    })
+  // Findings, custom fields, issued design snapshot, and member signature
+  const [findings, customFieldValues, issuedDesignSnapshot, fallbackSignature] = await withTenant(
+    orgId,
+    async (tx) => {
+      const findings = await tx.vehicleFinding.findMany({
+        where: { serviceRecordId: record.id, status: { not: 'resolved' } },
+        select: { description: true, severity: true, notes: true },
+        orderBy: { createdAt: 'desc' },
+      })
 
-    const customFieldValues = await tx.customFieldValue.findMany({
-      where: { entityId: record.id, entityType: 'service_record' },
-      include: {
-        field: { select: { label: true, fieldType: true, isActive: true, sortOrder: true } },
-      },
-      orderBy: { field: { sortOrder: 'asc' } },
-    })
+      const customFieldValues = await tx.customFieldValue.findMany({
+        where: { entityId: record.id, entityType: 'service_record' },
+        include: {
+          field: { select: { label: true, fieldType: true, isActive: true, sortOrder: true } },
+        },
+        orderBy: { field: { sortOrder: 'asc' } },
+      })
 
-    return [findings, customFieldValues] as const
-  })
+      const issuedSnap = record.issuedDesignSnapshotId
+        ? await tx.documentDesignSnapshot.findUnique({
+            where: { id: record.issuedDesignSnapshotId },
+            select: { config: true },
+          })
+        : null
+
+      const sig = await tx.memberSignature.findFirst({
+        where: { organizationId: orgId },
+        orderBy: { updatedAt: 'desc' },
+        select: { signatureData: true },
+      })
+
+      return [findings, customFieldValues, issuedSnap, sig] as const
+    }
+  )
 
   const customFields = customFieldValues
     .filter((v) => v.field.isActive && v.value)
@@ -226,16 +239,47 @@ export async function buildInvoicePdfBuffer(
   // unique on (organizationId, key) and the findMany above filters on the
   // organisation alone, so this row was already in hand. It used to be a
   // second round trip for it.
-  const layoutConfig = mergeWithDefaults(
-    readLayoutConfig(settingsMap['invoice.layoutConfig'], 'invoice.layoutConfig')
-  )
+  const issuedDataObj =
+    record.issuedData && typeof record.issuedData === 'object' && !Array.isArray(record.issuedData)
+      ? (record.issuedData as Record<string, unknown>)
+      : null
+  const snapConfig =
+    issuedDesignSnapshot?.config &&
+    typeof issuedDesignSnapshot.config === 'object' &&
+    !Array.isArray(issuedDesignSnapshot.config)
+      ? (issuedDesignSnapshot.config as Record<string, unknown>)
+      : null
+
+  const rawLayoutInput =
+    typeof snapConfig?.layoutConfig === 'string'
+      ? snapConfig.layoutConfig
+      : Array.isArray(snapConfig?.sections)
+        ? JSON.stringify({ sections: snapConfig.sections })
+        : settingsMap['invoice.layoutConfig']
+
+  const layoutConfig = mergeWithDefaults(readLayoutConfig(rawLayoutInput, 'invoice.layoutConfig'))
 
   const template = {
-    primaryColor: settingsMap['invoice.primaryColor'] || '#d97706',
-    fontFamily: settingsMap['invoice.fontFamily'] || 'Helvetica',
-    showLogo: settingsMap['invoice.showLogo'] !== 'false',
-    showCompanyName: settingsMap['invoice.showCompanyName'] !== 'false',
-    headerStyle: settingsMap['invoice.headerStyle'] || 'standard',
+    primaryColor:
+      (typeof snapConfig?.primaryColor === 'string' && snapConfig.primaryColor) ||
+      settingsMap['invoice.primaryColor'] ||
+      '#d97706',
+    fontFamily:
+      (typeof snapConfig?.fontFamily === 'string' && snapConfig.fontFamily) ||
+      settingsMap['invoice.fontFamily'] ||
+      'Helvetica',
+    showLogo:
+      typeof snapConfig?.showLogo === 'boolean'
+        ? snapConfig.showLogo
+        : settingsMap['invoice.showLogo'] !== 'false',
+    showCompanyName:
+      typeof snapConfig?.showCompanyName === 'boolean'
+        ? snapConfig.showCompanyName
+        : settingsMap['invoice.showCompanyName'] !== 'false',
+    headerStyle:
+      (typeof snapConfig?.headerStyle === 'string' && snapConfig.headerStyle) ||
+      settingsMap['invoice.headerStyle'] ||
+      'standard',
     logoSize: Number(settingsMap['invoice.logoSize']) || 100,
     layoutConfig,
   }
@@ -265,18 +309,43 @@ export async function buildInvoicePdfBuffer(
     telegramQrDataUri = await generateQrDataUri(`https://t.me/${telegramBotUsername}`, 200)
   }
 
+  const signatureDataUri =
+    (typeof issuedDataObj?.signatureData === 'string' && issuedDataObj.signatureData) ||
+    fallbackSignature?.signatureData ||
+    null
+
   const element = React.createElement(InvoicePDF, {
     // The PDF renders these figures; a Decimal reaching a currency
     // formatter that expects a number prints as [object Object].
     data: serialiseDecimals({ ...record, ...invoice, id: record.id, customFields, findings }),
     workshop: {
-      name: org?.name || '',
-      address: settingsMap['workshop.address'] || '',
-      phone: settingsMap['workshop.phone'] || '',
-      email: settingsMap['workshop.email'] || '',
-      slogan: settingsMap['workshop.slogan'] || '',
+      name:
+        (typeof issuedDataObj?.workshopName === 'string' && issuedDataObj.workshopName) ||
+        org?.name ||
+        '',
+      address:
+        (typeof issuedDataObj?.workshopAddress === 'string' && issuedDataObj.workshopAddress) ||
+        settingsMap['workshop.address'] ||
+        '',
+      phone:
+        (typeof issuedDataObj?.workshopPhone === 'string' && issuedDataObj.workshopPhone) ||
+        settingsMap['workshop.phone'] ||
+        '',
+      email:
+        (typeof issuedDataObj?.workshopEmail === 'string' && issuedDataObj.workshopEmail) ||
+        settingsMap['workshop.email'] ||
+        '',
+      slogan:
+        (typeof issuedDataObj?.workshopSlogan === 'string' && issuedDataObj.workshopSlogan) ||
+        settingsMap['workshop.slogan'] ||
+        '',
     },
-    invoiceSettings,
+    invoiceSettings: {
+      ...invoiceSettings,
+      ...(typeof issuedDataObj?.footerNote === 'string' && issuedDataObj.footerNote
+        ? { footerNote: issuedDataObj.footerNote }
+        : {}),
+    },
     paymentSummary,
     logoDataUri,
     template,
@@ -284,6 +353,7 @@ export async function buildInvoicePdfBuffer(
     portalUrl,
     telegramQrDataUri,
     telegramLabel: labels?.telegramConnect || 'Chat with us on Telegram',
+    signatureDataUri,
     labels,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   }) as any

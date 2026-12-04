@@ -6,10 +6,11 @@ import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { createPaymentSchema } from '../Schema/paymentSchema'
 import { revalidatePath } from 'next/cache'
+import { lockInvoiceIfPaidInFull } from '@/lib/document-lock.server'
 
 export async function createPayment(input: unknown) {
   return withAuth(
-    async ({ organizationId }) =>
+    async ({ organizationId, userId }) =>
       withTenant(organizationId, async (tx) => {
         const data = createPaymentSchema.parse(input)
 
@@ -29,6 +30,8 @@ export async function createPayment(input: unknown) {
             note: data.note || null,
           },
         })
+
+        await lockInvoiceIfPaidInFull(tx, data.serviceRecordId, organizationId, userId)
 
         revalidatePath(
           serviceRecord.vehicleId

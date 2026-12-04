@@ -7,6 +7,10 @@ import {
   getQuoteLayoutConfig,
 } from '@/features/settings/Actions/invoiceLayoutActions'
 import { getFieldDefinitions } from '@/features/custom-fields/Actions/customFieldActions'
+import {
+  countLegacySentInvoices,
+  countLockedInvoices,
+} from '@/features/invoices/Actions/legacyDocumentActions'
 import { redirect } from 'next/navigation'
 import { InvoiceSettings } from './invoice-settings'
 
@@ -27,18 +31,27 @@ export default async function InvoiceSettingsPage() {
   if (data.status === 'no-organization') redirect('/onboarding')
 
   // Nothing here depends on anything else here.
-  const [features, result, invoiceLayoutResult, quoteLayoutResult, unnumberedCustomers] =
-    await Promise.all([
-      getFeatures(data.organizationId),
-      getSettings(),
-      getInvoiceLayoutConfig(),
-      getQuoteLayoutConfig(),
-      withTenant(data.organizationId, (tx) =>
-        tx.customer.count({
-          where: { organizationId: data.organizationId, customerNumber: null },
-        })
-      ),
-    ])
+  const [
+    features,
+    result,
+    invoiceLayoutResult,
+    quoteLayoutResult,
+    unnumberedCustomers,
+    legacyResult,
+    lockedResult,
+  ] = await Promise.all([
+    getFeatures(data.organizationId),
+    getSettings(),
+    getInvoiceLayoutConfig(),
+    getQuoteLayoutConfig(),
+    withTenant(data.organizationId, (tx) =>
+      tx.customer.count({
+        where: { organizationId: data.organizationId, customerNumber: null },
+      })
+    ),
+    countLegacySentInvoices(),
+    countLockedInvoices(),
+  ])
 
   const settings = result.success && result.data ? result.data : {}
 
@@ -59,6 +72,8 @@ export default async function InvoiceSettingsPage() {
     <InvoiceSettings
       settings={settings}
       unnumberedCustomers={unnumberedCustomers}
+      legacyUnlockedInvoices={legacyResult.success ? (legacyResult.data ?? 0) : 0}
+      lockedInvoicesCount={lockedResult.success ? (lockedResult.data ?? 0) : 0}
       initialInvoiceLayout={invoiceLayoutResult.success ? invoiceLayoutResult.data : undefined}
       initialQuoteLayout={quoteLayoutResult.success ? quoteLayoutResult.data : undefined}
       customFields={customFields}

@@ -1,5 +1,6 @@
 import type { PaymentProvider, CheckoutRequest, CheckoutResult, VerifyResult } from './types'
 import { Money } from '@/lib/money'
+import { isDemoContext } from '@/lib/api-demo-guard'
 
 const VIPPS_API_URL = 'https://api.vipps.no'
 const VIPPS_TEST_API_URL = 'https://apitest.vipps.no'
@@ -47,6 +48,13 @@ export class VippsProvider implements PaymentProvider {
   }
 
   async createCheckout(req: CheckoutRequest): Promise<CheckoutResult> {
+    if (await isDemoContext(req.orgId)) {
+      return {
+        redirectUrl: req.successUrl,
+        externalId: `demo-mock-vipps-${Date.now()}`,
+      }
+    }
+
     const accessToken = await this.getAccessToken()
     const reference = `inv-${req.serviceRecordId}-${Date.now()}`
 

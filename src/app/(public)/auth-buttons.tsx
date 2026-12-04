@@ -25,10 +25,10 @@ export function AuthButtons() {
           size="sm"
           className="hidden sm:inline-flex bg-brand text-brand-foreground hover:bg-brand/90"
         >
-          <Link href="/dashboard">
+          <a href="/dashboard">
             Dashboard
             <LayoutDashboard className="ml-1.5 size-4" aria-hidden="true" />
-          </Link>
+          </a>
         </Button>
       </div>
     )

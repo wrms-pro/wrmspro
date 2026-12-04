@@ -10,9 +10,9 @@ import { COMPANY } from '@/lib/company'
 // queried during the Amplify build phase (no DB available at build time).
 export const dynamic = 'force-dynamic'
 
-const TITLE = 'Workshop management guides and articles'
+const TITLE = 'WRMS Pro Workshop Management Journal'
 const DESCRIPTION =
-  'Practical writing on running an automotive workshop: job flow, invoicing, parts control, scheduling and getting paid on time.'
+  'Australian automotive workshop guides covering digital vehicle inspections, GST/ATO invoicing, fleet servicing, parts inventory control, and bay profitability.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -71,15 +71,21 @@ export default async function BlogIndexPage() {
       </header>
 
       <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 text-xs font-medium text-brand-text">
+          WRMS Pro · Australian Workshop Resource Hub
+        </div>
         <h1 className="text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">{TITLE}</h1>
         <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
           {DESCRIPTION}
         </p>
 
         {posts.length === 0 ? (
-          <p className="mt-16 rounded-xl border border-border bg-card p-8 text-muted-foreground">
-            No articles published yet.
-          </p>
+          <div className="mt-16 rounded-2xl border border-border bg-card p-8 text-center">
+            <p className="text-base font-medium text-foreground">No posts yet.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              New WRMS Pro workshop management articles are published automatically each day.
+            </p>
+          </div>
         ) : (
           <ul className="mt-14 space-y-4">
             {posts.map((post) => (

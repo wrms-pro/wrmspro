@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { Money } from '@/lib/money'
 import { columnFromMoney, moneyFromColumn } from '@/lib/money-prisma'
 import { calculateDiscountAmountExact, calculateStoredTotalsExact } from '@/lib/tax'
+import { calculateShopFee, readShopFeeConfig } from '@/features/invoices/Lib/shopFee'
 
 /**
  * Re-totals a service record from its line items.
@@ -53,12 +54,42 @@ export async function retotalServiceRecord(
   })
   if (!record) return
 
-  const [parts, labor] = await Promise.all([
+  const [parts, labor, rawFeeSettingRows] = await Promise.all([
     tx.servicePart.findMany({ where: { serviceRecordId }, select: { total: true } }),
     tx.serviceLabor.findMany({ where: { serviceRecordId }, select: { total: true } }),
+    typeof tx.appSetting?.findMany === 'function'
+      ? tx.appSetting.findMany({
+          where: {
+            organizationId,
+            key: {
+              in: [
+                'invoice.shopFeeEnabled',
+                'invoice.shopFeeName',
+                'invoice.shopFeeAppliesTo',
+                'invoice.shopFeePercent',
+                'invoice.shopFeeCap',
+              ],
+            },
+          },
+          select: { key: true, value: true },
+        })
+      : Promise.resolve([]),
   ])
 
-  const subtotal = Money.sum([...parts, ...labor].map((line) => moneyFromColumn(line.total)))
+  const feeSettingRows = Array.isArray(rawFeeSettingRows) ? rawFeeSettingRows : []
+  const settingsMap: Record<string, string> = {}
+  for (const row of feeSettingRows) settingsMap[row.key] = row.value
+  const shopFeeConfig = readShopFeeConfig(settingsMap)
+  const partsSubtotal = Money.sum(parts.map((line) => moneyFromColumn(line.total)))
+  const laborSubtotal = Money.sum(labor.map((line) => moneyFromColumn(line.total)))
+  const shopFee = calculateShopFee({
+    partsSubtotal,
+    laborSubtotal,
+    config: shopFeeConfig,
+    documentType: 'invoice',
+  })
+
+  const subtotal = partsSubtotal.add(laborSubtotal).add(shopFee.amount)
   const discountAmount = calculateDiscountAmountExact({
     subtotal,
     discountType: record.discountType,
@@ -72,11 +103,22 @@ export async function retotalServiceRecord(
     taxInclusive: record.taxInclusive,
   })
 
-  const data = {
+  const data: {
+    subtotal: ReturnType<typeof columnFromMoney>
+    discountAmount: ReturnType<typeof columnFromMoney>
+    taxAmount: ReturnType<typeof columnFromMoney>
+    totalAmount: ReturnType<typeof columnFromMoney>
+    shopFeeAmount?: ReturnType<typeof columnFromMoney>
+    shopFeeName?: string | null
+  } = {
     subtotal: columnFromMoney(stored.subtotal),
     discountAmount: columnFromMoney(stored.discountAmount),
     taxAmount: columnFromMoney(stored.taxAmount),
     totalAmount: columnFromMoney(stored.totalAmount),
+  }
+  if (shopFee.amount.isPositive()) {
+    data.shopFeeAmount = columnFromMoney(shopFee.amount)
+    data.shopFeeName = shopFee.name
   }
 
   await tx.serviceRecord.update({
@@ -104,7 +146,10 @@ export async function retotalServiceRecord(
   // edit — so a record that predates the split gets its invoice the next time
   // anyone touches it, without a second backfill.
   const shared = {
-    ...data,
+    subtotal: data.subtotal,
+    discountAmount: data.discountAmount,
+    taxAmount: data.taxAmount,
+    totalAmount: data.totalAmount,
     taxRate: record.taxRate,
     taxInclusive: record.taxInclusive,
     discountType: record.discountType,

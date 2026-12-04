@@ -63,6 +63,8 @@ function toFilePost(fileName: string, raw: string): BlogPost {
     draft: data.draft === 'true',
     readingMinutes: readingMinutes(body),
     content: body,
+    category: data.category || 'Workshop Operations',
+    coverImage: data.coverImage || '/images/blog/day-one-automation.png',
   }
 }
 

@@ -10,6 +10,7 @@ import { withTenant } from './tenant-db'
 import { SYSTEM_SETTING_KEYS } from '@/features/admin/Schema/systemSettingsSchema'
 import { ORG_EMAIL_KEYS } from '@/features/email/Schema/emailSettingsSchema'
 import { logger } from '@/lib/logger'
+import { isDemoContext } from './api-demo-guard'
 
 export type EmailProvider = 'smtp' | 'resend' | 'postmark' | 'mailgun' | 'sendgrid' | 'ses'
 
@@ -551,6 +552,10 @@ async function sendWithProvider(
 // ─── System-level router (unchanged behavior) ──────────────────────────────
 
 export async function sendMail(options: SendMailOptions) {
+  if (await isDemoContext()) {
+    logger.info('Demo guard: skipped external email send', { to: options.to })
+    return
+  }
   const provider = await getEmailProvider()
   await sendWithProvider(provider, options, new Map(), 'system')
 }
@@ -626,6 +631,13 @@ export async function getOrgFromAddress(organizationId: string): Promise<string>
 }
 
 export async function sendOrgMail(organizationId: string, options: SendMailOptions) {
+  if (await isDemoContext(organizationId)) {
+    logger.info('Demo guard: skipped external org email send', {
+      organizationId,
+      to: options.to,
+    })
+    return
+  }
   const provider = await getOrgEmailProvider(organizationId)
 
   if (!provider) {

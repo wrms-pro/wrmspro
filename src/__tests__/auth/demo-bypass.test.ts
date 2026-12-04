@@ -22,58 +22,53 @@ vi.mock('@/lib/auth', () => ({
   },
 }))
 
-describe('Demo bypass authentication', () => {
+describe('Demo bypass authentication (currently hidden)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  it('GET /api/demo/login logs in demo tenant and redirects to /dashboard with session cookie', async () => {
+  it('GET /api/demo/login redirects to /auth/sign-in when public demo routes are hidden', async () => {
     const req = new Request('https://wrmspro.com.au/api/demo/login', {
       method: 'GET',
     })
 
     const res = await demoGet(req)
     expect(res.status).toBe(302)
-    expect(res.headers.get('location')).toBe('https://wrmspro.com.au/dashboard')
-    const cookie = res.headers.get('set-cookie')
-    expect(cookie).toContain('better-auth.session_token=demo_token_xyz')
+    expect(res.headers.get('location')).toBe('https://wrmspro.com.au/auth/sign-in')
+    expect(res.headers.get('set-cookie')).toBeNull()
   })
 
-  it('POST /api/demo/login logs in demo tenant and redirects to /dashboard with session cookie', async () => {
+  it('POST /api/demo/login returns 404 when public demo routes are hidden', async () => {
     const req = new Request('https://wrmspro.com.au/api/demo/login', {
       method: 'POST',
     })
 
     const res = await demoPost(req)
-    expect(res.status).toBe(302)
-    expect(res.headers.get('location')).toBe('https://wrmspro.com.au/dashboard')
-    const cookie = res.headers.get('set-cookie')
-    expect(cookie).toContain('better-auth.session_token=demo_token_xyz')
+    expect(res.status).toBe(404)
+    expect(res.headers.get('set-cookie')).toBeNull()
   })
 
-  it('GET /demo redirects to /api/demo/login', async () => {
+  it('GET /demo redirects to /auth/sign-in when public demo routes are hidden', async () => {
     const req = new Request('https://wrmspro.com.au/demo', {
       method: 'GET',
     })
 
     const res = await demoRouteGet(req)
     expect(res.status).toBe(302)
-    expect(res.headers.get('location')).toBe('https://wrmspro.com.au/api/demo/login')
+    expect(res.headers.get('location')).toBe('https://wrmspro.com.au/auth/sign-in')
   })
 
-  it('GET /demo?redirect=/invoices forwards target redirect to /api/demo/login', async () => {
+  it('GET /demo?redirect=/invoices redirects to /auth/sign-in when public demo routes are hidden', async () => {
     const req = new Request('https://wrmspro.com.au/demo?redirect=/invoices', {
       method: 'GET',
     })
 
     const res = await demoRouteGet(req)
     expect(res.status).toBe(302)
-    expect(res.headers.get('location')).toBe(
-      'https://wrmspro.com.au/api/demo/login?redirect=%2Finvoices'
-    )
+    expect(res.headers.get('location')).toBe('https://wrmspro.com.au/auth/sign-in')
   })
 
-  it('GET /demo/[...path] redirects deep links to /api/demo/login?redirect=/<path>', async () => {
+  it('GET /demo/[...path] redirects to /auth/sign-in when public demo routes are hidden', async () => {
     const req = new Request('https://wrmspro.com.au/demo/work-orders', {
       method: 'GET',
     })
@@ -82,21 +77,6 @@ describe('Demo bypass authentication', () => {
       params: Promise.resolve({ path: ['work-orders'] }),
     })
     expect(res.status).toBe(302)
-    expect(res.headers.get('location')).toBe(
-      'https://wrmspro.com.au/api/demo/login?redirect=%2Fwork-orders'
-    )
-  })
-
-  it('GET /api/demo/login?redirect=/tire-hotel lands directly on deep link with cookies', async () => {
-    const req = new Request('https://wrmspro.com.au/api/demo/login?redirect=/tire-hotel', {
-      method: 'GET',
-    })
-
-    const res = await demoGet(req)
-    expect(res.status).toBe(302)
-    expect(res.headers.get('location')).toBe('https://wrmspro.com.au/tire-hotel')
-    const cookie = res.headers.get('set-cookie')
-    expect(cookie).toContain('better-auth.session_token=demo_token_xyz')
-    expect(cookie).toContain('wrms_demo_active=true')
+    expect(res.headers.get('location')).toBe('https://wrmspro.com.au/auth/sign-in')
   })
 })

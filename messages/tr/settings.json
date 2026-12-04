@@ -179,10 +179,6 @@
       "dataImport": {
         "title": "E-tablo İçe Aktar",
         "description": "Müşterileri, araçları ve parçaları içe aktar"
-      },
-      "blog": {
-        "title": "AI Blog Automation",
-        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"
@@ -1477,7 +1473,7 @@
     "confirmDeleteDescription": "“{name}” derhal olay almayı durduracak. Bu işlem geri alınamaz.",
     "secretShownOnceTitle": "“{name}” webhook'u oluşturuldu",
     "secretShownOnceDescription": "Bu imzalama anahtarını şimdi kopyalayın. Tekrar gösterilmeyecek.",
-    "secretCopyHint": "Her isteğin X-WRMS Pro-Signature başlığını doğrulamak için bu anahtarı kullanın.",
+    "secretCopyHint": "Her isteğin X-WRMS-Signature başlığını doğrulamak için bu anahtarı kullanın.",
     "deliveriesTitle": "Teslimatlar — {name}",
     "deliveriesDescription": "Son 50 deneme. Başarısız olaylar üstel geri çekilme ile otomatik olarak yeniden denenir.",
     "deliveriesEmpty": "Henüz teslimat yok. Denemek için bir test olayı gönderin.",

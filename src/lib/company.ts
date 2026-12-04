@@ -1,19 +1,22 @@
+import { SITE_CONTACT } from './site-contact'
+
 /**
- * WRMS Pro's own business contact details, shown on the public site's
- * footers, legal pages and structured data. One place, so an address or email
- * change reaches every page at once.
+ * WRMS Pro's own business contact details, backed by {@link SITE_CONTACT}.
+ * Prefer importing `SITE_CONTACT` from `@/lib/site-contact` directly.
  *
  * Not a workshop's details: the customer portal and documents show each
  * workshop's own address from its settings.
  */
 export const COMPANY = {
-  name: 'WRMS Pro',
-  streetAddress: '100 George Street',
-  addressLocality: 'Sydney',
-  addressRegion: 'NSW',
-  postalCode: '2000',
-  addressCountry: 'AU',
+  name: SITE_CONTACT.companyName,
+  streetAddress: SITE_CONTACT.address.streetAddress,
+  addressLocality: SITE_CONTACT.address.addressLocality,
+  addressRegion: SITE_CONTACT.address.addressRegion,
+  postalCode: SITE_CONTACT.address.postalCode,
+  addressCountry: SITE_CONTACT.address.addressCountry,
   /** The address on one line, as shown in footers. */
-  address: '100 George Street, Sydney NSW 2000, Australia',
-  email: 'support@wrmspro.com.au',
+  address: SITE_CONTACT.address.singleLine,
+  email: SITE_CONTACT.email,
+  phone: SITE_CONTACT.phone,
+  phoneHref: SITE_CONTACT.phoneHref,
 } as const

@@ -15,7 +15,7 @@ import {
   jsonLd,
   DEFAULT_OG_IMAGE,
 } from '@/lib/seo'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 // Force server-side rendering at request time so the database is never
 // queried during the Amplify build phase (no DB available at build time).
@@ -297,9 +297,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           </Link>
         </aside>
         <p className="mt-10 border-t border-border/40 pt-6 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} WRMS Pro · {COMPANY.address} ·{' '}
-          <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-2">
-            {COMPANY.email}
+          © {new Date().getFullYear()} {SITE_CONTACT.companyName} ·{' '}
+          {SITE_CONTACT.address.singleLine} ·{' '}
+          <a href={SITE_CONTACT.phoneHref} className="underline underline-offset-2">
+            {SITE_CONTACT.phone}
+          </a>{' '}
+          ·{' '}
+          <a href={`mailto:${SITE_CONTACT.email}`} className="underline underline-offset-2">
+            {SITE_CONTACT.email}
           </a>
         </p>
       </main>

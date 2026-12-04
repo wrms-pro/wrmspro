@@ -179,10 +179,6 @@
       "dataImport": {
         "title": "Importazione foglio",
         "description": "Importa clienti, veicoli e ricambi"
-      },
-      "blog": {
-        "title": "AI Blog Automation",
-        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"
@@ -1477,7 +1473,7 @@
     "confirmDeleteDescription": "«{name}» smetterà di ricevere eventi immediatamente. L'operazione non può essere annullata.",
     "secretShownOnceTitle": "Webhook «{name}» creato",
     "secretShownOnceDescription": "Copia questa chiave di firma ora. Non verrà mostrata di nuovo.",
-    "secretCopyHint": "Usa questa chiave per verificare l'header X-WRMS Pro-Signature di ogni richiesta.",
+    "secretCopyHint": "Usa questa chiave per verificare l'header X-WRMS-Signature di ogni richiesta.",
     "deliveriesTitle": "Consegne — {name}",
     "deliveriesDescription": "Ultimi 50 tentativi. Gli eventi falliti vengono riprovati automaticamente con backoff esponenziale.",
     "deliveriesEmpty": "Nessuna consegna ancora. Invia un evento di test per provare.",

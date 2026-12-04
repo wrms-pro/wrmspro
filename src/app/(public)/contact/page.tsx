@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { AuthLogo } from '@/components/auth-logo'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 export default function ContactPage() {
   return (
@@ -81,10 +81,10 @@ export default function ContactPage() {
                         Our friendly team is here to help.
                       </p>
                       <a
-                        href={`mailto:${COMPANY.email}`}
+                        href={`mailto:${SITE_CONTACT.email}`}
                         className="text-brand-text font-medium hover:underline"
                       >
-                        {COMPANY.email}
+                        {SITE_CONTACT.email}
                       </a>
                     </div>
                   </div>
@@ -95,12 +95,10 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Visit Us</h4>
-                      <p className="text-muted-foreground mb-1">Come say hello at our HQ.</p>
                       <p className="text-foreground font-medium">
-                        {COMPANY.streetAddress}
+                        {SITE_CONTACT.address.line1}
                         <br />
-                        {COMPANY.addressLocality} {COMPANY.addressRegion} {COMPANY.postalCode},
-                        Australia
+                        {SITE_CONTACT.address.line2}
                       </p>
                     </div>
                   </div>
@@ -111,12 +109,14 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Call Us</h4>
-                      <p className="text-muted-foreground mb-1">Mon-Fri from 8am to 5pm.</p>
+                      <p className="text-muted-foreground mb-1">
+                        {SITE_CONTACT.hours.shortSummary} ({SITE_CONTACT.timezoneLabel})
+                      </p>
                       <a
-                        href="tel:0291381894"
+                        href={SITE_CONTACT.phoneHref}
                         className="text-foreground font-medium hover:text-brand-text transition-colors"
                       >
-                        (02) 9138 1894
+                        {SITE_CONTACT.phone}
                       </a>
                     </div>
                   </div>
@@ -128,9 +128,10 @@ export default function ContactPage() {
                     <div>
                       <h4 className="text-lg font-semibold mb-1">Support Hours</h4>
                       <p className="text-muted-foreground">
-                        Monday - Friday
+                        {SITE_CONTACT.hours.days}
                         <br />
-                        8:00 AM - 5:00 PM (PST)
+                        {SITE_CONTACT.hours.start} – {SITE_CONTACT.hours.end}{' '}
+                        {SITE_CONTACT.timezoneLabel}
                       </p>
                     </div>
                   </div>
@@ -158,7 +159,7 @@ export default function ContactPage() {
                     <Input
                       id="email"
                       type="email"
-                      placeholder="john@example.com"
+                      placeholder="name@yourworkshop.com.au"
                       className="h-12 bg-background/50"
                     />
                   </div>
@@ -220,9 +221,24 @@ export default function ContactPage() {
               </Link>
             </div>
             <span className="text-center text-sm text-muted-foreground md:text-right">
-              © {new Date().getFullYear()} WRMS Pro. All rights reserved.
+              © {new Date().getFullYear()} {SITE_CONTACT.companyName}. All rights reserved.
               <br />
-              <span className="text-xs">{COMPANY.address}</span>
+              <span className="text-xs">
+                {SITE_CONTACT.address.singleLine} ·{' '}
+                <a
+                  href={SITE_CONTACT.phoneHref}
+                  className="hover:text-brand-text transition-colors"
+                >
+                  {SITE_CONTACT.phone}
+                </a>{' '}
+                ·{' '}
+                <a
+                  href={`mailto:${SITE_CONTACT.email}`}
+                  className="hover:text-brand-text transition-colors"
+                >
+                  {SITE_CONTACT.email}
+                </a>
+              </span>
             </span>
           </div>
         </div>

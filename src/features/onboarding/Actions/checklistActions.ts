@@ -60,13 +60,15 @@ export async function getOnboardingChecklist() {
           tx.serviceRecord.count({
             where: { organizationId, id: { notIn: sampleIds.serviceRecords } },
           }),
-          tx.serviceRecord.count({
-            where: {
-              organizationId,
-              id: { notIn: sampleIds.serviceRecords },
-              sharedAt: { not: null },
-            },
-          }),
+          tx.serviceRecord
+            .count({
+              where: {
+                organizationId,
+                id: { notIn: sampleIds.serviceRecords },
+                sharedAt: { not: null },
+              },
+            })
+            .catch(() => 0),
         ])
 
         const steps = {

@@ -179,10 +179,6 @@
       "dataImport": {
         "title": "Importuoti skaičiuoklę",
         "description": "Importuoti klientus, automobilius ir dalis"
-      },
-      "blog": {
-        "title": "AI Blog Automation",
-        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"
@@ -1477,7 +1473,7 @@
     "confirmDeleteDescription": "„{name}“ iš karto nustos gauti įvykius. Šio veiksmo negalima atšaukti.",
     "secretShownOnceTitle": "Webhook „{name}“ sukurtas",
     "secretShownOnceDescription": "Nukopijuokite šį pasirašymo raktą dabar. Jis nebus rodomas dar kartą.",
-    "secretCopyHint": "Naudokite šį raktą, kad patikrintumėte X-WRMS Pro-Signature antraštę kiekvienoje užklausoje.",
+    "secretCopyHint": "Naudokite šį raktą, kad patikrintumėte X-WRMS-Signature antraštę kiekvienoje užklausoje.",
     "deliveriesTitle": "Pristatymai — {name}",
     "deliveriesDescription": "Paskutiniai 50 bandymų. Nepavykę įvykiai automatiškai bandomi pakartotinai su eksponentine atidėjimo strategija.",
     "deliveriesEmpty": "Pristatymų dar nėra. Siųskite testo įvykį, kad išbandytumėte.",

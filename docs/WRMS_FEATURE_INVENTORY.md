@@ -28,7 +28,7 @@ Re-audited against `wrms-pro/wrmspro` `main` @ `8d319c7` and the running applica
 - *Automated reminders* (SOT-005): customers can now be emailed automatically, with a booking link, when a reminder comes due.
 - *Members without a role* (SOT-010): now no access, not full access.
 - *Regional defaults* (SOT-017): now AUD, kilometres, Australia/Sydney.
-- *Support contact details*: support@wrmspro.com, contact form, 100 George Street Sydney.
+- *Support contact details*: support@wrmspro.com.au, phone 0434 930 437 (`tel:+61434930437`), contact form, 100 George Street, Sydney NSW 2000, Australia (AEST/AEDT).
 - *AI settings*: reached through **Settings → Apps & API** (the separate AI menu item was removed). Providers: OpenAI, Anthropic.
 - *Google sign-in*: available on the sign-in and sign-up pages.
 

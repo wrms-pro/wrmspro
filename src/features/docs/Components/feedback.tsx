@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 /**
  * "Still need help?" box at the foot of every page. The review build had a
@@ -20,11 +20,15 @@ export function Feedback({ pageUrl }: { pageUrl: string }) {
         Email{' '}
         <a
           className="font-medium text-wrms-brand-text underline"
-          href={`mailto:${COMPANY.email}?subject=${subject}`}
+          href={`mailto:${SITE_CONTACT.email}?subject=${subject}`}
         >
-          {COMPANY.email}
+          {SITE_CONTACT.email}
+        </a>
+        , call{' '}
+        <a className="font-medium text-wrms-brand-text underline" href={SITE_CONTACT.phoneHref}>
+          {SITE_CONTACT.phone}
         </a>{' '}
-        or use the{' '}
+        ({SITE_CONTACT.hours.shortSummary} {SITE_CONTACT.timezoneLabel}), or use the{' '}
         <Link className="font-medium text-wrms-brand-text underline" href="/contact">
           contact form
         </Link>

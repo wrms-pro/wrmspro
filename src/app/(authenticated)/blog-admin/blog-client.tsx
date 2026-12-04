@@ -55,9 +55,10 @@ interface BlogClientProps {
     draft: number
     archived: number
   }
+  canManageAutomation?: boolean
 }
 
-export function BlogClient({ initialPosts, counts }: BlogClientProps) {
+export function BlogClient({ initialPosts, counts, canManageAutomation = false }: BlogClientProps) {
   const router = useRouter()
   const [activeTab, setActiveTab] = React.useState<string>('all')
   const [search, setSearch] = React.useState<string>('')
@@ -111,8 +112,13 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
     setIsProcessingCron(true)
     try {
       const res = await processScheduledPosts()
-      if (res.publishedCount > 0) {
-        toast.success(`Published ${res.publishedCount} scheduled post(s)`)
+      if (!res.success) {
+        toast.error(res.error || 'Failed to run scheduled publish worker')
+        return
+      }
+      const publishedCount = res.data?.publishedCount ?? 0
+      if (publishedCount > 0) {
+        toast.success(`Published ${publishedCount} scheduled post(s)`)
       } else {
         toast.info('No scheduled posts were due for publication')
       }
@@ -539,23 +545,25 @@ export function BlogClient({ initialPosts, counts }: BlogClientProps) {
         </div>
       )}
 
-      {/* Blog Automation & AI Settings Section */}
-      <AppCard
-        id="blog-automation"
-        icon={Sparkles}
-        title="AI Blog Automation"
-        description="Configure your OpenAI-compatible API key (encrypted at rest per workshop) and daily auto-publish toggle in Settings."
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">
-            Manage API keys, Base URL, Model selection, topic keywords, and one-click AI publishing
-            in Settings → AI Blog Automation.
-          </p>
-          <Button asChild className="bg-brand text-brand-foreground hover:bg-brand/90">
-            <Link href="/settings/blog">Configure AI Blog Automation</Link>
-          </Button>
-        </div>
-      </AppCard>
+      {/* Blog Automation & AI Settings Section (Admin / Super Admin Only) */}
+      {canManageAutomation && (
+        <AppCard
+          id="blog-automation"
+          icon={Sparkles}
+          title="AI Blog Automation"
+          description="Configure the Admin API key (encrypted at rest), preview generated articles, and control the daily Australia/Sydney 06:00 scheduler."
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">
+              Manage OpenAI-compatible credentials, topic keywords, preview-before-publish, and
+              execution history in Admin Panel → AI Blog Automation.
+            </p>
+            <Button asChild className="bg-brand text-brand-foreground hover:bg-brand/90">
+              <Link href="/admin/blog/automation">Open AI Blog Automation</Link>
+            </Button>
+          </div>
+        </AppCard>
+      )}
     </div>
   )
 }

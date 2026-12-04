@@ -54,8 +54,18 @@ function generateSlug(text: string): string {
 }
 
 function assertAdminBlogAccess(ctx: { isSuperAdmin: boolean; isAdmin: boolean; role: string }) {
-  if (!ctx.isSuperAdmin && !ctx.isAdmin && ctx.role !== 'owner' && ctx.role !== 'admin') {
-    throw new Error('Unauthorized: only administrators can manage blog articles')
+  // `withAuth` already checks `PermissionSubject.BLOG`, admitting Super Admins,
+  // Admins, Owners, and dedicated Bloggers while rejecting ordinary workshop staff.
+  if (
+    !ctx.isSuperAdmin &&
+    !ctx.isAdmin &&
+    ctx.role !== 'owner' &&
+    ctx.role !== 'admin' &&
+    ctx.role !== 'member'
+  ) {
+    throw new Error(
+      'Unauthorized: only authorized administrators or bloggers can manage blog articles'
+    )
   }
 }
 
@@ -482,35 +492,46 @@ export async function scheduleBlogPost(id: string, scheduledDate: Date | string)
  * Background / worker / cron function to transition scheduled posts whose date has arrived.
  */
 export async function processScheduledPosts() {
-  const now = new Date()
-  const duePosts = await (await import('@/lib/db')).db.blogPost.findMany({
-    where: {
-      status: 'scheduled',
-      scheduledFor: { lte: now },
+  return withAuth(
+    async ({ organizationId }) => {
+      const now = new Date()
+      return withTenant(organizationId, async (tx) => {
+        const duePosts = await tx.blogPost.findMany({
+          where: {
+            organizationId,
+            status: 'scheduled',
+            scheduledFor: { lte: now },
+          },
+          select: { id: true, slug: true },
+        })
+
+        if (duePosts.length === 0) {
+          return { publishedCount: 0 }
+        }
+
+        const ids = duePosts.map((p) => p.id)
+        await tx.blogPost.updateMany({
+          where: { id: { in: ids }, organizationId },
+          data: {
+            status: 'published',
+            publishedAt: now,
+            scheduledFor: null,
+          },
+        })
+
+        revalidatePath('/blog')
+        revalidatePath('/admin/blog')
+        for (const post of duePosts) {
+          revalidatePath(`/blog/${post.slug}`)
+        }
+
+        return { publishedCount: ids.length, publishedIds: ids }
+      })
     },
-    select: { id: true, slug: true },
-  })
-
-  if (duePosts.length === 0) {
-    return { publishedCount: 0 }
-  }
-
-  const ids = duePosts.map((p) => p.id)
-  await (await import('@/lib/db')).db.blogPost.updateMany({
-    where: { id: { in: ids } },
-    data: {
-      status: 'published',
-      publishedAt: now,
-      scheduledFor: null,
-    },
-  })
-
-  revalidatePath('/blog')
-  for (const post of duePosts) {
-    revalidatePath(`/blog/${post.slug}`)
-  }
-
-  return { publishedCount: ids.length, publishedIds: ids }
+    {
+      requiredPermissions: [{ action: PermissionAction.APPROVE, subject: PermissionSubject.BLOG }],
+    }
+  )
 }
 
 /**

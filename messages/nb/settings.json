@@ -179,10 +179,6 @@
       "dataImport": {
         "title": "Regnearkimport",
         "description": "Importer kunder, kjøretøy og deler"
-      },
-      "blog": {
-        "title": "AI Blog Automation",
-        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"
@@ -1477,7 +1473,7 @@
     "confirmDeleteDescription": "«{name}» vil slutte å motta hendelser umiddelbart. Dette kan ikke angres.",
     "secretShownOnceTitle": "Webhook «{name}» opprettet",
     "secretShownOnceDescription": "Kopier denne signeringsnøkkelen nå. Den vil ikke vises igjen.",
-    "secretCopyHint": "Bruk denne nøkkelen til å verifisere X-WRMS Pro-Signature-headeren i hver forespørsel.",
+    "secretCopyHint": "Bruk denne nøkkelen til å verifisere X-WRMS-Signature-headeren i hver forespørsel.",
     "deliveriesTitle": "Leveringer — {name}",
     "deliveriesDescription": "Siste 50 forsøk. Mislykkede hendelser prøves automatisk på nytt med eksponentiell backoff.",
     "deliveriesEmpty": "Ingen leveringer ennå. Send en testhendelse for å prøve.",

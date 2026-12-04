@@ -7,9 +7,17 @@ export const BLOG_AI_KEYS = {
   MODEL: 'blog.ai.model',
   AUTO_PUBLISH: 'blog.ai.autoPublish',
   KEYWORDS: 'blog.ai.keywords',
+  EXECUTION_HISTORY: 'blog.ai.executionHistory',
 } as const
 
-export const ALL_BLOG_AI_KEYS = Object.values(BLOG_AI_KEYS)
+export const ALL_BLOG_AI_KEYS = [
+  BLOG_AI_KEYS.PROVIDER,
+  BLOG_AI_KEYS.BASE_URL,
+  BLOG_AI_KEYS.API_KEY,
+  BLOG_AI_KEYS.MODEL,
+  BLOG_AI_KEYS.AUTO_PUBLISH,
+  BLOG_AI_KEYS.KEYWORDS,
+] as const
 
 export const BLOG_AI_PROVIDERS = [
   { id: 'openai', label: 'OpenAI (Official)', defaultBaseUrl: 'https://api.openai.com/v1' },
@@ -24,6 +32,7 @@ export type BlogAiProvider = (typeof BLOG_AI_PROVIDERS)[number]['id']
 
 export const DEFAULT_BLOG_AI_BASE_URL = 'https://api.openai.com/v1'
 export const DEFAULT_BLOG_AI_MODEL = 'gpt-4o-mini'
+export const BLOG_CRON_TIMEZONE = 'Australia/Sydney'
 
 export const blogAutomationSettingsSchema = z.object({
   provider: z.enum(['openai', 'openai-compatible']).default('openai'),

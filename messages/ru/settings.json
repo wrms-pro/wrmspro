@@ -179,10 +179,6 @@
       "dataImport": {
         "title": "Импорт из таблицы",
         "description": "Импорт клиентов, автомобилей и запчастей"
-      },
-      "blog": {
-        "title": "AI Blog Automation",
-        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"
@@ -1477,7 +1473,7 @@
     "confirmDeleteDescription": "«{name}» немедленно перестанет получать события. Это нельзя отменить.",
     "secretShownOnceTitle": "Webhook «{name}» создан",
     "secretShownOnceDescription": "Скопируйте этот ключ подписи сейчас. Он не будет показан снова.",
-    "secretCopyHint": "Используйте этот ключ для проверки заголовка X-WRMS Pro-Signature в каждом запросе.",
+    "secretCopyHint": "Используйте этот ключ для проверки заголовка X-WRMS-Signature в каждом запросе.",
     "deliveriesTitle": "Доставки — {name}",
     "deliveriesDescription": "Последние 50 попыток. Неудачные события автоматически повторяются с экспоненциальной задержкой.",
     "deliveriesEmpty": "Доставок ещё нет. Отправьте тестовое событие, чтобы попробовать.",

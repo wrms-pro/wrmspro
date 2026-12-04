@@ -179,10 +179,6 @@
       "dataImport": {
         "title": "Spreadsheet importeren",
         "description": "Importeer klanten, voertuigen & onderdelen"
-      },
-      "blog": {
-        "title": "AI Blog Automation",
-        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"
@@ -1477,7 +1473,7 @@
     "confirmDeleteDescription": "„{name}“ stopt direct met het ontvangen van gebeurtenissen. Dit kan niet ongedaan worden gemaakt.",
     "secretShownOnceTitle": "Webhook „{name}“ aangemaakt",
     "secretShownOnceDescription": "Kopieer deze ondertekeningssleutel nu. Hij wordt niet opnieuw getoond.",
-    "secretCopyHint": "Gebruik deze sleutel om de X-WRMS Pro-Signature-header bij elke aanvraag te verifiëren.",
+    "secretCopyHint": "Gebruik deze sleutel om de X-WRMS-Signature-header bij elke aanvraag te verifiëren.",
     "deliveriesTitle": "Leveringen — {name}",
     "deliveriesDescription": "Laatste 50 pogingen. Mislukte gebeurtenissen worden automatisch opnieuw geprobeerd met exponentiële backoff.",
     "deliveriesEmpty": "Nog geen leveringen. Stuur een testgebeurtenis om het te proberen.",

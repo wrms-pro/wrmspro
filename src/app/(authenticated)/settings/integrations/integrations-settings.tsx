@@ -10,7 +10,6 @@ import {
   Plug,
   PlugZap,
   Search,
-  Sparkles,
   Unplug,
   Webhook,
 } from 'lucide-react'
@@ -56,20 +55,12 @@ export function IntegrationsSettings({ integrations }: { integrations: Integrati
             then works in the background.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/settings/blog">
-              <Sparkles className="h-4 w-4" aria-hidden />
-              AI Blog Automation
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/settings/webhooks">
-              <Webhook className="h-4 w-4" aria-hidden />
-              Webhooks
-            </Link>
-          </Button>
-        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/settings/webhooks">
+            <Webhook className="h-4 w-4" aria-hidden />
+            Webhooks
+          </Link>
+        </Button>
       </div>
 
       {connected.length > 0 && (

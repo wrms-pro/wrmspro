@@ -319,11 +319,11 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
   })
 
   it('stores admin API key encrypted at rest inside withTenant and returns masked value to browser', async () => {
-    mocks.mockSession.mockResolvedValue({ user: { id: 'usr-owner' } })
+    mocks.mockSession.mockResolvedValue({ user: { id: 'usr-admin' } })
     mocks.mockMembership.mockResolvedValue({
-      userId: 'usr-owner',
+      userId: 'usr-admin',
       organizationId: 'org-alpha',
-      role: 'owner',
+      role: 'admin',
       customRole: null,
     })
     mocks.mockUserFindUnique.mockResolvedValue({ isSuperAdmin: false })

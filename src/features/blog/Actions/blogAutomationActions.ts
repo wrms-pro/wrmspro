@@ -1,12 +1,12 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { withAuth } from '@/lib/with-auth'
 import { withTenant } from '@/lib/tenant-db'
-import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { demoGuard, isDemoOrgOrMode } from '@/lib/demo'
 import { SECRET_MASK } from '@/lib/secret-settings'
 import { encryptSecret } from '@/lib/secret-crypto'
+import { normalizeError } from '@/lib/errors'
+import { logAuditAfterResponse } from '@/lib/audit'
 import {
   ALL_BLOG_AI_KEYS,
   BLOG_AI_KEYS,
@@ -16,7 +16,15 @@ import {
   type BlogAiProvider,
   type BlogAutomationSettingsInput,
 } from '../Schema/blogAutomationSchema'
-import { generateAndPublishOrgBlogPost } from '../Lib/dailyBlogQueue'
+import {
+  type BlogExecutionLogEntry,
+  type DailyBlogTopic,
+  generateAndPublishOrgBlogPost,
+  getOrgBlogExecutionHistory,
+  previewOrgAiBlogPost,
+} from '../Lib/dailyBlogQueue'
+import { requirePlatformBlogAutomationAdmin } from '../Lib/blogAdminAuth'
+import type { ActionResult } from '@/lib/with-auth'
 
 export type BlogAutomationSettingsView = {
   provider: BlogAiProvider
@@ -26,24 +34,42 @@ export type BlogAutomationSettingsView = {
   model: string
   autoPublish: boolean
   keywords: string
+  history: BlogExecutionLogEntry[]
 }
 
-export async function getBlogAutomationSettings() {
-  return withAuth<BlogAutomationSettingsView>(
-    async ({ organizationId }) => {
-      const rows = await withTenant(organizationId, (tx) =>
+export async function getBlogAutomationSettings(): Promise<
+  ActionResult<BlogAutomationSettingsView>
+> {
+  try {
+    const authz = await requirePlatformBlogAutomationAdmin()
+    if (!authz.ok || (!authz.ctx.isSuperAdmin && authz.ctx.role !== 'admin')) {
+      return {
+        success: false,
+        error: authz.ok ? 'Forbidden' : authz.error,
+        code: 'AUTHORIZATION_ERROR',
+      }
+    }
+
+    const { organizationId } = authz.ctx
+    const [rows, history] = await Promise.all([
+      withTenant(organizationId, (tx) =>
         tx.appSetting.findMany({
-          where: { organizationId, key: { in: ALL_BLOG_AI_KEYS } },
+          where: { organizationId, key: { in: [...ALL_BLOG_AI_KEYS] } },
           select: { key: true, value: true },
         })
-      )
-      const map = new Map(rows.map((r) => [r.key, r.value]))
-      const rawProvider = map.get(BLOG_AI_KEYS.PROVIDER)
-      const provider: BlogAiProvider =
-        rawProvider === 'openai-compatible' ? 'openai-compatible' : 'openai'
-      const hasApiKey = Boolean(map.get(BLOG_AI_KEYS.API_KEY))
+      ),
+      getOrgBlogExecutionHistory(organizationId),
+    ])
 
-      return {
+    const map = new Map(rows.map((r) => [r.key, r.value]))
+    const rawProvider = map.get(BLOG_AI_KEYS.PROVIDER)
+    const provider: BlogAiProvider =
+      rawProvider === 'openai-compatible' ? 'openai-compatible' : 'openai'
+    const hasApiKey = Boolean(map.get(BLOG_AI_KEYS.API_KEY))
+
+    return {
+      success: true,
+      data: {
         provider,
         baseUrl: map.get(BLOG_AI_KEYS.BASE_URL) || DEFAULT_BLOG_AI_BASE_URL,
         // Never expose stored encrypted or plaintext API key to the browser.
@@ -52,120 +78,261 @@ export async function getBlogAutomationSettings() {
         model: map.get(BLOG_AI_KEYS.MODEL) || DEFAULT_BLOG_AI_MODEL,
         autoPublish: map.get(BLOG_AI_KEYS.AUTO_PUBLISH) === 'true',
         keywords: map.get(BLOG_AI_KEYS.KEYWORDS) || '',
-      }
-    },
-    {
-      readOnly: true,
-      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+        history,
+      },
     }
-  )
+  } catch (err) {
+    const normalized = normalizeError(err, { operation: 'read' })
+    return {
+      success: false,
+      error: normalized.message,
+      code: normalized.code,
+      ...(normalized.reference ? { reference: normalized.reference } : {}),
+    }
+  }
 }
 
-export async function saveBlogAutomationSettings(input: BlogAutomationSettingsInput) {
-  return withAuth(
-    async ({ userId, organizationId }) => {
-      demoGuard()
-      const parsed = blogAutomationSettingsSchema.parse(input)
-      const cleanBaseUrl = parsed.baseUrl.replace(/\/+$/, '')
+export async function saveBlogAutomationSettings(
+  input: BlogAutomationSettingsInput
+): Promise<ActionResult<{ saved: boolean }>> {
+  try {
+    const authz = await requirePlatformBlogAutomationAdmin()
+    if (!authz.ok || (!authz.ctx.isSuperAdmin && authz.ctx.role !== 'admin')) {
+      return {
+        success: false,
+        error: authz.ok ? 'Forbidden' : authz.error,
+        code: 'AUTHORIZATION_ERROR',
+      }
+    }
+    demoGuard()
 
-      const entries: Array<[string, string]> = [
-        [BLOG_AI_KEYS.PROVIDER, parsed.provider],
-        [BLOG_AI_KEYS.BASE_URL, cleanBaseUrl],
-        [BLOG_AI_KEYS.MODEL, parsed.model],
-        [BLOG_AI_KEYS.AUTO_PUBLISH, parsed.autoPublish ? 'true' : 'false'],
-        [BLOG_AI_KEYS.KEYWORDS, parsed.keywords || ''],
-      ]
+    const { userId, organizationId } = authz.ctx
+    const parsed = blogAutomationSettingsSchema.parse(input)
+    const cleanBaseUrl = parsed.baseUrl.replace(/\/+$/, '')
 
-      await withTenant(organizationId, async (tx) => {
-        for (const [key, value] of entries) {
-          await tx.appSetting.upsert({
-            where: { organizationId_key: { organizationId, key } },
-            update: { value },
-            create: { userId, organizationId, key, value },
-          })
-        }
+    const entries: Array<[string, string]> = [
+      [BLOG_AI_KEYS.PROVIDER, parsed.provider],
+      [BLOG_AI_KEYS.BASE_URL, cleanBaseUrl],
+      [BLOG_AI_KEYS.MODEL, parsed.model],
+      [BLOG_AI_KEYS.AUTO_PUBLISH, parsed.autoPublish ? 'true' : 'false'],
+      [BLOG_AI_KEYS.KEYWORDS, parsed.keywords || ''],
+    ]
 
-        if (parsed.clearApiKey) {
-          await tx.appSetting.upsert({
-            where: { organizationId_key: { organizationId, key: BLOG_AI_KEYS.API_KEY } },
-            update: { value: '' },
-            create: { userId, organizationId, key: BLOG_AI_KEYS.API_KEY, value: '' },
-          })
-        } else if (
-          parsed.apiKey &&
-          parsed.apiKey.trim().length > 0 &&
-          !parsed.apiKey.includes(SECRET_MASK)
-        ) {
-          const encryptedKey = encryptSecret(parsed.apiKey)
-          await tx.appSetting.upsert({
-            where: { organizationId_key: { organizationId, key: BLOG_AI_KEYS.API_KEY } },
-            update: { value: encryptedKey },
-            create: { userId, organizationId, key: BLOG_AI_KEYS.API_KEY, value: encryptedKey },
-          })
-        }
-      })
+    await withTenant(organizationId, async (tx) => {
+      for (const [key, value] of entries) {
+        await tx.appSetting.upsert({
+          where: { organizationId_key: { organizationId, key } },
+          update: { value },
+          create: { userId, organizationId, key, value },
+        })
+      }
 
-      revalidatePath('/settings/blog')
-      revalidatePath('/admin/blog')
-      return { saved: true }
-    },
-    {
-      requiredPermissions: [
-        { action: PermissionAction.UPDATE, subject: PermissionSubject.SETTINGS },
-      ],
-      audit: {
+      if (parsed.clearApiKey) {
+        await tx.appSetting.upsert({
+          where: { organizationId_key: { organizationId, key: BLOG_AI_KEYS.API_KEY } },
+          update: { value: '' },
+          create: { userId, organizationId, key: BLOG_AI_KEYS.API_KEY, value: '' },
+        })
+      } else if (
+        parsed.apiKey &&
+        parsed.apiKey.trim().length > 0 &&
+        !parsed.apiKey.includes(SECRET_MASK)
+      ) {
+        const encryptedKey = encryptSecret(parsed.apiKey)
+        await tx.appSetting.upsert({
+          where: { organizationId_key: { organizationId, key: BLOG_AI_KEYS.API_KEY } },
+          update: { value: encryptedKey },
+          create: { userId, organizationId, key: BLOG_AI_KEYS.API_KEY, value: encryptedKey },
+        })
+      }
+    })
+
+    logAuditAfterResponse(
+      { userId, organizationId },
+      {
         action: 'settings.blogAutomation.updated',
         entity: 'AppSetting',
         message: 'Updated AI blog automation settings',
-      },
+      }
+    )
+
+    revalidatePath('/admin/blog')
+    revalidatePath('/admin/blog/automation')
+    return { success: true, data: { saved: true } }
+  } catch (err) {
+    const normalized = normalizeError(err, { operation: 'write' })
+    return {
+      success: false,
+      error: normalized.message,
+      code: normalized.code,
+      ...(normalized.reference ? { reference: normalized.reference } : {}),
     }
-  )
+  }
 }
 
-export async function generateAndPublishBlogPostNow() {
-  return withAuth(
-    async ({ organizationId }) => {
-      demoGuard()
-      if (isDemoOrgOrMode(organizationId)) {
-        throw new Error(
-          'Blog AI generation is disabled in demo environments to prevent external API charges.'
-        )
+export async function clearBlogAutomationApiKey(): Promise<ActionResult<{ cleared: boolean }>> {
+  try {
+    const authz = await requirePlatformBlogAutomationAdmin()
+    if (!authz.ok || (!authz.ctx.isSuperAdmin && authz.ctx.role !== 'admin')) {
+      return {
+        success: false,
+        error: authz.ok ? 'Forbidden' : authz.error,
+        code: 'AUTHORIZATION_ERROR',
       }
+    }
+    demoGuard()
 
-      const org = await withTenant(organizationId, (tx) =>
-        tx.organization.findUnique({
-          where: { id: organizationId },
-          select: { name: true },
-        })
-      )
-
-      const result = await generateAndPublishOrgBlogPost(organizationId, {
-        force: true,
-        requireAutoPublishEnabled: false,
-        workshopName: org?.name,
+    const { userId, organizationId } = authz.ctx
+    await withTenant(organizationId, (tx) =>
+      tx.appSetting.upsert({
+        where: { organizationId_key: { organizationId, key: BLOG_AI_KEYS.API_KEY } },
+        update: { value: '' },
+        create: { userId, organizationId, key: BLOG_AI_KEYS.API_KEY, value: '' },
       })
+    )
 
-      if (!result.published || !result.slug) {
-        throw new Error(
-          result.skippedReason ||
-            'Could not generate an article. Verify your API key, Base URL, and Model name.'
-        )
+    logAuditAfterResponse(
+      { userId, organizationId },
+      {
+        action: 'settings.blogAutomation.updated',
+        entity: 'AppSetting',
+        message: 'Cleared AI blog automation API key',
       }
+    )
 
-      revalidatePath('/blog')
-      revalidatePath(`/blog/${result.slug}`)
-      revalidatePath('/admin/blog')
+    revalidatePath('/admin/blog/automation')
+    return { success: true, data: { cleared: true } }
+  } catch (err) {
+    const normalized = normalizeError(err, { operation: 'write' })
+    return {
+      success: false,
+      error: normalized.message,
+      code: normalized.code,
+      ...(normalized.reference ? { reference: normalized.reference } : {}),
+    }
+  }
+}
 
-      return { slug: result.slug, title: result.title }
-    },
-    {
-      requiredPermissions: [{ action: PermissionAction.UPDATE, subject: PermissionSubject.BLOG }],
-      audit: ({ result }) => ({
+export async function previewAiBlogPost(): Promise<ActionResult<DailyBlogTopic>> {
+  try {
+    const authz = await requirePlatformBlogAutomationAdmin()
+    if (!authz.ok || (!authz.ctx.isSuperAdmin && authz.ctx.role !== 'admin')) {
+      return {
+        success: false,
+        error: authz.ok ? 'Forbidden' : authz.error,
+        code: 'AUTHORIZATION_ERROR',
+      }
+    }
+    demoGuard()
+
+    const { organizationId } = authz.ctx
+    if (isDemoOrgOrMode(organizationId)) {
+      return {
+        success: false,
+        error:
+          'Blog AI generation is disabled in demo environments to prevent external API charges.',
+        code: 'DEMO_READ_ONLY',
+      }
+    }
+
+    const org = await withTenant(organizationId, (tx) =>
+      tx.organization.findUnique({
+        where: { id: organizationId },
+        select: { name: true },
+      })
+    )
+
+    const preview = await previewOrgAiBlogPost(organizationId, {
+      workshopName: org?.name,
+    })
+
+    return { success: true, data: preview }
+  } catch (err) {
+    const normalized = normalizeError(err, { operation: 'read', trustErrorMessages: false })
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : normalized.message,
+      code: normalized.code,
+      ...(normalized.reference ? { reference: normalized.reference } : {}),
+    }
+  }
+}
+
+export async function generateAndPublishBlogPostNow(
+  trigger: 'manual' | 'retry' = 'manual'
+): Promise<ActionResult<{ slug: string; title?: string }>> {
+  try {
+    const authz = await requirePlatformBlogAutomationAdmin()
+    if (!authz.ok || (!authz.ctx.isSuperAdmin && authz.ctx.role !== 'admin')) {
+      return {
+        success: false,
+        error: authz.ok ? 'Forbidden' : authz.error,
+        code: 'AUTHORIZATION_ERROR',
+      }
+    }
+    demoGuard()
+
+    const { userId, organizationId } = authz.ctx
+    if (isDemoOrgOrMode(organizationId)) {
+      return {
+        success: false,
+        error:
+          'Blog AI generation is disabled in demo environments to prevent external API charges.',
+        code: 'DEMO_READ_ONLY',
+      }
+    }
+
+    const org = await withTenant(organizationId, (tx) =>
+      tx.organization.findUnique({
+        where: { id: organizationId },
+        select: { name: true },
+      })
+    )
+
+    const result = await generateAndPublishOrgBlogPost(organizationId, {
+      force: true,
+      requireAutoPublishEnabled: false,
+      workshopName: org?.name,
+      trigger,
+    })
+
+    if (!result.published || !result.slug) {
+      return {
+        success: false,
+        error:
+          result.skippedReason ||
+          'Could not generate an article. Verify your API key, Base URL, and Model name.',
+        code: 'INTEGRATION_ERROR',
+      }
+    }
+
+    logAuditAfterResponse(
+      { userId, organizationId },
+      {
         action: 'blog.ai.publishedNow',
         entity: 'BlogPost',
-        entityId: result.slug ?? undefined,
+        entityId: result.slug,
         message: `Generated and published blog article: ${result.title ?? result.slug}`,
-      }),
+      }
+    )
+
+    revalidatePath('/blog')
+    revalidatePath(`/blog/${result.slug}`)
+    revalidatePath('/admin/blog')
+    revalidatePath('/admin/blog/automation')
+
+    return { success: true, data: { slug: result.slug, title: result.title } }
+  } catch (err) {
+    const normalized = normalizeError(err, { operation: 'write' })
+    return {
+      success: false,
+      error: normalized.message,
+      code: normalized.code,
+      ...(normalized.reference ? { reference: normalized.reference } : {}),
     }
-  )
+  }
+}
+
+export async function retryFailedBlogAutomationJob() {
+  return generateAndPublishBlogPostNow('retry')
 }

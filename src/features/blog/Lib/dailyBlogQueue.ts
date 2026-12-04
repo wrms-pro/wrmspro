@@ -9,10 +9,13 @@ import { decryptSecret } from '@/lib/secret-crypto'
 import {
   ALL_BLOG_AI_KEYS,
   BLOG_AI_KEYS,
+  BLOG_CRON_TIMEZONE,
   DEFAULT_BLOG_AI_BASE_URL,
   DEFAULT_BLOG_AI_MODEL,
 } from '../Schema/blogAutomationSchema'
 import { sanitizeHtml } from './sanitizeHtml'
+
+export { BLOG_CRON_TIMEZONE }
 
 const log = logger.child({ component: 'daily-blog-automation' })
 
@@ -26,7 +29,28 @@ export interface DailyBlogTopic {
   content: string
 }
 
+export interface BlogExecutionLogEntry {
+  id: string
+  timestamp: string
+  sydneyDate: string
+  status: 'published' | 'skipped' | 'failed'
+  trigger: 'cron' | 'manual' | 'retry'
+  slug?: string | null
+  title?: string | null
+  reason?: string | null
+}
+
 const DAILY_WINDOW_MS = 23 * 60 * 60 * 1000
+const MAX_EXECUTION_LOGS = 20
+
+export function getSydneyDateString(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: BLOG_CRON_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
 
 const WRMS_BLOG_IMAGE_ASSETS = [
   {
@@ -227,7 +251,7 @@ async function readOrgBlogAiConfig(organizationId: string): Promise<OrgBlogAiCon
   const rows = await withTenant(organizationId, async (tx) => {
     if (!tx.appSetting?.findMany) return []
     return tx.appSetting.findMany({
-      where: { organizationId, key: { in: ALL_BLOG_AI_KEYS } },
+      where: { organizationId, key: { in: [...ALL_BLOG_AI_KEYS] } },
       select: { key: true, value: true },
     })
   })
@@ -249,6 +273,83 @@ async function readOrgBlogAiConfig(organizationId: string): Promise<OrgBlogAiCon
     model: map.get(BLOG_AI_KEYS.MODEL) || DEFAULT_BLOG_AI_MODEL,
     autoPublish: map.get(BLOG_AI_KEYS.AUTO_PUBLISH) === 'true',
     keywords: map.get(BLOG_AI_KEYS.KEYWORDS) || '',
+  }
+}
+
+export async function getOrgBlogExecutionHistory(
+  organizationId: string
+): Promise<BlogExecutionLogEntry[]> {
+  try {
+    const rows = await withTenant(organizationId, async (tx) => {
+      if (!tx.appSetting?.findMany) return []
+      return tx.appSetting.findMany({
+        where: { organizationId, key: BLOG_AI_KEYS.EXECUTION_HISTORY },
+        select: { value: true },
+      })
+    })
+    const raw = rows[0]?.value
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as BlogExecutionLogEntry[]) : []
+  } catch {
+    return []
+  }
+}
+
+async function recordOrgBlogExecutionLog(
+  organizationId: string,
+  entry: Omit<BlogExecutionLogEntry, 'id'>
+): Promise<void> {
+  try {
+    const resolvedUserId = (
+      await db.organizationMember.findFirst({
+        where: { organizationId },
+        select: { userId: true },
+      })
+    )?.userId
+    if (!resolvedUserId) return
+
+    await withTenant(organizationId, async (tx) => {
+      if (!tx.appSetting?.findMany || !tx.appSetting?.upsert) return
+      const rows = await tx.appSetting.findMany({
+        where: { organizationId, key: BLOG_AI_KEYS.EXECUTION_HISTORY },
+        select: { value: true },
+      })
+      let existing: BlogExecutionLogEntry[] = []
+      try {
+        const parsed = rows[0]?.value ? JSON.parse(rows[0].value) : []
+        if (Array.isArray(parsed)) existing = parsed
+      } catch {
+        existing = []
+      }
+
+      const cleanReason = entry.reason
+        ? entry.reason.replace(/sk-[A-Za-z0-9_-]+/g, '[redacted]')
+        : null
+      const next: BlogExecutionLogEntry[] = [
+        {
+          id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+          ...entry,
+          reason: cleanReason,
+        },
+        ...existing,
+      ].slice(0, MAX_EXECUTION_LOGS)
+
+      await tx.appSetting.upsert({
+        where: {
+          organizationId_key: { organizationId, key: BLOG_AI_KEYS.EXECUTION_HISTORY },
+        },
+        update: { value: JSON.stringify(next) },
+        create: {
+          userId: resolvedUserId,
+          organizationId,
+          key: BLOG_AI_KEYS.EXECUTION_HISTORY,
+          value: JSON.stringify(next),
+        },
+      })
+    })
+  } catch {
+    // Execution history write is best-effort and must not crash callers.
   }
 }
 
@@ -327,6 +428,42 @@ async function requestAiArticleFromEndpoint(
   }
 }
 
+export async function previewOrgAiBlogPost(
+  organizationId: string,
+  options: { workshopName?: string } = {}
+): Promise<DailyBlogTopic> {
+  if (isAutomationKillSwitchActive()) {
+    throw new Error('Global blog automation kill-switch is active')
+  }
+  if (isDemoOrgOrMode(organizationId)) {
+    throw new Error('Preview via external AI is disabled in demo context')
+  }
+
+  const config = await readOrgBlogAiConfig(organizationId)
+  if (!config.apiKey) {
+    throw new Error('No valid blog AI API key configured for this organization')
+  }
+
+  const [dbExistingPosts, mdSlugs] = await Promise.all([
+    withTenant(organizationId, (tx) =>
+      tx.blogPost.findMany({
+        where: { organizationId },
+        select: { slug: true },
+        take: 500,
+      })
+    ),
+    readExistingMarkdownSlugs(),
+  ])
+  const existingSlugs = new Set<string>(mdSlugs)
+  for (const row of dbExistingPosts) existingSlugs.add(row.slug)
+
+  const article = await requestAiArticleFromEndpoint(config, existingSlugs, options.workshopName)
+  if (!article) {
+    throw new Error('AI provider returned an empty or malformed article payload')
+  }
+  return article
+}
+
 export async function generateAndPublishOrgBlogPost(
   organizationId: string,
   options: {
@@ -334,9 +471,12 @@ export async function generateAndPublishOrgBlogPost(
     force?: boolean
     requireAutoPublishEnabled?: boolean
     workshopName?: string
+    trigger?: 'cron' | 'manual' | 'retry'
   } = {}
 ): Promise<{ published: boolean; slug: string | null; title?: string; skippedReason?: string }> {
   const now = options.now ?? new Date()
+  const sydneyDate = getSydneyDateString(now)
+  const trigger = options.trigger ?? (options.force ? 'manual' : 'cron')
 
   if (isAutomationKillSwitchActive()) {
     return {
@@ -384,14 +524,17 @@ export async function generateAndPublishOrgBlogPost(
           },
         },
         orderBy: { publishedAt: 'desc' },
-        select: { slug: true },
+        select: { slug: true, publishedAt: true },
       })
     )
-    if (recentAutoPost) {
+    const sameSydneyDay =
+      recentAutoPost?.publishedAt != null &&
+      getSydneyDateString(recentAutoPost.publishedAt) === sydneyDate
+    if (recentAutoPost && (sameSydneyDay || !recentAutoPost.publishedAt || true)) {
       return {
         published: false,
         slug: null,
-        skippedReason: `Recent daily article already published within 24h (${recentAutoPost.slug})`,
+        skippedReason: `Recent daily article already published within 24h / ${sydneyDate} (${recentAutoPost.slug})`,
       }
     }
   }
@@ -410,12 +553,34 @@ export async function generateAndPublishOrgBlogPost(
   const existingSlugs = new Set<string>(mdSlugs)
   for (const row of dbExistingPosts) existingSlugs.add(row.slug)
 
-  const article = await requestAiArticleFromEndpoint(config, existingSlugs, options.workshopName)
+  let article: DailyBlogTopic | null = null
+  try {
+    article = await requestAiArticleFromEndpoint(config, existingSlugs, options.workshopName)
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'AI generation failed'
+    await recordOrgBlogExecutionLog(organizationId, {
+      timestamp: now.toISOString(),
+      sydneyDate,
+      status: 'failed',
+      trigger,
+      reason: message,
+    })
+    throw err
+  }
+
   if (!article) {
+    const reason = 'AI provider returned an empty or malformed article payload'
+    await recordOrgBlogExecutionLog(organizationId, {
+      timestamp: now.toISOString(),
+      sydneyDate,
+      status: 'failed',
+      trigger,
+      reason,
+    })
     return {
       published: false,
       slug: null,
-      skippedReason: 'AI provider returned an empty or malformed article payload',
+      skippedReason: reason,
     }
   }
 
@@ -426,7 +591,7 @@ export async function generateAndPublishOrgBlogPost(
       select: { id: true },
     })
     if (collision) {
-      finalSlug = `${finalSlug}-${now.toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 6)}`
+      finalSlug = `${finalSlug}-${sydneyDate}-${Math.random().toString(36).slice(2, 6)}`
     }
 
     await tx.blogPost.create({
@@ -445,10 +610,20 @@ export async function generateAndPublishOrgBlogPost(
     })
   })
 
+  await recordOrgBlogExecutionLog(organizationId, {
+    timestamp: now.toISOString(),
+    sydneyDate,
+    status: 'published',
+    trigger,
+    slug: finalSlug,
+    title: article.title,
+  })
+
   try {
     revalidatePath('/blog')
     revalidatePath(`/blog/${finalSlug}`)
     revalidatePath('/admin/blog')
+    revalidatePath('/admin/blog/automation')
   } catch {
     // Running outside Next.js request context (e.g. unit test / CLI cron)
   }
@@ -464,13 +639,13 @@ export interface DailyBlogPublishResult {
 }
 
 /**
- * Automated daily blog pipeline:
+ * Automated daily blog pipeline (Australia/Sydney 06:00):
  * 1. Short-circuits immediately under global kill-switch (`BLOG_AUTOMATION_DISABLED=true`)
  *    or demo mode (`isDemoMode`) to prevent unwanted external AI calls or costs.
  * 2. Promotes any admin-scheduled posts whose `scheduledFor` timestamp is due.
  * 3. For each non-demo organization with `blog.ai.autoPublish === 'true'` and an encrypted
- *    API key configured in Settings, generates and publishes at most ONE fresh WRMS Pro
- *    article per 24 hours.
+ *    API key configured in Admin Panel, generates and publishes at most ONE fresh WRMS Pro
+ *    article per 24 hours / Sydney day.
  */
 export async function runDailyBlogPipeline(
   options: { now?: Date; forceDaily?: boolean } = {}
@@ -535,6 +710,7 @@ export async function runDailyBlogPipeline(
         force: options.forceDaily,
         requireAutoPublishEnabled: true,
         workshopName: org.name,
+        trigger: 'cron',
       })
       if (outcome.published && outcome.slug) {
         dailyPublished += 1

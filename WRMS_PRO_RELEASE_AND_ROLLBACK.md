@@ -104,3 +104,21 @@ In the event that an issue arises during deployment:
        END LOOP;
      END $$;
      ```
+
+---
+
+## 5. Dashboard Resilience & Admin-Only AI Blog Automation Updates (`fix/dashboard-resilience-and-admin-blog-rbac`)
+- **Mission 1 (Dashboard Resilience & Empty State):**
+  - Every query inside `src/app/(authenticated)/dashboard/page.tsx` runs through `safeDashboardRead()` independently (no shared Postgres transaction poisoning across heterogeneous cards), returning `{ ok: false, code: 'READ_FAILED', refId }` with structured logs and clean zero/empty fallbacks rather than throwing into `dashboard/error.tsx`.
+  - `src/app/(authenticated)/dashboard/error.tsx` triggers `router.refresh()` + `reset()` inside `startTransition` on **Try again** and preserves `error.digest` for genuine boundary failures.
+  - `/api/health` runs `checkRequiredSchemaColumns()` and emits `MIGRATIONS_OUT_OF_SYNC` warning without crashing while reporting `migrations: 'ok' | 'out_of_sync'`.
+- **Mission 2 (AI Blog Automation Admin-Only Relocation & RBAC):**
+  - Removed `/settings/blog` and all references from Workshop Settings (`/settings/integrations`, `settingsPages.ts`, `settingsPageIcons.ts`, `page-header.tsx`, `messages/*/settings.json`).
+  - Relocated AI Blog Automation UI exclusively to `/admin/blog/automation` + REST API `/api/admin/blog-automation`, strictly guarded server-side via `isPlatformBlogAutomationAdmin()` (`isSuperAdmin || role === 'admin'`).
+  - Dedicated `Blogger` staff continue managing blog articles at `/admin/blog` (`canAccessAdminBlogContent`) but receive `403 Forbidden` on `/admin/blog/automation`, automation server actions, and `/api/admin/blog-automation`. Workshop Owners, Staff, Customers, and Anonymous callers are rejected cleanly.
+  - Credentials stay AES-256-GCM encrypted (`enc:v1:...`), `SECRET_MASK`-redacted on reads, `withTenant`-scoped, demo-guarded, and scheduled at `0 6 * * *` (`Australia/Sydney`).
+- **Mission 3 (Final Contact Centralisation, Phone Integration & Rebrand Sweep):**
+  - Centralised WRMS Pro contact details in `src/lib/site-contact.ts` (`SITE_CONTACT`: `support@wrmspro.com.au`, `0434 930 437`, `tel:+61434930437`, `100 George Street, Sydney NSW 2000, Australia`, `Monday – Friday`, `8:00 AM – 5:00 PM`, `AEST/AEDT (Australia/Sydney)`) with `src/lib/company.ts` aliasing `SITE_CONTACT`.
+  - Refactored public pages & footers (`/` landing, `/contact`, `/pricing`, `/privacy`, `/terms`, `/use-cases`, `/blog`, `/blog/[slug]`), docs feedback (`Feedback`), `src/lib/support.ts`, `src/lib/seo.ts` JSON-LD schemas (`telephone: +61434930437`), and `content/docs/resources/support.mdx` to consume/align with `SITE_CONTACT`.
+  - Removed `"Come say hello at our HQ."`, replaced old `(02) 9138 1894` phone and `(PST)` timezone with Australian Sydney hours, and corrected `"X-WRMS Pro-Signature"` to `"X-WRMS-Signature"` across all 12 `messages/*/settings.json` locale files.
+  - Verified with `src/__tests__/lib/site-contact-and-rebrand.test.ts`.

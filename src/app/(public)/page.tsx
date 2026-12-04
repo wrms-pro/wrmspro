@@ -46,7 +46,7 @@ import {
   Truck,
 } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 /**
  * Homepage — WRMS Pro
@@ -1508,13 +1508,17 @@ export default function LandingPage() {
 
           <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-border/40 pt-8 sm:flex-row">
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} WRMS Pro. All rights reserved.
+              © {new Date().getFullYear()} {SITE_CONTACT.companyName}. All rights reserved.
             </p>
             <p className="text-center text-xs text-muted-foreground sm:text-right">
-              {COMPANY.address}
+              {SITE_CONTACT.address.singleLine}
               <br />
-              <a href={`mailto:${COMPANY.email}`} className={FOCUS_LINK}>
-                {COMPANY.email}
+              <a href={SITE_CONTACT.phoneHref} className={FOCUS_LINK}>
+                {SITE_CONTACT.phone}
+              </a>
+              {' · '}
+              <a href={`mailto:${SITE_CONTACT.email}`} className={FOCUS_LINK}>
+                {SITE_CONTACT.email}
               </a>
             </p>
           </div>

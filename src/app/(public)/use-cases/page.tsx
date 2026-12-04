@@ -25,7 +25,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 const TITLE = 'Workshop Management Use Cases & Industry Solutions'
 const DESCRIPTION =
@@ -451,7 +451,22 @@ export default function UseCasesIndexPage() {
             <span className="text-center text-sm text-muted-foreground md:text-right">
               © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
               <br />
-              <span className="text-xs text-muted-foreground/80">{COMPANY.address}</span>
+              <span className="text-xs text-muted-foreground/80">
+                {SITE_CONTACT.address.singleLine} ·{' '}
+                <a
+                  href={SITE_CONTACT.phoneHref}
+                  className="hover:text-brand-text transition-colors"
+                >
+                  {SITE_CONTACT.phone}
+                </a>{' '}
+                ·{' '}
+                <a
+                  href={`mailto:${SITE_CONTACT.email}`}
+                  className="hover:text-brand-text transition-colors"
+                >
+                  {SITE_CONTACT.email}
+                </a>
+              </span>
             </span>
           </div>
         </div>

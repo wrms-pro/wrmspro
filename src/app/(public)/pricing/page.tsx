@@ -5,7 +5,7 @@ import { PricingPlans } from './pricing-plans'
 import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
 import { annualBillingAdvertised } from '@/lib/annual-billing'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 /**
  * Lived in layout.tsx while this page was a client component (a client
@@ -128,9 +128,24 @@ export default function PricingPage() {
               </Link>
             </div>
             <span className="text-center text-sm text-muted-foreground md:text-right">
-              © {new Date().getFullYear()} WRMS Pro. All rights reserved.
+              © {new Date().getFullYear()} {SITE_CONTACT.companyName}. All rights reserved.
               <br />
-              <span className="text-xs">{COMPANY.address}</span>
+              <span className="text-xs">
+                {SITE_CONTACT.address.singleLine} ·{' '}
+                <a
+                  href={SITE_CONTACT.phoneHref}
+                  className="hover:text-brand-text transition-colors"
+                >
+                  {SITE_CONTACT.phone}
+                </a>{' '}
+                ·{' '}
+                <a
+                  href={`mailto:${SITE_CONTACT.email}`}
+                  className="hover:text-brand-text transition-colors"
+                >
+                  {SITE_CONTACT.email}
+                </a>
+              </span>
             </span>
           </div>
         </div>

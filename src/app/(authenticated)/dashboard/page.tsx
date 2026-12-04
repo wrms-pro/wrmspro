@@ -27,77 +27,146 @@ import { MyActiveJobs } from '@/features/vehicles/Components/MyActiveJobs'
 import { PageHeader } from '@/components/page-header'
 import { getTireHotelSummary } from '@/features/tire-hotel/Actions/getTireHotelSummary'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+import { errorReference } from '@/lib/errors'
+import { logger } from '@/lib/logger'
+
+const log = logger.child({ component: 'dashboard-page' })
+
+type SafeReadResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; code: 'READ_FAILED'; refId: string; data: T }
+
+async function safeDashboardRead<T>(
+  label: string,
+  reader: () => Promise<T>,
+  fallback: T
+): Promise<SafeReadResult<T>> {
+  try {
+    const data = await reader()
+    return { ok: true, data }
+  } catch (err) {
+    const refId = errorReference()
+    log.warn('dashboard query failed, falling back to safe empty state', {
+      query: label,
+      code: 'READ_FAILED',
+      refId,
+      err: err instanceof Error ? err.message : String(err),
+    })
+    return { ok: false, code: 'READ_FAILED', refId, data: fallback }
+  }
+}
 
 export default async function DashboardPage() {
-  const auth = await getAuthContext()
-  const features = auth ? await getFeatures(auth.organizationId) : null
+  const authRead = await safeDashboardRead('getAuthContext', () => getAuthContext(), null)
+  const auth = authRead.data
+  const featuresRead = auth
+    ? await safeDashboardRead('getFeatures', () => getFeatures(auth.organizationId), null)
+    : { ok: true as const, data: null }
+  const features = featuresRead.data
   const smsEnabled = features?.sms ?? false
 
-  // Every action below opens its own tenant transaction, and there are
-  // seventeen of them: fired together, they took eighteen connections from a
-  // pool of ten, so eight queued behind the rest on every dashboard load and
-  // the whole thing was three round trips of BEGIN / set_config / COMMIT per
-  // card before a single row came back. withTenant is reentrant -- a nested
-  // call reuses the enclosing transaction -- so declaring the tenant once here
-  // collapses that to one transaction on one connection. Prisma queues the
-  // queries on it; they are all small.
-  const runScoped = <T,>(work: () => Promise<T>) =>
-    auth ? withTenant(auth.organizationId, work) : work()
-
+  // Run each dashboard query through safeDashboardRead independently so a failure or
+  // schema drift on any single card never aborts a shared Postgres transaction or throws
+  // into error.tsx for a valid empty workshop.
   const [
-    result,
-    settingsResult,
-    remindersResult,
-    maintenanceResult,
-    dismissedMaintenanceResult,
-    inProgressResult,
-    completedResult,
-    quoteRequestsResult,
-    quoteResponsesResult,
-    smsResult,
-    notificationsResult,
-    auditLogsResult,
-    recentObservationsResult,
-    myJobsResult,
-    checklistResult,
-    tireHotelResult,
-    layoutUser,
-    widgetRows,
-  ] = await runScoped(() =>
-    Promise.all([
-      getDashboardStats(),
-      getSettings([SETTING_KEYS.CURRENCY_CODE, SETTING_KEYS.UNIT_SYSTEM]),
-      getUpcomingReminders(),
-      getVehiclesDueForService(),
-      getDismissedMaintenanceVehicles(),
-      getInspectionsPaginated({ status: 'in_progress', pageSize: 5 }),
-      getInspectionsPaginated({ status: 'completed', pageSize: 5 }),
-      getQuoteRequests(),
-      getQuoteResponses(),
-      smsEnabled ? getRecentSmsThreads(0, 5) : Promise.resolve(null),
-      getNotifications(),
-      getRecentAuditLogs(10),
-      getRecentObservations(),
-      getMyActiveJobs(),
-      getOnboardingChecklist(),
-      getTireHotelSummary(),
-      auth
-        ? db.user.findUnique({
-            where: { id: auth.userId },
-            select: { dashboardLayout: true },
-          })
-        : Promise.resolve(null),
-      auth
-        ? withTenant(auth.organizationId, (tx) =>
-            tx.dashboardWidget.findMany({
-              where: { userId: auth.userId, organizationId: auth.organizationId },
-              select: { id: true, name: true, config: true },
-              orderBy: { createdAt: 'asc' },
-            })
-          )
-        : Promise.resolve([]),
-    ])
-  )
+    resultRead,
+    settingsRead,
+    remindersRead,
+    maintenanceRead,
+    dismissedMaintenanceRead,
+    inProgressRead,
+    completedRead,
+    quoteRequestsRead,
+    quoteResponsesRead,
+    smsRead,
+    notificationsRead,
+    auditLogsRead,
+    recentObservationsRead,
+    myJobsRead,
+    checklistRead,
+    tireHotelRead,
+    layoutUserRead,
+    widgetRowsRead,
+  ] = await Promise.all([
+    safeDashboardRead('getDashboardStats', () => getDashboardStats(), null),
+    safeDashboardRead(
+      'getSettings',
+      () => getSettings([SETTING_KEYS.CURRENCY_CODE, SETTING_KEYS.UNIT_SYSTEM]),
+      null
+    ),
+    safeDashboardRead('getUpcomingReminders', () => getUpcomingReminders(), null),
+    safeDashboardRead('getVehiclesDueForService', () => getVehiclesDueForService(), null),
+    safeDashboardRead(
+      'getDismissedMaintenanceVehicles',
+      () => getDismissedMaintenanceVehicles(),
+      null
+    ),
+    safeDashboardRead(
+      'getInspectionsPaginated:in_progress',
+      () => getInspectionsPaginated({ status: 'in_progress', pageSize: 5 }),
+      null
+    ),
+    safeDashboardRead(
+      'getInspectionsPaginated:completed',
+      () => getInspectionsPaginated({ status: 'completed', pageSize: 5 }),
+      null
+    ),
+    safeDashboardRead('getQuoteRequests', () => getQuoteRequests(), null),
+    safeDashboardRead('getQuoteResponses', () => getQuoteResponses(), null),
+    smsEnabled
+      ? safeDashboardRead('getRecentSmsThreads', () => getRecentSmsThreads(0, 5), null)
+      : Promise.resolve({ ok: true as const, data: null }),
+    safeDashboardRead('getNotifications', () => getNotifications(), null),
+    safeDashboardRead('getRecentAuditLogs', () => getRecentAuditLogs(10), null),
+    safeDashboardRead('getRecentObservations', () => getRecentObservations(), null),
+    safeDashboardRead('getMyActiveJobs', () => getMyActiveJobs(), null),
+    safeDashboardRead('getOnboardingChecklist', () => getOnboardingChecklist(), null),
+    safeDashboardRead('getTireHotelSummary', () => getTireHotelSummary(), null),
+    auth
+      ? safeDashboardRead(
+          'user.dashboardLayout',
+          () =>
+            db.user.findUnique({
+              where: { id: auth.userId },
+              select: { dashboardLayout: true },
+            }),
+          null
+        )
+      : Promise.resolve({ ok: true as const, data: null }),
+    auth
+      ? safeDashboardRead(
+          'dashboardWidget.findMany',
+          () =>
+            withTenant(auth.organizationId, (tx) =>
+              tx.dashboardWidget.findMany({
+                where: { userId: auth.userId, organizationId: auth.organizationId },
+                select: { id: true, name: true, config: true },
+                orderBy: { createdAt: 'asc' },
+              })
+            ),
+          []
+        )
+      : Promise.resolve({ ok: true as const, data: [] }),
+  ])
+
+  const result = resultRead.data
+  const settingsResult = settingsRead.data
+  const remindersResult = remindersRead.data
+  const maintenanceResult = maintenanceRead.data
+  const dismissedMaintenanceResult = dismissedMaintenanceRead.data
+  const inProgressResult = inProgressRead.data
+  const completedResult = completedRead.data
+  const quoteRequestsResult = quoteRequestsRead.data
+  const quoteResponsesResult = quoteResponsesRead.data
+  const smsResult = smsRead.data
+  const notificationsResult = notificationsRead.data
+  const auditLogsResult = auditLogsRead.data
+  const recentObservationsResult = recentObservationsRead.data
+  const myJobsResult = myJobsRead.data
+  const checklistResult = checklistRead.data
+  const tireHotelResult = tireHotelRead.data
+  const layoutUser = layoutUserRead.data
+  const widgetRows = widgetRowsRead.data
 
   const customWidgets: CustomWidget[] = (widgetRows ?? []).flatMap((w) => {
     const config = sanitizeConfig(w.config)
@@ -115,7 +184,9 @@ export default async function DashboardPage() {
     recentServices: [],
   }
   if (result && !result.success) {
-    console.warn('[dashboard] Dashboard stats read failed, using fallback zeros:', result.error)
+    log.warn('dashboard stats action returned non-success result, using empty fallback', {
+      error: result.error,
+    })
   }
   const stats =
     result && result.success && result.data ? serialiseDecimals(result.data) : fallbackStats
@@ -127,19 +198,19 @@ export default async function DashboardPage() {
   const unitSystem = (settings[SETTING_KEYS.UNIT_SYSTEM] || 'metric') as 'metric' | 'imperial'
   const smsThreads = smsResult && smsResult.success && smsResult.data ? smsResult.data.threads : []
   const notifications =
-    notificationsResult.success && notificationsResult.data
+    notificationsResult && notificationsResult.success && notificationsResult.data
       ? notificationsResult.data.notifications
       : []
   const recentAuditLogs =
-    auditLogsResult.success && auditLogsResult.data ? auditLogsResult.data : []
+    auditLogsResult && auditLogsResult.success && auditLogsResult.data ? auditLogsResult.data : []
   const recentObservations =
-    recentObservationsResult.success && recentObservationsResult.data
+    recentObservationsResult && recentObservationsResult.success && recentObservationsResult.data
       ? recentObservationsResult.data
       : []
 
-  const myJobs = myJobsResult.success && myJobsResult.data ? myJobsResult.data : []
+  const myJobs = myJobsResult && myJobsResult.success && myJobsResult.data ? myJobsResult.data : []
   const onboardingChecklist =
-    checklistResult.success && checklistResult.data ? checklistResult.data : null
+    checklistResult && checklistResult.success && checklistResult.data ? checklistResult.data : null
 
   return (
     <>
@@ -156,28 +227,40 @@ export default async function DashboardPage() {
           statsError={statsError}
           currencyCode={currencyCode}
           upcomingReminders={
-            remindersResult.success && remindersResult.data ? remindersResult.data : []
+            remindersResult && remindersResult.success && remindersResult.data
+              ? remindersResult.data
+              : []
           }
           vehiclesDueForService={
-            maintenanceResult.success && maintenanceResult.data ? maintenanceResult.data : []
+            maintenanceResult && maintenanceResult.success && maintenanceResult.data
+              ? maintenanceResult.data
+              : []
           }
           dismissedMaintenanceVehicles={
-            dismissedMaintenanceResult.success && dismissedMaintenanceResult.data
+            dismissedMaintenanceResult &&
+            dismissedMaintenanceResult.success &&
+            dismissedMaintenanceResult.data
               ? dismissedMaintenanceResult.data
               : []
           }
           unitSystem={unitSystem}
           inProgressInspections={
-            inProgressResult.success && inProgressResult.data ? inProgressResult.data.records : []
+            inProgressResult && inProgressResult.success && inProgressResult.data
+              ? inProgressResult.data.records
+              : []
           }
           completedInspections={
-            completedResult.success && completedResult.data ? completedResult.data.records : []
+            completedResult && completedResult.success && completedResult.data
+              ? completedResult.data.records
+              : []
           }
           quoteRequests={
-            quoteRequestsResult.success && quoteRequestsResult.data ? quoteRequestsResult.data : []
+            quoteRequestsResult && quoteRequestsResult.success && quoteRequestsResult.data
+              ? quoteRequestsResult.data
+              : []
           }
           quoteResponses={
-            quoteResponsesResult.success && quoteResponsesResult.data
+            quoteResponsesResult && quoteResponsesResult.success && quoteResponsesResult.data
               ? serialiseDecimals(quoteResponsesResult.data)
               : []
           }
@@ -189,7 +272,9 @@ export default async function DashboardPage() {
           initialLayout={layoutUser?.dashboardLayout ?? null}
           customWidgets={customWidgets}
           onboardingChecklist={onboardingChecklist}
-          tireHotelSummary={tireHotelResult.success ? (tireHotelResult.data ?? null) : null}
+          tireHotelSummary={
+            tireHotelResult && tireHotelResult.success ? (tireHotelResult.data ?? null) : null
+          }
         />
       </div>
     </>

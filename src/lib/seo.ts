@@ -16,7 +16,7 @@
  */
 
 import { generatedEnv } from './env'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 const RAW_SITE_URL =
   process.env.NEXT_PUBLIC_APP_URL || generatedEnv.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
@@ -71,14 +71,15 @@ export function organizationSchema() {
       height: 512,
     },
     description: SITE_DESCRIPTION,
-    email: COMPANY.email,
+    email: SITE_CONTACT.email,
+    telephone: SITE_CONTACT.telephoneE164,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: COMPANY.streetAddress,
-      addressLocality: COMPANY.addressLocality,
-      addressRegion: COMPANY.addressRegion,
-      postalCode: COMPANY.postalCode,
-      addressCountry: COMPANY.addressCountry,
+      streetAddress: SITE_CONTACT.address.streetAddress,
+      addressLocality: SITE_CONTACT.address.addressLocality,
+      addressRegion: SITE_CONTACT.address.addressRegion,
+      postalCode: SITE_CONTACT.address.postalCode,
+      addressCountry: SITE_CONTACT.address.addressCountry,
     },
   }
 }
@@ -159,13 +160,14 @@ export function localBusinessSchema() {
     },
     address: {
       '@type': 'PostalAddress',
-      streetAddress: COMPANY.streetAddress,
-      addressLocality: COMPANY.addressLocality,
-      addressRegion: COMPANY.addressRegion,
-      postalCode: COMPANY.postalCode,
-      addressCountry: COMPANY.addressCountry,
+      streetAddress: SITE_CONTACT.address.streetAddress,
+      addressLocality: SITE_CONTACT.address.addressLocality,
+      addressRegion: SITE_CONTACT.address.addressRegion,
+      postalCode: SITE_CONTACT.address.postalCode,
+      addressCountry: SITE_CONTACT.address.addressCountry,
     },
-    email: COMPANY.email,
+    email: SITE_CONTACT.email,
+    telephone: SITE_CONTACT.telephoneE164,
   }
 }
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { absoluteUrl, DEFAULT_OG_IMAGE } from '@/lib/seo'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 export const metadata: Metadata = {
   // No "| WRMS Pro" here: the root layout title template already appends
@@ -299,10 +299,14 @@ export default function TermsOfServicePage() {
         <div className="mt-8 border-t pt-4">
           <p className="text-xs text-muted-foreground">
             If you have questions about these Terms, contact WRMS Pro at{' '}
-            <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-2">
-              {COMPANY.email}
-            </a>{' '}
-            or {COMPANY.address}.
+            <a href={`mailto:${SITE_CONTACT.email}`} className="underline underline-offset-2">
+              {SITE_CONTACT.email}
+            </a>
+            ,{' '}
+            <a href={SITE_CONTACT.phoneHref} className="underline underline-offset-2">
+              {SITE_CONTACT.phone}
+            </a>
+            , or {SITE_CONTACT.address.singleLine}.
           </p>
           <Link
             href="/auth/sign-up"

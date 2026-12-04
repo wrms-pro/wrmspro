@@ -179,10 +179,6 @@
       "dataImport": {
         "title": "Spreadsheet Import",
         "description": "Import customers, vehicles & parts"
-      },
-      "blog": {
-        "title": "AI Blog Automation",
-        "description": "API key & daily auto-publishing"
       }
     },
     "pro": "PRO"
@@ -1477,7 +1473,7 @@
     "confirmDeleteDescription": "“{name}” will stop receiving events immediately. This cannot be undone.",
     "secretShownOnceTitle": "Webhook “{name}” created",
     "secretShownOnceDescription": "Copy this signing secret now. It will not be shown again.",
-    "secretCopyHint": "Use this secret to verify the X-WRMS Pro-Signature header on each request.",
+    "secretCopyHint": "Use this secret to verify the X-WRMS-Signature header on each request.",
     "deliveriesTitle": "Deliveries — {name}",
     "deliveriesDescription": "Last 50 attempts. Failed events are retried automatically with exponential backoff.",
     "deliveriesEmpty": "No deliveries yet. Send a test event to try it out.",

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { AuthLogo } from '@/components/auth-logo'
 import { Button } from '@/components/ui/button'
 import { absoluteUrl, DEFAULT_OG_IMAGE } from '@/lib/seo'
-import { COMPANY } from '@/lib/company'
+import { SITE_CONTACT } from '@/lib/site-contact'
 
 export const metadata: Metadata = {
   // See terms/page.tsx: the root title template supplies the suffix.
@@ -142,9 +142,14 @@ export default function PrivacyPolicyPage() {
             <p>
               <strong>WRMS Pro Support</strong>
               <br />
-              Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+              Email: <a href={`mailto:${SITE_CONTACT.email}`}>{SITE_CONTACT.email}</a>
               <br />
-              Address: {COMPANY.address}
+              Phone: <a href={SITE_CONTACT.phoneHref}>{SITE_CONTACT.phone}</a>
+              <br />
+              Support Hours: {SITE_CONTACT.hours.days}, {SITE_CONTACT.hours.start} –{' '}
+              {SITE_CONTACT.hours.end} {SITE_CONTACT.timezoneLabel}
+              <br />
+              Address: {SITE_CONTACT.address.singleLine}
             </p>
           </div>
         </div>
@@ -175,9 +180,24 @@ export default function PrivacyPolicyPage() {
               </Link>
             </div>
             <span className="text-center text-sm text-muted-foreground md:text-right">
-              © {new Date().getFullYear()} WRMS Pro. All rights reserved.
+              © {new Date().getFullYear()} {SITE_CONTACT.companyName}. All rights reserved.
               <br />
-              <span className="text-xs">{COMPANY.address}</span>
+              <span className="text-xs">
+                {SITE_CONTACT.address.singleLine} ·{' '}
+                <a
+                  href={SITE_CONTACT.phoneHref}
+                  className="hover:text-brand-text transition-colors"
+                >
+                  {SITE_CONTACT.phone}
+                </a>{' '}
+                ·{' '}
+                <a
+                  href={`mailto:${SITE_CONTACT.email}`}
+                  className="hover:text-brand-text transition-colors"
+                >
+                  {SITE_CONTACT.email}
+                </a>
+              </span>
             </span>
           </div>
         </div>

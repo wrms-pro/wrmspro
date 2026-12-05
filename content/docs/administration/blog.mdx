@@ -23,11 +23,25 @@ The blog editor is built on the TipTap rich-text framework and provides:
 - Dynamic word count and reading time calculation.
 - Auto-slug generation and SEO open-graph descriptions.
 
-## AI Draft Automation
+## Admin AI Blog Automation
 
-1. In **Blog Manager (`/blog-admin`)**, navigate to the **Blog Automation & AI Drafts** card.
-2. Enter your LLM API Key (placeholder: `sk-...`) and click **Save Key**. The key is stored securely in your browser's local vault (`wrmspro-llm-api-key`).
-3. When authoring an article in the editor, click **Generate Draft** to immediately generate a comprehensive, structured automotive repair outline complete with headings, diagnostic checklists, and tags.
+Platform administrators (`Super Admin` or `Admin`) configure automated daily publishing in **Admin Panel -> Blog Automation** (`/admin/blog/automation`). Credentials are encrypted with **AES-256-GCM** at rest (`SECRET_MASK`-redacted on all client reads) and executed once per day at **06:00 `Australia/Sydney`**.
+
+### Rate-Limit Protection, Backoff & Concurrency Locking
+
+- **Exponential Backoff with Jitter:** Transient OpenAI `HTTP 429` or `5xx` responses automatically retry up to `3` times with exponential backoff plus random jitter (`2s`, `4s`, `8s`).
+- **OpenAI Header-Aware Throttling:** WRMS Pro inspects `x-ratelimit-remaining-requests`, `x-ratelimit-reset-requests`, `x-ratelimit-remaining-tokens`, `x-ratelimit-reset-tokens`, and `retry-after` headers. Whenever remaining quota hits `0`, execution pauses cleanly until the reset timestamp before firing another request.
+- **Distributed Concurrency Lock (`job_leases`) & Cooldown:** Both the `06:00 Australia/Sydney` scheduler and manual admin actions (`Preview article`, `Generate & publish now`, `Retry Failed Job`) acquire a distributed lease (`job_leases` + in-process lock) plus a 15-second manual cooldown so simultaneous runs cannot spam the OpenAI quota.
+- **Error Code Triage in Execution Logs:**
+  - `WRMS_PRO_ERR_429_OPENAI`: Upstream OpenAI API rate limit reached or persisted after retries.
+  - `WRMS_PRO_ERR_429_INTERNAL`: Internal WRMS Pro concurrency lock or rapid-click cooldown triggered before calling OpenAI.
+
+### Recommended OpenAI API Tier Requirements
+
+- Use at least **OpenAI API Usage Tier 1** (paid billing / prepaid balance active) with `gpt-4o-mini` so daily scheduled runs and manual previews stay comfortably under RPM/TPM limits (Tier 1 offers >= 500 RPM and 200,000+ TPM, whereas free/Tier 0 keys are tightly capped at ~3 RPM).
+
+> [!WARNING]
+> Do not click 'Generate & publish now' or 'Retry' multiple times in quick succession, as this will trigger the rate-limit lock.
 
 ## Automated Post Publishing
 
@@ -37,7 +51,7 @@ Articles can be saved in four distinct states:
 - **Published:** Live and indexed on the public `/blog`.
 - **Archived:** Preserved in historical records.
 
-The cron worker at `/api/cron/publish-blog` checks every 15 minutes for scheduled posts whose release timestamp has arrived, automatically transitioning them to `published`. The cron endpoint is secured via `Authorization: Bearer <CRON_SECRET>`.
+The scheduled blog worker promotes due scheduled posts and publishes at most one fresh Australian SEO WRMS Pro article per day at `06:00 Australia/Sydney`. Cron endpoints are secured via `Authorization: Bearer <CRON_SECRET>`.
 
 ## Public Presentation & RSS Feed
 

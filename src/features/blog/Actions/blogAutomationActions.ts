@@ -17,8 +17,11 @@ import {
   type BlogAutomationSettingsInput,
 } from '../Schema/blogAutomationSchema'
 import {
+  BlogAutomationError,
   type BlogExecutionLogEntry,
   type DailyBlogTopic,
+  WRMS_PRO_ERR_429_INTERNAL,
+  WRMS_PRO_ERR_429_OPENAI,
   generateAndPublishOrgBlogPost,
   getOrgBlogExecutionHistory,
   previewOrgAiBlogPost,
@@ -213,7 +216,11 @@ export async function clearBlogAutomationApiKey(): Promise<ActionResult<{ cleare
   }
 }
 
-export async function previewAiBlogPost(): Promise<ActionResult<DailyBlogTopic>> {
+export type BlogAutomationActionResult<T> = ActionResult<T> & {
+  errorCode?: string
+}
+
+export async function previewAiBlogPost(): Promise<BlogAutomationActionResult<DailyBlogTopic>> {
   try {
     const authz = await requirePlatformBlogAutomationAdmin()
     if (!authz.ok || (!authz.ctx.isSuperAdmin && authz.ctx.role !== 'admin')) {
@@ -248,6 +255,17 @@ export async function previewAiBlogPost(): Promise<ActionResult<DailyBlogTopic>>
 
     return { success: true, data: preview }
   } catch (err) {
+    if (err instanceof BlogAutomationError) {
+      return {
+        success: false,
+        error: err.message,
+        code:
+          err.errorCode === WRMS_PRO_ERR_429_OPENAI || err.errorCode === WRMS_PRO_ERR_429_INTERNAL
+            ? 'RATE_LIMITED'
+            : 'INTEGRATION_ERROR',
+        errorCode: err.errorCode,
+      }
+    }
     const normalized = normalizeError(err, { operation: 'read', trustErrorMessages: false })
     return {
       success: false,
@@ -260,7 +278,7 @@ export async function previewAiBlogPost(): Promise<ActionResult<DailyBlogTopic>>
 
 export async function generateAndPublishBlogPostNow(
   trigger: 'manual' | 'retry' = 'manual'
-): Promise<ActionResult<{ slug: string; title?: string }>> {
+): Promise<BlogAutomationActionResult<{ slug: string; title?: string }>> {
   try {
     const authz = await requirePlatformBlogAutomationAdmin()
     if (!authz.ok || (!authz.ctx.isSuperAdmin && authz.ctx.role !== 'admin')) {
@@ -297,12 +315,16 @@ export async function generateAndPublishBlogPostNow(
     })
 
     if (!result.published || !result.slug) {
+      const isRateLimit =
+        result.errorCode === WRMS_PRO_ERR_429_INTERNAL ||
+        result.errorCode === WRMS_PRO_ERR_429_OPENAI
       return {
         success: false,
         error:
           result.skippedReason ||
           'Could not generate an article. Verify your API key, Base URL, and Model name.',
-        code: 'INTEGRATION_ERROR',
+        code: isRateLimit ? 'RATE_LIMITED' : 'INTEGRATION_ERROR',
+        ...(result.errorCode ? { errorCode: result.errorCode } : {}),
       }
     }
 
@@ -323,6 +345,17 @@ export async function generateAndPublishBlogPostNow(
 
     return { success: true, data: { slug: result.slug, title: result.title } }
   } catch (err) {
+    if (err instanceof BlogAutomationError) {
+      return {
+        success: false,
+        error: err.message,
+        code:
+          err.errorCode === WRMS_PRO_ERR_429_OPENAI || err.errorCode === WRMS_PRO_ERR_429_INTERNAL
+            ? 'RATE_LIMITED'
+            : 'INTEGRATION_ERROR',
+        errorCode: err.errorCode,
+      }
+    }
     const normalized = normalizeError(err, { operation: 'write' })
     return {
       success: false,

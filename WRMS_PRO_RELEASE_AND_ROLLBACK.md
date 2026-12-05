@@ -122,3 +122,8 @@ In the event that an issue arises during deployment:
   - Refactored public pages & footers (`/` landing, `/contact`, `/pricing`, `/privacy`, `/terms`, `/use-cases`, `/blog`, `/blog/[slug]`), docs feedback (`Feedback`), `src/lib/support.ts`, `src/lib/seo.ts` JSON-LD schemas (`telephone: +61434930437`), and `content/docs/resources/support.mdx` to consume/align with `SITE_CONTACT`.
   - Removed `"Come say hello at our HQ."`, replaced old `(02) 9138 1894` phone and `(PST)` timezone with Australian Sydney hours, and corrected `"X-WRMS Pro-Signature"` to `"X-WRMS-Signature"` across all 12 `messages/*/settings.json` locale files.
   - Verified with `src/__tests__/lib/site-contact-and-rebrand.test.ts`.
+- **Mission 4 (AI Blog Automation HTTP 429 Backoff, Distributed Concurrency Lock & Australian SEO Prompt):**
+  - Implemented exponential backoff with jitter (`2s`, `4s`, `8s`, max `3` retries) and OpenAI rate-limit header parsing (`x-ratelimit-remaining-*`, `x-ratelimit-reset-*`, `retry-after`) in `src/features/blog/Lib/dailyBlogQueue.ts`.
+  - Added distributed `job_leases` + in-process concurrency lock and 15-second manual/retry cooldown emitting `WRMS_PRO_ERR_429_INTERNAL` vs upstream `WRMS_PRO_ERR_429_OPENAI` in execution history and `/api/admin/blog-automation` HTTP `429` responses.
+  - Upgraded `WRMS_BLOG_AI_SYSTEM_PROMPT` (`gpt-4o-mini`) to enforce Australian English, `logbook servicing`, `ATO GST invoices`, `4WD suspension`, `fleet maintenance`, `Digital Vehicle Inspection (DVI)`, ACL statutory warranty references, `<160` char meta description, and 3–4 H2 subheadings.
+  - Updated `content/docs/administration/blog.mdx` with rate-limit docs, OpenAI Tier guidance, and multi-click warning.

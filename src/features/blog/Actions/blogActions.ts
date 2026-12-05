@@ -6,6 +6,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
 import { logAudit } from '@/lib/audit'
 import { sanitizeHtml } from '../Lib/sanitizeHtml'
+import { convertInternalLinkPlaceholders } from '../Lib/blogSeoHelpers'
 
 export type SaveBlogPostInput = {
   id?: string
@@ -208,7 +209,7 @@ export async function saveBlogPost(input: SaveBlogPostInput) {
       assertAdminBlogAccess(ctx)
       const { organizationId, userId } = ctx
       return withTenant(organizationId, async (tx) => {
-        const cleanContent = sanitizeHtml(input.content)
+        const cleanContent = sanitizeHtml(convertInternalLinkPlaceholders(input.content))
         const readingMinutes = calculateReadingMinutes(cleanContent)
         const baseSlug = generateSlug(input.slug?.trim() || input.title)
         let slug = baseSlug || 'article'

@@ -8,10 +8,15 @@ import { AuthLogo } from '@/components/auth-logo'
 import { getPost, getPosts } from '@/lib/blog'
 import { sanitizeHtml } from '@/features/blog/Lib/sanitizeHtml'
 import {
+  convertInternalLinkPlaceholders,
+  extractBlogFaqs,
+} from '@/features/blog/Lib/blogSeoHelpers'
+import {
   SITE_NAME,
   absoluteUrl,
   articleSchema,
   breadcrumbSchema,
+  faqSchema,
   jsonLd,
   DEFAULT_OG_IMAGE,
 } from '@/lib/seo'
@@ -92,6 +97,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     })
     .slice(0, 3)
 
+  const normalizedContent = convertInternalLinkPlaceholders(post.content)
+  const faqs = extractBlogFaqs(normalizedContent)
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <script
@@ -110,6 +118,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           ),
         }}
       />
+      {faqs.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(faqs)) }}
+        />
+      )}
 
       <header className="border-b border-border">
         <nav className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
@@ -197,13 +211,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               [&_th]:border-b [&_th]:border-border [&_th]:py-2 [&_th]:font-semibold
               [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
           >
-            {post.content.trim().startsWith('<') ? (
+            {normalizedContent.trim().startsWith('<') ? (
               <div
                 className="space-y-4"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(normalizedContent) }}
               />
             ) : (
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{normalizedContent}</ReactMarkdown>
             )}
           </div>
         </article>

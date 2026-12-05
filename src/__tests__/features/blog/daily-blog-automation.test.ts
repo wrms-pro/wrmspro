@@ -62,6 +62,9 @@ vi.mock('@/lib/db', () => {
       findFirst: mocks.mockFindFirstOrg,
       findMany: mocks.mockFindManyOrgs,
     },
+    organizationMember: {
+      findFirst: vi.fn().mockResolvedValue({ userId: 'usr-admin' }),
+    },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => fn(mockDb)),
   }
   return { db: mockDb }
@@ -94,7 +97,19 @@ import {
   getBlogAutomationSettings,
   saveBlogAutomationSettings,
 } from '@/features/blog/Actions/blogAutomationActions'
-import { DAILY_WRMS_BLOG_TOPICS, runDailyBlogPipeline } from '@/features/blog/Lib/dailyBlogQueue'
+import {
+  _resetBlogConcurrencyStateForTests,
+  BlogAutomationError,
+  computeRetryDelayMs,
+  DAILY_WRMS_BLOG_TOPICS,
+  generateAndPublishOrgBlogPost,
+  parseOpenAiRateLimitHeaders,
+  parseOpenAiResetDurationMs,
+  runDailyBlogPipeline,
+  WRMS_BLOG_AI_SYSTEM_PROMPT,
+  WRMS_PRO_ERR_429_INTERNAL,
+  WRMS_PRO_ERR_429_OPENAI,
+} from '@/features/blog/Lib/dailyBlogQueue'
 import { purgeJunkBlogPosts } from '@/features/blog/Lib/purgeJunkBlogPosts'
 import { BLOG_AI_KEYS } from '@/features/blog/Schema/blogAutomationSchema'
 import { CRON_JOBS } from '@/lib/cron/jobs'
@@ -107,6 +122,7 @@ const realFetch = global.fetch
 describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    _resetBlogConcurrencyStateForTests()
     mocks.tenantCalls.length = 0
     process.env.CRON_SECRET = 'super-secret-cron-token'
     delete process.env.BLOG_AUTOMATION_DISABLED
@@ -365,5 +381,233 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
     expect(readRes.data?.hasApiKey).toBe(true)
     expect(readRes.data?.apiKey).toBe(SECRET_MASK)
     expect(JSON.stringify(readRes)).not.toContain('sk-real-secret-999')
+  })
+
+  it('parses OpenAI rate-limit headers and computes exponential backoff + header reset waits', () => {
+    expect(parseOpenAiResetDurationMs('250ms')).toBe(250)
+    expect(parseOpenAiResetDurationMs('4s')).toBe(4000)
+    expect(parseOpenAiResetDurationMs('1m30s')).toBe(90000)
+
+    const headers = new Headers({
+      'x-ratelimit-remaining-requests': '0',
+      'x-ratelimit-reset-requests': '12s',
+      'x-ratelimit-remaining-tokens': '5000',
+      'x-ratelimit-reset-tokens': '2s',
+    })
+    const snapshot = parseOpenAiRateLimitHeaders(headers)
+    expect(snapshot.remainingRequests).toBe(0)
+    expect(snapshot.resetRequestsMs).toBe(12000)
+    expect(snapshot.exhaustedWaitMs).toBe(12000)
+
+    // Attempt 0..2 exponential base = 2s -> 4s -> 8s + deterministic jitter
+    const emptySnap = parseOpenAiRateLimitHeaders(new Headers())
+    expect(computeRetryDelayMs(0, emptySnap, { jitterFn: () => 150 })).toBe(2150)
+    expect(computeRetryDelayMs(1, emptySnap, { jitterFn: () => 150 })).toBe(4150)
+    expect(computeRetryDelayMs(2, emptySnap, { jitterFn: () => 150 })).toBe(8150)
+
+    // Wait respects reset timestamp when exhausted
+    expect(computeRetryDelayMs(0, snapshot, { jitterFn: () => 100 })).toBe(12100)
+  })
+
+  it('retries HTTP 429 with exponential backoff + jitter and succeeds when upstream recovers', async () => {
+    const encryptedKey = encryptSecret('sk-retry-test-key')
+    mocks.mockFindManyOrgs.mockResolvedValue([{ id: 'org-retry', name: 'Melbourne Motors' }])
+    mocks.mockUpdateMany.mockResolvedValue({ count: 0 })
+    mocks.mockAppSettingFindMany.mockResolvedValue([
+      { key: BLOG_AI_KEYS.AUTO_PUBLISH, value: 'true' },
+      { key: BLOG_AI_KEYS.API_KEY, value: encryptedKey },
+      { key: BLOG_AI_KEYS.BASE_URL, value: 'https://api.openai.com/v1' },
+      { key: BLOG_AI_KEYS.MODEL, value: 'gpt-4o-mini' },
+    ])
+    mocks.mockFindFirstPost.mockResolvedValue(null)
+    mocks.mockFindManyPosts.mockResolvedValue([])
+    mocks.mockCreatePost.mockResolvedValue({ id: 'post-recovered' })
+
+    const sleepDurations: number[] = []
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response('rate limit', {
+          status: 429,
+          headers: {
+            'x-ratelimit-remaining-requests': '0',
+            'x-ratelimit-reset-requests': '1s',
+          },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response('rate limit again', {
+          status: 429,
+        })
+      )
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'x-ratelimit-remaining-requests': '10' }),
+        json: async () => ({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  slug: 'acl-warranty-logbook-servicing-australia',
+                  title: 'Logbook Servicing & ACL Warranty Rights for 4WD Owners',
+                  description:
+                    'Australian guide to logbook servicing, ATO GST invoices, 4WD suspension checks, and ACL consumer guarantees.',
+                  readingMinutes: 5,
+                  content:
+                    '<h2>Logbook Servicing Without Voiding Warranty</h2><h2>ATO GST Invoices &amp; 4WD Suspension</h2><h2>Fleet Maintenance with Digital Vehicle Inspection (DVI)</h2><p>Full guide under Australian Consumer Law (ACL).</p>',
+                }),
+              },
+            },
+          ],
+        }),
+      })
+
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    const result = await runDailyBlogPipeline({
+      now: new Date('2026-12-05T06:00:00Z'),
+      retryOptions: {
+        jitterFn: () => 100,
+        sleep: async (ms) => {
+          sleepDurations.push(ms)
+        },
+      },
+    })
+
+    expect(result.dailyPublished).toBe(1)
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(sleepDurations).toEqual([2100, 4100])
+  })
+
+  it('logs WRMS_PRO_ERR_429_OPENAI after exhausting 3 retries and blocks rapid triggers with WRMS_PRO_ERR_429_INTERNAL', async () => {
+    const encryptedKey = encryptSecret('sk-exhaust-test-key')
+    mocks.mockAppSettingFindMany.mockResolvedValue([
+      { key: BLOG_AI_KEYS.AUTO_PUBLISH, value: 'true' },
+      { key: BLOG_AI_KEYS.API_KEY, value: encryptedKey },
+      { key: BLOG_AI_KEYS.BASE_URL, value: 'https://api.openai.com/v1' },
+      { key: BLOG_AI_KEYS.MODEL, value: 'gpt-4o-mini' },
+    ])
+    mocks.mockFindFirstPost.mockResolvedValue(null)
+    mocks.mockFindManyPosts.mockResolvedValue([])
+    mocks.mockAppSettingUpsert.mockResolvedValue({})
+
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(async () => new Response('too many requests', { status: 429 }))
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    const sleepCalls: number[] = []
+    await expect(
+      generateAndPublishOrgBlogPost('org-429', {
+        now: new Date('2026-12-05T06:00:00Z'),
+        force: true,
+        requireAutoPublishEnabled: false,
+        trigger: 'manual',
+        retryOptions: {
+          jitterFn: () => 50,
+          sleep: async (ms) => {
+            sleepCalls.push(ms)
+          },
+        },
+      })
+    ).rejects.toThrow(WRMS_PRO_ERR_429_OPENAI)
+
+    // 1 initial attempt + 3 retries = 4 calls, waits ~2s, 4s, 8s
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+    expect(sleepCalls).toEqual([2050, 4050, 8050])
+
+    // Immediate manual retry inside cooldown returns WRMS_PRO_ERR_429_INTERNAL without hitting OpenAI
+    fetchMock.mockClear()
+    const lockedOutcome = await generateAndPublishOrgBlogPost('org-429', {
+      now: new Date('2026-12-05T06:00:05Z'),
+      force: true,
+      requireAutoPublishEnabled: false,
+      trigger: 'retry',
+    })
+    expect(lockedOutcome.published).toBe(false)
+    expect(lockedOutcome.errorCode).toBe(WRMS_PRO_ERR_429_INTERNAL)
+    expect(lockedOutcome.skippedReason).toContain(WRMS_PRO_ERR_429_INTERNAL)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('prevents concurrent runs on the same org cleanly with WRMS_PRO_ERR_429_INTERNAL', async () => {
+    const encryptedKey = encryptSecret('sk-concurrent-key')
+    mocks.mockAppSettingFindMany.mockResolvedValue([
+      { key: BLOG_AI_KEYS.AUTO_PUBLISH, value: 'true' },
+      { key: BLOG_AI_KEYS.API_KEY, value: encryptedKey },
+      { key: BLOG_AI_KEYS.BASE_URL, value: 'https://api.openai.com/v1' },
+      { key: BLOG_AI_KEYS.MODEL, value: 'gpt-4o-mini' },
+    ])
+    mocks.mockFindFirstPost.mockResolvedValue(null)
+    mocks.mockFindManyPosts.mockResolvedValue([])
+    mocks.mockCreatePost.mockResolvedValue({ id: 'post-conc-1' })
+
+    let releaseFetch!: () => void
+    const firstFetchGate = new Promise<void>((resolve) => {
+      releaseFetch = resolve
+    })
+
+    const fetchMock = vi.fn().mockImplementationOnce(async () => {
+      await firstFetchGate
+      return {
+        ok: true,
+        status: 200,
+        headers: new Headers(),
+        json: async () => ({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  slug: 'concurrent-lock-verified',
+                  title: 'Workshop DVI Guide',
+                  description: 'Digital Vehicle Inspection guide for Australian workshops.',
+                  readingMinutes: 4,
+                  content: '<h2>DVI Overview</h2><p>Clean report.</p>',
+                }),
+              },
+            },
+          ],
+        }),
+      }
+    })
+    global.fetch = fetchMock as unknown as typeof fetch
+
+    const p1 = generateAndPublishOrgBlogPost('org-lock', {
+      now: new Date('2026-12-05T06:00:00Z'),
+      force: true,
+      requireAutoPublishEnabled: false,
+      trigger: 'cron',
+    })
+    // Wait a microtask tick so p1 enters fetch and holds the lock
+    await new Promise((r) => setTimeout(r, 15))
+
+    const p2 = await generateAndPublishOrgBlogPost('org-lock', {
+      now: new Date('2026-12-05T06:00:01Z'),
+      force: true,
+      requireAutoPublishEnabled: false,
+      trigger: 'manual',
+    })
+
+    expect(p2.published).toBe(false)
+    expect(p2.errorCode).toBe(WRMS_PRO_ERR_429_INTERNAL)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    releaseFetch()
+    const res1 = await p1
+    expect(res1.published).toBe(true)
+    expect(BlogAutomationError).toBeDefined()
+  })
+
+  it('enforces Australian SEO themes, ACL compliance, and structural rules in the AI system prompt', () => {
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('WRMS Pro')
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('logbook servicing')
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('ATO GST invoices')
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('4WD suspension')
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('fleet maintenance')
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('Digital Vehicle Inspection (DVI)')
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('Australian Consumer Law (ACL)')
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('160 characters')
+    expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('3 to 4 structured <h2> subheadings')
   })
 })

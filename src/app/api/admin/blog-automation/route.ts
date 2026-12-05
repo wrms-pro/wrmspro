@@ -98,12 +98,27 @@ export async function POST(request: Request) {
   }
 
   const action = body.action || 'publish_now'
+  const statusForCode = (code?: string, errorCode?: string) => {
+    if (code === 'AUTHORIZATION_ERROR') return 403
+    if (
+      code === 'RATE_LIMITED' ||
+      errorCode === 'WRMS_PRO_ERR_429_OPENAI' ||
+      errorCode === 'WRMS_PRO_ERR_429_INTERNAL'
+    ) {
+      return 429
+    }
+    return 400
+  }
+
   if (action === 'preview') {
     const previewRes = await previewAiBlogPost()
     if (!previewRes.success || !previewRes.data) {
       return NextResponse.json(
-        { error: previewRes.error || 'Preview generation failed' },
-        { status: previewRes.code === 'AUTHORIZATION_ERROR' ? 403 : 400 }
+        {
+          error: previewRes.error || 'Preview generation failed',
+          code: previewRes.errorCode ?? previewRes.code,
+        },
+        { status: statusForCode(previewRes.code, previewRes.errorCode) }
       )
     }
     return NextResponse.json({ success: true, preview: previewRes.data })
@@ -116,8 +131,11 @@ export async function POST(request: Request) {
 
   if (!pubRes.success || !pubRes.data) {
     return NextResponse.json(
-      { error: pubRes.error || 'Publish trigger failed' },
-      { status: pubRes.code === 'AUTHORIZATION_ERROR' ? 403 : 400 }
+      {
+        error: pubRes.error || 'Publish trigger failed',
+        code: pubRes.errorCode ?? pubRes.code,
+      },
+      { status: statusForCode(pubRes.code, pubRes.errorCode) }
     )
   }
 

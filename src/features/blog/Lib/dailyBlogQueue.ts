@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { revalidatePath } from 'next/cache'
@@ -14,10 +15,56 @@ import {
   DEFAULT_BLOG_AI_MODEL,
 } from '../Schema/blogAutomationSchema'
 import { sanitizeHtml } from './sanitizeHtml'
+import { convertInternalLinkPlaceholders } from './blogSeoHelpers'
 
 export { BLOG_CRON_TIMEZONE }
 
 const log = logger.child({ component: 'daily-blog-automation' })
+
+export const WRMS_PRO_ERR_429_OPENAI = 'WRMS_PRO_ERR_429_OPENAI' as const
+export const WRMS_PRO_ERR_429_INTERNAL = 'WRMS_PRO_ERR_429_INTERNAL' as const
+
+export const MAX_AI_RETRIES = 3
+export const BASE_RETRY_DELAY_MS = 2_000
+export const MAX_RATE_LIMIT_WAIT_MS = 65_000
+export const BLOG_LOCK_TTL_MS = 5 * 60 * 1000
+export const BLOG_MANUAL_COOLDOWN_MS = 15_000
+
+const LOCK_HOLDER_ID = randomUUID()
+const activeInProcessLocks = new Set<string>()
+const lastManualTriggerAtMs = new Map<string, number>()
+
+export class BlogAutomationError extends Error {
+  readonly errorCode: string
+  readonly httpStatus: number
+  readonly retryAfterMs?: number
+
+  constructor(
+    errorCode: string,
+    message: string,
+    options: { httpStatus?: number; retryAfterMs?: number } = {}
+  ) {
+    super(message)
+    this.name = 'BlogAutomationError'
+    this.errorCode = errorCode
+    this.httpStatus = options.httpStatus ?? 500
+    this.retryAfterMs = options.retryAfterMs
+  }
+}
+
+export const WRMS_BLOG_AI_SYSTEM_PROMPT = [
+  'You are a senior Australian automotive workshop operations editor writing for WRMS Pro (https://www.wrmspro.com.au), a proprietary Australian workshop management software platform.',
+  'Maintain a professional, authoritative tone tailored specifically to Australian vehicle owners and independent workshop operators.',
+  'Use authentic Australian English spelling and terminology throughout (tyres, labour, servicing, logbook, GST, ABN, rego, 4WD, utes). Never mention competitor software brands.',
+  'Naturally incorporate core Australian automotive themes where appropriate: "logbook servicing", "ATO GST invoices", "4WD suspension", "fleet maintenance", and "Digital Vehicle Inspection (DVI)".',
+  'Reference Australian Consumer Law (ACL) statutory warranty and consumer guarantee compliance wherever servicing, repairs, parts, or customer rights are discussed.',
+  'Enforce this exact output structure and return strict JSON only with keys:',
+  '- slug: kebab-case ASCII URL slug (unique, concise).',
+  '- title: Catchy H1 Title (max 65 characters) containing a high-intent primary Australian SEO keyword (rendered as the article <h1>).',
+  '- description: Compelling Meta Description strictly under 160 characters (120–158 characters) optimised for search click-through.',
+  '- readingMinutes: integer between 3 and 6.',
+  '- content: Clean semantic HTML using only h2, h3, p, ul, ol, li, strong, em, a tags with 3 to 4 structured <h2> subheadings covering practical actionable advice, ACL/ATO context, WRMS Pro workflows, 2-3 real contextual internal <a href="/use-cases/..." title="..."> anchor links (never bracketed placeholders), and an ending <h2>Frequently Asked Questions</h2> block with 3 concise Q&A pairs formatted as <p><strong>Q:</strong> ...</p><p><strong>A:</strong> ...</p> (40-60 words per answer) for FAQPage JSON-LD.',
+].join(' ')
 
 export interface DailyBlogTopic {
   slug: string
@@ -35,6 +82,7 @@ export interface BlogExecutionLogEntry {
   sydneyDate: string
   status: 'published' | 'skipped' | 'failed'
   trigger: 'cron' | 'manual' | 'retry'
+  errorCode?: string | null
   slug?: string | null
   title?: string | null
   reason?: string | null
@@ -324,7 +372,7 @@ async function recordOrgBlogExecutionLog(
       }
 
       const cleanReason = entry.reason
-        ? entry.reason.replace(/sk-[A-Za-z0-9_-]+/g, '[redacted]')
+        ? entry.reason.replace(/(?:Bearer\s+)?sk-[A-Za-z0-9_-]+/gi, '[redacted]')
         : null
       const next: BlogExecutionLogEntry[] = [
         {
@@ -353,84 +401,398 @@ async function recordOrgBlogExecutionLog(
   }
 }
 
+export interface OpenAiRateLimitSnapshot {
+  remainingRequests: number | null
+  resetRequestsMs: number | null
+  remainingTokens: number | null
+  resetTokensMs: number | null
+  retryAfterMs: number | null
+  exhaustedWaitMs: number | null
+}
+
+export interface RetryTimingOptions {
+  maxRetries?: number
+  baseDelayMs?: number
+  maxWaitMs?: number
+  sleep?: (ms: number) => Promise<void>
+  jitterFn?: () => number
+  nowMs?: () => number
+}
+
+function defaultSleep(ms: number): Promise<void> {
+  if (ms <= 0) return Promise.resolve()
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function defaultJitterMs(): number {
+  return Math.floor(Math.random() * 500)
+}
+
+/**
+ * Parses OpenAI rate-limit reset strings (`"250ms"`, `"1.5s"`, `"1m30s"`, `"2h1m"`,
+ * numeric seconds from `Retry-After`, or HTTP dates / epoch timestamps) into milliseconds.
+ */
+export function parseOpenAiResetDurationMs(
+  raw: string | null | undefined,
+  nowMs: number = Date.now()
+): number | null {
+  if (!raw) return null
+  const value = raw.trim()
+  if (!value) return null
+
+  if (/^\d+(\.\d+)?$/.test(value)) {
+    const secs = Number(value)
+    if (!Number.isFinite(secs)) return null
+    // Treat huge integers (> 1e12) as epoch ms or > 1e9 as epoch seconds
+    if (secs >= 1e12) return Math.max(0, Math.round(secs - nowMs))
+    if (secs >= 1e9) return Math.max(0, Math.round(secs * 1000 - nowMs))
+    return Math.max(0, Math.round(secs * 1000))
+  }
+
+  let totalMs = 0
+  let matchedUnit = false
+  const unitRe = /(\d+(?:\.\d+)?)(ms|h|m|s)/gi
+  for (const m of value.matchAll(unitRe)) {
+    matchedUnit = true
+    const num = Number(m[1])
+    const unit = m[2].toLowerCase()
+    if (!Number.isFinite(num)) continue
+    if (unit === 'ms') totalMs += num
+    else if (unit === 's') totalMs += num * 1000
+    else if (unit === 'm') totalMs += num * 60_000
+    else if (unit === 'h') totalMs += num * 3_600_000
+  }
+  if (matchedUnit) {
+    return Math.max(0, Math.round(totalMs))
+  }
+
+  const parsedDate = Date.parse(value)
+  if (!Number.isNaN(parsedDate)) {
+    return Math.max(0, parsedDate - nowMs)
+  }
+
+  return null
+}
+
+function parseOptionalHeaderInt(raw: string | null | undefined): number | null {
+  if (raw == null || raw.trim() === '') return null
+  const n = Number(raw)
+  return Number.isFinite(n) ? n : null
+}
+
+export function parseOpenAiRateLimitHeaders(
+  headers: Pick<Headers, 'get'> | null | undefined,
+  nowMs: number = Date.now()
+): OpenAiRateLimitSnapshot {
+  if (!headers || typeof headers.get !== 'function') {
+    return {
+      remainingRequests: null,
+      resetRequestsMs: null,
+      remainingTokens: null,
+      resetTokensMs: null,
+      retryAfterMs: null,
+      exhaustedWaitMs: null,
+    }
+  }
+
+  const remainingRequests = parseOptionalHeaderInt(headers.get('x-ratelimit-remaining-requests'))
+  const resetRequestsMs = parseOpenAiResetDurationMs(
+    headers.get('x-ratelimit-reset-requests'),
+    nowMs
+  )
+  const remainingTokens = parseOptionalHeaderInt(headers.get('x-ratelimit-remaining-tokens'))
+  const resetTokensMs = parseOpenAiResetDurationMs(headers.get('x-ratelimit-reset-tokens'), nowMs)
+
+  const retryAfterMsRaw = headers.get('retry-after-ms')
+  const retryAfterRaw = headers.get('retry-after')
+  const retryAfterMs =
+    retryAfterMsRaw != null && /^\d+(\.\d+)?$/.test(retryAfterMsRaw.trim())
+      ? Math.max(0, Math.round(Number(retryAfterMsRaw)))
+      : parseOpenAiResetDurationMs(retryAfterRaw, nowMs)
+
+  const candidates: number[] = []
+  if (remainingRequests !== null && remainingRequests <= 0 && resetRequestsMs !== null) {
+    candidates.push(resetRequestsMs)
+  }
+  if (remainingTokens !== null && remainingTokens <= 0 && resetTokensMs !== null) {
+    candidates.push(resetTokensMs)
+  }
+
+  const exhaustedWaitMs = candidates.length > 0 ? Math.max(...candidates) : null
+
+  return {
+    remainingRequests,
+    resetRequestsMs,
+    remainingTokens,
+    resetTokensMs,
+    retryAfterMs,
+    exhaustedWaitMs,
+  }
+}
+
+export function computeRetryDelayMs(
+  attempt: number,
+  rateInfo: OpenAiRateLimitSnapshot,
+  options: RetryTimingOptions = {}
+): number {
+  const baseDelayMs = options.baseDelayMs ?? BASE_RETRY_DELAY_MS
+  const maxWaitMs = options.maxWaitMs ?? MAX_RATE_LIMIT_WAIT_MS
+  const jitter = Math.max(0, (options.jitterFn ?? defaultJitterMs)())
+
+  // Exponential backoff: e.g. 2s -> 4s -> 8s plus jitter
+  const exponentialMs = baseDelayMs * 2 ** attempt + jitter
+
+  // If OpenAI headers report 0 remaining requests/tokens (or Retry-After), wait at least
+  // until the reset timestamp (+ small jitter to clear clock boundaries).
+  const headerWaitCandidates = [rateInfo.exhaustedWaitMs ?? 0, rateInfo.retryAfterMs ?? 0]
+  const headerWait = Math.max(...headerWaitCandidates)
+  const effectiveMs = headerWait > 0 ? Math.max(headerWait + jitter, exponentialMs) : exponentialMs
+
+  return Math.min(effectiveMs, maxWaitMs)
+}
+
+async function acquireBlogConcurrencyLock(
+  name: string,
+  ttlMs: number = BLOG_LOCK_TTL_MS
+): Promise<boolean> {
+  if (activeInProcessLocks.has(name)) {
+    return false
+  }
+  activeInProcessLocks.add(name)
+
+  try {
+    if (typeof (db as { $queryRaw?: unknown }).$queryRaw === 'function') {
+      const rows = await db.$queryRaw<{ holder: string }[]>`
+        INSERT INTO "job_leases" ("name", "holder", "expiresAt", "startedAt", "updatedAt")
+        VALUES (
+          ${name},
+          ${LOCK_HOLDER_ID},
+          NOW() + (${ttlMs} * INTERVAL '1 millisecond'),
+          NOW(),
+          NOW()
+        )
+        ON CONFLICT ("name") DO UPDATE
+          SET "holder"    = EXCLUDED."holder",
+              "expiresAt" = EXCLUDED."expiresAt",
+              "startedAt" = NOW(),
+              "updatedAt" = NOW()
+          WHERE "job_leases"."expiresAt" < NOW()
+        RETURNING "holder"
+      `
+      if (Array.isArray(rows) && rows.length === 0) {
+        activeInProcessLocks.delete(name)
+        return false
+      }
+    }
+    return true
+  } catch (err) {
+    // If job_leases table cannot be reached (e.g. partial test env), keep the
+    // in-process guard and log a structured warning instead of hard-crashing.
+    log.warn('Distributed job_leases check fell back to in-process lock', {
+      lockName: name,
+      err: err instanceof Error ? err.message : String(err),
+    })
+    return true
+  }
+}
+
+async function releaseBlogConcurrencyLock(name: string): Promise<void> {
+  activeInProcessLocks.delete(name)
+  try {
+    if (typeof (db as { $executeRaw?: unknown }).$executeRaw === 'function') {
+      await db.$executeRaw`
+        UPDATE "job_leases"
+           SET "expiresAt" = NOW(), "updatedAt" = NOW()
+         WHERE "name" = ${name} AND "holder" = ${LOCK_HOLDER_ID}
+      `
+    }
+  } catch {
+    // Lease expires cleanly after TTL if release fails.
+  }
+}
+
+function clampMetaDescription(text: string): string {
+  const cleaned = text.replace(/\s+/g, ' ').trim()
+  if (cleaned.length <= 160) return cleaned
+  const sliced = cleaned.slice(0, 157).replace(/\s+\S*$/, '')
+  return `${sliced || cleaned.slice(0, 157)}...`
+}
+
 async function requestAiArticleFromEndpoint(
   config: OrgBlogAiConfig,
   existingSlugs: Set<string>,
-  workshopName?: string
+  workshopName?: string,
+  retryOptions: RetryTimingOptions = {}
 ): Promise<DailyBlogTopic | null> {
+  const maxRetries = retryOptions.maxRetries ?? MAX_AI_RETRIES
+  const sleep = retryOptions.sleep ?? defaultSleep
+  const nowMs = retryOptions.nowMs ?? (() => Date.now())
+
   const avoid = Array.from(existingSlugs).slice(-20).join(', ')
   const topicDirective = config.keywords.trim()
-    ? `Focus specifically on these workshop keywords/topics where natural: ${config.keywords.trim()}.`
-    : 'Focus on Australian automotive repair workshops, GST/ATO tax invoice compliance, Australian Consumer Law (ACL) statutory warranties, digital vehicle inspections (DVI), fleet maintenance, or parts & tyre inventory profitability.'
+    ? `Focus specifically on these workshop keywords/topics where natural: ${config.keywords.trim()}. Ensure coverage ties cleanly into logbook servicing, ATO GST invoices, 4WD suspension, fleet maintenance, or Digital Vehicle Inspection (DVI).`
+    : 'Incorporate relevant Australian automotive workshop themes naturally: logbook servicing, ATO GST invoices, 4WD suspension, fleet maintenance, and Digital Vehicle Inspection (DVI).'
 
-  const response = await fetch(`${config.baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${config.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: config.model,
-      temperature: 0.65,
-      response_format: { type: 'json_object' },
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a senior automotive workshop operations editor writing for WRMS Pro (https://www.wrmspro.com.au), an Australian workshop management software platform. Produce 100% original, practical, SEO-friendly articles using Australian English spelling (tyres, labour, servicing, GST, ABN, rego). Never mention competitor brands. Return strict JSON with keys: slug (kebab-case ASCII), title (max 65 chars), description (100-155 chars), readingMinutes (integer 3-6), and content (clean HTML using h2, h3, p, ul, ol, li, strong, em tags only).',
-        },
-        {
-          role: 'user',
-          content: `Write one complete WRMS Pro blog article${workshopName ? ` for ${workshopName}` : ''}. ${topicDirective} Never reuse these slugs: ${avoid}`,
-        },
-      ],
-    }),
+  const requestBody = JSON.stringify({
+    model: config.model,
+    temperature: 0.65,
+    response_format: { type: 'json_object' },
+    messages: [
+      {
+        role: 'system',
+        content: WRMS_BLOG_AI_SYSTEM_PROMPT,
+      },
+      {
+        role: 'user',
+        content: `Write one complete WRMS Pro blog article${workshopName ? ` tailored for ${workshopName}` : ''} following all Australian SEO, ACL compliance, and HTML structure rules (1 H1-equivalent title, meta description under 160 characters, and 3-4 H2 subheadings). ${topicDirective} Never reuse these slugs: ${avoid}`,
+      },
+    ],
   })
 
-  if (!response.ok) {
-    throw new Error(`AI blog endpoint returned HTTP ${response.status}`)
+  let lastResponseStatus = 0
+  let lastWaitMs = 0
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    let response: Response
+    try {
+      response = await fetch(`${config.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.apiKey}`,
+        },
+        body: requestBody,
+      })
+    } catch (networkErr) {
+      if (attempt < maxRetries) {
+        const delayMs = computeRetryDelayMs(
+          attempt,
+          parseOpenAiRateLimitHeaders(undefined, nowMs()),
+          retryOptions
+        )
+        log.warn('AI blog endpoint network error; retrying with exponential backoff', {
+          attempt: attempt + 1,
+          maxRetries,
+          delayMs,
+          err: networkErr instanceof Error ? networkErr.message : String(networkErr),
+        })
+        await sleep(delayMs)
+        continue
+      }
+      throw networkErr
+    }
+
+    lastResponseStatus = response.status
+    const rateInfo = parseOpenAiRateLimitHeaders(response.headers, nowMs())
+
+    if (response.status === 429) {
+      const waitMs = computeRetryDelayMs(attempt, rateInfo, retryOptions)
+      lastWaitMs = waitMs
+
+      if (attempt < maxRetries) {
+        log.warn(`${WRMS_PRO_ERR_429_OPENAI}: HTTP 429 received; pausing before retry`, {
+          errorCode: WRMS_PRO_ERR_429_OPENAI,
+          attempt: attempt + 1,
+          maxRetries,
+          waitMs,
+          remainingRequests: rateInfo.remainingRequests,
+          remainingTokens: rateInfo.remainingTokens,
+        })
+        await sleep(waitMs)
+        continue
+      }
+
+      log.error(`${WRMS_PRO_ERR_429_OPENAI}: Exhausted retries after HTTP 429`, {
+        errorCode: WRMS_PRO_ERR_429_OPENAI,
+        attempts: attempt + 1,
+        remainingRequests: rateInfo.remainingRequests,
+        remainingTokens: rateInfo.remainingTokens,
+      })
+      throw new BlogAutomationError(
+        WRMS_PRO_ERR_429_OPENAI,
+        `${WRMS_PRO_ERR_429_OPENAI}: OpenAI API rate limit reached after ${maxRetries} retries. Check your OpenAI usage tier and retry later.`,
+        { httpStatus: 429, retryAfterMs: lastWaitMs }
+      )
+    }
+
+    if (response.status >= 500 && response.status < 600 && attempt < maxRetries) {
+      const delayMs = computeRetryDelayMs(attempt, rateInfo, retryOptions)
+      log.warn('AI blog endpoint returned transient 5xx; retrying with exponential backoff', {
+        status: response.status,
+        attempt: attempt + 1,
+        maxRetries,
+        delayMs,
+      })
+      await sleep(delayMs)
+      continue
+    }
+
+    if (!response.ok) {
+      throw new Error(`WRMS Pro AI endpoint error: HTTP ${response.status}`)
+    }
+
+    // Even when HTTP 200 succeeded, if headers indicate 0 requests/tokens left, pause until reset
+    // before the caller loops to another task or returns under tight RPM/TPM limits.
+    if (rateInfo.exhaustedWaitMs !== null && rateInfo.exhaustedWaitMs > 0) {
+      const pauseMs = Math.min(
+        rateInfo.exhaustedWaitMs + 150,
+        retryOptions.maxWaitMs ?? MAX_RATE_LIMIT_WAIT_MS
+      )
+      log.info('OpenAI rate-limit bucket hit 0 remaining after success; pausing until reset', {
+        pauseMs,
+        remainingRequests: rateInfo.remainingRequests,
+        remainingTokens: rateInfo.remainingTokens,
+      })
+      await sleep(pauseMs)
+    }
+
+    const payload = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string | null } }>
+    }
+    const raw = payload.choices?.[0]?.message?.content
+    if (!raw) return null
+
+    const parsed = JSON.parse(raw) as Partial<DailyBlogTopic>
+    if (!parsed.slug || !parsed.title || !parsed.content) return null
+
+    const cleanSlug = parsed.slug
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/(^-|-$)/g, '')
+    if (!cleanSlug) return null
+
+    const coverImage = pickBlogAssetForTopic(
+      `${parsed.title} ${config.keywords} ${parsed.description ?? ''}`
+    )
+    const sanitizedBody = sanitizeHtml(convertInternalLinkPlaceholders(parsed.content))
+    const contentWithFigure = sanitizedBody.includes('<img')
+      ? sanitizedBody
+      : `${sanitizedBody}\n<figure><img src="${coverImage}" alt="${parsed.title.replace(/"/g, '&quot;')}" /><figcaption>WRMS Pro Workshop Management Guide — Built for Australian Repairers</figcaption></figure>`
+
+    return {
+      slug: cleanSlug,
+      title: parsed.title.trim(),
+      description: clampMetaDescription(parsed.description || parsed.title),
+      coverImage,
+      author: 'WRMS Pro Editorial Team',
+      readingMinutes:
+        typeof parsed.readingMinutes === 'number' && parsed.readingMinutes > 0
+          ? Math.round(parsed.readingMinutes)
+          : 4,
+      content: contentWithFigure,
+    }
   }
 
-  const payload = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string | null } }>
-  }
-  const raw = payload.choices?.[0]?.message?.content
-  if (!raw) return null
-
-  const parsed = JSON.parse(raw) as Partial<DailyBlogTopic>
-  if (!parsed.slug || !parsed.title || !parsed.content) return null
-
-  const cleanSlug = parsed.slug
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-  if (!cleanSlug) return null
-
-  const coverImage = pickBlogAssetForTopic(
-    `${parsed.title} ${config.keywords} ${parsed.description ?? ''}`
+  throw new BlogAutomationError(
+    WRMS_PRO_ERR_429_OPENAI,
+    `${WRMS_PRO_ERR_429_OPENAI}: AI blog generation aborted after HTTP ${lastResponseStatus}`,
+    { httpStatus: lastResponseStatus || 429, retryAfterMs: lastWaitMs }
   )
-  const sanitizedBody = sanitizeHtml(parsed.content)
-  const contentWithFigure = sanitizedBody.includes('<img')
-    ? sanitizedBody
-    : `${sanitizedBody}\n<figure><img src="${coverImage}" alt="${parsed.title.replace(/"/g, '&quot;')}" /><figcaption>WRMS Pro Workshop Management Guide — Built for Australian Repairers</figcaption></figure>`
-
-  return {
-    slug: cleanSlug,
-    title: parsed.title.trim(),
-    description: (parsed.description || parsed.title).trim(),
-    coverImage,
-    author: 'WRMS Pro Editorial Team',
-    readingMinutes:
-      typeof parsed.readingMinutes === 'number' && parsed.readingMinutes > 0
-        ? Math.round(parsed.readingMinutes)
-        : 4,
-    content: contentWithFigure,
-  }
 }
 
 export async function previewOrgAiBlogPost(
   organizationId: string,
-  options: { workshopName?: string } = {}
+  options: { workshopName?: string; retryOptions?: RetryTimingOptions } = {}
 ): Promise<DailyBlogTopic> {
   if (isAutomationKillSwitchActive()) {
     throw new Error('Global blog automation kill-switch is active')
@@ -439,29 +801,48 @@ export async function previewOrgAiBlogPost(
     throw new Error('Preview via external AI is disabled in demo context')
   }
 
-  const config = await readOrgBlogAiConfig(organizationId)
-  if (!config.apiKey) {
-    throw new Error('No valid blog AI API key configured for this organization')
+  const lockName = `blog-preview:${organizationId}`
+  const acquired = await acquireBlogConcurrencyLock(lockName)
+  if (!acquired) {
+    throw new BlogAutomationError(
+      WRMS_PRO_ERR_429_INTERNAL,
+      `${WRMS_PRO_ERR_429_INTERNAL}: Another blog preview or publish job is already running. Please wait a moment before trying again.`,
+      { httpStatus: 429, retryAfterMs: BLOG_MANUAL_COOLDOWN_MS }
+    )
   }
 
-  const [dbExistingPosts, mdSlugs] = await Promise.all([
-    withTenant(organizationId, (tx) =>
-      tx.blogPost.findMany({
-        where: { organizationId },
-        select: { slug: true },
-        take: 500,
-      })
-    ),
-    readExistingMarkdownSlugs(),
-  ])
-  const existingSlugs = new Set<string>(mdSlugs)
-  for (const row of dbExistingPosts) existingSlugs.add(row.slug)
+  try {
+    const config = await readOrgBlogAiConfig(organizationId)
+    if (!config.apiKey) {
+      throw new Error('No valid blog AI API key configured for this organization')
+    }
 
-  const article = await requestAiArticleFromEndpoint(config, existingSlugs, options.workshopName)
-  if (!article) {
-    throw new Error('AI provider returned an empty or malformed article payload')
+    const [dbExistingPosts, mdSlugs] = await Promise.all([
+      withTenant(organizationId, (tx) =>
+        tx.blogPost.findMany({
+          where: { organizationId },
+          select: { slug: true },
+          take: 500,
+        })
+      ),
+      readExistingMarkdownSlugs(),
+    ])
+    const existingSlugs = new Set<string>(mdSlugs)
+    for (const row of dbExistingPosts) existingSlugs.add(row.slug)
+
+    const article = await requestAiArticleFromEndpoint(
+      config,
+      existingSlugs,
+      options.workshopName,
+      options.retryOptions
+    )
+    if (!article) {
+      throw new Error('AI provider returned an empty or malformed article payload')
+    }
+    return article
+  } finally {
+    await releaseBlogConcurrencyLock(lockName)
   }
-  return article
 }
 
 export async function generateAndPublishOrgBlogPost(
@@ -472,9 +853,18 @@ export async function generateAndPublishOrgBlogPost(
     requireAutoPublishEnabled?: boolean
     workshopName?: string
     trigger?: 'cron' | 'manual' | 'retry'
+    retryOptions?: RetryTimingOptions
+    skipCooldown?: boolean
   } = {}
-): Promise<{ published: boolean; slug: string | null; title?: string; skippedReason?: string }> {
+): Promise<{
+  published: boolean
+  slug: string | null
+  title?: string
+  errorCode?: string
+  skippedReason?: string
+}> {
   const now = options.now ?? new Date()
+  const nowMs = now.getTime()
   const sydneyDate = getSydneyDateString(now)
   const trigger = options.trigger ?? (options.force ? 'manual' : 'cron')
 
@@ -512,7 +902,7 @@ export async function generateAndPublishOrgBlogPost(
   }
 
   if (!options.force) {
-    const windowStart = new Date(now.getTime() - DAILY_WINDOW_MS)
+    const windowStart = new Date(nowMs - DAILY_WINDOW_MS)
     const recentAutoPost = await withTenant(organizationId, (tx) =>
       tx.blogPost.findFirst({
         where: {
@@ -539,96 +929,176 @@ export async function generateAndPublishOrgBlogPost(
     }
   }
 
-  const [dbExistingPosts, mdSlugs] = await Promise.all([
-    withTenant(organizationId, (tx) =>
-      tx.blogPost.findMany({
-        where: { organizationId },
-        select: { slug: true },
-        take: 500,
+  if ((trigger === 'manual' || trigger === 'retry') && !options.skipCooldown) {
+    const prevManualMs = lastManualTriggerAtMs.get(organizationId)
+    if (
+      prevManualMs !== undefined &&
+      nowMs - prevManualMs < BLOG_MANUAL_COOLDOWN_MS &&
+      nowMs >= prevManualMs
+    ) {
+      const waitSeconds = Math.ceil((BLOG_MANUAL_COOLDOWN_MS - (nowMs - prevManualMs)) / 1000)
+      const lockMsg = `${WRMS_PRO_ERR_429_INTERNAL}: Rate-limit cooldown active for manual/retry triggers. Wait ${waitSeconds}s before trying again.`
+      log.warn(`${WRMS_PRO_ERR_429_INTERNAL}: Cooldown blocked rapid manual/retry trigger`, {
+        errorCode: WRMS_PRO_ERR_429_INTERNAL,
+        organizationId,
+        trigger,
+        waitSeconds,
       })
-    ),
-    readExistingMarkdownSlugs(),
-  ])
-
-  const existingSlugs = new Set<string>(mdSlugs)
-  for (const row of dbExistingPosts) existingSlugs.add(row.slug)
-
-  let article: DailyBlogTopic | null = null
-  try {
-    article = await requestAiArticleFromEndpoint(config, existingSlugs, options.workshopName)
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'AI generation failed'
-    await recordOrgBlogExecutionLog(organizationId, {
-      timestamp: now.toISOString(),
-      sydneyDate,
-      status: 'failed',
-      trigger,
-      reason: message,
-    })
-    throw err
+      await recordOrgBlogExecutionLog(organizationId, {
+        timestamp: now.toISOString(),
+        sydneyDate,
+        status: 'failed',
+        trigger,
+        errorCode: WRMS_PRO_ERR_429_INTERNAL,
+        reason: lockMsg,
+      })
+      return {
+        published: false,
+        slug: null,
+        errorCode: WRMS_PRO_ERR_429_INTERNAL,
+        skippedReason: lockMsg,
+      }
+    }
   }
 
-  if (!article) {
-    const reason = 'AI provider returned an empty or malformed article payload'
+  const orgLockName = `blog-publish:${organizationId}`
+  const acquired = await acquireBlogConcurrencyLock(orgLockName)
+  if (!acquired) {
+    const lockMsg = `${WRMS_PRO_ERR_429_INTERNAL}: Concurrency lock active — another WRMS Pro blog generation run is already in progress for this organization.`
+    log.warn(`${WRMS_PRO_ERR_429_INTERNAL}: Concurrent blog generation blocked by lock`, {
+      errorCode: WRMS_PRO_ERR_429_INTERNAL,
+      organizationId,
+      trigger,
+    })
     await recordOrgBlogExecutionLog(organizationId, {
       timestamp: now.toISOString(),
       sydneyDate,
       status: 'failed',
       trigger,
-      reason,
+      errorCode: WRMS_PRO_ERR_429_INTERNAL,
+      reason: lockMsg,
     })
     return {
       published: false,
       slug: null,
-      skippedReason: reason,
+      errorCode: WRMS_PRO_ERR_429_INTERNAL,
+      skippedReason: lockMsg,
     }
   }
 
-  let finalSlug = article.slug
-  await withTenant(organizationId, async (tx) => {
-    const collision = await tx.blogPost.findFirst({
-      where: { organizationId, slug: finalSlug },
-      select: { id: true },
-    })
-    if (collision) {
-      finalSlug = `${finalSlug}-${sydneyDate}-${Math.random().toString(36).slice(2, 6)}`
-    }
-
-    await tx.blogPost.create({
-      data: {
-        organizationId,
-        title: article.title,
-        slug: finalSlug,
-        description: article.description,
-        coverImage: article.coverImage,
-        content: article.content,
-        author: article.author,
-        status: 'published',
-        publishedAt: now,
-        readingMinutes: article.readingMinutes,
-      },
-    })
-  })
-
-  await recordOrgBlogExecutionLog(organizationId, {
-    timestamp: now.toISOString(),
-    sydneyDate,
-    status: 'published',
-    trigger,
-    slug: finalSlug,
-    title: article.title,
-  })
+  if (trigger === 'manual' || trigger === 'retry') {
+    lastManualTriggerAtMs.set(organizationId, nowMs)
+  }
 
   try {
-    revalidatePath('/blog')
-    revalidatePath(`/blog/${finalSlug}`)
-    revalidatePath('/admin/blog')
-    revalidatePath('/admin/blog/automation')
-  } catch {
-    // Running outside Next.js request context (e.g. unit test / CLI cron)
-  }
+    const [dbExistingPosts, mdSlugs] = await Promise.all([
+      withTenant(organizationId, (tx) =>
+        tx.blogPost.findMany({
+          where: { organizationId },
+          select: { slug: true },
+          take: 500,
+        })
+      ),
+      readExistingMarkdownSlugs(),
+    ])
 
-  return { published: true, slug: finalSlug, title: article.title }
+    const existingSlugs = new Set<string>(mdSlugs)
+    for (const row of dbExistingPosts) existingSlugs.add(row.slug)
+
+    let article: DailyBlogTopic | null = null
+    try {
+      article = await requestAiArticleFromEndpoint(
+        config,
+        existingSlugs,
+        options.workshopName,
+        options.retryOptions
+      )
+    } catch (err) {
+      const errorCode = err instanceof BlogAutomationError ? err.errorCode : null
+      const rawMessage = err instanceof Error ? err.message : 'AI generation failed'
+      const formattedReason =
+        errorCode && !rawMessage.includes(errorCode) ? `${errorCode}: ${rawMessage}` : rawMessage
+      await recordOrgBlogExecutionLog(organizationId, {
+        timestamp: now.toISOString(),
+        sydneyDate,
+        status: 'failed',
+        trigger,
+        ...(errorCode ? { errorCode } : {}),
+        reason: formattedReason,
+      })
+      throw err
+    }
+
+    if (!article) {
+      const reason = 'AI provider returned an empty or malformed article payload'
+      await recordOrgBlogExecutionLog(organizationId, {
+        timestamp: now.toISOString(),
+        sydneyDate,
+        status: 'failed',
+        trigger,
+        reason,
+      })
+      return {
+        published: false,
+        slug: null,
+        skippedReason: reason,
+      }
+    }
+
+    let finalSlug = article.slug
+    await withTenant(organizationId, async (tx) => {
+      const collision = await tx.blogPost.findFirst({
+        where: { organizationId, slug: finalSlug },
+        select: { id: true },
+      })
+      if (collision) {
+        finalSlug = `${finalSlug}-${sydneyDate}-${Math.random().toString(36).slice(2, 6)}`
+      }
+
+      await tx.blogPost.create({
+        data: {
+          organizationId,
+          title: article.title,
+          slug: finalSlug,
+          description: article.description,
+          coverImage: article.coverImage,
+          content: article.content,
+          author: article.author,
+          status: 'published',
+          publishedAt: now,
+          readingMinutes: article.readingMinutes,
+        },
+      })
+    })
+
+    await recordOrgBlogExecutionLog(organizationId, {
+      timestamp: now.toISOString(),
+      sydneyDate,
+      status: 'published',
+      trigger,
+      slug: finalSlug,
+      title: article.title,
+    })
+
+    try {
+      revalidatePath('/blog')
+      revalidatePath(`/blog/${finalSlug}`)
+      revalidatePath('/admin/blog')
+      revalidatePath('/admin/blog/automation')
+    } catch {
+      // Running outside Next.js request context (e.g. unit test / CLI cron)
+    }
+
+    return { published: true, slug: finalSlug, title: article.title }
+  } finally {
+    await releaseBlogConcurrencyLock(orgLockName)
+  }
+}
+
+/** Test-only helper to clear in-memory lock/cooldown state between isolated cases. */
+export function _resetBlogConcurrencyStateForTests(): void {
+  activeInProcessLocks.clear()
+  lastManualTriggerAtMs.clear()
 }
 
 export interface DailyBlogPublishResult {
@@ -648,7 +1118,7 @@ export interface DailyBlogPublishResult {
  *    article per 24 hours / Sydney day.
  */
 export async function runDailyBlogPipeline(
-  options: { now?: Date; forceDaily?: boolean } = {}
+  options: { now?: Date; forceDaily?: boolean; retryOptions?: RetryTimingOptions } = {}
 ): Promise<DailyBlogPublishResult> {
   const now = options.now ?? new Date()
 
@@ -670,73 +1140,96 @@ export async function runDailyBlogPipeline(
     }
   }
 
-  const orgs = await db.organization.findMany({
-    where: {
-      NOT: { id: DEMO_ORG_ID },
-    },
-    select: { id: true, name: true },
-    orderBy: { createdAt: 'asc' },
-    take: 500,
-  })
-
-  // 1. Promote scheduled due posts per organization inside tenant scope
-  let scheduledPublished = 0
-  for (const org of orgs) {
-    const updated = await withTenant(org.id, (tx) =>
-      tx.blogPost.updateMany({
-        where: {
-          organizationId: org.id,
-          status: 'scheduled',
-          scheduledFor: { lte: now },
-        },
-        data: {
-          status: 'published',
-          publishedAt: now,
-        },
-      })
-    )
-    scheduledPublished += updated.count
-  }
-
-  // 2. For each eligible non-demo org (auto-publish ON + valid API key), generate 1 post/day
-  let dailyPublished = 0
-  let publishedSlug: string | null = null
-  let lastSkippedReason: string | undefined
-
-  for (const org of orgs) {
-    try {
-      const outcome = await generateAndPublishOrgBlogPost(org.id, {
-        now,
-        force: options.forceDaily,
-        requireAutoPublishEnabled: true,
-        workshopName: org.name,
-        trigger: 'cron',
-      })
-      if (outcome.published && outcome.slug) {
-        dailyPublished += 1
-        publishedSlug ??= outcome.slug
-      } else if (outcome.skippedReason) {
-        lastSkippedReason = outcome.skippedReason
-      }
-    } catch (err) {
-      log.warn('Daily AI blog generation failed for organization', {
-        organizationId: org.id,
-        err: err instanceof Error ? err.message : String(err),
-      })
-      lastSkippedReason = 'AI generation error logged; skipped'
+  const pipelineLockName = 'publish-blog-pipeline'
+  const pipelineAcquired = await acquireBlogConcurrencyLock(pipelineLockName)
+  if (!pipelineAcquired) {
+    const lockMsg = `${WRMS_PRO_ERR_429_INTERNAL}: Scheduled WRMS Pro blog pipeline is already running under an active distributed lock.`
+    log.warn(`${WRMS_PRO_ERR_429_INTERNAL}: Skipped concurrent scheduled blog pipeline run`, {
+      errorCode: WRMS_PRO_ERR_429_INTERNAL,
+    })
+    return {
+      scheduledPublished: 0,
+      dailyPublished: 0,
+      publishedSlug: null,
+      skippedReason: lockMsg,
     }
   }
 
-  return {
-    scheduledPublished,
-    dailyPublished,
-    publishedSlug,
-    ...(dailyPublished === 0
-      ? {
-          skippedReason:
-            lastSkippedReason ||
-            'No organization configured with auto-publish enabled and a valid API key',
+  try {
+    const orgs = await db.organization.findMany({
+      where: {
+        NOT: { id: DEMO_ORG_ID },
+      },
+      select: { id: true, name: true },
+      orderBy: { createdAt: 'asc' },
+      take: 500,
+    })
+
+    // 1. Promote scheduled due posts per organization inside tenant scope
+    let scheduledPublished = 0
+    for (const org of orgs) {
+      const updated = await withTenant(org.id, (tx) =>
+        tx.blogPost.updateMany({
+          where: {
+            organizationId: org.id,
+            status: 'scheduled',
+            scheduledFor: { lte: now },
+          },
+          data: {
+            status: 'published',
+            publishedAt: now,
+          },
+        })
+      )
+      scheduledPublished += updated.count
+    }
+
+    // 2. For each eligible non-demo org (auto-publish ON + valid API key), generate 1 post/day
+    let dailyPublished = 0
+    let publishedSlug: string | null = null
+    let lastSkippedReason: string | undefined
+
+    for (const org of orgs) {
+      try {
+        const outcome = await generateAndPublishOrgBlogPost(org.id, {
+          now,
+          force: options.forceDaily,
+          requireAutoPublishEnabled: true,
+          workshopName: org.name,
+          trigger: 'cron',
+          retryOptions: options.retryOptions,
+        })
+        if (outcome.published && outcome.slug) {
+          dailyPublished += 1
+          publishedSlug ??= outcome.slug
+        } else if (outcome.skippedReason) {
+          lastSkippedReason = outcome.skippedReason
         }
-      : {}),
+      } catch (err) {
+        const errorCode = err instanceof BlogAutomationError ? err.errorCode : undefined
+        log.warn('Daily AI blog generation failed for organization', {
+          organizationId: org.id,
+          ...(errorCode ? { errorCode } : {}),
+          err: err instanceof Error ? err.message : String(err),
+        })
+        lastSkippedReason =
+          err instanceof BlogAutomationError ? err.message : 'AI generation error logged; skipped'
+      }
+    }
+
+    return {
+      scheduledPublished,
+      dailyPublished,
+      publishedSlug,
+      ...(dailyPublished === 0
+        ? {
+            skippedReason:
+              lastSkippedReason ||
+              'No organization configured with auto-publish enabled and a valid API key',
+          }
+        : {}),
+    }
+  } finally {
+    await releaseBlogConcurrencyLock(pipelineLockName)
   }
 }

@@ -134,11 +134,18 @@ const nextConfig: NextConfig = {
   // Documentation addresses the app linked to before /docs existed. The app's
   // own links now use the new paths; these keep old bookmarks working.
   async redirects() {
-    return Object.entries(LEGACY_DOC_REDIRECTS).map(([source, destination]) => ({
-      source,
-      destination,
-      permanent: true,
-    }))
+    return [
+      {
+        source: '/mo',
+        destination: '/',
+        statusCode: 301,
+      },
+      ...Object.entries(LEGACY_DOC_REDIRECTS).map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
+    ]
   },
   async rewrites() {
     return [

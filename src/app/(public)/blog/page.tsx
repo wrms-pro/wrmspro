@@ -115,6 +115,7 @@ export default async function BlogIndexPage() {
                         alt={post.title}
                         width={600}
                         height={338}
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 360px"
                         unoptimized={isUnoptimized}
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                       />

@@ -270,22 +270,25 @@ const FOOTER_SECTIONS = [
 ]
 
 export const metadata: Metadata = {
-  title: 'WRMS Pro | #1 Workshop Management Software in Australia',
+  title: {
+    absolute: 'Workshop Management Software Australia | WRMS Pro',
+  },
   description:
-    'Streamline your auto repair shop with WRMS Pro. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
+    'Streamline your auto repair shop with WRMS Pro. Australian workshop management software with GST-compliant invoicing, vehicle history, and job card tracking.',
   alternates: { canonical: absoluteUrl('/') },
   openGraph: {
     type: 'website',
+    locale: 'en_AU',
     url: absoluteUrl('/'),
-    title: 'WRMS Pro | #1 Workshop Management Software in Australia',
+    title: 'Workshop Management Software Australia | WRMS Pro',
     description:
-      'Streamline your auto repair shop with WRMS Pro. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
+      'Streamline your auto repair shop with WRMS Pro. Australian workshop management software with GST-compliant invoicing, vehicle history, and job card tracking.',
     images: [{ url: absoluteUrl('/images/wrms_opengraph.png'), width: 1200, height: 630 }],
   },
   keywords: [
-    'workshop management software',
+    'workshop management software Australia',
     'auto repair software Australia',
-    'mechanic software Sydney',
+    'mechanic software Australia',
     'workshop management system',
     'automotive workshop software Australia',
     'mechanic workshop software',
@@ -532,8 +535,10 @@ export default function LandingPage() {
                   alt="WRMS Pro dashboard showing work orders, vehicle data and job management for an automotive workshop"
                   width={1400}
                   height={875}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1280px) 92vw, 1200px"
                   className="w-full h-auto"
                   priority
+                  fetchPriority="high"
                 />
               </div>
 
@@ -658,6 +663,8 @@ export default function LandingPage() {
                 alt="WRMS Pro connected workflow: Customer to Vehicle to Work Order to Technician to Parts to Invoice"
                 width={1400}
                 height={700}
+                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 92vw, 1200px"
+                loading="lazy"
                 className="w-full h-auto rounded-xl"
               />
             </div>

@@ -6,8 +6,10 @@ import { getCachedUserFlags } from './cached-user'
 import { CLIENT_IP_HEADER } from './client-ip'
 import type { PermissionInput } from './permissions'
 import { resolveAuthorization } from './permissions'
-import { type ErrorCode, normalizeError } from './errors'
+import { type ErrorCode, ERROR_STATUS, normalizeError } from './errors'
+import { type ErrorClass, extractStackRef } from './error-taxonomy'
 import { requestLogger } from './request-context'
+import { REQUEST_ID_HEADER } from './request-id'
 import { logAuditAfterResponse } from '@/lib/audit'
 import type { AuditEvent } from '@/lib/audit'
 
@@ -17,6 +19,8 @@ export type ActionResult<T = unknown> = {
   error?: string
   /** Category of failure, so a caller can branch without matching on the message. */
   code?: ErrorCode
+  /** Honest operation-specific error taxonomy class. */
+  errorClass?: ErrorClass
   /** Set when the real cause was withheld; the same code appears in the log. */
   reference?: string
 }
@@ -90,6 +94,21 @@ export async function getRequestMeta() {
   }
 }
 
+async function getCorrelationHeaders(): Promise<{
+  requestId: string | null
+  route: string | null
+}> {
+  try {
+    const h = await headers()
+    return {
+      requestId: h.get(REQUEST_ID_HEADER),
+      route: h.get('x-pathname'),
+    }
+  } catch {
+    return { requestId: null, route: null }
+  }
+}
+
 export async function withAuth<T>(
   action: (ctx: AuthContext) => Promise<T>,
   options: WithAuthOptions<T> = {}
@@ -98,11 +117,29 @@ export async function withAuth<T>(
   const resolvedActionName = options.actionName || action.name || getCallerActionName(callerStack)
   const isReadAction =
     options.readOnly === true || /^(get|list|fetch|search)/i.test(resolvedActionName)
+  let resolvedOrgId: string | null = null
+  let resolvedUserId: string | null = null
   try {
+    const { requestId, route } = await getCorrelationHeaders()
     const session = await getCachedSession()
 
     if (!session?.user?.id) {
-      return { success: false, error: 'Unauthorized', code: 'AUTHORIZATION_ERROR' }
+      ;(await requestLogger()).warn('action unauthorized', {
+        requestId: requestId ?? null,
+        route: route ?? null,
+        orgId: null,
+        userId: null,
+        errorClass: 'AUTH_EXPIRED',
+        statusCode: 401,
+        stackRef: null,
+        code: 'AUTHORIZATION_ERROR',
+      })
+      return {
+        success: false,
+        error: 'Unauthorized',
+        code: 'AUTHORIZATION_ERROR',
+        errorClass: 'AUTH_EXPIRED',
+      }
     }
 
     // Independent reads, and both memoised for the request: an action that
@@ -115,10 +152,24 @@ export async function withAuth<T>(
     const isSuperAdmin = user?.isSuperAdmin ?? false
 
     if (!membership?.organizationId) {
+      ;(await requestLogger({ userId: session.user.id })).warn(
+        'action forbidden: no organization',
+        {
+          requestId: requestId ?? null,
+          route: route ?? null,
+          orgId: null,
+          userId: session.user.id,
+          errorClass: 'AUTH_EXPIRED',
+          statusCode: 403,
+          stackRef: null,
+          code: 'AUTHORIZATION_ERROR',
+        }
+      )
       return {
         success: false,
         error: 'No organization found',
         code: 'AUTHORIZATION_ERROR',
+        errorClass: 'AUTH_EXPIRED',
       }
     }
 
@@ -132,6 +183,8 @@ export async function withAuth<T>(
       isSuperAdmin,
       isAdmin: isSuperAdmin || isOwnerOrAdmin || roleIsAdmin,
     }
+    resolvedOrgId = ctx.organizationId
+    resolvedUserId = ctx.userId
 
     if (membership?.organizationId === 'cmmh0vczm0000oiyan37vuyqf') {
       const actionName = options.actionName || action.name || getCallerActionName(callerStack)
@@ -145,11 +198,25 @@ export async function withAuth<T>(
         lower.startsWith('search')
 
       if (!isReadOperation) {
+        ;(await requestLogger({ organizationId: ctx.organizationId, userId: ctx.userId })).warn(
+          'action blocked in demo read-only mode',
+          {
+            requestId: requestId ?? null,
+            route: route ?? null,
+            orgId: ctx.organizationId,
+            userId: ctx.userId,
+            errorClass: 'SAVE_FAILED',
+            statusCode: 403,
+            stackRef: null,
+            code: 'DEMO_READ_ONLY',
+          }
+        )
         return {
           success: false,
           error:
             'The live demo is read-only. Start your 14-day free trial on wrmspro.com.au to create and edit data.',
           code: 'DEMO_READ_ONLY',
+          errorClass: 'SAVE_FAILED',
         }
       }
     }
@@ -164,6 +231,19 @@ export async function withAuth<T>(
 
       if (!decision.allowed) {
         const meta = await getRequestMeta()
+        ;(await requestLogger({ organizationId: ctx.organizationId, userId: ctx.userId })).warn(
+          'action permission denied',
+          {
+            requestId: requestId ?? null,
+            route: route ?? null,
+            orgId: ctx.organizationId,
+            userId: ctx.userId,
+            errorClass: isReadAction ? 'READ_FAILED' : 'SAVE_FAILED',
+            statusCode: 403,
+            stackRef: null,
+            code: 'AUTHORIZATION_ERROR',
+          }
+        )
         logAuditAfterResponse(ctx, {
           action: 'auth.permissionDenied',
           message: `Permission denied: ${options.requiredPermissions.map((p) => `${p.action}:${p.subject}`).join(', ')}`,
@@ -175,6 +255,7 @@ export async function withAuth<T>(
           success: false,
           error: 'Insufficient permissions',
           code: 'AUTHORIZATION_ERROR',
+          errorClass: isReadAction ? 'READ_FAILED' : 'SAVE_FAILED',
         }
       }
     }
@@ -231,20 +312,38 @@ export async function withAuth<T>(
       const message = messages.join('. ')
       ;(await requestLogger()).warn('action rejected input', {
         code: 'VALIDATION_ERROR',
+        errorClass: isReadAction ? 'READ_FAILED' : 'SAVE_FAILED',
+        statusCode: 400,
         issues: error.issues.map((e) => ({ path: e.path.join('.'), message: e.message })),
       })
-      return { success: false, error: message, code: 'VALIDATION_ERROR' }
+      return {
+        success: false,
+        error: message,
+        code: 'VALIDATION_ERROR',
+        errorClass: isReadAction ? 'READ_FAILED' : 'SAVE_FAILED',
+      }
     }
+
+    const { requestId, route } = await getCorrelationHeaders()
 
     // normalizeError decides what may be shown. Author-written messages pass
     // through; anything the infrastructure raised is redacted to a reference,
     // and the real cause is logged under that same reference.
     const normalized = normalizeError(error, {
       operation: isReadAction ? 'read' : 'write',
+      requestId,
     })
+    const correlationId = requestId ?? normalized.reference
     // The reference the user was shown is logged beside the real cause and the
     // request id, so a support report names a line rather than a time window.
     ;(await requestLogger()).error('action failed', {
+      requestId: correlationId ?? null,
+      route: route ?? null,
+      orgId: resolvedOrgId,
+      userId: resolvedUserId,
+      errorClass: normalized.errorClass,
+      statusCode: ERROR_STATUS[normalized.code],
+      stackRef: extractStackRef(error) ?? null,
       code: normalized.code,
       ...(normalized.reference ? { reference: normalized.reference } : {}),
       err: normalized.logDetail,
@@ -253,6 +352,7 @@ export async function withAuth<T>(
       success: false,
       error: normalized.message,
       code: normalized.code,
+      errorClass: normalized.errorClass,
       ...(normalized.reference ? { reference: normalized.reference } : {}),
     }
   }

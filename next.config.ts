@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
   // framework (and so which advisories) to try, and nothing needs it.
   poweredByHeader: false,
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',

@@ -9,6 +9,7 @@ frontend:
         - export NODE_OPTIONS="--max-old-space-size=6144"
         - timeout 30 npx next-ws patch --yes < /dev/null || true
         - PRISMA_TELEMETRY_DISABLED=1 PRISMA_HIDE_UPDATE_MESSAGE=1 npx prisma generate
+        - if [ -n "$DATABASE_URL" ]; then npx prisma migrate deploy; fi
         - NEXT_TELEMETRY_DISABLED=1 npm run build
     postBuild:
       commands:

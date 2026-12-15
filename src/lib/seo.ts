@@ -73,6 +73,10 @@ export function organizationSchema() {
     description: SITE_DESCRIPTION,
     email: SITE_CONTACT.email,
     telephone: SITE_CONTACT.telephoneE164,
+    areaServed: {
+      '@type': 'Country',
+      name: 'Australia',
+    },
     address: {
       '@type': 'PostalAddress',
       streetAddress: SITE_CONTACT.address.streetAddress,
@@ -114,13 +118,17 @@ export function softwareSchema() {
     applicationSubCategory: 'Workshop Management Software',
     operatingSystem: 'Web browser, iOS, Android',
     url: SITE_URL,
+    inLanguage: 'en-AU',
     description:
-      'Streamline your auto repair shop with WRMS Pro. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
+      'Streamline your auto repair shop with WRMS Pro. Australian workshop management software with GST-compliant invoicing, vehicle history, and job card tracking.',
     publisher: { '@id': absoluteUrl('/#organization') },
     offers: {
-      '@type': 'Offer',
-      price: '49',
+      '@type': 'AggregateOffer',
+      lowPrice: '68',
+      highPrice: '250',
+      offerCount: '4',
       priceCurrency: 'AUD',
+      availability: 'https://schema.org/InStock',
     },
     areaServed: {
       '@type': 'Country',
@@ -150,7 +158,7 @@ export function localBusinessSchema() {
     logo: absoluteUrl('/icons/icon-512.png'),
     image: absoluteUrl('/images/wrms_opengraph.png'),
     description:
-      '#1 Workshop Management Software in Australia. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
+      'Australian workshop management software. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
     priceRange: '$$',
     currenciesAccepted: 'AUD',
     paymentAccepted: 'Credit Card, Direct Debit',
@@ -168,6 +176,27 @@ export function localBusinessSchema() {
     },
     email: SITE_CONTACT.email,
     telephone: SITE_CONTACT.telephoneE164,
+  }
+}
+
+export function useCaseArticleSchema(useCase: {
+  title: string
+  description: string
+  slug: string
+  image: string
+}) {
+  const url = absoluteUrl(`/use-cases/${useCase.slug}`)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: useCase.title,
+    description: useCase.description,
+    url,
+    image: absoluteUrl(useCase.image),
+    inLanguage: 'en-AU',
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    author: { '@id': absoluteUrl('/#organization') },
+    publisher: { '@id': absoluteUrl('/#organization') },
   }
 }
 

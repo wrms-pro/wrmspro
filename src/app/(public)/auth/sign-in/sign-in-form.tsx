@@ -108,7 +108,9 @@ function SignInFormInner({ registrationDisabled }: { registrationDisabled: boole
         // right, so the next one needs a new challenge.
         resetTurnstile()
       } else {
-        window.location.href = safeInternalPath(searchParams.get('redirect'))
+        window.location.href = safeInternalPath(
+          searchParams.get('redirect') ?? searchParams.get('returnTo')
+        )
       }
     } catch {
       setError(tc('errors.unexpected'))

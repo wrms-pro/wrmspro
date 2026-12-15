@@ -512,14 +512,14 @@ export function DashboardClient({
     try {
       const res = await dismissMaintenance(vehicleId)
       if (res && !res.success) {
-        toast.error(res.error || 'Something went wrong saving that.', {
+        toast.error(res.error || 'Could not save maintenance dismissal right now.', {
           action: { label: 'Retry', onClick: () => handleDismiss(vehicleId) },
         })
         return
       }
       router.refresh()
     } catch {
-      toast.error('Something went wrong saving that.', {
+      toast.error('Could not save maintenance dismissal right now.', {
         action: { label: 'Retry', onClick: () => handleDismiss(vehicleId) },
       })
     } finally {
@@ -532,14 +532,14 @@ export function DashboardClient({
     try {
       const res = await undismissMaintenance(vehicleId)
       if (res && !res.success) {
-        toast.error(res.error || 'Something went wrong saving that.', {
+        toast.error(res.error || 'Could not save maintenance restore right now.', {
           action: { label: 'Retry', onClick: () => handleRestore(vehicleId) },
         })
         return
       }
       router.refresh()
     } catch {
-      toast.error('Something went wrong saving that.', {
+      toast.error('Could not save maintenance restore right now.', {
         action: { label: 'Retry', onClick: () => handleRestore(vehicleId) },
       })
     } finally {

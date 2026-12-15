@@ -29,6 +29,15 @@ export async function getRequestId(): Promise<string | null> {
   }
 }
 
+/** The current request's pathname header set by middleware, or null. */
+export async function getRequestRoute(): Promise<string | null> {
+  try {
+    return (await headers()).get('x-pathname')
+  } catch {
+    return null
+  }
+}
+
 /**
  * A logger bound to the current request and, where known, the tenant and user.
  *
@@ -38,6 +47,10 @@ export async function getRequestId(): Promise<string | null> {
 export async function requestLogger(
   context: { organizationId?: string; userId?: string; [key: string]: unknown } = {}
 ): Promise<Logger> {
-  const requestId = await getRequestId()
-  return logger.child({ ...(requestId ? { requestId } : {}), ...context })
+  const [requestId, route] = await Promise.all([getRequestId(), getRequestRoute()])
+  return logger.child({
+    ...(requestId ? { requestId } : {}),
+    ...(route ? { route } : {}),
+    ...context,
+  })
 }

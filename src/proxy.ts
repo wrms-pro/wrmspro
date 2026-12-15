@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { REQUEST_ID_HEADER } from '@/lib/request-id'
+import { REQUEST_ID_HEADER, createCorrelationId, sanitizeRequestId } from '@/lib/request-id'
 import { CLIENT_IP_HEADER, resolveClientIp } from '@/lib/client-ip'
 
 export async function proxy(request: NextRequest) {
@@ -13,7 +13,8 @@ export async function proxy(request: NextRequest) {
   const clientIp = resolveClientIp(request.headers)
   if (clientIp) requestHeaders.set(CLIENT_IP_HEADER, clientIp)
 
-  const requestId = request.headers.get(REQUEST_ID_HEADER) ?? crypto.randomUUID()
+  const requestId =
+    sanitizeRequestId(request.headers.get(REQUEST_ID_HEADER)) ?? createCorrelationId()
   requestHeaders.set(REQUEST_ID_HEADER, requestId)
 
   // Only intercept auth API routes for email login/signup

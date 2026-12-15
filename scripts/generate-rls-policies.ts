@@ -266,8 +266,8 @@ function sql(): string {
 
 function main(): void {
   const direct = directTenantTables()
-  if (direct.length !== 62) {
-    report(`Expected 62 direct tenant tables, found ${direct.length}`)
+  if (direct.length !== 63) {
+    report(`Expected 63 direct tenant tables, found ${direct.length}`)
   }
 
   if (process.argv.includes('--write')) {

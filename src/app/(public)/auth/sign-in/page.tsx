@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirect?: string }>
+  searchParams: Promise<{ redirect?: string; returnTo?: string }>
 }) {
   // Someone who still holds a session does not need this page. Without the
   // check, pressing Back after signing in lands here and shows the login
@@ -23,7 +23,7 @@ export default async function SignInPage({
     const params = await searchParams
     // Only ever bounce to an in-app path, so a crafted ?redirect= cannot use
     // this as an open redirect to another origin.
-    redirect(safeInternalPath(params.redirect))
+    redirect(safeInternalPath(params.redirect ?? params.returnTo))
   }
 
   const regSetting = isDemoMode

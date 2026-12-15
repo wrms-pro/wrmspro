@@ -25,6 +25,7 @@ import { requireActiveSubscription } from '@/lib/features'
 import { normalizeWarranty, computeWarrantyExpiration } from '@/lib/warranty'
 import { DocumentLockedError, isDocumentLocked } from '@/lib/document-lock'
 import { lockInvoiceIfPaidInFull } from '@/lib/document-lock.server'
+import { CORE_SERVICE_RECORD_SELECT, isSchemaDriftError } from '@/lib/schema-safe-select'
 
 const log = logger.child({ component: 'vehicles/service' })
 
@@ -39,7 +40,8 @@ export async function getServiceRecords(vehicleId: string) {
 
         const records = await tx.serviceRecord.findMany({
           where: { vehicleId },
-          include: {
+          select: {
+            ...CORE_SERVICE_RECORD_SELECT,
             _count: { select: { partItems: true, laborItems: true } },
             invoice: true,
           },
@@ -61,6 +63,8 @@ export async function getServiceRecords(vehicleId: string) {
         )
       }),
     {
+      readOnly: true,
+      actionName: 'getServiceRecords',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
@@ -111,7 +115,8 @@ export async function getServiceRecordsPaginated(
         const [records, total] = await Promise.all([
           tx.serviceRecord.findMany({
             where,
-            include: {
+            select: {
+              ...CORE_SERVICE_RECORD_SELECT,
               _count: { select: { partItems: true, laborItems: true, attachments: true } },
               laborItems: { take: 1, select: { description: true } },
               invoice: true,
@@ -144,6 +149,8 @@ export async function getServiceRecordsPaginated(
         }
       }),
     {
+      readOnly: true,
+      actionName: 'getServiceRecordsPaginated',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
@@ -155,7 +162,8 @@ export async function getAllServiceRecords() {
       withTenant(organizationId, async (tx) => {
         const records = await tx.serviceRecord.findMany({
           where: { organizationId },
-          include: {
+          select: {
+            ...CORE_SERVICE_RECORD_SELECT,
             vehicle: { select: { make: true, model: true, year: true } },
             _count: { select: { partItems: true, laborItems: true } },
             invoice: true,
@@ -179,6 +187,8 @@ export async function getAllServiceRecords() {
         )
       }),
     {
+      readOnly: true,
+      actionName: 'getAllServiceRecords',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
@@ -223,7 +233,8 @@ export async function getAllServiceRecordsPaginated(params: {
         const [records, total] = await Promise.all([
           tx.serviceRecord.findMany({
             where,
-            include: {
+            select: {
+              ...CORE_SERVICE_RECORD_SELECT,
               vehicle: {
                 select: {
                   id: true,
@@ -264,6 +275,8 @@ export async function getAllServiceRecordsPaginated(params: {
         }
       }),
     {
+      readOnly: true,
+      actionName: 'getAllServiceRecordsPaginated',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
@@ -271,41 +284,58 @@ export async function getAllServiceRecordsPaginated(params: {
 
 export async function getServiceRecord(recordId: string) {
   return withAuth(
-    async ({ organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        const record = await tx.serviceRecord.findFirst({
-          where: { id: recordId, organizationId },
-          include: {
-            partItems: true,
-            laborItems: true,
-            attachments: true,
-            payments: { orderBy: { date: 'desc' } },
-            // A tire job is meaningless without knowing which set and which
-            // shelf, so it travels with the record rather than being fetched
-            // separately by whatever screen happens to need it.
-            tireSet: {
-              select: {
-                id: true,
-                reference: true,
-                season: true,
-                studded: true,
-                size: true,
-                brand: true,
-                quantity: true,
-                withRims: true,
-                hasTpms: true,
-                status: true,
-                location: { select: { code: true, warehouse: { select: { name: true } } } },
-                measurements: {
-                  orderBy: { measuredAt: 'desc' },
-                  take: 8,
-                  // The depth too: the banner grades from the millimetres
-                  // rather than from the stored word.
-                  select: { treadDepthMm: true, condition: true },
-                },
-                treatments: { select: { type: true, status: true } },
-              },
+    async ({ organizationId }) => {
+      const relationSelect = {
+        partItems: true,
+        laborItems: true,
+        attachments: true,
+        payments: { orderBy: { date: 'desc' as const } },
+        // A tire job is meaningless without knowing which set and which
+        // shelf, so it travels with the record rather than being fetched
+        // separately by whatever screen happens to need it.
+        tireSet: {
+          select: {
+            id: true,
+            reference: true,
+            season: true,
+            studded: true,
+            size: true,
+            brand: true,
+            quantity: true,
+            withRims: true,
+            hasTpms: true,
+            status: true,
+            location: { select: { code: true, warehouse: { select: { name: true } } } },
+            measurements: {
+              orderBy: { measuredAt: 'desc' as const },
+              take: 8,
+              // The depth too: the banner grades from the millimetres
+              // rather than from the stored word.
+              select: { treadDepthMm: true, condition: true },
             },
+            treatments: { select: { type: true, status: true } },
+          },
+        },
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            address: true,
+            company: true,
+            telegramChatId: true,
+          },
+        },
+        vehicle: {
+          select: {
+            id: true,
+            make: true,
+            model: true,
+            year: true,
+            vin: true,
+            licensePlate: true,
+            mileage: true,
             customer: {
               select: {
                 id: true,
@@ -317,34 +347,17 @@ export async function getServiceRecord(recordId: string) {
                 telegramChatId: true,
               },
             },
-            vehicle: {
-              select: {
-                id: true,
-                make: true,
-                model: true,
-                year: true,
-                vin: true,
-                licensePlate: true,
-                mileage: true,
-                customer: {
-                  select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                    phone: true,
-                    address: true,
-                    company: true,
-                    telegramChatId: true,
-                  },
-                },
-              },
-            },
-            invoice: true,
           },
-        })
+        },
+        invoice: true,
+      }
 
+      const mergeInvoice = (
+        record: Awaited<
+          ReturnType<typeof db.serviceRecord.findFirst<{ include: typeof relationSelect }>>
+        > | null
+      ) => {
         if (!record) return null
-
         // If there's an invoice, merge its billing totals into the record so the UI
         // doesn't have to change all of its property lookups immediately. We omit
         // `status` and `id` to ensure the ServiceRecord status ("pending", etc.)
@@ -354,10 +367,36 @@ export async function getServiceRecord(recordId: string) {
             record.invoice
           return { ...record, ...invoiceBillingFields }
         }
-
         return record
-      }),
+      }
+
+      try {
+        const record = await withTenant(organizationId, (tx) =>
+          tx.serviceRecord.findFirst({
+            where: { id: recordId, organizationId },
+            include: relationSelect,
+          })
+        )
+        return mergeInvoice(record)
+      } catch (err) {
+        if (!isSchemaDriftError(err)) throw err
+        // Schema-drift fallback opens a clean transaction without the additive
+        // 20261203120000 columns when live RDS has not applied that migration yet.
+        const record = await withTenant(organizationId, (tx) =>
+          tx.serviceRecord.findFirst({
+            where: { id: recordId, organizationId },
+            select: {
+              ...CORE_SERVICE_RECORD_SELECT,
+              ...relationSelect,
+            },
+          })
+        )
+        return mergeInvoice(record as Parameters<typeof mergeInvoice>[0])
+      }
+    },
     {
+      readOnly: true,
+      actionName: 'getServiceRecord',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SERVICES }],
     }
   )
@@ -1200,7 +1239,8 @@ export async function getWorkOrders(params: {
         const [records, total, statusCounts] = await Promise.all([
           tx.serviceRecord.findMany({
             where,
-            include: {
+            select: {
+              ...CORE_SERVICE_RECORD_SELECT,
               customer: { select: { id: true, name: true, email: true, phone: true } },
               vehicle: {
                 select: {
@@ -1267,6 +1307,8 @@ export async function getWorkOrders(params: {
         }
       }),
     {
+      readOnly: true,
+      actionName: 'getWorkOrders',
       requiredPermissions: [
         { action: PermissionAction.READ, subject: PermissionSubject.WORK_ORDERS },
       ],

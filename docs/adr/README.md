@@ -19,6 +19,7 @@ and argued but *not built*. Nothing here describes work that does not exist.
 | [012](ADR-012-recurring-catch-up.md) | A missed recurring period is skipped, not back-billed | Accepted — applied to all three schedulers |
 | [013](ADR-013-tenant-scoping-at-call-sites.md) | The tenant is declared at call sites, not by a client extension | Accepted — conversion under way, inert until the policies are enabled |
 | [014](ADR-014-queries-with-no-tenant-to-declare.md) | Queries that have no tenant to declare | **Partially accepted** — capability tokens resolved; 24 documented exceptions need a decision. Fixing the classifier that hid them found 10 |
+| [042](ADR-042-resilient-error-taxonomy-and-idempotency.md) | Resilient error taxonomy, correlation, idempotency & drift safety | Accepted — shipped with additive rollbackable migration |
 
 ## Numbers not yet used
 

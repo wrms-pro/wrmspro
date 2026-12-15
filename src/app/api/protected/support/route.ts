@@ -21,6 +21,7 @@ import {
   validateSupportRequest,
 } from '@/features/support/Lib/supportRequest'
 import { apiError } from '@/lib/api-error'
+import { executeWithIdempotency, extractIdempotencyKey } from '@/lib/idempotency'
 
 export async function POST(request: NextRequest) {
   const ctx = await getAuthContext()
@@ -115,18 +116,38 @@ export async function POST(request: NextRequest) {
     submittedAt: new Date().toISOString(),
   })
 
+  const idempotencyKey = extractIdempotencyKey(request)
   try {
-    // Deliberately the platform mailer (system_settings, configured under
-    // /admin/settings) rather than the organization's own. A support request
-    // must not depend on the workshop's mail server, which may well be the
-    // thing they are writing in about.
-    const [from, to] = await Promise.all([getFromAddress(), getSupportRecipient()])
-    await sendMail({
-      from,
-      to,
-      subject: `[Support] ${validation.subject}`,
-      html,
-      attachments,
+    const outcome = await executeWithIdempotency({
+      organizationId: ctx.organizationId,
+      userId: ctx.userId,
+      idempotencyKey,
+      route: '/api/protected/support',
+      method: 'POST',
+      payload: {
+        subject: validation.subject,
+        message: validation.message,
+        attachments: files.map((f) => ({ name: f.name, size: f.size })),
+      },
+      execute: async () => {
+        // Deliberately the platform mailer (system_settings, configured under
+        // /admin/settings) rather than the organization's own. A support request
+        // must not depend on the workshop's mail server, which may well be the
+        // thing they are writing in about.
+        const [from, to] = await Promise.all([getFromAddress(), getSupportRecipient()])
+        await sendMail({
+          from,
+          to,
+          subject: `[Support] ${validation.subject}`,
+          html,
+          attachments,
+        })
+        return { statusCode: 200, body: { sent: true } }
+      },
+    })
+    return NextResponse.json(outcome.body, {
+      status: outcome.statusCode,
+      headers: outcome.replayed ? { 'x-idempotency-replayed': 'true' } : undefined,
     })
   } catch (error) {
     // The reason a send failed is a platform configuration detail, so it is
@@ -135,10 +156,14 @@ export async function POST(request: NextRequest) {
     // does not satisfy this path.
     return apiError(error, {
       fallback: 'send-failed',
+      operation: 'write',
       status: 502,
-      context: { route: 'support', hint: 'check platform email under /admin/settings' },
+      context: {
+        route: '/api/protected/support',
+        organizationId: ctx.organizationId,
+        userId: ctx.userId,
+        hint: 'check platform email under /admin/settings',
+      },
     })
   }
-
-  return NextResponse.json({ sent: true })
 }

@@ -44,7 +44,7 @@ const jetbrainsMono = localFont({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://wrmspro.com.au'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://www.wrmspro.com.au'),
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
@@ -61,16 +61,16 @@ export const metadata: Metadata = {
     google: 'HsKXeVp7b-P83ROZ_Q9lvBXa3fv-2O4pIkwmC0PRGEY',
   },
   title: {
-    default: 'WRMS Pro | #1 Workshop Management Software in Australia',
+    default: 'Workshop Management Software Australia | WRMS Pro',
     template: '%s | WRMS Pro',
   },
   description:
-    'Streamline your auto repair shop with WRMS Pro. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
+    'Streamline your auto repair shop with WRMS Pro. Australian workshop management software with GST-compliant invoicing, vehicle history, and job card tracking.',
   keywords: [
+    'workshop management software Australia',
     'auto repair software Australia',
+    'mechanic software Australia',
     'workshop management system',
-    'mechanic software Sydney',
-    'workshop management software',
     'automotive workshop software Australia',
     'mechanic workshop software',
     'car service software Australia',
@@ -86,23 +86,23 @@ export const metadata: Metadata = {
     // Australia is the primary market; the English copy is Australian English.
     locale: 'en_AU',
     siteName: 'WRMS Pro',
-    title: 'WRMS Pro | #1 Workshop Management Software in Australia',
+    title: 'Workshop Management Software Australia | WRMS Pro',
     description:
-      'Streamline your auto repair shop with WRMS Pro. Work orders, invoicing, and digital inspections built for Australian workshops. GST-compliant and ACL-ready.',
+      'Streamline your auto repair shop with WRMS Pro. Australian workshop management software with GST-compliant invoicing, vehicle history, and job card tracking.',
     images: [
       {
         url: '/images/wrms_opengraph.png',
         width: 1200,
         height: 630,
-        alt: 'WRMS Pro | #1 Workshop Management Software in Australia',
+        alt: 'Workshop Management Software Australia | WRMS Pro',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'WRMS Pro | #1 Workshop Management Software in Australia',
+    title: 'Workshop Management Software Australia | WRMS Pro',
     description:
-      'Workshop management software for automotive service businesses. Manage work orders, invoices, customers, inventory, and vehicle service history.',
+      'Streamline your auto repair shop with WRMS Pro. Australian workshop management software with GST-compliant invoicing, vehicle history, and job card tracking.',
     images: ['/images/wrms_opengraph.png'],
   },
 }
@@ -141,7 +141,11 @@ export default async function RootLayout({
   return (
     // `en` is served as Australian English (spelling, GST, rego): say so, so
     // search engines and screen readers get the right language variant.
-    <html lang={locale === 'en' ? 'en-AU' : locale} translate="no" suppressHydrationWarning>
+    <html
+      lang={!locale || locale === 'en' ? 'en-AU' : locale}
+      translate="no"
+      suppressHydrationWarning
+    >
       <head>
         <meta name="google" content="notranslate" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />

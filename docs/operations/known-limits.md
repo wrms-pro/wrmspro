@@ -294,7 +294,38 @@ with document size rather than with tenants.
 
 Caching rendered invoices was considered and declined. An invoice PDF depends
 on the record, on organisation settings (logo, layout, currency, locale) and on
-the template, so a cache needs invalidation on all three. Getting that wrong
-serves a stale financial document, which is a correctness failure rather than a
+the template, so a cache needs invalidation on all three. getting that wrong serves a stale financial document, which is a correctness failure rather than a
 slow one — a strictly worse trade than the CPU it saves, for a benefit nobody
 here has measured.
+
+---
+
+## 8. Single-instance runtime assumption is actively monitored on boot
+
+WRMS Pro relies on single-process in-memory structures for local file uploads and
+SSE realtime fanout (see [ADR-003](../adr/ADR-003-background-jobs.md) and
+[ADR-041](../adr/ADR-041-cross-instance-realtime-bus.md)). Scaling AWS Amplify or
+container replicas above `1` without externalising those stores causes split-brain
+deliveries and stale local attachment paths.
+
+To surface accidental horizontal scaling immediately rather than failing silently,
+`src/lib/instance-guard.ts` registers an unexpired heartbeat row in
+`instance_heartbeats` (TTL 120s) on Node boot via `src/instrumentation.ts` and
+re-checks it on `GET /api/health`:
+
+- If `activeCount === 1`, `/api/health` returns `singleInstance: { ok: true, activeCount: 1 }`.
+- If another live instance heartbeat exists (`activeCount > 1`), the runtime emits
+  a structured `CRITICAL` log (`SINGLE_INSTANCE_VIOLATION`) and `/api/health`
+  surfaces `singleInstance: { ok: false, activeCount, warning: ... }`.
+- If `instance_heartbeats` is absent during a pre-migration rollout (`P2021`),
+  the guard degrades non-fatally so boot and readiness checks stay up.
+
+---
+
+## 9. Bilingual Arabic documents and per-user locale selection (TorqVoice #723) — Intentionally deferred
+
+Upstream TorqVoice PR `#723` introduces Arabic localization (`ar`), RTL PDF/sheet layout adjustments, Noto Naskh Arabic font assets (>1 MB), and a per-user locale preference stored in the database. During the December 2026 production recovery parity pass, PR `#723` was intentionally **skipped** for WRMS Pro for three reasons:
+
+1. **Zero UI/layout alteration constraint:** Enabling RTL direction switching and adding bilingual document columns changes sheet layout and typography outside the bug-recovery scope.
+2. **Australian target market:** WRMS Pro launches in `ap-southeast-2` (`en-AU`, ABN/GST/ACL), with all 12 existing Latin/Cyrillic UI locales (`de`, `en`, `es`, `fr`, `it`, `lt`, `nb`, `nl`, `pl`, `pt-BR`, `ru`, `tr`) already synchronized without extra PDF font bundles.
+3. **Minimal migration surface:** Avoiding an unrequested user-locale schema migration keeps production RDS recovery lean until customer demand warrants full RTL verification.

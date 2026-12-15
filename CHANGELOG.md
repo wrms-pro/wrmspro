@@ -2,6 +2,32 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.10.0] - 2026-12-16 (Production RDS Recovery, Amplify Migration Gate & Upstream Parity)
+
+### Recovered & Guarded
+- **Live Production RDS Schema Synchronized**: Applied pending Prisma migrations (`20261203120000_invoice_locking_shop_fee_snapshots`, `20261203130000_purge_legacy_blog_posts`, `20261215120000_idempotency_and_instance_heartbeat`) to `wrms-pro-db-sydney-v2` (`ap-southeast-2`), restoring `GET /api/health` to `status: "ok"`, `database: "ok"`, `migrations: "ok"`.
+- **Amplify Pre-Build Drift Guard (`amplify.yml`)**: Runs `npx prisma migrate deploy` before `npm run build` whenever `DATABASE_URL` is configured so future deploys fail loudly rather than serving schema-drifted code.
+
+### Added & Ported (ELv2 — `docs/legal/third-party-software.md`)
+- **Security Dependency Overrides (`#728`)**: Pinned `dompurify@^3.5.1`, `effect@^3.22.1`, `glob@^14.0.6`, `unzipper@^0.12.4`, and `minimatch@^11.0.8` in `package.json`; `npm run check:deps` passes with zero unreviewed advisories.
+- **Accept Less Partial Invoice Settlement (`#714`)**: Added `acceptLessTotals`, `acceptLessPayment` (with `withTenant`, `FOR UPDATE` row lock, `assertInvoiceEditable`, `lockInvoiceIfPaidInFull`, and Australian GST recomputation), `PaymentsSection` inline settlement UI + quiet link, and translations across all 12 locales.
+- **Share-View Print Formatting & Brand Link Fix (`#729`)**: Added `@page { margin: 10mm; }` in `src/app/globals.css`, `print:hidden` / `print:shadow-none` classes across shared invoice, quote, and inspection views, and updated footer brand links from legacy `https://wrms.com` to `https://www.wrmspro.com.au`.
+- **Quote Supplier Block & Supplier Work-Order Layout Preset (`#725`)**: Added `QuoteSupplier` rendering (`bank_account` section) to `QuotePDF.tsx` and `quote-view.tsx` (printing company, ABN, and contact info by default; optional bank account + quote number reference when enabled) plus `getSupplierWorkOrderLayout()` in `src/features/settings/Schema/invoiceLayoutSchema.ts`.
+- **Intentional Deferral (`#723`)**: Recorded deferral of bilingual Arabic / per-user locale migration in `docs/operations/known-limits.md`.
+
+## [v2.9.0] - 2026-12-15 (Read Resilience, Typed Error Taxonomy, Request Correlation, Idempotency & Deploy Safety)
+
+### Fixed
+- **Read Routes No Longer Report `"Something went wrong saving that"` (`src/lib/schema-safe-select.ts`, `src/features/vehicles/Actions/vehicleActions.ts`, `src/features/vehicles/Actions/serviceActions.ts`, `src/features/quotes/Actions/quoteActions.ts`)**:
+  - Root cause: Production RDS lacked migration `20261203120000_invoice_locking_shop_fee_snapshots`, causing implicit-column `serviceRecord`/`quote` queries (`P2022`) while `withAuth` misclassified minified callbacks without `readOnly: true` as `'write'`.
+  - Added `CORE_SERVICE_RECORD_SELECT`, `CORE_QUOTE_SELECT`, `P2022` schema-drift fallback, and explicit `readOnly: true` + `actionName` on core read actions (`/vehicles/[id]`, `/work-orders`, quotes).
+
+### Added & Hardened
+- **Typed Error Taxonomy (`src/lib/error-taxonomy.ts`, `src/components/read-error-fallback.tsx`)**: Mapped failures cleanly across `READ_FAILED`, `SAVE_FAILED`, `AUTH_EXPIRED`, `OFFLINE`, `SERVER_ERROR`, and `NOT_FOUND` with operation-honest messaging and inline skeleton -> retry state.
+- **End-to-End `WR-XXXXXX` Server Correlation (`src/lib/request-id.ts`, `src/proxy.ts`, `src/lib/api-error.ts`, `src/lib/with-auth.ts`, `docs/support/error-quotes.md`)**: Every request carries and echoes `X-Request-Id: WR-XXXXXX`; all 4xx/5xx server failures log structured JSON `{ requestId, route, orgId, userId, errorClass, statusCode, stackRef }`.
+- **Resilient Fetch, 401 Silent Refresh & Offline Queue (`src/lib/resilient-fetch.ts`, `src/lib/offline-queue.ts`, `src/components/connection-status.tsx`, `src/app/(public)/login/page.tsx`)**: Exponential backoff retries (max 3) on reads, single silent session refresh + retry on 401 before redirecting to `/login?returnTo=...`, and non-blocking `"pending sync"` badge for offline/failed-replay writes.
+- **Mutation Idempotency & Single-Instance Guard (`prisma/migrations/20261215120000_idempotency_and_instance_heartbeat`, `prisma/manual/rollback-20261215120000.sql`, `src/lib/idempotency.ts`, `src/lib/instance-guard.ts`)**: Additive RLS-protected `idempotency_records` deduplication wired into protected writes (`POST /api/protected/support`), `instance_heartbeats` boot/health guard logging `CRITICAL` if `activeCount > 1`, plus `scripts/check-migration-sync.ts` and `scripts/post-deploy-smoke.ts` CI/deploy safety gates.
+
 ## [v2.8.0] - 2026-11-29 (Revert Public Demo to Previous Onboarding Flow, Blog to Admin Only & Account Settings Parity)
 
 ### Changed & Restored

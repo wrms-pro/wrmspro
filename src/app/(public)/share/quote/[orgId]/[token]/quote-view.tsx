@@ -168,6 +168,7 @@ interface QuoteAttachmentView {
 export function QuoteView({
   quote,
   workshop,
+  supplier,
   currencyCode,
   currencyFormat = 'symbol',
   orgId,
@@ -188,6 +189,18 @@ export function QuoteView({
 }: {
   quote: QuoteRecord
   workshop: { name: string; address: string; phone: string; email: string }
+  supplier?: {
+    companyName?: string
+    orgNumber?: string
+    orgNumberLabel?: string
+    address?: string
+    phone?: string
+    email?: string
+    bankAccount?: string
+    paymentTerms?: string
+    showBankAccount?: boolean
+    showOrgNumber?: boolean
+  }
   currencyCode: string
   currencyFormat?: 'symbol' | 'code'
   orgId: string
@@ -355,8 +368,8 @@ export function QuoteView({
   const canRespond = (status === 'draft' || status === 'sent') && !expired
 
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-8">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="mx-auto max-w-3xl p-4 sm:p-8 print:p-0">
+      <div className="mb-6 flex items-center justify-between print:hidden">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <button
           onClick={handleDownloadPDF}
@@ -373,7 +386,7 @@ export function QuoteView({
         </button>
       </div>
 
-      <div className="rounded-xl border bg-white p-6 shadow-sm sm:p-8 dark:bg-gray-900">
+      <div className="rounded-xl border bg-white p-6 shadow-sm sm:p-8 dark:bg-gray-900 print:border-0 print:p-0 print:shadow-none">
         {(() => {
           // Use column-based grouping for layout
           const effectiveSections = layoutConfig?.sections ?? getDefaultInvoiceLayout().sections
@@ -638,8 +651,77 @@ export function QuoteView({
 
               case 'customer':
               case 'vehicle':
-              case 'service': {
+              case 'service':
+              case 'bank_account': {
+                const renderSupplierCard = () => {
+                  const bankFields = getVisibleFieldsForSection(layoutConfig, 'bank_account')
+                  const showOrgNum =
+                    (bankFields ? bankFields.has('org_number') : true) &&
+                    (supplier?.showOrgNumber ?? true)
+                  const showBank =
+                    (bankFields ? bankFields.has('bank_account') : false) &&
+                    Boolean(supplier?.showBankAccount)
+
+                  const companyName = supplier?.companyName || workshop.name
+                  const address = supplier?.address || workshop.address
+                  const phone = supplier?.phone || workshop.phone
+                  const email = supplier?.email || workshop.email
+                  const orgNum = supplier?.orgNumber
+                  const orgLabel = (supplier?.orgNumberLabel || 'ABN').trim()
+                  const bankAcc = showBank ? supplier?.bankAccount : undefined
+
+                  if (
+                    !companyName &&
+                    !address &&
+                    !phone &&
+                    !email &&
+                    !(showOrgNum && orgNum) &&
+                    !bankAcc
+                  ) {
+                    return null
+                  }
+
+                  return (
+                    <div
+                      key="bank_account"
+                      className="print-avoid-break rounded-lg border p-4"
+                      style={{
+                        borderColor: `${primaryColor}40`,
+                        backgroundColor: `${primaryColor}08`,
+                      }}
+                    >
+                      <p
+                        className="mb-2 text-xs font-bold uppercase"
+                        style={{ color: primaryColor }}
+                      >
+                        Supplier
+                      </p>
+                      <div className="space-y-0.5 text-sm text-gray-700 dark:text-gray-300">
+                        {companyName && <p className="font-semibold">{companyName}</p>}
+                        {address && <p>{address}</p>}
+                        {phone && <p>{phone}</p>}
+                        {email && <p>{email}</p>}
+                        {showOrgNum && orgNum && (
+                          <p>
+                            <span className="text-gray-500 dark:text-gray-400">{orgLabel}:</span>{' '}
+                            {orgNum}
+                          </p>
+                        )}
+                        {bankAcc && (
+                          <p className="mt-2 whitespace-pre-line font-medium">{bankAcc}</p>
+                        )}
+                        {showBank && quoteNum && (
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Ref: {quoteNum}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )
+                }
+
                 const renderInfoCard = (sid: string) => {
+                  if (sid === 'bank_account') return renderSupplierCard()
                   if (sid === 'customer') {
                     const c = quote.customer
                     if (!c) return null
@@ -1185,7 +1267,7 @@ export function QuoteView({
 
         {/* Customer Actions */}
         {canRespond && !showChangesForm && (
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-end print:hidden">
             <button
               onClick={() => setShowChangesForm(true)}
               disabled={submitting}
@@ -1276,7 +1358,7 @@ export function QuoteView({
 
         {/* WRMS Pro branding near totals */}
         {showWrmsProBranding && (
-          <div className="mt-3 flex items-center justify-end gap-1.5">
+          <div className="mt-3 flex items-center justify-end gap-1.5 print:hidden">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
             <Image
               src="/wrms_app_logo.png"
@@ -1291,7 +1373,7 @@ export function QuoteView({
       </div>
 
       {portalUrl && (
-        <div className="mt-3 border-t pt-3 text-center">
+        <div className="mt-3 border-t pt-3 text-center print:hidden">
           <p className="text-xs text-muted-foreground">
             {tc('portalMessage')}{' '}
             <a href={portalUrl} className="font-medium text-brand-text hover:underline">
@@ -1301,7 +1383,7 @@ export function QuoteView({
         </div>
       )}
 
-      <div className="mt-4 flex items-center justify-center gap-1.5">
+      <div className="mt-4 flex items-center justify-center gap-1.5 print:hidden">
         {showWrmsProBranding ? (
           <>
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
@@ -1313,7 +1395,7 @@ export function QuoteView({
               className="h-4 w-4"
             />
             <a
-              href="https://wrms.com"
+              href="https://www.wrmspro.com.au"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-semibold text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"

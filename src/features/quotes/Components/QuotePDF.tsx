@@ -95,6 +95,20 @@ interface WorkshopInfo {
   orgNumberLabel?: string
 }
 
+/** Supplier & optional bank details rendered by the `bank_account` quote section (ELv2, TorqVoice PR #725). */
+export interface QuoteSupplier {
+  companyName?: string
+  orgNumber?: string
+  orgNumberLabel?: string
+  address?: string
+  phone?: string
+  email?: string
+  bankAccount?: string
+  paymentTerms?: string
+  showBankAccount?: boolean
+  showOrgNumber?: boolean
+}
+
 interface ImageAttachmentPDF {
   fileName: string
   dataUri: string
@@ -109,6 +123,7 @@ interface OtherAttachmentPDF {
 export function QuotePDF({
   data,
   workshop,
+  supplier,
   currencyCode = 'AUD',
   currencyFormat = 'symbol',
   logoDataUri,
@@ -127,6 +142,7 @@ export function QuotePDF({
 }: {
   data: QuoteData
   workshop?: WorkshopInfo
+  supplier?: QuoteSupplier
   currencyCode?: string
   currencyFormat?: 'symbol' | 'code'
   logoDataUri?: string
@@ -1027,6 +1043,55 @@ export function QuotePDF({
     )
   }
 
+  /**
+   * Renders the workshop supplier block on quotes (`bank_account` section),
+   * adapted from TorqVoice PR #725 (Elastic License 2.0): company, ABN/reg number,
+   * address & contact details always render when present; bank account and quote
+   * payment reference only appear when switched on.
+   */
+  const renderBankAccountSection = () => {
+    const bankFields = layoutConfig
+      ? getVisibleFieldsForSectionHelper(layoutConfig, 'bank_account')
+      : null
+    const showOrgNum =
+      (bankFields ? bankFields.has('org_number') : true) && (supplier?.showOrgNumber ?? true)
+    const showBank =
+      (bankFields ? bankFields.has('bank_account') : false) && Boolean(supplier?.showBankAccount)
+
+    const companyName = supplier?.companyName || workshop?.name
+    const address = supplier?.address || workshop?.address
+    const phone = supplier?.phone || workshop?.phone
+    const email = supplier?.email || workshop?.email
+    const orgNum = supplier?.orgNumber || workshop?.orgNumber
+    const orgLabel = (supplier?.orgNumberLabel || workshop?.orgNumberLabel || 'ABN').trim()
+    const bankAcc = showBank ? supplier?.bankAccount : undefined
+
+    if (!companyName && !address && !phone && !email && !(showOrgNum && orgNum) && !bankAcc) {
+      return null
+    }
+
+    return (
+      <View style={styles.infoBox}>
+        <Text style={styles.infoLabel}>{labels.supplier || 'Supplier'}</Text>
+        {companyName && <Text style={styles.infoTextBold}>{companyName}</Text>}
+        {address && <Text style={styles.infoText}>{address}</Text>}
+        {phone && <Text style={styles.infoText}>{phone}</Text>}
+        {email && <Text style={styles.infoText}>{email}</Text>}
+        {showOrgNum && orgNum && <Text style={styles.infoText}>{`${orgLabel}: ${orgNum}`}</Text>}
+        {bankAcc && (
+          <Text style={styles.infoTextSmall}>
+            {`${labels.bankAccount || 'Bank Account'}: ${bankAcc}`}
+          </Text>
+        )}
+        {showBank && quoteNum && (
+          <Text style={styles.infoTextSmall}>
+            {`${labels.paymentReference || 'Payment Reference'}: ${quoteNum}`}
+          </Text>
+        )}
+      </View>
+    )
+  }
+
   const renderFooter = () => (
     <>
       {portalUrl && (
@@ -1138,6 +1203,8 @@ export function QuotePDF({
         return renderGeneralSection()
       case 'notes':
         return renderNotes()
+      case 'bank_account':
+        return renderBankAccountSection()
       case 'signature':
         return signatureDataUri ? (
           <View style={{ marginTop: 14, alignItems: 'flex-end' }}>

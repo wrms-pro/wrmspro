@@ -535,8 +535,8 @@ export function InvoiceView({
   }
 
   return (
-    <div className="mx-auto max-w-3xl p-4 sm:p-8">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="mx-auto max-w-3xl p-4 sm:p-8 print:p-0">
+      <div className="mb-6 flex items-center justify-between print:hidden">
         <h1 className="text-2xl font-bold">{docTitle}</h1>
         <button
           onClick={handleDownloadPDF}
@@ -600,7 +600,7 @@ export function InvoiceView({
 
       {/* Pay Invoice Banner — top of page */}
       {showPaymentSection && !verifying && (
-        <div className="mb-6 overflow-hidden rounded-xl border shadow-sm">
+        <div className="mb-6 overflow-hidden rounded-xl border shadow-sm print:hidden">
           <div className="bg-linear-to-r from-warning to-warning px-5 py-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-white">
@@ -721,7 +721,7 @@ export function InvoiceView({
         </div>
       )}
 
-      <div className="rounded-xl border bg-white p-6 shadow-sm sm:p-8 dark:bg-gray-900">
+      <div className="rounded-xl border bg-white p-6 shadow-sm sm:p-8 dark:bg-gray-900 print:border-0 print:p-0 print:shadow-none">
         {(() => {
           // Use column-based grouping for layout
           const effectiveSections = layoutConfig?.sections ?? getDefaultInvoiceLayout().sections
@@ -1799,7 +1799,7 @@ export function InvoiceView({
         </div>
       )}
 
-      <div className="mt-4 flex flex-col items-center gap-1">
+      <div className="mt-4 flex flex-col items-center gap-1 print:hidden">
         {showWrmsProBranding ? (
           <div className="flex items-center justify-center gap-1.5">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
@@ -1811,7 +1811,7 @@ export function InvoiceView({
               className="h-4 w-4"
             />
             <a
-              href="https://wrms.com"
+              href="https://www.wrmspro.com.au"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-semibold text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"

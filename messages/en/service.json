@@ -214,7 +214,21 @@
     "failedDelete": "Failed to delete payment",
     "deleteTitle": "Delete Payment",
     "deleteDescription": "This will remove this payment record.",
-    "failedPdf": "Failed to generate PDF invoice"
+    "failedPdf": "Failed to generate PDF invoice",
+    "acceptLess": {
+      "link": "Accept less",
+      "intro": "Settle this invoice for less than its total. The difference comes off as a discount and the tax is worked out again.",
+      "amount": "Amount accepted",
+      "alreadyPaid": "Already paid: {amount}",
+      "preview": "{discount} comes off the invoice and {payment} is recorded as a payment.",
+      "confirm": "Accept {amount}",
+      "done": "Invoice settled at {amount}",
+      "failed": "Could not settle the invoice for less",
+      "notLess": "The invoice total is {amount}. Accept less needs an amount below that.",
+      "belowPaid": "{amount} has already been paid. The amount accepted cannot be less than that.",
+      "unreachable": "Tax rounding means the total cannot come to exactly {amount}. The nearest amounts that can are {below} and {above}.",
+      "unsaved": "The work order has changes that could not be saved. Save it first, then accept less."
+    }
   },
   "attachments": {
     "deleteTitle": "Delete Attachment",

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useGlassModal } from '@/components/glass-modal'
@@ -11,6 +11,7 @@ import {
   toggleManuallyPaid,
 } from '@/features/vehicles/Actions/serviceActions'
 import { createPayment, deletePayment } from '@/features/payments/Actions/paymentActions'
+import { acceptLessPayment } from '@/features/payments/Actions/acceptLessPayment'
 import { getSmsTemplates } from '@/features/sms/Actions/smsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { SMS_TEMPLATE_DEFAULTS, interpolateSmsTemplate } from '@/lib/sms-templates'
@@ -46,6 +47,7 @@ export function useServiceActions({
   const [showEmailDialog, setShowEmailDialog] = useState(false)
   const [showPaymentNotifyDialog, setShowPaymentNotifyDialog] = useState(false)
   const [paymentNotifyMessage, setPaymentNotifyMessage] = useState('')
+  const lastSaveOkRef = useRef<boolean | null>(null)
 
   const {
     selectedVehicleId,
@@ -85,6 +87,7 @@ export function useServiceActions({
       try {
         const { valid } = await customFieldsSaveRef.current()
         if (!valid) {
+          lastSaveOkRef.current = false
           toast.error(t('page.customFieldsInvalid'))
           return
         }
@@ -147,6 +150,7 @@ export function useServiceActions({
     }
 
     const result = await updateServiceRecord(payload)
+    lastSaveOkRef.current = result.success
 
     if (result.success) {
       setHasUnsavedChanges(false)
@@ -267,6 +271,51 @@ export function useServiceActions({
     return false
   }
 
+  /**
+   * Settles the invoice for less than its total ("Accept less"). Flushes
+   * unsaved work-order edits first so the discount applies to the live lines.
+   *
+   * Adapted from TorqVoice PR #714 (Elastic License 2.0).
+   */
+  const handleAcceptLess = async (data: {
+    amount: number
+    date: string
+    method: string
+    note?: string
+  }) => {
+    setPaymentLoading(true)
+    let result: Awaited<ReturnType<typeof acceptLessPayment>> | null = null
+    try {
+      if (formState.hasUnsavedChanges) {
+        lastSaveOkRef.current = null
+        await formState.saveNow()
+        if (lastSaveOkRef.current !== true) {
+          modal.open('error', tc('errors.error'), t('payments.acceptLess.unsaved'))
+          return false
+        }
+      }
+      result = await acceptLessPayment({ serviceRecordId: record.id, ...data })
+    } catch {
+      result = null
+    } finally {
+      setPaymentLoading(false)
+    }
+    if (result?.success && result.data) {
+      toast.success(
+        t('payments.acceptLess.done', {
+          amount: formatCurrency(result.data.totalAmount, currencyCode),
+        })
+      )
+      router.refresh()
+      if (result.data.amount > 0 && (record.customer ?? record.vehicle?.customer)) {
+        await buildPaymentNotifyMessage(formatCurrency(result.data.amount, currencyCode))
+      }
+      return true
+    }
+    modal.open('error', tc('errors.error'), result?.error || t('payments.acceptLess.failed'))
+    return false
+  }
+
   const handleTogglePaid = async () => {
     setPaymentLoading(true)
     const result = await toggleManuallyPaid(record.id)
@@ -311,6 +360,7 @@ export function useServiceActions({
     handleDownloadPDF,
     handleDeleteAttachment,
     handleCreatePayment,
+    handleAcceptLess,
     handleTogglePaid,
     handleDeletePayment,
     // Dialog/UI state

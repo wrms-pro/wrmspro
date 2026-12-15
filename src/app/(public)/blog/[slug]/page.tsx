@@ -178,7 +178,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 alt={post.title}
                 width={1200}
                 height={630}
+                sizes="(max-width: 768px) 100vw, 768px"
                 priority
+                fetchPriority="high"
                 unoptimized={
                   post.coverImage.endsWith('.svg') ||
                   (!post.coverImage.startsWith('/') && !post.coverImage.includes('unsplash.com'))
@@ -248,6 +250,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                         alt={related.title}
                         width={400}
                         height={225}
+                        sizes="(max-width: 640px) 100vw, 240px"
                         unoptimized={relUnopt}
                         className="h-full w-full object-cover"
                       />

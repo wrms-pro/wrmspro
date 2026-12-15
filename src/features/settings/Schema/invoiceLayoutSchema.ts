@@ -199,6 +199,67 @@ export function getDefaultInvoiceLayout(): InvoiceLayoutConfig {
   }
 }
 
+/**
+ * Supplier details work-order layout preset: pairs the workshop supplier block
+ * (company name, ABN/org number, contact details — with bank account fields
+ * hidden) beside the customer block.
+ *
+ * Adapted from TorqVoice PR #725 (Elastic License 2.0).
+ */
+export function getSupplierWorkOrderLayout(): InvoiceLayoutConfig {
+  const orderMap = new Map<string, number>([
+    ['header', 0],
+    ['bank_account', 1],
+    ['customer', 2],
+    ['vehicle', 3],
+    ['service', 4],
+    ['parts_table', 5],
+    ['labor_table', 6],
+    ['totals', 7],
+    ['notes', 8],
+    ['general', 9],
+    ['telegram_qr', 10],
+    ['signature', 11],
+    ['footer', 12],
+  ])
+
+  const sections: InvoiceSection[] = BUILTIN_SECTIONS.map((s, idx): InvoiceSection => {
+    const order = orderMap.get(s.id) ?? idx
+    if (s.id === 'bank_account') {
+      return {
+        id: s.id,
+        visible: true,
+        order,
+        column: 'left',
+        fields: BUILTIN_BANK_ACCOUNT_FIELDS.map((f) => ({
+          id: f.id,
+          visible: f.id !== 'bank_account',
+        })),
+      }
+    }
+    if (s.id === 'customer') {
+      return {
+        id: s.id,
+        visible: true,
+        order,
+        column: 'right',
+        fields: getDefaultFieldsForSection(s.id),
+      }
+    }
+    const fields = getDefaultFieldsForSection(s.id)
+    const column = DEFAULT_COLUMN[s.id]
+    return {
+      id: s.id,
+      visible: s.id !== 'general' && s.id !== 'telegram_qr',
+      order,
+      ...(column ? { column } : {}),
+      ...(fields ? { fields } : {}),
+    }
+  }).sort((a, b) => a.order - b.order)
+
+  return { sections }
+}
+
 // ---------------------------------------------------------------------------
 // Field lookup helpers (for rendering)
 // ---------------------------------------------------------------------------

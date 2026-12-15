@@ -43,16 +43,16 @@ function directTenantTables(): string[] {
 
 const policed = [...SQL.matchAll(/CREATE POLICY "(\w+)_tenant_isolation"/g)].map((m) => m[1]).sort()
 
-describe('RLS policy coverage (93/93 tables)', () => {
+describe('RLS policy coverage (94/94 tables)', () => {
   const directTables = directTenantTables()
 
   it('found all direct tenant tables in prisma schema', () => {
-    // 66 Prisma models carrying organizationId (62 direct + 4 circular/platform)
-    expect(directTables.length).toBe(66)
+    // 67 Prisma models carrying organizationId (63 direct + 4 circular/platform)
+    expect(directTables.length).toBe(67)
   })
 
-  it('policies all 93 tenant tables without omissions', () => {
-    expect(policed).toHaveLength(93)
+  it('policies all 94 tenant tables without omissions', () => {
+    expect(policed).toHaveLength(94)
     // Every direct table (including the 3 circular-fallback tables and audit_logs) is policed
     for (const t of directTables) {
       expect(policed).toContain(t)
@@ -102,12 +102,12 @@ describe('RLS policy coverage (93/93 tables)', () => {
     expect(RAW_SQL).toMatch(/circular/)
   })
 
-  it('forces the policies on the table owner too (93 enabled, 93 forced)', () => {
+  it('forces the policies on the table owner too (94 enabled, 94 forced)', () => {
     const enabled = SQL.match(/^[^-].*ENABLE ROW LEVEL SECURITY;$/gm) ?? []
     const forced = SQL.match(/^[^-].*FORCE ROW LEVEL SECURITY;$/gm) ?? []
-    expect(enabled).toHaveLength(93)
-    expect(forced).toHaveLength(93)
-    expect(policed).toHaveLength(93)
+    expect(enabled).toHaveLength(94)
+    expect(forced).toHaveLength(94)
+    expect(policed).toHaveLength(94)
   })
 
   it('warns that the current connection role bypasses it entirely', () => {

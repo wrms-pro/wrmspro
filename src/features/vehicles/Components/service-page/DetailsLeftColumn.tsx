@@ -158,6 +158,10 @@ export function DetailsLeftColumn({
           balanceDue={formState.balanceDue}
           currencyCode={currencyCode}
           onCreatePayment={actions.handleCreatePayment}
+          onAcceptLess={
+            record.lockedAt && !record.editUnlockedAt ? undefined : actions.handleAcceptLess
+          }
+          cancelled={record.status === 'cancelled'}
           onDeletePayment={actions.handleDeletePayment}
           onTogglePaid={actions.handleTogglePaid}
           paymentLoading={actions.paymentLoading}

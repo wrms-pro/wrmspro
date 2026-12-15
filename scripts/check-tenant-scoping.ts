@@ -120,9 +120,9 @@ const ALLOWLIST: Array<{ file: string; reason: string }> = [
       'Public marketing blog queries, served unauthenticated on wrmspro.com.au/blog before any tenant session exists.',
   },
   {
-    file: 'features/blog/Actions/blogActions.ts',
+    file: 'features/blog/Lib/purgeJunkBlogPosts.ts',
     reason:
-      'Scheduled blog publication cron sweep across all organizations due for publishing.',
+      'One-off admin CLI cleanup utility (scripts/purge-legacy-blog-posts.ts) purging legacy/TorqVoice placeholder blog posts across tenants.',
   },
 ]
 

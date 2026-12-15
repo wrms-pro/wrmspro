@@ -32,6 +32,8 @@
     "verify:rls": "npx tsx --conditions=react-server scripts/verify-rls.ts",
     "verify:reports": "npx tsx --conditions=react-server scripts/verify-report-aggregates.ts",
     "check:env": "npx tsx --conditions=react-server scripts/verify-env.ts",
+    "check:drift": "npx tsx scripts/check-migration-sync.ts",
+    "smoke:post-deploy": "npx tsx scripts/post-deploy-smoke.ts",
     "seo:audit": "node scripts/seo-audit.mjs",
     "blog:new": "node scripts/new-post.mjs"
   },
@@ -136,6 +138,16 @@
   },
   "overrides": {
     "fast-xml-parser": ">=5.3.6",
-    "qs": ">=6.14.2"
+    "qs": ">=6.14.2",
+    "dompurify": "^3.5.1",
+    "effect": "^3.22.1",
+    "glob": "^14.0.6",
+    "unzipper": "^0.12.4",
+    "readdir-glob@3": {
+      "minimatch": "^11.0.8"
+    },
+    "@ts-morph/common": {
+      "minimatch": "^11.0.8"
+    }
   }
 }

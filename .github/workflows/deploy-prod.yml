@@ -162,5 +162,9 @@ jobs:
           docker logs wrms-app --tail 50
           exit 1
 
+      - name: Post-deploy smoke test (/api/health + /work-orders + /vehicles/[id])
+        run: |
+          SMOKE_BASE_URL="${{ secrets.CLOUD_APP_URL }}" npx tsx scripts/post-deploy-smoke.ts
+
       - name: Prune old images and build cache
         run: docker image prune -f && docker builder prune -f

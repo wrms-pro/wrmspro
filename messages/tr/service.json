@@ -214,7 +214,21 @@
     "failedDelete": "Ödeme silinemedi",
     "deleteTitle": "Ödemeyi Sil",
     "deleteDescription": "Bu, bu ödeme kaydını kaldıracaktır.",
-    "failedPdf": "PDF fatura oluşturulamadı"
+    "failedPdf": "PDF fatura oluşturulamadı",
+    "acceptLess": {
+      "link": "Daha az kabul et",
+      "intro": "Bu faturayı toplamından daha az bir tutarla kapatın. Fark indirim olarak düşülür ve vergi yeniden hesaplanır.",
+      "amount": "Kabul edilen tutar",
+      "alreadyPaid": "Zaten ödenen: {amount}",
+      "preview": "Faturadan {discount} düşülür ve {payment} ödeme olarak kaydedilir.",
+      "confirm": "{amount} kabul et",
+      "done": "Fatura {amount} ile kapatıldı",
+      "failed": "Fatura daha az tutarla kapatılamadı",
+      "notLess": "Fatura toplamı {amount}. Daha az kabul etmek için daha düşük bir tutar gerekir.",
+      "belowPaid": "Zaten {amount} ödendi. Kabul edilen tutar bundan az olamaz.",
+      "unreachable": "Vergi yuvarlaması nedeniyle toplam tam olarak {amount} olamaz. Mümkün olan en yakın tutarlar {below} ve {above}.",
+      "unsaved": "İş emrinde kaydedilemeyen değişiklikler var. Önce kaydedin, sonra daha az kabul edin."
+    }
   },
   "attachments": {
     "deleteTitle": "Eki Sil",

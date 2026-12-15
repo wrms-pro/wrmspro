@@ -1356,3 +1356,15 @@ a,
     scroll-behavior: auto !important;
   }
 }
+
+/* Print margins & page-break guardrails (adapted from TorqVoice PR #729, ELv2) */
+@media print {
+  @page {
+    margin: 10mm;
+  }
+
+  tr,
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+}

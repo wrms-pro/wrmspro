@@ -2036,6 +2036,43 @@ model RateLimitCounter {
   @@map("rate_limit_counters")
 }
 
+/// Active server instance lease/heartbeat rows used to detect accidental
+/// multi-instance scaling (which violates in-memory SSE, rate-limit, and
+/// local-disk storage single-instance guarantees).
+///
+/// Operational metadata only — not tenant-owned and not backed up.
+model InstanceHeartbeat {
+  instanceId String   @id
+  pid        Int
+  hostname   String
+  startedAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+  @@map("instance_heartbeats")
+}
+
+/// Tenant-scoped mutation idempotency store so retried or offline-replayed
+/// saves never create duplicate records or corrupt financial/work-order state.
+model IdempotencyRecord {
+  id             String   @id @default(cuid())
+  organizationId String
+  userId         String?
+  idempotencyKey String
+  route          String
+  method         String
+  requestHash    String
+  statusCode     Int
+  responseBody   Json?
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  @@unique([organizationId, idempotencyKey])
+  @@index([expiresAt])
+  @@map("idempotency_records")
+}
+
 model Invoice {
   id                String        @id @default(cuid())
   invoiceNumber     String?

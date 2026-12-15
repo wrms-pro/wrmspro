@@ -23,11 +23,21 @@
  * (per-workshop, tokenised), /onboarding, /book/[orgId] (per-workshop
  * availability).
  */
-export const MARKETING_PATHS = ['/', '/pricing', '/blog', '/terms', '/privacy', '/contact'] as const
+export const MARKETING_PATHS = [
+  '/',
+  '/use-cases',
+  '/pricing',
+  '/blog',
+  '/terms',
+  '/privacy',
+  '/contact',
+] as const
 
 /** Matcher sources for next.config `headers()`; `/blog/:path*` covers posts. */
 export const MARKETING_HEADER_SOURCES = [
   '/',
+  '/use-cases',
+  '/use-cases/:path*',
   '/pricing',
   '/blog',
   '/blog/:path*',

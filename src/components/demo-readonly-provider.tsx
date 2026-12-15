@@ -11,6 +11,7 @@ import {
 import { useSession } from '@/lib/auth-client'
 import { DemoUpgradeModal } from '@/components/demo-upgrade-modal'
 import { toast } from 'sonner'
+import { RESILIENT_BYPASS_HEADER, resilientFetch } from '@/lib/resilient-fetch'
 
 export function DemoReadOnlyProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession()
@@ -112,12 +113,27 @@ export function DemoReadOnlyProvider({ children }: { children: React.ReactNode }
     }
   }, [])
 
-  // Transparently intercept 403 DEMO_READ_ONLY API responses
+  // Transparently wrap client API calls with X-Request-Id correlation,
+  // 401 silent refresh/retry, GET 5xx backoff, offline queueing, and 403 DEMO_READ_ONLY UX.
   useEffect(() => {
     if (typeof window === 'undefined') return
     const originalFetch = window.fetch
-    window.fetch = async (...args) => {
-      const response = await originalFetch(...args)
+    window.fetch = async (input, init) => {
+      const url =
+        typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+      const reqHeaders = new Headers(
+        init?.headers ??
+          (typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined)
+      )
+      const isApiCall =
+        (url.startsWith('/api/') || url.startsWith(`${window.location.origin}/api/`)) &&
+        !url.includes('/api/public/auth/') &&
+        reqHeaders.get(RESILIENT_BYPASS_HEADER) !== '1'
+
+      const response = isApiCall
+        ? await resilientFetch(input, init, { fetchImpl: originalFetch })
+        : await originalFetch(input, init)
+
       if (response.status === 403) {
         try {
           const clone = response.clone()

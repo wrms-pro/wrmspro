@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useTransition } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 
 /**
  * A page failing inside the app keeps the app around it.
@@ -24,10 +26,32 @@ export default function Error({
   reset: () => void
 }) {
   const t = useTranslations('common')
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
 
   useEffect(() => {
     console.error(error)
   }, [error])
+
+  const handleRetry = () => {
+    startTransition(() => {
+      router.refresh()
+      reset()
+    })
+  }
+
+  if (isPending) {
+    return (
+      <div className="flex flex-1 items-center justify-center p-6">
+        <div className="w-full max-w-md space-y-3 rounded-2xl border bg-card p-8 shadow-sm">
+          <Skeleton className="mx-auto h-14 w-14 rounded-full" />
+          <Skeleton className="mx-auto h-5 w-48" />
+          <Skeleton className="mx-auto h-4 w-64" />
+          <Skeleton className="mx-auto h-9 w-32" />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-1 items-center justify-center p-6">
@@ -38,10 +62,10 @@ export default function Error({
         <h1 className="text-lg font-semibold tracking-tight">{t('errorPage.title')}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{t('errorPage.description')}</p>
         {error.digest && (
-          <p className="mt-3 font-mono text-xs text-muted-foreground">{error.digest}</p>
+          <p className="mt-3 font-mono text-xs text-muted-foreground">Reference: {error.digest}</p>
         )}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Button onClick={reset}>{t('errorPage.tryAgain')}</Button>
+          <Button onClick={handleRetry}>{t('errorPage.tryAgain')}</Button>
           <Button variant="outline" asChild>
             <Link href="/dashboard">{t('errorPage.backToDashboard')}</Link>
           </Button>

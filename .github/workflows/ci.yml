@@ -45,6 +45,9 @@ jobs:
       # otherwise never see that file drift.
       - run: npm run check:deps
 
+      # Verifies migration folder integrity on every PR before DB jobs run.
+      - run: npm run check:drift
+
       # Every environment variable the code reads is documented in .env.example.
       #
       # This used to run as part of `npm run build`, which coupled it to the

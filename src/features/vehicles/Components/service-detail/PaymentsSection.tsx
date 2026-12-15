@@ -19,6 +19,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useFormatCurrency } from '@/components/currency-settings-context'
 import { useFormatDate } from '@/lib/use-format-date'
 import { toDateInputValue } from '@/lib/format'
+import { Money } from '@/lib/money'
 import { paymentStatusColors, paymentStatusLabels } from './types'
 import type { Payment } from './types'
 
@@ -40,6 +41,26 @@ interface PaymentsSectionProps {
   onTogglePaid: () => void
   paymentLoading: boolean
   deletingPayment: string | null
+  /** True for cancelled invoices, hiding payment recording actions. */
+  cancelled?: boolean
+  /**
+   * Settles the invoice for less than its total ("Accept less"): the amount
+   * the customer paid becomes the new total (via fixed discount) and any unpaid
+   * portion is recorded as a payment. Omit when locked so the link is hidden.
+   *
+   * Adapted from TorqVoice PR #714 (Elastic License 2.0).
+   */
+  onAcceptLess?: (data: {
+    amount: number
+    date: string
+    method: string
+    note?: string
+  }) => Promise<boolean>
+}
+
+const roundMoney = (val: string | number) => {
+  const n = Number(val)
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0
 }
 
 export function PaymentsSection({
@@ -55,6 +76,8 @@ export function PaymentsSection({
   onTogglePaid,
   paymentLoading,
   deletingPayment,
+  cancelled = false,
+  onAcceptLess,
 }: PaymentsSectionProps) {
   const formatCurrency = useFormatCurrency()
   const t = useTranslations('service.payments')
@@ -62,8 +85,14 @@ export function PaymentsSection({
   const [showForm, setShowForm] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState('other')
   const [paymentDate, setPaymentDate] = useState(toDateInputValue())
+  const [showAcceptLess, setShowAcceptLess] = useState(false)
+  const [acceptAmount, setAcceptAmount] = useState('')
+  const [acceptError, setAcceptError] = useState<string | null>(null)
   const { formatDate } = useFormatDate()
   const formRef = useRef<HTMLDivElement>(null)
+  const recorded = Money.sum(payments.map((p) => Money.fromNumber(p.amount)))
+    .round(2)
+    .toNumber()
 
   const handleSubmit = async () => {
     if (!formRef.current) return
@@ -83,6 +112,58 @@ export function PaymentsSection({
     }
   }
 
+  const openAcceptLess = () => {
+    setShowForm(false)
+    setAcceptError(null)
+    setAcceptAmount('')
+    setShowAcceptLess(true)
+  }
+
+  const closeAcceptLess = () => {
+    setShowAcceptLess(false)
+    setAcceptError(null)
+  }
+
+  const accepted = roundMoney(acceptAmount)
+  const acceptValid = accepted > 0 && accepted < displayTotal && accepted >= recorded
+  const settled = paymentStatus === 'paid' || manuallyPaid
+
+  const handleAcceptLess = async () => {
+    if (!onAcceptLess) return
+    if (!(accepted > 0)) return
+    if (accepted >= displayTotal) {
+      setAcceptError(
+        t('acceptLess.notLess', { amount: formatCurrency(displayTotal, currencyCode) })
+      )
+      return
+    }
+    if (accepted < recorded) {
+      setAcceptError(t('acceptLess.belowPaid', { amount: formatCurrency(recorded, currencyCode) }))
+      return
+    }
+    const success = await onAcceptLess({
+      amount: accepted,
+      date: paymentDate || new Date().toISOString(),
+      method: paymentMethod,
+    })
+    if (success) {
+      closeAcceptLess()
+      setPaymentMethod('other')
+    }
+  }
+
+  const acceptLessLink =
+    !cancelled && !settled && onAcceptLess && !showAcceptLess && displayTotal > 0 ? (
+      <button
+        type="button"
+        className="self-center text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        onClick={openAcceptLess}
+        data-testid="accept-less-link"
+      >
+        {t('acceptLess.link')}
+      </button>
+    ) : null
+
   return (
     <TooltipProvider>
       <div className="rounded-lg border p-3">
@@ -99,35 +180,40 @@ export function PaymentsSection({
               {paymentStatusLabels[paymentStatus] || 'Unpaid'}
             </Badge>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-7 text-xs"
-              disabled={paymentLoading}
-              onClick={onTogglePaid}
-            >
-              {paymentLoading ? (
-                <Loader2 className="mr-1 h-3 w-3 animate-spin" />
-              ) : manuallyPaid ? (
-                <X className="mr-1 h-3 w-3" />
-              ) : (
-                <Check className="mr-1 h-3 w-3" />
-              )}
-              {manuallyPaid ? t('markUnpaid') : t('markPaid')}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-7 text-xs"
-              onClick={() => setShowForm(!showForm)}
-            >
-              <Plus className="mr-1 h-3 w-3" />
-              {t('recordPayment')}
-            </Button>
-          </div>
+          {!cancelled && (
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs"
+                disabled={paymentLoading}
+                onClick={onTogglePaid}
+              >
+                {paymentLoading ? (
+                  <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                ) : manuallyPaid ? (
+                  <X className="mr-1 h-3 w-3" />
+                ) : (
+                  <Check className="mr-1 h-3 w-3" />
+                )}
+                {manuallyPaid ? t('markUnpaid') : t('markPaid')}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => {
+                  setShowForm(!showForm)
+                  setShowAcceptLess(false)
+                }}
+              >
+                <Plus className="mr-1 h-3 w-3" />
+                {t('recordPayment')}
+              </Button>
+            </div>
+          )}
         </div>
 
         <div className="space-y-3">
@@ -200,6 +286,123 @@ export function PaymentsSection({
                 </Button>
               </div>
             </div>
+          )}
+
+          {!cancelled && !settled && !showForm && showAcceptLess && (
+            <div
+              className="@container space-y-3 rounded-lg border border-dashed p-3"
+              data-testid="accept-less-form"
+              onInput={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
+                  e.preventDefault()
+                  if (!paymentLoading) void handleAcceptLess()
+                }
+              }}
+            >
+              <p className="text-xs text-muted-foreground">{t('acceptLess.intro')}</p>
+              <div className="grid gap-3 @xs:grid-cols-2">
+                <div className="space-y-1 @xs:col-span-2">
+                  <Label htmlFor="acceptLessAmount" className="text-xs">
+                    {t('acceptLess.amount')}
+                  </Label>
+                  <Input
+                    id="acceptLessAmount"
+                    name="acceptLessAmount"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    autoFocus
+                    value={acceptAmount}
+                    onChange={(e) => {
+                      setAcceptAmount(e.target.value)
+                      setAcceptError(null)
+                    }}
+                    aria-invalid={acceptError ? true : undefined}
+                    aria-describedby={acceptError ? 'acceptLessAmountError' : undefined}
+                  />
+                  {recorded > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      {t('acceptLess.alreadyPaid', {
+                        amount: formatCurrency(recorded, currencyCode),
+                      })}
+                    </p>
+                  )}
+                  {acceptError && (
+                    <p id="acceptLessAmountError" role="alert" className="text-xs text-destructive">
+                      {acceptError}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="acceptLessDate" className="text-xs">
+                    {t('date')}
+                  </Label>
+                  <DateInput
+                    id="acceptLessDate"
+                    name="acceptLessDate"
+                    value={paymentDate}
+                    onChange={setPaymentDate}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="acceptless-select-method" className="text-xs">
+                    {t('method')}
+                  </Label>
+                  <Select value={paymentMethod} onValueChange={setPaymentMethod}>
+                    <SelectTrigger id="acceptless-select-method">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="cash">{t('methodOptions.cash')}</SelectItem>
+                      <SelectItem value="card">{t('methodOptions.card')}</SelectItem>
+                      <SelectItem value="transfer">{t('methodOptions.transfer')}</SelectItem>
+                      <SelectItem value="other">{t('methodOptions.other')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              {acceptValid && (
+                <p className="text-xs text-muted-foreground" data-testid="accept-less-preview">
+                  {t('acceptLess.preview', {
+                    discount: formatCurrency(
+                      Money.fromNumber(displayTotal)
+                        .subtract(Money.fromNumber(accepted))
+                        .round(2)
+                        .toNumber(),
+                      currencyCode
+                    ),
+                    payment: formatCurrency(
+                      Money.fromNumber(accepted)
+                        .subtract(Money.fromNumber(recorded))
+                        .round(2)
+                        .toNumber(),
+                      currencyCode
+                    ),
+                  })}
+                </p>
+              )}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={paymentLoading || !(accepted > 0)}
+                  onClick={handleAcceptLess}
+                >
+                  {paymentLoading && <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />}
+                  {accepted > 0
+                    ? t('acceptLess.confirm', { amount: formatCurrency(accepted, currencyCode) })
+                    : t('acceptLess.link')}
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={closeAcceptLess}>
+                  {tc('cancel')}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {!showForm && !showAcceptLess && acceptLessLink && (
+            <div className="flex justify-end">{acceptLessLink}</div>
           )}
 
           {payments.length > 0 && (

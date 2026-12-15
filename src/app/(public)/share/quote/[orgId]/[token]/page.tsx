@@ -101,6 +101,13 @@ export default async function PublicQuotePage({
               'workshop.serviceType',
               'workshop.taxLabel',
               'workshop.taxComponents',
+              'workshop.orgNumberLabel',
+              'invoice.orgNumberLabel',
+              'invoice.orgNumber',
+              'invoice.bankAccount',
+              'invoice.paymentTerms',
+              'invoice.showBankAccount',
+              'invoice.showOrgNumber',
             ],
           },
         },
@@ -195,10 +202,25 @@ export default async function PublicQuotePage({
   const portalEnabled = settingsMap['portal.enabled'] === 'true'
   const portalUrl = portalEnabled ? `${appUrl}/portal/${portalSlug || orgId}` : undefined
 
+  const supplier = {
+    companyName: org?.name || 'WRMS Pro',
+    orgNumber: settingsMap['invoice.orgNumber'] || '',
+    orgNumberLabel:
+      settingsMap['workshop.orgNumberLabel'] || settingsMap['invoice.orgNumberLabel'] || 'ABN',
+    address: settingsMap['workshop.address'] || '',
+    phone: settingsMap['workshop.phone'] || '',
+    email: settingsMap['workshop.email'] || '',
+    bankAccount: settingsMap['invoice.bankAccount'] || '',
+    paymentTerms: settingsMap['invoice.paymentTerms'] || '',
+    showBankAccount: settingsMap['invoice.showBankAccount'] === 'true',
+    showOrgNumber: settingsMap['invoice.showOrgNumber'] !== 'false',
+  }
+
   return (
     <QuoteView
       quote={serialiseDecimals(quote)}
       workshop={workshop}
+      supplier={supplier}
       currencyCode={currencyCode}
       currencyFormat={currencyFormat}
       orgId={orgId}

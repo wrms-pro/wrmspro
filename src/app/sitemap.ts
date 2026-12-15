@@ -24,66 +24,108 @@ export const revalidate = 0
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getPosts()
   const newestPost = posts[0]?.updatedAt ?? posts[0]?.publishedAt
+  const defaultLastModified = newestPost
+    ? new Date(newestPost)
+    : new Date('2026-12-07T00:00:00.000Z')
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
-    { url: absoluteUrl('/use-cases'), changeFrequency: 'weekly', priority: 0.9 },
+    { url: SITE_URL, lastModified: defaultLastModified, changeFrequency: 'weekly', priority: 1 },
+    {
+      url: absoluteUrl('/use-cases'),
+      lastModified: defaultLastModified,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
     {
       url: absoluteUrl('/use-cases/independent-mechanics'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: absoluteUrl('/use-cases/auto-repair-workshops'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: absoluteUrl('/use-cases/multi-bay-workshops'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: absoluteUrl('/use-cases/large-service-centres'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
-    { url: absoluteUrl('/use-cases/tyre-shops'), changeFrequency: 'monthly', priority: 0.85 },
+    {
+      url: absoluteUrl('/use-cases/tyre-shops'),
+      lastModified: defaultLastModified,
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    },
     {
       url: absoluteUrl('/use-cases/parts-inventory-management'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: absoluteUrl('/use-cases/fleet-maintenance'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: absoluteUrl('/use-cases/customer-management'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: absoluteUrl('/use-cases/servicing-inspections'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: absoluteUrl('/use-cases/billing-invoicing'),
+      lastModified: defaultLastModified,
       changeFrequency: 'monthly',
       priority: 0.85,
     },
-    { url: absoluteUrl('/pricing'), changeFrequency: 'monthly', priority: 0.9 },
+    {
+      url: absoluteUrl('/pricing'),
+      lastModified: defaultLastModified,
+      changeFrequency: 'monthly',
+      priority: 0.9,
+    },
     {
       url: absoluteUrl('/blog'),
+      lastModified: defaultLastModified,
       changeFrequency: 'weekly',
       priority: 0.8,
-      ...(newestPost ? { lastModified: new Date(newestPost) } : {}),
     },
-    { url: absoluteUrl('/contact'), changeFrequency: 'yearly', priority: 0.5 },
-    { url: absoluteUrl('/terms'), changeFrequency: 'yearly', priority: 0.3 },
-    { url: absoluteUrl('/privacy'), changeFrequency: 'yearly', priority: 0.3 },
+    {
+      url: absoluteUrl('/contact'),
+      lastModified: defaultLastModified,
+      changeFrequency: 'yearly',
+      priority: 0.5,
+    },
+    {
+      url: absoluteUrl('/terms'),
+      lastModified: defaultLastModified,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: absoluteUrl('/privacy'),
+      lastModified: defaultLastModified,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
   ]
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
@@ -97,6 +139,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // articles inside them.
   const docsRoutes: MetadataRoute.Sitemap = docsSource.getPages().map((page) => ({
     url: absoluteUrl(page.url),
+    lastModified: defaultLastModified,
     changeFrequency: 'monthly',
     priority: page.url === '/docs' ? 0.8 : page.url.split('/').length <= 3 ? 0.6 : 0.5,
   }))

@@ -29,6 +29,9 @@
  * leaving it to be inferred.
  */
 
+import { type ErrorClass, type ErrorOperation, formatErrorMessageForClass } from './error-taxonomy'
+import { createCorrelationId } from './request-id'
+
 /** Categories used across the API and action surfaces. */
 export type ErrorCode =
   | 'VALIDATION_ERROR'
@@ -143,6 +146,8 @@ function prismaErrorCode(error: unknown): string | null {
 
 export type NormalizedError = {
   code: ErrorCode
+  /** Honest high-level error class mapped to operation-specific copy. */
+  errorClass: ErrorClass
   /** Safe to render. Never contains anything the server did not choose to say. */
   message: string
   /** Present only when the real cause was withheld; ties the user to the log. */
@@ -151,18 +156,18 @@ export type NormalizedError = {
   logDetail: unknown
 }
 
+const WR_QUOTE_RE = /^WR-[A-Z2-9]{6}$/
+
 /**
  * Short, readable, case-insensitively unambiguous reference.
  *
  * Deliberately not a UUID: this gets read aloud down a phone by a service
- * advisor. The alphabet omits I, O, 0 and 1.
+ * advisor. The alphabet omits I, O, 0 and 1. Reuses a client/proxy-supplied
+ * `WR-XXXXXX` correlation id when valid so client support quotes match logs 1:1.
  */
-export function errorReference(): string {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let suffix = ''
-  const bytes = crypto.getRandomValues(new Uint8Array(6))
-  for (const byte of bytes) suffix += alphabet[byte % alphabet.length]
-  return `WR-${suffix}`
+export function errorReference(preferred?: string | null): string {
+  if (preferred && WR_QUOTE_RE.test(preferred)) return preferred
+  return createCorrelationId()
 }
 
 export type NormalizeOptions = {
@@ -185,7 +190,15 @@ export type NormalizeOptions = {
    * Distinguishes read/load queries from write/save mutations so unrecognized
    * database errors never report "Something went wrong saving that" on a read.
    */
-  operation?: 'read' | 'write'
+  operation?: ErrorOperation
+  /** Incoming X-Request-Id / WR-XXXXXX correlation token, if present. */
+  requestId?: string | null
+}
+
+function appErrorClass(code: ErrorCode, operation?: ErrorOperation): ErrorClass {
+  if (code === 'NOT_FOUND') return 'NOT_FOUND'
+  if (code === 'AUTHORIZATION_ERROR') return 'AUTH_EXPIRED'
+  return operation === 'read' ? 'READ_FAILED' : 'SAVE_FAILED'
 }
 
 /**
@@ -197,7 +210,12 @@ export type NormalizeOptions = {
  */
 export function normalizeError(error: unknown, options: NormalizeOptions = {}): NormalizedError {
   if (error instanceof AppError) {
-    return { code: error.code, message: error.message, logDetail: error }
+    return {
+      code: error.code,
+      errorClass: appErrorClass(error.code, options.operation),
+      message: error.message,
+      logDetail: error,
+    }
   }
 
   const prismaCode = prismaErrorCode(error)
@@ -205,13 +223,22 @@ export function normalizeError(error: unknown, options: NormalizeOptions = {}): 
     const known = PRISMA_ERRORS[prismaCode]
     if (known) {
       // Translated, so no reference is needed: the user has a real answer.
-      return { code: known.code, message: known.message, logDetail: error }
+      return {
+        code: known.code,
+        errorClass: appErrorClass(known.code, options.operation),
+        message: known.message,
+        logDetail: error,
+      }
     }
-    const reference = errorReference()
-    const actionVerb = options.operation === 'read' ? 'loading' : 'saving'
+    const reference = errorReference(options.requestId)
+    const errorClass: ErrorClass = options.operation === 'read' ? 'READ_FAILED' : 'SAVE_FAILED'
     return {
       code: 'INTERNAL_ERROR',
-      message: `Something went wrong ${actionVerb} that. Quote ${reference} if you contact support.`,
+      errorClass,
+      message: formatErrorMessageForClass(errorClass, {
+        operation: options.operation,
+        reference,
+      }),
       reference,
       logDetail: error,
     }
@@ -219,15 +246,32 @@ export function normalizeError(error: unknown, options: NormalizeOptions = {}): 
 
   if (error instanceof Error && options.trustErrorMessages !== false) {
     // Author-written. The message is the point.
-    return { code: 'INTERNAL_ERROR', message: error.message, logDetail: error }
+    return {
+      code: 'INTERNAL_ERROR',
+      errorClass: options.operation === 'read' ? 'READ_FAILED' : 'SAVE_FAILED',
+      message: error.message,
+      logDetail: error,
+    }
   }
 
   // A thrown string or object, or -- when the caller does not trust plain
   // Errors -- anything an SDK raised. Nothing here was written for a user.
-  const reference = errorReference()
+  const reference = errorReference(options.requestId)
+  const fallbackClass: ErrorClass = options.operation
+    ? options.operation === 'read'
+      ? 'READ_FAILED'
+      : 'SAVE_FAILED'
+    : 'SERVER_ERROR'
   return {
     code: 'INTERNAL_ERROR',
-    message: `Something went wrong. Quote ${reference} if you contact support.`,
+    errorClass: fallbackClass,
+    message:
+      options.operation === 'read' || options.operation === 'write'
+        ? formatErrorMessageForClass(fallbackClass, {
+            operation: options.operation,
+            reference,
+          })
+        : `Something went wrong. Quote ${reference} if you contact support.`,
     reference,
     logDetail: error,
   }

@@ -10,6 +10,7 @@ import { after } from 'next/server'
 import { auditDetails } from '@/lib/audit'
 import { deleteStoredFile } from '@/lib/storage'
 import { requireActiveSubscription } from '@/lib/features'
+import { CORE_SERVICE_RECORD_SELECT } from '@/lib/schema-safe-select'
 
 /**
  * A vehicle's customer has to belong to the same workshop.
@@ -53,6 +54,8 @@ export async function getVehicles() {
         })
       }),
     {
+      readOnly: true,
+      actionName: 'getVehicles',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
   )
@@ -72,7 +75,8 @@ export async function getVehicle(vehicleId: string) {
                 { serviceDate: 'desc' },
               ],
               take: 10,
-              include: {
+              select: {
+                ...CORE_SERVICE_RECORD_SELECT,
                 _count: { select: { partItems: true, laborItems: true } },
               },
             },
@@ -109,6 +113,8 @@ export async function getVehicle(vehicleId: string) {
         return vehicle
       }),
     {
+      readOnly: true,
+      actionName: 'getVehicle',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
   )
@@ -198,6 +204,8 @@ export async function getVehiclesPaginated(params: {
         }
       }),
     {
+      readOnly: true,
+      actionName: 'getVehiclesPaginated',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
   )
@@ -431,6 +439,8 @@ export async function searchVehicles(search?: string, limit = 20, offset = 0, cu
         })
       }),
     {
+      readOnly: true,
+      actionName: 'searchVehicles',
       requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.VEHICLES }],
     }
   )

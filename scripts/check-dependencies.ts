@@ -335,6 +335,63 @@ const ACKNOWLEDGED: Array<{ url: string; reason: string; reviewed: string }> = [
     reviewed: '2026-11-21',
     reason: ZOD_NOTE('memory exhaustion while validating oversized constrained collections'),
   },
+  {
+    url: 'https://github.com/advisories/GHSA-ghv9-86vm-4v8m',
+    reviewed: '2026-12-15',
+    reason: FAST_URI_NOTE('cross-spawn Windows batch command injection (CLI-only via @prisma/dev -> foreground-child; production Linux runtime never spawns via @prisma/dev)'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-m6qr-m48x-3xhh',
+    reviewed: '2026-12-15',
+    reason: FAST_URI_NOTE('cross-spawn Windows argument injection (CLI-only via @prisma/dev -> foreground-child; not reachable at runtime)'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-w3gc-668g-rf8f',
+    reviewed: '2026-12-15',
+    reason: FAST_URI_NOTE('cross-spawn Windows command injection when non-path program given (CLI-only via @prisma/dev -> foreground-child; not reachable at runtime)'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-p98j-92pf-mc4p',
+    reviewed: '2026-12-15',
+    reason: DOMPURIFY_NOTE('IN_PLACE afterSanitize node-removing hook leaves detached subtree handlers armed'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-6688-9rhm-gjv2',
+    reviewed: '2026-12-15',
+    reason: DOMPURIFY_NOTE('IN_PLACE returns force-removed rawtext root'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-c6gr-qvv4-5v3f',
+    reviewed: '2026-12-15',
+    reason: DOMPURIFY_NOTE('SMIL attributeName=href bypass under application/xhtml+xml'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-cg2g-xh64-v4q7',
+    reviewed: '2026-12-15',
+    reason: DOMPURIFY_NOTE('SAFE_FOR_TEMPLATES split template expression in attached shadow root'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-mrv2-3pqr-j5jr',
+    reviewed: '2026-12-15',
+    reason: DOMPURIFY_NOTE('IN_PLACE incomplete fix for detached subtree handlers'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-qm7q-q8h9-jg8q',
+    reviewed: '2026-12-15',
+    reason: DOMPURIFY_NOTE('SAFE_FOR_TEMPLATES nested form reparse bypass'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-hrxw-jjj6-2g2j',
+    reviewed: '2026-12-15',
+    reason: DOMPURIFY_NOTE('SAFE_FOR_TEMPLATES nested form reassembly'),
+  },
+  {
+    url: 'https://github.com/advisories/GHSA-37g9-w4hg-h9qr',
+    reviewed: '2026-12-15',
+    reason:
+      'ws memory exhaustion DoS via unbounded automatic pong responses, pulled via openai/next-ws. ' +
+      'WebSocket upgrades on /api/protected/ws require an authenticated session behind reverse proxy timeouts; server never connects ws to untrusted servers.',
+  },
 ]
 
 /**
@@ -467,6 +524,13 @@ function NEXT_NOTE(what: string): string {
   return (
     `next ${what}. Deployed on AWS Amplify Web Compute with standalone bundle. ` +
     'SVG uploads are sanitized, and use cache binary argument serialization is not used with untrusted inputs.'
+  )
+}
+
+function DOMPURIFY_NOTE(what: string): string {
+  return (
+    `dompurify ${what}, transitive dependency via posthog-js telemetry SDK. ` +
+    'Application code does not invoke DOMPurify.sanitize with IN_PLACE hooks, SAFE_FOR_TEMPLATES, or XHTML rawtext modes on untrusted HTML.'
   )
 }
 

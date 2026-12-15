@@ -210,6 +210,19 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         orgNumberLabel:
           settingsMap['workshop.orgNumberLabel'] || settingsMap['invoice.orgNumberLabel'] || '',
       },
+      supplier: {
+        companyName: org?.name || 'WRMS Pro',
+        orgNumber: settingsMap['invoice.orgNumber'] || '',
+        orgNumberLabel:
+          settingsMap['workshop.orgNumberLabel'] || settingsMap['invoice.orgNumberLabel'] || 'ABN',
+        address: settingsMap['workshop.address'] || '',
+        phone: settingsMap['workshop.phone'] || '',
+        email: settingsMap['workshop.email'] || '',
+        bankAccount: settingsMap['invoice.bankAccount'] || '',
+        paymentTerms: settingsMap['invoice.paymentTerms'] || '',
+        showBankAccount: settingsMap['invoice.showBankAccount'] === 'true',
+        showOrgNumber: settingsMap['invoice.showOrgNumber'] !== 'false',
+      },
       currencyCode: settingsMap['workshop.currencyCode'] || 'AUD',
       currencyFormat: (settingsMap['workshop.currencyFormat'] === 'code' ? 'code' : 'symbol') as
         | 'symbol'

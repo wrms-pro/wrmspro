@@ -586,12 +586,12 @@ export function InspectionView({
         )}
 
         {showWrmsProBranding && (
-          <p className="flex items-center justify-center gap-1.5">
+          <p className="flex items-center justify-center gap-1.5 print:hidden">
             <span className="text-xs text-gray-400">{tc('poweredBy')}</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <Image src="/wrms_app_logo.png" alt="" width={16} height={16} className="h-4 w-4" />
             <a
-              href="https://wrms.com"
+              href="https://www.wrmspro.com.au"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-semibold text-gray-500 hover:text-gray-700"

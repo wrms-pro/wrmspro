@@ -230,7 +230,8 @@
     "settings_lockLegacyInvoices": "Locked Legacy Invoices",
     "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices",
     "blog_ai_publishedNow": "Published AI Blog Article",
-    "settings_blogAutomation_updated": "Updated AI Blog Automation Settings"
+    "settings_blogAutomation_updated": "Updated AI Blog Automation Settings",
+    "payment_accept_less": "Minder geaccepteerd"
   },
   "summary": {
     "customField_create": "Aangepast veld \"{name}\" aangemaakt",
@@ -385,6 +386,7 @@
     "invoice_unlock": "Unlocked invoice {ref}",
     "quote_unlock": "Unlocked quote {ref}",
     "settings_lockLegacyInvoices": "Locked {count} legacy invoice(s) with the current design",
-    "settings_reapplyDesignLockedInvoices": "Re-applied the current design to {count} locked invoice(s)"
+    "settings_reapplyDesignLockedInvoices": "Re-applied the current design to {count} locked invoice(s)",
+    "payment_accept_less": "{amount} geaccepteerd als volledige betaling voor service {ref}"
   }
 }

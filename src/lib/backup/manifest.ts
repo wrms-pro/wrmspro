@@ -342,6 +342,8 @@ export const EXCLUDED_MODELS: Readonly<Record<string, string>> = {
   DocumentDesignSnapshot:
     'Historical frozen document layout snapshots frozen at quote/invoice creation.',
   Equipment: 'Workshop equipment and machinery asset register, managed under Equipment module.',
+  IdempotencyRecord:
+    'Ephemeral HTTP mutation idempotency cache; meaningless in a workshop backup or restore.',
   ImportBatch: 'Historical spreadsheet data import execution batches, not active workshop records.',
   ImportRowError: 'Spreadsheet import error logs, transient to historical data migration sessions.',
   InspectionReminderCampaign:

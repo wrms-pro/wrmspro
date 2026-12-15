@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { AuthLogo } from '@/components/auth-logo'
 import { AuthButtons } from '@/app/(public)/auth-buttons'
 import { UseCaseData, ALL_USE_CASES } from '@/lib/use-cases-data'
-import { SITE_NAME, breadcrumbSchema, faqSchema, jsonLd } from '@/lib/seo'
+import { SITE_NAME, breadcrumbSchema, faqSchema, jsonLd, useCaseArticleSchema } from '@/lib/seo'
 import { ArrowRight, CheckCircle2, AlertCircle, Sparkles, ChevronRight, Menu } from 'lucide-react'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { SITE_CONTACT } from '@/lib/site-contact'
@@ -27,6 +27,19 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
               { name: 'Use Cases', path: '/use-cases' },
               { name: data.shortTitle, path: `/use-cases/${data.slug}` },
             ])
+          ),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(
+            useCaseArticleSchema({
+              title: data.title,
+              description: data.description,
+              slug: data.slug,
+              image: data.screenshots.primary.src,
+            })
           ),
         }}
       />
@@ -208,8 +221,10 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
                 alt={data.screenshots.primary.alt}
                 width={data.screenshots.primary.width}
                 height={data.screenshots.primary.height}
+                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 92vw, 1200px"
                 className="object-cover w-full h-full"
                 priority
+                fetchPriority="high"
               />
             </div>
           </div>
@@ -341,6 +356,8 @@ export function UseCasePageView({ data }: { data: UseCaseData }) {
                   alt={data.screenshots.secondary.alt}
                   width={data.screenshots.secondary.width}
                   height={data.screenshots.secondary.height}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1280px) 92vw, 1200px"
+                  loading="lazy"
                   className="object-cover w-full h-full"
                 />
               </div>

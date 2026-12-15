@@ -89,26 +89,34 @@ export async function generateStaticParams() {
   return source.generateParams()
 }
 
+const DOCS_SEO_TITLE_OVERRIDES: Record<string, string> = {
+  '/docs/administration/xero-integration':
+    'Xero Integration for Workshop Software Australia | WRMS Pro',
+}
+
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params
   const page = source.getPage(params.slug)
   if (!page) notFound()
 
   const url = absoluteUrl(page.url)
+  const seoTitleOverride = DOCS_SEO_TITLE_OVERRIDES[page.url]
+  const resolvedTitle = seoTitleOverride ?? page.data.title
+
   return {
-    title: page.data.title,
+    title: seoTitleOverride ? { absolute: seoTitleOverride } : page.data.title,
     description: page.data.description,
     keywords: page.data.keywords,
     alternates: { canonical: url },
     openGraph: {
       type: 'article',
       url,
-      title: page.data.title,
+      title: resolvedTitle,
       description: page.data.description,
       siteName,
       locale: 'en_AU',
       images: [DEFAULT_OG_IMAGE],
     },
-    twitter: { card: 'summary', title: page.data.title, description: page.data.description },
+    twitter: { card: 'summary', title: resolvedTitle, description: page.data.description },
   }
 }

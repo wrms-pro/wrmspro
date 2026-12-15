@@ -210,7 +210,22 @@ governed by the commercial agreement (§2), not by this inventory.
 | 4 | Confirm whether production keeps calling `wrms-pro.com` for licence checks | Origo One | No — an outage no longer revokes a licence, but the dependency remains |
 | 5 | Regenerate this inventory on any dependency change | CI | No |
 
-## 6. Keeping this current
+## 6. Upstream TorqVoice ELv2 Port Attribution (Dec 2026)
+
+WRMS Pro selectively ports fixes and workflow enhancements from upstream
+[TorqVoice](https://github.com/Torqvoice/torqvoice) under **Elastic License 2.0 (ELv2)**.
+Modified/ported files preserve their upstream attribution headers and replace all
+product branding, compliance rules (GST/ABN/ACL), and currency defaults (`AUD`)
+with proprietary WRMS Pro branding:
+
+| Upstream PR | Feature / Fix Ported | Files in WRMS Pro |
+|---|---|---|
+| `#728` | Security overrides (`dompurify@^3.5.1`, `effect@^3.22.1`, `glob@^14.0.6`, `unzipper@^0.12.4`, `minimatch@^11.0.8`) | `package.json`, `package-lock.json` |
+| `#714` | "Accept less" partial invoice settlement with exact GST recomputation & lock/cancel guards | `src/features/payments/Lib/acceptLess.ts`, `src/features/payments/Schema/paymentSchema.ts`, `src/features/payments/Actions/acceptLessPayment.ts`, `src/features/vehicles/Components/service-detail/PaymentsSection.tsx`, `src/features/vehicles/Components/service-page/useServiceActions.ts`, `src/features/vehicles/Components/service-page/DetailsLeftColumn.tsx`, `messages/*/service.json`, `messages/*/audit.json` |
+| `#729` | Share-view print margin (`@page { margin: 10mm }`) & hidden web chrome (`print:hidden`) | `src/app/globals.css`, `src/app/(public)/share/invoice/[orgId]/[token]/invoice-view.tsx`, `src/app/(public)/share/quote/[orgId]/[token]/quote-view.tsx`, `src/app/(public)/share/inspection/[orgId]/[token]/inspection-view.tsx` |
+| `#725` | Supplier block on quotes (ABN/reg/contact by default; bank/ref opt-in) & supplier work-order layout preset | `src/features/quotes/Components/QuotePDF.tsx`, `src/app/api/protected/quotes/[id]/pdf/route.ts`, `src/app/(public)/share/quote/[orgId]/[token]/page.tsx`, `src/app/(public)/share/quote/[orgId]/[token]/quote-view.tsx`, `src/features/settings/Schema/invoiceLayoutSchema.ts` |
+
+## 7. Keeping this current
 
 This inventory is a point-in-time snapshot of 1,163 packages and will drift on the next
 `npm install`. It should be regenerated whenever dependencies change, and a licence-policy check

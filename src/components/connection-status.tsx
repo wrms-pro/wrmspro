@@ -1,8 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CloudOff, Wifi } from 'lucide-react'
+import { CloudOff, RefreshCw, Wifi } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import {
+  OFFLINE_QUEUE_EVENT,
+  type OfflineQueueSummary,
+  replayOfflineQueue,
+  summarizeQueue,
+} from '@/lib/offline-queue'
 
 /**
  * Tells the operator the moment the connection drops, and again when it comes
@@ -33,8 +39,16 @@ export function ConnectionStatus() {
   // be its own bug.
   const [online, setOnline] = useState(true)
   const [showRestored, setShowRestored] = useState(false)
+  const [queue, setQueue] = useState<OfflineQueueSummary>({
+    total: 0,
+    pending: 0,
+    parked: 0,
+    items: [],
+  })
 
   useEffect(() => {
+    setQueue(summarizeQueue())
+
     const goOffline = () => {
       setOnline(false)
       setShowRestored(false)
@@ -42,6 +56,11 @@ export function ConnectionStatus() {
     const goOnline = () => {
       setOnline(true)
       setShowRestored(true)
+      void replayOfflineQueue().then(setQueue)
+    }
+    const onQueueChange = (e: Event) => {
+      const detail = (e as CustomEvent<OfflineQueueSummary>).detail
+      setQueue(detail ?? summarizeQueue())
     }
 
     // Catch a load that already happened offline.
@@ -49,9 +68,11 @@ export function ConnectionStatus() {
 
     window.addEventListener('offline', goOffline)
     window.addEventListener('online', goOnline)
+    window.addEventListener(OFFLINE_QUEUE_EVENT, onQueueChange)
     return () => {
       window.removeEventListener('offline', goOffline)
       window.removeEventListener('online', goOnline)
+      window.removeEventListener(OFFLINE_QUEUE_EVENT, onQueueChange)
     }
   }, [])
 
@@ -63,24 +84,42 @@ export function ConnectionStatus() {
     return () => clearTimeout(timer)
   }, [showRestored])
 
-  if (online && !showRestored) return null
+  const hasQueuedItems = queue.total > 0
+  if (online && !showRestored && !hasQueuedItems) return null
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center px-4 pt-3"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] flex justify-center gap-2 px-4 pt-3"
     >
-      <div
-        className={
-          online
-            ? 'pointer-events-auto flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-4 py-2 text-sm font-medium text-success shadow-lg backdrop-blur'
-            : 'pointer-events-auto flex items-center gap-2 rounded-full border border-warning/30 bg-warning/10 px-4 py-2 text-sm font-medium text-warning shadow-lg backdrop-blur'
-        }
-      >
-        {online ? <Wifi className="h-4 w-4 shrink-0" /> : <CloudOff className="h-4 w-4 shrink-0" />}
-        <span>{online ? t('restored') : t('offline')}</span>
-      </div>
+      {(!online || showRestored) && (
+        <div
+          className={
+            online
+              ? 'pointer-events-auto flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-4 py-2 text-sm font-medium text-success shadow-lg backdrop-blur'
+              : 'pointer-events-auto flex items-center gap-2 rounded-full border border-warning/30 bg-warning/10 px-4 py-2 text-sm font-medium text-warning shadow-lg backdrop-blur'
+          }
+        >
+          {online ? (
+            <Wifi className="h-4 w-4 shrink-0" />
+          ) : (
+            <CloudOff className="h-4 w-4 shrink-0" />
+          )}
+          <span>{online ? t('restored') : t('offline')}</span>
+        </div>
+      )}
+      {hasQueuedItems && (
+        <button
+          type="button"
+          onClick={() => void replayOfflineQueue(undefined, { includeParked: true }).then(setQueue)}
+          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-700 shadow-lg backdrop-blur hover:bg-amber-500/25 dark:text-amber-300"
+          data-testid="pending-sync-badge"
+        >
+          <RefreshCw className="h-3.5 w-3.5 shrink-0" />
+          <span>pending sync ({queue.total})</span>
+        </button>
+      )}
     </div>
   )
 }

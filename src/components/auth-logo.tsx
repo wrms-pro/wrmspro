@@ -20,7 +20,7 @@ import { useHasCustomLogo } from './auth-logo-provider'
 const LOCKUP_W = 1447
 const LOCKUP_H = 231
 
-export function AuthLogo({ alt }: { alt: string }) {
+export function AuthLogo({ alt, priority = false }: { alt: string; priority?: boolean }) {
   const hasCustomLogo = useHasCustomLogo()
 
   if (hasCustomLogo) {
@@ -37,8 +37,9 @@ export function AuthLogo({ alt }: { alt: string }) {
         alt={alt}
         width={LOCKUP_W}
         height={LOCKUP_H}
+        sizes="276px"
         className="h-11 w-auto dark:hidden"
-        priority
+        priority={priority}
       />
       <Image
         src="/wrms_pro_logo_dark.png"
@@ -46,8 +47,8 @@ export function AuthLogo({ alt }: { alt: string }) {
         aria-hidden="true"
         width={LOCKUP_W}
         height={LOCKUP_H}
+        sizes="276px"
         className="hidden h-11 w-auto dark:block"
-        priority
       />
     </>
   )

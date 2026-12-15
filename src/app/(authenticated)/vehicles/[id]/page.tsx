@@ -16,6 +16,7 @@ import { listVehicleConditionMarks } from '@/features/condition-map/Actions/cond
 import { listMarkTypes } from '@/features/condition-map/Actions/markTypeActions'
 import { VehicleDetailClient } from './vehicle-detail-client'
 import { PageHeader } from '@/components/page-header'
+import { ReadErrorFallback } from '@/components/read-error-fallback'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 /** Whether the AI assistant is on for this workshop: plan, switch and key. */
@@ -108,14 +109,15 @@ export default async function VehicleDetailPage({
   ])
 
   if (!result.success || !result.data) {
+    const notFoundLabel = (await getTranslations('vehicles.detail'))('notFound')
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">
-            {result.error || (await getTranslations('vehicles.detail'))('notFound')}
-          </p>
-        </div>
+        <ReadErrorFallback
+          message={result.error || notFoundLabel}
+          errorClass={result.errorClass ?? (result.success ? 'NOT_FOUND' : 'READ_FAILED')}
+          reference={result.reference}
+        />
       </>
     )
   }

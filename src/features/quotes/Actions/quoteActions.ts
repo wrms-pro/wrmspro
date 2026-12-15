@@ -18,6 +18,7 @@ import { requireActiveSubscription } from '@/lib/features'
 import { normalizeWarranty, computeWarrantyExpiration } from '@/lib/warranty'
 import { DocumentLockedError, isDocumentLocked } from '@/lib/document-lock'
 import { lockQuoteIfAccepted } from '@/lib/document-lock.server'
+import { CORE_QUOTE_SELECT, isSchemaDriftError } from '@/lib/schema-safe-select'
 
 const log = logger.child({ component: 'quotes' })
 
@@ -66,7 +67,8 @@ export async function getQuotesPaginated(params: {
         const [records, total, statusCounts] = await Promise.all([
           tx.quote.findMany({
             where,
-            include: {
+            select: {
+              ...CORE_QUOTE_SELECT,
               customer: { select: { id: true, name: true } },
               vehicle: {
                 select: { id: true, make: true, model: true, year: true, licensePlate: true },
@@ -124,7 +126,11 @@ export async function getQuotesPaginated(params: {
           statusCounts: counts,
         }
       }),
-    { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.QUOTES }] }
+    {
+      readOnly: true,
+      actionName: 'getQuotesPaginated',
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.QUOTES }],
+    }
   )
 }
 
@@ -147,52 +153,71 @@ export async function getVehicleQuotes(vehicleId: string) {
           orderBy: { createdAt: 'desc' },
         })
       }),
-    { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.QUOTES }] }
+    {
+      readOnly: true,
+      actionName: 'getVehicleQuotes',
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.QUOTES }],
+    }
   )
 }
 
 export async function getQuote(quoteId: string) {
   return withAuth(
-    async ({ userId, organizationId }) =>
-      withTenant(organizationId, async (tx) => {
-        const quote = await tx.quote.findFirst({
-          where: { id: quoteId, organizationId },
-          include: {
-            partItems: true,
-            laborItems: true,
-            attachments: true,
-            customer: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-                phone: true,
-                address: true,
-                company: true,
-              },
-            },
-            vehicle: {
-              select: {
-                id: true,
-                make: true,
-                model: true,
-                year: true,
-                vin: true,
-                licensePlate: true,
-                mileage: true,
-              },
-            },
-            inspection: {
-              select: { id: true },
-            },
+    async ({ organizationId }) => {
+      const relationSelect = {
+        partItems: true,
+        laborItems: true,
+        attachments: true,
+        customer: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            address: true,
+            company: true,
           },
-        })
-        // Missing or foreign-org quote yields null rather than an error: the page
-        // renders its not-found state, and this also runs during the post-delete
-        // re-render of the quote route.
-        return quote
-      }),
-    { requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.QUOTES }] }
+        },
+        vehicle: {
+          select: {
+            id: true,
+            make: true,
+            model: true,
+            year: true,
+            vin: true,
+            licensePlate: true,
+            mileage: true,
+          },
+        },
+        inspection: {
+          select: { id: true },
+        },
+      }
+      try {
+        return await withTenant(organizationId, (tx) =>
+          tx.quote.findFirst({
+            where: { id: quoteId, organizationId },
+            include: relationSelect,
+          })
+        )
+      } catch (err) {
+        if (!isSchemaDriftError(err)) throw err
+        return withTenant(organizationId, (tx) =>
+          tx.quote.findFirst({
+            where: { id: quoteId, organizationId },
+            select: {
+              ...CORE_QUOTE_SELECT,
+              ...relationSelect,
+            },
+          })
+        )
+      }
+    },
+    {
+      readOnly: true,
+      actionName: 'getQuote',
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.QUOTES }],
+    }
   )
 }
 

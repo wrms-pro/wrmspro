@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { checkRequiredSchemaColumns } from '@/lib/db-schema-guard'
+import { checkSingleInstanceHeartbeat } from '@/lib/instance-guard'
 import { logger } from '@/lib/logger'
 import packageJson from '../../../../package.json'
 
@@ -74,7 +75,10 @@ export async function GET() {
     )
   }
 
-  const schemaStatus = await checkRequiredSchemaColumns()
+  const [schemaStatus, singleInstance] = await Promise.all([
+    checkRequiredSchemaColumns(),
+    checkSingleInstanceHeartbeat(),
+  ])
 
   const baseVersion = process.env.APP_VERSION || packageJson.version || '0.1.0'
   const shortSha = getCommitSha()
@@ -85,6 +89,11 @@ export async function GET() {
       status: 'ok',
       database: 'ok',
       migrations: schemaStatus.inSync ? 'ok' : 'out_of_sync',
+      singleInstance: {
+        ok: singleInstance.ok,
+        activeCount: singleInstance.activeCount,
+        ...(singleInstance.warning ? { warning: singleInstance.warning } : {}),
+      },
       // Which build is answering. On a rolling deploy this is the difference
       // between "the new version is live" and "the new version is running
       // somewhere and the old one is still serving".

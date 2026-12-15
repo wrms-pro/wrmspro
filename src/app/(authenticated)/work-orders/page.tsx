@@ -8,6 +8,7 @@ import { getAuthContext } from '@/lib/get-auth-context'
 import { getFeatures } from '@/lib/features'
 import { WorkOrdersClient } from './work-orders-client'
 import { PageHeader } from '@/components/page-header'
+import { ReadErrorFallback } from '@/components/read-error-fallback'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
 
 export default async function WorkOrdersPage({
@@ -41,14 +42,15 @@ export default async function WorkOrdersPage({
   const features = authCtx ? await getFeatures(authCtx.organizationId) : null
 
   if (!result.success || !result.data) {
+    const fallbackError = (await getTranslations('workOrders.page'))('error')
     return (
       <>
         <PageHeader />
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-muted-foreground">
-            {result.error || (await getTranslations('workOrders.page'))('error')}
-          </p>
-        </div>
+        <ReadErrorFallback
+          message={result.error || fallbackError}
+          errorClass={result.errorClass ?? 'READ_FAILED'}
+          reference={result.reference}
+        />
       </>
     )
   }

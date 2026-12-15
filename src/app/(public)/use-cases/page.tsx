@@ -265,6 +265,7 @@ export default function UseCasesIndexPage() {
                       alt={uc.screenshots.primary.alt}
                       width={640}
                       height={360}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 380px"
                       className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
                     />
                     <div className="absolute top-3 left-3 rounded-full border border-brand/30 bg-background/90 px-3 py-1 text-xs font-semibold text-brand-text backdrop-blur-md">

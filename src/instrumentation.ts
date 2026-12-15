@@ -10,6 +10,10 @@ export async function register() {
     const { warnIfConnectionBypassesRls } = await import('./lib/tenant-db')
     void warnIfConnectionBypassesRls()
 
+    // Check single-instance guarantee on boot and log CRITICAL if another live replica is present.
+    const { checkSingleInstanceHeartbeat } = await import('./lib/instance-guard')
+    void checkSingleInstanceHeartbeat()
+
     // With an external scheduler driving /api/v1/cron/[job], the in-process
     // timers must stay off -- see lib/cron/jobs.ts for why both at once is
     // worse than either.

@@ -31,8 +31,8 @@
 --      SET LOCAL, not SET: it is scoped to the transaction, so a pooled
 --      connection cannot carry one tenant's value into another tenant's query.
 --
--- Covers ALL 93 tenant tables:
---   - 62 direct tenant tables ("organizationId")
+-- Covers ALL 94 tenant tables:
+--   - 63 direct tenant tables ("organizationId")
 --   - 1 platform-scoped dual-arm tables (audit_logs)
 --   - 3 circular-safe dual-arm tables (organization_members, team_invitations, customer_sessions)
 --   - 27 cascade child tables (parent-derived EXISTS RLS)
@@ -57,7 +57,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 -- FORCE as well as ENABLE, so the table owner is subject to them too.
 
 -- --------------------------------------------------------------------------
--- 1. Direct Tenant Tables (62 tables)
+-- 1. Direct Tenant Tables (63 tables)
 -- --------------------------------------------------------------------------
 -- ai_chats
 ALTER TABLE "ai_chats" ENABLE ROW LEVEL SECURITY;
@@ -200,6 +200,14 @@ ALTER TABLE "equipment" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "equipment" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "equipment_tenant_isolation" ON "equipment";
 CREATE POLICY "equipment_tenant_isolation" ON "equipment"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- idempotency_records
+ALTER TABLE "idempotency_records" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "idempotency_records" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "idempotency_records_tenant_isolation" ON "idempotency_records";
+CREATE POLICY "idempotency_records_tenant_isolation" ON "idempotency_records"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 

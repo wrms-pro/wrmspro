@@ -9,15 +9,15 @@
 
 | Category | Description | Count | RLS Status |
 |:---|:---|:---:|:---:|
-| **Direct Tenant Tables** | Tables carrying `organizationId` directly | **58** | **RLS & FORCE Enabled** |
+| **Direct Tenant Tables** | Tables carrying `organizationId` directly | **59** | **RLS & FORCE Enabled** |
 | **Dual-Arm & Credential Tables** | Scoped by orgId + platform scope or user/token credentials (`audit_logs`, `organization_members`, `team_invitations`, `customer_sessions`) | **4** | **RLS & FORCE Enabled** |
 | **Cascade Child Tables** | Tables without `organizationId`, protected via parent-derived `EXISTS` RLS | **26** | **RLS & FORCE Enabled** |
-| **SUBTOTAL: Tenant-Isolated Tables** | **Audited and strictly enforced by `check:full-isolation`** | **88** | **100% RLS & FORCE ACTIVE** |
+| **SUBTOTAL: Tenant-Isolated Tables** | **Audited and strictly enforced by `check:full-isolation`** | **89** | **100% RLS & FORCE ACTIVE** |
 | **Auth Platform Root Tables** | Better Auth platform credential tables (`users`, `accounts`, `sessions`, `verifications`, `two_factor`, `passkeys`) | **6** | Exempt (Uncontexted auth login / signup) |
 | **Platform Reference Tables** | Cross-tenant global catalogs (`organizations`, `subscription_plans`, `system_settings`, `permissions`) | **4** | Exempt (Public/system read catalogs) |
-| **System Utility Tables** | Leased jobs and sliding-window rate counters (`job_leases`, `rate_limit_counters`) | **2** | Exempt (Worker synchronization) |
+| **System Utility Tables** | Leased jobs, sliding-window rate counters, and boot instance heartbeats (`job_leases`, `rate_limit_counters`, `instance_heartbeats`) | **3** | Exempt (Worker synchronization) |
 | **Prisma Migrations** | Internal migration history (`_prisma_migrations`) | **1** | Exempt (DDL tracking) |
-| **TOTAL PUBLIC DATABASE TABLES** | **Complete PostgreSQL schema inventory** | **101** | **All 101 tables accounted for** |
+| **TOTAL PUBLIC DATABASE TABLES** | **Complete PostgreSQL schema inventory** | **103** | **All 103 tables accounted for** |
 
 ### Reconciling Past Reported Discrepancies (101 vs 88 vs 77 vs 71):
 - **101**: Total public tables in the PostgreSQL database.

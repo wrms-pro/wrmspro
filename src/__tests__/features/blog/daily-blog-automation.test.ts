@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -609,5 +609,18 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
     expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('Australian Consumer Law (ACL)')
     expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('160 characters')
     expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('3 to 4 structured <h2> subheadings')
+  })
+
+  it('wires publishBlogCron into cronTasks and instrumentation and auto-promotes due scheduled posts', () => {
+    const cronTasksSrc = readFileSync(join(process.cwd(), 'src/cronTasks.ts'), 'utf8')
+    const instrSrc = readFileSync(join(process.cwd(), 'src/instrumentation.ts'), 'utf8')
+    const blogLibSrc = readFileSync(join(process.cwd(), 'src/lib/blog.ts'), 'utf8')
+    const workflowSrc = readFileSync(join(process.cwd(), '.github/workflows/blog-cron.yml'), 'utf8')
+
+    expect(cronTasksSrc).toContain("export { publishBlogCron } from './lib/cron/publish-blog'")
+    expect(instrSrc).toContain('publishBlogCron()')
+    expect(blogLibSrc).toContain("status: 'scheduled'")
+    expect(blogLibSrc).toContain('scheduledFor: { lte: now }')
+    expect(workflowSrc).toContain('/api/cron/publish-blog')
   })
 })

@@ -57,7 +57,7 @@
     "progress": "{done}/{total}",
     "steps": {
       "customer": {
-        "title": "Add a customer",
+        "title": "Add your first customer",
         "description": "Create your first customer record"
       },
       "vehicle": {

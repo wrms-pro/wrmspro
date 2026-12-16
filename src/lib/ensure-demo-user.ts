@@ -1,6 +1,6 @@
 import { randomBytes, scryptSync } from 'node:crypto'
 import { db } from './db'
-import { DEMO_USER_EMAIL, DEMO_USER_PASSWORD } from './demo'
+import { DEMO_USER_EMAIL, DEMO_USER_PASSWORD, isDemoMode } from './demo'
 import { logger } from './logger'
 
 export const DEMO_USER_ID = 'IqcAL6GKoedJNO8Xi6UJkCM5YZqgS9uU'
@@ -25,7 +25,12 @@ export function hashDemoPassword(password: string): string {
 /**
  * Ensures the dedicated demo user, account, and organization exist in the database.
  */
-export async function ensureDemoUser(): Promise<{ userId: string; organizationId: string }> {
+export async function ensureDemoUser(options?: {
+  allowWhenDisabled?: boolean
+}): Promise<{ userId: string; organizationId: string }> {
+  if (!isDemoMode && !options?.allowWhenDisabled) {
+    throw new Error('Demo account auto-provisioning is disabled unless DEMO_MODE=true')
+  }
   try {
     let user = await db.user.findFirst({
       where: {

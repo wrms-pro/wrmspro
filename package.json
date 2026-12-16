@@ -18,6 +18,7 @@
     "test:coverage": "vitest --coverage",
     "test:e2e": "playwright test",
     "seed:demo": "npx tsx --conditions=react-server scripts/seed-demo.ts",
+    "seed:dev": "npx tsx prisma/seed_dummy_data.ts",
     "reconcile:money": "npx tsx --conditions=react-server scripts/reconcile-money.ts",
     "check:tenancy": "node scripts/check-tenant-scoping.ts",
     "check:deps": "node scripts/check-dependencies.ts",

@@ -77,10 +77,28 @@ export async function getPosts(): Promise<BlogPost[]> {
   // 1. Fetch from Database (skipped during build phase when DB is unavailable)
   if (process.env.NEXT_PHASE !== 'phase-production-build') {
     try {
+      const now = new Date()
+      // Auto-promote due scheduled posts on read in case serverless SSR containers
+      // were frozen across the 06:00 Australia/Sydney cron tick.
+      await db.blogPost
+        .updateMany({
+          where: {
+            status: 'scheduled',
+            scheduledFor: { lte: now },
+          },
+          data: {
+            status: 'published',
+            publishedAt: now,
+          },
+        })
+        .catch(() => null)
+
       const dbPosts = await db.blogPost.findMany({
         where: {
-          status: 'published',
-          publishedAt: { lte: new Date() },
+          OR: [
+            { status: 'published', publishedAt: { lte: now } },
+            { status: 'scheduled', scheduledFor: { lte: now } },
+          ],
         },
         orderBy: { publishedAt: 'desc' },
         include: {
@@ -90,11 +108,12 @@ export async function getPosts(): Promise<BlogPost[]> {
       })
 
       for (const p of dbPosts) {
+        const effectivePublishedAt = p.publishedAt ?? p.scheduledFor ?? p.createdAt
         postsMap.set(p.slug, {
           slug: p.slug,
           title: p.title,
           description: p.description || '',
-          publishedAt: p.publishedAt ? p.publishedAt.toISOString() : p.createdAt.toISOString(),
+          publishedAt: effectivePublishedAt.toISOString(),
           updatedAt: p.updatedAt ? p.updatedAt.toISOString() : undefined,
           author: p.author || 'WRMS Pro',
           tags: p.tags.map((t) => t.tag.name),
@@ -135,10 +154,14 @@ export async function getPost(slug: string): Promise<BlogPost | null> {
   // 1. Check Database (skipped during build phase when DB is unavailable)
   if (process.env.NEXT_PHASE !== 'phase-production-build') {
     try {
+      const now = new Date()
       const dbPost = await db.blogPost.findFirst({
         where: {
           slug,
-          status: 'published',
+          OR: [
+            { status: 'published', publishedAt: { lte: now } },
+            { status: 'scheduled', scheduledFor: { lte: now } },
+          ],
         },
         include: {
           category: { select: { name: true } },
@@ -147,13 +170,20 @@ export async function getPost(slug: string): Promise<BlogPost | null> {
       })
 
       if (dbPost) {
+        if (dbPost.status === 'scheduled') {
+          await db.blogPost
+            .update({
+              where: { id: dbPost.id },
+              data: { status: 'published', publishedAt: now },
+            })
+            .catch(() => null)
+        }
+        const effectivePublishedAt = dbPost.publishedAt ?? dbPost.scheduledFor ?? dbPost.createdAt
         return {
           slug: dbPost.slug,
           title: dbPost.title,
           description: dbPost.description || '',
-          publishedAt: dbPost.publishedAt
-            ? dbPost.publishedAt.toISOString()
-            : dbPost.createdAt.toISOString(),
+          publishedAt: effectivePublishedAt.toISOString(),
           updatedAt: dbPost.updatedAt ? dbPost.updatedAt.toISOString() : undefined,
           author: dbPost.author || 'WRMS Pro',
           tags: dbPost.tags.map((t) => t.tag.name),

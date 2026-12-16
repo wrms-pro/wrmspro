@@ -20,6 +20,7 @@ export async function register() {
     const { shouldRunTimersInProcess } = await import('./lib/cron/jobs')
     if (!shouldRunTimersInProcess()) return
 
+    const { isDemoMode } = await import('./lib/demo')
     const {
       checkLicenses,
       checkSubscriptions,
@@ -33,6 +34,7 @@ export async function register() {
       checkLowStock,
       checkDueReminders,
       processScheduledMessages,
+      publishBlogCron,
     } = await import('./cronTasks')
     checkLicenses()
     checkSubscriptions()
@@ -40,11 +42,14 @@ export async function register() {
     cleanupPortalSessions()
     cleanupAuditLogs()
     processReportSchedules()
-    startDemoResetCron()
+    if (isDemoMode) {
+      startDemoResetCron()
+    }
     processWebhookDeliveries()
     cleanupWebhookDeliveries()
     checkLowStock()
     checkDueReminders()
     processScheduledMessages()
+    publishBlogCron()
   }
 }

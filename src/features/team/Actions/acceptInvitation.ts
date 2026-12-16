@@ -7,6 +7,7 @@ import { isDemoMode } from '@/lib/demo'
 import { logger } from '@/lib/logger'
 import { setActiveOrgCookie } from '@/lib/active-org-cookie'
 import { getFeatures } from '@/lib/features'
+import { withTenant } from '@/lib/tenant-db'
 
 const log = logger.child({ component: 'team' })
 
@@ -72,7 +73,7 @@ export async function acceptInvitation(input: unknown) {
       }
     }
 
-    // Create membership, mark invitation as accepted, and verify email
+    // Create membership, mark invitation as accepted, verify email, and link board technician if invited from board
     await db.$transaction([
       db.organizationMember.create({
         data: {
@@ -91,6 +92,19 @@ export async function acceptInvitation(input: unknown) {
         data: { emailVerified: true },
       }),
     ])
+
+    if (invitation.technicianId) {
+      await withTenant(invitation.organizationId, (tx) =>
+        tx.technician.updateMany({
+          where: {
+            id: invitation.technicianId!,
+            organizationId: invitation.organizationId,
+            userId: null,
+          },
+          data: { userId: session.user.id },
+        })
+      )
+    }
 
     await setActiveOrgCookie(invitation.organizationId)
 

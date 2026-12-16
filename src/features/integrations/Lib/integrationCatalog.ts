@@ -29,6 +29,7 @@ export type IntegrationCategory =
   | 'messaging'
   | 'payments'
   | 'vehicle'
+  | 'repair-data'
   | 'storage'
 
 export type Integration = {
@@ -40,6 +41,8 @@ export type Integration = {
   detail?: string
   /** Where it is configured -- its settings page. */
   manageHref?: string
+  /** Documentation link ("Read more ->"). */
+  docsHref?: string
   canDisconnect: boolean
   canTest: boolean
   /** For needs-credentials: exactly what is missing. */
@@ -55,8 +58,9 @@ export const CATEGORY_LABELS: Record<IntegrationCategory, string> = {
   accounting: 'Accounting',
   messaging: 'Messaging',
   payments: 'Payments',
+  storage: 'Files & Backup',
   vehicle: 'Vehicle registry',
-  storage: 'Storage & Backup',
+  'repair-data': 'Repair data',
 }
 
 /** The order of the category filters on the Apps & API page. */
@@ -67,8 +71,9 @@ export const CATEGORY_ORDER: IntegrationCategory[] = [
   'accounting',
   'messaging',
   'payments',
-  'vehicle',
   'storage',
+  'vehicle',
+  'repair-data',
 ]
 
 type Settings = Record<string, string | undefined>
@@ -290,10 +295,24 @@ export const INTEGRATION_KEYS: Record<
       'storage.s3.secretAccessKey',
     ],
   },
+  'local-folder': {
+    required: ['storage.local.path'],
+    owned: ['storage.local.path'],
+  },
+  checkcardetails: {
+    required: ['vehicle.checkcardetails.apiKey'],
+    owned: ['vehicle.checkcardetails.apiKey'],
+  },
+  openlaborproject: {
+    required: ['repair.openlabor.apiKey'],
+    owned: ['repair.openlabor.apiKey', 'repair.openlabor.baseUrl'],
+  },
 }
 
 export const DISCONNECTABLE = new Set(Object.keys(INTEGRATION_KEYS))
 export const TESTABLE = new Set([
+  'openai',
+  'anthropic',
   'stripe',
   'paypal',
   'vipps',
@@ -306,6 +325,8 @@ export const TESTABLE = new Set([
   'regcheck',
   'vegvesen',
   'openapi-automotive',
+  'checkcardetails',
+  'openlaborproject',
   'google-calendar',
   'microsoft-365',
   'zoom',
@@ -378,7 +399,7 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
   const sendsFrom = () => (s['sms.phoneNumber'] ? `From ${s['sms.phoneNumber']}` : undefined)
   const aiModel = () => (s['ai.model'] ? `Model ${s['ai.model']}` : undefined)
 
-  return [
+  const items: Integration[] = [
     connectable(
       'openai',
       'OpenAI',
@@ -595,19 +616,19 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
     ),
     connectable(
       'vegvesen',
-      'Statens vegvesen',
+      'Statens vegvesen (Norway)',
       'vehicle',
-      'Fill in a vehicle from its Norwegian plate using the official Statens vegvesen national vehicle register.',
+      'Norwegian plate registry (Statens vegvesen). Not applicable to Australian rego plates; provided for Norwegian/EU fleets only.',
       '/settings/integrations/vegvesen',
       features.api,
-      ['Plate lookup', 'Technical vehicle data', 'Inspection due date'],
+      ['Norwegian plate lookup', 'Technical vehicle data'],
       () => (s['vehicle.vegvesen.apiKey'] ? 'Statens vegvesen API key active' : undefined)
     ),
     connectable(
       'openapi-automotive',
-      'OpenAPI Automotive',
+      'OpenAPI Automotive (EU)',
       'vehicle',
-      'Fill in a vehicle from a European plate (France, Italy, Spain, Portugal, UK) through an Openapi.com account.',
+      'Fill in a vehicle from a European plate (France, Italy, Spain, Portugal, UK). Not available for Australian plates.',
       '/settings/integrations/openapi-automotive',
       features.api,
       ['European plate lookup', 'Technical vehicle data'],
@@ -615,6 +636,26 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
         s['vehicle.openapi.token']
           ? `Connected (${s['vehicle.openapi.country'] || 'GB'})`
           : undefined
+    ),
+    connectable(
+      'checkcardetails',
+      'Check Car Details',
+      'vehicle',
+      'Vehicle MOT, valuation and specification lookups via Check Car Details (UK/international VIN/plate database).',
+      '/settings/integrations/checkcardetails',
+      features.api,
+      ['Specification lookup', 'MOT history'],
+      () => (s['vehicle.checkcardetails.apiKey'] ? 'Check Car Details API key active' : undefined)
+    ),
+    connectable(
+      'openlaborproject',
+      'Open Labor Project',
+      'repair-data',
+      'Standardised labour time and fluid specifications lookup. Coverage focuses primarily on North American models; check suitability for Australian-market vehicles.',
+      '/settings/integrations/openlaborproject',
+      features.api,
+      ['Labour times', 'Fluid capacities', 'US-market coverage caveat'],
+      () => (s['repair.openlabor.apiKey'] ? 'Open Labor Project active' : undefined)
     ),
 
     connectable(
@@ -713,11 +754,35 @@ export function integrationCatalog(s: Settings, features: PlanFeatures): Integra
       's3',
       'Amazon S3 / Cloudflare R2',
       'storage',
-      'Store encrypted automated database backups in your own AWS S3 or Cloudflare R2 bucket.',
-      '/settings/data',
+      'Store encrypted automated database backups in your own AWS S3 (ap-southeast-2) or Cloudflare R2 bucket.',
+      '/settings/integrations/s3',
       true,
       ['Offsite S3 backups', 'Encrypted retention', 'Restoration rehearsal'],
       () => (s['storage.s3.bucket'] ? `Bucket ${s['storage.s3.bucket']}` : 'S3 bucket connected')
     ),
+    connectable(
+      'local-folder',
+      'Local Backup Folder',
+      'storage',
+      'Write encrypted backup archives to a local host directory. Available for self-hosted WRMS Pro deployments only.',
+      '/settings/integrations/local-folder',
+      true,
+      ['Self-hosted backups', 'Local disk archive'],
+      () => (s['storage.local.path'] ? `Path ${s['storage.local.path']}` : undefined)
+    ),
   ]
+  return items.map((item) => ({
+    ...item,
+    docsHref:
+      item.docsHref ??
+      (item.id === 'xero'
+        ? '/docs/administration/xero-integration'
+        : item.id === 'paypal'
+          ? '/docs/administration/paypal-integration'
+          : item.category === 'ai'
+            ? '/docs/administration/ai-assistant'
+            : item.category === 'storage'
+              ? '/docs/administration/backup-destinations'
+              : '/docs/administration/integrations'),
+  }))
 }

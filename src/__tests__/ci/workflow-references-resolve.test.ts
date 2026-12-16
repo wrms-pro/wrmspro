@@ -96,6 +96,8 @@ describe('the manual SQL', () => {
         'reversible rollback SQL for migration 20261215120000_idempotency_and_instance_heartbeat; held for manual rollback only',
       'rollback-20261216120000.sql':
         'reversible rollback SQL for migration 20261216120000_share_link_expiry; held for manual rollback only',
+      'rollback-20261216140000.sql':
+        'reversible rollback SQL for migration 20261216140000_board_technician_and_integrations_platform; held for manual rollback only',
     }
 
     const unexercised = files.filter(

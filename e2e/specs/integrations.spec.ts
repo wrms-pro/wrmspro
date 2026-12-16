@@ -69,4 +69,18 @@ test.describe('WRMS Pro — Integrations Management & Configuration E2E Specs', 
     await expect(page.locator('text=/Configuration & Credentials/i').first()).toBeVisible()
     await expect(page.getByRole('button', { name: /Save Settings/i }).first()).toBeVisible()
   })
+
+  test('Catalog search filters connectors and detail page shows Activity Log', async ({ page }) => {
+    await page.goto('/settings/integrations')
+    if (page.url().includes('/auth/sign-in')) {
+      test.skip(true, 'Authenticated session required')
+      return
+    }
+    const search = page.getByLabel('Search apps')
+    await search.fill('Xero')
+    await expect(page.getByText('Xero').first()).toBeVisible()
+
+    await page.goto('/settings/integrations/xero')
+    await expect(page.getByText('Activity Log')).toBeVisible()
+  })
 })

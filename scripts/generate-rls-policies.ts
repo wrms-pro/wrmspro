@@ -83,6 +83,8 @@ const CASCADE_CHILD_TABLES: Record<string, string> = {
   labor_preset_items: `EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_items."presetId" AND p."organizationId" = current_setting('${SETTING}', true))`,
   labor_preset_parts: `EXISTS (SELECT 1 FROM labor_presets p WHERE p.id = labor_preset_parts."presetId" AND p."organizationId" = current_setting('${SETTING}', true))`,
   blog_tags_on_posts: `EXISTS (SELECT 1 FROM blog_posts p WHERE p.id = blog_tags_on_posts."postId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  integration_links: `EXISTS (SELECT 1 FROM integration_connections p WHERE p.id = integration_links."connectionId" AND p."organizationId" = current_setting('${SETTING}', true))`,
+  integration_logs: `EXISTS (SELECT 1 FROM integration_connections p WHERE p.id = integration_logs."connectionId" AND p."organizationId" = current_setting('${SETTING}', true))`,
 }
 
 type Table = { model: string; table: string; nullable: boolean }
@@ -185,7 +187,7 @@ function sql(): string {
     '    GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO wrms_app;',
     '',
     '-- ==========================================================================',
-    '-- STAGE 2 -- policies (ALL 88 TENANT TABLES).',
+    `-- STAGE 2 -- policies (ALL ${totalCount} TENANT TABLES).`,
     '-- ==========================================================================',
     '--',
     '-- FORCE as well as ENABLE, so the table owner is subject to them too.',
@@ -266,15 +268,20 @@ function sql(): string {
 
 function main(): void {
   const direct = directTenantTables()
-  if (direct.length !== 63) {
-    report(`Expected 63 direct tenant tables, found ${direct.length}`)
+  const totalCount =
+    direct.length +
+    Object.keys(CIRCULAR_FALLBACKS).length +
+    Object.keys(PLATFORM_SCOPED).length +
+    Object.keys(CASCADE_CHILD_TABLES).length
+  if (direct.length < 63) {
+    report(`Expected at least 63 direct tenant tables, found ${direct.length}`)
   }
 
   if (process.argv.includes('--write')) {
     const generated = sql()
     const path = join(process.cwd(), 'prisma', 'manual', 'row-level-security.sql')
     writeFileSync(path, generated, 'utf8')
-    report(`Wrote row-level-security.sql with all 88 tenant tables (UTF-8).`)
+    report(`Wrote row-level-security.sql with all ${totalCount} tenant tables (UTF-8).`)
     return
   }
 
@@ -293,7 +300,7 @@ function main(): void {
       report('Regenerate: npx tsx scripts/generate-rls-policies.ts > prisma/manual/row-level-security.sql')
       process.exit(1)
     }
-    report(`row-level-security.sql is current: covers all 88 tenant tables.`)
+    report(`row-level-security.sql is current: covers all ${totalCount} tenant tables.`)
     return
   }
 

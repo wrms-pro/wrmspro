@@ -22,7 +22,7 @@ export const SECRET_MASK = '••••••••••••••••'
 
 /** The last segment of a key that marks it as a credential. */
 const SECRET_NAME =
-  /^(pass|password|secret|secretkey|apikey|apisecret|authtoken|bottoken|accesstoken|secretaccesskey|clientsecret|subscriptionkey|appsecret|webhooksecret)$/i
+  /^(pass|password|secret|secretkey|apikey|apisecret|authtoken|bottoken|accesstoken|refreshtoken|token|signingsecret|secretaccesskey|clientsecret|subscriptionkey|appsecret|webhooksecret)$/i
 
 /**
  * Secrets that are meant to be read: each is part of a webhook URL the owner

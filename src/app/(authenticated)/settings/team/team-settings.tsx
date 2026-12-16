@@ -24,19 +24,37 @@ import { sendInvitation } from '@/features/team/Actions/sendInvitation'
 import { resendInvitation } from '@/features/team/Actions/resendInvitation'
 import { cancelInvitation } from '@/features/team/Actions/cancelInvitation'
 import { assignRole } from '@/features/team/Actions/assignRole'
+import {
+  createBoardOnlyTechnician,
+  deactivateBoardOnlyTechnician,
+  giveBoardTechnicianAppAccess,
+  type StandaloneTechnicianSummary,
+} from '@/features/team/Actions/boardOnlyTechnician'
 import type { MemberSeats } from '@/features/team/Lib/memberSeats'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 import {
   Copy,
   Crown,
   Loader2,
   Mail,
+  Phone,
   Plus,
   RotateCw,
   Shield,
+  Smartphone,
   Trash2,
   User,
   Users,
+  Wrench,
   X,
 } from 'lucide-react'
 import { useDateSettings } from '@/components/date-settings-context'
@@ -243,12 +261,14 @@ export function TeamSettings({
   roles = [],
   pendingInvitations = [],
   seats = null,
+  standaloneTechnicians = [],
 }: {
   organization: Organization | null
   currentRole: string | null
   roles?: RoleData[]
   pendingInvitations?: PendingInvitation[]
   seats?: MemberSeats | null
+  standaloneTechnicians?: StandaloneTechnicianSummary[]
 }) {
   const { dateFormat, timezone } = useDateSettings()
   const router = useRouter()
@@ -259,6 +279,14 @@ export function TeamSettings({
   const modal = useGlassModal()
   const confirm = useConfirm()
   const [resendingId, setResendingId] = useState<string | null>(null)
+  const [boardTechName, setBoardTechName] = useState('')
+  const [boardTechPhone, setBoardTechPhone] = useState('')
+  const [addingBoardTech, setAddingBoardTech] = useState(false)
+  const [appDialogTech, setAppDialogTech] = useState<StandaloneTechnicianSummary | null>(null)
+  const [appInviteEmail, setAppInviteEmail] = useState('')
+  const [appInvitePhone, setAppInvitePhone] = useState('')
+  const [appSendSms, setAppSendSms] = useState(true)
+  const [sendingAppInvite, setSendingAppInvite] = useState(false)
 
   const isOwner = currentRole === 'owner'
   const isAdmin = currentRole === 'owner' || currentRole === 'admin'
@@ -307,6 +335,81 @@ export function TeamSettings({
       router.refresh()
     } else {
       modal.open('error', tErr('error'), result?.error || t('team.failedResendInvitation'))
+    }
+  }
+
+  const handleAddBoardTechnician = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!boardTechName.trim()) return
+    setAddingBoardTech(true)
+    const res = await createBoardOnlyTechnician({
+      name: boardTechName.trim(),
+      phone: boardTechPhone.trim(),
+    }).catch(() => null)
+    setAddingBoardTech(false)
+    if (res?.success) {
+      setBoardTechName('')
+      setBoardTechPhone('')
+      toast.success(t('team.boardOnlyAdded'))
+      router.refresh()
+    } else {
+      modal.open('error', tErr('error'), res?.error || t('team.boardOnlyAddFailed'))
+    }
+  }
+
+  const openGiveAppDialog = (tech: StandaloneTechnicianSummary) => {
+    setAppDialogTech(tech)
+    setAppInviteEmail('')
+    setAppInvitePhone(tech.phone ?? '')
+    setAppSendSms(Boolean(tech.phone))
+  }
+
+  const handleGiveAppAccess = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!appDialogTech || !appInviteEmail.trim()) return
+    setSendingAppInvite(true)
+    const res = await giveBoardTechnicianAppAccess({
+      technicianId: appDialogTech.id,
+      email: appInviteEmail.trim(),
+      phone: appInvitePhone.trim() || undefined,
+      sendSmsInvite: appSendSms,
+    }).catch(() => null)
+    setSendingAppInvite(false)
+    if (res?.success && res.data) {
+      const targetName = appDialogTech.name
+      setAppDialogTech(null)
+      if (!res.data.emailSent && res.data.inviteUrl) {
+        navigator.clipboard?.writeText(res.data.inviteUrl).catch(() => {
+          /* clipboard may be unavailable */
+        })
+        modal.open(
+          'warning',
+          t('team.invitationNotEmailedTitle'),
+          `${res.data.emailError ?? ''} ${t('team.invitationNotEmailedDescription', { email: res.data.email })}\n\n${res.data.inviteUrl}`
+        )
+      } else {
+        toast.success(t('team.giveAppSent', { name: targetName }))
+      }
+      router.refresh()
+    } else {
+      modal.open('error', tErr('error'), res?.error || t('team.giveAppFailed'))
+    }
+  }
+
+  const handleRemoveBoardTech = async (tech: StandaloneTechnicianSummary) => {
+    const ok = await confirm({
+      title: t('team.boardOnlyRemoveTitle'),
+      description: t('team.boardOnlyRemoveDescription', { name: tech.name }),
+      confirmLabel: t('team.removeButton'),
+      destructive: true,
+    })
+    if (!ok) return
+    const res = await deactivateBoardOnlyTechnician({ technicianId: tech.id }).catch(() => null)
+    if (res?.success) {
+      toast.success(t('team.boardOnlyRemoved'))
+      router.refresh()
+    } else {
+      modal.open('error', tErr('error'), res?.error || t('team.boardOnlyRemoveFailed'))
     }
   }
 
@@ -440,7 +543,180 @@ export function TeamSettings({
         </div>
 
         {isAdmin && <InviteMemberForm roles={roles} />}
+
+        {/* On the board only (no login account) */}
+        <div className="mt-5 border-t pt-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-medium flex items-center gap-1.5">
+                <Wrench className="h-4 w-4 text-muted-foreground" />
+                {t('team.boardOnlyTitle')}
+              </h3>
+              <p className="text-xs text-muted-foreground">{t('team.boardOnlyDescription')}</p>
+            </div>
+            <Badge variant="outline" className="text-xs">
+              {t('team.noAccountBadge')}
+            </Badge>
+          </div>
+
+          {standaloneTechnicians.length > 0 && (
+            <div className="space-y-2">
+              {standaloneTechnicians.map((tech) => (
+                <div
+                  key={tech.id}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border p-3"
+                >
+                  <div
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-medium text-white"
+                    style={{ backgroundColor: tech.color || '#3b82f6' }}
+                  >
+                    {tech.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-medium text-sm">{tech.name}</p>
+                      <Badge variant="secondary" className="text-[11px]">
+                        {t('team.noAccountBadge')}
+                      </Badge>
+                    </div>
+                    <p className="truncate text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                      <Phone className="h-3 w-3 shrink-0" />
+                      {tech.phone ? tech.phone : t('team.boardOnlyNoPhone')}
+                      {tech.pendingInviteEmail && (
+                        <span>
+                          {' '}
+                          &middot; {t('team.pending')} ({tech.pendingInviteEmail})
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  {isAdmin && (
+                    <div className="flex items-center gap-2">
+                      {!tech.pendingInviteEmail && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openGiveAppDialog(tech)}
+                        >
+                          <Smartphone className="mr-1.5 h-3.5 w-3.5" />
+                          {t('team.giveAppButton')}
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-destructive-text"
+                        aria-label={t('team.boardOnlyRemoveTitle')}
+                        onClick={() => handleRemoveBoardTech(tech)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {isAdmin && (
+            <form
+              onSubmit={handleAddBoardTechnician}
+              className="flex flex-wrap items-end gap-3 pt-1"
+            >
+              <div className="min-w-[180px] flex-1 space-y-1.5">
+                <Label htmlFor="board-tech-name">{t('team.boardOnlyNameLabel')}</Label>
+                <Input
+                  id="board-tech-name"
+                  placeholder={t('team.boardOnlyNamePlaceholder')}
+                  value={boardTechName}
+                  onChange={(e) => setBoardTechName(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="min-w-[160px] flex-1 space-y-1.5">
+                <Label htmlFor="board-tech-phone">{t('team.boardOnlyPhoneLabel')}</Label>
+                <Input
+                  id="board-tech-phone"
+                  type="tel"
+                  placeholder={t('team.boardOnlyPhonePlaceholder')}
+                  value={boardTechPhone}
+                  onChange={(e) => setBoardTechPhone(e.target.value)}
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="outline"
+                disabled={addingBoardTech || !boardTechName.trim()}
+              >
+                {addingBoardTech ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="mr-1 h-4 w-4" />
+                )}
+                {t('team.boardOnlyAddButton')}
+              </Button>
+            </form>
+          )}
+        </div>
       </AppCard>
+
+      <Dialog
+        open={Boolean(appDialogTech)}
+        onOpenChange={(open) => !open && setAppDialogTech(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('team.giveAppDialogTitle')}</DialogTitle>
+            <DialogDescription>
+              {appDialogTech
+                ? t('team.giveAppDialogDescription', { name: appDialogTech.name })
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleGiveAppAccess} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="give-app-email">{t('team.inviteByEmail')}</Label>
+              <Input
+                id="give-app-email"
+                type="email"
+                placeholder={t('team.inviteEmailPlaceholder')}
+                value={appInviteEmail}
+                onChange={(e) => setAppInviteEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="give-app-phone">{t('team.boardOnlyPhoneLabel')}</Label>
+              <Input
+                id="give-app-phone"
+                type="tel"
+                placeholder={t('team.boardOnlyPhonePlaceholder')}
+                value={appInvitePhone}
+                onChange={(e) => setAppInvitePhone(e.target.value)}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <Checkbox
+                checked={appSendSms}
+                onCheckedChange={(checked) => setAppSendSms(Boolean(checked))}
+                disabled={!appInvitePhone.trim()}
+              />
+              <span>{t('team.giveAppSmsLabel')}</span>
+            </label>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setAppDialogTech(null)}>
+                {t('team.cancelInvite')}
+              </Button>
+              <Button type="submit" disabled={sendingAppInvite || !appInviteEmail.trim()}>
+                {sendingAppInvite && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {t('team.sendInvitation')}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Pending Invitations Card */}
       {isAdmin && pendingInvitations.length > 0 && (

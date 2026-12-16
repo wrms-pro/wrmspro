@@ -234,7 +234,11 @@
     "payment_accept_less": "Przyjęto mniej",
     "team_resendInvitation": "Ponownie wysłano zaproszenie",
     "shareLink_expiry": "Zmieniono wygaśnięcie udostępnionego linku",
-    "shareLink_revoke": "Usunięto udostępnione linki"
+    "shareLink_revoke": "Usunięto udostępnione linki",
+    "team_addBoardTechnician": "Added Board Technician",
+    "team_giveBoardTechnicianApp": "Invited Board Technician",
+    "team_removeBoardTechnician": "Removed Board Technician",
+    "role_createStandard": "Seeded Standard Roles"
   },
   "summary": {
     "customField_create": "Utworzono pole niestandardowe â€ž{name}â€",
@@ -395,6 +399,10 @@
     "share_link_expiry_workshop": "Ustawiono udostępniony link zgodnie z ustawieniem warsztatu",
     "share_link_expiry_never": "Ustawiono udostępniony link jako niewygasający",
     "share_link_expiry_date": "Ustawiono wygaśnięcie udostępnionego linku na {date}",
-    "share_link_revoke_bulk": "Usunięto {count, plural, one {# udostępniony link} few {# udostępnione linki} many {# udostępnionych linków} other {# udostępnionego linku}}"
+    "share_link_revoke_bulk": "Usunięto {count, plural, one {# udostępniony link} few {# udostępnione linki} many {# udostępnionych linków} other {# udostępnionego linku}}",
+    "role_standard_seed": "Seeded {count} standard role(s)",
+    "team_addBoardTechnician": "Added board technician {name}",
+    "team_giveBoardTechnicianApp": "Sent app invite to {name} ({email})",
+    "team_removeBoardTechnician": "Removed board technician {name}"
   }
 }

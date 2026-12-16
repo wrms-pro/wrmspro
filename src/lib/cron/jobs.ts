@@ -5,6 +5,7 @@ import { runCheckSubscriptions } from './check-subscriptions'
 import { runCleanupAuditLogs } from './cleanup-audit-logs'
 import { runCleanupPortalSessions } from './cleanup-portal-sessions'
 import { runDemoReset } from './demo-reset'
+import { runCleanupIntegrationLogs, runIntegrationJobs } from './integration-jobs'
 import { runLowStockAlerts } from './low-stock-alerts'
 import { runRecurringInvoices } from './recurring-invoices'
 import { runDueReminders } from './reminder-alerts'
@@ -43,6 +44,8 @@ export type CronJobName = keyof typeof CRON_JOBS
 export const CRON_JOBS = {
   'scheduled-messages': { schedule: '* * * * *', run: runScheduledMessages },
   'webhook-deliveries': { schedule: '* * * * *', run: runWebhookDeliveries },
+  'integration-jobs': { schedule: '* * * * *', run: runIntegrationJobs },
+  'cleanup-integration-logs': { schedule: '35 3 * * *', run: runCleanupIntegrationLogs },
   'recurring-invoices': { schedule: '0 * * * *', run: runRecurringInvoices },
   'report-schedules': { schedule: '0 * * * *', run: runReportSchedules },
   'low-stock-alerts': { schedule: '15 * * * *', run: runLowStockAlerts },

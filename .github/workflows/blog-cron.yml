@@ -10,14 +10,18 @@ jobs:
   publish-blog:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger WRMS Pro blog publish endpoint
+      - name: Verify CRON_SECRET is configured
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
-            echo "CRON_SECRET GitHub secret is not set; skipping remote cron call."
-            exit 0
+            echo "ERROR: CRON_SECRET is not configured in GitHub Repository -> Settings -> Secrets and variables -> Actions." >&2
+            exit 1
           fi
-          curl -fsS -X POST \
+      - name: Trigger WRMS Pro blog publish endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS --max-time 25 -X POST \
             -H "Authorization: Bearer $CRON_SECRET" \
             https://www.wrmspro.com.au/api/cron/publish-blog

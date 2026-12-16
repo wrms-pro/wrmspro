@@ -234,7 +234,11 @@
     "payment_accept_less": "Accepted Less",
     "team_resendInvitation": "Resent Invitation",
     "shareLink_expiry": "Changed Share Link Expiry",
-    "shareLink_revoke": "Removed Share Links"
+    "shareLink_revoke": "Removed Share Links",
+    "team_addBoardTechnician": "Added Board Technician",
+    "team_giveBoardTechnicianApp": "Invited Board Technician",
+    "team_removeBoardTechnician": "Removed Board Technician",
+    "role_createStandard": "Seeded Standard Roles"
   },
   "summary": {
     "customField_create": "Created custom field \"{name}\"",
@@ -395,6 +399,10 @@
     "share_link_expiry_workshop": "Set a share link to follow the workshop setting",
     "share_link_expiry_never": "Set a share link to never expire",
     "share_link_expiry_date": "Set a share link to expire on {date}",
-    "share_link_revoke_bulk": "Removed {count, plural, one {# share link} other {# share links}}"
+    "share_link_revoke_bulk": "Removed {count, plural, one {# share link} other {# share links}}",
+    "role_standard_seed": "Seeded {count} standard role(s)",
+    "team_addBoardTechnician": "Added board technician {name}",
+    "team_giveBoardTechnicianApp": "Sent app invite to {name} ({email})",
+    "team_removeBoardTechnician": "Removed board technician {name}"
   }
 }

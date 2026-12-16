@@ -30,6 +30,8 @@ export async function register() {
       processReportSchedules,
       processWebhookDeliveries,
       cleanupWebhookDeliveries,
+      processIntegrationJobs,
+      cleanupIntegrationLogs,
       startDemoResetCron,
       checkLowStock,
       checkDueReminders,
@@ -47,6 +49,8 @@ export async function register() {
     }
     processWebhookDeliveries()
     cleanupWebhookDeliveries()
+    processIntegrationJobs()
+    cleanupIntegrationLogs()
     checkLowStock()
     checkDueReminders()
     processScheduledMessages()

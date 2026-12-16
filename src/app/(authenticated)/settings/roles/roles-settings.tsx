@@ -13,8 +13,15 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { useGlassModal } from '@/components/glass-modal'
 import { useConfirm } from '@/components/confirm-dialog'
 import { createRole } from '@/features/team/Actions/createRole'
+import { createStandardRoles } from '@/features/team/Actions/createStandardRoles'
 import { updateRole } from '@/features/team/Actions/updateRole'
 import { deleteRole } from '@/features/team/Actions/deleteRole'
+import {
+  STANDARD_ROLE_PRESETS,
+  detectModuleMode,
+  permissionsForModuleMode,
+  type ModuleMode,
+} from '@/features/team/Lib/standardRoles'
 import { permissionGroups, PermissionAction } from '@/lib/permissions'
 import { Crown, Loader2, Pencil, Plus, Shield, ShieldCheck, Trash2, User } from 'lucide-react'
 
@@ -62,6 +69,36 @@ export function RolesSettings({
   const [selectedPermissions, setSelectedPermissions] = useState<Set<string>>(new Set())
 
   const isAdmin = currentRole === 'owner' || currentRole === 'admin'
+  const missingStandardRoles = STANDARD_ROLE_PRESETS.some(
+    (preset) => !roles.some((r) => r.name.toLowerCase() === preset.name.toLowerCase())
+  )
+
+  const handleSeedStandardRoles = async () => {
+    setLoading(true)
+    const result = await createStandardRoles()
+    if (result.success) {
+      toast.success(t('team.standardRolesCreated'))
+      router.refresh()
+    } else {
+      modal.open('error', tErr('error'), result.error || t('team.failedSaveRole'))
+    }
+    setLoading(false)
+  }
+
+  const setModuleMode = (subject: string, mode: ModuleMode) => {
+    setSelectedPermissions((prev) => {
+      const next = new Set(prev)
+      for (const key of Array.from(next)) {
+        if (key.endsWith(`:${subject}`)) {
+          next.delete(key)
+        }
+      }
+      for (const key of permissionsForModuleMode(subject, mode)) {
+        next.add(key)
+      }
+      return next
+    })
+  }
 
   const togglePermission = (action: string, subject: string) => {
     const key = `${action}:${subject}`
@@ -162,10 +199,28 @@ export function RolesSettings({
           title={t('team.customRoles')}
           action={
             !showRoleForm && (
-              <Button size="sm" variant="default" onClick={() => openRoleForm()}>
-                <Plus className="mr-1 h-4 w-4" />
-                {t('team.newRole')}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {missingStandardRoles && (
+                  <Button
+                    id="roles-create-standard"
+                    size="sm"
+                    variant="outline"
+                    disabled={loading}
+                    onClick={handleSeedStandardRoles}
+                  >
+                    {loading ? (
+                      <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="mr-1 h-4 w-4" />
+                    )}
+                    {t('team.createStandardRoles')}
+                  </Button>
+                )}
+                <Button size="sm" variant="default" onClick={() => openRoleForm()}>
+                  <Plus className="mr-1 h-4 w-4" />
+                  {t('team.newRole')}
+                </Button>
+              </div>
             )
           }
           contentClassName="space-y-4"
@@ -263,35 +318,69 @@ export function RolesSettings({
                     </div>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {permissionGroups.map((group) => (
-                      <div
-                        key={group.subject}
-                        className="space-y-2 rounded-md border bg-card p-3 shadow-sm hover:border-brand/30 transition-colors"
-                      >
-                        <p className="text-sm font-semibold capitalize text-brand">
-                          {tPerm(`subjects.${group.subject}`)}
-                        </p>
-                        <div className="space-y-2">
-                          {group.permissions.map((perm) => {
-                            const key = `${perm.action}:${group.subject}`
-                            return (
-                              <div key={key} className="flex items-center gap-2">
-                                <Checkbox
-                                  id={key}
-                                  checked={selectedPermissions.has(key)}
-                                  onCheckedChange={() =>
-                                    togglePermission(perm.action, group.subject)
-                                  }
-                                />
-                                <Label htmlFor={key} className="text-xs cursor-pointer">
-                                  {tPerm(`actions.${labelKey(group.subject, perm.action)}`)}
-                                </Label>
-                              </div>
-                            )
-                          })}
+                    {permissionGroups.map((group) => {
+                      const moduleMode = detectModuleMode(group.subject, selectedPermissions)
+                      return (
+                        <div
+                          key={group.subject}
+                          className="space-y-2 rounded-md border bg-card p-3 shadow-sm hover:border-brand/30 transition-colors"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 border-b pb-1.5">
+                            <p className="text-sm font-semibold capitalize text-brand">
+                              {tPerm(`subjects.${group.subject}`)}
+                            </p>
+                            <div
+                              className="flex items-center gap-0.5"
+                              role="group"
+                              aria-label={`${tPerm(`subjects.${group.subject}`)} quick access`}
+                            >
+                              {(['all', 'view', 'write', 'none'] as const).map((mode) => {
+                                const labelKeyMap = {
+                                  all: t('team.moduleModeAll'),
+                                  view: t('team.moduleModeView'),
+                                  write: t('team.moduleModeWrite'),
+                                  none: t('team.moduleModeNone'),
+                                }
+                                const active = moduleMode === mode
+                                return (
+                                  <button
+                                    key={mode}
+                                    type="button"
+                                    onClick={() => setModuleMode(group.subject, mode)}
+                                    className={`rounded px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                                      active
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground'
+                                    }`}
+                                  >
+                                    {labelKeyMap[mode]}
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            {group.permissions.map((perm) => {
+                              const key = `${perm.action}:${group.subject}`
+                              return (
+                                <div key={key} className="flex items-center gap-2">
+                                  <Checkbox
+                                    id={key}
+                                    checked={selectedPermissions.has(key)}
+                                    onCheckedChange={() =>
+                                      togglePermission(perm.action, group.subject)
+                                    }
+                                  />
+                                  <Label htmlFor={key} className="text-xs cursor-pointer">
+                                    {tPerm(`actions.${labelKey(group.subject, perm.action)}`)}
+                                  </Label>
+                                </div>
+                              )
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
                 </div>
               )}
@@ -400,10 +489,10 @@ export function RolesSettings({
           </div>
           <div className="flex items-center gap-4 border-b pb-4 last:border-0 last:pb-0">
             <Badge variant="outline" className={`w-24 justify-center ${roleColors.member}`}>
-              <User className="mr-1.5 h-3.5 w-3.5" /> {t('team.memberLabel')}
+              <User className="mr-1.5 h-3.5 w-3.5" /> {t('team.noRole')}
             </Badge>
             <span className="text-muted-foreground leading-snug">
-              {t('team.memberDescription')}
+              {t('team.noRoleDescription')}
             </span>
           </div>
         </div>

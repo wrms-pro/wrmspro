@@ -931,6 +931,8 @@ model Organization {
   backupRuns                  BackupRun[]
   memberSignatures            MemberSignature[]
   technicianLoginCodes        TechnicianLoginCode[]
+  integrationConnections      IntegrationConnection[]
+  integrationJobs             IntegrationJob[]
   blogPosts                   BlogPost[]
   blogCategories              BlogCategory[]
   blogTags                    BlogTag[]
@@ -1000,11 +1002,13 @@ model TeamInvitation {
   organizationId String
   invitedById    String
   roleId         String?
+  technicianId   String?
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   customRole     Role?        @relation(fields: [roleId], references: [id])
 
   @@unique([email, organizationId])
   @@index([token])
+  @@index([technicianId])
   @@map("team_invitations")
 }
 
@@ -1360,6 +1364,7 @@ model WhatsappMessage {
 model Technician {
   id             String                @id @default(cuid())
   name           String
+  phone          String?
   color          String                @default("#3b82f6")
   isActive       Boolean               @default(true)
   sortOrder      Int                   @default(0)
@@ -2649,4 +2654,107 @@ model BlogMedia {
   @@index([organizationId])
   @@index([postId])
   @@map("blog_media")
+}
+
+/// One installed connector for one organisation: linked account, sealed
+/// credentials (AES-256-GCM via integrations vault), and workshop settings.
+model IntegrationConnection {
+  id                  String            @id @default(cuid())
+  organizationId      String
+  organization        Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Connector id from catalog/registry, e.g. 'google-calendar'.
+  connectorId         String
+  /// pending | active | error | disconnected
+  status              String            @default("pending")
+  label               String?
+  /// Sealed credential envelope string (v1:iv:tag:ciphertext); read only by vault.
+  credentials         String?
+  settings            Json              @default("{}")
+  /// Connector-owned state such as sync cursors and last-run timestamps.
+  state               Json              @default("{}")
+  externalAccountId   String?
+  externalAccountName String?
+  scopes              String?
+  /// OAuth handshake nonce set while pending.
+  oauthState          String?           @unique
+  lastHealthAt        DateTime?
+  lastSyncAt          DateTime?
+  lastError           String?
+  createdById         String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  links               IntegrationLink[]
+  jobs                IntegrationJob[]
+  logs                IntegrationLog[]
+
+  @@unique([organizationId, connectorId])
+  @@index([organizationId])
+  @@map("integration_connections")
+}
+
+/// Remote identifier mapping a local WRMS Pro record to an external system.
+model IntegrationLink {
+  id              String                @id @default(cuid())
+  connectionId    String
+  connection      IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  entityType      String
+  entityId        String
+  remoteId        String
+  remoteUrl       String?
+  metadata        Json?
+  checksum        String?
+  remoteUpdatedAt DateTime?
+  lastSyncedAt    DateTime              @default(now())
+  createdAt       DateTime              @default(now())
+
+  @@unique([connectionId, entityType, entityId])
+  @@index([connectionId, remoteId])
+  @@index([entityType, entityId])
+  @@map("integration_links")
+}
+
+/// Asynchronous connector unit of work claimed and retried by cron.
+model IntegrationJob {
+  id             String                @id @default(cuid())
+  connectionId   String
+  connection     IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind           String
+  payload        Json?
+  /// Held while pending so duplicate triggers enqueue once; cleared when finished.
+  idempotencyKey String?
+  /// queued | running | done | failed | dead
+  status         String                @default("queued")
+  attempts       Int                   @default(0)
+  maxAttempts    Int                   @default(5)
+  runAfter       DateTime              @default(now())
+  lockedAt       DateTime?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  error          String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([connectionId, idempotencyKey])
+  @@index([status, runAfter])
+  @@index([connectionId, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("integration_jobs")
+}
+
+/// Per-connection operational activity log (30-day retention window).
+model IntegrationLog {
+  id           String                @id @default(cuid())
+  connectionId String
+  connection   IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  jobId        String?
+  /// info | warn | error
+  level        String                @default("info")
+  message      String
+  details      Json?
+  createdAt    DateTime              @default(now())
+
+  @@index([connectionId, createdAt])
+  @@map("integration_logs")
 }

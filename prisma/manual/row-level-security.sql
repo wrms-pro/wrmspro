@@ -31,11 +31,11 @@
 --      SET LOCAL, not SET: it is scoped to the transaction, so a pooled
 --      connection cannot carry one tenant's value into another tenant's query.
 --
--- Covers ALL 94 tenant tables:
---   - 63 direct tenant tables ("organizationId")
+-- Covers ALL 98 tenant tables:
+--   - 65 direct tenant tables ("organizationId")
 --   - 1 platform-scoped dual-arm tables (audit_logs)
 --   - 3 circular-safe dual-arm tables (organization_members, team_invitations, customer_sessions)
---   - 27 cascade child tables (parent-derived EXISTS RLS)
+--   - 29 cascade child tables (parent-derived EXISTS RLS)
 --
 -- ==========================================================================
 -- STAGE 1 -- the application role. Run once, as a superuser.
@@ -51,13 +51,13 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
     GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO wrms_app;
 
 -- ==========================================================================
--- STAGE 2 -- policies (ALL 88 TENANT TABLES).
+-- STAGE 2 -- policies (ALL 98 TENANT TABLES).
 -- ==========================================================================
 --
 -- FORCE as well as ENABLE, so the table owner is subject to them too.
 
 -- --------------------------------------------------------------------------
--- 1. Direct Tenant Tables (63 tables)
+-- 1. Direct Tenant Tables (65 tables)
 -- --------------------------------------------------------------------------
 -- ai_chats
 ALTER TABLE "ai_chats" ENABLE ROW LEVEL SECURITY;
@@ -264,6 +264,22 @@ ALTER TABLE "inspections" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "inspections" FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "inspections_tenant_isolation" ON "inspections";
 CREATE POLICY "inspections_tenant_isolation" ON "inspections"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- integration_connections
+ALTER TABLE "integration_connections" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "integration_connections" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "integration_connections_tenant_isolation" ON "integration_connections";
+CREATE POLICY "integration_connections_tenant_isolation" ON "integration_connections"
+    USING ("organizationId" = current_setting('app.current_organization', true))
+    WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
+
+-- integration_jobs
+ALTER TABLE "integration_jobs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "integration_jobs" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "integration_jobs_tenant_isolation" ON "integration_jobs";
+CREATE POLICY "integration_jobs_tenant_isolation" ON "integration_jobs"
     USING ("organizationId" = current_setting('app.current_organization', true))
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true));
 
@@ -602,7 +618,7 @@ CREATE POLICY "team_invitations_tenant_isolation" ON "team_invitations"
     WITH CHECK ("organizationId" = current_setting('app.current_organization', true) OR token = current_setting('app.invitation_token', true));
 
 -- --------------------------------------------------------------------------
--- 4. Cascade Child Tables with Parent-Derived EXISTS (27 tables)
+-- 4. Cascade Child Tables with Parent-Derived EXISTS (29 tables)
 -- --------------------------------------------------------------------------
 -- ai_chat_messages
 ALTER TABLE "ai_chat_messages" ENABLE ROW LEVEL SECURITY;
@@ -667,6 +683,22 @@ DROP POLICY IF EXISTS "inspection_template_sections_tenant_isolation" ON "inspec
 CREATE POLICY "inspection_template_sections_tenant_isolation" ON "inspection_template_sections"
     USING (EXISTS (SELECT 1 FROM inspection_templates p WHERE p.id = inspection_template_sections."templateId" AND p."organizationId" = current_setting('app.current_organization', true)))
     WITH CHECK (EXISTS (SELECT 1 FROM inspection_templates p WHERE p.id = inspection_template_sections."templateId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- integration_links
+ALTER TABLE "integration_links" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "integration_links" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "integration_links_tenant_isolation" ON "integration_links";
+CREATE POLICY "integration_links_tenant_isolation" ON "integration_links"
+    USING (EXISTS (SELECT 1 FROM integration_connections p WHERE p.id = integration_links."connectionId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM integration_connections p WHERE p.id = integration_links."connectionId" AND p."organizationId" = current_setting('app.current_organization', true)));
+
+-- integration_logs
+ALTER TABLE "integration_logs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "integration_logs" FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "integration_logs_tenant_isolation" ON "integration_logs";
+CREATE POLICY "integration_logs_tenant_isolation" ON "integration_logs"
+    USING (EXISTS (SELECT 1 FROM integration_connections p WHERE p.id = integration_logs."connectionId" AND p."organizationId" = current_setting('app.current_organization', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM integration_connections p WHERE p.id = integration_logs."connectionId" AND p."organizationId" = current_setting('app.current_organization', true)));
 
 -- labor_preset_items
 ALTER TABLE "labor_preset_items" ENABLE ROW LEVEL SECURITY;

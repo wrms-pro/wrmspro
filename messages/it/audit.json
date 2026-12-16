@@ -234,7 +234,11 @@
     "payment_accept_less": "Accettato meno",
     "team_resendInvitation": "Invito inviato di nuovo",
     "shareLink_expiry": "Scadenza del link condiviso modificata",
-    "shareLink_revoke": "Link condivisi rimossi"
+    "shareLink_revoke": "Link condivisi rimossi",
+    "team_addBoardTechnician": "Added Board Technician",
+    "team_giveBoardTechnicianApp": "Invited Board Technician",
+    "team_removeBoardTechnician": "Removed Board Technician",
+    "role_createStandard": "Seeded Standard Roles"
   },
   "summary": {
     "customField_create": "Campo personalizzato Â«{name}Â» creato",
@@ -395,6 +399,10 @@
     "share_link_expiry_workshop": "Link condiviso impostato per seguire l'impostazione dell'officina",
     "share_link_expiry_never": "Link condiviso impostato per non scadere mai",
     "share_link_expiry_date": "Link condiviso impostato per scadere il {date}",
-    "share_link_revoke_bulk": "{count, plural, one {# link condiviso rimosso} other {# link condivisi rimossi}}"
+    "share_link_revoke_bulk": "{count, plural, one {# link condiviso rimosso} other {# link condivisi rimossi}}",
+    "role_standard_seed": "Seeded {count} standard role(s)",
+    "team_addBoardTechnician": "Added board technician {name}",
+    "team_giveBoardTechnicianApp": "Sent app invite to {name} ({email})",
+    "team_removeBoardTechnician": "Removed board technician {name}"
   }
 }

@@ -43,23 +43,23 @@ function directTenantTables(): string[] {
 
 const policed = [...SQL.matchAll(/CREATE POLICY "(\w+)_tenant_isolation"/g)].map((m) => m[1]).sort()
 
-describe('RLS policy coverage (94/94 tables)', () => {
+describe('RLS policy coverage (98/98 tables)', () => {
   const directTables = directTenantTables()
 
   it('found all direct tenant tables in prisma schema', () => {
-    // 67 Prisma models carrying organizationId (63 direct + 4 circular/platform)
-    expect(directTables.length).toBe(67)
+    // 69 Prisma models carrying organizationId (65 direct + 4 circular/platform)
+    expect(directTables.length).toBe(69)
   })
 
-  it('policies all 94 tenant tables without omissions', () => {
-    expect(policed).toHaveLength(94)
+  it('policies all 98 tenant tables without omissions', () => {
+    expect(policed).toHaveLength(98)
     // Every direct table (including the 3 circular-fallback tables and audit_logs) is policed
     for (const t of directTables) {
       expect(policed).toContain(t)
     }
   })
 
-  it('includes policies for all 27 cascade child tables', () => {
+  it('includes policies for all 29 cascade child tables', () => {
     const cascadeExpected = [
       'ai_chat_messages',
       'ai_generated_messages',
@@ -69,6 +69,8 @@ describe('RLS policy coverage (94/94 tables)', () => {
       'inspection_items',
       'inspection_template_items',
       'inspection_template_sections',
+      'integration_links',
+      'integration_logs',
       'labor_preset_items',
       'labor_preset_parts',
       'notes',
@@ -89,7 +91,7 @@ describe('RLS policy coverage (94/94 tables)', () => {
       'vehicle_findings',
       'webhook_deliveries',
     ]
-    expect(cascadeExpected).toHaveLength(27)
+    expect(cascadeExpected).toHaveLength(29)
     for (const child of cascadeExpected) {
       expect(policed).toContain(child)
     }
@@ -102,12 +104,12 @@ describe('RLS policy coverage (94/94 tables)', () => {
     expect(RAW_SQL).toMatch(/circular/)
   })
 
-  it('forces the policies on the table owner too (94 enabled, 94 forced)', () => {
+  it('forces the policies on the table owner too (98 enabled, 98 forced)', () => {
     const enabled = SQL.match(/^[^-].*ENABLE ROW LEVEL SECURITY;$/gm) ?? []
     const forced = SQL.match(/^[^-].*FORCE ROW LEVEL SECURITY;$/gm) ?? []
-    expect(enabled).toHaveLength(94)
-    expect(forced).toHaveLength(94)
-    expect(policed).toHaveLength(94)
+    expect(enabled).toHaveLength(98)
+    expect(forced).toHaveLength(98)
+    expect(policed).toHaveLength(98)
   })
 
   it('warns that the current connection role bypasses it entirely', () => {

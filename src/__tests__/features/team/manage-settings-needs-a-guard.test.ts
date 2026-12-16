@@ -50,8 +50,10 @@ describe('actions gated on manage settings', () => {
     // Vacuity guard: a renamed enum would otherwise empty this silently.
     expect(gated.map((f) => f.name).sort()).toEqual([
       'assignRole.ts',
+      'boardOnlyTechnician.ts',
       'cancelInvitation.ts',
       'createRole.ts',
+      'createStandardRoles.ts',
       'deleteRole.ts',
       'resendInvitation.ts',
       'sendInvitation.ts',

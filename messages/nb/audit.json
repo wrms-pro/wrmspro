@@ -234,7 +234,11 @@
     "payment_accept_less": "Godtok mindre",
     "team_resendInvitation": "Sendte invitasjon på nytt",
     "shareLink_expiry": "Endret utløp for delt lenke",
-    "shareLink_revoke": "Fjernet delte lenker"
+    "shareLink_revoke": "Fjernet delte lenker",
+    "team_addBoardTechnician": "Added Board Technician",
+    "team_giveBoardTechnicianApp": "Invited Board Technician",
+    "team_removeBoardTechnician": "Removed Board Technician",
+    "role_createStandard": "Seeded Standard Roles"
   },
   "summary": {
     "customField_create": "Opprettet egendefinert felt Â«{name}Â»",
@@ -395,6 +399,10 @@
     "share_link_expiry_workshop": "Satte en delt lenke til å følge verkstedets innstilling",
     "share_link_expiry_never": "Satte en delt lenke til å aldri utløpe",
     "share_link_expiry_date": "Satte en delt lenke til å utløpe {date}",
-    "share_link_revoke_bulk": "Fjernet {count, plural, one {# delt lenke} other {# delte lenker}}"
+    "share_link_revoke_bulk": "Fjernet {count, plural, one {# delt lenke} other {# delte lenker}}",
+    "role_standard_seed": "Seeded {count} standard role(s)",
+    "team_addBoardTechnician": "Added board technician {name}",
+    "team_giveBoardTechnicianApp": "Sent app invite to {name} ({email})",
+    "team_removeBoardTechnician": "Removed board technician {name}"
   }
 }

@@ -234,7 +234,11 @@
     "payment_accept_less": "Weniger akzeptiert",
     "team_resendInvitation": "Einladung erneut gesendet",
     "shareLink_expiry": "Ablauf des Freigabelinks geändert",
-    "shareLink_revoke": "Freigabelinks entfernt"
+    "shareLink_revoke": "Freigabelinks entfernt",
+    "team_addBoardTechnician": "Added Board Technician",
+    "team_giveBoardTechnicianApp": "Invited Board Technician",
+    "team_removeBoardTechnician": "Removed Board Technician",
+    "role_createStandard": "Seeded Standard Roles"
   },
   "summary": {
     "customField_create": "Benutzerdefiniertes Feld â€ž{name}â€œ erstellt",
@@ -395,6 +399,10 @@
     "share_link_expiry_workshop": "Freigabelink auf die Werkstatteinstellung gesetzt",
     "share_link_expiry_never": "Freigabelink auf nie ablaufen gesetzt",
     "share_link_expiry_date": "Freigabelink auf Ablauf am {date} gesetzt",
-    "share_link_revoke_bulk": "{count, plural, one {# Freigabelink} other {# Freigabelinks}} entfernt"
+    "share_link_revoke_bulk": "{count, plural, one {# Freigabelink} other {# Freigabelinks}} entfernt",
+    "role_standard_seed": "Seeded {count} standard role(s)",
+    "team_addBoardTechnician": "Added board technician {name}",
+    "team_giveBoardTechnicianApp": "Sent app invite to {name} ({email})",
+    "team_removeBoardTechnician": "Removed board technician {name}"
   }
 }

@@ -234,7 +234,11 @@
     "payment_accept_less": "Принято меньше",
     "team_resendInvitation": "Повторно отправлено приглашение",
     "shareLink_expiry": "Изменён срок действия ссылки",
-    "shareLink_revoke": "Удалены ссылки"
+    "shareLink_revoke": "Удалены ссылки",
+    "team_addBoardTechnician": "Added Board Technician",
+    "team_giveBoardTechnicianApp": "Invited Board Technician",
+    "team_removeBoardTechnician": "Removed Board Technician",
+    "role_createStandard": "Seeded Standard Roles"
   },
   "summary": {
     "customField_create": "Ð¡Ð¾Ð·Ð´Ð°Ð½Ð¾ Ð½Ð°ÑÑ‚Ñ€Ð°Ð¸Ð²Ð°ÐµÐ¼Ð¾Ðµ Ð¿Ð¾Ð»Ðµ Â«{name}Â»",
@@ -395,6 +399,10 @@
     "share_link_expiry_workshop": "Для ссылки установлена настройка мастерской",
     "share_link_expiry_never": "Ссылка сделана бессрочной",
     "share_link_expiry_date": "Ссылка будет действовать до {date}",
-    "share_link_revoke_bulk": "{count, plural, one {Удалена # ссылка} few {Удалено # ссылки} many {Удалено # ссылок} other {Удалено # ссылки}}"
+    "share_link_revoke_bulk": "{count, plural, one {Удалена # ссылка} few {Удалено # ссылки} many {Удалено # ссылок} other {Удалено # ссылки}}",
+    "role_standard_seed": "Seeded {count} standard role(s)",
+    "team_addBoardTechnician": "Added board technician {name}",
+    "team_giveBoardTechnicianApp": "Sent app invite to {name} ({email})",
+    "team_removeBoardTechnician": "Removed board technician {name}"
   }
 }

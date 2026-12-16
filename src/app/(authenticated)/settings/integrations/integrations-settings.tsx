@@ -286,9 +286,19 @@ function IntegrationCard({ integration }: { integration: Integration }) {
       )}
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-5">
-        <span className="text-xs text-muted-foreground">
-          {CATEGORY_LABELS[integration.category]}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-muted-foreground">
+            {CATEGORY_LABELS[integration.category]}
+          </span>
+          {integration.docsHref && (
+            <Link
+              href={integration.docsHref}
+              className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+            >
+              Read more &rarr;
+            </Link>
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {status === 'connected' && (
             <SaveButton>

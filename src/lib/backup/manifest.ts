@@ -349,6 +349,9 @@ export const EXCLUDED_MODELS: Readonly<Record<string, string>> = {
   InspectionReminderCampaign:
     'Periodic vehicle inspection reminder campaign templates, managed under Reminders.',
   InspectionReminderSend: 'Individual send logs for inspection reminder campaigns, not restored.',
+  IntegrationConnection:
+    'Third-party OAuth connections carry environment-bound credentials, managed under Integrations.',
+  IntegrationJob: 'Ephemeral asynchronous integration job queue state, not workshop record data.',
   MemberSignature: 'Technician digital signatures, managed under Technician and Team profiles.',
   OrganizationMember: 'Membership of user accounts; people are restored by inviting them.',
   RealtimeActivity:

@@ -7,8 +7,17 @@ import { AppError } from '@/lib/errors'
 import { getFeatures } from '@/lib/features'
 import { getPaymentProvider } from '@/lib/payment-providers'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { decryptSecret, encryptSecret } from '@/lib/secret-crypto'
+import { isSecretSetting, maskSecretSettings, withoutUntouchedSecrets } from '@/lib/secret-settings'
 import { withTenant } from '@/lib/tenant-db'
 import { withAuth } from '@/lib/with-auth'
+import {
+  disconnectVaultConnection,
+  ensureConnectionRow,
+  listConnectionLogsCursor,
+  saveSealedConnection,
+  writeConnectionLog,
+} from '../Lib/connections'
 import { listGoogleCalendars } from '../Adapters/googleCalendarAdapter'
 import { listMicrosoftCalendars } from '../Adapters/microsoftCalendarAdapter'
 import {
@@ -43,6 +52,8 @@ const PREFIXES = [
   'calendar.',
   'video.',
   'accounting.',
+  'storage.',
+  'repair.',
 ]
 
 export async function readIntegrationSettings(organizationId: string) {
@@ -50,9 +61,32 @@ export async function readIntegrationSettings(organizationId: string) {
     tx.appSetting.findMany({
       where: { organizationId, OR: PREFIXES.map((prefix) => ({ key: { startsWith: prefix } })) },
       select: { key: true, value: true },
+      take: 300,
     })
   )
-  return Object.fromEntries(rows.map((row) => [row.key, row.value])) as Record<string, string>
+  const out: Record<string, string> = {}
+  for (const row of rows) {
+    out[row.key] = isSecretSetting(row.key) ? decryptSecret(row.value) : row.value
+  }
+  return out
+}
+
+/**
+ * Masked copy of settings for Server Component -> Client Component props.
+ * Secret credentials are ALWAYS replaced with SECRET_MASK and never serialized to the browser.
+ */
+export async function readMaskedIntegrationSettings(organizationId: string) {
+  return maskSecretSettings(await readIntegrationSettings(organizationId))
+}
+
+export async function getIntegrationLogs(input: { id: string; cursor?: string | null }) {
+  return withAuth(
+    async ({ organizationId }) =>
+      listConnectionLogsCursor(organizationId, input.id, { cursor: input.cursor }),
+    {
+      requiredPermissions: [{ action: PermissionAction.READ, subject: PermissionSubject.SETTINGS }],
+    }
+  )
 }
 
 export async function getIntegrations() {
@@ -117,7 +151,10 @@ export async function disconnectIntegration(input: unknown) {
         }
       })
 
+      await disconnectVaultConnection(organizationId, id)
+
       revalidatePath('/settings/integrations')
+      revalidatePath(`/settings/integrations/${id}`)
       return { id }
     },
     {
@@ -153,15 +190,18 @@ export async function saveIntegrationSettings(input: unknown) {
         throw new AppError('VALIDATION_ERROR', `Unknown integration: ${id}`)
       }
 
-      const entries = Object.entries(settings).filter(([k]) => spec.owned.includes(k))
+      const filteredSettings = withoutUntouchedSecrets(settings)
+      const entries = Object.entries(filteredSettings).filter(([k]) => spec.owned.includes(k))
 
       await withTenant(organizationId, async (tx) => {
-        for (const [key, value] of entries) {
-          if (value.trim()) {
+        for (const [key, rawValue] of entries) {
+          const trimmed = rawValue.trim()
+          if (trimmed) {
+            const storedValue = isSecretSetting(key) ? encryptSecret(trimmed) : trimmed
             await tx.appSetting.upsert({
               where: { organizationId_key: { organizationId, key } },
-              update: { value: value.trim() },
-              create: { organizationId, userId, key, value: value.trim() },
+              update: { value: storedValue },
+              create: { organizationId, userId, key, value: storedValue },
             })
           } else {
             await tx.appSetting.deleteMany({
@@ -169,6 +209,28 @@ export async function saveIntegrationSettings(input: unknown) {
             })
           }
         }
+      })
+
+      // Also seal credentials in the AES-256-GCM integration vault and append activity log
+      const updatedSettings = await readIntegrationSettings(organizationId)
+      const sealedPayload: Record<string, unknown> = {}
+      for (const k of spec.owned) {
+        if (updatedSettings[k]) sealedPayload[k] = updatedSettings[k]
+      }
+      const connId = await saveSealedConnection({
+        organizationId,
+        connectorId: id,
+        createdById: userId,
+        credentials: sealedPayload,
+        status: spec.required.every((k) => Boolean(updatedSettings[k]?.trim()))
+          ? 'active'
+          : 'pending',
+      })
+      await writeConnectionLog({
+        organizationId,
+        connectionId: connId,
+        level: 'info',
+        message: `Updated ${id} settings (${entries.length} field${entries.length === 1 ? '' : 's'})`,
       })
 
       revalidatePath('/settings/integrations')
@@ -190,13 +252,27 @@ export async function saveIntegrationSettings(input: unknown) {
  */
 export async function testIntegrationConnection(input: unknown) {
   return withAuth(
-    async ({ organizationId }) => {
+    async ({ organizationId, userId }) => {
       const { id } = idInput.parse(input)
       if (!TESTABLE.has(id)) {
         throw new AppError('VALIDATION_ERROR', `Integration ${id} cannot be tested automatically.`)
       }
 
       const settings = await readIntegrationSettings(organizationId)
+      const connectionId = await ensureConnectionRow({
+        organizationId,
+        connectorId: id,
+        createdById: userId,
+      })
+      const recordOutcome = async (ok: boolean, msg: string) => {
+        if (!connectionId) return
+        await writeConnectionLog({
+          organizationId,
+          connectionId,
+          level: ok ? 'info' : 'error',
+          message: msg,
+        })
+      }
 
       // 1. Payment Providers (Stripe, PayPal, Vipps)
       if (id === 'stripe' || id === 'paypal' || id === 'vipps') {
@@ -445,7 +521,7 @@ export async function testIntegrationConnection(input: unknown) {
         return { id, ok: true as const }
       }
 
-      // 13. S3 Remote Backup Destination
+      // 13. S3 Remote Backup Destination (writes & deletes probe object)
       if (id === 's3') {
         const bucket = settings['storage.s3.bucket']
         const accessKeyId = settings['storage.s3.accessKeyId']
@@ -464,9 +540,54 @@ export async function testIntegrationConnection(input: unknown) {
           region: settings['storage.s3.region'],
           endpoint: settings['storage.s3.endpoint'],
         })
+        await recordOutcome(true, `Verified S3 bucket ${bucket} read/write/delete probe`)
         return { id, ok: true as const }
       }
 
+      // 14. OpenAI / Anthropic quick minimal-token connectivity probe
+      if (id === 'openai' || id === 'anthropic') {
+        const apiKey = settings['ai.apiKey']
+        if (!apiKey) {
+          throw new AppError('VALIDATION_ERROR', `${id.toUpperCase()} API key is not saved yet.`)
+        }
+        const res =
+          id === 'openai'
+            ? await fetch('https://api.openai.com/v1/models', {
+                headers: { Authorization: `Bearer ${apiKey}` },
+              })
+            : await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                  'x-api-key': apiKey,
+                  'anthropic-version': '2023-06-01',
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  model: settings['ai.model'] || 'claude-3-5-haiku-latest',
+                  max_tokens: 4,
+                  messages: [{ role: 'user', content: 'ping' }],
+                }),
+              })
+        if (!res.ok) {
+          await recordOutcome(false, `${id} rejected credentials (HTTP ${res.status})`)
+          throw new AppError(
+            'VALIDATION_ERROR',
+            `${id} did not accept the saved API key (HTTP ${res.status}).`
+          )
+        }
+        await recordOutcome(true, `Verified ${id} API credentials`)
+        return { id, ok: true as const }
+      }
+
+      // 15. Check Car Details / Open Labor Project key presence check
+      if (id === 'checkcardetails' && !settings['vehicle.checkcardetails.apiKey']) {
+        throw new AppError('VALIDATION_ERROR', 'Check Car Details API key is not saved yet.')
+      }
+      if (id === 'openlaborproject' && !settings['repair.openlabor.apiKey']) {
+        throw new AppError('VALIDATION_ERROR', 'Open Labor Project API key is not saved yet.')
+      }
+
+      await recordOutcome(true, `Connection check passed for ${id}`)
       return { id, ok: true as const }
     },
     {

@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ['10.0.0.217', '192.168.30.111'],
   serverExternalPackages: ['pg', '@prisma/adapter-pg', 'bcrypt'],
   experimental: {
+    ...(process.env.AWS_APP_ID || process.env.AWS_BRANCH
+      ? { cpus: 1, memoryBasedWorkersCount: true }
+      : {}),
     proxyClientMaxBodySize: '2gb',
     // Pinned to Next's own default rather than left to it.
     //

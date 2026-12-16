@@ -11,6 +11,7 @@ import {
   isValidPortalBackgroundType,
   type PortalBackgroundType,
 } from '@/features/portal/portal-backgrounds'
+import { loadPortalLook } from '@/features/portal/Lib/portalLook.server'
 
 export default async function PortalLoginPage({
   params,
@@ -43,30 +44,33 @@ export default async function PortalLoginPage({
   // of the SMS sign-in tab on the landing page.
   const smsEnabled = (await getOrgSmsProvider(orgId)) !== null
 
-  // Fetch all the portal-relevant settings in one query.
-  const settings = await withTenant(orgId, (tx) =>
-    tx.appSetting.findMany({
-      where: {
-        organizationId: orgId,
-        key: {
-          in: [
-            SETTING_KEYS.PORTAL_ENABLED,
-            SETTING_KEYS.PORTAL_DESCRIPTION,
-            SETTING_KEYS.PORTAL_HOURS,
-            SETTING_KEYS.COMPANY_LOGO,
-            SETTING_KEYS.WORKSHOP_ADDRESS,
-            SETTING_KEYS.WORKSHOP_PHONE,
-            SETTING_KEYS.WORKSHOP_EMAIL,
-            SETTING_KEYS.PORTAL_BACKGROUND_TYPE,
-            SETTING_KEYS.PORTAL_BACKGROUND_TEMPLATE,
-            SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
-            SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
-          ],
+  // Fetch all the portal-relevant settings + look configuration in parallel.
+  const [settings, look] = await Promise.all([
+    withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: orgId,
+          key: {
+            in: [
+              SETTING_KEYS.PORTAL_ENABLED,
+              SETTING_KEYS.PORTAL_DESCRIPTION,
+              SETTING_KEYS.PORTAL_HOURS,
+              SETTING_KEYS.COMPANY_LOGO,
+              SETTING_KEYS.WORKSHOP_ADDRESS,
+              SETTING_KEYS.WORKSHOP_PHONE,
+              SETTING_KEYS.WORKSHOP_EMAIL,
+              SETTING_KEYS.PORTAL_BACKGROUND_TYPE,
+              SETTING_KEYS.PORTAL_BACKGROUND_TEMPLATE,
+              SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
+              SETTING_KEYS.WORKSHOP_DEFAULT_COUNTRY_CODE,
+            ],
+          },
         },
-      },
-      select: { key: true, value: true },
-    })
-  )
+        select: { key: true, value: true },
+      })
+    ),
+    loadPortalLook(orgId),
+  ])
   const get = (key: string) => settings.find((s) => s.key === key)?.value ?? null
 
   const countryCode = normalizeCountryCode(
@@ -115,6 +119,7 @@ export default async function PortalLoginPage({
       }
       smsEnabled={smsEnabled}
       defaultCountryCode={countryCode}
+      look={look}
     />
   )
 }

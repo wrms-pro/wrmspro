@@ -5,6 +5,7 @@ import { withTenant } from '@/lib/tenant-db'
 import { revalidatePath } from 'next/cache'
 import { logAudit } from '@/lib/audit'
 import { PermissionAction, PermissionSubject } from '@/lib/permissions'
+import { FRESH_SHARE_LINK } from '@/lib/share-expiry'
 
 export interface ShareLinkSettings {
   defaultExpiryDays: number
@@ -119,20 +120,24 @@ export async function revokeShareLink(
             where: { id: entityId, organizationId },
             data: { publicToken: null },
           })
+          await tx.serviceRecord.updateMany({
+            where: { invoice: { id: entityId }, organizationId },
+            data: { publicToken: null, sharedAt: null, ...FRESH_SHARE_LINK },
+          })
         } else if (entityType === 'quote') {
           await tx.quote.updateMany({
             where: { id: entityId, organizationId },
-            data: { publicToken: null },
+            data: { publicToken: null, sharedAt: null, ...FRESH_SHARE_LINK },
           })
         } else if (entityType === 'serviceRecord') {
           await tx.serviceRecord.updateMany({
             where: { id: entityId, organizationId },
-            data: { publicToken: null },
+            data: { publicToken: null, sharedAt: null, ...FRESH_SHARE_LINK },
           })
         } else if (entityType === 'inspection') {
           await tx.inspection.updateMany({
             where: { id: entityId, organizationId },
-            data: { publicToken: null },
+            data: { publicToken: null, sharedAt: null, ...FRESH_SHARE_LINK },
           })
         }
 

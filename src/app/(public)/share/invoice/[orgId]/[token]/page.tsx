@@ -11,6 +11,8 @@ import type { Metadata } from 'next'
 import { readInvoiceSettings } from '@/features/invoices/Lib/invoiceSettings'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
 import { taxLineName } from '@/lib/tax-components'
+import { lookUpShareLink } from '@/lib/share-link.server'
+import { ShareLinkExpiredCard } from '@/features/share-links/Components/ShareLinkExpiredCard'
 
 /** Rewrites /api/protected/files/[orgId]/[category]/[filename] to /api/public/files/[orgId]/[token]/[category]/[filename] */
 function toPublicFileUrl(fileUrl: string, orgId: string, token: string): string {
@@ -36,6 +38,15 @@ export default async function PublicInvoicePage({
   // Resolve slug (e.g. "egelandauto") or UUID to the real org ID
   const resolvedOrg = await resolvePortalOrg(orgParam)
   const orgId = resolvedOrg?.id ?? orgParam
+
+  // Enforce expiry rules (workshop-wide + per-document overrides + portal owner bypass)
+  const shareLookup = await lookUpShareLink('invoice', orgParam, token)
+  if (shareLookup.status === 'unknownWorkshop' || shareLookup.status === 'gone') {
+    notFound()
+  }
+  if (shareLookup.status === 'expired') {
+    return <ShareLinkExpiredCard kind="invoice" />
+  }
 
   // Scoped to the organisation the URL names rather than found by token and
   // compared afterwards: a token belonging to another workshop is simply not

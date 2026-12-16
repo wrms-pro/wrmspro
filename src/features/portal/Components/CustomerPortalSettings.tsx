@@ -11,16 +11,43 @@ import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import Link from 'next/link'
-import { Bell, Copy, Check, Globe, Loader2, Image as ImageIcon, Trash2, Upload } from 'lucide-react'
+import {
+  Bell,
+  Copy,
+  Check,
+  Globe,
+  Loader2,
+  Image as ImageIcon,
+  Palette,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { ReadOnlyBanner, ReadOnlyWrapper } from '@/app/(authenticated)/settings/read-only-guard'
 import { setSetting, setSettings } from '@/features/settings/Actions/settingsActions'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
 import { updatePortalSlug } from '@/features/portal/Actions/portalActions'
 import {
+  PORTAL_THEMES,
+  PORTAL_THEME_ACCENTS,
+  type PortalTheme,
+  normalizeAccent,
+  onAccentFor,
+  ON_ACCENT_LIGHT,
+} from '@/features/portal/Lib/theme'
+import {
   PORTAL_BACKGROUND_TEMPLATES,
   type PortalBackgroundType,
 } from '@/features/portal/portal-backgrounds'
 import { cn } from '@/lib/utils'
+
+const PORTAL_COLOUR_SWATCHES = [
+  { key: 'orange', hex: '#C2410C' },
+  { key: 'blue', hex: '#1D4ED8' },
+  { key: 'green', hex: '#0F4C3A' },
+  { key: 'red', hex: '#B91C1C' },
+  { key: 'black', hex: '#14181B' },
+] as const
 
 export function CustomerPortalSettings({
   enabled: initialEnabled,
@@ -29,6 +56,13 @@ export function CustomerPortalSettings({
   appUrl,
   description: initialDescription,
   hours: initialHours,
+  hoursVisible: initialHoursVisible,
+  theme: initialTheme,
+  accent: initialAccent,
+  messagesEnabled: initialMessagesEnabled,
+  showTires: initialShowTires,
+  serviceRequestAlertsEmail: initialServiceRequestAlertsEmail,
+  tireHotelEnabled,
   backgroundType: initialBackgroundType,
   backgroundTemplate: initialBackgroundTemplate,
   backgroundImage: initialBackgroundImage,
@@ -39,6 +73,13 @@ export function CustomerPortalSettings({
   appUrl: string
   description: string
   hours: string
+  hoursVisible: boolean
+  theme: PortalTheme
+  accent: string
+  messagesEnabled: boolean
+  showTires: boolean
+  serviceRequestAlertsEmail: boolean
+  tireHotelEnabled: boolean
   backgroundType: PortalBackgroundType
   backgroundTemplate: string
   backgroundImage: string
@@ -51,6 +92,14 @@ export function CustomerPortalSettings({
   const [slug, setSlug] = useState(initialSlug ?? '')
   const [description, setDescription] = useState(initialDescription)
   const [hours, setHours] = useState(initialHours)
+  const [hoursVisible, setHoursVisible] = useState(initialHoursVisible)
+  const [theme, setTheme] = useState<PortalTheme>(initialTheme)
+  const [accentInput, setAccentInput] = useState(initialAccent)
+  const [messagesEnabled, setMessagesEnabled] = useState(initialMessagesEnabled)
+  const [showTires, setShowTires] = useState(initialShowTires)
+  const [serviceRequestAlertsEmail, setServiceRequestAlertsEmail] = useState(
+    initialServiceRequestAlertsEmail
+  )
   const [saving, setSaving] = useState(false)
   const [backgroundType, setBackgroundType] = useState<PortalBackgroundType>(initialBackgroundType)
   const [backgroundTemplate, setBackgroundTemplate] = useState(
@@ -96,10 +145,25 @@ export function CustomerPortalSettings({
   }
 
   const slugDirty = slug !== (initialSlug ?? '')
-  const contentDirty = description !== initialDescription || hours !== initialHours
+  const trimmedAccent = accentInput.trim()
+  const normalizedAccent = trimmedAccent === '' ? '' : (normalizeAccent(trimmedAccent) ?? null)
+  const accentInvalid = trimmedAccent !== '' && normalizedAccent === null
+  const contentDirty =
+    description !== initialDescription ||
+    hours !== initialHours ||
+    hoursVisible !== initialHoursVisible ||
+    theme !== initialTheme ||
+    (normalizedAccent ?? trimmedAccent) !== initialAccent ||
+    messagesEnabled !== initialMessagesEnabled ||
+    (tireHotelEnabled && showTires !== initialShowTires) ||
+    serviceRequestAlertsEmail !== initialServiceRequestAlertsEmail
   const dirty = slugDirty || contentDirty
 
   const handleSave = async () => {
+    if (accentInvalid) {
+      toast.error(t('customerPortal.colour.invalid'))
+      return
+    }
     setSaving(true)
     try {
       // Save slug first because it affects the portal URL and may fail
@@ -112,16 +176,25 @@ export function CustomerPortalSettings({
         }
       }
       if (contentDirty) {
-        const result = await setSettings({
+        const payload: Record<string, string> = {
           [SETTING_KEYS.PORTAL_DESCRIPTION]: description,
           [SETTING_KEYS.PORTAL_HOURS]: hours,
-        })
+          [SETTING_KEYS.PORTAL_HOURS_VISIBLE]: hoursVisible ? 'true' : 'false',
+          [SETTING_KEYS.PORTAL_THEME]: theme,
+          [SETTING_KEYS.PORTAL_ACCENT]: normalizedAccent ?? '',
+          [SETTING_KEYS.PORTAL_MESSAGES]: messagesEnabled ? 'true' : 'false',
+          [SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL]: serviceRequestAlertsEmail ? 'true' : 'false',
+        }
+        if (tireHotelEnabled) {
+          payload[SETTING_KEYS.PORTAL_SHOW_TIRES] = showTires ? 'true' : 'false'
+        }
+        const result = await setSettings(payload)
         if (!result.success) {
           toast.error(result.error ?? t('portal.failedUpdate'))
           return
         }
       }
-      toast.success(t('portal.contentSaved'))
+      toast.success(t('customerPortal.savedToast'))
       router.refresh()
     } finally {
       setSaving(false)
@@ -267,6 +340,18 @@ export function CustomerPortalSettings({
                 <p className="text-xs text-muted-foreground">{t('portal.hoursHint')}</p>
               </div>
 
+              <div className="flex items-center justify-between gap-4 rounded-md border p-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="portal-hours-visible">{t('portal.showHoursLabel')}</Label>
+                  <p className="text-xs text-muted-foreground">{t('portal.showHoursHint')}</p>
+                </div>
+                <Switch
+                  id="portal-hours-visible"
+                  checked={hoursVisible}
+                  onCheckedChange={setHoursVisible}
+                />
+              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="portal-url">{t('portal.portalUrl')}</Label>
                 <div className="flex gap-2">
@@ -304,6 +389,22 @@ export function CustomerPortalSettings({
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">{t('portal.bookingHint')}</p>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 rounded-md border p-3">
+                <div className="space-y-0.5">
+                  <Label htmlFor="portal-service-alerts">
+                    {t('portal.serviceRequestNotifyToggle')}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t('portal.serviceRequestNotifyHint')}
+                  </p>
+                </div>
+                <Switch
+                  id="portal-service-alerts"
+                  checked={serviceRequestAlertsEmail}
+                  onCheckedChange={setServiceRequestAlertsEmail}
+                />
               </div>
 
               {/* Requests are submitted here but the alert that announces them
@@ -452,6 +553,194 @@ export function CustomerPortalSettings({
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">{t('portal.background.uploadHint')}</p>
+              </div>
+            )}
+          </AppCard>
+        )}
+
+        {enabled && (
+          <AppCard
+            icon={Palette}
+            title={t('customerPortal.look.title')}
+            description={t('customerPortal.look.description')}
+            contentClassName="space-y-6"
+            footer={
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  size="sm"
+                  data-save-shortcut
+                  onClick={handleSave}
+                  disabled={saving || !dirty || accentInvalid}
+                >
+                  {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  {t('portal.save')}
+                </Button>
+              </div>
+            }
+          >
+            <div className="space-y-2">
+              <Label>{t('customerPortal.theme.legend')}</Label>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+                {PORTAL_THEMES.map((themeId) => {
+                  const selected = theme === themeId
+                  return (
+                    <button
+                      key={themeId}
+                      type="button"
+                      onClick={() => setTheme(themeId)}
+                      aria-pressed={selected}
+                      className={cn(
+                        'flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors',
+                        selected
+                          ? 'border-brand bg-brand/10 text-foreground'
+                          : 'border-input bg-background hover:bg-muted'
+                      )}
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="text-sm font-semibold">
+                          {t(`customerPortal.theme.${themeId}.name`)}
+                        </span>
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-black/15"
+                          style={{ backgroundColor: PORTAL_THEME_ACCENTS[themeId] }}
+                          aria-hidden
+                        />
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {t(`customerPortal.theme.${themeId}.tagline`)}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-3 border-t pt-4">
+              <div>
+                <Label htmlFor="portal-accent-hex">{t('customerPortal.colour.title')}</Label>
+                <p className="text-xs text-muted-foreground">
+                  {t('customerPortal.colour.description')}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {PORTAL_COLOUR_SWATCHES.map((swatch) => {
+                  const effective = normalizedAccent ?? PORTAL_THEME_ACCENTS[theme]
+                  const active = effective === swatch.hex
+                  return (
+                    <button
+                      key={swatch.key}
+                      type="button"
+                      onClick={() => setAccentInput(swatch.hex)}
+                      aria-label={t(`customerPortal.colour.${swatch.key}`)}
+                      aria-pressed={active}
+                      className={cn(
+                        'h-7 w-7 rounded-full border-2 transition-transform hover:scale-105',
+                        active ? 'border-foreground ring-2 ring-brand/40' : 'border-transparent'
+                      )}
+                      style={{ backgroundColor: swatch.hex }}
+                    />
+                  )
+                })}
+                <Input
+                  id="portal-accent-hex"
+                  value={accentInput}
+                  onChange={(e) => setAccentInput(e.target.value)}
+                  placeholder={PORTAL_THEME_ACCENTS[theme]}
+                  className="w-32 font-mono text-sm"
+                  aria-label={t('customerPortal.colour.hexLabel')}
+                />
+                {accentInput.trim() !== '' && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setAccentInput('')}
+                  >
+                    {t('customerPortal.colour.useTheme')}
+                  </Button>
+                )}
+                {(() => {
+                  const previewAccent = normalizedAccent ?? PORTAL_THEME_ACCENTS[theme]
+                  const previewInk = onAccentFor(previewAccent)
+                  return (
+                    <span
+                      className="inline-flex items-center rounded-md px-3 py-1.5 text-xs font-semibold"
+                      style={{ backgroundColor: previewAccent, color: previewInk }}
+                    >
+                      {t('customerPortal.colour.sample')}
+                    </span>
+                  )
+                })()}
+              </div>
+              {accentInvalid ? (
+                <p className="text-xs text-destructive-text">
+                  {t('customerPortal.colour.invalid')}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {(() => {
+                    const effective = normalizedAccent ?? PORTAL_THEME_ACCENTS[theme]
+                    const ink = onAccentFor(effective)
+                    return ink === ON_ACCENT_LIGHT
+                      ? t('customerPortal.colour.inkLight')
+                      : t('customerPortal.colour.inkDark')
+                  })()}
+                </p>
+              )}
+            </div>
+          </AppCard>
+        )}
+
+        {enabled && (
+          <AppCard
+            icon={SlidersHorizontal}
+            title={t('customerPortal.features.title')}
+            description={t('customerPortal.features.description')}
+            contentClassName="space-y-4"
+            footer={
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleSave}
+                  disabled={saving || !dirty || accentInvalid}
+                >
+                  {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  {t('portal.save')}
+                </Button>
+              </div>
+            }
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-0.5">
+                <Label htmlFor="portal-feature-messages">
+                  {t('customerPortal.features.messages')}
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  {t('customerPortal.features.messagesHint')}
+                </p>
+              </div>
+              <Switch
+                id="portal-feature-messages"
+                checked={messagesEnabled}
+                onCheckedChange={setMessagesEnabled}
+              />
+            </div>
+
+            {tireHotelEnabled && (
+              <div className="flex items-center justify-between gap-4 border-t pt-4">
+                <div className="space-y-0.5">
+                  <Label htmlFor="portal-feature-tires">{t('customerPortal.features.tires')}</Label>
+                  <p className="text-xs text-muted-foreground">
+                    {t('customerPortal.features.tiresHint')}
+                  </p>
+                </div>
+                <Switch
+                  id="portal-feature-tires"
+                  checked={showTires}
+                  onCheckedChange={setShowTires}
+                />
               </div>
             )}
           </AppCard>

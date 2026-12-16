@@ -6,6 +6,8 @@ import { resolvePortalOrg } from '@/lib/portal-slug'
 import { getTranslations } from 'next-intl/server'
 import { PortalFooter } from './PortalFooter'
 import { PortalHeader } from './PortalHeader'
+import { loadPortalLook } from '@/features/portal/Lib/portalLook.server'
+import { portalThemeProps } from '@/features/portal/Lib/theme'
 
 export async function PortalShell({
   orgId: orgParam,
@@ -80,27 +82,33 @@ export async function PortalShell({
     redirect(`/portal/${orgParam}/auth/login`)
   }
 
-  // Get org branding and the workshop's own contact details for the footer
-  const brandingRows = await withTenant(orgId, (tx) =>
-    tx.appSetting.findMany({
-      where: {
-        organizationId: orgId,
-        key: {
-          in: [
-            SETTING_KEYS.COMPANY_LOGO,
-            SETTING_KEYS.WORKSHOP_ADDRESS,
-            SETTING_KEYS.WORKSHOP_PHONE,
-            SETTING_KEYS.WORKSHOP_EMAIL,
-          ],
+  // Get org branding, contact details, and theme look in parallel
+  const [brandingRows, look] = await Promise.all([
+    withTenant(orgId, (tx) =>
+      tx.appSetting.findMany({
+        where: {
+          organizationId: orgId,
+          key: {
+            in: [
+              SETTING_KEYS.COMPANY_LOGO,
+              SETTING_KEYS.WORKSHOP_ADDRESS,
+              SETTING_KEYS.WORKSHOP_PHONE,
+              SETTING_KEYS.WORKSHOP_EMAIL,
+            ],
+          },
         },
-      },
-      select: { key: true, value: true },
-    })
-  )
+        select: { key: true, value: true },
+      })
+    ),
+    loadPortalLook(orgId),
+  ])
   const branding = (key: string) => brandingRows.find((row) => row.key === key)?.value || null
 
   return (
-    <div className="flex min-h-svh flex-col bg-muted/20">
+    <div
+      {...portalThemeProps(look)}
+      className="portal-themed flex min-h-svh flex-col bg-background text-foreground"
+    >
       {/* Same top hairline as the app: primary fading out to the right. */}
       <div
         aria-hidden

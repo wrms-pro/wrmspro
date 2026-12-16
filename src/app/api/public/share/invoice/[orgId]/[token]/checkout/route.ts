@@ -9,6 +9,8 @@ import { calculateInvoiceAmounts } from '@/features/invoices/Lib/invoiceAmounts'
 import { apiError } from '@/lib/api-error'
 import { showableStripeError } from '@/lib/stripe-errors'
 import { moneyFromColumn } from '@/lib/money-prisma'
+import { isShareExpired, readShareExpiryRules, shareExpiry } from '@/lib/share-expiry'
+import { resolveWorkshopTimeZone } from '@/lib/timezone'
 
 const checkoutSchema = z.object({
   provider: z.enum(['stripe', 'vipps', 'paypal']),
@@ -118,6 +120,33 @@ export async function POST(
     )
     const settingsMap: Record<string, string> = {}
     for (const s of settings) settingsMap[s.key] = s.value
+
+    const srFacts = invoice.serviceRecord as unknown as {
+      sharedAt?: Date | null
+      shareRenewedAt?: Date | null
+      shareExpiresAt?: Date | null
+      shareNeverExpires?: boolean
+      manuallyPaidAt?: Date | null
+    }
+    const rules = readShareExpiryRules(settingsMap)
+    const timeZone = resolveWorkshopTimeZone(
+      settingsMap['workshop.timezone'],
+      settingsMap['workshop.timezoneDetected']
+    )
+    const linkExpiry = shareExpiry(
+      {
+        sharedAt: srFacts.sharedAt ?? null,
+        renewedAt: srFacts.shareRenewedAt ?? null,
+        expiresAt: srFacts.shareExpiresAt ?? null,
+        neverExpires: srFacts.shareNeverExpires ?? false,
+        payment: { paid: false, at: srFacts.manuallyPaidAt ?? null },
+      },
+      rules.invoice,
+      timeZone
+    )
+    if (isShareExpired(linkExpiry)) {
+      return NextResponse.json({ error: 'Share link expired' }, { status: 410 })
+    }
 
     const enabledProviders = getEnabledProviders(settingsMap)
     if (!enabledProviders.includes(provider)) {

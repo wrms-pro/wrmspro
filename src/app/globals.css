@@ -1368,3 +1368,71 @@ a,
     break-inside: avoid;
   }
 }
+
+/* Customer Portal theme tokens (Daylight, Garage, Print, Editorial, Colour; ELv2 adapted) */
+.portal-themed[data-portal-theme] {
+  --primary: var(--p-accent, #c2410c);
+  --primary-foreground: var(--p-on-accent, #ffffff);
+  --brand: var(--p-accent, #c2410c);
+  --brand-foreground: var(--p-on-accent, #ffffff);
+  --brand-text: var(--p-accent, #c2410c);
+  --ring: var(--p-accent, #c2410c);
+}
+
+.portal-themed[data-portal-theme="daylight"] {
+  color-scheme: light;
+  --background: #f2f3ef;
+  --foreground: #14181b;
+  --card: #ffffff;
+  --card-foreground: #14181b;
+  --muted: #e9ebe5;
+  --muted-foreground: #56606a;
+  --border: #daddd6;
+}
+
+.portal-themed[data-portal-theme="garage"] {
+  color-scheme: dark;
+  --background: #111316;
+  --foreground: #f4f5f6;
+  --card: #1a1d22;
+  --card-foreground: #f4f5f6;
+  --popover: #1a1d22;
+  --popover-foreground: #f4f5f6;
+  --muted: #242830;
+  --muted-foreground: #9ca3af;
+  --border: #2e343e;
+  --brand-text: var(--p-accent, #ffd60a);
+}
+
+.portal-themed[data-portal-theme="print"] {
+  color-scheme: light;
+  --background: #faf9f6;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --muted: #f0eee9;
+  --muted-foreground: #525252;
+  --border: #e2dfd7;
+}
+
+.portal-themed[data-portal-theme="editorial"] {
+  color-scheme: light;
+  --background: #fbf8f3;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --muted: #f3ede3;
+  --muted-foreground: #57534e;
+  --border: #e7dfd1;
+}
+
+.portal-themed[data-portal-theme="colour"] {
+  color-scheme: light;
+  --background: color-mix(in srgb, var(--p-accent, #1d4ed8) 6%, #ffffff);
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --muted: color-mix(in srgb, var(--p-accent, #1d4ed8) 10%, #f8fafc);
+  --muted-foreground: #475569;
+  --border: color-mix(in srgb, var(--p-accent, #1d4ed8) 18%, #e2e8f0);
+}

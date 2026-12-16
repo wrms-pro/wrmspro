@@ -15,6 +15,7 @@ import { apiError } from '@/lib/api-error'
 import { requestLogger } from '@/lib/request-context'
 import { loadLogoDataUri } from '@/lib/logo-data-uri'
 import { rateLimit } from '@/lib/rate-limit'
+import { findSharedDocument } from '@/lib/share-link.server'
 
 export async function GET(
   request: Request,
@@ -31,6 +32,14 @@ export async function GET(
     // Resolve slug (e.g. "egelandauto") or UUID to the real org ID
     const resolvedOrg = await resolvePortalOrg(orgParam)
     const orgId = resolvedOrg?.id ?? orgParam
+
+    const shared = await findSharedDocument('inspection', token, orgId)
+    if (!shared) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
+    if (!shared.open) {
+      return NextResponse.json({ error: 'Share link expired' }, { status: 410 })
+    }
 
     // Load locale-based PDF translations
     const headerStore = await headers()

@@ -2,6 +2,12 @@ import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import type { Prisma } from '@prisma/client'
 import { highestInvoiceNumber, nextNumberAfter } from '@/lib/document-numbers'
+import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import {
+  resolveWorkOrderTitle,
+  workOrderTitleTemplateFrom,
+  workOrderTitleValues,
+} from './workOrderTitle'
 
 /** Enough retries to step past a burst of concurrent drafts, not a spin. */
 const MAX_NUMBER_ATTEMPTS = 5
@@ -17,7 +23,7 @@ export async function createDraftRecord(
     vehicleId: string | null
     customerId: string | null
     customerExempt: boolean
-    title: string
+    title?: string
     startDateTime?: Date
     endDateTime?: Date
     technicianId?: string
@@ -33,101 +39,136 @@ export async function createDraftRecord(
   // its retry catches a duplicate invoice number, and a unique violation
   // aborts the transaction it happened in, so every attempt after the first
   // would run on a connection Postgres has already refused.
-  const { settingsMap, shopName, techName, resolvedTechId, prefix, nextNum } = await withTenant(
-    organizationId,
-    async (tx) => {
-      const [settings, org, currentUser] = await Promise.all([
-        tx.appSetting.findMany({
+  const {
+    settingsMap,
+    shopName,
+    techName,
+    resolvedTechId,
+    prefix,
+    nextNum,
+    vehicleInfo,
+    customerName,
+  } = await withTenant(organizationId, async (tx) => {
+    const [settings, org, currentUser, vehicleRow, customerRow] = await Promise.all([
+      tx.appSetting.findMany({
+        where: {
+          organizationId,
+          key: {
+            in: [
+              'workshop.invoicePrefix',
+              'workshop.invoiceStartNumber',
+              'workshop.defaultTechnician',
+              'workshop.defaultTechnicianId',
+              'workshop.defaultTaxRate',
+              'workshop.taxEnabled',
+              'workshop.taxInclusive',
+              'workboard.workDayStart',
+              SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE,
+            ],
+          },
+        },
+      }),
+      db.organization.findUnique({
+        where: { id: organizationId },
+        select: { name: true },
+      }),
+      db.user.findUnique({
+        where: { id: userId },
+        select: { name: true },
+      }),
+      opts.vehicleId
+        ? tx.vehicle.findFirst({
+            where: { id: opts.vehicleId, organizationId },
+            select: {
+              licensePlate: true,
+              make: true,
+              model: true,
+              year: true,
+              vin: true,
+              customer: { select: { name: true } },
+            },
+          })
+        : Promise.resolve(null),
+      !opts.vehicleId && opts.customerId
+        ? tx.customer.findFirst({
+            where: { id: opts.customerId, organizationId },
+            select: { name: true },
+          })
+        : Promise.resolve(null),
+    ])
+    const settingsMap: Record<string, string> = {}
+    for (const s of settings) settingsMap[s.key] = s.value
+
+    const shopName = org?.name || undefined
+    let techName = currentUser?.name || undefined
+
+    // Resolve technician: explicit param > default setting by ID > legacy default by name
+    let resolvedTechId = opts.technicianId
+    if (!resolvedTechId) {
+      const defaultId = settingsMap['workshop.defaultTechnicianId']
+      if (defaultId) {
+        const defaultTech = await tx.technician.findFirst({
+          where: { id: defaultId, organizationId, isActive: true },
+          select: { id: true, name: true },
+        })
+        if (defaultTech) {
+          resolvedTechId = defaultTech.id
+          techName = defaultTech.name
+        }
+      }
+      // Legacy fallback: look up by name
+      if (!resolvedTechId && settingsMap['workshop.defaultTechnician']) {
+        const defaultTech = await tx.technician.findFirst({
           where: {
             organizationId,
-            key: {
-              in: [
-                'workshop.invoicePrefix',
-                'workshop.invoiceStartNumber',
-                'workshop.defaultTechnician',
-                'workshop.defaultTechnicianId',
-                'workshop.defaultTaxRate',
-                'workshop.taxEnabled',
-                'workshop.taxInclusive',
-                'workboard.workDayStart',
-              ],
-            },
+            name: settingsMap['workshop.defaultTechnician'],
+            isActive: true,
           },
-        }),
-        db.organization.findUnique({
-          where: { id: organizationId },
-          select: { name: true },
-        }),
-        db.user.findUnique({
-          where: { id: userId },
-          select: { name: true },
-        }),
-      ])
-      const settingsMap: Record<string, string> = {}
-      for (const s of settings) settingsMap[s.key] = s.value
-
-      const shopName = org?.name || undefined
-      let techName = currentUser?.name || undefined
-
-      // Resolve technician: explicit param > default setting by ID > legacy default by name
-      let resolvedTechId = opts.technicianId
-      if (!resolvedTechId) {
-        const defaultId = settingsMap['workshop.defaultTechnicianId']
-        if (defaultId) {
-          const defaultTech = await tx.technician.findFirst({
-            where: { id: defaultId, organizationId, isActive: true },
-            select: { id: true, name: true },
-          })
-          if (defaultTech) {
-            resolvedTechId = defaultTech.id
-            techName = defaultTech.name
-          }
-        }
-        // Legacy fallback: look up by name
-        if (!resolvedTechId && settingsMap['workshop.defaultTechnician']) {
-          const defaultTech = await tx.technician.findFirst({
-            where: {
-              organizationId,
-              name: settingsMap['workshop.defaultTechnician'],
-              isActive: true,
-            },
-            select: { id: true, name: true },
-          })
-          if (defaultTech) {
-            resolvedTechId = defaultTech.id
-            techName = defaultTech.name
-          }
+          select: { id: true, name: true },
+        })
+        if (defaultTech) {
+          resolvedTechId = defaultTech.id
+          techName = defaultTech.name
         }
       }
-
-      // If a technician is resolved (explicit or default), use their name
-      if (resolvedTechId) {
-        const tech = await tx.technician.findFirst({
-          where: { id: resolvedTechId, organizationId },
-          select: { name: true },
-        })
-        if (tech) techName = tech.name
-      }
-
-      const rawPrefix = settingsMap['workshop.invoicePrefix'] ?? '{year}-'
-      const prefix = rawPrefix
-        .replace('{year}', now.getFullYear().toString())
-        .replace('{month}', String(now.getMonth() + 1).padStart(2, '0'))
-
-      const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
-      const highest = await highestInvoiceNumber(organizationId, tx)
-      const nextNum = nextNumberAfter(highest, startNumber)
-
-      if (startNumber && nextNum === startNumber) {
-        await tx.appSetting.updateMany({
-          where: { organizationId, key: 'workshop.invoiceStartNumber' },
-          data: { value: '' },
-        })
-      }
-
-      return { settingsMap, shopName, techName, resolvedTechId, prefix, nextNum }
     }
-  )
+
+    // If a technician is resolved (explicit or default), use their name
+    if (resolvedTechId) {
+      const tech = await tx.technician.findFirst({
+        where: { id: resolvedTechId, organizationId },
+        select: { name: true },
+      })
+      if (tech) techName = tech.name
+    }
+
+    const rawPrefix = settingsMap['workshop.invoicePrefix'] ?? '{year}-'
+    const prefix = rawPrefix
+      .replace('{year}', now.getFullYear().toString())
+      .replace('{month}', String(now.getMonth() + 1).padStart(2, '0'))
+
+    const startNumber = parseInt(settingsMap['workshop.invoiceStartNumber'] || '0', 10)
+    const highest = await highestInvoiceNumber(organizationId, tx)
+    const nextNum = nextNumberAfter(highest, startNumber)
+
+    if (startNumber && nextNum === startNumber) {
+      await tx.appSetting.updateMany({
+        where: { organizationId, key: 'workshop.invoiceStartNumber' },
+        data: { value: '' },
+      })
+    }
+
+    return {
+      settingsMap,
+      shopName,
+      techName,
+      resolvedTechId,
+      prefix,
+      nextNum,
+      vehicleInfo: vehicleRow,
+      customerName: vehicleRow?.customer?.name ?? customerRow?.name ?? null,
+    }
+  })
 
   // Apply default tax rate from settings (if tax is enabled).
   // Tax-exempt customers always get a 0% rate regardless of org default.
@@ -152,6 +193,12 @@ export async function createDraftRecord(
     defaultStart.getDate()
   )
 
+  const dateStr = `${serviceDate.getFullYear()}-${String(serviceDate.getMonth() + 1).padStart(2, '0')}-${String(serviceDate.getDate()).padStart(2, '0')}`
+  const titleTemplate = workOrderTitleTemplateFrom(
+    settingsMap,
+    SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE
+  )
+
   // Two drafts started at the same moment read the same maximum and would be
   // issued the same number. Once the unique index in
   // prisma/manual/invoice-number-unique.sql is applied, the loser gets P2002
@@ -170,10 +217,22 @@ export async function createDraftRecord(
   }
 
   function createWithNumber(tx: Prisma.TransactionClient, invoiceNumber: string) {
+    const resolvedTitle =
+      opts.title ??
+      resolveWorkOrderTitle(
+        titleTemplate,
+        workOrderTitleValues({
+          orderNumber: invoiceNumber,
+          vehicle: vehicleInfo,
+          customerName,
+          technicianName: techName,
+          date: dateStr,
+        })
+      )
     return tx.serviceRecord.create({
       data: {
         organizationId,
-        title: opts.title,
+        title: resolvedTitle,
         type: 'maintenance',
         status: 'pending',
         vehicleId: opts.vehicleId,

@@ -2,6 +2,23 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.11.0] - 2026-12-16 (Clean-State Onboarding, AWS Cost Audit, Blog Automation & TorqVoice Parity)
+
+### Clean-State Onboarding & Demo Isolation (Phase 1)
+- **Strict Clean-State Onboarding (`src/lib/ensure-demo-user.ts`, `src/instrumentation.ts`, `messages/en/onboarding.json`)**: Gated `ensureDemoUser()` and `startDemoResetCron()` strictly behind `isDemoMode` (with explicit `{ allowWhenDisabled: true }` opt-in only for local seeding), updated onboarding step copy to `"Add your first customer"`, and added `"seed:dev": "npx tsx prisma/seed_dummy_data.ts"` to `package.json`. Existing customer workshops remain untouched.
+
+### AWS Cost Audit & FinOps Report (Phase 2)
+- **Live AWS Cost Breakdown (`docs/operations/aws-costs.md`)**: Audited November 2026 (`$24.26` RDS `wrms-pro-db-sydney-v2` compute + storage + excess snapshot backups; `$7.47` Amplify; `$3.60` VPC Public IPv4) and December 1–16 MTD (`corewave-staging-cluster` ECS/ELB attribution separated from WRMS Pro spend), with optimization ROI and 10/50/100 workshop projections.
+
+### Blog Automation Fix (Phase 3F)
+- **Scheduler Registration & Due-Post Promotion (`src/cronTasks.ts`, `src/instrumentation.ts`, `src/lib/blog.ts`, `.github/workflows/blog-cron.yml`)**: Exported and started `publishBlogCron()`, updated `getPosts`/`getPost` to auto-promote due `scheduled` articles (`scheduledFor <= now`), and added a zero-cost GitHub Actions cron backup hitting `POST /api/cron/publish-blog` daily at `20:00 UTC` (`06:00 AEST`).
+
+### Ported TorqVoice Parity Features (Phase 3A–3E — ELv2 Attributed)
+- **Team Member Enrollment (`src/features/team/`)**: Added seat usage summaries (`memberSeats.ts`, `getMemberSeats.ts`), single-click pending invitation resend with token rotation and 7-day extension (`resendInvitation.ts`), and inline team settings UI controls.
+- **Customer Portal Themes, Branding & Toggles (`src/features/portal/Lib/theme.ts`, `portalLook.server.ts`, `CustomerPortalSettings.tsx`, `PortalShell.tsx`, `PortalLanding.tsx`, `src/app/globals.css`)**: Added 5 portal theme presets (`daylight`, `garage`, `print`, `editorial`, `colour`), custom hex accent colour picker with WCAG contrast selection (`onAccentFor`), opening hours visibility toggle, service request email alert toggle, portal messages toggle, and stored tyres visibility toggle (`PORTAL_SHOW_TIRES`).
+- **Share Link Expiry & Management (`prisma/migrations/20261216120000_share_link_expiry`, `prisma/manual/rollback-20261216120000.sql`, `src/lib/share-expiry.ts`, `src/lib/share-link.server.ts`, `src/features/share-links/`, `src/app/(authenticated)/settings/share-links/`, `src/app/(public)/share/`, `src/app/api/public/share/`)**: Added per-kind workshop expiry rules (`never`, `afterSharing`, `afterPayment`), searchable active/expired share-link manager with per-document expiry overrides and bulk revocation, `FRESH_SHARE_LINK` reset on revoke, and public link/PDF/payment expiry enforcement (`ShareLinkExpiredCard` / HTTP `410`).
+- **Workshop & Tyre Hotel Enhancements (`src/features/vehicles/Lib/workOrderTitle.ts`, `src/features/vehicles/Lib/createDraftRecord.ts`, `workshop-settings.tsx`, `tire-hotel-settings.tsx`)**: Added configurable work order title template tokens (`{order_number}`, `{license_plate}`, `{customer_name}`, `{vehicle}`, `{service_type}`) with Australian example preview, and synced 12-locale translation files (`messages/*`).
+
 ## [v2.10.0] - 2026-12-16 (Production RDS Recovery, Amplify Migration Gate & Upstream Parity)
 
 ### Recovered & Guarded

@@ -12,6 +12,7 @@ import { getTranslations } from 'next-intl/server'
 import { withTenant } from '@/lib/tenant-db'
 import { getWarrantyStatus, type WarrantyStatus } from '@/lib/warranty'
 import { getPortalDateFormatter } from '@/features/portal/Lib/portalDates'
+import { loadPortalLook } from '@/features/portal/Lib/portalLook.server'
 
 const warrantyBadgeStyles: Record<WarrantyStatus, string> = {
   active: 'bg-success/10 text-success/30 dark:text-success',
@@ -30,7 +31,7 @@ export default async function PortalVehicleDetailPage({
   const t = await getTranslations('portal.vehicles')
   const tInvoices = await getTranslations('portal.invoices')
   const tWarranty = await getTranslations('vehicles.services.warranty.status')
-  const [result, tiresRes, workshopSettings] = await Promise.all([
+  const [result, tiresRes, workshopSettings, look] = await Promise.all([
     getPortalVehicleDetail(vehicleId),
     getPortalVehicleTires(vehicleId).catch(() => null),
     withTenant(orgId, (tx) =>
@@ -42,6 +43,7 @@ export default async function PortalVehicleDetailPage({
         select: { key: true, value: true },
       })
     ),
+    loadPortalLook(orgId),
   ])
   const tires = tiresRes?.success ? (tiresRes.data ?? []) : []
   const setting = (key: string) => workshopSettings.find((s) => s.key === key)?.value
@@ -91,7 +93,7 @@ export default async function PortalVehicleDetailPage({
             <TabsTrigger value="inspections">
               {t('inspectionsTab', { count: v.inspections.length })}
             </TabsTrigger>
-            {tires.length > 0 && (
+            {look.showTires && tires.length > 0 && (
               <TabsTrigger value="tires">Stored Tyres ({tires.length})</TabsTrigger>
             )}
           </TabsList>
@@ -237,7 +239,7 @@ export default async function PortalVehicleDetailPage({
             </AppCard>
           </TabsContent>
 
-          {tires.length > 0 && (
+          {look.showTires && tires.length > 0 && (
             <TabsContent value="tires" className="mt-4">
               <AppCard icon={CircleDot} title="Stored Tyres (Tyre Hotel)" badge={tires.length}>
                 <div className="divide-y divide-border/60">

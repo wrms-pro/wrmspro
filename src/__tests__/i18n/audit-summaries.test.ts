@@ -98,6 +98,7 @@ describe('audit summaries', () => {
     const sample: Record<string, string | number> = {
       name: 'X',
       id: 'X',
+      date: '2026-12-31',
       ref: 'X',
       // An invoice number, which is a string like 'INV-2026-0042' and not a
       // number -- the audit summary prints it verbatim.

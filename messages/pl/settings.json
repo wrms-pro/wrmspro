@@ -467,7 +467,11 @@
     "cancelInvite": "Cancel invitation",
     "editRole": "Edit role",
     "invitationNotEmailedTitle": "Zaproszenie utworzone, e-mail nie został wysłany",
-    "invitationNotEmailedDescription": "Wyślij ten link do {email} samodzielnie (został skopiowany i jest też w Oczekujących zaproszeniach):"
+    "invitationNotEmailedDescription": "Wyślij ten link do {email} samodzielnie (został skopiowany i jest też w Oczekujących zaproszeniach):",
+    "resendInvitation": "Wyślij zaproszenie ponownie",
+    "invitationResent": "Zaproszenie wysłano ponownie do {email}",
+    "failedResendInvitation": "Nie udało się ponownie wysłać zaproszenia",
+    "seatUsage": "{used} / {limit}"
   },
   "invoice": {
     "title": "Układ faktury",
@@ -928,6 +932,25 @@
       "4": "Czwartek",
       "5": "Piątek",
       "6": "Sobota"
+    },
+    "titleTemplateTitle": "Tytuł zlecenia",
+    "titleTemplateDescription": "Jak nazywa się nowe zlecenie, zanim ktoś wpisze tytuł. Zbuduj go z poniższych tagów; każde zlecenie otwiera się z wypełnionymi tagami, a tytuł nadal można zmienić w zleceniu.",
+    "titleTemplate": "Szablon tytułu",
+    "titleTemplatePlaceholder": "Pozostaw puste, aby każde zlecenie zaczynało się jako „New Service Record”",
+    "titleTemplateHint": "Kliknij tag, aby go dodać. Tag bez treści, na przykład pojazd bez tablicy, jest pomijany razem ze separatorem.",
+    "titleTemplatePreview": "Przykład: {title}",
+    "titleTemplateUnknown": "Nieznane tagi są pomijane: {tags}",
+    "titleTemplateTags": {
+      "order_number": "Numer zlecenia",
+      "license_plate": "Numer rejestracyjny",
+      "customer_name": "Nazwa klienta",
+      "vehicle": "Pojazd (rok, marka, model)",
+      "make": "Marka",
+      "model": "Model",
+      "year": "Rok",
+      "vin": "VIN",
+      "technician": "Technik",
+      "date": "Data"
     }
   },
   "maintenance": {
@@ -1173,7 +1196,11 @@
     "bookingUrl": "Link do rezerwacji online",
     "copyBookingUrl": "Kopiuj link do rezerwacji online",
     "bookingUrlCopied": "Skopiowano link do rezerwacji online",
-    "bookingHint": "Umieść go na stronie lub w mediach społecznościowych. Każdy może zarezerwować serwis; rezerwacje trafiają jako zgłoszenia serwisowe."
+    "bookingHint": "Umieść go na stronie lub w mediach społecznościowych. Każdy może zarezerwować serwis; rezerwacje trafiają jako zgłoszenia serwisowe.",
+    "showHoursLabel": "Display opening hours on portal",
+    "showHoursHint": "Show your workshop opening hours on the customer portal landing page.",
+    "serviceRequestNotifyToggle": "Notify team by email when a customer requests service",
+    "serviceRequestNotifyHint": "Requires an active email provider in Email settings."
   },
   "email": {
     "title": "Dostawca poczty e-mail",
@@ -1801,6 +1828,183 @@
       "square": "Kwadrat",
       "cross": "Krzyżyk",
       "hex": "Sześciokąt"
+    }
+  },
+  "customerPortal": {
+    "slugPlaceholder": "moj-warsztat",
+    "slugUnsaved": "Ten adres zacznie działać po zapisaniu.",
+    "slugInvalid": "Użyj od 3 do 48 małych liter, cyfr, myślników lub podkreśleń, zaczynając i kończąc literą lub cyfrą.",
+    "slugReserved": "To słowo jest zarezerwowane. Wybierz inny adres.",
+    "slugTaken": "Inny warsztat używa już tego adresu. Wybierz inny.",
+    "hours": {
+      "title": "Godziny otwarcia",
+      "fromCalendar": "Portal pokazuje godziny otwarcia i dni zamknięcia z kalendarza warsztatu.",
+      "link": "Ustawienia godzin otwarcia",
+      "typedNote": "Strona logowania nadal pokazuje godziny wpisane tutaj wcześniej, bo w kalendarzu nie ustawiono jeszcze godzin otwarcia. Ustaw je tam, a portal pokaże je zamiast tych.",
+      "typedLabel": "Obecnie widoczne na stronie logowania"
+    },
+    "look": {
+      "title": "Wygląd portalu klienta",
+      "description": "Jeden wybór ustawia stronę logowania i wszystkie strony, które klienci widzą potem. Klienci nie mogą go zmienić."
+    },
+    "theme": {
+      "legend": "Motyw",
+      "daylight": {
+        "name": "Daylight",
+        "tagline": "Jasny i spokojny"
+      },
+      "garage": {
+        "name": "Garage",
+        "tagline": "Ciemna tablica z boksu"
+      },
+      "print": {
+        "name": "Print",
+        "tagline": "Jak gazeta, stonowany"
+      },
+      "colour": {
+        "name": "Colour",
+        "tagline": "Twój kolor, w dużym wydaniu"
+      },
+      "editorial": {
+        "name": "Editorial",
+        "tagline": "Warm magazine clarity"
+      }
+    },
+    "colour": {
+      "title": "Twój kolor",
+      "description": "Używany na przyciskach i wyróżnieniach w każdym motywie.",
+      "swatches": "Proponowane kolory",
+      "orange": "Pomarańczowy",
+      "blue": "Niebieski",
+      "green": "Zielony",
+      "red": "Czerwony",
+      "black": "Czarny",
+      "hexLabel": "Kolor jako kod hex",
+      "invalid": "To nie jest kolor. Wpisz go jako kod hex, np. #1D4ED8.",
+      "usingTheme": "Używany jest kolor motywu {theme}, {hex}.",
+      "themeColour": "Kolor motywu {theme} to {hex}.",
+      "useTheme": "Użyj koloru motywu",
+      "sample": "Umów wizytę",
+      "inkLight": "Tekst na tym kolorze jest biały, więc pozostaje czytelny.",
+      "inkDark": "Tekst na tym kolorze jest czarny, więc pozostaje czytelny.",
+      "faint": "Ten kolor słabo odcina się od tła motywu {theme}. Linki i wyróżnienia mogą być słabo widoczne."
+    },
+    "cover": {
+      "title": "Zdjęcie w tle i logo",
+      "description": "Wyświetlane na stronie logowania. Logo pochodzi z ustawień firmy.",
+      "companyLink": "Ustawienia firmy",
+      "hint": "PNG, JPEG lub WebP, do 8 MB.",
+      "none": "Brak zdjęcia w tle",
+      "alt": "Zdjęcie w tle na stronie logowania",
+      "upload": "Prześlij zdjęcie",
+      "replace": "Zmień zdjęcie",
+      "remove": "Usuń zdjęcie",
+      "uploading": "Przesyłanie",
+      "uploadFailed": "Nie udało się przesłać zdjęcia"
+    },
+    "features": {
+      "title": "Co dostają klienci",
+      "description": "Części portalu, które możesz wyłączyć.",
+      "messages": "Wiadomości w portalu",
+      "messagesHint": "Klienci piszą do Ciebie z portalu. Ich wiadomości trafiają do Twojej skrzynki Wiadomości.",
+      "tires": "Pokazuj przechowywane opony",
+      "tiresHint": "Klienci widzą opony, które dla nich przechowujesz, wraz z głębokością bieżnika."
+    },
+    "bar": {
+      "label": "Zapisz ustawienia portalu klienta",
+      "unsaved": "Masz niezapisane zmiany",
+      "saved": "Wszystko zapisane",
+      "discard": "Odrzuć zmiany",
+      "save": "Zapisz zmiany",
+      "open": "Otwórz portal jako klient",
+      "openOff": "Włącz portal i zapisz, aby go otworzyć."
+    },
+    "savedToast": "Ustawienia portalu klienta zapisane"
+  },
+  "shareLinks": {
+    "save": "Zapisz",
+    "saved": "Zapisano ustawienia udostępnionych linków",
+    "saveFailed": "Nie udało się zapisać ustawień udostępnionych linków. Spróbuj ponownie.",
+    "rules": {
+      "title": "Wygasanie linków",
+      "description": "Jak długo działa link wysłany do klienta. Strona informuje klienta o ostatnim dniu; potem widzi on stronę z prośbą o kontakt z Tobą.",
+      "kind": {
+        "invoice": "Faktury",
+        "quote": "Wyceny",
+        "inspection": "Inspekcje"
+      },
+      "mode": {
+        "never": "Nigdy nie wygasają",
+        "afterSharing": "Wygasają po wysłaniu",
+        "afterPayment": "Wygasają po płatności"
+      },
+      "hint": {
+        "never": "Link działa, dopóki go nie usuniesz.",
+        "afterSharing": "Liczone od dnia, w którym link został ostatnio wysłany lub udostępniony.",
+        "afterPayment": "Link pozostaje aktywny, dopóki faktura jest nieopłacona, aby klient mógł zapłacić. Dni liczą się od opłacenia jej w całości."
+      },
+      "days": "dni",
+      "daysLabel": "Liczba dni do wygaśnięcia linków do {kind}",
+      "appliesNote": "Te reguły dotyczą też linków, które już wysłano. Dla każdego dokumentu możesz ustawić inną datę, tutaj na liście lub w samym dokumencie."
+    },
+    "list": {
+      "title": "Linki wysłane do klientów",
+      "description": "Wszystkie linki do faktur, wycen, inspekcji i raportów statusu oraz data, kiedy przestają działać.",
+      "statusLabel": "Pokaż linki",
+      "status": {
+        "active": "Aktywne",
+        "expired": "Wygasłe",
+        "all": "Wszystkie"
+      },
+      "kindLabel": "Rodzaj dokumentu",
+      "kind": {
+        "all": "Wszystkie dokumenty",
+        "invoice": "Faktury",
+        "quote": "Wyceny",
+        "inspection": "Inspekcje",
+        "statusReport": "Raporty statusu"
+      },
+      "kindOne": {
+        "invoice": "Faktura",
+        "quote": "Wycena",
+        "inspection": "Inspekcja",
+        "statusReport": "Raport statusu"
+      },
+      "searchPlaceholder": "Szukaj dokumentu lub klienta",
+      "columns": {
+        "document": "Dokument",
+        "customer": "Klient",
+        "shared": "Udostępniono",
+        "views": "Wyświetlenia",
+        "expires": "Wygasa",
+        "actions": "Akcje"
+      },
+      "sharedOn": "Udostępniono {date}",
+      "none": "-",
+      "copy": "Kopiuj link",
+      "copyFailed": "Nie udało się skopiować linku.",
+      "open": "Otwórz dokument",
+      "revoke": "Usuń link",
+      "revokeTitle": "Usunąć ten link?",
+      "revokeDescription": "Link do {document} przestanie działać dla wszystkich, którzy go mają. Możesz udostępnić dokument ponownie, aby utworzyć nowy link.",
+      "revoked": "Usunięto link",
+      "empty": {
+        "active": "Brak aktywnych linków. Link pojawi się tutaj, gdy wyślesz lub udostępnisz dokument.",
+        "expired": "Brak wygasłych linków.",
+        "all": "Nie ma jeszcze linków. Link pojawi się tutaj, gdy wyślesz lub udostępnisz dokument."
+      },
+      "emptyFiltered": "Żaden link nie pasuje do wyszukiwania.",
+      "loadFailed": "Nie udało się wczytać linków. Odśwież stronę, aby spróbować ponownie.",
+      "selectAll": "Zaznacz wszystkie wyświetlone linki",
+      "selectRow": "Zaznacz link do {document}",
+      "selectedCount": "{count, plural, one {Zaznaczono # link} few {Zaznaczono # linki} many {Zaznaczono # linków} other {Zaznaczono # linku}}",
+      "clearSelection": "Wyczyść zaznaczenie",
+      "removeSelected": "Usuń zaznaczone",
+      "bulkRevokeTitle": "Usunąć {count, plural, one {# link} few {# linki} many {# linków} other {# linku}}?",
+      "bulkRevokeDescription": "Te linki przestaną działać dla wszystkich, którzy je mają. Możesz udostępnić dokument ponownie, aby utworzyć nowy link.",
+      "bulkRevoked": "{count, plural, one {Usunięto # link} few {Usunięto # linki} many {Usunięto # linków} other {Usunięto # linku}}",
+      "bulkRevokeFailed": "Nie udało się usunąć linków. Spróbuj ponownie.",
+      "bulkRevokePartial": "Usunięto linki: {removed} z {total}. Spróbuj ponownie, aby usunąć pozostałe."
     }
   }
 }

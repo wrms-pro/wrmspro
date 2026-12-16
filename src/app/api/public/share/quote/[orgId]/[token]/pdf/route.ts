@@ -18,6 +18,7 @@ import { loadLogoDataUri } from '@/lib/logo-data-uri'
 import { readStoredFile } from '@/lib/storage'
 import { rateLimit } from '@/lib/rate-limit'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
+import { findSharedDocument } from '@/lib/share-link.server'
 
 export async function GET(
   request: Request,
@@ -34,6 +35,14 @@ export async function GET(
     // Resolve slug (e.g. "egelandauto") or UUID to the real org ID
     const resolvedOrg = await resolvePortalOrg(orgParam)
     const orgId = resolvedOrg?.id ?? orgParam
+
+    const shared = await findSharedDocument('quote', token, orgId)
+    if (!shared) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
+    if (!shared.open) {
+      return NextResponse.json({ error: 'Share link expired' }, { status: 410 })
+    }
 
     // Load locale-based PDF translations
     const headerStore = await headers()

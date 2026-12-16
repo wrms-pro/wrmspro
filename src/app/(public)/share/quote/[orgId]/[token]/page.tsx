@@ -9,6 +9,8 @@ import { readLayoutConfig } from '@/features/settings/Lib/readLayoutConfig'
 import type { Metadata } from 'next'
 import { serialiseDecimals } from '@/lib/serialise-decimals'
 import { taxLineName } from '@/lib/tax-components'
+import { lookUpShareLink } from '@/lib/share-link.server'
+import { ShareLinkExpiredCard } from '@/features/share-links/Components/ShareLinkExpiredCard'
 
 export const revalidate = 60
 
@@ -26,6 +28,14 @@ export default async function PublicQuotePage({
   // Resolve slug (e.g. "egelandauto") or UUID to the real org ID
   const resolvedOrg = await resolvePortalOrg(orgParam)
   const orgId = resolvedOrg?.id ?? orgParam
+
+  const shareLookup = await lookUpShareLink('quote', orgParam, token)
+  if (shareLookup.status === 'unknownWorkshop' || shareLookup.status === 'gone') {
+    notFound()
+  }
+  if (shareLookup.status === 'expired') {
+    return <ShareLinkExpiredCard kind="quote" />
+  }
 
   const quote = await withTenant(orgId, (tx) =>
     tx.quote.findFirst({

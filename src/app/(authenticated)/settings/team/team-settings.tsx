@@ -21,10 +21,24 @@ import { useGlassModal } from '@/components/glass-modal'
 import { useConfirm } from '@/components/confirm-dialog'
 import { createOrganization, removeMember } from '@/features/team/Actions/teamActions'
 import { sendInvitation } from '@/features/team/Actions/sendInvitation'
+import { resendInvitation } from '@/features/team/Actions/resendInvitation'
 import { cancelInvitation } from '@/features/team/Actions/cancelInvitation'
 import { assignRole } from '@/features/team/Actions/assignRole'
+import type { MemberSeats } from '@/features/team/Lib/memberSeats'
 
-import { Copy, Crown, Loader2, Mail, Plus, Shield, Trash2, User, Users, X } from 'lucide-react'
+import {
+  Copy,
+  Crown,
+  Loader2,
+  Mail,
+  Plus,
+  RotateCw,
+  Shield,
+  Trash2,
+  User,
+  Users,
+  X,
+} from 'lucide-react'
 import { useDateSettings } from '@/components/date-settings-context'
 import { formatDate } from '@/lib/format'
 
@@ -228,11 +242,13 @@ export function TeamSettings({
   currentRole,
   roles = [],
   pendingInvitations = [],
+  seats = null,
 }: {
   organization: Organization | null
   currentRole: string | null
   roles?: RoleData[]
   pendingInvitations?: PendingInvitation[]
+  seats?: MemberSeats | null
 }) {
   const { dateFormat, timezone } = useDateSettings()
   const router = useRouter()
@@ -242,6 +258,7 @@ export function TeamSettings({
   const tA11y = useTranslations('common.a11y')
   const modal = useGlassModal()
   const confirm = useConfirm()
+  const [resendingId, setResendingId] = useState<string | null>(null)
 
   const isOwner = currentRole === 'owner'
   const isAdmin = currentRole === 'owner' || currentRole === 'admin'
@@ -267,6 +284,29 @@ export function TeamSettings({
       toast.success(t('team.roleAssigned'))
     } else {
       modal.open('error', tErr('error'), result.error || t('team.failedAssignRole'))
+    }
+  }
+
+  const handleResendInvitation = async (invitation: PendingInvitation) => {
+    setResendingId(invitation.id)
+    const result = await resendInvitation({ invitationId: invitation.id }).catch(() => null)
+    setResendingId(null)
+    if (result?.success && result.data) {
+      if (!result.data.emailSent && result.data.inviteUrl) {
+        navigator.clipboard?.writeText(result.data.inviteUrl).catch(() => {
+          // Clipboard permission may be denied in headless or restricted contexts; fallback link is shown in modal.
+        })
+        modal.open(
+          'warning',
+          t('team.invitationNotEmailedTitle'),
+          `${result.data.emailError ?? ''} ${t('team.invitationNotEmailedDescription', { email: invitation.email })}\n\n${result.data.inviteUrl}`
+        )
+      } else {
+        toast.success(t('team.invitationResent', { email: invitation.email }))
+      }
+      router.refresh()
+    } else {
+      modal.open('error', tErr('error'), result?.error || t('team.failedResendInvitation'))
     }
   }
 
@@ -334,6 +374,11 @@ export function TeamSettings({
                 ? t('team.memberCountPlural', { count: organization.members.length })
                 : t('team.memberCount', { count: organization.members.length })}{' '}
             </Badge>
+            {seats && (
+              <Badge variant="secondary" className="ml-1.5 text-xs">
+                {t('team.seatUsage', { used: seats.used, limit: seats.limit })}
+              </Badge>
+            )}
           </>
         }
         contentClassName="space-y-4"
@@ -434,6 +479,21 @@ export function TeamSettings({
                   >
                     {t('team.pending')}
                   </Badge>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground"
+                    title={t('team.resendInvitation')}
+                    aria-label={t('team.resendInvitation')}
+                    disabled={resendingId === invitation.id}
+                    onClick={() => handleResendInvitation(invitation)}
+                  >
+                    {resendingId === invitation.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <RotateCw className="h-3.5 w-3.5" />
+                    )}
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon"

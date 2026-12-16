@@ -5,6 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { buildInvoicePdfBuffer } from '@/features/invoices/Pdf/buildInvoicePdfBuffer'
 import { apiError } from '@/lib/api-error'
+import { findSharedDocument } from '@/lib/share-link.server'
 
 export async function GET(
   request: Request,
@@ -19,6 +20,14 @@ export async function GET(
     // Resolve slug (e.g. "egelandauto") or UUID to the real org ID
     const resolvedOrg = await resolvePortalOrg(orgParam)
     const orgId = resolvedOrg?.id ?? orgParam
+
+    const shared = await findSharedDocument('invoice', token, orgId)
+    if (!shared) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
+    if (!shared.open) {
+      return NextResponse.json({ error: 'Share link expired' }, { status: 410 })
+    }
 
     // Look up the invoice by public share token (either new Invoice token or
     // legacy ServiceRecord token), within the organisation the URL names. The

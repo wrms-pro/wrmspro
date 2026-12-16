@@ -467,7 +467,11 @@
     "cancelInvite": "Cancel invitation",
     "editRole": "Edit role",
     "invitationNotEmailedTitle": "Invitasjon opprettet, e-post ikke sendt",
-    "invitationNotEmailedDescription": "Send denne lenken til {email} selv (den er kopiert og ligger også under Ventende invitasjoner):"
+    "invitationNotEmailedDescription": "Send denne lenken til {email} selv (den er kopiert og ligger også under Ventende invitasjoner):",
+    "resendInvitation": "Send invitasjonen på nytt",
+    "invitationResent": "Invitasjonen er sendt på nytt til {email}",
+    "failedResendInvitation": "Kunne ikke sende invitasjonen på nytt",
+    "seatUsage": "{used} / {limit}"
   },
   "invoice": {
     "title": "Faktura og tilbud",
@@ -928,6 +932,25 @@
       "4": "Torsdag",
       "5": "Fredag",
       "6": "Lørdag"
+    },
+    "titleTemplateTitle": "Tittel på arbeidsordre",
+    "titleTemplateDescription": "Hva en ny arbeidsordre heter før noen skriver inn en tittel. Sett den sammen av taggene under; hver jobb åpnes med taggene fylt ut, og tittelen kan fortsatt endres på jobben.",
+    "titleTemplate": "Tittelmal",
+    "titleTemplatePlaceholder": "La stå tom for at hver jobb skal starte som «New Service Record»",
+    "titleTemplateHint": "Klikk på en tagg for å legge den til. En tagg uten innhold, som et kjøretøy uten skilt, utelates sammen med skilletegnet.",
+    "titleTemplatePreview": "Eksempel: {title}",
+    "titleTemplateUnknown": "Ukjente tagger utelates: {tags}",
+    "titleTemplateTags": {
+      "order_number": "Ordrenummer",
+      "license_plate": "Registreringsnummer",
+      "customer_name": "Kundenavn",
+      "vehicle": "Kjøretøy (år, merke, modell)",
+      "make": "Merke",
+      "model": "Modell",
+      "year": "Årsmodell",
+      "vin": "Understellsnummer",
+      "technician": "Tekniker",
+      "date": "Dato"
     }
   },
   "maintenance": {
@@ -1173,7 +1196,11 @@
     "bookingUrl": "Lenke til nettbestilling",
     "copyBookingUrl": "Kopier lenke til nettbestilling",
     "bookingUrlCopied": "Lenke til nettbestilling kopiert",
-    "bookingHint": "Legg den på nettsiden eller i sosiale medier. Alle kan bestille service; bestillinger kommer inn som serviceforespørsler."
+    "bookingHint": "Legg den på nettsiden eller i sosiale medier. Alle kan bestille service; bestillinger kommer inn som serviceforespørsler.",
+    "showHoursLabel": "Display opening hours on portal",
+    "showHoursHint": "Show your workshop opening hours on the customer portal landing page.",
+    "serviceRequestNotifyToggle": "Notify team by email when a customer requests service",
+    "serviceRequestNotifyHint": "Requires an active email provider in Email settings."
   },
   "email": {
     "title": "E-postleverandor",
@@ -1801,6 +1828,183 @@
       "square": "Firkant",
       "cross": "Kryss",
       "hex": "Sekskant"
+    }
+  },
+  "customerPortal": {
+    "slugPlaceholder": "mitt-verksted",
+    "slugUnsaved": "Adressen virker når du har lagret.",
+    "slugInvalid": "Bruk 3 til 48 små bokstaver, tall, bindestreker eller understreker. Adressen må begynne og slutte med en bokstav eller et tall.",
+    "slugReserved": "Det ordet er reservert. Velg en annen adresse.",
+    "slugTaken": "Et annet verksted bruker allerede den adressen. Velg en annen.",
+    "hours": {
+      "title": "Åpningstider",
+      "fromCalendar": "Portalen viser åpningstidene og de stengte dagene fra verkstedkalenderen din.",
+      "link": "Innstillinger for åpningstider",
+      "typedNote": "Innloggingssiden viser fortsatt åpningstidene som ble skrevet inn her tidligere, fordi det ikke er satt åpningstider i kalenderen ennå. Sett dem der, så viser portalen dem i stedet.",
+      "typedLabel": "Vises på innloggingssiden i dag"
+    },
+    "look": {
+      "title": "Utseendet på kundeportalen",
+      "description": "Ett valg bestemmer innloggingssiden og alle sidene kundene ser etterpå. Kundene kan ikke endre det."
+    },
+    "theme": {
+      "legend": "Tema",
+      "daylight": {
+        "name": "Daylight",
+        "tagline": "Lyst og rolig"
+      },
+      "garage": {
+        "name": "Garage",
+        "tagline": "Mørk tavle som i depotet"
+      },
+      "print": {
+        "name": "Print",
+        "tagline": "Avisaktig og stille"
+      },
+      "colour": {
+        "name": "Colour",
+        "tagline": "Din farge, stort"
+      },
+      "editorial": {
+        "name": "Editorial",
+        "tagline": "Warm magazine clarity"
+      }
+    },
+    "colour": {
+      "title": "Din farge",
+      "description": "Brukes på knapper og fremhevinger i alle temaer.",
+      "swatches": "Foreslåtte farger",
+      "orange": "Oransje",
+      "blue": "Blå",
+      "green": "Grønn",
+      "red": "Rød",
+      "black": "Svart",
+      "hexLabel": "Farge som hex-kode",
+      "invalid": "Det er ikke en farge. Skriv den som en hex-kode, for eksempel #1D4ED8.",
+      "usingTheme": "Bruker fargen som følger med {theme}, {hex}.",
+      "themeColour": "Fargen som følger med {theme}, er {hex}.",
+      "useTheme": "Bruk temaets farge",
+      "sample": "Bestill time",
+      "inkLight": "Tekst på denne fargen vises i hvitt, så den er lett å lese.",
+      "inkDark": "Tekst på denne fargen vises i svart, så den er lett å lese.",
+      "faint": "Denne fargen er svak mot bakgrunnen i {theme}. Lenker og fremhevinger kan bli vanskelige å se."
+    },
+    "cover": {
+      "title": "Forsidebilde og logo",
+      "description": "Vises på innloggingssiden. Logoen hentes fra Firmainnstillinger.",
+      "companyLink": "Firmainnstillinger",
+      "hint": "PNG, JPEG eller WebP, opptil 8 MB.",
+      "none": "Ingen forsidebilde",
+      "alt": "Forsidebildet på innloggingssiden",
+      "upload": "Last opp et bilde",
+      "replace": "Bytt bilde",
+      "remove": "Fjern bildet",
+      "uploading": "Laster opp",
+      "uploadFailed": "Kunne ikke laste opp bildet"
+    },
+    "features": {
+      "title": "Hva kundene får",
+      "description": "Delene av portalen du kan slå av.",
+      "messages": "Meldinger i portalen",
+      "messagesHint": "Kundene skriver til deg fra portalen. Meldingene havner i innboksen under Meldinger.",
+      "tires": "Vis lagrede dekk",
+      "tiresHint": "Kundene ser dekkene du oppbevarer for dem, med mønsterdybde."
+    },
+    "bar": {
+      "label": "Lagre innstillingene for kundeportalen",
+      "unsaved": "Du har endringer som ikke er lagret",
+      "saved": "Alt er lagret",
+      "discard": "Forkast endringer",
+      "save": "Lagre endringer",
+      "open": "Åpne portalen som kunde",
+      "openOff": "Slå på portalen og lagre for å åpne den."
+    },
+    "savedToast": "Innstillingene for kundeportalen er lagret"
+  },
+  "shareLinks": {
+    "save": "Lagre",
+    "saved": "Innstillinger for delte lenker er lagret",
+    "saveFailed": "Kunne ikke lagre innstillingene for delte lenker. Prøv igjen.",
+    "rules": {
+      "title": "Utløp for lenker",
+      "description": "Hvor lenge en lenke du sender til en kunde virker. Siden viser kunden siste dag; etter det ser kunden en side som ber dem kontakte deg.",
+      "kind": {
+        "invoice": "Fakturaer",
+        "quote": "Tilbud",
+        "inspection": "Inspeksjoner"
+      },
+      "mode": {
+        "never": "Utløper aldri",
+        "afterSharing": "Utløper etter sending",
+        "afterPayment": "Utløper etter betaling"
+      },
+      "hint": {
+        "never": "Lenken virker til du fjerner den.",
+        "afterSharing": "Regnes fra dagen lenken sist ble sendt eller delt.",
+        "afterPayment": "Lenken holdes åpen mens fakturaen er ubetalt, slik at kunden kan betale. Dagene telles fra den er betalt i sin helhet."
+      },
+      "days": "dager",
+      "daysLabel": "Dager før lenker til {kind} utløper",
+      "appliesNote": "Disse reglene gjelder også lenker du allerede har sendt. Du kan sette en annen dato på et enkelt dokument, her i listen eller på selve dokumentet."
+    },
+    "list": {
+      "title": "Lenker sendt til kunder",
+      "description": "Alle lenker til fakturaer, tilbud, inspeksjoner og statusrapporter, og når de slutter å virke.",
+      "statusLabel": "Vis lenker",
+      "status": {
+        "active": "Aktive",
+        "expired": "Utløpt",
+        "all": "Alle"
+      },
+      "kindLabel": "Dokumenttype",
+      "kind": {
+        "all": "Alle dokumenter",
+        "invoice": "Fakturaer",
+        "quote": "Tilbud",
+        "inspection": "Inspeksjoner",
+        "statusReport": "Statusrapporter"
+      },
+      "kindOne": {
+        "invoice": "Faktura",
+        "quote": "Tilbud",
+        "inspection": "Inspeksjon",
+        "statusReport": "Statusrapport"
+      },
+      "searchPlaceholder": "Søk etter dokument eller kunde",
+      "columns": {
+        "document": "Dokument",
+        "customer": "Kunde",
+        "shared": "Delt",
+        "views": "Visninger",
+        "expires": "Utløper",
+        "actions": "Handlinger"
+      },
+      "sharedOn": "Delt {date}",
+      "none": "-",
+      "copy": "Kopier lenke",
+      "copyFailed": "Kunne ikke kopiere lenken.",
+      "open": "Åpne dokument",
+      "revoke": "Fjern lenke",
+      "revokeTitle": "Fjerne denne lenken?",
+      "revokeDescription": "Lenken til {document} slutter å virke for alle som har den. Du kan dele dokumentet på nytt for å lage en ny lenke.",
+      "revoked": "Lenken er fjernet",
+      "empty": {
+        "active": "Ingen aktive lenker. En lenke dukker opp her når du sender eller deler et dokument.",
+        "expired": "Ingen utløpte lenker.",
+        "all": "Ingen lenker ennå. En lenke dukker opp her når du sender eller deler et dokument."
+      },
+      "emptyFiltered": "Ingen lenker passer søket ditt.",
+      "loadFailed": "Kunne ikke laste lenkene. Last inn siden på nytt for å prøve igjen.",
+      "selectAll": "Velg alle lenkene som vises",
+      "selectRow": "Velg lenken til {document}",
+      "selectedCount": "{count, plural, one {# lenke valgt} other {# lenker valgt}}",
+      "clearSelection": "Nullstill valg",
+      "removeSelected": "Fjern valgte",
+      "bulkRevokeTitle": "Fjerne {count, plural, one {# lenke} other {# lenker}}?",
+      "bulkRevokeDescription": "Disse lenkene slutter å virke for alle som har dem. Du kan dele et dokument på nytt for å lage en ny lenke.",
+      "bulkRevoked": "{count, plural, one {# lenke er fjernet} other {# lenker er fjernet}}",
+      "bulkRevokeFailed": "Kunne ikke fjerne lenkene. Prøv igjen.",
+      "bulkRevokePartial": "Fjernet {removed} av {total} lenker. Prøv igjen for å fjerne resten."
     }
   }
 }

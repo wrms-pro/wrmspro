@@ -94,6 +94,8 @@ describe('the manual SQL', () => {
         'pre-switch full-schema RLS migration script covering all 71 tables; validated in test suite via check:full-isolation',
       'rollback-20261215120000.sql':
         'reversible rollback SQL for migration 20261215120000_idempotency_and_instance_heartbeat; held for manual rollback only',
+      'rollback-20261216120000.sql':
+        'reversible rollback SQL for migration 20261216120000_share_link_expiry; held for manual rollback only',
     }
 
     const unexercised = files.filter(

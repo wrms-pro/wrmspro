@@ -467,7 +467,11 @@
     "cancelInvite": "Cancel invitation",
     "editRole": "Edit role",
     "invitationNotEmailedTitle": "Convite criado, e-mail não enviado",
-    "invitationNotEmailedDescription": "Envie você mesmo este link para {email} (ele foi copiado e também está em Convites pendentes):"
+    "invitationNotEmailedDescription": "Envie você mesmo este link para {email} (ele foi copiado e também está em Convites pendentes):",
+    "resendInvitation": "Reenviar o convite",
+    "invitationResent": "Convite reenviado para {email}",
+    "failedResendInvitation": "Falha ao reenviar o convite",
+    "seatUsage": "{used} / {limit}"
   },
   "invoice": {
     "title": "Layout da fatura",
@@ -928,6 +932,25 @@
       "4": "Quinta-feira",
       "5": "Sexta-feira",
       "6": "Sábado"
+    },
+    "titleTemplateTitle": "Título da ordem de serviço",
+    "titleTemplateDescription": "Como uma nova ordem de serviço se chama antes que alguém digite um título. Monte-o com as tags abaixo; cada serviço abre com as tags preenchidas e o título ainda pode ser alterado no serviço.",
+    "titleTemplate": "Modelo do título",
+    "titleTemplatePlaceholder": "Deixe vazio para que cada serviço comece como \"New Service Record\"",
+    "titleTemplateHint": "Clique em uma tag para adicioná-la. Uma tag sem conteúdo, como um veículo sem placa, é omitida junto com o separador.",
+    "titleTemplatePreview": "Exemplo: {title}",
+    "titleTemplateUnknown": "Tags desconhecidas são omitidas: {tags}",
+    "titleTemplateTags": {
+      "order_number": "Número da ordem",
+      "license_plate": "Placa",
+      "customer_name": "Nome do cliente",
+      "vehicle": "Veículo (ano, marca, modelo)",
+      "make": "Marca",
+      "model": "Modelo",
+      "year": "Ano",
+      "vin": "Chassi (VIN)",
+      "technician": "Técnico",
+      "date": "Data"
     }
   },
   "maintenance": {
@@ -1173,7 +1196,11 @@
     "bookingUrl": "Link de agendamento online",
     "copyBookingUrl": "Copiar link de agendamento online",
     "bookingUrlCopied": "Link de agendamento online copiado",
-    "bookingHint": "Coloque no seu site ou redes sociais. Qualquer pessoa pode agendar um serviço; os agendamentos chegam como solicitações de serviço."
+    "bookingHint": "Coloque no seu site ou redes sociais. Qualquer pessoa pode agendar um serviço; os agendamentos chegam como solicitações de serviço.",
+    "showHoursLabel": "Display opening hours on portal",
+    "showHoursHint": "Show your workshop opening hours on the customer portal landing page.",
+    "serviceRequestNotifyToggle": "Notify team by email when a customer requests service",
+    "serviceRequestNotifyHint": "Requires an active email provider in Email settings."
   },
   "email": {
     "title": "Provedor de e-mail",
@@ -1801,6 +1828,183 @@
       "square": "Quadrado",
       "cross": "Cruz",
       "hex": "Hexágono"
+    }
+  },
+  "customerPortal": {
+    "slugPlaceholder": "minha-oficina",
+    "slugUnsaved": "Este endereço funciona depois que você salvar.",
+    "slugInvalid": "Use de 3 a 48 letras minúsculas, números, hífens ou underscores, começando e terminando com letra ou número.",
+    "slugReserved": "Essa palavra é reservada. Escolha outro endereço.",
+    "slugTaken": "Outra oficina já usa esse endereço. Escolha outro.",
+    "hours": {
+      "title": "Horário de funcionamento",
+      "fromCalendar": "O portal mostra o horário de funcionamento e os dias fechados do calendário da sua oficina.",
+      "link": "Configurações de horário de funcionamento",
+      "typedNote": "Sua página de login ainda mostra o horário digitado aqui antes, porque ainda não há horário de funcionamento no calendário. Defina lá e o portal passa a mostrar esse.",
+      "typedLabel": "Mostrado na página de login hoje"
+    },
+    "look": {
+      "title": "Visual do seu portal do cliente",
+      "description": "Uma única escolha define a página de login e todas as páginas que seus clientes veem depois. Os clientes não podem mudar."
+    },
+    "theme": {
+      "legend": "Tema",
+      "daylight": {
+        "name": "Daylight",
+        "tagline": "Claro e tranquilo"
+      },
+      "garage": {
+        "name": "Garage",
+        "tagline": "Painel de box escuro"
+      },
+      "print": {
+        "name": "Print",
+        "tagline": "Editorial e discreto"
+      },
+      "colour": {
+        "name": "Colour",
+        "tagline": "Sua cor, em destaque"
+      },
+      "editorial": {
+        "name": "Editorial",
+        "tagline": "Warm magazine clarity"
+      }
+    },
+    "colour": {
+      "title": "Sua cor",
+      "description": "Usada em botões e destaques em todos os temas.",
+      "swatches": "Cores sugeridas",
+      "orange": "Laranja",
+      "blue": "Azul",
+      "green": "Verde",
+      "red": "Vermelho",
+      "black": "Preto",
+      "hexLabel": "Cor em código hexadecimal",
+      "invalid": "Isso não é uma cor. Escreva como código hexadecimal, por exemplo #1D4ED8.",
+      "usingTheme": "Usando a cor que vem com {theme}, {hex}.",
+      "themeColour": "A cor que vem com {theme} é {hex}.",
+      "useTheme": "Usar a cor do tema",
+      "sample": "Agendar uma visita",
+      "inkLight": "O texto sobre esta cor fica em branco, para continuar legível.",
+      "inkDark": "O texto sobre esta cor fica em preto, para continuar legível.",
+      "faint": "Esta cor fica fraca contra o fundo de {theme}. Links e destaques podem ficar difíceis de ver."
+    },
+    "cover": {
+      "title": "Foto de capa e logotipo",
+      "description": "Mostrados na página de login. Seu logotipo vem das configurações da empresa.",
+      "companyLink": "Configurações da empresa",
+      "hint": "PNG, JPEG ou WebP, até 8 MB.",
+      "none": "Nenhuma foto de capa",
+      "alt": "A foto de capa na página de login",
+      "upload": "Enviar uma foto",
+      "replace": "Substituir a foto",
+      "remove": "Remover a foto",
+      "uploading": "Enviando",
+      "uploadFailed": "Não foi possível enviar a foto"
+    },
+    "features": {
+      "title": "O que os clientes recebem",
+      "description": "As partes do portal que você pode desativar.",
+      "messages": "Mensagens no portal",
+      "messagesHint": "Os clientes escrevem para você pelo portal. As mensagens chegam na sua caixa de Mensagens.",
+      "tires": "Mostrar pneus guardados",
+      "tiresHint": "Os clientes veem os pneus que você guarda para eles, com a profundidade do sulco."
+    },
+    "bar": {
+      "label": "Salvar as configurações do portal do cliente",
+      "unsaved": "Você tem alterações não salvas",
+      "saved": "Tudo salvo",
+      "discard": "Descartar alterações",
+      "save": "Salvar alterações",
+      "open": "Abrir o portal como cliente",
+      "openOff": "Ative o portal e salve para abri-lo."
+    },
+    "savedToast": "Configurações do portal do cliente salvas"
+  },
+  "shareLinks": {
+    "save": "Salvar",
+    "saved": "Configurações de links compartilhados salvas",
+    "saveFailed": "Não foi possível salvar as configurações de links compartilhados. Tente novamente.",
+    "rules": {
+      "title": "Expiração de links",
+      "description": "Por quanto tempo um link enviado a um cliente continua funcionando. A página informa ao cliente o último dia; depois disso, ele vê uma página pedindo que entre em contato com você.",
+      "kind": {
+        "invoice": "Faturas",
+        "quote": "Orçamentos",
+        "inspection": "Inspeções"
+      },
+      "mode": {
+        "never": "Nunca expiram",
+        "afterSharing": "Expiram após o envio",
+        "afterPayment": "Expiram após o pagamento"
+      },
+      "hint": {
+        "never": "O link funciona até você removê-lo.",
+        "afterSharing": "Contado a partir do dia em que o link foi enviado ou compartilhado pela última vez.",
+        "afterPayment": "O link fica aberto enquanto a fatura não for paga, para que o cliente possa pagar. Os dias começam a contar quando ela é paga integralmente."
+      },
+      "days": "dias",
+      "daysLabel": "Dias até os links para {kind} expirarem",
+      "appliesNote": "Estas regras também valem para links que você já enviou. Você pode definir outra data em qualquer documento, aqui na lista ou no próprio documento."
+    },
+    "list": {
+      "title": "Links enviados aos clientes",
+      "description": "Todos os links para faturas, orçamentos, inspeções ou relatórios de status, e quando deixam de funcionar.",
+      "statusLabel": "Mostrar links",
+      "status": {
+        "active": "Ativos",
+        "expired": "Expirados",
+        "all": "Todos"
+      },
+      "kindLabel": "Tipo de documento",
+      "kind": {
+        "all": "Todos os documentos",
+        "invoice": "Faturas",
+        "quote": "Orçamentos",
+        "inspection": "Inspeções",
+        "statusReport": "Relatórios de status"
+      },
+      "kindOne": {
+        "invoice": "Fatura",
+        "quote": "Orçamento",
+        "inspection": "Inspeção",
+        "statusReport": "Relatório de status"
+      },
+      "searchPlaceholder": "Buscar documento ou cliente",
+      "columns": {
+        "document": "Documento",
+        "customer": "Cliente",
+        "shared": "Compartilhado",
+        "views": "Visualizações",
+        "expires": "Expira",
+        "actions": "Ações"
+      },
+      "sharedOn": "Compartilhado em {date}",
+      "none": "-",
+      "copy": "Copiar link",
+      "copyFailed": "Não foi possível copiar o link.",
+      "open": "Abrir documento",
+      "revoke": "Remover link",
+      "revokeTitle": "Remover este link?",
+      "revokeDescription": "O link para {document} deixa de funcionar para todos que o têm. Você pode compartilhar o documento de novo para criar um novo link.",
+      "revoked": "Link removido",
+      "empty": {
+        "active": "Nenhum link ativo. Um link aparece aqui quando você envia ou compartilha um documento.",
+        "expired": "Nenhum link expirado.",
+        "all": "Ainda não há links. Um link aparece aqui quando você envia ou compartilha um documento."
+      },
+      "emptyFiltered": "Nenhum link corresponde à sua busca.",
+      "loadFailed": "Não foi possível carregar os links. Recarregue a página para tentar novamente.",
+      "selectAll": "Selecionar todos os links exibidos",
+      "selectRow": "Selecionar o link para {document}",
+      "selectedCount": "{count, plural, one {# link selecionado} other {# links selecionados}}",
+      "clearSelection": "Limpar seleção",
+      "removeSelected": "Remover selecionados",
+      "bulkRevokeTitle": "Remover {count, plural, one {# link} other {# links}}?",
+      "bulkRevokeDescription": "Esses links deixam de funcionar para todos que os têm. Você pode compartilhar um documento de novo para criar um novo link.",
+      "bulkRevoked": "{count, plural, one {# link removido} other {# links removidos}}",
+      "bulkRevokeFailed": "Não foi possível remover os links. Tente novamente.",
+      "bulkRevokePartial": "{removed} de {total} links removidos. Tente novamente para remover os restantes."
     }
   }
 }

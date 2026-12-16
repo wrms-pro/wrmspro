@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { db } from '@/lib/db'
 import { withTenant } from '@/lib/tenant-db'
 import { SETTING_KEYS } from '@/features/settings/Schema/settingsSchema'
+import { resolvePortalAccent, resolvePortalTheme } from '@/features/portal/Lib/theme'
 import {
   isValidPortalBackgroundType,
   type PortalBackgroundType,
@@ -39,6 +40,12 @@ export default async function CustomerPortalSettingsPage() {
               SETTING_KEYS.PORTAL_ENABLED,
               SETTING_KEYS.PORTAL_DESCRIPTION,
               SETTING_KEYS.PORTAL_HOURS,
+              SETTING_KEYS.PORTAL_HOURS_VISIBLE,
+              SETTING_KEYS.PORTAL_THEME,
+              SETTING_KEYS.PORTAL_ACCENT,
+              SETTING_KEYS.PORTAL_MESSAGES,
+              SETTING_KEYS.PORTAL_SHOW_TIRES,
+              SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL,
               SETTING_KEYS.PORTAL_BACKGROUND_TYPE,
               SETTING_KEYS.PORTAL_BACKGROUND_TEMPLATE,
               SETTING_KEYS.PORTAL_BACKGROUND_IMAGE,
@@ -65,6 +72,9 @@ export default async function CustomerPortalSettingsPage() {
     ? rawBgType
     : 'none'
 
+  const portalTheme = resolvePortalTheme(settingMap.get(SETTING_KEYS.PORTAL_THEME))
+  const storedAccent = settingMap.get(SETTING_KEYS.PORTAL_ACCENT) ?? ''
+
   return (
     <CustomerPortalSettings
       enabled={settingMap.get(SETTING_KEYS.PORTAL_ENABLED) === 'true'}
@@ -73,6 +83,15 @@ export default async function CustomerPortalSettingsPage() {
       appUrl={appUrl}
       description={settingMap.get(SETTING_KEYS.PORTAL_DESCRIPTION) ?? ''}
       hours={settingMap.get(SETTING_KEYS.PORTAL_HOURS) ?? ''}
+      hoursVisible={settingMap.get(SETTING_KEYS.PORTAL_HOURS_VISIBLE) !== 'false'}
+      theme={portalTheme}
+      accent={storedAccent ? resolvePortalAccent(portalTheme, storedAccent) : ''}
+      messagesEnabled={settingMap.get(SETTING_KEYS.PORTAL_MESSAGES) !== 'false'}
+      showTires={settingMap.get(SETTING_KEYS.PORTAL_SHOW_TIRES) !== 'false'}
+      serviceRequestAlertsEmail={
+        settingMap.get(SETTING_KEYS.SERVICE_REQUEST_ALERTS_EMAIL) === 'true'
+      }
+      tireHotelEnabled={features.tireHotel}
       backgroundType={backgroundType}
       backgroundTemplate={settingMap.get(SETTING_KEYS.PORTAL_BACKGROUND_TEMPLATE) ?? ''}
       backgroundImage={settingMap.get(SETTING_KEYS.PORTAL_BACKGROUND_IMAGE) ?? ''}

@@ -53,6 +53,7 @@ describe('actions gated on manage settings', () => {
       'cancelInvitation.ts',
       'createRole.ts',
       'deleteRole.ts',
+      'resendInvitation.ts',
       'sendInvitation.ts',
       'teamActions.ts',
       'updateRole.ts',

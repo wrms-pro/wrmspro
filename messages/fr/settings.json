@@ -467,7 +467,11 @@
     "cancelInvite": "Cancel invitation",
     "editRole": "Edit role",
     "invitationNotEmailedTitle": "Invitation créée, e-mail non envoyé",
-    "invitationNotEmailedDescription": "Envoyez vous-même ce lien à {email} (il a été copié et figure aussi dans Invitations en attente) :"
+    "invitationNotEmailedDescription": "Envoyez vous-même ce lien à {email} (il a été copié et figure aussi dans Invitations en attente) :",
+    "resendInvitation": "Renvoyer l'invitation",
+    "invitationResent": "Invitation renvoyée à {email}",
+    "failedResendInvitation": "Échec du renvoi de l'invitation",
+    "seatUsage": "{used} / {limit}"
   },
   "invoice": {
     "title": "Mise en page de facture",
@@ -928,6 +932,25 @@
       "4": "Jeudi",
       "5": "Vendredi",
       "6": "Samedi"
+    },
+    "titleTemplateTitle": "Titre de l'ordre de travail",
+    "titleTemplateDescription": "Le nom d'un nouvel ordre de travail avant que quelqu'un saisisse un titre. Composez-le avec les balises ci-dessous ; chaque travail s'ouvre avec les balises remplies et le titre reste modifiable sur le travail.",
+    "titleTemplate": "Modèle de titre",
+    "titleTemplatePlaceholder": "Laissez vide pour que chaque travail commence comme « New Service Record »",
+    "titleTemplateHint": "Cliquez sur une balise pour l'ajouter. Une balise sans contenu, comme un véhicule sans plaque, est omise avec son séparateur.",
+    "titleTemplatePreview": "Exemple : {title}",
+    "titleTemplateUnknown": "Les balises inconnues sont omises : {tags}",
+    "titleTemplateTags": {
+      "order_number": "Numéro d'ordre",
+      "license_plate": "Plaque d'immatriculation",
+      "customer_name": "Nom du client",
+      "vehicle": "Véhicule (année, marque, modèle)",
+      "make": "Marque",
+      "model": "Modèle",
+      "year": "Année",
+      "vin": "VIN",
+      "technician": "Technicien",
+      "date": "Date"
     }
   },
   "maintenance": {
@@ -1173,7 +1196,11 @@
     "bookingUrl": "Lien de réservation en ligne",
     "copyBookingUrl": "Copier le lien de réservation en ligne",
     "bookingUrlCopied": "Lien de réservation en ligne copié",
-    "bookingHint": "Ajoutez-le à votre site ou à vos réseaux sociaux. Tout le monde peut réserver ; les réservations arrivent comme demandes de service."
+    "bookingHint": "Ajoutez-le à votre site ou à vos réseaux sociaux. Tout le monde peut réserver ; les réservations arrivent comme demandes de service.",
+    "showHoursLabel": "Display opening hours on portal",
+    "showHoursHint": "Show your workshop opening hours on the customer portal landing page.",
+    "serviceRequestNotifyToggle": "Notify team by email when a customer requests service",
+    "serviceRequestNotifyHint": "Requires an active email provider in Email settings."
   },
   "email": {
     "title": "Fournisseur de messagerie",
@@ -1801,6 +1828,183 @@
       "square": "Carré",
       "cross": "Croix",
       "hex": "Hexagone"
+    }
+  },
+  "customerPortal": {
+    "slugPlaceholder": "mon-garage",
+    "slugUnsaved": "Cette adresse fonctionnera une fois enregistrée.",
+    "slugInvalid": "Utilisez de 3 à 48 lettres minuscules, chiffres, tirets ou tirets bas, en commençant et en finissant par une lettre ou un chiffre.",
+    "slugReserved": "Ce mot est réservé. Choisissez une autre adresse.",
+    "slugTaken": "Un autre garage utilise déjà cette adresse. Choisissez-en une autre.",
+    "hours": {
+      "title": "Horaires d'ouverture",
+      "fromCalendar": "Le portail affiche les horaires d'ouverture et les jours de fermeture du calendrier de votre garage.",
+      "link": "Paramètres des horaires",
+      "typedNote": "Votre page de connexion affiche encore les horaires saisis ici auparavant, car aucun horaire d'ouverture n'est défini dans le calendrier. Définissez-les là-bas et le portail les affichera à la place.",
+      "typedLabel": "Affiché aujourd'hui sur la page de connexion"
+    },
+    "look": {
+      "title": "Apparence de votre portail client",
+      "description": "Un seul choix définit la page de connexion et toutes les pages que vos clients voient ensuite. Les clients ne peuvent pas le modifier."
+    },
+    "theme": {
+      "legend": "Thème",
+      "daylight": {
+        "name": "Daylight",
+        "tagline": "Clair et apaisé"
+      },
+      "garage": {
+        "name": "Garage",
+        "tagline": "Tableau des stands, sombre"
+      },
+      "print": {
+        "name": "Print",
+        "tagline": "Éditorial et sobre"
+      },
+      "colour": {
+        "name": "Colour",
+        "tagline": "Votre couleur, en grand"
+      },
+      "editorial": {
+        "name": "Editorial",
+        "tagline": "Warm magazine clarity"
+      }
+    },
+    "colour": {
+      "title": "Votre couleur",
+      "description": "Utilisée pour les boutons et les accents dans tous les thèmes.",
+      "swatches": "Couleurs suggérées",
+      "orange": "Orange",
+      "blue": "Bleu",
+      "green": "Vert",
+      "red": "Rouge",
+      "black": "Noir",
+      "hexLabel": "Couleur en code hexadécimal",
+      "invalid": "Ce n'est pas une couleur. Saisissez-la en code hexadécimal, par exemple #1D4ED8.",
+      "usingTheme": "Couleur fournie avec {theme} utilisée, {hex}.",
+      "themeColour": "La couleur fournie avec {theme} est {hex}.",
+      "useTheme": "Utiliser la couleur du thème",
+      "sample": "Prendre rendez-vous",
+      "inkLight": "Le texte sur cette couleur s'affiche en blanc pour rester lisible.",
+      "inkDark": "Le texte sur cette couleur s'affiche en noir pour rester lisible.",
+      "faint": "Cette couleur ressort peu sur le fond de {theme}. Les liens et les accents risquent d'être difficiles à voir."
+    },
+    "cover": {
+      "title": "Photo de couverture et logo",
+      "description": "Affichés sur la page de connexion. Votre logo provient des paramètres de l'entreprise.",
+      "companyLink": "Paramètres de l'entreprise",
+      "hint": "PNG, JPEG ou WebP, jusqu'à 8 Mo.",
+      "none": "Aucune photo de couverture",
+      "alt": "La photo de couverture de la page de connexion",
+      "upload": "Téléverser une photo",
+      "replace": "Remplacer la photo",
+      "remove": "Retirer la photo",
+      "uploading": "Téléversement en cours",
+      "uploadFailed": "Impossible de téléverser la photo"
+    },
+    "features": {
+      "title": "Ce que voient les clients",
+      "description": "Les parties du portail que vous pouvez désactiver.",
+      "messages": "Messages dans le portail",
+      "messagesHint": "Les clients vous écrivent depuis le portail. Leurs messages arrivent dans votre boîte Messages.",
+      "tires": "Afficher les pneus stockés",
+      "tiresHint": "Les clients voient les pneus que vous stockez pour eux, avec la profondeur de gomme."
+    },
+    "bar": {
+      "label": "Enregistrer les paramètres du portail client",
+      "unsaved": "Vous avez des modifications non enregistrées",
+      "saved": "Tout est enregistré",
+      "discard": "Annuler les modifications",
+      "save": "Enregistrer les modifications",
+      "open": "Ouvrir le portail comme un client",
+      "openOff": "Activez le portail et enregistrez pour l'ouvrir."
+    },
+    "savedToast": "Paramètres du portail client enregistrés"
+  },
+  "shareLinks": {
+    "save": "Enregistrer",
+    "saved": "Réglages des liens de partage enregistrés",
+    "saveFailed": "Impossible d'enregistrer les réglages des liens de partage. Réessayez.",
+    "rules": {
+      "title": "Expiration des liens",
+      "description": "Combien de temps un lien envoyé à un client reste valable. La page indique au client le dernier jour. Ensuite, il voit une page qui l'invite à vous contacter.",
+      "kind": {
+        "invoice": "Factures",
+        "quote": "Devis",
+        "inspection": "Inspections"
+      },
+      "mode": {
+        "never": "N'expirent jamais",
+        "afterSharing": "Expirent après l'envoi",
+        "afterPayment": "Expirent après le paiement"
+      },
+      "hint": {
+        "never": "Le lien fonctionne jusqu'à ce que vous le supprimiez.",
+        "afterSharing": "Compté à partir du dernier jour où le lien a été envoyé ou partagé.",
+        "afterPayment": "Le lien reste ouvert tant que la facture est impayée, pour que le client puisse payer. Les jours commencent à courir une fois la facture entièrement payée."
+      },
+      "days": "jours",
+      "daysLabel": "Jours avant l'expiration des liens vers {kind}",
+      "appliesNote": "Ces règles s'appliquent aussi aux liens déjà envoyés. Vous pouvez fixer une autre date pour un document précis, ici dans la liste ou dans le document lui-même."
+    },
+    "list": {
+      "title": "Liens envoyés aux clients",
+      "description": "Tous les liens vers une facture, un devis, une inspection ou un rapport d'état, et la date à laquelle ils cessent de fonctionner.",
+      "statusLabel": "Afficher les liens",
+      "status": {
+        "active": "Actifs",
+        "expired": "Expirés",
+        "all": "Tous"
+      },
+      "kindLabel": "Type de document",
+      "kind": {
+        "all": "Tous les documents",
+        "invoice": "Factures",
+        "quote": "Devis",
+        "inspection": "Inspections",
+        "statusReport": "Rapports d'état"
+      },
+      "kindOne": {
+        "invoice": "Facture",
+        "quote": "Devis",
+        "inspection": "Inspection",
+        "statusReport": "Rapport d'état"
+      },
+      "searchPlaceholder": "Rechercher un document ou un client",
+      "columns": {
+        "document": "Document",
+        "customer": "Client",
+        "shared": "Partagé",
+        "views": "Vues",
+        "expires": "Expire",
+        "actions": "Actions"
+      },
+      "sharedOn": "Partagé le {date}",
+      "none": "-",
+      "copy": "Copier le lien",
+      "copyFailed": "Impossible de copier le lien.",
+      "open": "Ouvrir le document",
+      "revoke": "Supprimer le lien",
+      "revokeTitle": "Supprimer ce lien ?",
+      "revokeDescription": "Le lien vers {document} cesse de fonctionner pour toutes les personnes qui l'ont. Vous pouvez partager de nouveau le document pour créer un nouveau lien.",
+      "revoked": "Lien supprimé",
+      "empty": {
+        "active": "Aucun lien actif. Un lien apparaît ici quand vous envoyez ou partagez un document.",
+        "expired": "Aucun lien expiré.",
+        "all": "Aucun lien pour l'instant. Un lien apparaît ici quand vous envoyez ou partagez un document."
+      },
+      "emptyFiltered": "Aucun lien ne correspond à votre recherche.",
+      "loadFailed": "Impossible de charger les liens. Rechargez la page pour réessayer.",
+      "selectAll": "Sélectionner tous les liens affichés",
+      "selectRow": "Sélectionner le lien vers {document}",
+      "selectedCount": "{count, plural, one {# lien sélectionné} other {# liens sélectionnés}}",
+      "clearSelection": "Effacer la sélection",
+      "removeSelected": "Supprimer la sélection",
+      "bulkRevokeTitle": "Supprimer {count, plural, one {# lien} other {# liens}} ?",
+      "bulkRevokeDescription": "Ces liens cessent de fonctionner pour toutes les personnes qui les ont. Vous pouvez partager de nouveau un document pour créer un nouveau lien.",
+      "bulkRevoked": "{count, plural, one {# lien supprimé} other {# liens supprimés}}",
+      "bulkRevokeFailed": "Impossible de supprimer les liens. Réessayez.",
+      "bulkRevokePartial": "{removed} liens sur {total} supprimés. Réessayez pour supprimer les autres."
     }
   }
 }

@@ -7,6 +7,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { notify } from '@/lib/notify'
 import { resolvePortalOrg } from '@/lib/portal-slug'
 import { apiError } from '@/lib/api-error'
+import { findSharedDocument } from '@/lib/share-link.server'
 
 const verifySchema = z.object({
   provider: z.enum(['stripe', 'vipps', 'paypal']),
@@ -26,6 +27,14 @@ export async function POST(
     // Resolve slug (e.g. "egelandauto") or UUID to the real org ID
     const resolvedOrg = await resolvePortalOrg(orgParam)
     const orgId = resolvedOrg?.id ?? orgParam
+
+    const shared = await findSharedDocument('invoice', token, orgId)
+    if (!shared) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
+    if (!shared.open) {
+      return NextResponse.json({ error: 'Share link expired' }, { status: 410 })
+    }
 
     const invoice = await withTenant(orgId, (tx) =>
       tx.invoice.findFirst({

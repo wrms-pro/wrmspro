@@ -231,7 +231,10 @@
     "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices",
     "blog_ai_publishedNow": "Published AI Blog Article",
     "settings_blogAutomation_updated": "Updated AI Blog Automation Settings",
-    "payment_accept_less": "Aceitou menos"
+    "payment_accept_less": "Aceitou menos",
+    "team_resendInvitation": "Convite reenviado",
+    "shareLink_expiry": "Expiração do link compartilhado alterada",
+    "shareLink_revoke": "Links compartilhados removidos"
   },
   "summary": {
     "customField_create": "Campo personalizado \"{name}\" criado",
@@ -387,6 +390,11 @@
     "quote_unlock": "Unlocked quote {ref}",
     "settings_lockLegacyInvoices": "Locked {count} legacy invoice(s) with the current design",
     "settings_reapplyDesignLockedInvoices": "Re-applied the current design to {count} locked invoice(s)",
-    "payment_accept_less": "Aceitou {amount} como pagamento integral do serviço {ref}"
+    "payment_accept_less": "Aceitou {amount} como pagamento integral do serviço {ref}",
+    "team_resendInvitation": "Convite para {email} reenviado",
+    "share_link_expiry_workshop": "Link compartilhado definido para seguir a configuração da oficina",
+    "share_link_expiry_never": "Link compartilhado definido para nunca expirar",
+    "share_link_expiry_date": "Link compartilhado definido para expirar em {date}",
+    "share_link_revoke_bulk": "{count, plural, one {# link compartilhado removido} other {# links compartilhados removidos}}"
   }
 }

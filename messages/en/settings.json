@@ -467,7 +467,11 @@
     "cancelInvite": "Cancel invitation",
     "editRole": "Edit role",
     "invitationNotEmailedTitle": "Invitation created, email not sent",
-    "invitationNotEmailedDescription": "Send {email} this link yourself (it has been copied, and it is also under Pending Invitations):"
+    "invitationNotEmailedDescription": "Send {email} this link yourself (it has been copied, and it is also under Pending Invitations):",
+    "resendInvitation": "Send the invitation again",
+    "invitationResent": "Invitation sent again to {email}",
+    "failedResendInvitation": "Could not send the invitation again",
+    "seatUsage": "{used} of {limit} seats used"
   },
   "invoice": {
     "title": "Invoice & Quotes",
@@ -928,6 +932,25 @@
       "4": "Thursday",
       "5": "Friday",
       "6": "Saturday"
+    },
+    "titleTemplateTitle": "Work Order Title",
+    "titleTemplateDescription": "What a new work order is called before anybody types a title. Build it from the tags below; every job opens with them filled in, and the title can still be changed on the job.",
+    "titleTemplate": "Title template",
+    "titleTemplatePlaceholder": "Leave empty to start every job as \"New Service Record\"",
+    "titleTemplateHint": "Click a tag to add it. A tag with nothing behind it, such as a car without a plate, is left out together with its separator.",
+    "titleTemplatePreview": "Example: {title}",
+    "titleTemplateUnknown": "Unknown tags are left out: {tags}",
+    "titleTemplateTags": {
+      "order_number": "Order number",
+      "license_plate": "License plate",
+      "customer_name": "Customer name",
+      "vehicle": "Vehicle (year, make, model)",
+      "make": "Make",
+      "model": "Model",
+      "year": "Year",
+      "vin": "VIN",
+      "technician": "Technician",
+      "date": "Date"
     }
   },
   "maintenance": {
@@ -1173,7 +1196,11 @@
     "bookingUrl": "Online booking link",
     "copyBookingUrl": "Copy online booking link",
     "bookingUrlCopied": "Online booking link copied",
-    "bookingHint": "Put this on your website or social media. Anyone can book a service; bookings arrive as service requests."
+    "bookingHint": "Put this on your website or social media. Anyone can book a service; bookings arrive as service requests.",
+    "showHoursLabel": "Display opening hours on portal",
+    "showHoursHint": "Show your workshop opening hours on the customer portal landing page.",
+    "serviceRequestNotifyToggle": "Notify team by email when a customer requests service",
+    "serviceRequestNotifyHint": "Requires an active email provider in Email settings."
   },
   "email": {
     "title": "Email Provider",
@@ -1801,6 +1828,183 @@
       "square": "Square",
       "cross": "Cross",
       "hex": "Hexagon"
+    }
+  },
+  "customerPortal": {
+    "slugPlaceholder": "my-workshop",
+    "slugUnsaved": "This address works once you save.",
+    "slugInvalid": "Use 3 to 48 lowercase letters, numbers, hyphens or underscores, starting and ending with a letter or number.",
+    "slugReserved": "That word is reserved. Choose another address.",
+    "slugTaken": "Another workshop already uses that address. Choose another.",
+    "hours": {
+      "title": "Opening hours",
+      "fromCalendar": "The portal shows the opening hours and closed days from your workshop calendar.",
+      "link": "Opening hours settings",
+      "typedNote": "Your sign-in page still shows the hours typed here earlier, because no opening hours are set in the calendar yet. Set them there and the portal shows those instead.",
+      "typedLabel": "Shown on the sign-in page today"
+    },
+    "look": {
+      "title": "Look of your customer portal",
+      "description": "One choice sets the sign-in page and every page your customers see after it. Customers cannot change it."
+    },
+    "theme": {
+      "legend": "Theme",
+      "daylight": {
+        "name": "Daylight",
+        "tagline": "Light and calm"
+      },
+      "garage": {
+        "name": "Garage",
+        "tagline": "Dark pit board"
+      },
+      "print": {
+        "name": "Print",
+        "tagline": "Editorial and quiet"
+      },
+      "colour": {
+        "name": "Colour",
+        "tagline": "Your colour, big"
+      },
+      "editorial": {
+        "name": "Editorial",
+        "tagline": "Warm magazine clarity"
+      }
+    },
+    "colour": {
+      "title": "Your colour",
+      "description": "Used for buttons and highlights in every theme.",
+      "swatches": "Suggested colours",
+      "orange": "Orange",
+      "blue": "Blue",
+      "green": "Green",
+      "red": "Red",
+      "black": "Black",
+      "hexLabel": "Colour as a hex code",
+      "invalid": "That is not a colour. Write it as a hex code, like #1D4ED8.",
+      "usingTheme": "Using the colour that comes with {theme}, {hex}.",
+      "themeColour": "The colour that comes with {theme} is {hex}.",
+      "useTheme": "Use the theme's colour",
+      "sample": "Book a visit",
+      "inkLight": "Text on this colour is drawn in white, so it stays readable.",
+      "inkDark": "Text on this colour is drawn in black, so it stays readable.",
+      "faint": "This colour is faint against the background of {theme}. Links and highlights may be hard to see."
+    },
+    "cover": {
+      "title": "Cover photo and logo",
+      "description": "Shown on the sign-in page. Your logo comes from Company settings.",
+      "companyLink": "Company settings",
+      "hint": "PNG, JPEG or WebP, up to 8 MB.",
+      "none": "No cover photo",
+      "alt": "The cover photo on the sign-in page",
+      "upload": "Upload a photo",
+      "replace": "Replace the photo",
+      "remove": "Remove the photo",
+      "uploading": "Uploading",
+      "uploadFailed": "Could not upload the photo"
+    },
+    "features": {
+      "title": "What customers get",
+      "description": "The parts of the portal you can turn off.",
+      "messages": "Messages in the portal",
+      "messagesHint": "Customers write to you from the portal. Their messages land in your Messages inbox.",
+      "tires": "Show stored tyres",
+      "tiresHint": "Customers see the tyres you keep for them, with tread depth."
+    },
+    "bar": {
+      "label": "Save the customer portal settings",
+      "unsaved": "You have changes that are not saved",
+      "saved": "Everything is saved",
+      "discard": "Discard changes",
+      "save": "Save changes",
+      "open": "Open the portal as a customer",
+      "openOff": "Turn the portal on and save to open it."
+    },
+    "savedToast": "Customer portal settings saved"
+  },
+  "shareLinks": {
+    "save": "Save",
+    "saved": "Share link settings saved",
+    "saveFailed": "Couldn't save the share link settings. Try again.",
+    "rules": {
+      "title": "Link expiry",
+      "description": "How long a link you send to a customer keeps working. The page tells the customer the last day; after that they see a page asking them to contact you.",
+      "kind": {
+        "invoice": "Invoices",
+        "quote": "Quotes",
+        "inspection": "Inspections"
+      },
+      "mode": {
+        "never": "Never expire",
+        "afterSharing": "Expire after sending",
+        "afterPayment": "Expire after payment"
+      },
+      "hint": {
+        "never": "The link works until you remove it.",
+        "afterSharing": "Counted from the day the link was last sent or shared.",
+        "afterPayment": "The link stays open while the invoice is unpaid, so the customer can pay. The days start when it is paid in full."
+      },
+      "days": "days",
+      "daysLabel": "Days before links to {kind} expire",
+      "appliesNote": "These rules also apply to links you have already sent. You can set a different date on any single document, here in the list or on the document itself."
+    },
+    "list": {
+      "title": "Links sent to customers",
+      "description": "Every link to an invoice, quote, inspection or status report, and when it stops working.",
+      "statusLabel": "Show links",
+      "status": {
+        "active": "Active",
+        "expired": "Expired",
+        "all": "All"
+      },
+      "kindLabel": "Type of document",
+      "kind": {
+        "all": "All documents",
+        "invoice": "Invoices",
+        "quote": "Quotes",
+        "inspection": "Inspections",
+        "statusReport": "Status reports"
+      },
+      "kindOne": {
+        "invoice": "Invoice",
+        "quote": "Quote",
+        "inspection": "Inspection",
+        "statusReport": "Status report"
+      },
+      "searchPlaceholder": "Search document or customer",
+      "columns": {
+        "document": "Document",
+        "customer": "Customer",
+        "shared": "Shared",
+        "views": "Views",
+        "expires": "Expires",
+        "actions": "Actions"
+      },
+      "sharedOn": "Shared {date}",
+      "none": "-",
+      "copy": "Copy link",
+      "copyFailed": "Couldn't copy the link.",
+      "open": "Open document",
+      "revoke": "Remove link",
+      "revokeTitle": "Remove this link?",
+      "revokeDescription": "The link to {document} stops working for everyone who has it. You can share the document again to make a new link.",
+      "revoked": "Link removed",
+      "empty": {
+        "active": "No active links. A link appears here when you send or share a document.",
+        "expired": "No expired links.",
+        "all": "No links yet. A link appears here when you send or share a document."
+      },
+      "emptyFiltered": "No links match your search.",
+      "loadFailed": "Couldn't load the links. Reload the page to try again.",
+      "selectAll": "Select all links shown",
+      "selectRow": "Select the link to {document}",
+      "selectedCount": "{count, plural, one {# link selected} other {# links selected}}",
+      "clearSelection": "Clear selection",
+      "removeSelected": "Remove selected",
+      "bulkRevokeTitle": "Remove {count, plural, one {# link} other {# links}}?",
+      "bulkRevokeDescription": "These links stop working for everyone who has them. You can share a document again to make a new link.",
+      "bulkRevoked": "{count, plural, one {# link removed} other {# links removed}}",
+      "bulkRevokeFailed": "Couldn't remove the links. Try again.",
+      "bulkRevokePartial": "Removed {removed} of {total} links. Try again to remove the rest."
     }
   }
 }

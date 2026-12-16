@@ -227,6 +227,7 @@ model ServiceRecord {
   discountValue         Decimal             @default(0) @db.Decimal(19, 4)
   discountAmount        Decimal             @default(0) @db.Decimal(19, 4)
   manuallyPaid          Boolean             @default(false)
+  manuallyPaidAt        DateTime?
   warrantyStatus        String?
   warrantyMonths        Int?
   warrantyMileage       Int?
@@ -237,6 +238,9 @@ model ServiceRecord {
   customStatusSince     DateTime?
   publicToken           String?             @unique
   sharedAt              DateTime?
+  shareRenewedAt        DateTime?
+  shareExpiresAt        DateTime?
+  shareNeverExpires     Boolean             @default(false)
   viewCount                Int                     @default(0)
   lastViewedAt             DateTime?
   shopFeeName              String?
@@ -719,6 +723,9 @@ model Quote {
   warrantyNotes   String?
   publicToken     String?
   sharedAt        DateTime?
+  shareRenewedAt  DateTime?
+  shareExpiresAt  DateTime?
+  shareNeverExpires Boolean         @default(false)
   viewCount       Int               @default(0)
   lastViewedAt    DateTime?
   customerMessage String?
@@ -1159,6 +1166,10 @@ model Inspection {
   startDateTime     DateTime?
   endDateTime       DateTime?
   publicToken       String?                  @unique
+  sharedAt          DateTime?
+  shareRenewedAt    DateTime?
+  shareExpiresAt    DateTime?
+  shareNeverExpires Boolean                  @default(false)
   completedAt       DateTime?
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt

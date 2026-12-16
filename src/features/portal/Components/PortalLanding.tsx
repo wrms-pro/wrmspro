@@ -8,6 +8,7 @@ import {
 } from '@/features/portal/portal-backgrounds'
 import { PortalFooter } from './PortalFooter'
 import { PortalLoginForm } from './PortalLoginForm'
+import { type PortalLook, portalThemeProps } from '@/features/portal/Lib/theme'
 
 export type PortalLandingProps = {
   orgId: string
@@ -24,6 +25,7 @@ export type PortalLandingProps = {
   backgroundImageUrl: string | null
   smsEnabled: boolean
   defaultCountryCode: string | null
+  look?: PortalLook
 }
 
 export async function PortalLanding({
@@ -41,10 +43,12 @@ export async function PortalLanding({
   backgroundImageUrl,
   smsEnabled,
   defaultCountryCode,
+  look,
 }: PortalLandingProps) {
   const t = await getTranslations('portal.landing')
 
-  const hasContact = Boolean(address || phone || email || hours)
+  const hoursVisible = look?.hoursVisible ?? true
+  const hasContact = Boolean(address || phone || email || (hours && hoursVisible))
 
   // Resolve which background to render. Image > template > none > default.
   const useImage = backgroundType === 'image' && Boolean(backgroundImageUrl)
@@ -56,9 +60,11 @@ export async function PortalLanding({
 
   return (
     <div
+      {...(look ? portalThemeProps(look) : {})}
       className={cn(
         'relative flex min-h-svh flex-col',
-        useNone ? '' : useImage ? 'bg-muted/30' : templateClass || 'bg-muted/30'
+        look && 'portal-themed bg-background text-foreground',
+        useNone ? '' : useImage ? 'bg-muted/30' : templateClass || (look ? '' : 'bg-muted/30')
       )}
     >
       {useImage && backgroundImageUrl && (
@@ -137,7 +143,7 @@ export async function PortalLanding({
                       </a>
                     </ContactRow>
                   )}
-                  {hours && (
+                  {hours && hoursVisible && (
                     <ContactRow icon={<Clock className="h-5 w-5" />} label={t('hours')}>
                       <p className="whitespace-pre-line">{hours}</p>
                     </ContactRow>

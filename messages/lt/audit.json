@@ -231,7 +231,10 @@
     "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices",
     "blog_ai_publishedNow": "Published AI Blog Article",
     "settings_blogAutomation_updated": "Updated AI Blog Automation Settings",
-    "payment_accept_less": "Priimta mažiau"
+    "payment_accept_less": "Priimta mažiau",
+    "team_resendInvitation": "Pakartotinai išsiųstas kvietimas",
+    "shareLink_expiry": "Pakeistas bendrinimo nuorodos galiojimas",
+    "shareLink_revoke": "Pašalintos bendrinimo nuorodos"
   },
   "summary": {
     "customField_create": "Sukurtas pasirinktinis laukas â€ž{name}â€œ",
@@ -387,6 +390,11 @@
     "quote_unlock": "Unlocked quote {ref}",
     "settings_lockLegacyInvoices": "Locked {count} legacy invoice(s) with the current design",
     "settings_reapplyDesignLockedInvoices": "Re-applied the current design to {count} locked invoice(s)",
-    "payment_accept_less": "Priimta {amount} kaip visas mokėjimas už servisą {ref}"
+    "payment_accept_less": "Priimta {amount} kaip visas mokėjimas už servisą {ref}",
+    "team_resendInvitation": "Pakartotinai išsiųstas kvietimas {email}",
+    "share_link_expiry_workshop": "Bendrinimo nuorodai nustatytas dirbtuvių nustatymas",
+    "share_link_expiry_never": "Bendrinimo nuoroda nustatyta galioti neribotai",
+    "share_link_expiry_date": "Bendrinimo nuoroda nustatyta galioti iki {date}",
+    "share_link_revoke_bulk": "{count, plural, one {Pašalinta # bendrinimo nuoroda} few {Pašalintos # bendrinimo nuorodos} many {Pašalinta # bendrinimo nuorodos} other {Pašalinta # bendrinimo nuorodų}}"
   }
 }

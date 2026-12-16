@@ -231,7 +231,10 @@
     "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices",
     "blog_ai_publishedNow": "Published AI Blog Article",
     "settings_blogAutomation_updated": "Updated AI Blog Automation Settings",
-    "payment_accept_less": "Minder geaccepteerd"
+    "payment_accept_less": "Minder geaccepteerd",
+    "team_resendInvitation": "Uitnodiging opnieuw verstuurd",
+    "shareLink_expiry": "Verloop van deellink gewijzigd",
+    "shareLink_revoke": "Deellinks verwijderd"
   },
   "summary": {
     "customField_create": "Aangepast veld \"{name}\" aangemaakt",
@@ -387,6 +390,11 @@
     "quote_unlock": "Unlocked quote {ref}",
     "settings_lockLegacyInvoices": "Locked {count} legacy invoice(s) with the current design",
     "settings_reapplyDesignLockedInvoices": "Re-applied the current design to {count} locked invoice(s)",
-    "payment_accept_less": "{amount} geaccepteerd als volledige betaling voor service {ref}"
+    "payment_accept_less": "{amount} geaccepteerd als volledige betaling voor service {ref}",
+    "team_resendInvitation": "Uitnodiging voor {email} opnieuw verstuurd",
+    "share_link_expiry_workshop": "Deellink ingesteld op de instelling van de werkplaats",
+    "share_link_expiry_never": "Deellink ingesteld om nooit te verlopen",
+    "share_link_expiry_date": "Deellink ingesteld om te verlopen op {date}",
+    "share_link_revoke_bulk": "{count, plural, one {# deellink verwijderd} other {# deellinks verwijderd}}"
   }
 }

@@ -467,7 +467,11 @@
     "cancelInvite": "Cancel invitation",
     "editRole": "Edit role",
     "invitationNotEmailedTitle": "Uitnodiging aangemaakt, e-mail niet verzonden",
-    "invitationNotEmailedDescription": "Stuur {email} deze link zelf (hij is gekopieerd en staat ook bij Openstaande uitnodigingen):"
+    "invitationNotEmailedDescription": "Stuur {email} deze link zelf (hij is gekopieerd en staat ook bij Openstaande uitnodigingen):",
+    "resendInvitation": "Uitnodiging opnieuw versturen",
+    "invitationResent": "Uitnodiging opnieuw verstuurd naar {email}",
+    "failedResendInvitation": "Uitnodiging opnieuw versturen mislukt",
+    "seatUsage": "{used} / {limit}"
   },
   "invoice": {
     "title": "Factuurindeling",
@@ -928,6 +932,25 @@
       "4": "Donderdag",
       "5": "Vrijdag",
       "6": "Zaterdag"
+    },
+    "titleTemplateTitle": "Titel van de werkorder",
+    "titleTemplateDescription": "Hoe een nieuwe werkorder heet voordat iemand een titel typt. Stel hem samen uit de tags hieronder; elke klus opent met de tags ingevuld en de titel blijft op de klus te wijzigen.",
+    "titleTemplate": "Titelsjabloon",
+    "titleTemplatePlaceholder": "Laat leeg om elke klus te laten beginnen als \"New Service Record\"",
+    "titleTemplateHint": "Klik op een tag om die toe te voegen. Een tag zonder inhoud, zoals een voertuig zonder kenteken, wordt samen met het scheidingsteken weggelaten.",
+    "titleTemplatePreview": "Voorbeeld: {title}",
+    "titleTemplateUnknown": "Onbekende tags worden weggelaten: {tags}",
+    "titleTemplateTags": {
+      "order_number": "Ordernummer",
+      "license_plate": "Kenteken",
+      "customer_name": "Klantnaam",
+      "vehicle": "Voertuig (jaar, merk, model)",
+      "make": "Merk",
+      "model": "Model",
+      "year": "Bouwjaar",
+      "vin": "VIN",
+      "technician": "Monteur",
+      "date": "Datum"
     }
   },
   "maintenance": {
@@ -1173,7 +1196,11 @@
     "bookingUrl": "Link voor online boeken",
     "copyBookingUrl": "Link voor online boeken kopiëren",
     "bookingUrlCopied": "Link voor online boeken gekopieerd",
-    "bookingHint": "Zet deze op uw website of sociale media. Iedereen kan een onderhoudsbeurt boeken; boekingen komen binnen als serviceverzoeken."
+    "bookingHint": "Zet deze op uw website of sociale media. Iedereen kan een onderhoudsbeurt boeken; boekingen komen binnen als serviceverzoeken.",
+    "showHoursLabel": "Display opening hours on portal",
+    "showHoursHint": "Show your workshop opening hours on the customer portal landing page.",
+    "serviceRequestNotifyToggle": "Notify team by email when a customer requests service",
+    "serviceRequestNotifyHint": "Requires an active email provider in Email settings."
   },
   "email": {
     "title": "E-mailprovider",
@@ -1801,6 +1828,183 @@
       "square": "Vierkant",
       "cross": "Kruis",
       "hex": "Zeshoek"
+    }
+  },
+  "customerPortal": {
+    "slugPlaceholder": "mijn-werkplaats",
+    "slugUnsaved": "Dit adres werkt zodra u opslaat.",
+    "slugInvalid": "Gebruik 3 tot 48 kleine letters, cijfers, koppeltekens of underscores, en begin en eindig met een letter of cijfer.",
+    "slugReserved": "Dat woord is gereserveerd. Kies een ander adres.",
+    "slugTaken": "Een andere werkplaats gebruikt dat adres al. Kies een ander.",
+    "hours": {
+      "title": "Openingstijden",
+      "fromCalendar": "Het portaal toont de openingstijden en sluitingsdagen uit uw werkplaatsagenda.",
+      "link": "Instellingen voor openingstijden",
+      "typedNote": "Uw inlogpagina toont nog de tijden die hier eerder zijn ingetypt, omdat er nog geen openingstijden in de agenda staan. Stel ze daar in, dan toont het portaal die.",
+      "typedLabel": "Nu getoond op de inlogpagina"
+    },
+    "look": {
+      "title": "Uiterlijk van uw klantenportaal",
+      "description": "Eén keuze bepaalt de inlogpagina en elke pagina die uw klanten daarna zien. Klanten kunnen dit niet wijzigen."
+    },
+    "theme": {
+      "legend": "Thema",
+      "daylight": {
+        "name": "Daylight",
+        "tagline": "Licht en rustig"
+      },
+      "garage": {
+        "name": "Garage",
+        "tagline": "Donker als een pitbord"
+      },
+      "print": {
+        "name": "Print",
+        "tagline": "Als een krant, rustig"
+      },
+      "colour": {
+        "name": "Colour",
+        "tagline": "Uw kleur, groot"
+      },
+      "editorial": {
+        "name": "Editorial",
+        "tagline": "Warm magazine clarity"
+      }
+    },
+    "colour": {
+      "title": "Uw kleur",
+      "description": "Gebruikt voor knoppen en accenten in elk thema.",
+      "swatches": "Voorgestelde kleuren",
+      "orange": "Oranje",
+      "blue": "Blauw",
+      "green": "Groen",
+      "red": "Rood",
+      "black": "Zwart",
+      "hexLabel": "Kleur als hexcode",
+      "invalid": "Dat is geen kleur. Schrijf hem als hexcode, zoals #1D4ED8.",
+      "usingTheme": "De kleur van {theme} wordt gebruikt, {hex}.",
+      "themeColour": "De kleur van {theme} is {hex}.",
+      "useTheme": "Kleur van het thema gebruiken",
+      "sample": "Afspraak maken",
+      "inkLight": "Tekst op deze kleur wordt wit weergegeven, zodat hij leesbaar blijft.",
+      "inkDark": "Tekst op deze kleur wordt zwart weergegeven, zodat hij leesbaar blijft.",
+      "faint": "Deze kleur valt weinig op tegen de achtergrond van {theme}. Links en accenten kunnen slecht zichtbaar zijn."
+    },
+    "cover": {
+      "title": "Omslagfoto en logo",
+      "description": "Getoond op de inlogpagina. Uw logo komt uit de bedrijfsinstellingen.",
+      "companyLink": "Bedrijfsinstellingen",
+      "hint": "PNG, JPEG of WebP, tot 8 MB.",
+      "none": "Geen omslagfoto",
+      "alt": "De omslagfoto op de inlogpagina",
+      "upload": "Foto uploaden",
+      "replace": "Foto vervangen",
+      "remove": "Foto verwijderen",
+      "uploading": "Bezig met uploaden",
+      "uploadFailed": "De foto kon niet worden geüpload"
+    },
+    "features": {
+      "title": "Wat klanten krijgen",
+      "description": "De onderdelen van het portaal die u kunt uitzetten.",
+      "messages": "Berichten in het portaal",
+      "messagesHint": "Klanten schrijven u vanuit het portaal. Hun berichten komen in uw inbox onder Berichten.",
+      "tires": "Opgeslagen banden tonen",
+      "tiresHint": "Klanten zien de banden die u voor hen bewaart, met profieldiepte."
+    },
+    "bar": {
+      "label": "Instellingen van het klantenportaal opslaan",
+      "unsaved": "U heeft wijzigingen die niet zijn opgeslagen",
+      "saved": "Alles is opgeslagen",
+      "discard": "Wijzigingen negeren",
+      "save": "Wijzigingen opslaan",
+      "open": "Portaal openen als klant",
+      "openOff": "Zet het portaal aan en sla op om het te openen."
+    },
+    "savedToast": "Instellingen van het klantenportaal opgeslagen"
+  },
+  "shareLinks": {
+    "save": "Opslaan",
+    "saved": "Instellingen voor deellinks opgeslagen",
+    "saveFailed": "Kon de instellingen voor deellinks niet opslaan. Probeer het opnieuw.",
+    "rules": {
+      "title": "Verloop van links",
+      "description": "Hoe lang een link die je naar een klant stuurt blijft werken. De pagina toont de klant de laatste dag; daarna ziet de klant een pagina die vraagt contact met je op te nemen.",
+      "kind": {
+        "invoice": "Facturen",
+        "quote": "Offertes",
+        "inspection": "Inspecties"
+      },
+      "mode": {
+        "never": "Nooit laten verlopen",
+        "afterSharing": "Verlopen na verzending",
+        "afterPayment": "Verlopen na betaling"
+      },
+      "hint": {
+        "never": "De link werkt tot je hem verwijdert.",
+        "afterSharing": "Geteld vanaf de dag waarop de link voor het laatst is verzonden of gedeeld.",
+        "afterPayment": "De link blijft open zolang de factuur onbetaald is, zodat de klant kan betalen. De dagen gaan in zodra de factuur volledig is betaald."
+      },
+      "days": "dagen",
+      "daysLabel": "Dagen voordat links naar {kind} verlopen",
+      "appliesNote": "Deze regels gelden ook voor links die je al hebt verzonden. Je kunt voor elk afzonderlijk document een andere datum instellen, hier in de lijst of in het document zelf."
+    },
+    "list": {
+      "title": "Links naar klanten",
+      "description": "Alle links naar facturen, offertes, inspecties of statusrapporten, en wanneer ze stoppen met werken.",
+      "statusLabel": "Links tonen",
+      "status": {
+        "active": "Actief",
+        "expired": "Verlopen",
+        "all": "Alle"
+      },
+      "kindLabel": "Soort document",
+      "kind": {
+        "all": "Alle documenten",
+        "invoice": "Facturen",
+        "quote": "Offertes",
+        "inspection": "Inspecties",
+        "statusReport": "Statusrapporten"
+      },
+      "kindOne": {
+        "invoice": "Factuur",
+        "quote": "Offerte",
+        "inspection": "Inspectie",
+        "statusReport": "Statusrapport"
+      },
+      "searchPlaceholder": "Zoek document of klant",
+      "columns": {
+        "document": "Document",
+        "customer": "Klant",
+        "shared": "Gedeeld",
+        "views": "Weergaven",
+        "expires": "Verloopt",
+        "actions": "Acties"
+      },
+      "sharedOn": "Gedeeld op {date}",
+      "none": "-",
+      "copy": "Link kopiëren",
+      "copyFailed": "Kon de link niet kopiëren.",
+      "open": "Document openen",
+      "revoke": "Link verwijderen",
+      "revokeTitle": "Deze link verwijderen?",
+      "revokeDescription": "De link naar {document} werkt niet meer voor iedereen die hem heeft. Je kunt het document opnieuw delen om een nieuwe link te maken.",
+      "revoked": "Link verwijderd",
+      "empty": {
+        "active": "Geen actieve links. Een link verschijnt hier wanneer je een document verzendt of deelt.",
+        "expired": "Geen verlopen links.",
+        "all": "Nog geen links. Een link verschijnt hier wanneer je een document verzendt of deelt."
+      },
+      "emptyFiltered": "Geen links gevonden voor je zoekopdracht.",
+      "loadFailed": "Kon de links niet laden. Herlaad de pagina om het opnieuw te proberen.",
+      "selectAll": "Alle getoonde links selecteren",
+      "selectRow": "De link naar {document} selecteren",
+      "selectedCount": "{count, plural, one {# link geselecteerd} other {# links geselecteerd}}",
+      "clearSelection": "Selectie wissen",
+      "removeSelected": "Geselecteerde verwijderen",
+      "bulkRevokeTitle": "{count, plural, one {# link} other {# links}} verwijderen?",
+      "bulkRevokeDescription": "Deze links werken niet meer voor iedereen die ze heeft. Je kunt een document opnieuw delen om een nieuwe link te maken.",
+      "bulkRevoked": "{count, plural, one {# link verwijderd} other {# links verwijderd}}",
+      "bulkRevokeFailed": "Kon de links niet verwijderen. Probeer het opnieuw.",
+      "bulkRevokePartial": "{removed} van {total} links verwijderd. Probeer het opnieuw om de rest te verwijderen."
     }
   }
 }

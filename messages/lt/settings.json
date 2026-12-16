@@ -467,7 +467,11 @@
     "cancelInvite": "Cancel invitation",
     "editRole": "Edit role",
     "invitationNotEmailedTitle": "Kvietimas sukurtas, laiškas neišsiųstas",
-    "invitationNotEmailedDescription": "Nusiųskite šią nuorodą {email} patys (ji nukopijuota ir yra skiltyje Laukiantys kvietimai):"
+    "invitationNotEmailedDescription": "Nusiųskite šią nuorodą {email} patys (ji nukopijuota ir yra skiltyje Laukiantys kvietimai):",
+    "resendInvitation": "Siųsti kvietimą dar kartą",
+    "invitationResent": "Kvietimas dar kartą išsiųstas {email}",
+    "failedResendInvitation": "Nepavyko dar kartą išsiųsti kvietimo",
+    "seatUsage": "{used} / {limit}"
   },
   "invoice": {
     "title": "Sąskaitos ir pasiūlymai",
@@ -928,6 +932,25 @@
       "4": "Ketvirtadienis",
       "5": "Penktadienis",
       "6": "Šeštadienis"
+    },
+    "titleTemplateTitle": "Darbo užsakymo pavadinimas",
+    "titleTemplateDescription": "Kaip vadinamas naujas darbo užsakymas, kol niekas neįrašė pavadinimo. Sudarykite jį iš žymų žemiau; kiekvienas darbas atsidaro su užpildytomis žymomis, o pavadinimą vis dar galima keisti pačiame darbe.",
+    "titleTemplate": "Pavadinimo šablonas",
+    "titleTemplatePlaceholder": "Palikite tuščią, kad kiekvienas darbas prasidėtų kaip „New Service Record“",
+    "titleTemplateHint": "Spustelėkite žymą, kad ją pridėtumėte. Žyma be turinio, pavyzdžiui automobilis be numerio, praleidžiama kartu su skirtuku.",
+    "titleTemplatePreview": "Pavyzdys: {title}",
+    "titleTemplateUnknown": "Nežinomos žymos praleidžiamos: {tags}",
+    "titleTemplateTags": {
+      "order_number": "Užsakymo numeris",
+      "license_plate": "Valstybinis numeris",
+      "customer_name": "Kliento vardas",
+      "vehicle": "Transporto priemonė (metai, markė, modelis)",
+      "make": "Markė",
+      "model": "Modelis",
+      "year": "Metai",
+      "vin": "VIN",
+      "technician": "Technikas",
+      "date": "Data"
     }
   },
   "maintenance": {
@@ -1173,7 +1196,11 @@
     "bookingUrl": "Internetinės registracijos nuoroda",
     "copyBookingUrl": "Kopijuoti internetinės registracijos nuorodą",
     "bookingUrlCopied": "Internetinės registracijos nuoroda nukopijuota",
-    "bookingHint": "Įdėkite ją į svetainę ar socialinius tinklus. Bet kas gali užsiregistruoti; registracijos gaunamos kaip paslaugų užklausos."
+    "bookingHint": "Įdėkite ją į svetainę ar socialinius tinklus. Bet kas gali užsiregistruoti; registracijos gaunamos kaip paslaugų užklausos.",
+    "showHoursLabel": "Display opening hours on portal",
+    "showHoursHint": "Show your workshop opening hours on the customer portal landing page.",
+    "serviceRequestNotifyToggle": "Notify team by email when a customer requests service",
+    "serviceRequestNotifyHint": "Requires an active email provider in Email settings."
   },
   "email": {
     "title": "El. pašto tiekėjas",
@@ -1801,6 +1828,183 @@
       "square": "Kvadratas",
       "cross": "Kryžius",
       "hex": "Šešiakampis"
+    }
+  },
+  "customerPortal": {
+    "slugPlaceholder": "mano-dirbtuves",
+    "slugUnsaved": "Šis adresas veiks, kai išsaugosite.",
+    "slugInvalid": "Naudokite nuo 3 iki 48 mažųjų raidžių, skaičių, brūkšnelių ar pabraukimų; pradžioje ir pabaigoje turi būti raidė arba skaičius.",
+    "slugReserved": "Šis žodis rezervuotas. Pasirinkite kitą adresą.",
+    "slugTaken": "Šį adresą jau naudoja kitos dirbtuvės. Pasirinkite kitą.",
+    "hours": {
+      "title": "Darbo laikas",
+      "fromCalendar": "Portale rodomas darbo laikas ir nedarbo dienos iš jūsų dirbtuvių kalendoriaus.",
+      "link": "Darbo laiko nustatymai",
+      "typedNote": "Prisijungimo puslapyje vis dar rodomas anksčiau čia įvestas darbo laikas, nes kalendoriuje darbo laikas dar nenustatytas. Nustatykite jį ten, ir portalas rodys jį.",
+      "typedLabel": "Šiuo metu rodoma prisijungimo puslapyje"
+    },
+    "look": {
+      "title": "Kliento portalo išvaizda",
+      "description": "Vienas pasirinkimas nustato prisijungimo puslapį ir visus puslapius, kuriuos klientai mato po jo. Klientai jo pakeisti negali."
+    },
+    "theme": {
+      "legend": "Tema",
+      "daylight": {
+        "name": "Daylight",
+        "tagline": "Šviesi ir rami"
+      },
+      "garage": {
+        "name": "Garage",
+        "tagline": "Tamsi boksų lenta"
+      },
+      "print": {
+        "name": "Print",
+        "tagline": "Kaip laikraštis, santūri"
+      },
+      "colour": {
+        "name": "Colour",
+        "tagline": "Jūsų spalva, ryškiai"
+      },
+      "editorial": {
+        "name": "Editorial",
+        "tagline": "Warm magazine clarity"
+      }
+    },
+    "colour": {
+      "title": "Jūsų spalva",
+      "description": "Naudojama mygtukams ir paryškinimams kiekvienoje temoje.",
+      "swatches": "Siūlomos spalvos",
+      "orange": "Oranžinė",
+      "blue": "Mėlyna",
+      "green": "Žalia",
+      "red": "Raudona",
+      "black": "Juoda",
+      "hexLabel": "Spalva hex kodu",
+      "invalid": "Tai ne spalva. Įrašykite ją hex kodu, pvz., #1D4ED8.",
+      "usingTheme": "Naudojama temos {theme} spalva, {hex}.",
+      "themeColour": "Temos {theme} spalva yra {hex}.",
+      "useTheme": "Naudoti temos spalvą",
+      "sample": "Užsiregistruoti vizitui",
+      "inkLight": "Tekstas ant šios spalvos rodomas baltas, kad būtų įskaitomas.",
+      "inkDark": "Tekstas ant šios spalvos rodomas juodas, kad būtų įskaitomas.",
+      "faint": "Ši spalva blankiai išsiskiria temos {theme} fone. Nuorodos ir paryškinimai gali būti sunkiai matomi."
+    },
+    "cover": {
+      "title": "Viršelio nuotrauka ir logotipas",
+      "description": "Rodoma prisijungimo puslapyje. Logotipas imamas iš įmonės nustatymų.",
+      "companyLink": "Įmonės nustatymai",
+      "hint": "PNG, JPEG arba WebP, iki 8 MB.",
+      "none": "Viršelio nuotraukos nėra",
+      "alt": "Viršelio nuotrauka prisijungimo puslapyje",
+      "upload": "Įkelti nuotrauką",
+      "replace": "Pakeisti nuotrauką",
+      "remove": "Pašalinti nuotrauką",
+      "uploading": "Įkeliama",
+      "uploadFailed": "Nepavyko įkelti nuotraukos"
+    },
+    "features": {
+      "title": "Ką gauna klientai",
+      "description": "Portalo dalys, kurias galite išjungti.",
+      "messages": "Žinutės portale",
+      "messagesHint": "Klientai jums rašo iš portalo. Jų žinutės patenka į jūsų Žinučių dėžutę.",
+      "tires": "Rodyti saugomas padangas",
+      "tiresHint": "Klientai mato padangas, kurias jiems saugote, su protektoriaus gyliu."
+    },
+    "bar": {
+      "label": "Išsaugoti kliento portalo nustatymus",
+      "unsaved": "Turite neišsaugotų pakeitimų",
+      "saved": "Viskas išsaugota",
+      "discard": "Atmesti pakeitimus",
+      "save": "Išsaugoti pakeitimus",
+      "open": "Atidaryti portalą kaip klientas",
+      "openOff": "Įjunkite portalą ir išsaugokite, kad galėtumėte jį atidaryti."
+    },
+    "savedToast": "Kliento portalo nustatymai išsaugoti"
+  },
+  "shareLinks": {
+    "save": "Įrašyti",
+    "saved": "Bendrinimo nuorodų nustatymai įrašyti",
+    "saveFailed": "Nepavyko įrašyti bendrinimo nuorodų nustatymų. Bandykite dar kartą.",
+    "rules": {
+      "title": "Nuorodų galiojimas",
+      "description": "Kiek laiko veikia klientui išsiųsta nuoroda. Puslapyje klientui nurodoma paskutinė diena; vėliau jis mato puslapį, kuriame prašoma susisiekti su jumis.",
+      "kind": {
+        "invoice": "Sąskaitos",
+        "quote": "Pasiūlymai",
+        "inspection": "Apžiūros"
+      },
+      "mode": {
+        "never": "Galioja neribotai",
+        "afterSharing": "Nebegalioja po išsiuntimo",
+        "afterPayment": "Nebegalioja po apmokėjimo"
+      },
+      "hint": {
+        "never": "Nuoroda veikia, kol ją pašalinsite.",
+        "afterSharing": "Skaičiuojama nuo dienos, kai nuoroda paskutinį kartą išsiųsta ar bendrinta.",
+        "afterPayment": "Kol sąskaita neapmokėta, nuoroda galioja, kad klientas galėtų sumokėti. Dienos skaičiuojamos nuo visiško apmokėjimo."
+      },
+      "days": "d.",
+      "daysLabel": "Dienos, po kurių nuorodos į {kind} nebegalioja",
+      "appliesNote": "Šios taisyklės taikomos ir jau išsiųstoms nuorodoms. Bet kuriam atskiram dokumentui galite nustatyti kitą datą čia, sąraše, arba pačiame dokumente."
+    },
+    "list": {
+      "title": "Klientams išsiųstos nuorodos",
+      "description": "Visos nuorodos į sąskaitas, pasiūlymus, apžiūras ar būsenos ataskaitas ir kada jos nustoja veikti.",
+      "statusLabel": "Rodyti nuorodas",
+      "status": {
+        "active": "Galiojančios",
+        "expired": "Nebegaliojančios",
+        "all": "Visos"
+      },
+      "kindLabel": "Dokumento tipas",
+      "kind": {
+        "all": "Visi dokumentai",
+        "invoice": "Sąskaitos",
+        "quote": "Pasiūlymai",
+        "inspection": "Apžiūros",
+        "statusReport": "Būsenos ataskaitos"
+      },
+      "kindOne": {
+        "invoice": "Sąskaita",
+        "quote": "Pasiūlymas",
+        "inspection": "Apžiūra",
+        "statusReport": "Būsenos ataskaita"
+      },
+      "searchPlaceholder": "Ieškoti dokumento ar kliento",
+      "columns": {
+        "document": "Dokumentas",
+        "customer": "Klientas",
+        "shared": "Bendrinta",
+        "views": "Peržiūros",
+        "expires": "Galioja iki",
+        "actions": "Veiksmai"
+      },
+      "sharedOn": "Bendrinta {date}",
+      "none": "-",
+      "copy": "Kopijuoti nuorodą",
+      "copyFailed": "Nepavyko nukopijuoti nuorodos.",
+      "open": "Atidaryti dokumentą",
+      "revoke": "Pašalinti nuorodą",
+      "revokeTitle": "Pašalinti šią nuorodą?",
+      "revokeDescription": "Nuoroda į {document} nustos veikti visiems, kurie ją turi. Norėdami sukurti naują nuorodą, galite dokumentą bendrinti dar kartą.",
+      "revoked": "Nuoroda pašalinta",
+      "empty": {
+        "active": "Galiojančių nuorodų nėra. Nuoroda čia atsiranda, kai išsiunčiate ar bendrinate dokumentą.",
+        "expired": "Nebegaliojančių nuorodų nėra.",
+        "all": "Nuorodų dar nėra. Nuoroda čia atsiranda, kai išsiunčiate ar bendrinate dokumentą."
+      },
+      "emptyFiltered": "Paieškos atitinkančių nuorodų nėra.",
+      "loadFailed": "Nepavyko įkelti nuorodų. Įkelkite puslapį iš naujo ir bandykite dar kartą.",
+      "selectAll": "Pasirinkti visas rodomas nuorodas",
+      "selectRow": "Pasirinkti nuorodą į {document}",
+      "selectedCount": "{count, plural, one {Pasirinkta # nuoroda} few {Pasirinktos # nuorodos} many {Pasirinkta # nuorodos} other {Pasirinkta # nuorodų}}",
+      "clearSelection": "Išvalyti pasirinkimą",
+      "removeSelected": "Pašalinti pasirinktas",
+      "bulkRevokeTitle": "Pašalinti {count, plural, one {# nuorodą} few {# nuorodas} many {# nuorodos} other {# nuorodų}}?",
+      "bulkRevokeDescription": "Šios nuorodos nustos veikti visiems, kurie jas turi. Norėdami sukurti naują nuorodą, galite dokumentą bendrinti dar kartą.",
+      "bulkRevoked": "{count, plural, one {Pašalinta # nuoroda} few {Pašalintos # nuorodos} many {Pašalinta # nuorodos} other {Pašalinta # nuorodų}}",
+      "bulkRevokeFailed": "Nepavyko pašalinti nuorodų. Bandykite dar kartą.",
+      "bulkRevokePartial": "Pašalinta nuorodų: {removed} iš {total}. Bandykite dar kartą, kad pašalintumėte likusias."
     }
   }
 }

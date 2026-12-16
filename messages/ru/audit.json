@@ -231,7 +231,10 @@
     "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices",
     "blog_ai_publishedNow": "Published AI Blog Article",
     "settings_blogAutomation_updated": "Updated AI Blog Automation Settings",
-    "payment_accept_less": "Принято меньше"
+    "payment_accept_less": "Принято меньше",
+    "team_resendInvitation": "Повторно отправлено приглашение",
+    "shareLink_expiry": "Изменён срок действия ссылки",
+    "shareLink_revoke": "Удалены ссылки"
   },
   "summary": {
     "customField_create": "Ð¡Ð¾Ð·Ð´Ð°Ð½Ð¾ Ð½Ð°ÑÑ‚Ñ€Ð°Ð¸Ð²Ð°ÐµÐ¼Ð¾Ðµ Ð¿Ð¾Ð»Ðµ Â«{name}Â»",
@@ -387,6 +390,11 @@
     "quote_unlock": "Unlocked quote {ref}",
     "settings_lockLegacyInvoices": "Locked {count} legacy invoice(s) with the current design",
     "settings_reapplyDesignLockedInvoices": "Re-applied the current design to {count} locked invoice(s)",
-    "payment_accept_less": "Принято {amount} как полная оплата за сервис {ref}"
+    "payment_accept_less": "Принято {amount} как полная оплата за сервис {ref}",
+    "team_resendInvitation": "Приглашение для {email} отправлено повторно",
+    "share_link_expiry_workshop": "Для ссылки установлена настройка мастерской",
+    "share_link_expiry_never": "Ссылка сделана бессрочной",
+    "share_link_expiry_date": "Ссылка будет действовать до {date}",
+    "share_link_revoke_bulk": "{count, plural, one {Удалена # ссылка} few {Удалено # ссылки} many {Удалено # ссылок} other {Удалено # ссылки}}"
   }
 }

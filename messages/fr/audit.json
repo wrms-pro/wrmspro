@@ -231,7 +231,10 @@
     "settings_reapplyDesignLockedInvoices": "Re-applied Design to Locked Invoices",
     "blog_ai_publishedNow": "Published AI Blog Article",
     "settings_blogAutomation_updated": "Updated AI Blog Automation Settings",
-    "payment_accept_less": "Montant réduit accepté"
+    "payment_accept_less": "Montant réduit accepté",
+    "team_resendInvitation": "Invitation renvoyée",
+    "shareLink_expiry": "Expiration du lien de partage modifiée",
+    "shareLink_revoke": "Liens de partage supprimés"
   },
   "summary": {
     "customField_create": "Champ personnalisÃ© Â« {name} Â» crÃ©Ã©",
@@ -387,6 +390,11 @@
     "quote_unlock": "Unlocked quote {ref}",
     "settings_lockLegacyInvoices": "Locked {count} legacy invoice(s) with the current design",
     "settings_reapplyDesignLockedInvoices": "Re-applied the current design to {count} locked invoice(s)",
-    "payment_accept_less": "{amount} accepté comme paiement intégral pour le service {ref}"
+    "payment_accept_less": "{amount} accepté comme paiement intégral pour le service {ref}",
+    "team_resendInvitation": "Invitation de {email} renvoyée",
+    "share_link_expiry_workshop": "Lien de partage réglé pour suivre le réglage de l'atelier",
+    "share_link_expiry_never": "Lien de partage réglé pour ne jamais expirer",
+    "share_link_expiry_date": "Lien de partage réglé pour expirer le {date}",
+    "share_link_revoke_bulk": "{count, plural, one {# lien de partage supprimé} other {# liens de partage supprimés}}"
   }
 }

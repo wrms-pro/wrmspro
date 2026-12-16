@@ -26,7 +26,6 @@ export default async function NewServicePage({
             vehicleId: id,
             vehicle: { organizationId },
             status: 'pending',
-            title: 'New Service Record',
             createdAt: { gte: fiveSecondsAgo },
           },
           select: { id: true },

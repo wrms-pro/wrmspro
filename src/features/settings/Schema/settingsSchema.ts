@@ -130,6 +130,11 @@ export const SETTING_KEYS = {
   PORTAL_ENABLED: 'portal.enabled',
   PORTAL_DESCRIPTION: 'portal.description',
   PORTAL_HOURS: 'portal.hours',
+  PORTAL_HOURS_VISIBLE: 'portal.hoursVisible',
+  PORTAL_THEME: 'portal.theme',
+  PORTAL_ACCENT: 'portal.accent',
+  PORTAL_MESSAGES: 'portal.messages',
+  PORTAL_SHOW_TIRES: 'portal.showTires',
   /// Off by default. Every service request already raises an in-app
   /// notification; this adds email on top, and stays opt-in because a workshop
   /// with no mail provider configured would otherwise generate failed sends.
@@ -140,6 +145,13 @@ export const SETTING_KEYS = {
   PORTAL_BACKGROUND_TYPE: 'portal.background.type',
   PORTAL_BACKGROUND_TEMPLATE: 'portal.background.template',
   PORTAL_BACKGROUND_IMAGE: 'portal.background.image',
+  SHARE_INVOICE_EXPIRY: 'shareLinks.invoiceExpiry',
+  SHARE_INVOICE_EXPIRY_DAYS: 'shareLinks.invoiceExpiryDays',
+  SHARE_QUOTE_EXPIRY: 'shareLinks.quoteExpiry',
+  SHARE_QUOTE_EXPIRY_DAYS: 'shareLinks.quoteExpiryDays',
+  SHARE_INSPECTION_EXPIRY: 'shareLinks.inspectionExpiry',
+  SHARE_INSPECTION_EXPIRY_DAYS: 'shareLinks.inspectionExpiryDays',
+  WORK_ORDER_TITLE_TEMPLATE: 'workshop.workOrderTitleTemplate',
   WORKBOARD_WEEK_START_DAY: 'workboard.weekStartDay',
   WORKBOARD_WORK_DAY_START: 'workboard.workDayStart',
   WORKBOARD_WORK_DAY_END: 'workboard.workDayEnd',

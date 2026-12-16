@@ -197,7 +197,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
 
               <Separator />
 
-              <div>
+              <div id="tire-hotel-billing">
                 <p className="text-sm font-medium">{t('tireHotel.billingTitle')}</p>
                 <p className="text-xs text-muted-foreground">{t('tireHotel.billingHint')}</p>
               </div>
@@ -220,7 +220,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
 
               <Separator />
 
-              <div>
+              <div id="tire-hotel-prep">
                 <p className="text-sm font-medium">{t('tireHotel.prepTitle')}</p>
                 <p className="text-xs text-muted-foreground">{t('tireHotel.prepHint')}</p>
               </div>
@@ -259,7 +259,7 @@ export function TireHotelSettings({ settings }: { settings: Record<string, strin
           )}
 
           <SaveButton>
-            <Button onClick={handleSave} disabled={saving}>
+            <Button data-save-shortcut onClick={handleSave} disabled={saving}>
               {saving ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (

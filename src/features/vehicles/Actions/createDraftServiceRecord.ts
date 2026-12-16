@@ -28,7 +28,6 @@ export async function createDraftServiceRecord(
           vehicleId,
           customerId: null,
           customerExempt: vehicle.customer?.taxExempt ?? false,
-          title: 'New Service Record',
           startDateTime,
           endDateTime,
           technicianId,

@@ -42,6 +42,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { createTechnician } from '@/features/workboard/Actions/technicianActions'
+import {
+  DEFAULT_WORK_ORDER_TITLE_TEMPLATE,
+  resolveWorkOrderTitle,
+  SAMPLE_WORK_ORDER_TITLE_VALUES,
+  unknownTokensIn,
+  WORK_ORDER_TITLE_TOKENS,
+} from '@/features/vehicles/Lib/workOrderTitle'
 import { cn } from '@/lib/utils'
 import { ReadOnlyBanner, SaveButton, ReadOnlyWrapper } from '../read-only-guard'
 import { ServiceTypeSelector } from '../company/service-type-selector'
@@ -90,6 +97,11 @@ export function WorkshopSettings({
   const [workDayEnd, setWorkDayEnd] = useState(
     settings[SETTING_KEYS.WORKBOARD_WORK_DAY_END] || '15:00'
   )
+  const [workOrderTitleTemplate, setWorkOrderTitleTemplate] = useState(
+    settings[SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE] ?? DEFAULT_WORK_ORDER_TITLE_TEMPLATE
+  )
+  const unknownTitleTags = unknownTokensIn(workOrderTitleTemplate)
+  const titlePreview = resolveWorkOrderTitle(workOrderTitleTemplate, SAMPLE_WORK_ORDER_TITLE_VALUES)
 
   const selectedTechName = technicians.find((t) => t.id === defaultTechnicianId)?.name || ''
 
@@ -147,6 +159,7 @@ export function WorkshopSettings({
       [SETTING_KEYS.INVENTORY_DEFAULT_UNIT]: defaultUnit.trim(),
       [SETTING_KEYS.WORKBOARD_WORK_DAY_START]: workDayStart,
       [SETTING_KEYS.WORKBOARD_WORK_DAY_END]: workDayEnd,
+      [SETTING_KEYS.WORK_ORDER_TITLE_TEMPLATE]: workOrderTitleTemplate.trim(),
     })
     setSaving(false)
     router.refresh()
@@ -376,6 +389,56 @@ export function WorkshopSettings({
                 unitSystem={unitSystem}
               />
               <p className="text-sm text-muted-foreground">{t('workshop.defaultStockUnitHint')}</p>
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Work Order Title Template (ELv2, TorqVoice) */}
+          <div id="workOrderTitleTemplate" className="space-y-4">
+            <div>
+              <h3 className="text-lg font-semibold">{t('workshop.titleTemplateTitle')}</h3>
+              <p className="text-sm text-muted-foreground">
+                {t('workshop.titleTemplateDescription')}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="workOrderTitleTemplateInput">{t('workshop.titleTemplate')}</Label>
+              <Input
+                id="workOrderTitleTemplateInput"
+                value={workOrderTitleTemplate}
+                onChange={(e) => setWorkOrderTitleTemplate(e.target.value)}
+                placeholder={t('workshop.titleTemplatePlaceholder')}
+                maxLength={200}
+              />
+              <p className="text-xs text-muted-foreground">{t('workshop.titleTemplateHint')}</p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {WORK_ORDER_TITLE_TOKENS.map((token) => (
+                  <Button
+                    key={token}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2 font-mono text-xs"
+                    onClick={() =>
+                      setWorkOrderTitleTemplate((prev) => {
+                        const tag = `{${token}}`
+                        return prev.trim() ? `${prev.trim()} - ${tag}` : tag
+                      })
+                    }
+                  >
+                    {`{${token}}`}
+                  </Button>
+                ))}
+              </div>
+              {unknownTitleTags.length > 0 && (
+                <p className="text-xs text-warning">
+                  {t('workshop.titleTemplateUnknown', { tags: unknownTitleTags.join(', ') })}
+                </p>
+              )}
+              <p className="text-xs font-medium text-muted-foreground">
+                {t('workshop.titleTemplatePreview', { title: titlePreview })}
+              </p>
             </div>
           </div>
 

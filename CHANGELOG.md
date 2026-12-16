@@ -2,6 +2,20 @@
 
 All notable changes to the WRMS Pro repository and application are documented in this file.
 
+## [v2.12.0] - 2026-12-16 (Blog Cron Resilience, Custom Roles Polish, Board-Only Technicians, Integrations Platform & Trial Proof)
+
+### Fixed
+- **Blog Daily Auto-Publish Reliability (`.github/workflows/blog-cron.yml`, `src/app/api/cron/publish-blog/route.ts`, `src/features/blog/Lib/dailyBlogQueue.ts`)**: Replaced silent `exit 0` on missing `CRON_SECRET` in GitHub Actions with explicit error check, ensured `/api/cron/publish-blog` enforces `401` on missing/invalid secrets across all environments, both promotes due scheduled posts (`scheduledFor <= now`) and triggers daily AI generation within an `18s` gateway budget, and short-circuits `insufficient_quota` `429` errors immediately instead of timing out the Amplify Lambda gateway (`504`).
+- **Integration Detail Secret Isolation (`src/app/(authenticated)/settings/integrations/[id]/page.tsx`, `src/lib/secret-settings.ts`, `src/features/integrations/Actions/integrationActions.ts`)**: Stopped passing unmasked credentials to Client Components; all secrets (`*key`, `*secret`, `*token`, `*password`, `*refreshToken`) are decrypted server-side only, masked via `SECRET_MASK`, and persisted via AES-256-GCM vault sealing + `appSetting` encryption without clobbering untouched masked fields.
+
+### Added & Ported (ELv2 — `docs/legal/third-party-software.md`)
+- **Custom Roles Matrix Polish & Standard Role Seeding (`src/features/team/Lib/standardRoles.ts`, `src/features/team/Actions/createStandardRoles.ts`, `src/app/(authenticated)/settings/roles/roles-settings.tsx`)**: Added per-module `All / View Only / Read & Write / None` quick-presets, one-click `"Create the standard roles"` seeding (`Bookkeeper`, `Service advisor`, `Technician`), and `"No role"` card matching `UNASSIGNED_MEMBER_ACCESS = 'none'`.
+- **On-Board-Only Technicians & `"Give them the app"` (`prisma/migrations/20261216140000_board_technician_and_integrations_platform`, `src/features/team/Actions/boardOnlyTechnician.ts`, `src/app/(authenticated)/settings/team/team-settings.tsx`, `src/features/team/Actions/acceptInvitation.ts`)**: Added `Technician.phone` and `TeamInvitation.technicianId` so mechanics appear on the Work Board with `"No account"` (without consuming plan seats) and can be invited via email + SMS (`"Give them the app"`), automatically linking their `Technician.userId` on invite acceptance.
+- **Integrations Connectors Platform Core (`src/features/integrations/Lib/{vault,oauthPlatform,http,connections,jobs,platformTypes}.ts`, `src/app/api/integrations/[id]/oauth/{start,callback}/route.ts`, `src/lib/cron/integration-jobs.ts`)**: Added RLS-isolated `integration_connections`, `integration_links`, `integration_jobs`, and `integration_logs` tables, AES-256-GCM vault sealing, server-computed OAuth 2.0 router, lock-guarded OAuth token refresh + 429/5xx HTTP retry client outside DB transactions, background job queue with backoff `[60, 300, 1800, 7200, 21600]` & dead-lettering, keyset cursor-paged Activity Logs viewer, `"Read more ->"` `/docs` links, `checkcardetails`, `openlaborproject` (US coverage caveat), `local-folder` (self-hosted), and regional disclaimers on non-Australian registries/payment schemes.
+
+### Verified
+- **14-Day Trial Expiration & Webhook Proof (`src/__tests__/features/trial/trial-expiration-and-webhook.test.ts`, `e2e/specs/trial-lifecycle.spec.ts`)**: Verified `now + 13d` stays active (`starter`), `now + 14d + 1min` fails closed (`free`, zero grace) refusing new operational writes while redirecting authenticated UI routes to `/settings/subscription` (never `404`), and verified Stripe `checkout.session.completed` (`trialing -> active`) and `customer.subscription.deleted` (`-> canceled / plan_free`).
+
 ## [v2.11.0] - 2026-12-16 (Clean-State Onboarding, AWS Cost Audit, Blog Automation & TorqVoice Parity)
 
 ### Clean-State Onboarding & Demo Isolation (Phase 1)

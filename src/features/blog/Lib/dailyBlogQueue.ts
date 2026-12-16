@@ -686,10 +686,16 @@ async function requestAiArticleFromEndpoint(
     const rateInfo = parseOpenAiRateLimitHeaders(response.headers, nowMs())
 
     if (response.status === 429) {
+      const errBody =
+        typeof (response as { text?: () => Promise<string> }).text === 'function'
+          ? await (response as { text: () => Promise<string> }).text().catch(() => '')
+          : ''
+      const isQuotaExhausted =
+        /insufficient_quota|exceeded your current quota|billing_hard_limit/i.test(errBody)
       const waitMs = computeRetryDelayMs(attempt, rateInfo, retryOptions)
       lastWaitMs = waitMs
 
-      if (attempt < maxRetries) {
+      if (!isQuotaExhausted && attempt < maxRetries) {
         log.warn(`${WRMS_PRO_ERR_429_OPENAI}: HTTP 429 received; pausing before retry`, {
           errorCode: WRMS_PRO_ERR_429_OPENAI,
           attempt: attempt + 1,
@@ -702,15 +708,18 @@ async function requestAiArticleFromEndpoint(
         continue
       }
 
-      log.error(`${WRMS_PRO_ERR_429_OPENAI}: Exhausted retries after HTTP 429`, {
+      log.error(`${WRMS_PRO_ERR_429_OPENAI}: OpenAI API 429 / quota failure`, {
         errorCode: WRMS_PRO_ERR_429_OPENAI,
         attempts: attempt + 1,
+        isQuotaExhausted,
         remainingRequests: rateInfo.remainingRequests,
         remainingTokens: rateInfo.remainingTokens,
       })
       throw new BlogAutomationError(
         WRMS_PRO_ERR_429_OPENAI,
-        `${WRMS_PRO_ERR_429_OPENAI}: OpenAI API rate limit reached after ${maxRetries} retries. Check your OpenAI usage tier and retry later.`,
+        isQuotaExhausted
+          ? `${WRMS_PRO_ERR_429_OPENAI}: OpenAI API quota exceeded (insufficient_quota). Update billing on the configured OpenAI account.`
+          : `${WRMS_PRO_ERR_429_OPENAI}: OpenAI API rate limit reached after ${attempt + 1} attempts. Check your OpenAI usage tier and retry later.`,
         { httpStatus: 429, retryAfterMs: lastWaitMs }
       )
     }
@@ -1104,6 +1113,7 @@ export function _resetBlogConcurrencyStateForTests(): void {
 export interface DailyBlogPublishResult {
   scheduledPublished: number
   dailyPublished: number
+  skipped: number
   publishedSlug: string | null
   skippedReason?: string
 }
@@ -1118,14 +1128,21 @@ export interface DailyBlogPublishResult {
  *    article per 24 hours / Sydney day.
  */
 export async function runDailyBlogPipeline(
-  options: { now?: Date; forceDaily?: boolean; retryOptions?: RetryTimingOptions } = {}
+  options: {
+    now?: Date
+    forceDaily?: boolean
+    retryOptions?: RetryTimingOptions
+    deadlineMs?: number
+  } = {}
 ): Promise<DailyBlogPublishResult> {
   const now = options.now ?? new Date()
+  const startedAtMs = Date.now()
 
   if (isAutomationKillSwitchActive()) {
     return {
       scheduledPublished: 0,
       dailyPublished: 0,
+      skipped: 0,
       publishedSlug: null,
       skippedReason: 'Global blog automation kill-switch is active',
     }
@@ -1135,6 +1152,7 @@ export async function runDailyBlogPipeline(
     return {
       scheduledPublished: 0,
       dailyPublished: 0,
+      skipped: 0,
       publishedSlug: null,
       skippedReason: 'Demo mode active — automated blog publishing and AI calls are disabled',
     }
@@ -1150,6 +1168,7 @@ export async function runDailyBlogPipeline(
     return {
       scheduledPublished: 0,
       dailyPublished: 0,
+      skipped: 0,
       publishedSlug: null,
       skippedReason: lockMsg,
     }
@@ -1186,10 +1205,18 @@ export async function runDailyBlogPipeline(
 
     // 2. For each eligible non-demo org (auto-publish ON + valid API key), generate 1 post/day
     let dailyPublished = 0
+    let skipped = 0
     let publishedSlug: string | null = null
     let lastSkippedReason: string | undefined
 
     for (const org of orgs) {
+      if (options.deadlineMs && Date.now() - startedAtMs >= options.deadlineMs) {
+        skipped += 1
+        lastSkippedReason =
+          'HTTP cron execution budget reached; remaining organizations deferred to avoid Lambda 504 timeout'
+        break
+      }
+
       try {
         const outcome = await generateAndPublishOrgBlogPost(org.id, {
           now,
@@ -1202,10 +1229,14 @@ export async function runDailyBlogPipeline(
         if (outcome.published && outcome.slug) {
           dailyPublished += 1
           publishedSlug ??= outcome.slug
-        } else if (outcome.skippedReason) {
-          lastSkippedReason = outcome.skippedReason
+        } else {
+          skipped += 1
+          if (outcome.skippedReason) {
+            lastSkippedReason = outcome.skippedReason
+          }
         }
       } catch (err) {
+        skipped += 1
         const errorCode = err instanceof BlogAutomationError ? err.errorCode : undefined
         log.warn('Daily AI blog generation failed for organization', {
           organizationId: org.id,
@@ -1220,6 +1251,7 @@ export async function runDailyBlogPipeline(
     return {
       scheduledPublished,
       dailyPublished,
+      skipped,
       publishedSlug,
       ...(dailyPublished === 0
         ? {

@@ -622,5 +622,66 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
     expect(blogLibSrc).toContain("status: 'scheduled'")
     expect(blogLibSrc).toContain('scheduledFor: { lte: now }')
     expect(workflowSrc).toContain('/api/cron/publish-blog')
+    expect(workflowSrc).toContain('workflow_dispatch')
+    expect(workflowSrc).not.toContain('exit 0')
+  })
+
+  it('rejects empty CRON_SECRET with 401 and returns { published, generated, skipped } idempotently', async () => {
+    const prevSecret = process.env.CRON_SECRET
+    delete process.env.CRON_SECRET
+    try {
+      const noSecretRes = await POST(
+        new Request('https://www.wrmspro.com.au/api/cron/publish-blog', {
+          method: 'POST',
+        })
+      )
+      expect(noSecretRes.status).toBe(401)
+    } finally {
+      process.env.CRON_SECRET = prevSecret
+    }
+
+    mocks.mockFindManyOrgs.mockResolvedValue([{ id: 'org-1', name: 'Sydney Auto Works' }])
+    // First call finds 1 due scheduled post; second call finds 0 due; future posts never match lte: now
+    mocks.mockUpdateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
+    mocks.mockAppSettingFindMany.mockResolvedValue([])
+
+    const firstRes = await POST(
+      new Request('https://www.wrmspro.com.au/api/cron/publish-blog', {
+        method: 'POST',
+        headers: { authorization: 'Bearer super-secret-cron-token' },
+      })
+    )
+    expect(firstRes.status).toBe(200)
+    const firstBody = (await firstRes.json()) as {
+      published: number
+      generated: number
+      skipped: number
+      reason?: string
+    }
+    expect(firstBody.published).toBe(1)
+    expect(firstBody.generated).toBe(0)
+    expect(firstBody.skipped).toBe(1)
+    expect(firstBody.reason).toMatch(/auto-publish is disabled/i)
+    expect(mocks.mockUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          status: 'scheduled',
+          scheduledFor: { lte: expect.any(Date) },
+        }),
+        data: expect.objectContaining({ status: 'published' }),
+      })
+    )
+
+    const secondRes = await POST(
+      new Request('https://www.wrmspro.com.au/api/cron/publish-blog', {
+        method: 'POST',
+        headers: { authorization: 'Bearer super-secret-cron-token' },
+      })
+    )
+    expect(secondRes.status).toBe(200)
+    const secondBody = (await secondRes.json()) as { published: number; generated: number }
+    expect(secondBody.published).toBe(0)
+    expect(secondBody.generated).toBe(0)
+    expect(mocks.mockCreatePost).not.toHaveBeenCalled()
   })
 })

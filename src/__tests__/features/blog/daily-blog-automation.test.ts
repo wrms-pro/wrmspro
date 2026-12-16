@@ -92,7 +92,6 @@ vi.mock('next/headers', () => ({
   headers: async () => new Headers(),
 }))
 
-import { GET, POST } from '@/app/api/cron/publish-blog/route'
 import {
   getBlogAutomationSettings,
   saveBlogAutomationSettings,
@@ -124,7 +123,6 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
     vi.clearAllMocks()
     _resetBlogConcurrencyStateForTests()
     mocks.tenantCalls.length = 0
-    process.env.CRON_SECRET = 'super-secret-cron-token'
     delete process.env.BLOG_AUTOMATION_DISABLED
     delete process.env.DEMO_MODE
     global.fetch = realFetch
@@ -208,18 +206,7 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
     expect(second).toEqual({ deletedPosts: 0, deletedTags: 0, deletedMedia: 0 })
   })
 
-  it('blocks unauthorized cron HTTP calls with 401', async () => {
-    const req = new Request('https://www.wrmspro.com.au/api/cron/publish-blog', {
-      method: 'POST',
-      headers: { authorization: 'Bearer wrong-token' },
-    })
-
-    const res = await POST(req)
-    expect(res.status).toBe(401)
-    expect(mocks.mockCreatePost).not.toHaveBeenCalled()
-  })
-
-  it('cron skips daily AI generation when no organization has an API key configured', async () => {
+  it('internal runDailyBlogPipeline skips daily AI generation when no organization has an API key configured', async () => {
     mocks.mockFindManyOrgs.mockResolvedValue([{ id: 'org-no-key', name: 'No Key Motors' }])
     mocks.mockUpdateMany.mockResolvedValue({ count: 1 })
     mocks.mockAppSettingFindMany.mockResolvedValue([
@@ -228,23 +215,10 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
     const fetchSpy = vi.fn()
     global.fetch = fetchSpy as unknown as typeof fetch
 
-    const req = new Request('https://www.wrmspro.com.au/api/cron/publish-blog', {
-      method: 'GET',
-      headers: { 'x-cron-secret': 'super-secret-cron-token' },
-    })
-
-    const res = await GET(req)
-    expect(res.status).toBe(200)
-    const body = (await res.json()) as {
-      success: boolean
-      scheduledPublished: number
-      dailyPublished: number
-      skippedReason?: string
-    }
-    expect(body.success).toBe(true)
-    expect(body.scheduledPublished).toBe(1)
-    expect(body.dailyPublished).toBe(0)
-    expect(body.skippedReason).toMatch(/No valid blog AI API key/i)
+    const result = await runDailyBlogPipeline()
+    expect(result.scheduledPublished).toBe(1)
+    expect(result.dailyPublished).toBe(0)
+    expect(result.skippedReason).toMatch(/No valid blog AI API key/i)
     expect(fetchSpy).not.toHaveBeenCalled()
     expect(mocks.mockCreatePost).not.toHaveBeenCalled()
   })
@@ -611,57 +585,29 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
     expect(WRMS_BLOG_AI_SYSTEM_PROMPT).toContain('3 to 4 structured <h2> subheadings')
   })
 
-  it('wires publishBlogCron into cronTasks and instrumentation and auto-promotes due scheduled posts', () => {
+  it('wires publishBlogCron into cronTasks and instrumentation and removes GitHub Actions blog cron', () => {
     const cronTasksSrc = readFileSync(join(process.cwd(), 'src/cronTasks.ts'), 'utf8')
     const instrSrc = readFileSync(join(process.cwd(), 'src/instrumentation.ts'), 'utf8')
     const blogLibSrc = readFileSync(join(process.cwd(), 'src/lib/blog.ts'), 'utf8')
-    const workflowSrc = readFileSync(join(process.cwd(), '.github/workflows/blog-cron.yml'), 'utf8')
 
     expect(cronTasksSrc).toContain("export { publishBlogCron } from './lib/cron/publish-blog'")
     expect(instrSrc).toContain('publishBlogCron()')
     expect(blogLibSrc).toContain("status: 'scheduled'")
     expect(blogLibSrc).toContain('scheduledFor: { lte: now }')
-    expect(workflowSrc).toContain('/api/cron/publish-blog')
-    expect(workflowSrc).toContain('workflow_dispatch')
-    expect(workflowSrc).not.toContain('exit 0')
+    expect(existsSync(join(process.cwd(), '.github/workflows/blog-cron.yml'))).toBe(false)
+    expect(existsSync(join(process.cwd(), 'src/app/api/cron/publish-blog/route.ts'))).toBe(false)
   })
 
-  it('rejects empty CRON_SECRET with 401 and returns { published, generated, skipped } idempotently', async () => {
-    const prevSecret = process.env.CRON_SECRET
-    delete process.env.CRON_SECRET
-    try {
-      const noSecretRes = await POST(
-        new Request('https://www.wrmspro.com.au/api/cron/publish-blog', {
-          method: 'POST',
-        })
-      )
-      expect(noSecretRes.status).toBe(401)
-    } finally {
-      process.env.CRON_SECRET = prevSecret
-    }
-
+  it('runDailyBlogPipeline promotes due scheduled posts idempotently using internal DB scheduling', async () => {
     mocks.mockFindManyOrgs.mockResolvedValue([{ id: 'org-1', name: 'Sydney Auto Works' }])
-    // First call finds 1 due scheduled post; second call finds 0 due; future posts never match lte: now
     mocks.mockUpdateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
     mocks.mockAppSettingFindMany.mockResolvedValue([])
 
-    const firstRes = await POST(
-      new Request('https://www.wrmspro.com.au/api/cron/publish-blog', {
-        method: 'POST',
-        headers: { authorization: 'Bearer super-secret-cron-token' },
-      })
-    )
-    expect(firstRes.status).toBe(200)
-    const firstBody = (await firstRes.json()) as {
-      published: number
-      generated: number
-      skipped: number
-      reason?: string
-    }
-    expect(firstBody.published).toBe(1)
-    expect(firstBody.generated).toBe(0)
-    expect(firstBody.skipped).toBe(1)
-    expect(firstBody.reason).toMatch(/auto-publish is disabled/i)
+    const first = await runDailyBlogPipeline()
+    expect(first.scheduledPublished).toBe(1)
+    expect(first.dailyPublished).toBe(0)
+    expect(first.skipped).toBe(1)
+    expect(first.skippedReason).toMatch(/auto-publish is disabled/i)
     expect(mocks.mockUpdateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
@@ -672,16 +618,9 @@ describe('WRMS Pro Rebranded Blog, Encryption, Purge & Cron Automation', () => {
       })
     )
 
-    const secondRes = await POST(
-      new Request('https://www.wrmspro.com.au/api/cron/publish-blog', {
-        method: 'POST',
-        headers: { authorization: 'Bearer super-secret-cron-token' },
-      })
-    )
-    expect(secondRes.status).toBe(200)
-    const secondBody = (await secondRes.json()) as { published: number; generated: number }
-    expect(secondBody.published).toBe(0)
-    expect(secondBody.generated).toBe(0)
+    const second = await runDailyBlogPipeline()
+    expect(second.scheduledPublished).toBe(0)
+    expect(second.dailyPublished).toBe(0)
     expect(mocks.mockCreatePost).not.toHaveBeenCalled()
   })
 })

@@ -67,6 +67,14 @@ interface BlogEditorProps {
   categories?: { id: string; name: string }[]
 }
 
+function toLocalDateTimeInput(value: Date | string | null | undefined): string {
+  if (!value) return ''
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
   const router = useRouter()
   const [title, setTitle] = React.useState(initialData?.title || '')
@@ -80,7 +88,7 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
   )
   const [status, setStatus] = React.useState<string>(initialData?.status || 'draft')
   const [scheduledFor, setScheduledFor] = React.useState<string>(
-    initialData?.scheduledFor ? new Date(initialData.scheduledFor).toISOString().slice(0, 16) : ''
+    toLocalDateTimeInput(initialData?.scheduledFor)
   )
   const [previewMode, setPreviewMode] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
@@ -138,12 +146,18 @@ export function BlogEditor({ initialData, categories = [] }: BlogEditorProps) {
       return
     }
 
-    setSaving(true)
     const targetStatus = (overrideStatus || status) as
       | 'draft'
       | 'scheduled'
       | 'published'
       | 'archived'
+
+    if (targetStatus === 'scheduled' && !scheduledFor) {
+      toast.error('Please pick a date and time for a scheduled article')
+      return
+    }
+
+    setSaving(true)
 
     const tags = tagInput
       .split(',')

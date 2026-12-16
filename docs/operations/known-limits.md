@@ -332,8 +332,8 @@ Upstream TorqVoice PR `#723` introduces Arabic localization (`ar`), RTL PDF/shee
 
 ---
 
-## 10. GitHub Actions `CRON_SECRET` & External Integration Credentials
+## 10. Internal Blog Scheduling & External Integration Credentials
 
-- **Daily blog cron in GitHub Actions (`.github/workflows/blog-cron.yml`)**: Requires `CRON_SECRET` configured in GitHub Repository Secrets matching AWS Amplify's `CRON_SECRET`. When unset, the workflow now exits non-zero rather than reporting green, and `/api/cron/publish-blog` enforces `HTTP 401` across all environments.
+- **Internal blog scheduling (no GitHub Actions or external cron)**: Due scheduled posts (`status = 'scheduled' AND scheduledFor <= now`) are promoted directly by `getPosts()` / `getPost()` in `src/lib/blog.ts`, the Admin Panel's `"Check & Trigger Queue Now"` control, and the in-app `publishBlogCron()` scheduler. No `CRON_SECRET` or external workflow is used for blog publishing.
 - **Live OpenAI API quota for auto-blogging**: Production workshops with `blog.ai.autoPublish='true'` will log `WRMS_PRO_ERR_429_OPENAI` cleanly and skip without exceeding the `28s` AWS Amplify API Gateway timeout if their configured OpenAI key has hit quota/billing limits.
 - **Integration credentials not yet provisioned by Origo One**: Platform OAuth apps (Xero, QuickBooks, Zoho, Google, Microsoft, Zoom) remain in `"Available"` state until `docs/integrations-blocked.md` credentials are configured or workshops supply their own client credentials.

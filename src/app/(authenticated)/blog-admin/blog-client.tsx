@@ -309,8 +309,7 @@ export function BlogClient({ initialPosts, counts, canManageAutomation = false }
                   </Badge>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Polled periodically via background cron endpoint:{' '}
-                  <code>/api/cron/publish-blog</code>
+                  Managed internally via database scheduling &amp; the in-app scheduler.
                 </p>
                 <div className="mt-3">
                   <Button
